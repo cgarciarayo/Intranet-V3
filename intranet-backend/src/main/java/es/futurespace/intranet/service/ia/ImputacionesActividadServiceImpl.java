@@ -147,6 +147,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         try {
             List<IaPeriodoImputaciones> periodoImputaciones =
                     periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            if (periodoImputaciones.size() == 0) {
+                return new ArrayList<>();
+            }
             List<IaImputacionesProyectos> imputacionesProyectos =
                     imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.get(0).getIdPeriodoImputacion());
             List<List<IaImputacionesHoras>> imputacionesDias = new ArrayList<>();
@@ -226,39 +229,50 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }*/
 
-    public Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<Integer> idProyecto,
-                          List<Integer> tipoActividad, List<Integer> idEstadoImputacion, List<Integer> idImputacionProyecto,
-                          List<Float> L, List<Float> M, List<Float> X, List<Float> J, List<Float> V, List<Float> S, List<Float> D) {
+    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) {
         try {
             // Si no hay registros inserta uno nuevo
-            List<IaPeriodoImputaciones> periodosImputaciones = periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            List<IaPeriodoImputaciones> periodosImputaciones =
+                    periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(
+                            imputacionActividadDTO.getIdCiaEmpleado(),
+                            imputacionActividadDTO.getFechaInicio(),
+                            imputacionActividadDTO.getFechaFin());
             IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
             if (periodosImputaciones.isEmpty()) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
-                periodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
+                periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
                 periodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
-                periodoImputaciones.setFechaInicio(fechaInicio);
-                periodoImputaciones.setFechaFin(fechaFin);
-                periodoImputaciones.setIdEstadoImputacion(idEstado);
+                periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
+                periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
+                periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
                 periodoImputacionesRepository.save(periodoImputaciones);
-                periodoImputaciones = periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin).get(0);
+                periodoImputaciones =
+                        periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(
+                                imputacionActividadDTO.getIdCiaEmpleado(),
+                                imputacionActividadDTO.getFechaInicio(),
+                                imputacionActividadDTO.getFechaFin()).get(0);
             }
             else {
                 periodoImputaciones = periodosImputaciones.get(0);
             }
 
-            List<IaImputacionesProyectos> imputacionProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
+            List<IaImputacionesProyectos> imputacionProyecto =
+                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(
+                            periodoImputaciones.getIdPeriodoImputacion());
 
             int contadorImputaciones = imputacionProyecto.size() - 1;
             List<Integer> listaImputacionesProyecto = new ArrayList<>();
-            for (int i=0; i<idProyecto.size();i++) {
+            for (int i=0; i<imputacionActividadDTO.getImputaciones().size();i++) {
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
                 for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
-                    log.info(tipoActividad.get(i) + " - " + idProyecto.get(i));
-                    log.info(imputacionesProyectosAux.getIdTipoActividad() + " - " + imputacionesProyectosAux.getIdProyecto());
-                    if (imputacionesProyectosAux.getIdTipoActividad() == tipoActividad.get(i) && imputacionesProyectosAux.getIdProyecto() == idProyecto.get(i)) {
+                    log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +
+                            imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
+                    log.info(imputacionesProyectosAux.getIdTipoActividad() + " - " +
+                            imputacionesProyectosAux.getIdProyecto());
+                    if (imputacionesProyectosAux.getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
+                            imputacionesProyectosAux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
                         exists = true;
                         imputacionesProyectos = imputacionesProyectosAux;
                         listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
@@ -268,15 +282,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    PrProyectos proyecto = proyectosRepository.getProyectoById(idProyecto.get(i));
+                    PrProyectos proyecto = proyectosRepository.getProyectoById(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
                     imputacionesProyectos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesProyectos.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesProyectos.setPeriodoImputacion(periodoImputaciones);
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                     imputacionesProyectos.setProyecto(proyecto);
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
-                    imputacionesProyectos.setIdTipoActividad(tipoActividad.get(i));
-                    imputacionesProyectos.setIdEstadoImputacion(idEstadoImputacion.get(i));
+                    imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
+                    imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
 
                     imputacionesProyectosRepository.save(imputacionesProyectos);
 
@@ -292,19 +306,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                    imputacionesDia.setFechaImputacion(fechaInicio);
-                    imputacionesDia.setHorasImputadas(L.get(i));
+                    imputacionesDia.setFechaImputacion(imputacionActividadDTO.getFechaInicio());
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0));
                     log.info(imputacionesDia);
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
-                    Date fecha = addOneDay(fechaInicio);
+                    Date fecha = addOneDay(imputacionActividadDTO.getFechaInicio());
                     imputacionesDia.setImputacionProyecto(imputacionesProyectos);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(M.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1));
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
@@ -314,7 +328,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(X.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2));
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
@@ -324,7 +338,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(J.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3));
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
@@ -334,7 +348,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(V.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4));
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
@@ -344,7 +358,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(S.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5));
                     imputacionesHorasRepository.save(imputacionesDia);
 
                     imputacionesDia = new IaImputacionesHoras();
@@ -354,36 +368,43 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesDia.setFechaImputacion(fecha);
-                    imputacionesDia.setHorasImputadas(D.get(i));
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6));
                     imputacionesHorasRepository.save(imputacionesDia);
                 }
                 else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), idEstado);
+                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
-                            tipoActividad.get(i), idEstadoImputacion.get(i));
+                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(6).getIdImputacion(), L.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(6).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(5).getIdImputacion(), M.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(5).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(), X.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(), J.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(), V.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(), S.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(), D.get(i),
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
                 }
             }

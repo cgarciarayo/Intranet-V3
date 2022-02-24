@@ -250,6 +250,8 @@ export default{
       sTotal: 0,
       dTotal: 0,
       tTotal: 0,
+      imputacionActividad: {},
+      imputaciones: {},
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ],
@@ -284,57 +286,51 @@ export default{
     },
     setRowsList() {
       this.filas = this.rows
-      this.idProyectoList = []
-      this.tipoActividadList = []
-      this.idEstadoList = []
-      this.LList = []
-      this.MList = []
-      this.XList = []
-      this.JList = []
-      this.VList = []
-      this.SList = []
-      this.DList = []
-      this.idImputacionProyectList = []
+      this.imputacionActividad.idCiaEmpleado = this.user[0].idCiaEmpleado
+      this.imputacionActividad.fechaInicio = this.fechas[0]
+      this.imputacionActividad.fechaFin = this.fechas[6]
+      if (this.iaRechazada) {
+        this.imputacionActividad.idEstado = 5
+      }
+      else {
+        this.imputacionActividad.idEstado = 2
+      }
+      if (this.sumaColumnaL(this.filas) === 0 || this.sumaColumnaM(this.filas) === 0 ||
+          this.sumaColumnaX(this.filas) === 0 || this.sumaColumnaJ(this.filas) === 0 ||
+          this.sumaColumnaV(this.filas) === 0 || this.sumaColumnaS(this.filas) === 0 ||
+          this.sumaColumnaD(this.filas) === 0) {
+        this.imputacionActividad.idEstado = 1
+      }
+      this.imputacionActividad.imputaciones = []
+      let imputacion = {}
+      let horas = []
       this.filas.forEach(row => {
-        this.idProyectoList.push(row.idProyecto)
-        this.tipoActividadList.push(row.actividad.idTipoActividad)
-        if (row.idEstado != 3 && this.periodoImputaciones.idEstadoImputacion === 4) {
+        imputacion = {}
+        imputacion.idProyecto = row.idProyecto
+        imputacion.idTipoActividad = row.actividad.idTipoActividad
+        if (row.idEstado != 3 && this.iaRechazada) {
           row.idEstado = 5
         }
-        this.idEstadoList.push(row.idEstado)
-        this.idImputacionProyectList.push(row.idImputacionProyecto)
-        this.LList.push(parseFloat(row.L.toString().replace(",",".")))
-        this.MList.push(parseFloat(row.M.toString().replace(",",".")))
-        this.XList.push(parseFloat(row.X.toString().replace(",",".")))
-        this.JList.push(parseFloat(row.J.toString().replace(",",".")))
-        this.VList.push(parseFloat(row.V.toString().replace(",",".")))
-        this.SList.push(parseFloat(row.S.toString().replace(",",".")))
-        this.DList.push(parseFloat(row.D.toString().replace(",",".")))
+        imputacion.idEstado = row.idEstado
+        imputacion.idImputacionProyecto = row.idImputacionProyecto
+        horas = []
+        horas.push(parseFloat(row.L.toString().replace(",", ".")),
+            parseFloat(row.M.toString().replace(",", ".")),
+            parseFloat(row.X.toString().replace(",", ".")),
+            parseFloat(row.J.toString().replace(",", ".")),
+            parseFloat(row.V.toString().replace(",", ".")),
+            parseFloat(row.S.toString().replace(",", ".")),
+            parseFloat(row.D.toString().replace(",", ".")))
+        imputacion.horas = horas
+        this.imputacionActividad.imputaciones.push(imputacion)
       })
-      this.request = []
-      this.request.push(this.idProyectoList)
-      this.request.push(this.tipoActividadList)
-      this.request.push(this.idEstadoList)
-      this.request.push(this.idImputacionProyectList)
-      this.request.push(this.LList)
-      this.request.push(this.MList)
-      this.request.push(this.XList)
-      this.request.push(this.JList)
-      this.request.push(this.VList)
-      this.request.push(this.SList)
-      this.request.push(this.DList)
     },
     saveIA() {
       mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList()
-          let idEstado = 2
-          if (this.iaRechazada) {
-            idEstado = 5
-          }
-          imputacionesActividadService.saveIA(this.fechas[0], this.fechas[6], this.user[0].idCiaEmpleado, idEstado,
-              this.request).then(result => {
+          imputacionesActividadService.saveIA(this.imputacionActividad).then(result => {
             console.log(result)
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.$router.push('iasPasadas')

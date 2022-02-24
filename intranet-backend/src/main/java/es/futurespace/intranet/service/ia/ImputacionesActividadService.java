@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
+import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
@@ -33,9 +34,7 @@ public interface ImputacionesActividadService {
 
 /*    List<List<IaImputacionesDia>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);*/
 
-    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<Integer> idProyecto,
-                   List<Integer> tipoActividad, List<Integer> idEstadoImputacion, List<Integer> idImputacionProyecto, List<Float> L, List<Float> M, List<Float> X,
-                   List<Float> J, List<Float> V, List<Float> S, List<Float> D);
+    Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO);
 
 /*    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
                    List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
