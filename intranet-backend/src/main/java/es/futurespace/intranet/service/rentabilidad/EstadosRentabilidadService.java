@@ -21,6 +21,10 @@ public interface EstadosRentabilidadService {
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                   List<Integer> idsClientes) throws IntranetException;
 
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                 List<Integer> idsClientes) throws IntranetException;
+
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

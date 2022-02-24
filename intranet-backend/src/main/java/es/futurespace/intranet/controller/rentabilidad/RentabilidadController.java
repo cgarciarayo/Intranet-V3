@@ -84,6 +84,30 @@ public class RentabilidadController {
             }
         }
 
+    /** Consulta Rentabilidad Responsable Técnico**/
+    @GetMapping(value = "/rentabilidad/proyectos/rt", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
+                                                                                                @RequestParam Date fechaFin,
+                                                                                                @RequestParam Integer idCiaEmpleado,
+                                                                                                @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio,fechaFin, idCiaEmpleado,idsProjects,idsClientes);
+            return new ResponseEntity<>(list,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+    }
+
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
 //    @GetMapping(value = "/rentabilidad/getValorOferta",
 //            produces = MediaType.APPLICATION_JSON_VALUE)

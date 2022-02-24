@@ -84,6 +84,23 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             throw e;
         }
     }
+    /**Método de consulta Responsable Técnico **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                        List<Integer> idsClientes) throws IntranetException {
+        //comprobamos si tiene el rol de RT
+        this.checkRTPermissions();
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio,fechaFin, idCiaEmpleado,
+                    idsProjects, idsClientes);
+            lista.size();
+            return this.builderRentList(lista);
+
+        }catch (Exception e){
+            throw e;
+        }
+    }
 
     /**Método para calcular el estado de rentabilidad del proyecto **/
     private String stateRent(Float ri, Float raf){
@@ -123,6 +140,20 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
     }
 
+    /**
+     * Método para comprobar si el empleado tiene rol de RT
+     * @throws IntranetException cuando no tiene permisos ni de RT
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RT role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
     /**Método para comparar fecha de garantía y fecha actual**/
     private Boolean compareDates(Date fechaGarantia){
         Date today = new Date(System.currentTimeMillis());
@@ -133,7 +164,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
     }
 
-    /**Méotod para formatear las fechas **/
+    /**Método para formatear las fechas **/
     private String formatDate(Date fecha){
         SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
         String result = formato.format(fecha);

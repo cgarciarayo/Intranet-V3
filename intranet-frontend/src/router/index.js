@@ -55,6 +55,7 @@ import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidadAdmin from "@/views/proyectos/ConsultaRentabilidadAdmin";
 import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
+import ConsultaRentabilidadRT from "../views/proyectos/ConsultaRentabilidadRT";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -66,7 +67,6 @@ import ConsultaVacacionesRT from "@/views/vacaciones/ConsultaVacacionesRT";
 import SolicitudSobreesfuerzo from "@/views/solicitudes/SolicitudSobreesfuerzo";
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 import ConsultaRentabilidadDirector from "@/views/proyectos/ConsultaRentabilidadDirector";
-import ConsultaRentabilidadRT from "@/views/proyectos/ConsultaRentabilidadRT";
 
 Vue.use(VueRouter)
 

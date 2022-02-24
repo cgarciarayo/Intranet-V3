@@ -93,6 +93,17 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                             @Param("idsProjects") List<Integer> idsProjects,
                                             @Param("idsClientes") List<Integer> idsClientes);
 
+    /**Consulta dinámica para Responsable Técnico **/
+    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
+            "AND rt.proyecto.idCiaRT = :idCiaEmpleado " +
+            "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
+            "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")
+    List<RtEstadosRentabilidad> getRentByRT(@Param("fechaInicio") Date fechaInicio,
+                                            @Param("fechaFin") Date fechaFin,
+                                            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                            @Param("idsProjects") List<Integer> idsProjects,
+                                            @Param("idsClientes") List<Integer> idsClientes);
+
 
 /*
     //Comentario
