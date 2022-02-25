@@ -301,13 +301,8 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			log.info("[{}] - Sending notification email, employee {} assigned as validator for project {}",userLogged,
 					empleado.getIdCiaEmpleado(),idProyecto);
 
-			/*
-			mailSender.send(empleado.getEmail(), "",
-					subject, body);
 
-			 */
-
-			emailService.avisoAsignacionValidador(userLogged, "jcano@futurespace.com", subject, body);
+			emailService.avisoAsignacionValidador(userLogged, empleado.getEmail(), subject, body);
 
 
 		} catch (MessagingException messagingException) {

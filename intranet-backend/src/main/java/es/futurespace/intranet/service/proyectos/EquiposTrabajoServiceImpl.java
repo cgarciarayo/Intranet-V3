@@ -179,14 +179,8 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         try {
             log.info("[{}] - Sending notification email, employee {} assigned as workteam for project {}",userLogged,
                     empleado.getIdCiaEmpleado(),idProyecto);
-            /*mailSender.send(empleado.getEmail(), "",
-                    subject, body);
 
-             */
-
-            emailService.avisoAsignacion(userLogged, "jcano@futurespace.com", subject, body);
-
-
+            emailService.avisoAsignacion(userLogged, empleado.getEmail(), subject, body);
 
         } catch (MessagingException messagingException) {
             log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
