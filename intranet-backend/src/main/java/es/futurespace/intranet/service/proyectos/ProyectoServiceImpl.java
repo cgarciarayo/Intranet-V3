@@ -15,7 +15,7 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
@@ -74,7 +74,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final OfertasRepository ofertasRepository;
 
-    private final RtEjecucionesRepository rtEjecucionesRepository;
+    private final EjecucionesRepository ejecucionesRepository;
 
     private final ValidadoresService validadoresService;
 
@@ -101,8 +101,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Autowired
     public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
                                 EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
-                                EquiposTrabajoService equiposTrabajoService,AlarmaEventoManager alarmaEventoManager,
-                                OfertasRepository ofertasRepository, RtEjecucionesRepository rtEjecucionesRepository,
+                                EquiposTrabajoService equiposTrabajoService, AlarmaEventoManager alarmaEventoManager,
+                                OfertasRepository ofertasRepository, EjecucionesRepository ejecucionesRepository,
                                 ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                 ImputacionesActividadRepository imputacionesActividadRepository,
                                 PedidoRepository pedidoRepository,
@@ -118,7 +118,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.proyectoRepository = proyectoRepository;
         this.alarmaEventoManager = alarmaEventoManager;
         this.ofertasRepository = ofertasRepository;
-        this.rtEjecucionesRepository = rtEjecucionesRepository;
+        this.ejecucionesRepository = ejecucionesRepository;
         this.validadoresService = validadoresService;
         this.clienteRepository = clienteRepository;
         this.imputacionesActividadRepository = imputacionesActividadRepository;

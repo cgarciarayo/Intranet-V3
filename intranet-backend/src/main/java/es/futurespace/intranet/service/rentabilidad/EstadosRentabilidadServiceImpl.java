@@ -29,23 +29,26 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     private static final Logger log = LogManager.getLogger(EstadosRentabilidadServiceImpl.class);
 
-    @Autowired
-    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+    private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+
+    private final ProyectoRepository proyectoRepo;
+
+    private final RentabilidadService rentabilidadService;
+
+    private final Environment env;
 
     @Autowired
-    private ProyectoRepository proyectoRepo;
-
-    @Autowired
-    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
-
-    @Autowired
-    private RentabilidadService rentabilidadService;
-
-    @Autowired
-    private Environment env;
+    public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
+                                          ProyectoRepository proyectoRepo,
+                                          RentabilidadService rentabilidadService, Environment env) {
+        this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
+        this.proyectoRepo = proyectoRepo;
+        this.rentabilidadService = rentabilidadService;
+        this.env = env;
+    }
 
 
-    //////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
+//////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
 
     /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
     @Override

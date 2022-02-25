@@ -1,10 +1,7 @@
 package es.futurespace.intranet.entity.rentabilidad;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Objects;
 
@@ -29,7 +26,7 @@ public class RtEjecuciones {
     private java.sql.Date mes;
 
     @Column(name = "valor", scale = 9,precision = 2)
-    private BigDecimal valor;
+    private Float valor;
 
     @Column(name = "fechaAlta")
     private Date fechaAlta;
@@ -44,20 +41,8 @@ public class RtEjecuciones {
     private Integer idCiaUsuarioModi;
 
 
-    @ManyToOne
-    @JoinColumn(name = "idProyecto", nullable = false,
-            referencedColumnName = "idProyecto",insertable = false, updatable = false)
-    private PrProyectos proyecto;
-
-    @ManyToOne
-    @JoinColumn(name= "idCiaUsuarioAlta", nullable = false,
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados empleadoAlt;
-
-    @ManyToOne
-    @JoinColumn(name= "idCiaUsuarioModi", nullable = false,
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados empleadoMod;
+    public RtEjecuciones() {
+    }
 
     public Integer getIdEjecucion() {
         return idEjecucion;
@@ -91,11 +76,11 @@ public class RtEjecuciones {
         this.mes = mes;
     }
 
-    public BigDecimal getValor() {
+    public Float getValor() {
         return valor;
     }
 
-    public void setValor(BigDecimal valor) {
+    public void setValor(Float valor) {
         this.valor = valor;
     }
 
@@ -131,53 +116,17 @@ public class RtEjecuciones {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public PrProyectos getProyecto() {
-        return proyecto;
-    }
-
-    public void setProyecto(PrProyectos proyecto) {
-        this.proyecto = proyecto;
-    }
-
-    public EmEmpleados getEmpleadoAlt() {
-        return empleadoAlt;
-    }
-
-    public void setEmpleadoAlt(EmEmpleados empleadoAlt) {
-        this.empleadoAlt = empleadoAlt;
-    }
-
-    public EmEmpleados getEmpleadoMod() {
-        return empleadoMod;
-    }
-
-    public void setEmpleadoMod(EmEmpleados empleadoMod) {
-        this.empleadoMod = empleadoMod;
-    }
-
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RtEjecuciones that = (RtEjecuciones) o;
-        return Objects.equals(idEjecucion, that.idEjecucion) &&
-                Objects.equals(idProyecto, that.idProyecto) &&
-                Objects.equals(idTipoCalculoRentabilidad, that.idTipoCalculoRentabilidad) &&
-                Objects.equals(mes, that.mes) &&
-                Objects.equals(valor, that.valor) &&
-                Objects.equals(fechaAlta, that.fechaAlta) &&
-                Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
-                Objects.equals(fechaModi, that.fechaModi) &&
-                Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
-                Objects.equals(proyecto, that.proyecto) &&
-                Objects.equals(empleadoAlt, that.empleadoAlt) &&
-                Objects.equals(empleadoMod, that.empleadoMod);
+        return Objects.equals(getIdEjecucion(), that.getIdEjecucion()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getIdTipoCalculoRentabilidad(), that.getIdTipoCalculoRentabilidad()) && Objects.equals(getMes(), that.getMes()) && Objects.equals(getValor(), that.getValor()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idEjecucion, idProyecto, idTipoCalculoRentabilidad, mes, valor, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, proyecto, empleadoAlt, empleadoMod);
+        return Objects.hash(getIdEjecucion(), getIdProyecto(), getIdTipoCalculoRentabilidad(), getMes(), getValor(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
     @Override
@@ -192,9 +141,6 @@ public class RtEjecuciones {
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", proyecto=" + proyecto +
-                ", empleadoAlt=" + empleadoAlt +
-                ", empleadoMod=" + empleadoMod +
                 '}';
     }
 }
