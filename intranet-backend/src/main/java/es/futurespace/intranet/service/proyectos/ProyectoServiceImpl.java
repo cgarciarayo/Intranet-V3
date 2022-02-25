@@ -427,6 +427,23 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para obtener la lista de los proyectos asociados a un determinado RC
+     * @param idCiaRC id del responsable técnico
+     * @return lista con los proyectos
+     */
+    public List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects where idCiaRC is: {}",userLoggedIn, idCiaRC);
+        this.checkRCPermissions();
+        try{
+            return proyectoRepository.findProjectByRC(idCiaRC);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
@@ -687,4 +704,16 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
 }

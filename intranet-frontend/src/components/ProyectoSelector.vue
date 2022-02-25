@@ -105,6 +105,7 @@ export default {
       esRT: false,
       rolesEmployee:{},
       esAdmin: false,
+      esRC: false,
 
       elements: [],
       proyectos: [{}],
@@ -150,6 +151,16 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    retrieveProyectosByRC (){
+      this.elements = []
+      gestionProyectosService.getProjectsByIdRC(this.usserLoggedIn.idCiaEmpleado).then((response) => {
+        this.elements = response.data
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
     cancel(){
       this.$emit('cancel')
@@ -160,15 +171,25 @@ export default {
       // this.selectedProyecto = this.emptySelection
     },
     checkView(){
-      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL') {
-        if(this.esAdmin){
-          this.retrieveProyectos()
-        }else
-          if(this.esRT){
-          this.retrieveProyectosByRT()
-        }
-      }else
+      
+      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL'){
+          if(this.esAdmin){
+            this.retrieveProyectos()
+          }else if(this.esRT){
+            this.retrieveProyectosByRT()
+          }
+      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad'){
+            if(this.esRC){
+              this.retrieveProyectosByRC()
+          }
+      }else if(this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad'){
+            if(this.esRT){
+              this.retrieveProyectosByRT()
+          }
+      }else{
         this.retrieveProyectos()
+      }
+        
     },
     getUserLogged(){
       empleadosService.getUserLoggedIn().then((response) => {
@@ -182,9 +203,11 @@ export default {
     checkRolUser(){
       for (let i =0; i<this.rolesEmployee.length; i++){
         if(this.rolesEmployee[i].idRol===1){ //rol de admin
-          this.esAdmin=true
+          this.esAdmin= true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
-          this.esRT=true
+          this.esRT= true
+        }else if(this.rolesEmployee[i].idRol===7){ //rol de RC
+          this.esRC = true
         }
       }
     },

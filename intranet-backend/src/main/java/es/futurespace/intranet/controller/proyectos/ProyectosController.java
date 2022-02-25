@@ -429,9 +429,37 @@ public class ProyectosController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idCiaRT: {}",userLogged, idCiaRT);
+        log.info("[{}] - Controller trying to get projects by idCiaRC: {}",userLogged, idCiaRT);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRT(idCiaRT), HttpStatus.OK);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve un ResponseEntity con el resultado de la operación y la lista de proyectos asociados a un RT
+     * @param idCiaRC identificaror del responsable técnico
+     * @return un lista de  proyectos
+     * */
+    @GetMapping(value = "/proyecto/getAllProjectsByIdRC",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrProyectos>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException{
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Controller trying to get projects by idCiaRC: {}",userLogged, idCiaRC);
+        try {
+            return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
