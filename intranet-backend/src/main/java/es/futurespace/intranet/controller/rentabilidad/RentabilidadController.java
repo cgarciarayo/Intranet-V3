@@ -1,14 +1,17 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,15 +24,24 @@ import java.util.List;
 @RequestMapping("/api")
 public class RentabilidadController {
 
-    @Autowired
-    private RentabilidadService rentabilidadService;
+    private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
-    @Autowired
-    private EstadosRentabilidadService estadosRentabilidadService;
+    private final RentabilidadService rentabilidadService;
+
+    private final EstadosRentabilidadService estadosRentabilidadService;
+
+    private final EjecucionesService ejecucionesService;
 
     private final Logger logError = FsLogManager.getErrorLog();
     private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
 
+    public RentabilidadController(RentabilidadService rentabilidadService,
+                                  EstadosRentabilidadService estadosRentabilidadService,
+                                  EjecucionesService ejecucionesService) {
+        this.rentabilidadService = rentabilidadService;
+        this.estadosRentabilidadService = estadosRentabilidadService;
+        this.ejecucionesService = ejecucionesService;
+    }
 
     /** Consulta Rentabilidad Administracion**/
     @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -105,6 +117,71 @@ public class RentabilidadController {
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<RtEjecuciones>> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            List<RtEjecuciones> result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
+            return ResponseEntity.ok()
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> saveEjecucionesByIdProyecto(@RequestBody List<RtEjecuciones> ejecuciones){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            ejecucionesService.saveEjecucionesByIdProyecto(ejecuciones);
+            return ResponseEntity.ok()
+                    .body(1);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+    private void checkCurrentUser(String userLogin) throws IntranetException {
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
     }
 
