@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
 import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
@@ -19,12 +20,12 @@ import java.util.Map;
 
 public interface ImputacionesActividadService {
 
-//    List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFina,
-//                                                             List<Integer> idsCiaEmpleados,
-//                                                             List<Integer> idsProyectos,
-//                                                             List<Integer> idsUnidadesEjecucion,
-//                                                             boolean conActividad,
-//                                                             List<Integer> idsTiposActividad);
+    List<InformesProductividadDTO> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFina,
+                                                                    List<Integer> idsCiaEmpleados,
+                                                                    List<Integer> idsProyectos,
+                                                                    List<Integer> idsUnidadesEjecucion,
+                                                                    boolean conActividad,
+                                                                    List<Integer> idsTiposActividad);
 
     List<List<IaImputacionesHoras>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
 

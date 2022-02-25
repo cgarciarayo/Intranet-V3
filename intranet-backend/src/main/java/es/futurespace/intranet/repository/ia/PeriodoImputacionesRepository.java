@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.boot.autoconfigure.data.web.SpringDataWebProperties;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -28,7 +29,58 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
     List<IaPeriodoImputaciones> getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                           @Param("fechaInicio") Date fechaInicio,
-                                                                          @Param("fechaFin")Date fechaFin);
+                                                                          @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para obtener los id de las imputaciones de un periodo determinado y de un empleado determinado
+     * @param idCiaEmpleado id del empleado a obtener
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idCiaEmpleado" +
+            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    List<Integer> getImputationsOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                          @Param("fechaInicio") Date fechaInicio,
+                                                                          @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para obtener las imputaciones de un periodo determinado y de unos empleados determinados
+     * @param idsCiaEmpleado id del empleado a obtener
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado" +
+            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    List<IaPeriodoImputaciones> getImputationsOnDateRangeByIdsCiaEmpleado(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
+                                                                                @Param("fechaInicio") Date fechaInicio,
+                                                                                @Param("fechaFin") Date fechaFin);
+    /**
+     * Query para obtener las imputaciones de un periodo determinado y de unos empleados determinados
+     * @param idsCiaEmpleado id del empleado a obtener
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado" +
+            " AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
+    List<Integer> getIdImputationsOnDateRangeByIdsCiaEmpleado(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
+                                                                          @Param("fechaInicio") Date fechaInicio,
+                                                                          @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para obtener los empleados que han imputado en unos periodos determinados
+     * @param idsCiaEmpleado id del empleado a obtener
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idsCiaEmpleado" +
+            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC")
+    List<Integer> getEmpleadosWhoImputedOnDateRanged(@Param("idsCiaEmpleado") List<Integer> idsCiaEmpleado,
+                                                                       @Param("fechaInicio") Date fechaInicio,
+                                                                       @Param("fechaFin") Date fechaFin);
 
     /**
      * Query para actualizar el estado de la IA
@@ -129,7 +181,7 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      *@return una lista de los periodos de imputacion con sus estado y validadores
      * **/
     @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
-            "AND idCiaValidador IS NOT NULL")
+            "AND ia.idCiaValidador IS NOT NULL")
     List<IaPeriodoImputaciones> getValidationsStatus(@Param("fechaInicio") Date fechaInicio,
                                                      @Param("fechaFin") Date fechaFin);
 
