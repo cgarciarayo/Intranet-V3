@@ -1076,14 +1076,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     private void sendRRHHEmailErrorDeleteCard(int idCiaUsuario, String moduloAcceso){
         try {
-            /*
-            mailSender.send(env.getProperty("mail.rrhh"), "",
-                    "Tarjetas temporales: ERROR al Borrar",
-                    "No se ha podido borrar la Tarjeta temporal del usuario con código: ["+ idCiaUsuario+
-                    "] en el modulo de control de acceso de [" + moduloAcceso + "].");
-
-             */
-
             emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
                     "Tarjetas temporales: ERROR al Borrar",
                     "No se ha podido borrar la Tarjeta temporal del usuario con código: ["+ idCiaUsuario+
@@ -1238,14 +1230,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     private void sendRRHHEmailCardsDoNotMatch(String listaErrores){
         try {
-            /*mailSender.send(env.getProperty("mail.rrhh"), "",
-                    "Error en los registros de las tarjetas",
-                    "Se han detectado discordancias entre los datos de las tarjetas asignadas y las tarjetas"+
-                            " almacenadas en los módulos de control de acceso. A continuación se listan los usuarios"+
-                            " a los que los códigos de las tarjetas no les coinciden: <br/>" + listaErrores + "<br/>"
-            );
-
-             */
             emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
                     "Error en los registros de las tarjetas",
                     "Se han detectado discordancias entre los datos de las tarjetas asignadas y las tarjetas"+
@@ -1496,20 +1480,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     private void sendRRHHEmailGetSignsFromRaspberriesFailed(String listaFallosRasp){
         try {
-            /*
-            mailSender.send(env.getProperty("mail.rrhh"), "",
-                    "Error al volcar los fichajes de las raspberries",
-                    "Se ha producido un error al volcar los datos de las siguientes raspberries: <br/>" +
-                            listaFallosRasp + "<br/>"
-            );
-
-             */
             emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
                     "Error al volcar los fichajes de las raspberries",
                     "Se ha producido un error al volcar los datos de las siguientes raspberries: <br/>" +
                             listaFallosRasp + "<br/>"
             );
-
             log.info("Sending the email to rrhh about the error getting signs from raspberries");
         } catch (Exception e) {
             log.info("Error sending email to rrhh in GestionTarjetasResource.java: {}", e.getMessage());

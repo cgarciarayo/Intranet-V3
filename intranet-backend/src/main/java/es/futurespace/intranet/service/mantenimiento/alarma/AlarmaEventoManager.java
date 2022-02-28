@@ -78,8 +78,7 @@ public class AlarmaEventoManager {
                         cuerpo = alarma.getPlantilla() + "\n  Proyecto: " + proyecto.getIdProyecto()
                                 + "-" + proyecto.getNombre()
                                 + "\n  Empleado: " + user;
-                        //Borrar
-                        //mailSender.send(email, "", asunto, cuerpo);
+
                         emailService.alarmaProyecto(userLoggedIn, email, asunto, cuerpo);
                         log.debug("Mail enviado, proyecto modificado");
                     }
@@ -118,7 +117,6 @@ public class AlarmaEventoManager {
                     cuerpo = cuerpo.replaceAll("&lt;PERIODO&gt;", fechaInicioPeriodo + " - " +
                             fechaFinPeriodo);
                     for (String email : emails) {
-                        //mailSender.send(email, empleado.getEmail(), asunto, cuerpo);
                         emailService.alarmaProyecto(userLoggedIn, empleado.getEmail(), asunto, cuerpo);
                     }
 

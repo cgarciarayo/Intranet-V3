@@ -124,14 +124,6 @@ class VacacionesCron {
         try{
             log.info("[{}] Sending mail to RRHH on {} to remind setting the vacation days and expiration date for the next year",
                     USER_LOGGED, LocalDate.now());
-/*
-            mailSender.send(
-                    env.getProperty(ENV_MAIL_RRHH),
-                    "",
-                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
-                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
-
- */
 
             emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
                     MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
@@ -157,14 +149,6 @@ class VacacionesCron {
                     USER_LOGGED, LocalDate.now());
 
             empleadosRepository.updateVacationDaysCountersNewYear(USER_UIDCIA);
-/*
-            mailSender.send(
-                    env.getProperty(ENV_MAIL_RRHH),
-                    "",
-                    MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_SUBJECT,
-                    MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_BODY);
-
- */
 
             emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
                     MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
@@ -182,13 +166,7 @@ class VacacionesCron {
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
 
             try {
-                /*
-                mailSender.send(
-                        env.getProperty(ENV_MAIL_RRHH),
-                        "",
-                        MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_SUBJECT,
-                        MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY);
-                 */
+
                 emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
                         MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
                         MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);

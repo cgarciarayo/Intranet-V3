@@ -683,9 +683,6 @@ public class FichajesCron {
      */
     private void sendSignNotificationEmail(String emailEmpleado, String subject, String body){
         try {
-
-            //mailSender.send(emailEmpleado, "", subject, body);
-
             emailService.cronFichajes("CronNotice", emailEmpleado, subject, body);
 
         } catch (MessagingException messagingException) {

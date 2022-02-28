@@ -145,6 +145,28 @@ public class EmailService {
         log.debug("[{}] Mail sent", trId);
     }
 
+    public void avisoRT(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send notification email, employee asigned as a RT [{}]", trId, email);
+        TagAsignacionRT tagAsignacionRT = new TagAsignacionRT(subject, body);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAsignacionRT);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+    public void avisoRC(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send notification email, employee asigned as a RC [{}]", trId, email);
+        TagAsignacionRC tagAsignacionRC = new TagAsignacionRC(subject, body);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAsignacionRC);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+
+
     /*
     public void sendAltaEmail(String trId, AgrTCredenciales credenciales, String email, String empresaNombre)
             throws Exception {

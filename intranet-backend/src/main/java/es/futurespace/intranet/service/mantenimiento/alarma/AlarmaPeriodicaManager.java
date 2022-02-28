@@ -254,7 +254,6 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replaceAll("&lt;PROYECTO&gt;", nombreProyecto);
                 mensaje = mensaje.replaceAll("&lt;DIAS&gt;", dias);
                 try {
-                    //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
                     emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                 }catch(MessagingException messagingException){
                     log.error( ERROR_IN_ALARM + "Finalizacion de Proyecto");
@@ -414,7 +413,6 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replaceAll("&lt;EMPLEADO&gt;", nombreEmpleado);
                 mensaje = mensaje.replaceAll("&lt;PERIODO&gt;", sFechaFinal);
                 try {
-                    //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
                     emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                 }catch(MessagingException messagingException){
                 log.error( ERROR_IN_ALARM + alarma.getNombre());
@@ -464,7 +462,6 @@ public class AlarmaPeriodicaManager {
                     mensaje = mensaje.replaceAll("&lt;EMPLEADO&gt;", nombreEmpleado);
                     mensaje = mensaje.replaceAll("&lt;PERIODO&gt;", sFechaInicio + " al " + sFechaFinal);
                     try {
-                        //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
                         emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                     }catch(MessagingException messagingException){
                         log.error( ERROR_IN_ALARM + alarma.getNombre());
@@ -569,7 +566,6 @@ public class AlarmaPeriodicaManager {
                 emails.add(row[columnaMail].toString());
                 if(emails.size() == MAX_RECIPIENTS_GMAIL_LIMIT){
                     try{
-                       //mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
                         for (String email : emails) {
                             emailService.alarmaProyecto("sendMass", email, alarma.getAsunto(), alarma.getPlantilla());
                         }
@@ -585,7 +581,6 @@ public class AlarmaPeriodicaManager {
                 }
                 if(count == resultList.size() && !emails.isEmpty()){
                     try{
-                    //mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
                         for (String email : emails) {
                             emailService.alarmaProyecto("sendMass", email, alarma.getAsunto(), alarma.getPlantilla());
                         }
@@ -618,7 +613,6 @@ public class AlarmaPeriodicaManager {
         for(Map.Entry<String, String> entry: map.entrySet()){
             mensajeAEnviar = entry.getValue().replaceAll("&lt;PROYECTOS&gt;", " ");
             try{
-                //mailSender.send(entry.getKey(),"" , alarma.getAsunto(), mensajeAEnviar);
                 emailService.alarmaProyecto(userLoggedin, entry.getKey(), alarma.getAsunto(), mensajeAEnviar);
             }catch(MessagingException messagingException){
                 log.error( ERROR_IN_ALARM + alarma.getNombre());
