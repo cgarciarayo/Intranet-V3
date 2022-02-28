@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -8,8 +9,8 @@ import java.util.List;
 
 public interface EjecucionesService {
 
-    List<RtEjecuciones> getEjecucionesByIdProyecto(Integer idProyecto);
+    EjecucionesProyectoDTO getEjecucionesByIdProyecto(Integer idProyecto);
 
-    void saveEjecucionesByIdProyecto(List<RtEjecuciones> ejecuciones);
+    void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
 
 }
