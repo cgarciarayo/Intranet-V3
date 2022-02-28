@@ -59,8 +59,8 @@
                 label="Proyectos"
                 v-model="projectsIdsSelected"
                 append-icon="mdi-magnify"
-                disabled
-                placeholder="DESACTIVADO - filtro pendiente de refactor"
+                :disabled="!activeFilters"
+                @click:append="assignIdsFromTextField(2)"
               >
               </v-text-field>
             </v-col>
@@ -146,6 +146,15 @@
           </v-card>
         </div>
       </v-dialog>
+
+      <proyectoSelector
+          :dialogProyectoSelector.sync="projectsFilterDialog"
+          :proyectoSelected.sync="projectsSelected"
+          :singleSelection="false"
+          @cancel="projectsFilterDialog = false;"
+          @save="saveProyectoSelector"
+          class="elevation-2"
+      />
 
       <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="75%">
         <v-card tile>
@@ -289,7 +298,7 @@
       </v-card-actions>
 
       <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
-      <div class="pa-5">
+      <div class="pa-5" v-if="this.productivityReports.length > 0">
         <v-card v-for="report in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
           <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
@@ -303,21 +312,27 @@
                     <th>Proyecto</th>
                     <th>Cliente</th>
                     <th v-show="withActivity">Actividad</th>
-                    <th> Mes</th>
-                    <th></th>
-                    <th></th>
+                    <th>Mes</th>
                   </tr>
                 </thead>
-                <tbody v-for="mes in report.mesesImputados" :key="mes.idMes">
-                    <tr v-for="imputacion in mes.imputacionesMes" :key="imputacion.idProyecto">
+                <tbody>
+                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index">
                       <td>{{ imputacion.unidadEjecucion }}</td>
                       <td>{{ imputacion.idProyectoPadre }}</td>
                       <td>{{ imputacion.idProyecto }}</td>
                       <td>{{ imputacion.proyecto}}</td>
                       <td>{{ imputacion.cliente }}</td>
                       <td v-show="withActivity">{{ imputacion.actividad }}</td>
-                      <td v-for="totalHoras in mes.imputacionesMes" :key="totalHoras.uuid">
-                        {{ totalHoras.horasTotalSemana }}
+                      <td>
+                        <table><tr>
+                          <td v-for="(imputacionMes,indexM) in imputacion.imputacionesMes" :key="indexM">
+                            <table><tr>
+                              <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH">
+                                {{ totalHoras.totalHoras }}
+                              </td>
+                            </tr></table>
+                          </td>
+                        </tr></table>
                       </td>
                     </tr>
                 </tbody>
@@ -335,8 +350,13 @@ import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from '@/mixins/validations'
+import proyectoSelector from "@/components/ProyectoSelector";
+import {gestionarAvisos} from "@/mixins/gestionAvisos";
 
 export default {
+  components: {
+    proyectoSelector
+  },
   name: 'informeProductividad',
   data () {
     return {
@@ -359,6 +379,7 @@ export default {
       projects: [],
       projectsSelected: [],
       projectsIdsSelected: [],
+      projectsFilterDialog: false,
       productivityReports: [],
       fechaInicio: '',
       fechaInicioAux: '',
@@ -403,6 +424,10 @@ export default {
     }
   },
   methods: {
+    saveProyectoSelector(item) {
+      this.projectsSelected = item
+      this.assignIdsFromFilter(2)
+    },
     assignIdsFromFilter(filter){
       switch (filter){
         case 1:
@@ -413,6 +438,11 @@ export default {
           }
           break
         case 2:
+          this.projectsFilterDialog = false
+          this.projectsIdsSelected = []
+          for (let project of this.projectsSelected){
+            this.projectsIdsSelected.push(project.idProyecto)
+          }
           break
         case 3:
           this.executionUnitsFilterDialog = false
@@ -430,6 +460,7 @@ export default {
           break
         default:
           console.log("invalid filter")
+          console.log(filter)
       }
     },
     assignIdsFromTextField(filter){
@@ -447,6 +478,8 @@ export default {
         case 2:
           idsSelected = this.projectsIdsSelected
           filtersData = this.projects
+          this.projectsSelected = []
+          this.projectsFilterDialog = true
           break
         case 3:
           idsSelected = this.executionUnitsIdsSelected;
@@ -548,7 +581,7 @@ export default {
           fechaInicio: this.fechaInicioAux,
           fechaFin: this.fechaFinAux,
           idsCiaEmpleados: (this.employeesIdsCiaSelected).toString(),
-          idsProyecto: (this.projectsIdsSelected).toString(),
+          idsProyectos: (this.projectsIdsSelected).toString(),
           idsUnidadesEjecucion: (this.executionUnitsIdsSelected).toString(),
           conActividad: this.withActivity,
           idsTiposActividad: (this.activitiesIdsSelected).toString()
@@ -559,8 +592,13 @@ export default {
           .then((response) => {
             console.log(response)
             this.productivityReports = response.data
+            if (response.data.length === 0) {
+              this.productivityReports
+              gestionarAvisos('warning', this.$t('tNoDataFound'))
+            }
           })
           .catch((error) => {
+            gestionarAvisos('warning', this.$t('tNoDataFound'))
             console.log(error)
           })
       }

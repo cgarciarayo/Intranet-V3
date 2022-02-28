@@ -3,12 +3,13 @@ package es.futurespace.intranet.dto.ia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import java.util.List;
+import java.util.Objects;
 
 public class InformesProductividadDTO {
 
     private EmEmpleados empleado;
 
-    private List<ImputacionesMesDTO> mesesImputados;
+    private List<ImputacionesSemanalesDTO> imputacionesSemanales;
 
     public EmEmpleados getEmpleado() {
         return empleado;
@@ -18,19 +19,32 @@ public class InformesProductividadDTO {
         this.empleado = empleado;
     }
 
-    public List<ImputacionesMesDTO> getMesesImputados() {
-        return mesesImputados;
+    public List<ImputacionesSemanalesDTO> getImputacionesSemanales() {
+        return imputacionesSemanales;
     }
 
-    public void setMesesImputados(List<ImputacionesMesDTO> mesesImputados) {
-        this.mesesImputados = mesesImputados;
+    public void setImputacionesSemanales(List<ImputacionesSemanalesDTO> imputacionesSemanales) {
+        this.imputacionesSemanales = imputacionesSemanales;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        InformesProductividadDTO that = (InformesProductividadDTO) o;
+        return Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getImputacionesSemanales(), that.getImputacionesSemanales());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getEmpleado(), getImputacionesSemanales());
     }
 
     @Override
     public String toString() {
         return "InformesProductividadDTO{" +
                 "empleado=" + empleado +
-                ", mesesImputados=" + mesesImputados +
+                ", imputacionesSemanales=" + imputacionesSemanales +
                 '}';
     }
 }

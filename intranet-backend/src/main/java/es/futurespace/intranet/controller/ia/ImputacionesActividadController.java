@@ -3,7 +3,9 @@ package es.futurespace.intranet.controller.ia;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsonorg.JSONArrayDeserializer;
 import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
+import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -209,13 +211,9 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
-    @PostMapping(value = "/ia/save-ia",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIA(@RequestParam Date fechaInicio,
-                                          @RequestParam Date fechaFin,
-                                          @RequestParam Integer idCiaEmpleado,
-                                          @RequestParam Integer idEstado,
-                                          @RequestBody List<List<Float>> data) throws IntranetException {
+    @PostMapping(value = "/ia/save-ia", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones) throws IntranetException {
+
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
@@ -230,8 +228,7 @@ public class ImputacionesActividadController {
             DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
             //Date fechaInicioDate = (Date) df.parse(String.valueOf(fechaInicio));
             //Date fechaFinDate = (Date) df.parse(String.valueOf(fechaFin));
-            boolean saveIA = imputacionesActividadService.saveIA(idCiaEmpleado, fechaInicio, fechaFin, idEstado, data.get(0).stream().map(Float::intValue).collect(Collectors.toList()),
-                    data.get(1).stream().map(Float::intValue).collect(Collectors.toList()), data.get(2).stream().map(Float::intValue).collect(Collectors.toList()), data.get(3).stream().map(Float::intValue).collect(Collectors.toList()), data.get(4), data.get(5), data.get(6), data.get(7), data.get(8), data.get(9), data.get(10));
+            boolean saveIA = imputacionesActividadService.saveIA(imputaciones);
             return new ResponseEntity<>(saveIA, httpStatus);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -495,43 +492,43 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-//
-//    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
-//                                                                              @RequestParam Date fechaFin,
-//                                                                              @RequestParam (required=false)
-//                                                                                          List<Integer> idsCiaEmpleados,
-//                                                                              @RequestParam (required=false)
-//                                                                                          List<Integer> idsProyectos,
-//                                                                              @RequestParam (required=false)
-//                                                                                          List<Integer> idsUnidadesEjecucion,
-//                                                                              @RequestParam boolean conActividad,
-//                                                                              @RequestParam (required=false)
-//                                                                                          List<Integer> idsTiposActividad)
-//            throws IntranetException {
-//
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        HttpStatus httpStatus = HttpStatus.OK;
-//
-//        if (userLoggedIn == null) {
-//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-//        }
-//        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
-//                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
-//
-//        try{
-//            List<Object> informes = imputacionesActividadService.getProductivityReportOnDateRange
-//                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
-//                    idsTiposActividad);
-//            return new ResponseEntity<>(informes, httpStatus);
-//
-//        } catch (Exception e){
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally{
-//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-//        }
-//    }
+
+    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<InformesProductividadDTO>> getInformeProductividad (@RequestParam Date fechaInicio,
+                                                                              @RequestParam Date fechaFin,
+                                                                              @RequestParam (required=false)
+                                                                                          List<Integer> idsCiaEmpleados,
+                                                                              @RequestParam (required=false)
+                                                                                          List<Integer> idsProyectos,
+                                                                              @RequestParam (required=false)
+                                                                                          List<Integer> idsUnidadesEjecucion,
+                                                                              @RequestParam boolean conActividad,
+                                                                              @RequestParam (required=false)
+                                                                                          List<Integer> idsTiposActividad)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
+
+        try{
+            List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
+                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
+                    idsTiposActividad);
+            return new ResponseEntity<>(informes, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
 
     /**

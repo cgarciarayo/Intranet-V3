@@ -70,17 +70,11 @@ function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado){
     })
 }
 
-function saveIA(fechaInicio, fechaFin, idCiaEmpleado, idEstado, data){
+function saveIA(imputacionActividad){
     return AXIOS({
         method: 'post',
         url: '/api/ia/save-ia',
-        params:{
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin,
-            idCiaEmpleado: idCiaEmpleado,
-            idEstado: idEstado,
-        },
-        data:data,
+        data: imputacionActividad,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

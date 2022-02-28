@@ -71,6 +71,18 @@ public final class Constants {
             " sign in with date and time [{}]. As it has a duration longer than the notification threshold and the " +
             "notification period has passed, another notification is sent to him";
 
+    /////////////////////////////////////////////////Migracion de fichajes////////////////////////////////////////////
+    public static final String INSERT_PERIODO_IA = "INSERT INTO `IA_PERIODO_IMPUTACIONES` (`idCiaEmpleado`, `fechaInicio`," +
+            " `fechaFin`, `idEstadoImputacion`, `idCiaUsuarioAlta`, `fechaAlta`, `idCiaUsuarioModi`,`fechaModi`) VALUES ('";
+    public static final String INSERT_IA_PROYECTO = "INSERT INTO `IA_IMPUTACIONES_PROYECTO` (`idPeriodoImputacion`, " +
+            "`idProyecto`, `idTipoActividad`, `idEstadoImputacion`, `observaciones`, `idCiaValidador`, `fechaAlta`, " +
+            "`idCiaUsuarioAlta`, `idCiaUsuarioModi`,`fechaModi`) VALUES ";
+    public static final String INSERT_HORAS_IA = "INSERT INTO `IA_IMPUTACIONES_HORAS` (`idImputacionProyecto`, " +
+            "`fechaImputacion`, `horasImputadas`, `idCiaUsuarioAlta`, `fechaAlta`, `idCiaUsuarioModi`, `fechaModi`) VALUES";
+    public static final String SEPARADOR = "','";
+    public static final String FIN_SENTENCIA = "');";
+    public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
+
     private Constants() {
     }
 }
