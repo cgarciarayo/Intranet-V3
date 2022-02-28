@@ -773,7 +773,9 @@ const messages = {
     e1825:'Numero de tarjeta para usuario externo no valido',
     e1826:'La tarjeta de usuario externo ya existe',
     e1829:'La tarjeta introducida pertenece a otro empleado',
-    e1900:'El proyecto no se ha encontrado y no se pueden obtener sus validadores',
+
+    // ====== Módulo rentabilidad (1900 - 1999) ======
+    e1900:'Se ha producido un error al intentar guardar los datos de ejecución',
 
 
 }

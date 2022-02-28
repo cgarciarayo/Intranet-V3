@@ -133,20 +133,20 @@ public enum ErroresEnum {
     ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369","Error getting pagination data from frontend"),
 
-    SendingMailError("1305","Se ha producido un error al enviar un correo"),
-    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
-    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
-    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
-            "La suma del Grado de Avance debe ser del 100%."),
-    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
-    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
-    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
-    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
-    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
-    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
-    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
-    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
-    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
+//    SendingMailError("1305","Se ha producido un error al enviar un correo"),
+//    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
+//    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
+//    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
+//            "La suma del Grado de Avance debe ser del 100%."),
+//    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
+//    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
+//    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
+//    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
+//    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
+//    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
+//    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
+//    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
+//    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
 
 
     //Modulo Solicitudes (1400 - 1499)
@@ -338,7 +338,10 @@ public enum ErroresEnum {
     EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
     LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
     CARD_NOT_FOUND("1828", "Employee card not found"),
-    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists");
+    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists"),
+
+    //Modulo rentabilidad (1900- 1999)
+    EXECUTION_DATA_SAVE_ERROR("1900","Error when try to save or update an execution data register");
 
 
     private final String code;

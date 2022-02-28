@@ -736,7 +736,9 @@ const messages = {
     e1825:'Invalid external user card id',
     e1826:'External user card already exists',
     e1829:'This card is assigned to another employee',
-    e1900:'Project not found and can not get its validators',
+
+    // ====== Módulo rentabilidad (1900 - 1999) ======
+    e1900:'An error occurred while trying to save execution data',
 }
 
 export default messages

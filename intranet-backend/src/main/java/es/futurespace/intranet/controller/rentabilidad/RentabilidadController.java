@@ -1,4 +1,5 @@
 package es.futurespace.intranet.controller.rentabilidad;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -122,14 +123,14 @@ public class RentabilidadController {
 
     @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<RtEjecuciones>> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
+    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
-            List<RtEjecuciones> result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
+            EjecucionesProyectoDTO result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
             return ResponseEntity.ok()
                     .body(result);
         }
@@ -151,14 +152,14 @@ public class RentabilidadController {
 
     @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecucionesByIdProyecto(@RequestBody List<RtEjecuciones> ejecuciones){
+    public ResponseEntity<Integer> saveEjecucionesByIdProyecto(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
-            ejecucionesService.saveEjecucionesByIdProyecto(ejecuciones);
+            ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
             return ResponseEntity.ok()
                     .body(1);
         }

@@ -23,7 +23,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      * @return un objeto RtEjecuciones
      */
     @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idEjecucion = :idEjecucion ")
-    RtEjecuciones getEjecucionById(@Param("idEjecucion") int idEjecucion);
+    RtEjecuciones getEjecucionById(@Param("idEjecucion") Integer idEjecucion);
 
     /**
      * Método para obtener la lista de ejecuciones de un proyecto
@@ -31,8 +31,44 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      * @return la lista con las ejecuciones para ese proyecto
      */
     @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto ")
-    List<RtEjecuciones> getEjecucionesByIdProyecto(@Param("idProyecto") int idProyecto);
+    List<RtEjecuciones> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Método para obtener las ejecuciones de un proyecto para un determinado tipo de rentabilidad
+     * @param idProyecto el id del proyecto
+     * @param idTipoRentabilidad el id del tipo de rentabilidad
+     * @return la lista de ejecuciones encontradas
+     */
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND " +
+            "re.idTipoCalculoRentabilidad = :idTipoRentabilidad ORDER BY re.mes")
+    List<RtEjecuciones> getEjecucionesByIdProyectoAndIdTipoRentabilidad(@Param("idProyecto") Integer idProyecto,
+                                                                        @Param("idTipoRentabilidad") Integer idTipoRentabilidad);
 
 
+    /**
+     * Método para obtener el registro de rentabilidad de un proyecto en funcion del mes y el tipo de rentabilidad
+     * @param idProyecto el id del proyecto
+     * @param idTipoRentabilidad el id del tipo de rentabilidad
+     * @param mesEjecucion el mes de ejecución como un java.sql.date en formato yyyy-MM-01
+     * @return el objeto RtEjecuciones encontrado
+     */
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND " +
+            "re.idTipoCalculoRentabilidad = :idTipoRentabilidad AND re.mes = :mesEjecucion")
+    RtEjecuciones getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(@Param("idProyecto") Integer idProyecto,
+                                                                              @Param("idTipoRentabilidad") Integer idTipoRentabilidad,
+                                                                              @Param("mesEjecucion") Date mesEjecucion);
+
+    /**
+     * Método para actualizar el valor de un registro de la tabla ejecuciones
+     * @param idEjecucion el id del registro
+     * @param valor el nuevo valor
+     * @param idCiaUsuarioModi el código del empleado que hace la modificación
+     */
+    @Modifying
+    @Query("UPDATE RtEjecuciones rt SET rt.valor = :valor, rt.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE rt.idEjecucion = :idEjecucion")
+    void updateValorRtEjecucion(@Param("idEjecucion") Integer idEjecucion,
+                                @Param("valor") Float valor,
+                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }
