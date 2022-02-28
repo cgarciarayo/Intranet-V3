@@ -18,16 +18,18 @@ public class RentabilidadProyectoDTO {
     private Float rentabilidadMinimaObjetivo;
     private Float rentabilidadInicial;
     private Float rentabilidadActualFinal;
+    private String rentabilidad;
     private String estado;
 
     /** Contructor por defecto **/
     public RentabilidadProyectoDTO() {
     }
     /** Coonstructor con parámetros**/
-    public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion, String fechaInicio,
-                                   String fechaFin, Boolean activo, Integer codigoPadre, String cliente, Float valorOferta,
+    public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion,
+                                   String fechaInicio, String fechaFin, Boolean activo,
+                                   Integer codigoPadre, String cliente, Float valorOferta,
                                    Float rentabilidadMinimaObjetivo, Float rentabilidadInicial,
-                                   Float rentabilidadActualFinal, String estado) {
+                                   Float rentabilidadActualFinal, String rentabilidad, String estado) {
         this.codigo = codigo;
         this.nombre = nombre;
         this.unidadEjecucion = unidadEjecucion;
@@ -40,8 +42,10 @@ public class RentabilidadProyectoDTO {
         this.rentabilidadMinimaObjetivo = rentabilidadMinimaObjetivo;
         this.rentabilidadInicial = rentabilidadInicial;
         this.rentabilidadActualFinal = rentabilidadActualFinal;
+        this.rentabilidad = rentabilidad;
         this.estado = estado;
     }
+
     /** Setters and Getters**/
     public Integer getCodigo() {
         return codigo;
@@ -139,6 +143,14 @@ public class RentabilidadProyectoDTO {
         this.rentabilidadActualFinal = rentabilidadActualFinal;
     }
 
+    public String getRentabilidad() {
+        return rentabilidad;
+    }
+
+    public void setRentabilidad(String rentabilidad) {
+        this.rentabilidad = rentabilidad;
+    }
+
     public String getEstado() {
         return estado;
     }
@@ -153,12 +165,12 @@ public class RentabilidadProyectoDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RentabilidadProyectoDTO that = (RentabilidadProyectoDTO) o;
-        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(activo, that.activo) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(estado, that.estado);
+        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(activo, that.activo) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(rentabilidad, that.rentabilidad) && Objects.equals(estado, that.estado);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, activo, codigoPadre, cliente, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, estado);
+        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, activo, codigoPadre, cliente, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, rentabilidad, estado);
     }
 
     /**toString **/
@@ -177,6 +189,7 @@ public class RentabilidadProyectoDTO {
                 ", rentabilidadMinimaObjetivo=" + rentabilidadMinimaObjetivo +
                 ", rentabilidadInicial=" + rentabilidadInicial +
                 ", rentabilidadActualFinal=" + rentabilidadActualFinal +
+                ", rentabilidad='" + rentabilidad + '\'' +
                 ", estado='" + estado + '\'' +
                 '}';
     }
