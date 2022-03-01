@@ -56,6 +56,7 @@ import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidadAdmin from "@/views/proyectos/ConsultaRentabilidadAdmin";
 import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
 import ConsultaRentabilidadRT from "../views/proyectos/ConsultaRentabilidadRT";
+import RentabilidadMensualIngresos from "../views/proyectos/RentabilidadMensualIngresos";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -339,7 +340,7 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
         name: 'consultaRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: RentabilidadMensualIngresos,
         meta: { requiresAuth: true, title:i18n.t('tMonthlyIncomeDistribution')  }
       },
       {
