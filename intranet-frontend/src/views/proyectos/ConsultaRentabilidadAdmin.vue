@@ -244,9 +244,9 @@
             :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.estado`]="{ item }">
-            <v-chip :color="getColor(item.estado)" dark>
-              {{ item.estado }}
+          <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+            <v-chip :color="getColor(item.rentabilidad)" dark>
+              {{ item.rentabilidadActualFinal }}
             </v-chip>
           </template>
 
@@ -466,7 +466,7 @@ export default {
         { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: true, filterable: true, width: '9%' },
         { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: true, filterable: true, width: '11%' },
         { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lState'), value: 'estado', align: 'center', sortable: false, filterable: true, width: '3%' },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
@@ -478,6 +478,7 @@ export default {
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '5%' },
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
