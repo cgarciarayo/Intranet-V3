@@ -261,4 +261,48 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                            @Param("idProyecto") Integer idProyecto,
                                                            @Param("idTipoActividad") Integer idTipoActividad);
 
+
+    /**Consultar los id de la imputacion a un proyecto por el id del periodo de imputación**/
+    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
+            "AND ia.idProyecto IN (:idProyectosRT)")
+    List<Integer> getIdImputacionProyectoByProyectosAndIdImputacion(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
+                                    @Param("idProyectosRT") List <Integer> idProyectosRT);
+
+    /**Consultar los id de la imputacion a un proyecto por el id del periodo de imputación**/
+    @Query(value = "SELECT ia.idProyecto FROM IaImputacionesProyectos ia WHERE ia.idProyecto IN (:idProyectosRT) AND ia.idPeriodoImputacion IN (:idPeriodosImputaciones)")
+    List<Integer> getIdProyectosImputadosByIdProyecto(@Param("idProyectosRT") List<Integer> idProyectosRT, @Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones);
+
+    /**
+     * Query para actualizar el estado de una imputación
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @param idEstadoImputacion id del estado de la imputación
+     */
+    @Modifying
+    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
+            " ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                @Param("idEstadoImputacion") Integer idEstadoImputacion);
+    /**
+     * Query para actualizar el estado de todas las imputaciones de un periodo excepto la rechazada
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @param idEstadoImputacion id del estado de la imputación
+     */
+    @Modifying
+    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputacion AND ia.idImputacionProyecto NOT IN (:idImputacionProyecto)")
+    Integer validateImputacionProyectoByIdPeriodo(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                                  @Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                  @Param("idEstadoImputacion") Integer idEstadoImputacion);
+    /**Query para obtener el id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto**/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")
+    Integer getIdPeriodoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
+
+    /**
+     *
+      * @param idPeriodoImputacion
+     * @return lista con los estados de las imputaciones
+     */
+    @Query(value = "SELECT ia.idEstadoImputacion FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion ")
+    List<Integer> getEstadosImputacionesByIdPeriodo(@Param("idPeriodoImputacion") Integer idPeriodoImputacion);
+
 }

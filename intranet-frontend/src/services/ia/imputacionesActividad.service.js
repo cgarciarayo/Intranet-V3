@@ -18,7 +18,9 @@ export const imputacionesActividadService = {
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
     getEstadosImputacionesEmpleadosRT,
-    AllIAsEmployeesStateAdmin
+    AllIAsEmployeesStateAdmin,
+    getIAsByWeekForValidation,
+    validateIA
 }
 
 function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList){
@@ -334,6 +336,35 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado){
             estado: estado
         },
         data: rts,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getIAsByWeekForValidation (fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/validacionDeImputaciones',
+        params: {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function validateIA (ia, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/validarImputacion',
+        params: {
+            estado: estado,
+        },
+        data: ia,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

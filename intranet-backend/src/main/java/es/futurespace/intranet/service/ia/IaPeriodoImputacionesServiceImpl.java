@@ -9,15 +9,31 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.SecurityUtils;
 import javafx.util.Pair;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
+
 @Service
 public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesService {
+
+    private static final Logger log = LogManager.getLogger(IaPeriodoImputacionesServiceImpl.class);
+    private static final Integer PENDIENTE=1;
+    private static final Integer VALIDADA=3;
+    private static final Integer RECHAZADA=4;
 
     @Autowired
     IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository;
@@ -29,6 +45,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     IaImputacionesHorasRepository imputacionesHorasRepository;
     @Autowired
     ImputacionesProyectosRepository imputacionesProyectosRepository;
+    @Autowired
+    ProyectoRepository proyectosRepository;
 
     private List<IaPeriodoImputaciones> ias;
 
@@ -132,4 +150,158 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 throw e;
             }
     }
+
+    /**
+     * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<Integer, Map<Integer,List<IaImputacionesHoras>>> getImputacionesPendientesValidacion (Date fechaInicio, Date fechaFin) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkRTPermissions();
+//        Definir constantes para los estados de las imputaciones
+        List <Integer> idPeriodosImputaciones =  periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, 1);
+        List <Integer> idProyectosRT = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+        List <Integer> idImputacionesProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones,idProyectosRT);
+
+        Map<Integer,List<IaImputacionesHoras>> mapIdEmpleadoImputaciones;
+        Map<Integer, Map<Integer,List<IaImputacionesHoras>>> result = new TreeMap<>();
+
+// Selecciono los proyectos de los que soy RT y que aparecen en el periodo de imputación
+
+        List<Integer>  idProyectosPeriodo = imputacionesProyectosRepository.getIdProyectosImputadosByIdProyecto(idProyectosRT, idPeriodosImputaciones);
+
+        for(Integer idProyecto : idProyectosPeriodo){
+            mapIdEmpleadoImputaciones = new TreeMap();
+            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(idProyecto, idImputacionesProyectos);
+
+            for(Integer idEmpleado :  idEmpleadosProyecto){
+                List<IaImputacionesHoras> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
+                mapIdEmpleadoImputaciones.put(idEmpleado, iaHorasEmpleado);
+            }
+            result.put(idProyecto, mapIdEmpleadoImputaciones);
+        }
+
+        return result;
+    }
+
+    /**
+     * Método para actualizar el estado de las imputaciones a validadas
+     * @param idImputacionProyecto id de la imputación a un proyecto determinado
+     * @return imputacion al proyecto
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public void validateIAByIdImputacionProyecto (List<Integer> idImputacionProyecto, Boolean estado) throws IntranetException {
+
+        try{
+            Integer numeroRegistros = 0;
+            if(idImputacionProyecto!=null){
+                if(estado ==true) {
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, VALIDADA);
+                    checkPeriodValidations(imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto));
+                }else {
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA);
+                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, PENDIENTE);
+                    log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
+                }
+                log.info("Número de registros actualizados: {} ", numeroRegistros);
+            }
+//           Heemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
+//            en el caso de que todas esten validadas, ese periodo se valide automáticamente o que si se
+//            rechaza el resto de imputaciones de ese periodo vuelvan a pendientes de validar
+
+        }catch (Exception e) {
+            throw e;
+        }
+    }
+
+    //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de manager
+     * @throws IntranetException cuando no tiene permisos de manager
+     */
+    private void checkManagerPermissions() throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de Jefe Proyecto ni de administrador
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+    /**
+     * Método para comprobar si el empleado tiene rol de director o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkDirectorOrAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+    /**
+     * Método para actualizar e estado de un periodo de validación
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkPeriodValidations(Integer idPeriodo)throws IntranetException{
+        try{
+            Boolean todosOK = true;
+            List<Integer> estados = imputacionesProyectosRepository.getEstadosImputacionesByIdPeriodo(idPeriodo);
+            for (Integer id : estados){
+                if(id != VALIDADA){
+                    todosOK = false;
+                }
+            }
+            if(todosOK){
+                periodoImputacionesRepository.validatePeriodoById(idPeriodo, VALIDADA);
+            }
+        }catch (Exception e) {
+            throw e;
+        }
+    }
+
 }

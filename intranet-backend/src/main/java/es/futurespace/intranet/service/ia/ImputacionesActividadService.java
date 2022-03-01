@@ -5,14 +5,9 @@ import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
-import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
-import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 
-import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
@@ -73,5 +68,6 @@ public interface ImputacionesActividadService {
 
     Integer migrarDatosV2() throws IntranetException;
 
-List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> empleados);
+    List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> empleados);
+
 }

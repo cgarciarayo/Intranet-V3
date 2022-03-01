@@ -206,6 +206,26 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                     @Param("fechaFin") Date fechaFin,
                                                                     @Param("idManager") List<Integer> idManager,
                                                                     @Param("idRT") List<Integer> idRT);
+
+    /**Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado**/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion = :idEstadoImputacion")
+    List<Integer> getIdPeriodoImputacionByDatesAndState(@Param("fechaInicio") Date fechaInicio,
+                                   @Param("fechaFin") Date fechaFin,
+                                   @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+    /**Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado**/
+    @Query(value = "SELECT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputacion)")
+    List<Integer> getIdEmpleadosByIdsPeriodos(@Param("idPeriodosImputacion") List<Integer> idPeriodosImputacion);
+
+    /**
+     * Query para actualizar el estado de una imputación
+     * @param idPeriodoImputacion id de IaImputacionesProyectos
+     * @param idEstadoImputacion id del estado de la imputación
+     */
+    @Modifying
+    @Query(value = "UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputacion")
+    Integer validatePeriodoById(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                           @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
 }
-
-

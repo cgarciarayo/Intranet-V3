@@ -1,20 +1,15 @@
 package es.futurespace.intranet.controller.ia;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsonorg.JSONArrayDeserializer;
 import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
 import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
-import es.futurespace.intranet.entity.ia.IaImputacionesDia;
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
@@ -24,23 +19,17 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.repository.query.Param;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import javax.persistence.criteria.CriteriaBuilder;
-import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -849,4 +838,72 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
     }
+
+    /**
+     /** Consulta IAs empleado con estado **/
+    @GetMapping(value = "/ia/validacionDeImputaciones",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Map<Integer, Map<Integer,List<IaImputacionesHoras>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
+                                                                                         @RequestParam java.sql.Date fechaFin) throws IntranetException{
+
+
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (empleadoLogeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            Map<Integer, Map<Integer,List<IaImputacionesHoras>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidacion(fechaInicio,fechaFin);
+            return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
+    /**
+     * POST /api/ia/validarImputacion
+     * metodo para actualizar el estado de una imputacion a proyecto a validada
+     * @param idImputacionProyecto id de la imputación
+     * @return
+     *  - ResponseEntity con status 201 (Created),
+     * 	- ResponseEntity con status 400 (Bad Request),
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PostMapping(value = "/ia/validarImputacion",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> validateIA (@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+//        log.info("[{}] {} - Validate IA with idImputacionProyecto: {} ",
+//                userLoggedIn, RequestMethod.GET, idImputacionProyecto);
+
+        try{
+            List <Integer> listaIdImputacion = new ArrayList<>();
+            for(IaImputacionesHoras ia : ias){
+                if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())){
+                    listaIdImputacion.add(ia.getIdImputacionProyecto());
+                }
+            }
+
+            iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado);
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 }

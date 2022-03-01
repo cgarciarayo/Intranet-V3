@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -114,4 +115,27 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     @Transactional
     @Query(value = "DELETE FROM IaImputacionesHoras ia WHERE ia.idImputacionProyecto = :idImputacionProyecto")
     void deleteIaImputacionHorasByIdImputacionProyecto (@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+
+    /****/
+    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.idProyecto = :idProyecto ")
+    List<IaImputacionesHoras> getIAsEmployeesByIdProyecto(@Param("idProyecto") Integer idProyecto);
+
+
+    /** **/
+    @Query(value =  "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idCiaEmpleado FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.idProyecto = :idProyecto  " +
+            "AND ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    List<Integer> getEmployeesIdByIdProyectoAndProyectoImputado(@Param("idProyecto") Integer idProyecto, @Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
+
+    /** **/
+    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.proyecto.idProyecto = :idProyectosRT  " +
+            "AND ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    List<IaImputacionesHoras> getIAsByIdProyectoAndIdImputacionProyecto(@Param("idProyectos") Integer idProyecto, @Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
+
+    /**Consultar todas las imputaciones de un empleado en unas imputaciones a proyectos determinados**/
+    @Query(value="SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.idImputacionProyecto IN (:idImputacionProyecto) AND ia.imputacionProyecto.idProyecto = :idProyecto")
+    List<IaImputacionesHoras> getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                      @Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                                                      @Param("idProyecto") Integer idProyecto);
 }

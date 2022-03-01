@@ -63,7 +63,7 @@ public class NavBarController {
     private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "Empleados", false, "consultas.consultaEmpleadoIA");
 
     /*Validacion*/
-    private final SubMenu validacion = new SubMenu("validacion", "Validación", false, "proyectoImputado");
+    private final SubMenu validacionIAs = new SubMenu("validacionIAs", "Validación", false, "proyectoImputado");
 
     /*Administración*/
     private final SubMenu administracion = new SubMenu("administracion", "Administración", false, "listaImputaciones");
@@ -303,7 +303,7 @@ public class NavBarController {
         consultas.subOpcion.add(consultaPL);
         menuIA.subMenu.add(consultas);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
@@ -385,7 +385,7 @@ public class NavBarController {
         navBar.add(menuSolicitudes);
 
         if (listaRoles.contains(ROLE_JEFE_PROYECTO))
-            menuIA.subMenu.add(validacion);
+            menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
@@ -413,7 +413,7 @@ public class NavBarController {
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaValidador);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
@@ -443,7 +443,7 @@ public class NavBarController {
         consultas.subOpcion.add(consultaPL);
         consultas.subOpcion.add(consultaValidador);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
         menuIA.subMenu.add(administracion);
         menuIA.subMenu.add(largoPlazo);
         menuIA.subMenu.add(consultaEstado);
