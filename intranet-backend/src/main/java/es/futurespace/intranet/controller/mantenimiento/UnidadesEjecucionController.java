@@ -248,13 +248,13 @@ public class UnidadesEjecucionController {
      */
     @GetMapping(value = "/unidadesEjecucionPorEmpleado",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
+    public ResponseEntity<List<CtUnidadesEjecucion>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         log.info(LOG_INFO + " GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Integer> idsUnidadesEjecucion = unidadesEjecucionService.getIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
+            List<CtUnidadesEjecucion> idsUnidadesEjecucion = unidadesEjecucionService.getUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);

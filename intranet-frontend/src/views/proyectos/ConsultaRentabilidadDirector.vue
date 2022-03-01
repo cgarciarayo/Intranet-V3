@@ -102,7 +102,7 @@
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
                 readonly
-                append-icon="search"
+                append-icon="mdi-magnify"
                 @click="dialogProyectoSelector = true"
                 @click:clear="selectedProyectoId=[], selectedProyecto=[]"
             >
@@ -110,6 +110,7 @@
             <proyecto-selector
                 :dialog-proyecto-selector.sync="dialogProyectoSelector"
                 :proyecto-selected.sync="selectedProyecto"
+                :proyectos-list.sync="proyectos"
                 @cancel="dialogProyectoSelector=false"
                 @save="saveProyectoSelector"
             />
@@ -171,10 +172,12 @@
                 @click:clear="selectedCliente=[], selectedClienteId=[]"
             >
             </v-text-field>
-            <cliente-selector
+            <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogClienteSelector"
                 :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
+                :clientesList.sync="clientes"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
                 @save="saveClienteSelector"
             />
           </v-col>
@@ -214,28 +217,25 @@
           </v-checkbox>
         </v-card-title>
         <v-card-subtitle>
-          <v-card-subtitle>
-            <v-row>
-              <v-col class="text-center">
-                {{  this.rent.baja }}
-                <span style="background-color:#F44336; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{  this.rent.media }}
-                <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{ this.rent.buena }}
-                <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-icon @click="dialogInfoLeyendaEstado=true">
-                mdi-help
-              </v-icon>
-            </v-row>
-          </v-card-subtitle>
-
-
+          <v-row>
+            <v-col class="text-center">
+              {{  this.rent.baja }}
+              <span style="background-color:#F44336; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  this.rent.media }}
+              <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ this.rent.buena }}
+              <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-icon @click="dialogInfoLeyendaEstado=true">
+              mdi-help
+            </v-icon>
+          </v-row>
         </v-card-subtitle>
+
         <v-data-table
             class="tabla"
             :headers="headersProyectoRentabilidad"
@@ -244,9 +244,9 @@
             :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.estado`]="{ item }">
-            <v-chip :color="getColor(item.estado)" dark>
-              {{ item.estado }}
+          <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+            <v-chip :color="getColor(item.rentabilidad)" dark>
+              {{ item.rentabilidadActualFinal }}
             </v-chip>
           </template>
 
@@ -351,13 +351,13 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import empleadoSelector from "@/components/EmpleadoSelector"
 import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service";
 
 export default {
   name: 'consultaRentabilidadDirector',
@@ -365,7 +365,7 @@ export default {
     empleadoSelector,
     UnidadesEjecucionSelector,
     proyectoSelector,
-    clienteSelector,
+    ClientesSelectorWithFrontPagination,
   },
   data() {
     return {
@@ -422,11 +422,11 @@ export default {
       dialogClienteSelector: false,
 
       //Selected Data in the dialogs
-      selectedUE: null,
-      selectedProyecto: null,
-      selectedCliente: null,
-      selectedRC: null,
-      selectedRT: null,
+      selectedUE: [],
+      selectedProyecto: [],
+      selectedCliente: [],
+      selectedRC: [],
+      selectedRT: [],
 
       //Selected data in form
       selectedIds: [],
@@ -440,6 +440,8 @@ export default {
       unidadesEjecucion: [],
       responsableComercial: [],
       responsableTecnico: [],
+      proyectos: [],
+      clientes: [],
 
       //Filtros proyectos activos
       projectsFilterValueRentabilidad: false,
@@ -470,7 +472,7 @@ export default {
         { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: true, filterable: true, width: '9%' },
         { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: true, filterable: true, width: '11%' },
         { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lState'), value: 'estado', align: 'center', sortable: false, filterable: true, width: '3%' },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
@@ -482,6 +484,7 @@ export default {
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '5%' },
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
@@ -502,83 +505,45 @@ export default {
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
     },
 
-    searchConsultaAdmin() {
-      this.buscar = true
-    },
-
     saveUESelector(unidadesEjecucion){
-      this.selectedUEId = []
       this.selectedUE = unidadesEjecucion
-      for (let ue of unidadesEjecucion) {
-        this.selectedUEId.push(ue.idUnidadEjecucion)
-      }
+      this.selectedUEId = unidadesEjecucion.map(x => x.idUnidadEjecucion)
       this.dialogUESelector = false
     },
 
     saveProyectoSelector(proyectos){
-      this.selectedProyectoId = []
       this.selectedProyecto = proyectos
-      for (let pr of proyectos) {
-        this.selectedProyectoId.push(pr.idProyecto)
-      }
+      this.selectedProyectoId = proyectos.map(x => x.idProyecto)
       this.dialogProyectoSelector = false
     },
 
     saveRTSelector(responsablesTecnicos){
-      this.selectedRTId = []
       this.selectedRT = responsablesTecnicos
-      for (let rt of responsablesTecnicos) {
-        this.selectedRTId.push(rt.idCiaEmpleado)
-      }
+      this.selectedRTId = responsablesTecnicos.map(x => x.idCiaEmpleado)
       this.dialogRTSelector = false
     },
 
     saveRCSelector(responsablesComerciales){
-      this.selectedRCId = []
       this.selectedRC = responsablesComerciales
-      for (let rc of responsablesComerciales) {
-        this.selectedRCId.push(rc.idCiaEmpleado)
-      }
+      this.selectedRCId = responsablesComerciales.map(x => x.idCiaEmpleado)
       this.dialogRCSelector = false
     },
 
     saveClienteSelector(clientes){
-      this.selectedClienteId = []
       this.selectedCliente = clientes
-      for (let cl of clientes) {
-        this.selectedClienteId.push(cl.idCliente)
-      }
+      this.selectedClienteId = clientes.map(x => x.idCliente)
       this.dialogClienteSelector = false
     },
 
     getEU() {
       this.unidadesEjecucion = []
-      let filteredActive = true;
-      unidadesEjecucionService.getEU(filteredActive)
+      unidadesEjecucionService.getListEUByEmployee()
           .then((response) => {
             this.unidadesEjecucion = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    getResponsableComercial() {
-      let idRolRC = 7
-      empleadosService.getEmployeesByIdRol(idRolRC)
-          .then((response) => {
-            this.responsableComercial = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    getResponsableTecnico() {
-      let idRolRT = 5
-      empleadosService.getEmployeesByIdRol(idRolRT)
-          .then((response) => {
-            this.responsableTecnico = response.data
+            if(this.unidadesEjecucion.length != 0){
+              let idsUE = this.unidadesEjecucion.map(element => element.idUnidadEjecucion)
+              this.getProyectos(idsUE)
+            }
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
@@ -586,20 +551,37 @@ export default {
           })
     },
 
-    getRentabilidadProyectos() {
-      consultasRentabilidadService.getRentabilidadProyectos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+    getProyectos(idsUE){
+      gestionProyectosService.getProjectsByIdsUE(idsUE)
           .then((response) => {
-            this.itemsProyectoRentabilidad = response.data.key
-            this.showProyectosRentabilidad = response.data.key.length != 0
-            this.itemsProyectoSinRentabilidad = response.data.value
-            this.showProyectosSinRentabilidad = response.data.value.length != 0
-            if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+            this.proyectos = response.data
+            if(this.proyectos.length != 0){
+              this.proyectos.forEach(element => {
+                if(this.responsableComercial.findIndex(x => x.idCiaEmpleado === element.idCiaRC) === -1)
+                  this.responsableComercial.push(element.responsableComercial)
+                if(this.responsableTecnico.findIndex(x => x.idCiaEmpleado === element.idCiaRT) === -1)
+                  this.responsableTecnico.push(element.responsableTecnico)
+                if(this.clientes.findIndex(x => x.idCliente === element.idCliente) === -1)
+                  this.clientes.push(element.cliente)
+              })
+            }
           })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+    },
+
+    getRentabilidadProyectos() {
+        consultasRentabilidadService.getRentabilidadDirector(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+        .then((response) => {
+          this.itemsProyectoRentabilidad = response.data.key
+          this.showProyectosRentabilidad = response.data.key.length != 0
+          this.itemsProyectoSinRentabilidad = response.data.value
+          this.showProyectosSinRentabilidad = response.data.value.length != 0
+          if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
+            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
     },
 
     getColor (estado) {
@@ -628,8 +610,6 @@ export default {
   },
   mounted() {
     this.getEU()
-    this.getResponsableComercial()
-    this.getResponsableTecnico()
   },
 }
 </script>

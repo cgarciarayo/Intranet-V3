@@ -73,6 +73,35 @@ public class RentabilidadController {
 
     }
 
+    /** Consulta Rentabilidad Administracion**/
+    @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
+                                                                                                         @RequestParam Date fechaFin,
+                                                                                                         @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                         @RequestParam(required = false) List<Integer> idsUnits,
+                                                                                                         @RequestParam(required = false) List<Integer> idsRT,
+                                                                                                         @RequestParam(required = false) List<Integer> idsRC,
+                                                                                                         @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+
+      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+      HttpStatus httpStatus = HttpStatus.OK;
+
+      if (userLoggedIn == null) {
+        throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+      }
+
+      try{
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio,fechaFin, idsProjects,
+                idsUnits, idsRT, idsRC, idsCliente);
+        return new ResponseEntity<>(list,httpStatus);
+
+      }catch (Exception e){
+        httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+        return new ResponseEntity<>(httpStatus);
+      }
+
+    }
+
     /** Consulta Rentabilidad Responsable Comercial**/
     @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,

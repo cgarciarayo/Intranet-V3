@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
+import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -37,14 +38,18 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     private final Environment env;
 
-    @Autowired
+    private final UnidadEjecucionRepository unidadEjecucionRepository;
+
+
+  @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepo,
-                                          RentabilidadService rentabilidadService, Environment env) {
+                                          RentabilidadService rentabilidadService, Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.proyectoRepo = proyectoRepo;
         this.rentabilidadService = rentabilidadService;
         this.env = env;
+        this.unidadEjecucionRepository = unidadEjecucionRepository;
     }
 
 
@@ -67,6 +72,28 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }catch (Exception e){
             throw e;
         }
+    }
+
+    /**Método de consulta Director **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
+                                                                                                  List<Integer> idsProjects,
+                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+      //comprobamos si tiene rol de admin o director
+      this.checkDirectorOrAdminPermissions();
+
+      if(idsUnits.isEmpty())
+        idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
+
+      try{
+        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
+                idsUnits, idsRT, idsRC, idsCliente);
+        return this.builderRentList(lista);
+
+      }catch (Exception e){
+        throw e;
+      }
     }
 
     /**Método de consulta Responsable Comercial **/

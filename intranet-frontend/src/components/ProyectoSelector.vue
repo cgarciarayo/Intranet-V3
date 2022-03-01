@@ -106,6 +106,7 @@ export default {
       rolesEmployee:{},
       esAdmin: false,
       esRC: false,
+      esDirector: false,
 
       elements: [],
       proyectos: [{}],
@@ -183,9 +184,12 @@ export default {
               this.retrieveProyectosByRC()
           }
       }else if(this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad'){
-            if(this.esRT){
+            if(this.esRT) {
               this.retrieveProyectosByRT()
-          }
+            }
+      }else if(this.$route.name === 'consultasProyectosDirectorRentabilidad'){
+        if(this.esDirector)
+          this.elements = this.proyectosList
       }else{
         this.retrieveProyectos()
       }
@@ -204,6 +208,8 @@ export default {
       for (let i =0; i<this.rolesEmployee.length; i++){
         if(this.rolesEmployee[i].idRol===1){ //rol de admin
           this.esAdmin= true
+        }else if(this.rolesEmployee[i].idRol===4){ //rol de Director
+          this.esDirector= true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
           this.esRT= true
         }else if(this.rolesEmployee[i].idRol===7){ //rol de RC

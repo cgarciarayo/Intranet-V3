@@ -357,9 +357,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * @return la lista de ids de unidades de ejecucion asociadas al empleado
 	 */
 	@Override
-	public List<Integer> getIdUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn){
+	public List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn){
 		try {
-			return unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado);
+			return unidadEjecucionRepository.findUnidadEjecucionByIdCiaDirector(idCiaEmpleado);
 		}catch(Exception e){
 			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
 			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

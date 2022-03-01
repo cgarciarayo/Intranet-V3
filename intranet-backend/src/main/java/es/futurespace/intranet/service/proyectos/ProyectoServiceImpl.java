@@ -445,6 +445,23 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+  /**
+   * Método para obtener la lista de los proyectos pertenecientes a una UE
+   * @param idsUE lista con los ids de las UE
+   * @return lista con los proyectos
+   */
+  public List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException{
+    String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    log.info("[{}] - Getting list of projects where idUEs are: {}",userLoggedIn, idsUE);
+    this.checkDirectorPermissions();
+    try{
+      return proyectoRepository.findProyectoByUE(idsUE);
+    }catch (Exception e){
+      log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+      errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+      throw e;
+    }
+  }
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
@@ -715,5 +732,19 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
-
+    /**
+     * Método para comprobar si el empleado tiene rol de director o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkDirectorPermissions()throws IntranetException{
+      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+      EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+      if (empleadoLogged.getRoles().stream().filter(
+              rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+              && empleadoLogged.getRoles().stream().filter(
+              rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+        log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+        throw new IntranetException(UNAUTHORIZED_ROL);
+      }
+    }
 }

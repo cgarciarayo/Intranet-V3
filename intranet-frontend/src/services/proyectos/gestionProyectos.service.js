@@ -8,6 +8,7 @@ export const gestionProyectosService = {
     getProjectsIdsByIdRT,
     getProjectsByIdRT,
     getProjectsByIdRC,
+    getProjectsByIdsUE,
     getAllEmployeesIdsByProjects,
 }
 
@@ -142,7 +143,19 @@ function getProjectsByIdRC (idRC) {
       }
   })
 }
-
+function getProjectsByIdsUE (idsUE) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/proyecto/getAllProjectsByIdsUE',
+    params: {
+      idsUE : idsUE.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 function getAllEmployeesIdsByProjects (projectsIds) {
     return AXIOS({
         method: 'get',
