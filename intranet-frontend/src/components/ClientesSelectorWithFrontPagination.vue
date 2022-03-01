@@ -42,6 +42,15 @@
               show-select
               class="elevation-1"
           >
+            <template v-slot:[`item.pais`]="{item}">
+              <div v-if="typeof item.pais === 'object'">
+                {{ item.pais.nombre }}
+              </div>
+              <div v-else>
+                {{ item.pais }}
+              </div>
+            </template>
+
             <!-- footer de la tabla-->
             <template v-slot:[`footer.page-text`]="props">
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
