@@ -134,9 +134,9 @@ const routes = [
       },
       {
         path: '/intranet/ia/validacion',
-        name: 'validacion',
+        name: 'validacionIAs',
         component: ValidacionIAs,
-        meta: { requiresAuth: true, title: i18n.t('tValidacion') }
+        meta: { requiresAuth: true, title: i18n.t('tValidacionIAs') }
       },
       // {
       //   path: '/intranet/ia/validacionManager',

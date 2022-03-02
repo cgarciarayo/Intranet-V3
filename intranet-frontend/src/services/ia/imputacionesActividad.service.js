@@ -5,6 +5,7 @@ export const imputacionesActividadService = {
     getIAPorSemana,
     getIARechazada,
     saveIA,
+    saveIALargoPlazo,
     getEmployeeIas,
     getStatusValidations,
     getActivityAllocationRequestQueryAdmin,
@@ -17,7 +18,9 @@ export const imputacionesActividadService = {
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
     getEstadosImputacionesEmpleadosRT,
-    AllIAsEmployeesStateAdmin
+    AllIAsEmployeesStateAdmin,
+    getIAsByWeekForValidation,
+    validateIA
 }
 
 function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList){
@@ -69,23 +72,48 @@ function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado){
     })
 }
 
-function saveIA(fechaInicio, fechaFin, idCiaEmpleado, idEstado, data){
+function saveIA(imputacionActividad){
     return AXIOS({
         method: 'post',
         url: '/api/ia/save-ia',
-        params:{
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin,
-            idCiaEmpleado: idCiaEmpleado,
-            idEstado: idEstado,
-        },
-        data:data,
+        data: imputacionActividad,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
+
+
+function saveIALargoPlazo(imputacionLargoPlazo){
+  return AXIOS({
+      method: 'post',
+      url: '/api/ia/save-iaLargoPlazo',
+      data: imputacionLargoPlazo,
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+
+/* function saveIALargoPlazo(fechaInicio, fechaFin, idCiaEmpleado, idEstado, data){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/save-iaLargoPlazo',
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idCiaEmpleado: idCiaEmpleado,
+            idEstado: idEstado,
+        },
+        data: data,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+} */
 
 function getProductivityReports (consult){
   return AXIOS({
@@ -303,6 +331,35 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado){
             estado: estado
         },
         data: rts,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getIAsByWeekForValidation (fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/validacionDeImputaciones',
+        params: {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function validateIA (ia, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/validarImputacion',
+        params: {
+            estado: estado,
+        },
+        data: ia,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
