@@ -66,6 +66,24 @@ function getRentabilidadRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, id
   })
 }
 
+function getRentabilidadRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/proyectos/rt',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+      idsProjects:  idsProjects.toString(),
+      idsClientes: idsClientes.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 
 function getEjecucionesByIdProyecto(idProyecto){
   return AXIOS({
