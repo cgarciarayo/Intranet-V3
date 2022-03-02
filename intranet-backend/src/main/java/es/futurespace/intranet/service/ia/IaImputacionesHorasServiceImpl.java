@@ -45,29 +45,12 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         return imputacionesHorasRepository.findAll();
     }
 
-
-    /**
-     * Guarda las imputaciones de Largo Plazo en un periodo de tiempo sin incluir los fines de semana
-     * @param idCiaEmpleado id del empleado para el que se va a imputar
-     * @param fechaInicio fecha de inicio del periodo de largo plazo en el que se va a imputar
-     * @param fechaFin fecha de fin del periodo de largo plazo en el que se va a imputar
-     * @param idProyecto proyecto en el que se va a imputar
-     * @param tipoActividad actividad en la que se va a imputar
-     * @param idImputacionProyecto id de la imputación al proyecto
-     * @param L lista de las horas que se van a imputar el lunes
-     * @param M lista de las horas que se van a imputar el martes
-     * @param X lista de las horas que se van a imputar el miércoles
-     * @param J lista de las horas que se van a imputar el jueves
-     * @param V lista de las horas que se van a imputar el viernes
-     * @return true cuando se guardan las imputaciones correctamente
-     * @throws Exception cuando no se guardan correctamente
-     */
-    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto,
-                                    List<Integer> tipoActividad, /*List<Integer> idEstadoImputacion,*/ List<Integer> idImputacionProyecto,
+/*    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto,
+                                    List<Integer> tipoActividad, *//*List<Integer> idEstadoImputacion,*//* List<Integer> idImputacionProyecto,
                                     List<Float> L, List<Float> M, List<Float> X, List<Float> J, List<Float> V) {
         try {
             // Si no hay registros inserta uno nuevo
-            List<IaPeriodoImputaciones> periodosImputaciones = periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            List<IaPeriodoImputaciones> periodosImputaciones = periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
             IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
             if (periodosImputaciones.isEmpty()) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
@@ -78,7 +61,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                 periodoImputaciones.setFechaFin(fechaFin);
 //                periodoImputaciones.setIdEstadoImputacion(idEstado);
                 periodoImputacionesRepository.save(periodoImputaciones);
-                periodoImputaciones = periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin).get(0);
+                periodoImputaciones = periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin).get(0);
             }
             else {
                 periodoImputaciones = periodosImputaciones.get(0);
@@ -92,9 +75,9 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
                 for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
-                    log.info(tipoActividad.get(i)/*.intValueExact()*/ + " - " + idProyecto.get(i)/*.intValueExact()*/);
+                    log.info(tipoActividad.get(i)*//*.intValueExact()*//* + " - " + idProyecto.get(i)*//*.intValueExact()*//*);
                     log.info(imputacionesProyectosAux.getIdTipoActividad() + " - " + imputacionesProyectosAux.getIdProyecto());
-                    if (imputacionesProyectosAux.getIdTipoActividad() == tipoActividad.get(i)/*.intValueExact()*/ && imputacionesProyectosAux.getIdProyecto() == idProyecto.get(i)/*.intValueExact()*/) {
+                    if (imputacionesProyectosAux.getIdTipoActividad() == tipoActividad.get(i)*//*.intValueExact()*//* && imputacionesProyectosAux.getIdProyecto() == idProyecto.get(i)*//*.intValueExact()*//*) {
                         exists = true;
                         imputacionesProyectos = imputacionesProyectosAux;
                         listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
@@ -104,14 +87,14 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    PrProyectos proyecto = proyectosRepository.getProyectoById(idProyecto.get(i)/*.intValueExact()*/);
+                    PrProyectos proyecto = proyectosRepository.getProyectoById(idProyecto.get(i)*//*.intValueExact()*//*);
                     imputacionesProyectos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                     imputacionesProyectos.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesProyectos.setPeriodoImputacion(periodoImputaciones);
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                     imputacionesProyectos.setProyecto(proyecto);
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
-                    imputacionesProyectos.setIdTipoActividad(tipoActividad.get(i)/*.intValueExact()*/);
+                    imputacionesProyectos.setIdTipoActividad(tipoActividad.get(i)*//*.intValueExact()*//*);
 //                    imputacionesProyectos.setIdEstadoImputacion(idEstadoImputacion.get(i).intValueExact());
 
                     imputacionesProyectosRepository.save(imputacionesProyectos);
@@ -175,9 +158,9 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                 }
                 else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), 3/*idEstado*/);
+                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), 3*//*idEstado*//*);
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
-                            tipoActividad.get(i)/*.intValueExact()*/, 3/*idEstadoImputacion.get(i).intValueExact()*/);
+                            tipoActividad.get(i)*//*.intValueExact()*//*, 3*//*idEstadoImputacion.get(i).intValueExact()*//*);
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -203,7 +186,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
             log.error(e.toString() + " - " + e.getStackTrace()[0].getLineNumber());
             throw e;
         }
-    }
+    }*/
 
     private java.sql.Date addOneDay(Date date) {
         Calendar c = Calendar.getInstance();

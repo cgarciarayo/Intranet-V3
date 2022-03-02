@@ -19,17 +19,18 @@ import java.util.List;
 public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoImputaciones, Integer> {
 
     /**
-     * Query para obtener las imputaciones de un periodo determinado
+     * Query para el periodo de imputaciones de un empleado entre dos fechas
      * @param idCiaEmpleado id del empleado a obtener
      * @param fechaInicio fecha con la que se determina el primer día
      * @param fechaFin fecha con la que se determina el último día
-     * @return lista con los registros obtenidos.
+     * @return periodo de imputaciones correspondiente.
      */
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado" +
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia " +
+            "WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
             " AND ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin ORDER BY ia.idPeriodoImputacion DESC")
-    List<IaPeriodoImputaciones> getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                                          @Param("fechaInicio") Date fechaInicio,
-                                                                          @Param("fechaFin") Date fechaFin);
+    IaPeriodoImputaciones getImputationPeriodOnDateRangeByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                        @Param("fechaInicio") Date fechaInicio,
+                                                                        @Param("fechaFin")Date fechaFin);
 
     /**
      * Query para obtener los id de las imputaciones de un periodo determinado y de un empleado determinado

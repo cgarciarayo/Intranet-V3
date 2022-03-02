@@ -132,7 +132,33 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
             " ia.idPeriodoImputacion = :idPeriodoImputaciones")
+    List<IaImputacionesProyectos> getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
+
+    /**
+     * Query para obtener las imputaciones de un empleado en un proyecto y semana determinados
+     * @param idPeriodoImputaciones id de IaPeriodoImputaciones
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputaciones")
     List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputaciones(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
+
+    /**
+     * Query para obtener la imputación al proyecto de un periodo, proyecto y actividad
+     * @param idPeriodoImputacion id del periodo de imputación
+     * @param idProyecto id del proyecto
+     * @param idTipoActividad id del tipo de actividad
+     * @return imputación al proyecto.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia " +
+            "WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
+            "AND ia.idProyecto = :idProyecto " +
+            "AND ia.idTipoActividad = :idTipoActividad")
+    IaImputacionesProyectos getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                                                       @Param("idProyecto") Integer idProyecto,
+                                                                                       @Param("idTipoActividad") Integer idTipoActividad);
+
+
 
     /**
      * Query para obtener las imputaciones de un empleado en un proyecto y semana determinados

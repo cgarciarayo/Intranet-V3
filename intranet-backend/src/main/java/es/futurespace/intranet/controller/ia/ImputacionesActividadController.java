@@ -5,6 +5,11 @@ import es.futurespace.intranet.dto.ia.ImputacionActividadDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsonorg.JSONArrayDeserializer;
+import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -30,6 +35,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -271,20 +277,14 @@ public class ImputacionesActividadController {
     /**
      * POST  /ia/save-iaLargoPlazo
      * Guarda las imputaciones de Largo Plazo en un periodo de tiempo sin incluir los fines de semana
-     * @param fechaInicio fecha de inicio del periodo de largo plazo en el que se va a imputar
-     * @param fechaFin fecha de fin del periodo de largo plazo en el que se va a imputar
-     * @param idCiaEmpleado id del empleado para el que se va a imputar
      * @return
      *  - ResponseEntity con status 201 (Created) si se pudieron guardar las IA,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
-/*    @PostMapping(value = "/ia/save-iaLargoPlazo",
+    @PostMapping(value = "/ia/save-iaLargoPlazo",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
-                                                    @RequestParam Date fechaFin,
-                                                    @RequestParam Integer idCiaEmpleado,
-                                                    @RequestBody List<List<BigDecimal>> data) throws IntranetException {
+    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
@@ -296,8 +296,7 @@ public class ImputacionesActividadController {
         }
 
         try{
-            boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(idCiaEmpleado, fechaInicio, fechaFin, data.get(0),
-                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7)*//*, data.get(8)*//*);
+            boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -305,7 +304,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
-    }*/
+    }
 
     /**
      * POST  /ia/save-iaLargoPlazo
@@ -868,7 +867,6 @@ public class ImputacionesActividadController {
     /**
      * POST /api/ia/validarImputacion
      * metodo para actualizar el estado de una imputacion a proyecto a validada
-     * @param idImputacionProyecto id de la imputación
      * @return
      *  - ResponseEntity con status 201 (Created),
      * 	- ResponseEntity con status 400 (Bad Request),
