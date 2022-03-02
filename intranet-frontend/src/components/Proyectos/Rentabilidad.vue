@@ -90,8 +90,9 @@
                         class="centered-input"
                     ></v-text-field>
 
-
                     <div class="center" v-else-if="item.name ==='Distribución Ingresos'">{{distribucionIngresos[key]}}</div>
+
+                    <div class="center" v-else-if="item.name === 'costesTotal'" >{{costeTotal[key]}}</div>
 
                     <div v-else>{{ item[header.value] }}</div>
                   </td>
@@ -124,6 +125,9 @@
 <script>
 import validations from "@/mixins/validations";
 import { menuService } from '@/services/menu.service'
+import {proyectoService} from "@/services/proyectos/proyecto.service";
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 const currentYear= new Date().getFullYear();
 
@@ -142,8 +146,10 @@ const currentYear= new Date().getFullYear();
       return {
         rules: validations,
         valorOferta: '',
+        rentabilidadProyecto:[],
         gradoAvance: [],
         otrosCostes: [],
+        horasTotal: [],
         rentMinObjetivo: '',
         rentInicial: '',
         rentActualFinal: '',
@@ -153,23 +159,9 @@ const currentYear= new Date().getFullYear();
         items:[],
 
         primeraFilaEjecucion: {sortable: false},
-        meses:[
-          {index: 0, text: currentYear +  ' enero', sortable: false},
-          {index: 1, text: currentYear + ' febrero', sortable: false},
-          {index: 2, text: currentYear + ' marzo', sortable: false},
-          {index: 3, text: currentYear + ' abril', sortable: false},
-          {index: 4, text: currentYear + ' mayo', sortable: false},
-          {index: 5, text: currentYear + ' junio', sortable: false},
-          {index: 6, text: currentYear + ' julio', sortable: false},
-          {index: 7, text: currentYear + ' agosto', sortable: false},
-          {index: 8, text: currentYear + ' septiembre', sortable: false},
-          {index: 9, text: currentYear + ' octubre', sortable: false},
-          {index: 10, text: currentYear + ' noviembre', sortable: false},
-          {index: 11, text: currentYear + ' diciembre', sortable: false},
-        ],
 
-        mesInicio: new Date(2021, 0, 1),//.getMonth(),
-        mesFin: new Date(2021, 4, 31),//.getMonth(),
+        mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
+        mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
 
         filasEjecucion: [
             {name: '% Grado de avance',},
@@ -211,19 +203,44 @@ const currentYear= new Date().getFullYear();
 
         console.log(this.$props.proyecto)
       },
+
       retrieveEjecucionesRentabilidad(){
         let meses = 0
         meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
         meses -= this.mesInicio.getMonth();
         meses += this.mesFin.getMonth();
 
-        let i = 0
-        for (i; i <= meses; i++) {
-          this.headers.push(this.meses[i % 12])
-        }
+        const nombreMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+        let monthAux = this.mesInicio.getMonth();
+        let year = this.mesInicio.getFullYear();
+        let j = 0;
+        for (let i = 0; i <= meses; i++) {
+          if (nombreMeses[monthAux+j] === undefined){
+            j = 0;
+            year += 1;
+            monthAux = 0;
+          }
+          let month = nombreMeses[monthAux+j];
+          this.headers.push({text:year + " " + month, value:month+year, sortable: false, align: 'Left', width: '15%'})
+          j += 1;
+           }
 
         this.headers.push({text:"Total Proyecto", value:'totalProyecto', sortable: false, align: 'Left', width: '15%'})
       },
+
+      getEjecucionesByIdProyecto() {
+
+        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
+          this.rentabilidadProyecto = response.data
+        })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
+      }
 
     },
     computed: {
@@ -292,15 +309,44 @@ const currentYear= new Date().getFullYear();
 
       },
 
+      costeTotal: function () {
+        let costeTotal = [];
+        let costeTotalAux;
+        let sum = 0;
+
+        this.headers.forEach((header, index) =>{
+          costeTotalAux = this.horasTotal[index] + this.otrosCostes[index];
+
+          if (isFinite(costeTotalAux)){
+            costeTotal[index] = costeTotalAux
+            sum += parseFloat(costeTotal[index])
+          }
+
+          else {
+            costeTotal[index] = null
+          }
+        });
+
+        if (sum !== 0){
+          costeTotal[costeTotal.length - 1] = sum.toFixed(2);
+        }
+        else{
+          costeTotal[costeTotal.length - 1] = null;
+        }
+
+        return costeTotal
+      },
+
     },
 
     mounted () {
       // this.retrieveEstadosRentabilidad()
-      this.retrieveEjecucionesRentabilidad()
+
 
     },
     created () {
-
+      this.getEjecucionesByIdProyecto()
+      this.retrieveEjecucionesRentabilidad()
     }
   }
 </script>

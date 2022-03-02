@@ -673,7 +673,7 @@
           <v-tab-item>
             <rentabilidad
                 :tab-item-rentabilidad="true"
-                :estado-proyecto="proyectoDTO"
+                :estadoProyecto="proyectoDTO"
             />
           </v-tab-item>
           <!--          Pestaña de Documentación-->

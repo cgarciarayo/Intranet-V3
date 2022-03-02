@@ -4,7 +4,8 @@ export const consultasRentabilidadService = {
   getRentabilidadProyectos,
   getRentabilidadDirector,
   getRentabilidadRC,
-  getRentabilidadRT
+  getRentabilidadRT,
+  getEjecucionesByIdProyecto
 }
 
 function getRentabilidadProyectos(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
@@ -65,16 +66,13 @@ function getRentabilidadRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, id
   })
 }
 
-function getRentabilidadRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes){
+
+function getEjecucionesByIdProyecto(idProyecto){
   return AXIOS({
     method: 'get',
-    url: '/api/rentabilidad/proyectos/rt',
+    url: '/api/rentabilidad/ejecucionesProyecto',
     params: {
-      fechaInicio: fechaInicio,
-      fechaFin: fechaFin,
-      idCiaEmpleado: idCiaEmpleado,
-      idsProjects:  idsProjects.toString(),
-      idsClientes: idsClientes.toString(),
+      idProyecto:  idProyecto.toString(),
     },
     headers: {
       'Content-Type': 'application/json',
