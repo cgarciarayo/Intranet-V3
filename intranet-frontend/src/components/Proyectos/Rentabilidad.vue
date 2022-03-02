@@ -11,6 +11,7 @@
                 class="mr-4"
                 :label="$t('lOfferValue')"
                 :rules="[rules.required]"
+                type="number"
                 append-icon="mdi-currency-eur"
             ></v-text-field>
           </v-col>
@@ -20,6 +21,7 @@
                 class="mr-4"
                 :label="$t('lCostEffectivenessMinimumTarget')"
                 :rules="[rules.required]"
+                type="number"
                 append-icon="mdi-percent-outline"
             ></v-text-field>
           </v-col>
@@ -29,6 +31,7 @@
                 class="mr-4"
                 :label="$t('lCostEffectivenessInitial')"
                 :rules="[rules.required]"
+                type="number"
                 append-icon="mdi-percent-outline"
             ></v-text-field>
           </v-col>
@@ -60,7 +63,42 @@
               class="elevation-1 mt-5 "
               :headers="headers"
               :items="filasEjecucion"
+              disable-pagination
+              hide-default-footer
           >
+            <template v-slot:body="{ items, headers }">
+              <tbody>
+                <tr v-for="(item,idx) in items" :key="idx">
+                  <td v-for="(header,key) in headers" :key="key" >
+                    <div v-if="header.value === 'name'">{{ item[header.value] }}</div>
+
+                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name==='% Grado de avance'">{{gradoAvanceTotal}}</div>
+
+                    <v-text-field
+                        v-else-if="item.name ==='% Grado de avance'"
+                        type="number"
+                        v-model="gradoAvance[key]"
+                        class="centered-input"
+                    ></v-text-field>
+
+                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name==='Otros Costes'" >{{otrosCostesTotal}}</div>
+
+                    <v-text-field
+                        v-else-if="item.name === 'Otros Costes'"
+                        type="number"
+                        v-model="otrosCostes[key]"
+                        class="centered-input"
+                    ></v-text-field>
+
+                    <div class="center" v-else-if="item.name ==='Distribución Ingresos'">{{distribucionIngresos[key]}}</div>
+
+                    <div class="center" v-else-if="item.name === 'costesTotal'" >{{costeTotal[key]}}</div>
+
+                    <div v-else>{{ item[header.value] }}</div>
+                  </td>
+                </tr>
+              </tbody>
+            </template>
           </v-data-table>
         </v-row>
       </v-container>
@@ -87,6 +125,9 @@
 <script>
 import validations from "@/mixins/validations";
 import { menuService } from '@/services/menu.service'
+import {proyectoService} from "@/services/proyectos/proyecto.service";
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 const currentYear= new Date().getFullYear();
 
@@ -105,32 +146,22 @@ const currentYear= new Date().getFullYear();
       return {
         rules: validations,
         valorOferta: '',
+        rentabilidadProyecto:[],
+        gradoAvance: [],
+        otrosCostes: [],
+        horasTotal: [],
         rentMinObjetivo: '',
         rentInicial: '',
         rentActualFinal: '',
         userLogged: [],
         element: [],
-        headers: [],
+        headers: [{value: 'name', sortable: false, align: 'Left', width: '30%'}],
         items:[],
 
-        primeraFilaEjecucion: {text: ':)', sortable: false},
-        meses:[
-          {index: 0, text: currentYear +  ' enero', sortable: false},
-          {index: 1, text: currentYear + ' febrero', sortable: false},
-          {index: 2, text: currentYear + ' marzo', sortable: false},
-          {index: 3, text: currentYear + ' abril', sortable: false},
-          {index: 4, text: currentYear + ' mayo', sortable: false},
-          {index: 5, text: currentYear + ' junio', sortable: false},
-          {index: 6, text: currentYear + ' julio', sortable: false},
-          {index: 7, text: currentYear + ' agosto', sortable: false},
-          {index: 8, text: currentYear + ' septiembre', sortable: false},
-          {index: 9, text: currentYear + ' octubre', sortable: false},
-          {index: 10, text: currentYear + ' noviembre', sortable: false},
-          {index: 11, text: currentYear + ' diciembre', sortable: false},
-        ],
+        primeraFilaEjecucion: {sortable: false},
 
-        mesInicio: new Date(2021, 0, 1),//.getMonth(),
-        mesFin: new Date(2021, 4, 31),//.getMonth(),
+        mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
+        mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
 
         filasEjecucion: [
             {name: '% Grado de avance',},
@@ -172,29 +203,161 @@ const currentYear= new Date().getFullYear();
 
         console.log(this.$props.proyecto)
       },
+
       retrieveEjecucionesRentabilidad(){
         let meses = 0
         meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
         meses -= this.mesInicio.getMonth();
         meses += this.mesFin.getMonth();
 
-        let i = 0
-        this.headers.push(this.primeraFilaEjecucion)
-        for (i; i <= meses; i++) {
-          this.headers.push(this.meses[i % 12])
-        }
+        const nombreMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+          "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+
+        let monthAux = this.mesInicio.getMonth();
+        let year = this.mesInicio.getFullYear();
+        let j = 0;
+        for (let i = 0; i <= meses; i++) {
+          if (nombreMeses[monthAux+j] === undefined){
+            j = 0;
+            year += 1;
+            monthAux = 0;
+          }
+          let month = nombreMeses[monthAux+j];
+          this.headers.push({text:year + " " + month, value:month+year, sortable: false, align: 'Left', width: '15%'})
+          j += 1;
+           }
+
+        this.headers.push({text:"Total Proyecto", value:'totalProyecto', sortable: false, align: 'Left', width: '15%'})
       },
+
+      getEjecucionesByIdProyecto() {
+
+        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
+          this.rentabilidadProyecto = response.data
+        })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
+      }
+
     },
     computed: {
 
+      distribucionIngresos: function () {
+        let distribucionIngresos = [];
+        let distribucionIngresosAux;
+        let sum = 0;
+
+        this.headers.forEach((header, index) =>{
+          distribucionIngresosAux = this.valorOferta*this.gradoAvance[index]/100;
+
+          if (isFinite(distribucionIngresosAux)){
+            distribucionIngresos[index] = distribucionIngresosAux
+            sum += parseFloat(distribucionIngresos[index])
+          }
+
+          else {
+            distribucionIngresos[index] = null
+          }
+        });
+
+        if (sum !== 0){
+          distribucionIngresos[distribucionIngresos.length - 1] = sum.toFixed(2);
+        }
+        else{
+          distribucionIngresos[distribucionIngresos.length - 1] = null;
+        }
+
+        return distribucionIngresos
+        },
+
+      gradoAvanceTotal: function () {
+        var gradoAvance = this.gradoAvance;
+        let sum = 0;
+        for (let i of gradoAvance.keys()) {
+          if (isFinite(gradoAvance[i])){
+            sum += parseInt(gradoAvance[i]);
+          }
+        }
+
+        if (sum !== 0 && isFinite(sum)){
+          return sum
+        }
+        else{
+          return null
+        }
+
+      },
+
+      otrosCostesTotal: function () {
+        var otrosCostes = this.otrosCostes;
+        let sum = 0;
+        for (let i of otrosCostes.keys()) {
+          if (isFinite(otrosCostes[i])){
+            sum += parseFloat(otrosCostes[i]);
+          }
+        }
+
+        if (sum !== 0 && isFinite(sum)){
+          return sum
+        }
+        else{
+          return null
+        }
+
+      },
+
+      costeTotal: function () {
+        let costeTotal = [];
+        let costeTotalAux;
+        let sum = 0;
+
+        this.headers.forEach((header, index) =>{
+          costeTotalAux = this.horasTotal[index] + this.otrosCostes[index];
+
+          if (isFinite(costeTotalAux)){
+            costeTotal[index] = costeTotalAux
+            sum += parseFloat(costeTotal[index])
+          }
+
+          else {
+            costeTotal[index] = null
+          }
+        });
+
+        if (sum !== 0){
+          costeTotal[costeTotal.length - 1] = sum.toFixed(2);
+        }
+        else{
+          costeTotal[costeTotal.length - 1] = null;
+        }
+
+        return costeTotal
+      },
+
     },
+
     mounted () {
       // this.retrieveEstadosRentabilidad()
-      this.retrieveEjecucionesRentabilidad()
+
 
     },
     created () {
-
+      this.getEjecucionesByIdProyecto()
+      this.retrieveEjecucionesRentabilidad()
     }
   }
 </script>
+
+<style scoped>
+.centered-input >>> input {
+  text-align: center
+}
+
+.center {
+  text-align: center
+}
+</style>
+

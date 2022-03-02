@@ -1,395 +1,208 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+
+import static es.futurespace.intranet.exception.ErroresEnum.EXECUTION_DATA_SAVE_ERROR;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RentabilidadEnum.*;
 
 @Service
 public class EjecucionesServiceImpl implements EjecucionesService {
 
     private static final Logger log = LogManager.getLogger(EjecucionesServiceImpl.class);
-    private final Logger logError = FsLogManager.getErrorLog();
+    private final Logger errorLog = FsLogManager.getErrorLog();
 
-    @Autowired
-    private RtEjecucionesRepository rtEjecucionesRepository;
+    private final EjecucionesRepository ejecucionesRepository;
 
-    @Autowired
-    private ImputacionesActividadRepository imputacionesActividadRepository;
+    private final ImputacionesActividadRepository imputacionesActividadRepository;
 
-    @Autowired
-    private ProyectoRepository proyectoRepository;
+    private final ProyectoRepository proyectoRepository;
 
-    @Autowired
-    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
 
     private static final String CRON_VOLCADO_DATOS_IAS = "[CRON VOLCADO DE DATOS IAS] ";
 
-
-
-    /**
-     * Metodo que vuelca los datos de las tablas de imputaciones en la tabla de ejecucion de rentabilidad
-     * @param fechaInicioRango - fecha de inicio
-     * @param fechaFinRango - fecha de fin
-     * @param idsProyecto - lista con los ids de proyecto
-     */
-    /*
-    public void integrarIAsRentabilidad(String fechaInicioRango, String fechaFinRango, List<Integer> idsProyecto) throws ParseException {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - integrarIAsRentabilidad", trid);
-
-        int idCiaSistema = 0; //ID del usuario de alta o modificadión: 0
-        log.info(CRON_VOLCADO_DATOS_IAS+"HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
-        log.info(CRON_VOLCADO_DATOS_IAS+"Fecha Inicio Rango: {}, Fecha Fin Rango: {}", fechaInicioRango, fechaFinRango);
-        SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
-        try{
-            // Fecha a partir de la cual entra en Producción Rentabilidad
-            String fRent = "2020-08-05";
-            java.sql.Date fInicioRent = new java.sql.Date((formato.parse(fRent)).getTime());
-            List<RtEjecuciones> ejecuciones;
-            //Si hubiesen datos de horas habría que eliminarlos para actualizarlos a las IAs
-            java.sql.Date fActual = new java.sql.Date(Calendar.getInstance().getTime().getTime());
-            java.sql.Date inicioRango =  new java.sql.Date((formato.parse(fechaInicioRango)).getTime());
-            java.sql.Date finRango = new java.sql.Date((formato.parse(fechaFinRango)).getTime());
-            List<Integer> idsProyectoInt = new ArrayList<>();
-
-            if(idsProyecto != null){
-//                for(Integer idP : idsProyecto){
-//                    Integer id = (int) (long) idP;
-//                    idsProyectoInt.add(id);
-//                }
-                ejecuciones = rtEjecucionesRepository.findHorasToUpdateByProyectos(fActual, inicioRango, finRango, idsProyecto);
-            } else{
-                ejecuciones = rtEjecucionesRepository.findHorasToUpdate(fActual, inicioRango, finRango);
-            }
-
-            if(ejecuciones != null && !ejecuciones.isEmpty()) {
-                rtEjecucionesRepository.deleteInBatch(ejecuciones);
-            }
-            // Fecha actual
-            Calendar cActual = Calendar.getInstance();
-            //Obtenemos el primer viernes del mes en curso
-            Calendar primerViernesMes = primerViernesMes();
-            log.info(CRON_VOLCADO_DATOS_IAS+ "PRIMER VIERNES MES: ",+primerViernesMes.get(Calendar.DATE));
-            //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
-            boolean esPrimerViernes;
-            if(primerViernesMes.get(Calendar.YEAR)==cActual.get(Calendar.YEAR)&&primerViernesMes.get(Calendar.MONTH)==cActual.get(Calendar.MONTH)
-                    &&primerViernesMes.get(Calendar.DAY_OF_MONTH)==cActual.get(Calendar.DAY_OF_MONTH)){
-                esPrimerViernes = true;
-                cActual.set(Calendar.DAY_OF_MONTH,1);
-                cActual.add(Calendar.MONTH,-1);
-                java.sql.Date mesActual = new java.sql.Date (cActual.getTimeInMillis());
-                List<Integer> idsProyectos = rtEjecucionesRepository.findIds();
-                for(int idProyecto : idsProyectos) {
-                    updateGradoAvance(idProyecto,esPrimerViernes,mesActual);
-                }
-            }
-            List<Integer> idsPadres = proyectoRepository.getIdsPadres();
-            idsPadres.removeIf(Objects::isNull);
-            //Para la subida excepcional del 18/09/2020 (cuando se haga la subida se elimina)
-            Calendar c = Calendar.getInstance();
-            java.sql.Timestamp fechaInicioIAs = new Timestamp(c.getTimeInMillis());
-
-            List<ImputacionHoras> ias = new ArrayList<>();
-            //Se obtienen todas las IAs de proyectos activos a partir de Enero de 2019, cuya tipo de actividad sea 21
-            //(Desarrollo del proyecto)
-            try {
-                if(idsProyecto != null){
-//                    ias = imputacionesActividadRepository.imputacionesProyectoActivoByFechaInicioAndIdsProyectos(fInicioRent, idsPadres,
-//                            fechaInicioIAs, inicioRango, finRango, idsProyecto);
-                } else{
-//                    ias = imputacionesActividadRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
-                }
-
-                log.info(CRON_VOLCADO_DATOS_IAS+"FIN OBTENCION IAS");
-                log.info(CRON_VOLCADO_DATOS_IAS+"NUMERO IAS A ANALIZAR: "+ias.size());
-            } catch (Exception e) {
-                log.error(CRON_VOLCADO_DATOS_IAS+"Error al obtener las IA's a analizar"+e);
-            }
-
-            for(ImputacionHoras ia : ias) {
-                try {
-
-                    long idProyectoLong = ia.getImputacionHorasPK().getIaImputacionesActividad().getIdProyecto();
-                    int idProyecto = (int) idProyectoLong;
-                    Integer idEmpleadoCia = ia.getImputacionHorasPK().getIaImputacionesActividad().getIdCiaEmpleado();
-                    BigDecimal valorIA = ia.getNumeroHoras();
-                    java.sql.Date fechaIA = ia.getImputacionHorasPK().getfActividad();
-                    Calendar fechaIACalendar = Calendar.getInstance();
-                    fechaIACalendar.setTime(fechaIA);
-                    fechaIACalendar.set(Calendar.DAY_OF_MONTH, 1);
-                    java.sql.Date mes = new java.sql.Date(fechaIACalendar.getTimeInMillis());
-                    int idTipocal;
-                    long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
-                    log.info(CRON_VOLCADO_DATOS_IAS+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().
-                            getIaImputacionesActividad().getIdCiaEmpleado()+
-                            " idProyecto: "+idProyecto+" Fecha Imputacion: "+fechaIA);
-
-                    if (categoria == 13) {
-                        idTipocal = 5;
-                    } else if (categoria == 6) {
-                        idTipocal = 6;
-                    } else if (categoria == 7) {
-                        idTipocal = 7;
-                    } else if (categoria == 4) {
-                        idTipocal = 13;
-                    } else if (categoria == 16) {
-                        idTipocal = 14;
-                    } else if (categoria == 2) {
-                        idTipocal = 15;
-                    } else if (categoria == 18) {
-                        idTipocal = 16;
-                    } else if (categoria == 19) {
-                        idTipocal = 17;
-                    }
-                    else {
-                        idTipocal = 4;
-                    }
-                    if (!rtEjecucionesRepository.rentEjecucionByIds(idProyecto, idTipocal, mes)) {
-                        try{
-                            rtEjecucionesRepository.save(idProyecto, idTipocal, mes, valorIA, idCiaSistema);
-                        } catch(Exception e){
-                            log.error(CRON_VOLCADO_DATOS_IAS+"Error al insertar la IA "+ias.indexOf(ia));
-                            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
-                            throw e;
-                        }
-                    } else {
-                        BigDecimal valorAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                        valorAux = valorAux.add(valorIA);
-                        try{
-                            rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
-                        } catch(Exception e){
-                            log.error(CRON_VOLCADO_DATOS_IAS+"Error al hacer update de la IA "+ias.indexOf(ia));
-                            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
-                            throw e;
-                        }
-
-                    }
-                }catch(Exception e){
-                    log.error(CRON_VOLCADO_DATOS_IAS+"Error al obtener los datos de la IA "+e);
-                    logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
-                    throw e;
-                }
-
-            }
-
-        } catch (Exception e) {
-            log.error(CRON_VOLCADO_DATOS_IAS+"Error en cron Integración IA's con Rentabilidad"+e);
-            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
-            throw e;
-        }
-
-        log.info(CRON_VOLCADO_DATOS_IAS+"HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
+    @Autowired
+    public EjecucionesServiceImpl(EjecucionesRepository ejecucionesRepository,
+                                  ImputacionesActividadRepository imputacionesActividadRepository,
+                                  ProyectoRepository proyectoRepository) {
+        this.ejecucionesRepository = ejecucionesRepository;
+        this.imputacionesActividadRepository = imputacionesActividadRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
 
+    @Override
+    @Transactional(readOnly=true)
+    public EjecucionesProyectoDTO getEjecucionesByIdProyecto(Integer idProyecto){
 
-    /**
-     * Metodo que integra las ias con la tabla ejecucion semana a semana y realiza los correspondientes calculos
-     */
-   /* public void integrarIAsRentabilidadSemanal() {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - integrarIAsRentabilidadSemanal", trid);
+        EjecucionesProyectoDTO ejecucionesProyectoDTO = new EjecucionesProyectoDTO();
+        ejecucionesProyectoDTO.setIdProyecto(idProyecto);
 
-        log.info("[CRON SEMANAL RENTABILIDAD]"+"INICIO INTEGRACION IAS");
-        //ID del usuario de alta o modificadión: 0
-        int idCiaSistema = 0;
-        // Fecha actual
-        Calendar cActual = java.util.GregorianCalendar.getInstance();
-        //Obtener fecha de la semana anterior (lanzamiento del cron anterior) para saber qué IA's debemos tener en cuenta
-        Calendar c = Calendar.getInstance();
+//        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        try {
-            //Le quito una semana para PRO
-            //c.add(Calendar.WEEK_OF_YEAR, -1);
-            //Le quito un día (para las pruebas en PRE y poder probar cada día en vez de cada semana como será en PRO)
-            c.add(Calendar.DATE, -1);
-            //Convierto a Date ya que las fechas de la entidad IMPUTACIONES HORAS están en Date
-            java.sql.Timestamp fechaInicioIAs = new Timestamp(c.getTimeInMillis());
-            //Obtenemos el primer viernes del mes en curso
-            Calendar primerViernesMes = primerViernesMes();
-            log.info("[CRON SEMANAL RENTABILIDAD]" + "PRIMER VIERNES MES: " + primerViernesMes.get(Calendar.DATE));
-            //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
-            List<RtEjecuciones> ejecuciones;
-            boolean esPrimerViernes = false;
-            if (primerViernesMes.get(Calendar.YEAR) == cActual.get(Calendar.YEAR) && primerViernesMes.get(Calendar.MONTH) == cActual.get(Calendar.MONTH) && primerViernesMes.get(Calendar.DAY_OF_MONTH) == cActual.get(Calendar.DAY_OF_MONTH)) {
-                esPrimerViernes = true;
-                cActual.set(Calendar.DAY_OF_MONTH, 1);
-                java.sql.Date mesActual = new java.sql.Date(cActual.getTimeInMillis());
-                ejecuciones = rtEjecucionesRepository.findByUpdateFirstFriday(mesActual);
-                rtEjecucionesRepository.deleteInBatch(ejecuciones);
-                cActual.add(Calendar.MONTH, -1);
-                java.sql.Date mesAnterior = new java.sql.Date(cActual.getTimeInMillis());
-                List<Integer> idsProyectos = rtEjecucionesRepository.findIds();
-                for (int idProyecto : idsProyectos) {
-                    updateGradoAvance(idProyecto, esPrimerViernes, mesAnterior);
-                }
-            }
-            List<Integer> idsPadres = proyectoRepository.getIdsPadres();
-            idsPadres.removeIf(Objects::isNull);
-            //Obtenemos las IAs de la ultima semana pasando por parametro la fecha a la que se lanzo por ultima vez el cron
-            List<ImputacionHoras> ias =  imputacionesActividadRepository.imputacionesUltimaSemana(fechaInicioIAs, idsPadres);
-            log.info("[CRON SEMANAL RENTABILIDAD]" + "NUMERO IAS A ANALIZAR: " + ias.size());
-            log.info("[CRON SEMANAL RENTABILIDAD]" + "FIN OBTENCION IAS");
-            for (ImputacionHoras ia : ias) {
-                Integer idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getIdProyecto();
-                Integer idProyecto =  idProyectoLong;
-                Integer idEmpleado = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleado();
-                Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado();
-                java.sql.Date fechaInicioIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfInicio();
-                java.sql.Date fechaFinIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfFin();
-                java.sql.Date fechaIA = ia.getImputacionHorasPK().getfActividad();
-                long tipoAct = ia.getImputacionHorasPK().getTipoActividad().getIdTipoActividad();
-                Character estadoIA = ia.getImputacionHorasPK().getProyectoImputado().getEstado();
-                Calendar fechaIACalendar = Calendar.getInstance();
-                fechaIACalendar.setTime(fechaIA);
-                fechaIACalendar.set(Calendar.DAY_OF_MONTH, 1);
-                java.sql.Date mes = new java.sql.Date(fechaIACalendar.getTimeInMillis());
-                long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
-                log.info("[CRON SEMANAL RENTABILIDAD]" + "Categoría del empleado " + idEmpleado + " en la fecha de imputación " + fechaIA + " :" + categoria);
-                int idTipocal;
-                BigDecimal nHoras = ia.getNumeroHoras();
-                log.info("[CRON SEMANAL RENTABILIDAD]" + "ANALIZANDO IA: " + idEmpleado + "-" + idProyecto + "-" + estadoIA + "-" + nHoras);
-                if (categoria == 13) {
-                    idTipocal = 5;
-                } else if (categoria == 6) {
-                    idTipocal = 6;
-                } else if (categoria == 7) {
-                    idTipocal = 7;
-                } else if (categoria == 4) {
-                    idTipocal = 13;
-                } else if (categoria == 16) {
-                    idTipocal = 14;
-                } else if (categoria == 2) {
-                    idTipocal = 15;
-                } else if (categoria == 18) {
-                    idTipocal = 16;
-                } else if (categoria == 19) {
-                    idTipocal = 17;
-                }
-                else {
-                    idTipocal = 4;
-                }
-                //Obtenemos el histórico anterior a la ultima fecha de lanzaminto del cron
-                BigDecimal nHorasH;
-                nHorasH = imputacionesActividadRepository.iaNHorasHistorico2(idEmpleado, idProyectoLong, fechaInicioIA, fechaFinIA, fechaIA, tipoAct, fechaInicioIAs);
-                Character estadoH;
-                estadoH = imputacionesActividadRepository.iaEstadoHistorico2(idEmpleado, idProyectoLong, fechaInicioIA, fechaFinIA, fechaInicioIAs);
-                if(estadoH == null){
-                    estadoH = PENDIENTE.getValue().charAt(0);
-                }
-                log.info("[CRON SEMANAL RENTABILIDAD]" + "IA HISTORICO: " + nHorasH + "-" + estadoH);
+//        LocalDate fechaInicio = proyecto.getFechaInicio().toLocalDate().withDayOfMonth(1);
+//        LocalDate fechaFin = proyecto.getFechaFin().toLocalDate().withDayOfMonth(1);
 
-                //Las horas imputadas en esta semana se suman directamenre para los siguientes casos
-                if ((estadoH.equals(PENDIENTE.getValue().charAt(0)) && nHorasH == null && !estadoIA.equals(RECHAZADO.getValue().charAt(0))) ||
-                        (estadoH.equals(RECHAZADO.getValue().charAt(0)) && (!estadoIA.equals(RECHAZADO.getValue().charAt(0))))) {
-                    log.info("[CRON SEMANAL RENTABILIDAD]" + "Se suman horas: " + nHoras);
-                    if (!rtEjecucionesRepository.rentEjecucionByIds(idProyecto, idTipocal, mes)) {
-                        rtEjecucionesRepository.save(idProyecto, idTipocal, mes, nHoras, idCiaSistema);
-                    } else {
-                        BigDecimal valorAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                        valorAux = valorAux.add(nHoras);
-                        rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
-                    }
-                } else if (nHorasH != null) {
-                    //Se suma la diferencia de horas entre el histórcio y la imputación actual de esta semana en los siguientes casos
-                    if ((estadoH.equals(PENDIENTE.getValue().charAt(0)) && nHoras.compareTo(nHorasH) != 0 && !estadoIA.equals(RECHAZADO.getValue().charAt(0))) ||
-                            (!estadoH.equals(RECHAZADO.getValue().charAt(0)) && nHoras.compareTo(nHorasH) != 0 && !estadoIA.equals(RECHAZADO.getValue().charAt(0)))) {
-                        BigDecimal nHorasFinal = nHoras.subtract(nHorasH);
-                        log.info("[CRON SEMANAL RENTABILIDAD]" + "Se suman horas: " + nHorasFinal);
-                        if (!rtEjecucionesRepository.rentEjecucionByIds(idProyecto, idTipocal, mes)) {
-                            rtEjecucionesRepository.save(idProyecto, idTipocal, mes, nHorasFinal, idCiaSistema);
-                        } else {
-                            BigDecimal horasAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                            nHorasFinal = nHorasFinal.add(horasAux);
-                            rtEjecucionesRepository.update(idProyecto, idTipocal, mes, nHorasFinal, idCiaSistema);
-                        }
-                    }
-                    //Se restan las horas de la semana anterior (tabla master) en los siguientes casos
-                    else if (!estadoH.equals(RECHAZADO.getValue().charAt(0)) && nHoras.compareTo(nHorasH) == 0 && estadoIA.equals(RECHAZADO.getValue().charAt(0))) {
-                        log.info("[CRON SEMANAL RENTABILIDAD]" + "Se restan horas: " + nHoras);
-                        BigDecimal valorAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                        if(valorAux == null){
-                            nHoras = new BigDecimal(0).subtract(nHoras);
-                            rtEjecucionesRepository.save(idProyecto, idTipocal, mes, nHoras, idCiaSistema);
-                        } else{
-                            valorAux = valorAux.subtract(nHoras);
-                            rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
-                        }
+        List<RtEjecuciones> ejecucionesList;
 
-                    }
-                    //Se restan las horas de la semana anterior (tabla histórico) en los siguientes casos
-                    else if (!estadoH.equals(RECHAZADO.getValue().charAt(0)) && nHoras.compareTo(nHorasH) != 0 && estadoIA.equals(RECHAZADO.getValue().charAt(0))) {
-                        log.info("[CRON SEMANAL RENTABILIDAD]" + "Se restan horas: " + nHorasH);
-                        BigDecimal valorAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                        if(valorAux == null){
-                            nHorasH = new BigDecimal(0).subtract(nHorasH);
-                            rtEjecucionesRepository.save(idProyecto, idTipocal, mes, nHorasH, idCiaSistema);
-                        } else{
-                            valorAux = valorAux.subtract(nHorasH);
-                            rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
-                        }
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_ANALISTA_DATOS.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasAnalistaDatos(this.createEjecucionesMap(ejecucionesList));
 
-                    }
-                }
-                //Se restan las horas de la semana anterior (tabla master) en los siguientes casos
-                else if (nHorasH == null && !estadoH.equals(RECHAZADO) && estadoIA.equals(RECHAZADO)) {
-                    log.info("[CRON SEMANAL RENTABILIDAD]" + "Se restan horas: " + nHoras);
-                    BigDecimal valorAux = rtEjecucionesRepository.findValorByPK(idProyecto, idTipocal, mes);
-                    if(valorAux == null){
-                        nHoras = new BigDecimal(0).subtract(nHoras);
-                        rtEjecucionesRepository.save(idProyecto, idTipocal, mes, nHoras, idCiaSistema);
-                    } else{
-                        valorAux = valorAux.subtract(nHoras);
-                        rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
-                    }
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto, HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasAnalistaDatosJunior(this.createEjecucionesMap(ejecucionesList));
 
-                }
-            }
-        } catch(Exception e){
-            log.error("[CRON SEMANAL RENTABILIDAD]"+" Error: "+e);
-        }
-        */
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasAnalistaInteligencia(this.createEjecucionesMap(ejecucionesList));
 
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasAnalistaJuniorInteligencia(this.createEjecucionesMap(ejecucionesList));
 
-    /**
-     * Método para consultar el puesto de un empleado en una fecha determinada
-     * @param idCiaEmpleado id cia del empleado por el que se consulta el cambio de categoría
-     * @param fechaActividad fecha por la que se consulta
-     * @return devuelve el puesto del empleado para la fecha consultada
-     */
-    public Long getCategoriaEnFechaIAS (Integer idCiaEmpleado, java.sql.Date fechaActividad) {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getCategoriaEnFechaIAS", trid);
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_BECARIO.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasBecario(this.createEjecucionesMap(ejecucionesList));
 
-        Long categoriaActual = empleadoRepositoryNOVALE.findTipoCategoria(idCiaEmpleado);
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_DESIGNER.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasDesigner(this.createEjecucionesMap(ejecucionesList));
 
-        //Buscar en histórico cambio en tipo categoria con fecha modificación menor a la fecha de la ia
-        Long categoriaHistorico = empleadoRepositoryNOVALE.findTipoCategoriaHistorico(idCiaEmpleado, categoriaActual, fechaActividad);
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_DEVELOPER.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasDeveloper(this.createEjecucionesMap(ejecucionesList));
 
-        if(categoriaHistorico != null){
-            return categoriaHistorico;
-        }
-        else{
-            return categoriaActual;
-        }
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_PL.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasPl(this.createEjecucionesMap(ejecucionesList));
+
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,HORAS_OTROS.getIdTipoCal());
+        ejecucionesProyectoDTO.setHorasOtros(this.createEjecucionesMap(ejecucionesList));
+
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,OTROS_COSTES.getIdTipoCal());
+        ejecucionesProyectoDTO.setOtrosCostes(this.createEjecucionesMap(ejecucionesList));
+
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,GRADO_AVANCE.getIdTipoCal());
+        ejecucionesProyectoDTO.setGradoAvance(this.createEjecucionesMap(ejecucionesList));
+
+        return ejecucionesProyectoDTO;
+
     }
+
+    private Map<String,Float> createEjecucionesMap(List<RtEjecuciones> ejecucionesList){
+        Map<String,Float> ejecucionesMap = new HashMap<>();
+        for (RtEjecuciones ejecucion: ejecucionesList) {
+            ejecucionesMap.put(ejecucion.getMes().toString(),ejecucion.getValor());
+        }
+        return ejecucionesMap;
+    }
+
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException {
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getGradoAvance(),
+                GRADO_AVANCE.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasAnalistaDatos(),
+                HORAS_ANALISTA_DATOS.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasAnalistaDatosJunior(),
+                HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasAnalistaInteligencia(),
+                HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasAnalistaJuniorInteligencia(),
+                HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasBecario(),
+                HORAS_BECARIO.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasDeveloper(),
+                HORAS_DEVELOPER.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasDesigner(),
+                HORAS_DESIGNER.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasOtros(),
+                HORAS_OTROS.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getHorasPl(),
+                HORAS_PL.getIdTipoCal());
+
+        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(),ejecucionesProyectoDTO.getOtrosCostes(),
+                OTROS_COSTES.getIdTipoCal());
+
+
+    }
+
+    private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String,Float> ejecuciones, Integer idTipoRentabilidad)
+            throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        for (Map.Entry<String,Float> ejecucion: ejecuciones.entrySet()) {
+            java.sql.Date dateEjecucion = Date.valueOf(LocalDate.parse(ejecucion.getKey(), dateTimeFormatter));
+
+            try{
+                RtEjecuciones ejecucion2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
+                        idProyecto,idTipoRentabilidad,dateEjecucion);
+
+                if (ejecucion2Update == null){
+                    RtEjecuciones newEjecucion = new RtEjecuciones();
+                    newEjecucion.setIdTipoCalculoRentabilidad(idTipoRentabilidad);
+                    newEjecucion.setIdProyecto(idProyecto);
+                    newEjecucion.setMes(dateEjecucion);
+                    newEjecucion.setValor(ejecucion.getValue());
+                    newEjecucion.setIdCiaUsuarioAlta(userLoggedIdCia);
+                    ejecucionesRepository.save(newEjecucion);
+                    log.info("[{}] - New execution data saved for project {}, tipe {}, month {} and value {}",
+                            userLoggedIn,idProyecto,idTipoRentabilidad,dateEjecucion,ejecucion.getValue());
+                }else{
+                    ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
+                            ejecucion.getValue(), userLoggedIdCia);
+                    log.info("[{}] - Updated execution data for project {}, tipe {}, month {} and new value {}",
+                            userLoggedIn,idProyecto,idTipoRentabilidad,dateEjecucion,ejecucion.getValue());
+                }
+            }catch (Exception e){
+                log.error("[{}] - Error when try to save execution data for project {}, tipe {}, month {} and value {}",
+                        userLoggedIn,idProyecto,idTipoRentabilidad,dateEjecucion,ejecucion.getValue());
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                throw new IntranetException(EXECUTION_DATA_SAVE_ERROR);
+            }
+
+
+        }
+
+    }
+
 
     public Calendar primerViernesMes(){
         String trid = SecurityUtils.getCurrentUserLogin();

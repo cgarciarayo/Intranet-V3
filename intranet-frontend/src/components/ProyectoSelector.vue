@@ -3,7 +3,7 @@
       v-model="dialogProyectoSelector"
       persistent
       max-width="1000px"
-      hide-overlay
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
@@ -105,6 +105,8 @@ export default {
       esRT: false,
       rolesEmployee:{},
       esAdmin: false,
+      esRC: false,
+      esDirector: false,
 
       elements: [],
       proyectos: [{}],
@@ -150,6 +152,16 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    retrieveProyectosByRC (){
+      this.elements = []
+      gestionProyectosService.getProjectsByIdRC(this.usserLoggedIn.idCiaEmpleado).then((response) => {
+        this.elements = response.data
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
     cancel(){
       this.$emit('cancel')
@@ -160,22 +172,34 @@ export default {
       // this.selectedProyecto = this.emptySelection
     },
     checkView(){
-      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL') {
-        if(this.esAdmin){
-          this.retrieveProyectos()
-        }else
-          if(this.esRT){
-          this.retrieveProyectosByRT()
-        }
-      }else
+      
+      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL'){
+          if(this.esAdmin){
+            this.retrieveProyectos()
+          }else if(this.esRT){
+            this.retrieveProyectosByRT()
+          }
+      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad'){
+            if(this.esRC){
+              this.retrieveProyectosByRC()
+          }
+      }else if(this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad'){
+            if(this.esRT) {
+              this.retrieveProyectosByRT()
+            }
+      }else if(this.$route.name === 'consultasProyectosDirectorRentabilidad'){
+        if(this.esDirector)
+          this.elements = this.proyectosList
+      }else{
         this.retrieveProyectos()
+      }
+        
     },
     getUserLogged(){
       empleadosService.getUserLoggedIn().then((response) => {
         this.usserLoggedIn=response.data
         this.rolesEmployee=response.data.roles
         this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
         this.checkRolUser()
         this.checkView()
       })
@@ -183,9 +207,13 @@ export default {
     checkRolUser(){
       for (let i =0; i<this.rolesEmployee.length; i++){
         if(this.rolesEmployee[i].idRol===1){ //rol de admin
-          this.esAdmin=true
+          this.esAdmin= true
+        }else if(this.rolesEmployee[i].idRol===4){ //rol de Director
+          this.esDirector= true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
-          this.esRT=true
+          this.esRT= true
+        }else if(this.rolesEmployee[i].idRol===7){ //rol de RC
+          this.esRC = true
         }
       }
     },

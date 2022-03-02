@@ -42,6 +42,10 @@ public interface ProyectoService {
 
     List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
 
+    List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException;
+
+    List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException;
+
 //
 //    /**
 //     * //Lista los estados siguientes al estado actual del proyecto

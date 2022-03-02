@@ -15,7 +15,7 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
@@ -74,7 +74,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final OfertasRepository ofertasRepository;
 
-    private final RtEjecucionesRepository rtEjecucionesRepository;
+    private final EjecucionesRepository ejecucionesRepository;
 
     private final ValidadoresService validadoresService;
 
@@ -101,8 +101,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Autowired
     public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
                                 EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
-                                EquiposTrabajoService equiposTrabajoService,AlarmaEventoManager alarmaEventoManager,
-                                OfertasRepository ofertasRepository, RtEjecucionesRepository rtEjecucionesRepository,
+                                EquiposTrabajoService equiposTrabajoService, AlarmaEventoManager alarmaEventoManager,
+                                OfertasRepository ofertasRepository, EjecucionesRepository ejecucionesRepository,
                                 ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                 ImputacionesActividadRepository imputacionesActividadRepository,
                                 PedidoRepository pedidoRepository,
@@ -118,7 +118,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.proyectoRepository = proyectoRepository;
         this.alarmaEventoManager = alarmaEventoManager;
         this.ofertasRepository = ofertasRepository;
-        this.rtEjecucionesRepository = rtEjecucionesRepository;
+        this.ejecucionesRepository = ejecucionesRepository;
         this.validadoresService = validadoresService;
         this.clienteRepository = clienteRepository;
         this.imputacionesActividadRepository = imputacionesActividadRepository;
@@ -427,7 +427,41 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para obtener la lista de los proyectos asociados a un determinado RC
+     * @param idCiaRC id del responsable técnico
+     * @return lista con los proyectos
+     */
+    public List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects where idCiaRC is: {}",userLoggedIn, idCiaRC);
+        this.checkRCPermissions();
+        try{
+            return proyectoRepository.findProjectByRC(idCiaRC);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
+  /**
+   * Método para obtener la lista de los proyectos pertenecientes a una UE
+   * @param idsUE lista con los ids de las UE
+   * @return lista con los proyectos
+   */
+  public List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException{
+    String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    log.info("[{}] - Getting list of projects where idUEs are: {}",userLoggedIn, idsUE);
+    this.checkDirectorPermissions();
+    try{
+      return proyectoRepository.findProyectoByUE(idsUE);
+    }catch (Exception e){
+      log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+      errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+      throw e;
+    }
+  }
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
@@ -686,5 +720,31 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error("[{}] - User has not RT role or admin role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+    /**
+     * Método para comprobar si el empleado tiene rol de director o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkDirectorPermissions()throws IntranetException{
+      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+      EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+      if (empleadoLogged.getRoles().stream().filter(
+              rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+              && empleadoLogged.getRoles().stream().filter(
+              rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+        log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+        throw new IntranetException(UNAUTHORIZED_ROL);
+      }
     }
 }

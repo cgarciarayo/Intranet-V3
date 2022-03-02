@@ -33,6 +33,7 @@ const messages = {
     lCodeFather: 'Father Code',
     lCodeRequest: 'Request code',
     lCommitment: 'Commitment',
+    lColour: 'Colour',
     lConnectionTime: 'Connection Time',
     lCompensationDays: 'Compensation days',
     lCompletada: 'Completed',
@@ -160,6 +161,7 @@ const messages = {
     lMaxLength20: 'Max 20 characters',
     lMaxLength32: 'Max 32 characters',
     lMaxLength100: 'Max 100 characters',
+    lMeaning: 'Meaning',
     lMedicalDischarge: 'Medical discharge',
     lMinLength2: 'Min 2 characters',
     lMinLength4: 'Min 4 characters',
@@ -171,6 +173,7 @@ const messages = {
     lModifiedProject: 'Modified Project',
     lName: 'Name',
     lNameManager:'Nombre Manager',
+    lNoDataProfitability: 'There are no profitability data for the query made',
     lNoHolidays: 'There are no holiday request for the selected days',
     lNoIAs: 'There are no activity allocations for the selected days',
     lNoNegativeValue: 'Negative value not allowed',
@@ -371,6 +374,7 @@ const messages = {
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tLargoPlazo: 'Long-Term IAs Administration',
+    tLegendProfitabilityProject: 'Legend of the Profitability of a project',
     tListRequests: 'List of requests',
     tMadrid: 'Madrid',
     tMantenimientoAlarmas: 'Alarms Management',
@@ -432,6 +436,8 @@ const messages = {
     tOverexertionReject: 'Overexertion Rejection',
     tProductivityReport: 'Productivity Report',
     tProjects:'Projects',
+    tProjectsWithProfitabilityData: 'Projects with profitability data',
+    tProjectsWithoutProfitabilityData: 'Projects without profitability data',
     tProvisionalAddress: 'Provisional Address',
     tProyectData: 'PROYECT DATA',
     tProyectCostEffectiveness:'Cost Effectiveness',
@@ -734,7 +740,9 @@ const messages = {
     e1825:'Invalid external user card id',
     e1826:'External user card already exists',
     e1829:'This card is assigned to another employee',
-    e1900:'Project not found and can not get its validators',
+
+    // ====== Módulo rentabilidad (1900 - 1999) ======
+    e1900:'An error occurred while trying to save execution data',
 }
 
 export default messages
