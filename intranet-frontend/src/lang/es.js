@@ -781,8 +781,12 @@ const messages = {
 
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900:'Se ha producido un error al intentar guardar los datos de ejecución',
-
-
+    e1901:'No tienes permisos para ver los datos de ejecución del proyecto',
+    e1902:'Se ha intentado cambiar un dato a pasado, pero el usuario no dispone de rol de administrador',
+    e1903:'Solo puede modificar las ejecuciones cuando el proyecto está en estado pedido o acuerdo',
+    e1904:'No tienes permiso para editar los datos de ejecución para este proyecto',
+    e1905:'La suma total de los grados de avance no es igual a 100',
+    e1906:'Los datos de horas no pueden contener valores negativos',
 }
 
 export default messages

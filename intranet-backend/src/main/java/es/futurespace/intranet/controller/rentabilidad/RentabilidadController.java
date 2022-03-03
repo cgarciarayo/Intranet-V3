@@ -186,7 +186,7 @@ public class RentabilidadController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
             ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
             return ResponseEntity.ok()

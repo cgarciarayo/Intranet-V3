@@ -2,7 +2,6 @@ package es.futurespace.intranet.entity.rentabilidad;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.*;
@@ -42,27 +41,20 @@ public class RtEjecuciones {
     @Column(name = "valor", scale = 9,precision = 2)
     private Float valor;
 
+    @Column(name = "esEditable", nullable = false)
+    private boolean isEditable;
+
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta")
     private Integer idCiaUsuarioAlta;
 
-    @ManyToOne
-    @JoinColumn(name="idCiaUsuarioAlta",
-            referencedColumnName = "idCiaEmpleado",insertable = false,updatable = false)
-    private EmEmpleados usuarioAlta;
-
     @Column(name = "fechaModi")
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    @ManyToOne
-    @JoinColumn(name="idCiaUsuarioModi",
-            referencedColumnName = "idCiaEmpleado",insertable = false,updatable = false)
-    private EmEmpleados usuarioModi;
 
     /**Constructor por defecto**/
     public RtEjecuciones() {
@@ -71,7 +63,7 @@ public class RtEjecuciones {
     public RtEjecuciones(Integer idEjecucion, Integer idProyecto, PrProyectos proyecto,
                          Integer idTipoCalculoRentabilidad, CtTipoCalculoRentabilidad tipoCalculoRentabilidad,
                          java.sql.Date mes, Float valor, Date fechaAlta, Integer idCiaUsuarioAlta,
-                         EmEmpleados usuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, EmEmpleados usuarioModi) {
+                         Date fechaModi, Integer idCiaUsuarioModi) {
         this.idEjecucion = idEjecucion;
         this.idProyecto = idProyecto;
         this.proyecto = proyecto;
@@ -81,10 +73,8 @@ public class RtEjecuciones {
         this.valor = valor;
         this.fechaAlta = fechaAlta;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.usuarioAlta = usuarioAlta;
         this.fechaModi = fechaModi;
         this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.usuarioModi = usuarioModi;
     }
 
     /**Getters and Setters**/
@@ -146,6 +136,14 @@ public class RtEjecuciones {
         this.valor = valor;
     }
 
+    public boolean isEditable() {
+        return isEditable;
+    }
+
+    public void setEditable(boolean editable) {
+        isEditable = editable;
+    }
+
     public Date getFechaAlta() {
         return fechaAlta;
     }
@@ -160,14 +158,6 @@ public class RtEjecuciones {
 
     public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
-
-    public EmEmpleados getUsuarioAlta() {
-        return usuarioAlta;
-    }
-
-    public void setUsuarioAlta(EmEmpleados usuarioAlta) {
-        this.usuarioAlta = usuarioAlta;
     }
 
     public Date getFechaModi() {
@@ -186,28 +176,21 @@ public class RtEjecuciones {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public EmEmpleados getUsuarioModi() {
-        return usuarioModi;
-    }
 
-    public void setUsuarioModi(EmEmpleados usuarioModi) {
-        this.usuarioModi = usuarioModi;
-    }
     /**Equals and hashCode**/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RtEjecuciones that = (RtEjecuciones) o;
-        return Objects.equals(idEjecucion, that.idEjecucion) && Objects.equals(idProyecto, that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idTipoCalculoRentabilidad, that.idTipoCalculoRentabilidad) && Objects.equals(tipoCalculoRentabilidad, that.tipoCalculoRentabilidad) && Objects.equals(mes, that.mes) && Objects.equals(valor, that.valor) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(usuarioAlta, that.usuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(usuarioModi, that.usuarioModi);
+        return isEditable() == that.isEditable() && Objects.equals(getIdEjecucion(), that.getIdEjecucion()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getIdTipoCalculoRentabilidad(), that.getIdTipoCalculoRentabilidad()) && Objects.equals(getTipoCalculoRentabilidad(), that.getTipoCalculoRentabilidad()) && Objects.equals(getMes(), that.getMes()) && Objects.equals(getValor(), that.getValor()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idEjecucion, idProyecto, proyecto, idTipoCalculoRentabilidad, tipoCalculoRentabilidad, mes, valor, fechaAlta, idCiaUsuarioAlta, usuarioAlta, fechaModi, idCiaUsuarioModi, usuarioModi);
+        return Objects.hash(getIdEjecucion(), getIdProyecto(), getProyecto(), getIdTipoCalculoRentabilidad(), getTipoCalculoRentabilidad(), getMes(), getValor(), isEditable(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
-    /**toString**/
     @Override
     public String toString() {
         return "RtEjecuciones{" +
@@ -218,12 +201,11 @@ public class RtEjecuciones {
                 ", tipoCalculoRentabilidad=" + tipoCalculoRentabilidad +
                 ", mes=" + mes +
                 ", valor=" + valor +
+                ", isEditable=" + isEditable +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", usuarioAlta=" + usuarioAlta +
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", usuarioModi=" + usuarioModi +
                 '}';
     }
 }
