@@ -347,7 +347,8 @@ public enum ErroresEnum {
     STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION("1903","RTs only can modify execution when state is 'agreement' or 'order'"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA("1904","Employee has no permission to edit execution data for the project"),
     TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100("1905","The total sum of the percentage of progress is not equal to 100"),
-    EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE("1906","Execution value for a hour field can not be negative");
+    EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE("1906","Execution value for a hour field can not be negative"),
+    EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907","Execution value for a cost field can not be negative");
 
     private final String code;
     private final String value;

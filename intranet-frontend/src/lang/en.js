@@ -749,6 +749,7 @@ const messages = {
     e1904:'You do not have permission to edit the execution data for this project',
     e1905:'The total sum of the percentage of progress is not equal to 100',
     e1906:'Hour data cannot contain negative values',
+    e1907:'Cost data cannot contain negative values',
 }
 
 export default messages
