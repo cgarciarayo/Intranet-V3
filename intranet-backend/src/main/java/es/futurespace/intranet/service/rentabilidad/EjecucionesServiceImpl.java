@@ -12,7 +12,6 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -34,7 +33,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 @Service
 public class EjecucionesServiceImpl implements EjecucionesService {
 
-    private static final Logger log = LogManager.getLogger(EjecucionesServiceImpl.class);
+    private static final Logger log = FsLogManager.getLogger(EjecucionesServiceImpl.class);
     private final Logger errorLog = FsLogManager.getErrorLog();
 
     private final EjecucionesRepository ejecucionesRepository;
@@ -59,7 +58,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     /**
      * Método para obtener los datos de ejecución de un proyecto
      * @param idProyecto el id del proyecto del que se quieren los datos
-     * @return un DTO con las ejecuciones divididas en Maps para cada tipo de dato y el map en formato <String,Float>
+     * @return un DTO con las ejecuciones divididas en Maps para cada tipo de dato y el map en formato <String,Double>
      *     Con la fecha y el valor
      * @throws IntranetException si el usuario no tiene permiso para ver los datos de ejecución
      */
@@ -130,13 +129,13 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     }
 
     /**
-     * Método para construir un Map a partir de los datos de ejecución de un determinado tipo. En formato <String,Float>
+     * Método para construir un Map a partir de los datos de ejecución de un determinado tipo. En formato <String,Double>
      * con la fecha y el valor respectivamente
      * @param ejecucionesList la lista de ejecuciones
      * @return un Map con las fechas y valores de las ejecuciones
      */
-    private Map<String,Float> createEjecucionesMap(List<RtEjecuciones> ejecucionesList){
-        Map<String,Float> ejecucionesMap = new HashMap<>();
+    private Map<String, Double> createEjecucionesMap(List<RtEjecuciones> ejecucionesList){
+        Map<String, Double> ejecucionesMap = new HashMap<>();
         for (RtEjecuciones ejecucion: ejecucionesList) {
             ejecucionesMap.put(ejecucion.getMes().toString(),ejecucion.getValor());
         }
@@ -241,7 +240,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param userPermissions un Integer para comprobar si el usuario tiene permisos o no para modificar los registros
      * @throws IntranetException si hay fallo o si se intenta modificar un registro sin permisos
      */
-    private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String,Float> ejecuciones, Integer idTipoRentabilidad,
+    private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String, Double> ejecuciones, Integer idTipoRentabilidad,
                                          Integer userPermissions)
             throws IntranetException{
 
@@ -264,7 +263,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 idProyecto,idTipoRentabilidad);
 
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        for (Map.Entry<String,Float> ejecucion: ejecuciones.entrySet()) {
+        for (Map.Entry<String, Double> ejecucion: ejecuciones.entrySet()) {
             java.sql.Date dateEjecucion = Date.valueOf(LocalDate.parse(ejecucion.getKey(), dateTimeFormatter));
 
             try{
@@ -379,15 +378,15 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param gradoAvance un Map con los valores de grado de avance que se quieren guardar
      * @throws IntranetException si el resultado no es igual a 100
      */
-    private void validateGradoAvance(Map<String,Float> gradoAvance) throws IntranetException{
+    private void validateGradoAvance(Map<String, Double> gradoAvance) throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Float gradoAvanceTotal = (float) 0;
+        Double gradoAvanceTotal = (double) 0;
 
-        for (Map.Entry<String,Float> ejecucion: gradoAvance.entrySet()){
+        for (Map.Entry<String, Double> ejecucion: gradoAvance.entrySet()){
             gradoAvanceTotal=+ejecucion.getValue();
         }
-        if (!gradoAvanceTotal.equals((float)100)){
+        if (!gradoAvanceTotal.equals((double)100)){
             log.error("[{}] - The total sum of the percentage of progress is not equal to 100, total progress = {}",
                     userLoggedIn,gradoAvanceTotal);
             throw new IntranetException(TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100);
@@ -400,11 +399,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param idTipoRentabilidad el id del tipo de rentabilidad que contiene la lista
      * @throws IntranetException si se detecta un valor negativo
      */
-    private void checkNotNegativeHours(Map<String,Float> ejecuciones, Integer idTipoRentabilidad)
+    private void checkNotNegativeHours(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
             throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        for (Map.Entry<String,Float> ejecucion: ejecuciones.entrySet()){
+        for (Map.Entry<String, Double> ejecucion: ejecuciones.entrySet()){
             if (ejecucion.getValue()<0){
                 log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
                         userLoggedIn,idTipoRentabilidad,ejecucion.getKey(),ejecucion.getValue());
@@ -419,11 +418,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param idTipoRentabilidad el id del tipo de rentabilidad que contiene la lista
      * @throws IntranetException si se detecta un valor negativo
      */
-    private void checkNotNegativeCosts(Map<String,Float> ejecuciones, Integer idTipoRentabilidad)
+    private void checkNotNegativeCosts(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
             throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        for (Map.Entry<String,Float> ejecucion: ejecuciones.entrySet()){
+        for (Map.Entry<String, Double> ejecucion: ejecuciones.entrySet()){
             if (ejecucion.getValue()<0){
                 log.error("[{}] - An execution data for costs is negative. Type {}, date {}, value {}",
                         userLoggedIn,idTipoRentabilidad,ejecucion.getKey(),ejecucion.getValue());
@@ -454,7 +453,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         List<RtEjecuciones> distribucionIngresosList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, DISTRIBUCION_INGRESOS.getIdTipoCal());
 
-        float valorOferta = estadosRentabilidadRepository.getValorOferta(idProyecto).floatValue();
+        double valorOferta = estadosRentabilidadRepository.getValorOferta(idProyecto).doubleValue();
 
         while (!mesActualRevision.isAfter(mesFinGarantia)){
             RtEjecuciones gradoAvanceMes = gradoAvanceList.stream().filter(
@@ -474,7 +473,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 log.info("[{}] - New distribution data saved for project {}, month {} and value {}",
                         userLoggedIn,idProyecto,nuevaDistribucion.getMes(), nuevaDistribucion.getValor());
 
-            }else if (gradoAvanceMes!=null && gradoAvanceMes.getValor().equals(valorOferta*(gradoAvanceMes.getValor()/100))){
+            }else if (gradoAvanceMes!=null && gradoAvanceMes.getValor()==(valorOferta*(gradoAvanceMes.getValor()/100))){
                 //Si el grado de avance existe para el mes y ya hay distribución, se actualiza la distribución
                 ejecucionesRepository.updateValorRtEjecucion(distribucionMes.getIdEjecucion(),
                         valorOferta*(gradoAvanceMes.getValor()/100),userLoggedIdCia);
@@ -527,7 +526,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             RtEjecuciones costes2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
                     idProyecto,COSTES_TOTAL.getIdTipoCal(),Date.valueOf(mesActualRevision));
-            float nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
+            Double nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
 
             if (ejecucionesMesList.isEmpty() && costes2Update!=null){
                 //No hay costes en el mes actual pero hay un registro antiguo que se tiene que eliminar
@@ -535,7 +534,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
                         userLoggedIn,idProyecto,costes2Update.getMes(), costes2Update.getValor());
 
-            }else if (costes2Update !=null && !costes2Update.getValor().equals(nuevaDistribucionCalculada)){
+            }else if (costes2Update !=null && (costes2Update.getValor().doubleValue()!=nuevaDistribucionCalculada.doubleValue())){
                 //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
                 ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
                         nuevaDistribucionCalculada, userLoggedIdCia);
@@ -564,39 +563,39 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param ejecucionesList lista de ejecuciones para calcular los costes
      * @return el coste total de las ejecuciones
      */
-    private float calcularCostes(List<RtEjecuciones> ejecucionesList){
+    private double calcularCostes(List<RtEjecuciones> ejecucionesList){
         PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-        float costes = (float)0;
+        double costes = 0;
         for (RtEjecuciones ejecucion: ejecucionesList) {
             if (ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DEVELOPER.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        DEVELOPER.getIdPuesto()).floatValue();
+                        DEVELOPER.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_BECARIO.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        BECARIO.getIdPuesto()).floatValue();
+                        BECARIO.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DESIGNER.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        DESIGNER.getIdPuesto()).floatValue();
+                        DESIGNER.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_PL.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        PROJECT_LEADER.getIdPuesto()).floatValue();
+                        PROJECT_LEADER.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(OTROS_COSTES.getIdTipoCal())){
                 costes+= ejecucion.getValor();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_INTELIGENCIA.getIdPuesto()).floatValue();
+                        ANALISTA_INTELIGENCIA.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_JUNIOR.getIdPuesto()).floatValue();
+                        ANALISTA_JUNIOR.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_OTROS.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        SPECIALIST.getIdPuesto()).floatValue();
+                        SPECIALIST.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_DATOS.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_JUNIOR_DATOS.getIdPuesto()).floatValue();
+                        ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue();
             }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_DATOS.getIdTipoCal())){
                 costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_DATOS.getIdPuesto()).floatValue();
+                        ANALISTA_DATOS.getIdPuesto()).doubleValue();
             }
         }
         return costes;

@@ -78,7 +78,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query("UPDATE RtEjecuciones rt SET rt.valor = :valor, rt.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE rt.idEjecucion = :idEjecucion")
     void updateValorRtEjecucion(@Param("idEjecucion") Integer idEjecucion,
-                                @Param("valor") Float valor,
+                                @Param("valor") double valor,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
                         ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////

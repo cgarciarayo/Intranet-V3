@@ -39,7 +39,7 @@ public class RtEjecuciones {
     private java.sql.Date mes;
 
     @Column(name = "valor", scale = 9,precision = 2)
-    private Float valor;
+    private Double valor;
 
     @Column(name = "esEditable", nullable = false)
     private boolean isEditable;
@@ -62,7 +62,7 @@ public class RtEjecuciones {
     /**Constructor con parámetros**/
     public RtEjecuciones(Integer idEjecucion, Integer idProyecto, PrProyectos proyecto,
                          Integer idTipoCalculoRentabilidad, CtTipoCalculoRentabilidad tipoCalculoRentabilidad,
-                         java.sql.Date mes, Float valor, Date fechaAlta, Integer idCiaUsuarioAlta,
+                         java.sql.Date mes, Double valor, Date fechaAlta, Integer idCiaUsuarioAlta,
                          Date fechaModi, Integer idCiaUsuarioModi) {
         this.idEjecucion = idEjecucion;
         this.idProyecto = idProyecto;
@@ -128,11 +128,11 @@ public class RtEjecuciones {
         this.mes = mes;
     }
 
-    public Float getValor() {
+    public Double getValor() {
         return valor;
     }
 
-    public void setValor(Float valor) {
+    public void setValor(Double valor) {
         this.valor = valor;
     }
 
