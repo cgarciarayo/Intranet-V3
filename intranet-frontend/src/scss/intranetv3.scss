@@ -205,7 +205,7 @@ status*/
 }
 .v-application .success:hover{
   color:$text-button-white !important;
-  background: success-button-mouse-over !important;
+  background: $success-button-mouse-over !important;
   font-size: $normal-font-size-button;
 }
 
