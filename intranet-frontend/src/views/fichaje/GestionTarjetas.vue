@@ -1,7 +1,7 @@
 <template>
   <div>
     <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="filtro ma-5" >
 

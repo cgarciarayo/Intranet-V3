@@ -209,7 +209,7 @@ const routes = [
         path: '/intranet/vacaciones/consultaVacacionesAdmin',
         name: 'consultaVacacionesAdmin',
         component: ConsultaVacacionesAdmin,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true,title: i18n.t('tConsultAdminVacations')}
       },
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
@@ -263,7 +263,7 @@ const routes = [
         path: '/intranet/solicitudes/modificacionCuentaBancaria',
         name: 'modificacionCuentaBancaria',
         component: SolicitudCambioCuentaBancaria,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true , title: i18n.t('tNewBankAccount')}
       },
       {
         path: '/intranet/solicitudes/modificacionDomicilio',

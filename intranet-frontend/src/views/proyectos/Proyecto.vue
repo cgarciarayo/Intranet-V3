@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h1>
+      <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
     </div>
     <template>
       <v-card>
@@ -475,7 +475,7 @@
                               transition="dialog-bottom-transition"
                           >
                             <v-card>
-                              <h1 class="ml-5 pt-5">{{ $t('tValidators') }}</h1>
+                              <h2 class="ml-5 pt-5">{{ $t('tValidators') }}</h2>
                               <v-card-title>
                                 <v-text-field
                                     v-model="validatorSearch"
@@ -573,7 +573,7 @@
                               max-width="1000px"
                           >
                             <v-card>
-                              <h1 class="pt-5 ml-5">{{ $t('tWorkTeam') }}</h1>
+                              <h2 class="pt-5 ml-5">{{ $t('tWorkTeam') }}</h2>
                               <v-card-title>
                                 <v-text-field
                                     v-model="workTeamSearch"
