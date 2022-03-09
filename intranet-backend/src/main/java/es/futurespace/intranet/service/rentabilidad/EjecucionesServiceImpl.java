@@ -492,10 +492,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             double valorOferta = valorOfertaAux.doubleValue();
 
             while (!mesActualRevision.isAfter(mesFin)){
+                //Variable para poder utilizar una expresion lambda sin que de error
+                LocalDate lambdaMesActualRevision = mesActualRevision;
                 RtEjecuciones gradoAvanceMes = gradoAvanceList.stream().filter(
-                        rtE -> rtE.getMes().equals(Date.valueOf(mesActualRevision))).findAny().orElse(null);
+                        rtE -> rtE.getMes().equals(Date.valueOf(lambdaMesActualRevision))).findAny().orElse(null);
                 RtEjecuciones distribucionMes = distribucionIngresosList.stream().filter(
-                        rtE -> rtE.getMes().equals(Date.valueOf(mesActualRevision))).findAny().orElse(null);
+                        rtE -> rtE.getMes().equals(Date.valueOf(lambdaMesActualRevision))).findAny().orElse(null);
 
                 if (gradoAvanceMes!=null && distribucionMes==null){
                     //Si hay grado de avance pero no distribución de ingresos antigua se guarda una nueva
@@ -522,6 +524,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     log.info("[{}] - Deleted distribution data for project {}, month {} and value {}",
                             userLoggedIn,idProyecto,distribucionMes.getMes(), distribucionMes.getValor());
                 }
+                mesActualRevision = mesActualRevision.plusMonths(1);
             }
         } catch (IntranetException e){
             throw e;
@@ -542,77 +545,85 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     public void updateCostesTotales(Integer idProyecto) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+        try {
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-
-        if (proyecto.getFechaInicio()==null){
-            log.error("[{}] - Start date for project {} is null",userLoggedIn,idProyecto);
-            throw new IntranetException(FECHA_INICIO_NULL);
-        }
-
-        //El mes fin el la fecha de garantia si hay y si no es la fecha fin
-        LocalDate mesFin;
-        LocalDate mesActualRevision = proyecto.getFechaInicio().toLocalDate().withDayOfMonth(1);
-
-        if (proyecto.getFechaGarantia()!=null){
-            mesFin = proyecto.getFechaGarantia().toLocalDate().withDayOfMonth(1);
-        }else if(proyecto.getFechaFin()!=null){
-            mesFin = proyecto.getFechaFin().toLocalDate().withDayOfMonth(1);
-        }else {
-            log.error("[{}] - End date for project {} is null ",userLoggedIn,idProyecto);
-            throw new IntranetException(FECHA_FIN_NULL);
-        }
-
-
-        List<Integer> tiposRentabilidadConsulta = new ArrayList<>();
-
-        tiposRentabilidadConsulta.add(HORAS_ANALISTA_DATOS.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_DEVELOPER.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_DESIGNER.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_BECARIO.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_PL.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
-        tiposRentabilidadConsulta.add(HORAS_OTROS.getIdTipoCal());
-        tiposRentabilidadConsulta.add(OTROS_COSTES.getIdTipoCal());
-
-        List<RtEjecuciones> ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndInIdTipoRentabilidadList(
-                idProyecto,tiposRentabilidadConsulta);
-
-        while (!mesActualRevision.isAfter(mesFin)){
-            List<RtEjecuciones> ejecucionesMesList = ejecucionesList.stream().filter(
-                    rtE -> rtE.getMes().equals(Date.valueOf(mesActualRevision))).collect(Collectors.toList());
-
-            RtEjecuciones costes2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
-                    idProyecto,COSTES_TOTAL.getIdTipoCal(),Date.valueOf(mesActualRevision));
-            Double nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
-
-            if (ejecucionesMesList.isEmpty() && costes2Update!=null){
-                //No hay costes en el mes actual pero hay un registro antiguo que se tiene que eliminar
-                ejecucionesRepository.deleteById(costes2Update.getIdEjecucion());
-                log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
-                        userLoggedIn,idProyecto,costes2Update.getMes(), costes2Update.getValor());
-
-            }else if (costes2Update !=null && (costes2Update.getValor().doubleValue()!=nuevaDistribucionCalculada.doubleValue())){
-                //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
-                ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
-                        nuevaDistribucionCalculada, userLoggedIdCia);
-                log.info("[{}] - Updated total cost data for project {}, month {} and new value {}",
-                        userLoggedIn,idProyecto,costes2Update.getMes(), nuevaDistribucionCalculada);
-            } else{
-                //Si el registro no existe en base de datos se crea uno nuevo
-                RtEjecuciones costesMes = new RtEjecuciones();
-                costesMes.setMes(Date.valueOf(mesActualRevision));
-                costesMes.setIdProyecto(idProyecto);
-                costesMes.setIdTipoCalculoRentabilidad(COSTES_TOTAL.getIdTipoCal());
-                costesMes.setValor(nuevaDistribucionCalculada);
-                costesMes.setIdCiaUsuarioAlta(userLoggedIdCia);
-                ejecucionesRepository.save(costesMes);
-                log.info("[{}] - New total cost data saved for project {}, month {} and value {}",
-                        userLoggedIn,idProyecto,costesMes.getMes(), nuevaDistribucionCalculada);
+            if (proyecto.getFechaInicio() == null) {
+                log.error("[{}] - Start date for project {} is null", userLoggedIn, idProyecto);
+                throw new IntranetException(FECHA_INICIO_NULL);
             }
 
+            //El mes fin el la fecha de garantia si hay y si no es la fecha fin
+            LocalDate mesFin;
+            LocalDate mesActualRevision = proyecto.getFechaInicio().toLocalDate().withDayOfMonth(1);
+
+            if (proyecto.getFechaGarantia() != null) {
+                mesFin = proyecto.getFechaGarantia().toLocalDate().withDayOfMonth(1);
+            } else if (proyecto.getFechaFin() != null) {
+                mesFin = proyecto.getFechaFin().toLocalDate().withDayOfMonth(1);
+            } else {
+                log.error("[{}] - End date for project {} is null ", userLoggedIn, idProyecto);
+                throw new IntranetException(FECHA_FIN_NULL);
+            }
+
+            List<Integer> tiposRentabilidadConsulta = new ArrayList<>();
+
+            tiposRentabilidadConsulta.add(HORAS_ANALISTA_DATOS.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_DEVELOPER.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_DESIGNER.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_BECARIO.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_PL.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
+            tiposRentabilidadConsulta.add(HORAS_OTROS.getIdTipoCal());
+            tiposRentabilidadConsulta.add(OTROS_COSTES.getIdTipoCal());
+
+            List<RtEjecuciones> ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndInIdTipoRentabilidadList(
+                    idProyecto, tiposRentabilidadConsulta);
+
+            while (!mesActualRevision.isAfter(mesFin)) {
+                //Variable para poder utilizar una expresion lambda sin que de error
+                LocalDate lambdaMesActualRevision = mesActualRevision;
+                List<RtEjecuciones> ejecucionesMesList = ejecucionesList.stream().filter(
+                        rtE -> rtE.getMes().equals(Date.valueOf(lambdaMesActualRevision))).collect(Collectors.toList());
+
+                RtEjecuciones costes2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
+                        idProyecto, COSTES_TOTAL.getIdTipoCal(), Date.valueOf(mesActualRevision));
+                Double nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
+
+                if (ejecucionesMesList.isEmpty() && costes2Update != null) {
+                    //No hay costes en el mes actual pero hay un registro antiguo que se tiene que eliminar
+                    ejecucionesRepository.deleteById(costes2Update.getIdEjecucion());
+                    log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
+                            userLoggedIn, idProyecto, costes2Update.getMes(), costes2Update.getValor());
+
+                } else if (costes2Update != null && (costes2Update.getValor().doubleValue() != nuevaDistribucionCalculada.doubleValue())) {
+                    //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
+                    ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
+                            nuevaDistribucionCalculada, userLoggedIdCia);
+                    log.info("[{}] - Updated total cost data for project {}, month {} and new value {}",
+                            userLoggedIn, idProyecto, costes2Update.getMes(), nuevaDistribucionCalculada);
+                } else {
+                    //Si el registro no existe en base de datos se crea uno nuevo
+                    RtEjecuciones costesMes = new RtEjecuciones();
+                    costesMes.setMes(Date.valueOf(mesActualRevision));
+                    costesMes.setIdProyecto(idProyecto);
+                    costesMes.setIdTipoCalculoRentabilidad(COSTES_TOTAL.getIdTipoCal());
+                    costesMes.setValor(nuevaDistribucionCalculada);
+                    costesMes.setIdCiaUsuarioAlta(userLoggedIdCia);
+                    ejecucionesRepository.save(costesMes);
+                    log.info("[{}] - New total cost data saved for project {}, month {} and value {}",
+                            userLoggedIn, idProyecto, costesMes.getMes(), nuevaDistribucionCalculada);
+                }
+                mesActualRevision = mesActualRevision.plusMonths(1);
+            }
+        } catch (IntranetException e){
+            throw e;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
         }
 
     }
@@ -625,37 +636,45 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      */
     private double calcularCostes(List<RtEjecuciones> ejecucionesList){
         PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         double costes = 0;
+
         for (RtEjecuciones ejecucion: ejecucionesList) {
-            if (ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DEVELOPER.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        DEVELOPER.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_BECARIO.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        BECARIO.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DESIGNER.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        DESIGNER.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_PL.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        PROJECT_LEADER.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(OTROS_COSTES.getIdTipoCal())){
-                costes+= ejecucion.getValor();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_INTELIGENCIA.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_JUNIOR.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_OTROS.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        SPECIALIST.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_DATOS.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue();
-            }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_DATOS.getIdTipoCal())){
-                costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
-                        ANALISTA_DATOS.getIdPuesto()).doubleValue();
+            try{
+                if (ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DEVELOPER.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            DEVELOPER.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_BECARIO.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            BECARIO.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_DESIGNER.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            DESIGNER.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_PL.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            PROJECT_LEADER.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(OTROS_COSTES.getIdTipoCal())){
+                    costes+= ejecucion.getValor();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            ANALISTA_INTELIGENCIA.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            ANALISTA_JUNIOR.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_OTROS.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            SPECIALIST.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_JR_DATOS.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue();
+                }else if(ejecucion.getIdTipoCalculoRentabilidad().equals(HORAS_ANALISTA_DATOS.getIdTipoCal())){
+                    costes+= ejecucion.getValor()*puestosCache.getCosteHoraByIdAux(
+                            ANALISTA_DATOS.getIdPuesto()).doubleValue();
+                }
+            }catch (NullPointerException e){
+                log.error("[{}] - CtPuesto for rentability type {} can not be found or its cost is null",
+                        userLoggedIn,ejecucion.getTipoCalculoRentabilidad().getDescripcion());
+                throw e;
             }
         }
         return costes;
