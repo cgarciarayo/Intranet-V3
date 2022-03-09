@@ -274,7 +274,7 @@
           <v-col style="margin-left: auto; margin-right: auto">
             <div class="row">
               <div class="col">
-                <v-btn
+                <v-btn color="primary"
                   min-width="122.73"
                   type="reset"
                   class="px-2"
@@ -283,11 +283,13 @@
               </div>
               <div class="col">
                 <v-btn
+                    color="primary"
                   @click="getProductivityReport()"
                 >Consultar</v-btn>
               </div>
               <div class="col">
                 <v-btn
+                    color="primary"
                   :min-width="122.73"
                 >Exportar</v-btn>
               </div>

@@ -21,7 +21,7 @@ export default new Vuetify({
         themes: {
             light: {
                 primary: '#026FC1',
-                secondary: '#028CF5',
+                secondary: '#FFFFFF',//transparent
                 accent: '#028CF5',
                 error: '#A4151E',
                 info: '#09CBE3',
@@ -30,7 +30,7 @@ export default new Vuetify({
             },
             dark: {
                 primary: '#026FC1',
-                secondary: '#028CF5',
+                secondary: '#FFFFFF',//transparent
                 accent: '#028CF5',
                 error: '#A4151E',
                 info: '#09CBE3',

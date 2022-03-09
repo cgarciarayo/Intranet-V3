@@ -14,10 +14,12 @@
           </v-row>
           <v-row>
             <v-col cols="auto"><h3>Período: </h3></v-col>
-            <v-col cols="auto" class="pl-0"><label>{{ (this.fechasAnterior[0]).split('-')[2] + " " +
+            <v-col cols="auto" class="pl-0">
+              <label class="pt-2">{{ (this.fechasAnterior[0]).split('-')[2] + " " +
             this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
             (this.fechasAnterior[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}</label>
+            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}
+              </label>
             </v-col>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
@@ -200,14 +202,24 @@
         </v-row>
         <v-row>
           <v-col cols="auto"><h3>Período: </h3></v-col>
-          <v-col cols="auto" class="pl-0"><label>{{ (this.fechasActual[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
-            (this.fechasActual[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}</label>
+          <v-col cols="auto" class="pl-0">
+            <div class="pt-1">
+              <label>{{ (this.fechasActual[0]).split('-')[2] + " " +
+              this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
+              (this.fechasActual[6]).split('-')[2] + " " +
+              this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}
+              </label>
+            </div>
+
           </v-col>
           <div class="row">
             <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
-            <v-col cols="auto" class="pl-0 pr-5"><label width="87">{{ estadoIA }}</label></v-col>
+            <v-col cols="auto" class="pl-0 pr-5">
+              <div class="pt-1">
+                <label width="87">{{ estadoIA }}</label>
+              </div>
+
+            </v-col>
           </div>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>

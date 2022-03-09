@@ -96,6 +96,7 @@
             <!-- Boton -->
             <v-col cols ="2">
               <v-btn
+                  class="px-3 ma-3"
                   hide-details
                   color="primary"
                   @click="searchIAs"
@@ -105,29 +106,32 @@
             </v-col>
           </v-row>
           </v-card-title>
+        </v-card>
           <!-- Template de la tabla -->
-          <template>
+          <v-card v-if="buscar" class="ma-5" title elevation="4">
 
-            <v-data-table
+            <template>
 
-              :headers="headers"
-              :items="itemsIAs"
-              :loading-text="$t('lLoading')"
-              :no-data-text="$t('tNoDataFound')"
-              :footer-props="footerProps"
-          >
-              <template v-slot:item.actions="{ item }">
-                <v-icon
-                    :color="'primary'"
-                    :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
-                    @click="$router.push({name:'iasPasadasEditar', params: item})"
-                    class="mr-2"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-          </v-data-table>
-          </template>
+              <v-data-table
+
+                  :headers="headers"
+                  :items="itemsIAs"
+                  :loading-text="$t('lLoading')"
+                  :no-data-text="$t('tNoDataFound')"
+                  :footer-props="footerProps"
+              >
+                <template v-slot:item.actions="{ item }">
+                  <v-icon
+                      :color="'primary'"
+                      :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                      @click="$router.push({name:'iasPasadasEditar', params: item})"
+                      class="mr-2"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                </template>
+              </v-data-table>
+            </template>
 
         </v-card>
       </div>
@@ -168,6 +172,8 @@ export default{
       validFechas: false,
       filterActive: false,
 
+      buscar: false,
+
       //Modals of time
       modalFechaIni: false,
       modalFechaFin: false,
@@ -185,7 +191,7 @@ export default{
       El periodo del tiempo y el estado de las IAS
       */
       this.itemsIAs = []
-
+      this.buscar = true
       let selectedEstadoIAsId = []
       this.selectedEstadoIAs.forEach(function(e){
        selectedEstadoIAsId.push(e.charAt(0))
