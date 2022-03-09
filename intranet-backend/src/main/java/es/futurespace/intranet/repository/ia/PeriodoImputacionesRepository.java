@@ -73,6 +73,18 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                      @Param("fechaFin") Date fechaFin);
 
     /**
+     * Query para obtener los empleados que han imputado en unos periodos determinados
+     *
+     * @param fechaInicio    fecha con la que se determina el primer día
+     * @param fechaFin       fecha con la que se determina el último día
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT DISTINCT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE " +
+            " ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin ORDER BY ia.idCiaEmpleado DESC")
+    List<Integer> getEmpleadosWhoImputedOnDateRangedNoEmpleados(@Param("fechaInicio") Date fechaInicio,
+                                                                @Param("fechaFin") Date fechaFin);
+
+    /**
      * Query para actualizar el estado de la IA
      *
      * @param idPeriodoImputaciones id del periodo a modificar

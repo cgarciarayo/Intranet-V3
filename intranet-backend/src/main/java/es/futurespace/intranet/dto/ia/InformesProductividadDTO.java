@@ -9,6 +9,8 @@ public class InformesProductividadDTO {
 
     private EmEmpleados empleado;
 
+    private List<String> estados;
+
     private List<ImputacionesSemanalesDTO> imputacionesSemanales;
 
     public EmEmpleados getEmpleado() {
@@ -17,6 +19,14 @@ public class InformesProductividadDTO {
 
     public void setEmpleado(EmEmpleados empleado) {
         this.empleado = empleado;
+    }
+
+    public List<String> getEstados() {
+        return estados;
+    }
+
+    public void setEstados(List<String> estados) {
+        this.estados = estados;
     }
 
     public List<ImputacionesSemanalesDTO> getImputacionesSemanales() {
@@ -28,23 +38,24 @@ public class InformesProductividadDTO {
     }
 
     @Override
+    public String toString() {
+        return "InformesProductividadDTO{" +
+                "empleado=" + empleado +
+                ", estados=" + estados +
+                ", imputacionesSemanales=" + imputacionesSemanales +
+                '}';
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         InformesProductividadDTO that = (InformesProductividadDTO) o;
-        return Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getImputacionesSemanales(), that.getImputacionesSemanales());
+        return Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getEstados(), that.getEstados()) && Objects.equals(getImputacionesSemanales(), that.getImputacionesSemanales());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getEmpleado(), getImputacionesSemanales());
-    }
-
-    @Override
-    public String toString() {
-        return "InformesProductividadDTO{" +
-                "empleado=" + empleado +
-                ", imputacionesSemanales=" + imputacionesSemanales +
-                '}';
+        return Objects.hash(getEmpleado(), getEstados(), getImputacionesSemanales());
     }
 }

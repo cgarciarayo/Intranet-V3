@@ -51,6 +51,16 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     Float getTotalHoursByImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     /**
+     * Query para obtener las horas de un empleado en una lista de imputaciones
+     *
+     * @param idsImputacionProyecto id de IaImputacionesProyectos
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT sum(ia.horasImputadas) FROM IaImputacionesHoras ia WHERE" +
+            " ia.idImputacionProyecto IN :idsImputacionProyecto")
+    Float getTotalHoursByImputacionProyectos(@Param("idsImputacionProyecto") List<Integer> idsImputacionProyecto);
+
+    /**
      * Consultar todas las imputaciones de un empleado
      **/
     @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado ")
