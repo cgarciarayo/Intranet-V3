@@ -750,6 +750,9 @@ const messages = {
     e1905:'The total sum of the percentage of progress is not equal to 100',
     e1906:'Hour data cannot contain negative values',
     e1907:'Cost data cannot contain negative values',
+    e1908:'You do not have permission to edit project offer state',
+    e1909:'The project is no longer in Proposed status, you are not allowed to modify the offer state',
+    e1910:'Offer value for this project is null',
 }
 
 export default messages

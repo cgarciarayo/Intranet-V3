@@ -13,8 +13,9 @@ public interface EjecucionesService {
 
     void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
 
-    void updateDistribucionIngresos(Integer idProyecto);
 
-    public void updateCostesTotales(Integer idProyecto);
+    public void updateCostesTotales(Integer idProyecto) throws IntranetException;
+
+    public void updateDistribucionIngresos(Integer idProyecto) throws IntranetException;
 
 }

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
-import java.sql.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -31,6 +30,7 @@ public class EjecucionesProyectoDTO {
     private Map<String, Double> horasAnalistaDatosJunior;
 
     public EjecucionesProyectoDTO() {
+        //Constructor vacio
     }
 
     public Integer getIdProyecto() {

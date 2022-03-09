@@ -788,6 +788,9 @@ const messages = {
     e1905:'La suma total de los grados de avance no es igual a 100',
     e1906:'Los datos de horas no pueden contener valores negativos',
     e1907:'Los datos de costes no pueden contener valores negativos',
+    e1908:'No tienes permiso para editar los estados de oferta del proyecto',
+    e1909:'El proyecto ya no está en estado Propuesta, no tienes permitido modificar los estados de oferta',
+    e1910:'El valor de oferta para esté proyecto es nulo',
 }
 
 export default messages

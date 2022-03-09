@@ -2,37 +2,47 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import javafx.util.Pair;
-import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Date;
-import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
+import static es.futurespace.intranet.utils.enums.RentabilidadEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadService {
 
-    private static final Logger log = LogManager.getLogger(EstadosRentabilidadServiceImpl.class);
+    private final Logger log = FsLogManager.getLogger(EstadosRentabilidadServiceImpl.class);
+    private final Logger errorLog = FsLogManager.getErrorLog();
 
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
-    private final ProyectoRepository proyectoRepo;
+    private final ProyectoRepository proyectoRepository;
+
+    private final EjecucionesRepository ejecucionesRepository;
 
     private final RentabilidadService rentabilidadService;
 
@@ -40,14 +50,15 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     private final UnidadEjecucionRepository unidadEjecucionRepository;
 
-
-  @Autowired
+    @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
-                                          ProyectoRepository proyectoRepo,
+                                          ProyectoRepository proyectoRepository,
+                                          EjecucionesRepository ejecucionesRepository,
                                           RentabilidadService rentabilidadService, Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
-        this.proyectoRepo = proyectoRepo;
+        this.proyectoRepository = proyectoRepository;
         this.rentabilidadService = rentabilidadService;
+        this.ejecucionesRepository = ejecucionesRepository;
         this.env = env;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
     }
@@ -259,5 +270,89 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //
 //        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetActivos();
 //    }
+
+    ////////////////////////////Métodos para la actualización de los estados de rentabilidad/////////////////////////////
+    @Transactional(rollbackFor = Exception.class)
+    public void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
+                                  Double rentabilidadMinimaObjetivo)
+            throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer usserLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userPermissions = this.checkPermissions2SaveData(idProyecto);
+
+        if (userPermissions.equals(-1)){
+            log.error("[{}] - Employee is not allowed to edit offer state for project {}", userLoggedIn,
+                    idProyecto);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE);
+        }
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+        if (proyecto.getIdEstadoProyecto()!=PROPUESTA.getIdEstadoProyecto() && userPermissions!=ROLE_ADMIN.getIdRol()){
+            log.error("[{}] - Employee is not allowed to edit offer state for project {} because state is not " +
+                            "'Propuesta', state is {}", userLoggedIn, idProyecto, proyecto.getEstadoProyecto().getNombre());
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA);
+        }
+
+        double rentabilidadMinimaObetivoCalculada;
+
+        if (userPermissions==ROLE_ADMIN.getIdRol()&& rentabilidadMinimaObjetivo!=null){
+            //Si es admin y la rentabilidad minima objetivo es diferente de null, se pone el valor que venga en lugar
+            //de calcularlo
+            rentabilidadMinimaObetivoCalculada = rentabilidadMinimaObjetivo;
+        }else{
+            //Si el usuario no es admin, o no se indica un valor de rentabilidad minima objetivo, la rentabilidad minima
+            // se calcula ocn la formula por defecto
+            rentabilidadMinimaObetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
+        }
+
+        try{
+            RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+            //Se obtienen los datos de distribucion de ingresos y costes totales para calcular la rentabilidad inicial/final
+            List<RtEjecuciones> distribucionIngresos = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                    idProyecto,DISTRIBUCION_INGRESOS.getIdTipoCal());
+            List<RtEjecuciones> costesTotales = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                    idProyecto,COSTES_TOTAL.getIdTipoCal());
+
+            double costeTotalProyecto = costesTotales.stream().mapToDouble(RtEjecuciones::getValor).sum();
+            double distribucionTotal = distribucionIngresos.stream().mapToDouble(RtEjecuciones::getValor).sum();
+
+            double rentabilidadInicialFinal = (distribucionTotal-costeTotalProyecto)/distribucionTotal;
+
+            if (estadosRentabilidad!=null){
+                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, BigDecimal.valueOf(valorOferta),
+                        BigDecimal.valueOf(rentabilidadMinimaObetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
+                        BigDecimal.valueOf(rentabilidadInicialFinal),usserLoggedIdCia);
+            }
+        }catch (Exception e){
+            log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn,idProyecto);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    /**
+     * Método para comprobar si el empleado que intenta editar los datos de tiene permiso para hacerlo
+     * @param idProyecto el id del proyecto cuya ejecución se quiere editar
+     * @return el código del rol con el que el empleado tiene permiso para editar los datos o un -1 si no tiene autorización
+     */
+    private Integer checkPermissions2SaveData(Integer idProyecto){
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has admin role and can update offer state", userLoggedIn);
+            return ROLE_ADMIN.getIdRol();
+        }else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is RC of the project and can update offer state", userLoggedIn);
+            return ROLE_RESP_COMERCIAL.getIdRol();
+        }
+        return -1;
+    }
 
 }
