@@ -401,7 +401,7 @@ const messages = {
     tMonthlyBreakdown: 'Monthly breakdown',
     tMonthlyIncomeDistribution: 'Monthly Income Distribution',
     tNewActivity: 'New Activity',
-    tNewBankAccount: '',
+    tNewBankAccount: 'New Bank Account',
     tNewCard: 'New Card',
     tNewGestCard: 'Add Guest Card',
     tNewTemporaryCard: 'Add Temporary Card',

@@ -8,7 +8,7 @@
     />
 
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
       <v-card tile elevation="4">

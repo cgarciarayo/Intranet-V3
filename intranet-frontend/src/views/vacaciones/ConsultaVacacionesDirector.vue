@@ -7,7 +7,7 @@
     />
 
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
 
     <v-form ref="form" lazy-validation>
