@@ -29,6 +29,12 @@ public interface EstadosRentabilidadService {
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                  List<Integer> idsClientes) throws IntranetException;
 
+    RtEstadosRentabilidad getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException;
+
+    void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
+                           Double rentabilidadMinimaObjetivo) throws IntranetException;
+
+    void updateRentabilidadActualFinal(Integer idProyecto);
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

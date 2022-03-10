@@ -791,6 +791,7 @@ const messages = {
     e1908:'No tienes permiso para editar los estados de oferta del proyecto',
     e1909:'El proyecto ya no está en estado Propuesta, no tienes permitido modificar los estados de oferta',
     e1910:'El valor de oferta para esté proyecto es nulo',
+    e1911:'No tienes autorización para ver los estados de rentabilidad',
 }
 
 export default messages

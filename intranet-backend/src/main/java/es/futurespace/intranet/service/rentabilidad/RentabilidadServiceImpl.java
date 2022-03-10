@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -38,51 +39,59 @@ import java.util.*;
 
 @Service
 public class RentabilidadServiceImpl implements RentabilidadService {
-//
-//    private final Logger logError = FsLogManager.getErrorLog();
-//    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
-//
-//    private static final int rolRT = 1;
-//    private static final int rolRC = 2;
-//    private static final int rolDirector = 3;
-//    private static final int rolRCRT = 5;
-//    private static final int rolTodos = 4;
-//    private static final int rolAdmin=6;
-//    private static final int rolPM_TAM = 7;
-//    private int filtroRol;
-//
-//    private static final int estadoPropuesta = 3;
-//    private int idEstadoProyecto;
-//
-//    @Autowired
-//    RentabilidadService rentabilidadService;
-//
-//    @Autowired
-//    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
-//
-//    @Autowired
-//    private RtEjecucionesRepository rtEjecucionesRepository;
-//
-//    @Autowired
-//    private  ProyectoRepository proyectoRepository;
-//
-//    @Autowired
-//    private EmpleadosRepository empleadosRepository;
-//
-//    @Autowired
-//    private EstadosProyectoRepository estadosProyectoRepository;
-//
-//    @Autowired
-//    private PuestosRepository puestosRepository;
-//
-//    @Autowired
-//    @Qualifier("smtpMailSender")
-//    private MailSender mailSender;
-//
-//    @Autowired
-//    private Environment env;
-//
-////////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
+
+    private final Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
+
+    private static final int rolRT = 1;
+    private static final int rolRC = 2;
+    private static final int rolDirector = 3;
+    private static final int rolRCRT = 5;
+    private static final int rolTodos = 4;
+    private static final int rolAdmin=6;
+    private static final int rolPM_TAM = 7;
+    private int filtroRol;
+
+    private static final int estadoPropuesta = 3;
+    private int idEstadoProyecto;
+
+
+    private final EstadosRentabilidadService estadosRentabilidadService;
+
+    private final EjecucionesService ejecucionesService;
+
+    private final Environment env;
+
+    @Autowired
+    public RentabilidadServiceImpl(EstadosRentabilidadService estadosRentabilidadService,
+                                   EjecucionesService ejecucionesService,
+                                   Environment env) {
+        this.estadosRentabilidadService = estadosRentabilidadService;
+        this.ejecucionesService = ejecucionesService;
+        this.env = env;
+    }
+
+    //////////////////////////////////////////////ACTUALIZACIÓN DATOS RENTABILIDAD//////////////////////////////////////
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException{
+        this.ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
+        this.estadosRentabilidadService.updateRentabilidadActualFinal(ejecucionesProyectoDTO.getIdProyecto());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
+                                                                        Double rentabilidadInicial,
+                                                                        Double rentabilidadMinimaObjetivo) throws IntranetException{
+
+        this.estadosRentabilidadService.saveEstadosOferta(idProyecto,valorOferta,rentabilidadInicial,rentabilidadMinimaObjetivo);
+        this.ejecucionesService.updateDistribucionIngresos(idProyecto);
+        this.estadosRentabilidadService.updateRentabilidadActualFinal(idProyecto);
+    }
+
+    ////////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
 //
 ////    @Override
 ////    public BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException {

@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -149,6 +151,7 @@ public class RentabilidadController {
         }
     }
 
+    ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
     @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
@@ -180,14 +183,75 @@ public class RentabilidadController {
 
     @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecucionesByIdProyecto(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO){
+    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
-            ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
+            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO);
+            return ResponseEntity.ok()
+                    .body(1);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    ///////////////////////////////////////Obtener y guardar estados de rentabilidad///////////////////////////////////
+    @GetMapping(value = "/rentabilidad/estadosRentabilidad",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<RtEstadosRentabilidad> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            RtEstadosRentabilidad result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
+            return ResponseEntity.ok()
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/rentabilidad/saveEstadosRentabilidad",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Put estados rentabilidad", userLogin, RequestMethod.PUT);
+            checkCurrentUser(userLogin);
+            rentabilidadService.saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(estadoRentabilidadDTO.getIdProyecto(),
+                    estadoRentabilidadDTO.getValorOferta(), estadoRentabilidadDTO.getRentabilidadInicial(),
+                    estadoRentabilidadDTO.getRentabilidadMinimaObjetivo());
             return ResponseEntity.ok()
                     .body(1);
         }

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.entity.rentabilidad;
 
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.*;
@@ -45,16 +44,6 @@ public class RtEstadosRentabilidad {
     @JoinColumn(name = "idProyecto", nullable = false,
             referencedColumnName = "idProyecto",insertable = false, updatable = false)
     private PrProyectos proyecto;
-
-    @ManyToOne
-    @JoinColumn(name= "idCiaUsuarioAlta", nullable = false,
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados empleadoAlt;
-
-    @ManyToOne
-    @JoinColumn(name= "idCiaUsuarioModi", nullable = false,
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados empleadoMod;
 
     public RtEstadosRentabilidad(){}
 
@@ -142,21 +131,6 @@ public class RtEstadosRentabilidad {
         this.proyecto = proyecto;
     }
 
-    public EmEmpleados getEmpleadoAlt() {
-        return empleadoAlt;
-    }
-
-    public void setEmpleadoAlt(EmEmpleados empleadoAlt) {
-        this.empleadoAlt = empleadoAlt;
-    }
-
-    public EmEmpleados getEmpleadoMod() {
-        return empleadoMod;
-    }
-
-    public void setEmpleadoMod(EmEmpleados empleadoMod) {
-        this.empleadoMod = empleadoMod;
-    }
 
     @Override
     public boolean equals(Object o) {
@@ -172,14 +146,12 @@ public class RtEstadosRentabilidad {
                 Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
                 Objects.equals(fechaModi, that.fechaModi) &&
                 Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
-                Objects.equals(proyecto, that.proyecto) &&
-                Objects.equals(empleadoAlt, that.empleadoAlt) &&
-                Objects.equals(empleadoMod, that.empleadoMod);
+                Objects.equals(proyecto, that.proyecto);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, proyecto, empleadoAlt, empleadoMod);
+        return Objects.hash(idProyecto, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, proyecto);
     }
 
     @Override
@@ -195,8 +167,6 @@ public class RtEstadosRentabilidad {
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 ", proyecto=" + proyecto +
-                ", empleadoAlt=" + empleadoAlt +
-                ", empleadoMod=" + empleadoMod +
                 '}';
     }
 }

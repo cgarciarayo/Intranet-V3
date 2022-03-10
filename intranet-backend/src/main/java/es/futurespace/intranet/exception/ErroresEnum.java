@@ -351,7 +351,9 @@ public enum ErroresEnum {
     EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907","Execution value for a cost field can not be negative"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE("1908","Employee has no permission to edit offer state for the project"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA("1909","Employee has no permission to edit offer state for the project"),
-    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability");
+    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability"),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911","Employee has no permission to see rentability state for the project"),
+    DUPLICATED_TOTAL_COST_REGISTERS("1912","The project has duplicated total cost registers in database");
 
     private final String code;
     private final String value;

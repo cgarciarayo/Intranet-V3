@@ -15,6 +15,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -127,6 +127,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 idProyecto,GRADO_AVANCE.getIdTipoCal());
         ejecucionesProyectoDTO.setGradoAvance(this.createEjecucionesMap(ejecucionesList));
 
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,COSTES_TOTAL.getIdTipoCal());
+        ejecucionesProyectoDTO.setCosteTotal(this.createEjecucionesMap(ejecucionesList));
+
         return ejecucionesProyectoDTO;
 
     }
@@ -157,7 +161,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      *                           pasado sin ser administrador
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -279,7 +282,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                         .filter(rte -> rte.getMes().equals(dateEjecucion)).findAny().orElse(null);
 
                 //Si el registro ya existe en base de datos y el valor es diferente, se comprueba si se puede editar
-                if (ejecucion2Update !=null){
+                if (ejecucion2Update !=null && !ejecucion2Update.getValor().equals(ejecucion.getValue())){
                     if (ejecucion2Update.isEditable() || userPermissions.equals(ROLE_ADMIN.getIdRol())){
                         //Si la columna se puede editar o el usuario tiene rol de administrador se permite la edicion
                         ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
@@ -363,7 +366,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }else {
                     //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
                     log.error("[{}] - Trying to delete past execution data but employee is not admin. Project {}, " +
-                            "type {}, date {}",userLoggedIdCia,ejecucion2Delete.getProyecto(), 
+                            "type {}, date {}",userLoggedIdCia,ejecucion2Delete.getIdProyecto(),
                             ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),ejecucion2Delete.getMes());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
@@ -491,6 +494,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             }
             double valorOferta = valorOfertaAux.doubleValue();
 
+            //Se revisa mes a mes los datos de grado de avance y distribución de ingresos
             while (!mesActualRevision.isAfter(mesFin)){
                 //Variable para poder utilizar una expresion lambda sin que de error
                 LocalDate lambdaMesActualRevision = mesActualRevision;
@@ -518,7 +522,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     log.info("[{}] - Updated distribution data for project {}, month {} and value {}",
                             userLoggedIn,idProyecto,distribucionMes.getMes(), distribucionMes.getValor());
 
-                } else if (distribucionMes!=null){
+                } else if (distribucionMes!=null && gradoAvanceMes==null){
                     //Si ya no hay grado de avance pero si distribución de ingresos, se elimina la antigua distribución
                     ejecucionesRepository.deleteById(distribucionMes.getIdEjecucion());
                     log.info("[{}] - Deleted distribution data for project {}, month {} and value {}",
@@ -583,42 +587,48 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     idProyecto, tiposRentabilidadConsulta);
 
             while (!mesActualRevision.isAfter(mesFin)) {
-                //Variable para poder utilizar una expresion lambda sin que de error
+                //Variable para poder utilizar una expresión lambda sin que de error
                 LocalDate lambdaMesActualRevision = mesActualRevision;
                 List<RtEjecuciones> ejecucionesMesList = ejecucionesList.stream().filter(
                         rtE -> rtE.getMes().equals(Date.valueOf(lambdaMesActualRevision))).collect(Collectors.toList());
 
                 RtEjecuciones costes2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
                         idProyecto, COSTES_TOTAL.getIdTipoCal(), Date.valueOf(mesActualRevision));
-                Double nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
+                double nuevosCostesCalculados = this.calcularCostes(ejecucionesMesList);
 
-                if (ejecucionesMesList.isEmpty() && costes2Update != null) {
-                    //No hay costes en el mes actual pero hay un registro antiguo que se tiene que eliminar
+                if (nuevosCostesCalculados==0 && costes2Update != null) {
+                    //Si los costes del mes actual son 0 pero hay un registro antiguo, se elimina
                     ejecucionesRepository.deleteById(costes2Update.getIdEjecucion());
                     log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
                             userLoggedIn, idProyecto, costes2Update.getMes(), costes2Update.getValor());
 
-                } else if (costes2Update != null && (costes2Update.getValor().doubleValue() != nuevaDistribucionCalculada.doubleValue())) {
+                } else if (costes2Update != null && (costes2Update.getValor() != nuevosCostesCalculados)) {
                     //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
                     ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
-                            nuevaDistribucionCalculada, userLoggedIdCia);
+                            nuevosCostesCalculados, userLoggedIdCia);
                     log.info("[{}] - Updated total cost data for project {}, month {} and new value {}",
-                            userLoggedIn, idProyecto, costes2Update.getMes(), nuevaDistribucionCalculada);
-                } else {
-                    //Si el registro no existe en base de datos se crea uno nuevo
+                            userLoggedIn, idProyecto, costes2Update.getMes(), nuevosCostesCalculados);
+                } else if (costes2Update == null && nuevosCostesCalculados>0){
+                    //Si el registro no existe en base de datos y los costes son mayor que 0 se crea uno nuevo
                     RtEjecuciones costesMes = new RtEjecuciones();
                     costesMes.setMes(Date.valueOf(mesActualRevision));
                     costesMes.setIdProyecto(idProyecto);
                     costesMes.setIdTipoCalculoRentabilidad(COSTES_TOTAL.getIdTipoCal());
-                    costesMes.setValor(nuevaDistribucionCalculada);
+                    costesMes.setValor(nuevosCostesCalculados);
                     costesMes.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(costesMes);
                     log.info("[{}] - New total cost data saved for project {}, month {} and value {}",
-                            userLoggedIn, idProyecto, costesMes.getMes(), nuevaDistribucionCalculada);
+                            userLoggedIn, idProyecto, costesMes.getMes(), nuevosCostesCalculados);
                 }
                 mesActualRevision = mesActualRevision.plusMonths(1);
             }
         } catch (IntranetException e){
+            throw e;
+        }catch (IncorrectResultSizeDataAccessException e){
+            log.error("[{}] - There is duplicated total cost register in one month for the project {}, it must be revised",
+                    userLoggedIn, idProyecto);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
