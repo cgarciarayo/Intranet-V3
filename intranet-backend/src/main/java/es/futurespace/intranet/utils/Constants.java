@@ -11,6 +11,7 @@ public final class Constants {
     //////////////////// Constantes para el formato de los logs \\\\\\\\\\\\\\\\\\\\\\\
     // Formato log.info para los log
     public static final String LOG_INFO = "[{}] {} -";
+    public static final String GET_WEEKLY_IA_ON_DATE_RANGE = " get weekly ia on date range: {}/{}. With Status:{} ";
     // Formato log.info para los finally
     public static final String FINALLY_RESPONSE = "[{}] Response {}";
     // Formato log.error para los log error response

@@ -320,8 +320,6 @@ export default{
       fechaInicio: '',
       fechaFin: '',
 
-      total: [],
-
       // Modales de tiempo
       modalInit: false,
       modalFin: false,

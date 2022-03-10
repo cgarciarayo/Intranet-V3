@@ -308,34 +308,36 @@
               <v-simple-table>
                 <thead>
                   <tr>
-                    <th>Unidad de Ejecución</th>
-                    <th>Proy. Padre</th>
-                    <th>Cód. Proyecto</th>
-                    <th>Proyecto</th>
-                    <th>Cliente</th>
-                    <th v-show="withActivity">Actividad</th>
-                    <th>Mes</th>
+                    <th rowspan="2">Unidad de Ejecución</th>
+                    <th rowspan="2">Proy. Padre</th>
+                    <th rowspan="2">Cód. Proyecto</th>
+                    <th rowspan="2">Proyecto</th>
+                    <th rowspan="2">Cliente</th>
+                    <th rowspan="2" v-show="withActivity">Actividad</th>
+                    <th class="text-center" :colspan="mes.imputaciones.length" v-for="mes in report.imputacionesSemanales[0].imputacionesMes" :key="mes.month + mes.year">
+                      {{ mes.month }} {{ mes.year }}
+                    </th>
+                    <th v-for="(mes) in report.imputacionesSemanales[0].imputacionesMes" :key="mes + Math.random()"></th>
+                  </tr>
+                  <tr>
+                    <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in report.estados" :key="indexHE + imputacion">
+                      <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index">
+                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
                       <td>{{ imputacion.unidadEjecucion }}</td>
                       <td>{{ imputacion.idProyectoPadre }}</td>
                       <td>{{ imputacion.idProyecto }}</td>
                       <td>{{ imputacion.proyecto}}</td>
                       <td>{{ imputacion.cliente }}</td>
                       <td v-show="withActivity">{{ imputacion.actividad }}</td>
-                      <td>
-                        <table><tr>
-                          <td v-for="(imputacionMes,indexM) in imputacion.imputacionesMes" :key="indexM">
-                            <table><tr>
-                              <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH">
-                                {{ totalHoras.totalHoras }}
-                              </td>
-                            </tr></table>
-                          </td>
-                        </tr></table>
-                      </td>
+                      <template v-for="(imputacionMes) in imputacion.imputacionesMes">
+                        <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
+                          {{ totalHoras.totalHoras }}
+                        </td>
+                      </template>
                     </tr>
                 </tbody>
               </v-simple-table>
@@ -426,6 +428,23 @@ export default {
     }
   },
   methods: {
+    getEstadoClass(estado) {
+      let color
+      switch(estado) {
+        case "Validada":
+          color = "green--text"
+          break
+        case "Rechazada":
+          color = "red--text"
+          break
+        case "Completada":
+          color = "blue--text"
+          break
+        default:
+          color = ""
+      }
+      return "text-center " + color
+    },
     saveProyectoSelector(item) {
       this.projectsSelected = item
       this.assignIdsFromFilter(2)
@@ -588,14 +607,12 @@ export default {
           conActividad: this.withActivity,
           idsTiposActividad: (this.activitiesIdsSelected).toString()
         }
-        console.log(consulta)
 
         imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
             console.log(response)
             this.productivityReports = response.data
             if (response.data.length === 0) {
-              this.productivityReports
               gestionarAvisos('warning', this.$t('tNoDataFound'))
             }
           })
