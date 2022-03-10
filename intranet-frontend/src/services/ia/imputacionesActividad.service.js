@@ -97,24 +97,6 @@ function saveIALargoPlazo(imputacionLargoPlazo){
   })
 }
 
-/* function saveIALargoPlazo(fechaInicio, fechaFin, idCiaEmpleado, idEstado, data){
-    return AXIOS({
-        method: 'post',
-        url: '/api/ia/save-iaLargoPlazo',
-        params:{
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin,
-            idCiaEmpleado: idCiaEmpleado,
-            idEstado: idEstado,
-        },
-        data: data,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-} */
-
 function getProductivityReports (consult){
   return AXIOS({
     method: 'get',

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
-import java.sql.Date;
 import java.util.Map;
 import java.util.Objects;
 
@@ -8,29 +7,30 @@ public class EjecucionesProyectoDTO {
 
     private Integer idProyecto;
 
-    private Map<String,Float> gradoAvance;
+    private Map<String, Double> gradoAvance;
 
-    private Map<String,Float> horasOtros;
+    private Map<String, Double> horasOtros;
 
-    private Map<String,Float> horasPl;
+    private Map<String, Double> horasPl;
 
-    private Map<String,Float> horasDesigner;
+    private Map<String, Double> horasDesigner;
 
-    private Map<String,Float> horasDeveloper;
+    private Map<String, Double> horasDeveloper;
 
-    private Map<String,Float> otrosCostes;
+    private Map<String, Double> otrosCostes;
 
-    private Map<String,Float> horasBecario;
+    private Map<String, Double> horasBecario;
 
-    private Map<String,Float> horasAnalistaInteligencia;
+    private Map<String, Double> horasAnalistaInteligencia;
 
-    private Map<String,Float> horasAnalistaJuniorInteligencia;
+    private Map<String, Double> horasAnalistaJuniorInteligencia;
 
-    private Map<String,Float> horasAnalistaDatos;
+    private Map<String, Double> horasAnalistaDatos;
 
-    private Map<String,Float> horasAnalistaDatosJunior;
+    private Map<String, Double> horasAnalistaDatosJunior;
 
     public EjecucionesProyectoDTO() {
+        //Constructor vacio
     }
 
     public Integer getIdProyecto() {
@@ -41,91 +41,91 @@ public class EjecucionesProyectoDTO {
         this.idProyecto = idProyecto;
     }
 
-    public Map<String,Float> getGradoAvance() {
+    public Map<String, Double> getGradoAvance() {
         return gradoAvance;
     }
 
-    public void setGradoAvance(Map<String,Float> gradoAvance) {
+    public void setGradoAvance(Map<String, Double> gradoAvance) {
         this.gradoAvance = gradoAvance;
     }
 
-    public Map<String,Float> getHorasOtros() {
+    public Map<String, Double> getHorasOtros() {
         return horasOtros;
     }
 
-    public void setHorasOtros(Map<String,Float> horasOtros) {
+    public void setHorasOtros(Map<String, Double> horasOtros) {
         this.horasOtros = horasOtros;
     }
 
-    public Map<String,Float> getHorasPl() {
+    public Map<String, Double> getHorasPl() {
         return horasPl;
     }
 
-    public void setHorasPl(Map<String,Float> horasPl) {
+    public void setHorasPl(Map<String, Double> horasPl) {
         this.horasPl = horasPl;
     }
 
-    public Map<String,Float> getHorasDesigner() {
+    public Map<String, Double> getHorasDesigner() {
         return horasDesigner;
     }
 
-    public void setHorasDesigner(Map<String,Float> horasDesigner) {
+    public void setHorasDesigner(Map<String, Double> horasDesigner) {
         this.horasDesigner = horasDesigner;
     }
 
-    public Map<String,Float> getHorasDeveloper() {
+    public Map<String, Double> getHorasDeveloper() {
         return horasDeveloper;
     }
 
-    public void setHorasDeveloper(Map<String,Float> horasDeveloper) {
+    public void setHorasDeveloper(Map<String, Double> horasDeveloper) {
         this.horasDeveloper = horasDeveloper;
     }
 
-    public Map<String,Float> getOtrosCostes() {
+    public Map<String, Double> getOtrosCostes() {
         return otrosCostes;
     }
 
-    public void setOtrosCostes(Map<String,Float> otrosCostes) {
+    public void setOtrosCostes(Map<String, Double> otrosCostes) {
         this.otrosCostes = otrosCostes;
     }
 
-    public Map<String,Float> getHorasBecario() {
+    public Map<String, Double> getHorasBecario() {
         return horasBecario;
     }
 
-    public void setHorasBecario(Map<String,Float> horasBecario) {
+    public void setHorasBecario(Map<String, Double> horasBecario) {
         this.horasBecario = horasBecario;
     }
 
-    public Map<String,Float> getHorasAnalistaInteligencia() {
+    public Map<String, Double> getHorasAnalistaInteligencia() {
         return horasAnalistaInteligencia;
     }
 
-    public void setHorasAnalistaInteligencia(Map<String,Float> horasAnalistaInteligencia) {
+    public void setHorasAnalistaInteligencia(Map<String, Double> horasAnalistaInteligencia) {
         this.horasAnalistaInteligencia = horasAnalistaInteligencia;
     }
 
-    public Map<String,Float> getHorasAnalistaJuniorInteligencia() {
+    public Map<String, Double> getHorasAnalistaJuniorInteligencia() {
         return horasAnalistaJuniorInteligencia;
     }
 
-    public void setHorasAnalistaJuniorInteligencia(Map<String,Float> horasAnalistaJuniorInteligencia) {
+    public void setHorasAnalistaJuniorInteligencia(Map<String, Double> horasAnalistaJuniorInteligencia) {
         this.horasAnalistaJuniorInteligencia = horasAnalistaJuniorInteligencia;
     }
 
-    public Map<String,Float> getHorasAnalistaDatos() {
+    public Map<String, Double> getHorasAnalistaDatos() {
         return horasAnalistaDatos;
     }
 
-    public void setHorasAnalistaDatos(Map<String,Float> horasAnalistaDatos) {
+    public void setHorasAnalistaDatos(Map<String, Double> horasAnalistaDatos) {
         this.horasAnalistaDatos = horasAnalistaDatos;
     }
 
-    public Map<String,Float> getHorasAnalistaDatosJunior() {
+    public Map<String, Double> getHorasAnalistaDatosJunior() {
         return horasAnalistaDatosJunior;
     }
 
-    public void setHorasAnalistaDatosJunior(Map<String,Float> horasAnalistaDatosJunior) {
+    public void setHorasAnalistaDatosJunior(Map<String, Double> horasAnalistaDatosJunior) {
         this.horasAnalistaDatosJunior = horasAnalistaDatosJunior;
     }
 

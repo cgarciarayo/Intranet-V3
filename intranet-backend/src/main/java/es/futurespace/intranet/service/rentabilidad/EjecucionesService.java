@@ -9,8 +9,13 @@ import java.util.List;
 
 public interface EjecucionesService {
 
-    EjecucionesProyectoDTO getEjecucionesByIdProyecto(Integer idProyecto);
+    EjecucionesProyectoDTO getEjecucionesByIdProyecto(Integer idProyecto) throws IntranetException;
 
     void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
+
+
+    public void updateCostesTotales(Integer idProyecto) throws IntranetException;
+
+    public void updateDistribucionIngresos(Integer idProyecto) throws IntranetException;
 
 }

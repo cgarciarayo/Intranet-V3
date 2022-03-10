@@ -131,7 +131,6 @@ public class PuestosOnStartupCache implements ObserverInterface {
         }
     }
 
-    //TODO NO ENCONTRADO USO
     public BigDecimal getCosteHoraByIdAux(Integer idPuesto){
         synchronized (lock) {
             return puestosHashMapCosteHoraById.get(idPuesto);

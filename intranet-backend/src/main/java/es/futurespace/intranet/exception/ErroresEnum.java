@@ -341,8 +341,17 @@ public enum ErroresEnum {
     TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists"),
 
     //Modulo rentabilidad (1900- 1999)
-    EXECUTION_DATA_SAVE_ERROR("1900","Error when try to save or update an execution data register");
-
+    EXECUTION_DATA_SAVE_ERROR("1900","Error when try to save or update an execution data register"),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_EXECUTION_DATA("1901","Employee has no permission to see execution data for the project"),
+    EXECUTION_PAST_DATA_MODIFICATION_DENIED("1902","Execution data modification denied because register is blocked and employee has not admin role"),
+    STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION("1903","RTs only can modify execution when state is 'agreement' or 'order'"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA("1904","Employee has no permission to edit execution data for the project"),
+    TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100("1905","The total sum of the percentage of progress is not equal to 100"),
+    EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE("1906","Execution value for a hour field can not be negative"),
+    EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907","Execution value for a cost field can not be negative"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE("1908","Employee has no permission to edit offer state for the project"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA("1909","Employee has no permission to edit offer state for the project"),
+    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability");
 
     private final String code;
     private final String value;
