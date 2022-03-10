@@ -73,10 +73,10 @@ public class EmailSender {
 
             if(log.isDebugEnabled()) {
                 log.debug("[{}] Sending email. From:[{}], To:[{}], Subject:[{}], Body:[{}]",
-                        trId, to, subject, htmlBody);
+                        trId, from, to, subject, htmlBody);
             } else {
-                log.debug("[{}] Sending email. From:[{}], To:[{}], Subject:[{}]",
-                        trId, to, subject);
+                log.info("[{}] Sending email. From:[{}], To:[{}], Subject:[{}]",
+                        trId, from, to, subject);
             }
             try {
                 Transport.send(msg);

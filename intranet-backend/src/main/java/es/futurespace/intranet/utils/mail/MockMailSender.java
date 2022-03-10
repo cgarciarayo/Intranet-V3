@@ -15,6 +15,11 @@ public class MockMailSender implements MailSender {
     private static final Log log = LogFactory.getLog(MockMailSender.class);
 
     @Override
+    public void send(List<String> to, List<String> cc, List<String> bcc, String subject, String body) throws MessagingException {
+
+    }
+
+    @Override
     public void send(String to, String cc, String subject, String body) {
         log.info("Sending mail to " + to);
         log.info("Subject: " + subject);

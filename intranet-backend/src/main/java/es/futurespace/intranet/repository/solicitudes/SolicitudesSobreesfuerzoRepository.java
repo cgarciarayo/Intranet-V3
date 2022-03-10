@@ -17,7 +17,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
 
     /** Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE" )
-    EmDiasSobreesfuerzo existsSolicitudSobreesfuerzo(@Param("idSolicitudSE") Integer idSolicitudSE);
+    EmDiasSobreesfuerzo getSolicitudSobreesfuerzoById(@Param("idSolicitudSE") Integer idSolicitudSE);
 
     /** Consulta todas las solicitudes con el estado especificado **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idEstado = :idEstado")
