@@ -75,9 +75,9 @@
                     <div class="center" v-else-if="header.value === 'totalProyecto' && item.name==='% Grado de avance'">{{gradoAvanceTotal}}</div>
 
                     <v-text-field
-                        v-else-if="item.name ==='% Grado de avance'"
+                        v-else-if="item.name ==='% Grado de avance' && header.value !== 'totalProyecto'"
                         type="number"
-                        v-model="gradoAvance[key]"
+                        v-model="rentabilidadProyecto.gradoAvance[fechas[key-1]]"
                         class="centered-input"
                     ></v-text-field>
 
@@ -125,7 +125,6 @@
 <script>
 import validations from "@/mixins/validations";
 import { menuService } from '@/services/menu.service'
-import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
@@ -147,7 +146,7 @@ const currentYear= new Date().getFullYear();
         rules: validations,
         valorOferta: '',
         rentabilidadProyecto:[],
-        gradoAvance: [],
+        gradoAvance:[],
         otrosCostes: [],
         horasTotal: [],
         rentMinObjetivo: '',
@@ -157,6 +156,7 @@ const currentYear= new Date().getFullYear();
         element: [],
         headers: [{value: 'name', sortable: false, align: 'Left', width: '30%'}],
         items:[],
+        fechas:[],
 
         primeraFilaEjecucion: {sortable: false},
 
@@ -223,11 +223,22 @@ const currentYear= new Date().getFullYear();
             monthAux = 0;
           }
           let month = nombreMeses[monthAux+j];
+          let mesAux = monthAux + j + 1
+          let mes
+          if(mesAux<10){
+            mes = "" + 0 + mesAux
+          }
+          else{
+            mes = mesAux
+          }
           this.headers.push({text:year + " " + month, value:month+year, sortable: false, align: 'Left', width: '15%'})
+          //Array con todos los meses en los que ha estado activo el proyecto para acceder a las keys
+          this.fechas.push(year + "-" + mes)
           j += 1;
            }
 
         this.headers.push({text:"Total Proyecto", value:'totalProyecto', sortable: false, align: 'Left', width: '15%'})
+
       },
 
       getEjecucionesByIdProyecto() {
@@ -248,10 +259,11 @@ const currentYear= new Date().getFullYear();
       distribucionIngresos: function () {
         let distribucionIngresos = [];
         let distribucionIngresosAux;
+        let gradoAvance = this.rentabilidadProyecto.gradoAvance;
         let sum = 0;
 
         this.headers.forEach((header, index) =>{
-          distribucionIngresosAux = this.valorOferta*this.gradoAvance[index]/100;
+          distribucionIngresosAux = this.valorOferta*gradoAvance[this.fechas[index-1]]/100;
 
           if (isFinite(distribucionIngresosAux)){
             distribucionIngresos[index] = distribucionIngresosAux
@@ -274,16 +286,17 @@ const currentYear= new Date().getFullYear();
         },
 
       gradoAvanceTotal: function () {
-        var gradoAvance = this.gradoAvance;
+        let gradoAvance = this.rentabilidadProyecto.gradoAvance;
         let sum = 0;
-        for (let i of gradoAvance.keys()) {
-          if (isFinite(gradoAvance[i])){
-            sum += parseInt(gradoAvance[i]);
+
+        this.headers.forEach((header, index) =>{
+          if (isFinite(gradoAvance[this.fechas[index]])){
+            sum += parseInt(gradoAvance[this.fechas[index]]);
           }
-        }
+        });
 
         if (sum !== 0 && isFinite(sum)){
-          return sum
+          return sum + " %"
         }
         else{
           return null
@@ -292,7 +305,7 @@ const currentYear= new Date().getFullYear();
       },
 
       otrosCostesTotal: function () {
-        var otrosCostes = this.otrosCostes;
+        let otrosCostes = this.otrosCostes;
         let sum = 0;
         for (let i of otrosCostes.keys()) {
           if (isFinite(otrosCostes[i])){
