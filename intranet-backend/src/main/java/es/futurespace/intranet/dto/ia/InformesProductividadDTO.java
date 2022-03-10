@@ -9,7 +9,7 @@ public class InformesProductividadDTO {
 
     private EmEmpleados empleado;
 
-    private List<String> estados;
+    private List<EstadosMesDTO> estados;
 
     private List<ImputacionesSemanalesDTO> imputacionesSemanales;
 
@@ -21,11 +21,11 @@ public class InformesProductividadDTO {
         this.empleado = empleado;
     }
 
-    public List<String> getEstados() {
+    public List<EstadosMesDTO> getEstados() {
         return estados;
     }
 
-    public void setEstados(List<String> estados) {
+    public void setEstados(List<EstadosMesDTO> estados) {
         this.estados = estados;
     }
 

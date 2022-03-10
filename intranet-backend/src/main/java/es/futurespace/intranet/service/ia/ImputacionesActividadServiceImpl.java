@@ -16,6 +16,7 @@ import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -93,6 +94,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final CalendarioRepository calendarioRepository;
     private final ProyectoServiceImpl proyectoService;
     private final Environment env;
+    private final TiposActividadRepository tiposActividadRepository;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -103,7 +105,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             ProyectoRepository proyectosRepository,
                                             CalendarioRepository calendarioRepository,
                                             ProyectoServiceImpl proyectoService,
-                                            Environment env) {
+                                            Environment env,
+                                            TiposActividadRepository tiposActividadRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -113,6 +116,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.calendarioRepository = calendarioRepository;
         this.proyectoService = proyectoService;
         this.env = env;
+        this.tiposActividadRepository = tiposActividadRepository;
     }
 
 
@@ -141,10 +145,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             List<IaImputacionesProyectos> imputacionProyectos;
             float horas;
             boolean repetido = false;
-            List<Integer> idEmpleados = new ArrayList<>();
+            List<Integer> idEmpleados;
+            List<EstadosMesDTO> estadosMesDTOS;
+            EstadosMesDTO estadosMesDTO;
+            List<Integer> proyectos;
+            List<Integer> proyectosAux;
+
+            // Si no se indican tipos de actividad, se utilizan todos
+            if (idsTiposActividad.isEmpty()) {
+                idsTiposActividad = tiposActividadRepository.findAllIds();
+            }
 
             // Obtener empleados para los que se va a buscar la productividad
-            if (idsCiaEmpleados.size() != 0) {
+            if (!idsCiaEmpleados.isEmpty()) {
                 idEmpleados = periodoImputacionesRepository.getEmpleadosWhoImputedOnDateRanged(idsCiaEmpleados, fechaInicio, fechaFin);
             }
             else {
@@ -162,8 +175,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 // Calcula cuántos meses hay de diferencia entres las fechas de la consulta
                 meses = calcularMesesConsultar(fechaInicio, fechaFin);
 
-                periodoImputacionesAux = new ArrayList<>();
+                estadosMesDTOS = new ArrayList<>();
                 for (LocalDate mes : meses) {
+                    periodoImputacionesAux = new ArrayList<>();
+                    estadosMesDTO = new EstadosMesDTO();
+                    estadosMesDTO.setMonth(mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES")));
                     semanas = calculateMonthWorkWeeks(Date.valueOf(mes));
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
@@ -177,14 +193,32 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         }
                         periodoImputacionesAux.add(estadoAux);
                     }
+                    estadosMesDTO.setEstados(periodoImputacionesAux);
+                    estadosMesDTOS.add(estadosMesDTO);
                 }
 
-                informe.setEstados(periodoImputacionesAux);
+                informe.setEstados(estadosMesDTOS);
 
-                if (idsProyectos.isEmpty()) {
-                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByIdsPeriodoImputaciones(periodosImputacion);
+                if (idsProyectos.isEmpty() && idsUnidadesEjecucion.isEmpty()) {
+                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByIdsPeriodoImputaciones(periodosImputacion, idsTiposActividad);
+                } else if (!idsProyectos.isEmpty() && idsUnidadesEjecucion.isEmpty()) {
+                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, idsProyectos, idsTiposActividad);
+                } else if (idsProyectos.isEmpty()) {
+                    proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion);
+                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectos, idsTiposActividad);
                 } else {
-                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, idsProyectos);
+                    proyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId(fechaInicio, fechaFin, idsUnidadesEjecucion);
+                    proyectosAux = new ArrayList<>();
+                    for (int proyecto: proyectos) {
+                        if (idsProyectos.contains(proyecto)) {
+                            proyectosAux.add(proyecto);
+                        }
+                    }
+                    imputacionesProyecto = imputacionesProyectosRepository.getImputedProjectsByPeriodosImputacionesAndProjects(periodosImputacion, proyectosAux, idsTiposActividad);
+                }
+
+                if (imputacionesProyecto.isEmpty()) {
+                    continue;
                 }
 
                 imputacionesSemanalesEmpleado = new ArrayList<>();
@@ -214,7 +248,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionMes.setYear(mes.getYear());
 
                         semanas = calculateMonthWorkWeeks(Date.valueOf(mes));
-                        log.info(semanas);
+
                         imputacionesEstadoYTotalDTO = new ArrayList<>(semanas.size());
                         for (int i = 0; i < semanas.size(); i++) {
                             imputacionesEstadoYTotalDTO.add(i, null);

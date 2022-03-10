@@ -301,7 +301,7 @@
 
       <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
       <div class="pa-5" v-if="this.productivityReports.length > 0">
-        <v-card v-for="report in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
+        <v-card v-for="(report) in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
           <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
             <v-card-text>
@@ -320,25 +320,44 @@
                     <th v-for="(mes) in report.imputacionesSemanales[0].imputacionesMes" :key="mes + Math.random()"></th>
                   </tr>
                   <tr>
-                    <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in report.estados" :key="indexHE + imputacion">
-                      <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
-                    </th>
+                    <template v-for="(estadosMes, keyMes) in report.estados">
+                      <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in estadosMes.estados" :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE">
+                        <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
+                      </th>
+                      <th :key="keyMes + estadosMes.month">
+                        Total
+                      </th>
+                    </template>
                   </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
-                      <td>{{ imputacion.unidadEjecucion }}</td>
-                      <td>{{ imputacion.idProyectoPadre }}</td>
-                      <td>{{ imputacion.idProyecto }}</td>
-                      <td>{{ imputacion.proyecto}}</td>
-                      <td>{{ imputacion.cliente }}</td>
-                      <td v-show="withActivity">{{ imputacion.actividad }}</td>
-                      <template v-for="(imputacionMes) in imputacion.imputacionesMes">
-                        <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
-                          {{ totalHoras.totalHoras }}
-                        </td>
-                      </template>
-                    </tr>
+                  <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
+                    <td>{{ imputacion.unidadEjecucion }}</td>
+                    <td>{{ imputacion.idProyectoPadre }}</td>
+                    <td>{{ imputacion.idProyecto }}</td>
+                    <td>{{ imputacion.proyecto}}</td>
+                    <td>{{ imputacion.cliente }}</td>
+                    <td v-show="withActivity">{{ imputacion.actividad }}</td>
+                    <template v-for="(imputacionMes, indexMes) in imputacion.imputacionesMes">
+                      <td class="text-center" v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
+                        {{ totalHoras.totalHoras }}
+                      </td>
+                      <td class="columnaTotal" :key="'total-' + indexMes">
+                        <v-chip color="primary">{{ sumaFilaMes(imputacionMes.imputaciones) }}</v-chip>
+                      </td>
+                    </template>
+                  </tr>
+                  <tr>
+                    <td class="text-right" :colspan="colspanTotal">Total</td>
+                    <template v-for="(mes, nMes) in report.imputacionesSemanales[0].imputacionesMes">
+                      <td v-for="(imputacion, nSemana) in mes.imputaciones" :key="mes.month + mes.year + imputacion.totalHoras">
+                        <v-chip color="primary">{{ nMes }} - {{nSemana}}</v-chip>
+                      </td>
+                      <td class="columnaTotal" :key="'total-' + mes.month + mes.year">
+                        <v-chip color="error">{{  }}</v-chip>
+                      </td>
+                    </template>
+                  </tr>
                 </tbody>
               </v-simple-table>
             </v-card-text>
@@ -392,6 +411,8 @@ export default {
       maxEndDate:'',
       rules: validations,
       withActivity: false,
+      colspanTotal: 5,
+      totalColumna: [[]],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -444,6 +465,13 @@ export default {
           color = ""
       }
       return "text-center " + color
+    },
+    sumaFilaMes(listaHoras) {
+      let total = 0
+      listaHoras.forEach(horas => {
+        total += horas.totalHoras
+      })
+      return total
     },
     saveProyectoSelector(item) {
       this.projectsSelected = item
@@ -705,6 +733,10 @@ export default {
     withActivity: function (){
       if(this.withActivity === false) {
         this.activitiesIdsSelected = []
+        this.colspanTotal = 5
+      }
+      else {
+        this.colspanTotal = 6
       }
     }
   },
@@ -716,5 +748,8 @@ export default {
 </script>
 
 <style scoped>
+.columnaTotal {
 
+  text-align: center;
+}
 </style>

@@ -187,9 +187,10 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return lista con los registros obtenidos.
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
     List<IaImputacionesProyectos> getImputedProjectsByPeriodosImputacionesAndProjects(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
-                                                                                      @Param("idsProyectos") List<Integer> idsProyectos);
+                                                                                      @Param("idsProyectos") List<Integer> idsProyectos,
+                                                                                      @Param("idsTiposActividad") List<Integer> idsTiposActividad);
 
     /**
      * Query para obtener las imputaciones en base a una lista de ids de periodo imputaciones
@@ -198,8 +199,9 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return lista con los registros obtenidos.
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
-            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
-    List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones);
+            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idTipoActividad IN :idsTiposActividad ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+    List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
+                                                                             @Param("idsTiposActividad") List<Integer> idsTiposActividad);
 
     /**
      * Query para obtener las imputaciones rechazadas de un empleado
