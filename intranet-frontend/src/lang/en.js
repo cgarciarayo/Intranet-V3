@@ -743,6 +743,16 @@ const messages = {
 
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900:'An error occurred while trying to save execution data',
+    e1901:'You do not have permission to view the project execution data',
+    e1902:'An attempt was made to change data from a previous month, but the user does not have an administrator role',
+    e1903:'You can only modify runs when the project is in order or agreement status',
+    e1904:'You do not have permission to edit the execution data for this project',
+    e1905:'The total sum of the percentage of progress is not equal to 100',
+    e1906:'Hour data cannot contain negative values',
+    e1907:'Cost data cannot contain negative values',
+    e1908:'You do not have permission to edit project offer state',
+    e1909:'The project is no longer in Proposed status, you are not allowed to modify the offer state',
+    e1910:'Offer value for this project is null',
 }
 
 export default messages

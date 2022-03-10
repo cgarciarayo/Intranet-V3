@@ -34,6 +34,16 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     List<RtEjecuciones> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
     /**
+     * Método para obtener las ejecuciones de un proyecto para unos determinados tipos de rentabilidad
+     * @param idProyecto el id del proyecto
+     * @param idsTiposRentabilidad la lista de ids tipo de rentabilidad
+     * @return la lista de ejecuciones
+     */
+    @Query("SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND re.idTipoCalculoRentabilidad IN (:idsTiposRentabilidad)")
+    List<RtEjecuciones> getEjecucionesByIdProyectoAndInIdTipoRentabilidadList(@Param("idProyecto") Integer idProyecto,
+                                                                              @Param("idsTiposRentabilidad") List<Integer> idsTiposRentabilidad);
+
+    /**
      * Método para obtener las ejecuciones de un proyecto para un determinado tipo de rentabilidad
      * @param idProyecto el id del proyecto
      * @param idTipoRentabilidad el id del tipo de rentabilidad
@@ -68,7 +78,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query("UPDATE RtEjecuciones rt SET rt.valor = :valor, rt.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE rt.idEjecucion = :idEjecucion")
     void updateValorRtEjecucion(@Param("idEjecucion") Integer idEjecucion,
-                                @Param("valor") Float valor,
+                                @Param("valor") double valor,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
                         ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////

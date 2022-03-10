@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -186,7 +185,7 @@ public class RentabilidadController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
             ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
             return ResponseEntity.ok()

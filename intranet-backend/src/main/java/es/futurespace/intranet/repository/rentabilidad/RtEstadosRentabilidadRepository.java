@@ -28,9 +28,11 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     //Da de alta o modifica un estadp rentbailidad
     @Modifying
     @Transactional
-    @Query(value = "UPDATE RtEstadosRentabilidad er SET er.rentabilidadMinimaObjetivo =: rentMinObjetivo, er.rentabilidadInicial =: rentInicial, " +
+    @Query(value = "UPDATE RtEstadosRentabilidad er SET er.valorOferta =: valorOferta, " +
+            "er.rentabilidadMinimaObjetivo =: rentMinObjetivo, er.rentabilidadInicial =: rentInicial, " +
             "er.rentabilidadActualFinal =: rentActualFinal, er.idCiaUsuarioModi =: idCiaUsuarioModi WHERE er.idProyecto =: idProyecto")
     void updateEstadosRent(@Param("idProyecto") long idProyecto,
+                         @Param("valorOferta") BigDecimal valorOferta,
                          @Param("rentMinObjetivo") BigDecimal rentMinObjetivo,
                          @Param("rentIniicial") BigDecimal rentInicial,
                          @Param("rentActualFinal") BigDecimal rentActualFinal,
