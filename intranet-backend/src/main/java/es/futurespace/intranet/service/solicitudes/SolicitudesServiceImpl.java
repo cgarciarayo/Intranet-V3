@@ -64,39 +64,14 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
 
         try {
-            if (solicitudSobreesfuerzo.getIdEstado() == ESTADO_VALIDADA)
+            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
-//            else if (sobreesfuerzo.getIdEstado() == ESTADO_RECHAZADA)
-//                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+            else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
+                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
         }catch (Exception e){
             e.printStackTrace();
         }
     }
-
-//    private void sendMail(EmDiasSobreesfuerzo sobreesfuerzo, EmEmpleados emp, EmEmpleados man) {
-////        String emailManager = emp.getEmail();
-////        String emailEmpleado = man.getEmail();
-//        String emailManager = "amrubio@futurespace.es";
-//        String emailEmpleado = "jcano@futurespace.es";
-//        String a = "fdbonilla@futurespace.es";
-//        List<String> to = new ArrayList<>();
-//        to.add(emailManager);
-//
-//        String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
-//        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
-//        String body = "";
-//        if(sobreesfuerzo.getIdEstado() == ESTADO_VALIDADA)
-//            body = String.format(MailConstants.OVEREXERTION_DAYS_REQUEST_VALIDATED_BY_RRHH, sobreesfuerzo.getNumeroDias(), manager, empleado);
-//        else if(sobreesfuerzo.getIdEstado() == ESTADO_RECHAZADA)
-//            body = String.format(MailConstants.OVEREXERTION_DAYS_REQUEST_REJECTED_BY_RRHH, sobreesfuerzo.getNumeroDias(), manager, empleado, "PORQUE PUEDO");
-//
-//        try {
-//            emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), to, new ArrayList<String>(), body);
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//
-//    }
 
     /**
      * Método para comprobar si el empleado tiene rol de administrador
