@@ -15,11 +15,13 @@
     </v-app-bar>
     <v-app-bar min-height="65px" class="pt-3" color="#001021">
     </v-app-bar>
-    <v-navigation-drawer v-model="drawer" app clipped color="#001021" :mini-variant.sync="mini">
-      <LateralMenuIcon :menu="menu"></LateralMenuIcon>
-    </v-navigation-drawer>
+    <div @mouseover="mini=false" @mouseleave="mini=true">
+      <v-navigation-drawer class="mt-4" v-model="drawer" app clipped width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
+        <LateralMenuIcon  :menu="menu" :mini="mini"></LateralMenuIcon>
+      </v-navigation-drawer>
+    </div>
     <main>
-      <v-container fluid class="pa-0">
+      <v-container fluid class="pa-0 pl-16">
         <router-view></router-view>
       </v-container>
     </main>
@@ -71,7 +73,9 @@ export default {
         })
   },
   methods: {
-
+    test() {
+      console.log('test');
+    },
     toHome() {
       this.$router.push('/intranet/inicio')
     },

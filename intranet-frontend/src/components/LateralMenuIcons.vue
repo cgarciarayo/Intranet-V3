@@ -78,7 +78,12 @@
 
 
   <!-- COMUNIDAD FUTURE -->
-  <v-list-group style="color:white" group no-action>
+    <v-list-item style="color:white" group no-action>
+      <div>
+        <v-list-item-icon ><v-icon class="pt-5 ml-7 mb-0" v-if="mini" style="color:white">mdi-circle-small</v-icon></v-list-item-icon>
+        <v-list-item-title class="pt-0 mb-5" v-icon v-if="!mini" style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
+      </div>  
+    </v-list-item>
     <template v-slot:activator>
       <v-list-item-icon><v-icon style="color:white">mdi-circle</v-icon></v-list-item-icon>
       <v-list-item-title style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
@@ -133,13 +138,14 @@
         </template>
       </v-list-group>
     </v-list-item-group>
-  </v-list-group>
 
 
     <!-- OTROS -->
     <v-list-item style="color:white" group no-action>
-        <v-list-item-icon><v-icon style="color:white">mdi-minus</v-icon></v-list-item-icon>
-        <v-list-item-title style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
+      <div>
+        <v-list-item-icon><v-icon class="pt-5 ml-7 mb-0" v-if="mini" style="color:white">mdi-circle-small</v-icon></v-list-item-icon>
+        <v-list-item-title class="pt-0 mb-5" v-icon v-if="!mini" style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
+      </div>  
     </v-list-item>
     <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA -->
     <v-list-item link>
@@ -346,6 +352,7 @@
 export default {
   props:{
     menu:{type: Array, required: true},
+    mini: { type: Boolean }
   },
   data () {
     return {
