@@ -1,9 +1,14 @@
 <template>
+
   <div>
     <div class="mt-5 ml-5">
       <h2>{{ this.pageTitle }}</h2>
     </div>
-
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
     <div>
       <v-card class="ma-5" title elevation="4">
         <v-row class="mx-2">
@@ -140,6 +145,7 @@
           <v-col class="text-right">
             <v-btn
                 color="primary"
+                :loading="dialogLoadSpinner"
                 class="ma-4 btns-fichajes"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
@@ -215,6 +221,7 @@ import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import proyectoSelector from "@/components/ProyectoSelector"
 import clienteSelector from "@/components/ClientsSelector"
+import LoadSpinner from "@/components/LoadSpinner"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 
@@ -224,6 +231,7 @@ export default {
     UnidadesEjecucionSelector,
     proyectoSelector,
     clienteSelector,
+    LoadSpinner
   },
   data() {
     return {
@@ -273,6 +281,10 @@ export default {
       search: '',
       // Model of the excel loading
       loadingExcel: false,
+      // Modal loading
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
 
       // Listas de proyectos
       itemsProjects: [],
@@ -307,15 +319,18 @@ export default {
   methods: {
 
     getRentabilidadProyectos(){
-
+        this.dialogLoadSpinner = true
+        this.message = 'Realizando busqueda'
       consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedClienteId)
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
           if(this.itemsProjects.length !== 0){
+            this.dialogLoadSpinner = false
             this.showDataTableProjects = true
           }else{
             gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+            this.dialogLoadSpinner = false
           }
 
         })
