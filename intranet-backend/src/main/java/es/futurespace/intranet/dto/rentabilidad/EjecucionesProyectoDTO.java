@@ -7,6 +7,10 @@ public class EjecucionesProyectoDTO {
 
     private Integer idProyecto;
 
+    private Map<String,Boolean> esEditableColumna;
+
+    private Map<String,Boolean> esEditableGradoAvance;
+
     private Map<String, Double> gradoAvance;
 
     private Map<String, Double> horasOtros;
@@ -41,6 +45,22 @@ public class EjecucionesProyectoDTO {
 
     public void setIdProyecto(Integer idProyecto) {
         this.idProyecto = idProyecto;
+    }
+
+    public Map<String, Boolean> getEsEditableColumna() {
+        return esEditableColumna;
+    }
+
+    public void setEsEditableColumna(Map<String, Boolean> esEditableColumna) {
+        this.esEditableColumna = esEditableColumna;
+    }
+
+    public Map<String, Boolean> getEsEditableGradoAvance() {
+        return esEditableGradoAvance;
+    }
+
+    public void setEsEditableGradoAvance(Map<String, Boolean> esEditableGradoAvance) {
+        this.esEditableGradoAvance = esEditableGradoAvance;
     }
 
     public Map<String, Double> getGradoAvance() {
@@ -144,18 +164,20 @@ public class EjecucionesProyectoDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EjecucionesProyectoDTO that = (EjecucionesProyectoDTO) o;
-        return Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getGradoAvance(), that.getGradoAvance()) && Objects.equals(getHorasOtros(), that.getHorasOtros()) && Objects.equals(getHorasPl(), that.getHorasPl()) && Objects.equals(getHorasDesigner(), that.getHorasDesigner()) && Objects.equals(getHorasDeveloper(), that.getHorasDeveloper()) && Objects.equals(getOtrosCostes(), that.getOtrosCostes()) && Objects.equals(getHorasBecario(), that.getHorasBecario()) && Objects.equals(getHorasAnalistaInteligencia(), that.getHorasAnalistaInteligencia()) && Objects.equals(getHorasAnalistaJuniorInteligencia(), that.getHorasAnalistaJuniorInteligencia()) && Objects.equals(getHorasAnalistaDatos(), that.getHorasAnalistaDatos()) && Objects.equals(getHorasAnalistaDatosJunior(), that.getHorasAnalistaDatosJunior()) && Objects.equals(getCosteTotal(), that.getCosteTotal());
+        return Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getEsEditableColumna(), that.getEsEditableColumna()) && Objects.equals(getEsEditableGradoAvance(), that.getEsEditableGradoAvance()) && Objects.equals(getGradoAvance(), that.getGradoAvance()) && Objects.equals(getHorasOtros(), that.getHorasOtros()) && Objects.equals(getHorasPl(), that.getHorasPl()) && Objects.equals(getHorasDesigner(), that.getHorasDesigner()) && Objects.equals(getHorasDeveloper(), that.getHorasDeveloper()) && Objects.equals(getOtrosCostes(), that.getOtrosCostes()) && Objects.equals(getHorasBecario(), that.getHorasBecario()) && Objects.equals(getHorasAnalistaInteligencia(), that.getHorasAnalistaInteligencia()) && Objects.equals(getHorasAnalistaJuniorInteligencia(), that.getHorasAnalistaJuniorInteligencia()) && Objects.equals(getHorasAnalistaDatos(), that.getHorasAnalistaDatos()) && Objects.equals(getHorasAnalistaDatosJunior(), that.getHorasAnalistaDatosJunior()) && Objects.equals(getCosteTotal(), that.getCosteTotal());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdProyecto(), getGradoAvance(), getHorasOtros(), getHorasPl(), getHorasDesigner(), getHorasDeveloper(), getOtrosCostes(), getHorasBecario(), getHorasAnalistaInteligencia(), getHorasAnalistaJuniorInteligencia(), getHorasAnalistaDatos(), getHorasAnalistaDatosJunior(), getCosteTotal());
+        return Objects.hash(getIdProyecto(), getEsEditableColumna(), getEsEditableGradoAvance(), getGradoAvance(), getHorasOtros(), getHorasPl(), getHorasDesigner(), getHorasDeveloper(), getOtrosCostes(), getHorasBecario(), getHorasAnalistaInteligencia(), getHorasAnalistaJuniorInteligencia(), getHorasAnalistaDatos(), getHorasAnalistaDatosJunior(), getCosteTotal());
     }
 
     @Override
     public String toString() {
         return "EjecucionesProyectoDTO{" +
                 "idProyecto=" + idProyecto +
+                ", esEditableColumna=" + esEditableColumna +
+                ", esEditableGradoAvance=" + esEditableGradoAvance +
                 ", gradoAvance=" + gradoAvance +
                 ", horasOtros=" + horasOtros +
                 ", horasPl=" + horasPl +

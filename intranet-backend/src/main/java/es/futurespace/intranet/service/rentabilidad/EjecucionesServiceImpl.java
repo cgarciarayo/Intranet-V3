@@ -21,6 +21,7 @@ import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -260,14 +261,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
 
-        //Se establece como fecha limite de modificación el mes anterior o hace 2 meses si se modifica el grado de avance
-        LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+        //Se establece como fecha limite de modificación la que corresponda al tipo de dato
+        LocalDate limitDate2Update = this.getLimitDate2Update(idTipoRentabilidad);
 
-        if (idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal())){
-            limitDate2Update = limitDate2Update.minusMonths(2);
-        }else {
-            limitDate2Update = limitDate2Update.minusMonths(1);
-        }
+        //Se comprueba tambien si un registro se puede editar a pasado por el admin, las horas no se editan a pasado nunca
+        boolean isEditableAPasadoPorAdmin = this.isEditableAPasadoByAdmin(idTipoRentabilidad);
 
         //Se van a obtener las ejecuciones relativas a lo que se quiere guardar, cada vez que se actualice una
         //ejecución está se elimina de la lista para que al final, si hay ejecuciones en la lista saber cuales hay que
@@ -284,28 +282,45 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 RtEjecuciones ejecucion2Update = ejecucionesList.stream()
                         .filter(rte -> rte.getMes().equals(dateEjecucion)).findAny().orElse(null);
 
-                //Si el registro ya existe en base de datos y el valor es diferente, se comprueba si se puede editar
-                if (ejecucion2Update !=null && !ejecucion2Update.getValor().equals(ejecucion.getValue())){
-                    if (ejecucion2Update.isEditable() || userPermissions.equals(ROLE_ADMIN.getIdRol())){
-                        //Si la columna se puede editar o el usuario tiene rol de administrador se permite la edicion
-                        ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
-                                ejecucion.getValue(), userLoggedIdCia);
-                        //Se elimina de la lista para saber que no se tiene que eliminar este registro
-                        ejecucionesList.remove(ejecucion2Update);
-                        log.info("[{}] - Updated execution data for project {}, type {}, month {} and new value {}",
-                                userLoggedIn,idProyecto,
-                                tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
-                                dateEjecucion,ejecucion.getValue());
-                    }else {
-                        //Si se intenta editar a pasado sin rol de administrador se lanza una excepción
-                        log.error("[{}] - Trying to modify past execution data but employee is not admin. Project {} and " +
-                                "date {}",userLoggedIdCia,idProyecto,ejecucion.getKey());
-                        throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
-                    }
+                //Si el registro ya existe en base de datos y tiene el mismo valor no se hace nada
+                if (ejecucion2Update != null && ejecucion.getValue()!=null && ejecucion2Update.getValor().equals(ejecucion.getValue())){
+                    log.info("[{}] - Just exits execution data for project {}, type {}, month {} and value {}, " +
+                                    "register not updated",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+                    //Se elimina de la lista para saber que no se tiene que eliminar este registro
+                    ejecucionesList.remove(ejecucion2Update);
                 }
-                // Si no existe el registro y la fecha actual es anterior al mes que se quiere imputar se guarda un nuevo
-                // registro o tiene rol de administrador
-                else if (limitDate2Update.isAfter(dateEjecucion.toLocalDate()) || userPermissions.equals(ROLE_ADMIN.getIdRol())){
+                //Si el registro ya existe en base de datos y el valor es diferente y si la fecha del registro es anterior
+                // a la fecha limite o el usuario tiene rol de administrador y se permite al administrador
+                // editar a pasado se permite la edición
+                else if (ejecucion2Update !=null && ejecucion.getValue()!=null &&
+                        (!ejecucion2Update.getMes().toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
+
+                    ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
+                            ejecucion.getValue(), userLoggedIdCia);
+                    //Se elimina de la lista para saber que no se tiene que eliminar este registro
+                    ejecucionesList.remove(ejecucion2Update);
+                    log.info("[{}] - Updated execution data for project {}, type {}, month {} and new value {}",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+
+                }
+                //Si se intenta editar a pasado sin cuando no está permitido se lanza una excepcion
+                else if (ejecucion2Update !=null && ejecucion.getValue()!=null ) {
+                    log.error("[{}] - Not allowed to modify past execution data. Project {}, type {} and date {}",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            ejecucion.getKey());
+                    throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
+                }
+                //Si no existe el registro y la fecha del registro no es anterior a la fecha actual o tiene
+                //rol de administrador se guarda un nuevo registro
+                else if (ejecucion.getValue()!=null &&(!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
                     //Si el registro no existe en base de datos se crea uno nuevo
                     RtEjecuciones newEjecucion = new RtEjecuciones();
                     newEjecucion.setIdTipoCalculoRentabilidad(idTipoRentabilidad);
@@ -315,16 +330,27 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     newEjecucion.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(newEjecucion);
                     log.info("[{}] - New execution data saved for project {}, type {}, month {} and value {}",
-                            userLoggedIn,idProyecto,idTipoRentabilidad,dateEjecucion,ejecucion.getValue());
-                }else{
-                    //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                    log.error("[{}] - Trying to save past execution data but employee is not admin. Project {} and " +
-                            "date {}",userLoggedIdCia,idProyecto,ejecucion.getKey());
+                            userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+                }
+                //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
+                else if (ejecucion.getValue()==null &&(!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
+                    log.info("[{}] - Null execution data for project {}, type {} and month {} will be deleted",
+                            userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion);
+                }
+                else{
+                    log.error("[{}] - Not allowed to save past execution data. Project {}, type {} and " +
+                                    "date {}",userLoggedIdCia,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            ejecucion.getKey());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
             }catch (Exception e){
                 log.error("[{}] - Error when try to save execution data for project {}, type {}, month {} and value {}",
-                        userLoggedIn,idProyecto,idTipoRentabilidad,ejecucion.getKey(),ejecucion.getValue());
+                        userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion()
+                        ,ejecucion.getKey(),ejecucion.getValue());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
                 throw new IntranetException(EXECUTION_DATA_SAVE_ERROR);
@@ -334,6 +360,37 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         
         this.deleteEjecucionesList(ejecucionesList,userPermissions);
         
+    }
+
+    /**
+     * Método para revisar cual es la fecha límite para guardar un determinado registro de ejecución
+     * Por norma general no se puede editar ejecuciones del mes actual ni anteriores salvo 2 casos:
+     *  - Grado de avance: se permite editar el mes actual y el anterior
+     *  - Otros costes: se pueden editar todos los registros de cualquier mes
+     * @param idTipoRentabilidad el id del tipo de rentabilidad de la que se quiere saber la fechaa limite
+     * @return la fecha limite para actualizar un registro, la cual no se debe alcanzar ni sobrepasar
+     */
+    private LocalDate getLimitDate2Update(@NotNull Integer idTipoRentabilidad){
+
+        LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+
+        if (idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal())){
+            //Al grado de avance se le da un mes de margen
+            limitDate2Update = limitDate2Update.plusMonths(1);
+        }else if (idTipoRentabilidad.equals(OTROS_COSTES.getIdTipoCal())){
+            //Otros costes se pueden actualizar siempre, por ello se usa la fecha maxima
+            limitDate2Update = LocalDate.MAX;
+        }
+
+        return limitDate2Update;
+    }
+
+    private boolean isEditableAPasadoByAdmin(@NotNull Integer idTipoRentabilidad){
+        boolean isEditable;
+
+        isEditable= idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal()) || idTipoRentabilidad.equals(OTROS_COSTES.getIdTipoCal());
+
+        return isEditable;
     }
 
     /**
@@ -352,25 +409,25 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
 
         for (RtEjecuciones ejecucion2Delete: ejecucionesList) {
-            //Se establece como fecha limite de modificación el mes anterior o hace 2 meses si se modifica el grado de avance
-            LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+            //Se establece como fecha limite de modificación la que corresponda al tipo de dato
+            LocalDate limitDate2Update = this.getLimitDate2Update(ejecucion2Delete.getIdTipoCalculoRentabilidad());
 
-            if (ejecucion2Delete.getIdTipoCalculoRentabilidad().equals(GRADO_AVANCE.getIdTipoCal())){
-                limitDate2Update = limitDate2Update.minusMonths(2);
-            }else {
-                limitDate2Update = limitDate2Update.minusMonths(1);
-            }
+            //Se comprueba tambien si un registro se puede editar a pasado por el admin, las horas no se editan a pasado nunca
+            boolean isEditableAPasadoPorAdmin = this.isEditableAPasadoByAdmin(ejecucion2Delete.getIdTipoCalculoRentabilidad());
+
             try {
-                if (limitDate2Update.isAfter(ejecucion2Delete.getMes().toLocalDate()) || userPermissions.equals(ROLE_ADMIN.getIdRol())){
+                if (!ejecucion2Delete.getMes().toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin)){
                     ejecucionesRepository.deleteById(ejecucion2Delete.getIdEjecucion());
                     log.info("[{}] - Deleted execution data for project {}, type {}, month {} and value {}",
                             userLoggedIn,ejecucion2Delete.getIdProyecto(),ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                             ejecucion2Delete.getMes(),ejecucion2Delete.getValor());
                 }else {
                     //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                    log.error("[{}] - Trying to delete past execution data but employee is not admin. Project {}, " +
-                            "type {}, date {}",userLoggedIdCia,ejecucion2Delete.getIdProyecto(),
-                            ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),ejecucion2Delete.getMes());
+                    log.error("[{}] - Not allowed to delete past execution data. Project {}, type {} and " +
+                                    "date {}",userLoggedIdCia,ejecucion2Delete.getIdProyecto(),
+                            ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
+                            ejecucion2Delete.getMes());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
                 
@@ -421,7 +478,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
 
         for (Map.Entry<String, Double> ejecucion: ejecuciones.entrySet()){
-            if (ejecucion.getValue()<0){
+            if (ejecucion.getValue()!=null && ejecucion.getValue()<0){
                 log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
                         userLoggedIn,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                         ejecucion.getKey(),ejecucion.getValue());

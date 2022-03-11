@@ -21,7 +21,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -272,6 +271,13 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //    }
 
     /////////////////////////////////Métodos para obtener los estados de rentabilidad//////////////////////////////////
+
+    /**
+     * Método para obtener los estados de rentabilidad de un proyecto
+     * @param idProyecto el id del proyecto
+     * @return un RtEstadosRentabilidad con los datos
+     * @throws IntranetException si el empleado no tiene permisos para ver los datos
+     */
     @Override
     @Transactional(readOnly = true)
     public RtEstadosRentabilidad getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException{
@@ -319,6 +325,16 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
     ////////////////////////////Métodos para la actualización de los estados de rentabilidad/////////////////////////////
+
+    /**
+     * Método para guardar los estados de rentabilidad a excepción de la rentabilidad actual/final que se calcula en
+     * otro método a parte
+     * @param idProyecto el id del proyecto al cual se le quiere guardar o editar los estados de rentabilidad
+     * @param valorOferta el valor de oferta en euros
+     * @param rentabilidadInicial la rentabilidad inicial en %
+     * @param rentabilidadMinimaObjetivo la rentabilidad inicial en %
+     * @throws IntranetException si el empleado no tiene permisos para hacer los cambios
+     */
     @Override
     public void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
                                   Double rentabilidadMinimaObjetivo)
@@ -384,6 +400,11 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
 
+    /**
+     * Método para iniciar la operación de actualización de la rentabilidad inicial/final. Busca en base de datos los
+     * registros de distribución de ingresos y costes totales y calcula a partir de ellos la rentabilidad actual/final
+     * @param idProyecto el id del proyecto a actualizar
+     */
     @Override
     public void updateRentabilidadActualFinal(Integer idProyecto){
         Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
