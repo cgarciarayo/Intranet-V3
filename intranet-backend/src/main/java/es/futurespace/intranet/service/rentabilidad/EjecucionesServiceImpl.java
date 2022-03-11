@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TiposCalculoRentabilidadOnStartUpCache;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -248,6 +250,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param userPermissions un Integer para comprobar si el usuario tiene permisos o no para modificar los registros
      * @throws IntranetException si hay fallo o si se intenta modificar un registro sin permisos
      */
+
     private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String, Double> ejecuciones, Integer idTipoRentabilidad,
                                          Integer userPermissions)
             throws IntranetException{
@@ -753,5 +756,58 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         primerViernesMes.set(Calendar.DAY_OF_WEEK,Calendar.FRIDAY);
         primerViernesMes.set(Calendar.DAY_OF_WEEK_IN_MONTH, 1);
         return primerViernesMes;
+    }
+                            /////////////////////////////////// DISTRIBUCIÓN MENSUAL DE INGRESOS //////////////////////////
+    /**Método que devuelve una lista de DTO de la distribucion de ingresos por mes
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda
+     * @param  idsProjects lista de ids de los Proyectos
+     * @param  idsUnit lista de ids de las Unidades de Ejecución
+     * @param idsCostumers lista de ids de los clientes
+     * @return  una lista de DTO de la distribución de mensual de ingresos**/
+    @Override
+    public List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                     List<Integer> idsUnit, List<Integer> idsCostumers) {
+
+        List<DistribucionRentabilidadDTO> result = new ArrayList<>();
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+
+        for(RtEjecuciones element : projects){
+            DistribucionRentabilidadDTO project = new DistribucionRentabilidadDTO();
+
+            project.setCode(element.getIdProyecto());
+            project.setName(element.getProyecto().getNombre());
+            project.setUnitExecution(element.getProyecto().getUnidadEjecucion().getNombre());
+            project.setDevelopmentType(element.getProyecto().getTipoDesarrollo().getNombre());
+            project.setClient(element.getProyecto().getCliente().getNombre());
+            //consultamos uno a uno los proyectos para tener sus ejecuciones
+            List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(fechaInicio, fechaFin, element.getIdProyecto());
+            List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
+            //rellenamos la lista de meses con su estado de avance e ingreso mensual
+            for(RtEjecuciones meses : list){
+
+                MesEjecucionDTO mes = new MesEjecucionDTO();
+                mes.setMonth(this.formatDate(meses.getMes()));
+
+                if(meses.getIdTipoCalculoRentabilidad() == 1){
+                    mes.setProgress(meses.getValor().floatValue());
+                }
+                if(meses.getIdTipoCalculoRentabilidad() == 2){
+                    mes.setEarnings( meses.getValor().floatValue());
+                }
+                listMesDTO.add(mes);
+             }
+            project.setMonths(listMesDTO);
+            if(result.contains(project) == false) result.add(project);
+
+        }
+        return result;
+    }
+
+    /**Método para formatear las fechas a nombre de mes y año **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("MMMM-yyyy");
+        String result = formato.format(fecha);
+        return result;
     }
 }

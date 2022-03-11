@@ -6,18 +6,22 @@ import java.util.Objects;
 public class DistribucionRentabilidadDTO {
 
     private Integer code;
-    private String description;
-    private String typeDescription;
+    private String name;
+    private String unitExecution;
+    private String developmentType;
+    private String client;
     private List<MesEjecucionDTO> months;
 
     /**Constructor por defecto**/
     public DistribucionRentabilidadDTO() {
     }
     /**Constructor con parámetros**/
-    public DistribucionRentabilidadDTO(Integer code, String description, String typeDescription, List<MesEjecucionDTO> months) {
+    public DistribucionRentabilidadDTO(Integer code, String name, String unitExecution, String developmentType, String client, List<MesEjecucionDTO> months) {
         this.code = code;
-        this.description = description;
-        this.typeDescription = typeDescription;
+        this.name = name;
+        this.unitExecution = unitExecution;
+        this.developmentType = developmentType;
+        this.client = client;
         this.months = months;
     }
     /**Getters and Setters**/
@@ -29,20 +33,36 @@ public class DistribucionRentabilidadDTO {
         this.code = code;
     }
 
-    public String getDescription() {
-        return description;
+    public String getName() {
+        return name;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getTypeDescription() {
-        return typeDescription;
+    public String getUnitExecution() {
+        return unitExecution;
     }
 
-    public void setTypeDescription(String typeDescription) {
-        this.typeDescription = typeDescription;
+    public void setUnitExecution(String unitExecution) {
+        this.unitExecution = unitExecution;
+    }
+
+    public String getDevelopmentType() {
+        return developmentType;
+    }
+
+    public void setDevelopmentType(String developmentType) {
+        this.developmentType = developmentType;
+    }
+
+    public String getClient() {
+        return client;
+    }
+
+    public void setClient(String client) {
+        this.client = client;
     }
 
     public List<MesEjecucionDTO> getMonths() {
@@ -59,12 +79,12 @@ public class DistribucionRentabilidadDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         DistribucionRentabilidadDTO that = (DistribucionRentabilidadDTO) o;
-        return Objects.equals(code, that.code) && Objects.equals(description, that.description) && Objects.equals(typeDescription, that.typeDescription) && Objects.equals(months, that.months);
+        return Objects.equals(code, that.code) && Objects.equals(name, that.name) && Objects.equals(unitExecution, that.unitExecution) && Objects.equals(developmentType, that.developmentType) && Objects.equals(client, that.client) && Objects.equals(months, that.months);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(code, description, typeDescription, months);
+        return Objects.hash(code, name, unitExecution, developmentType, client, months);
     }
 
     /**toString**/
@@ -72,8 +92,10 @@ public class DistribucionRentabilidadDTO {
     public String toString() {
         return "DistribucionRentabilidadDTO{" +
                 "code=" + code +
-                ", description='" + description + '\'' +
-                ", typeDescription='" + typeDescription + '\'' +
+                ", name='" + name + '\'' +
+                ", unitExecution='" + unitExecution + '\'' +
+                ", developmentType='" + developmentType + '\'' +
+                ", client='" + client + '\'' +
                 ", months=" + months +
                 '}';
     }

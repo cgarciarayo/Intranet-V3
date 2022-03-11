@@ -1,8 +1,10 @@
 package es.futurespace.intranet.controller.rentabilidad;
+import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -74,7 +76,7 @@ public class RentabilidadController {
 
     }
 
-    /** Consulta Rentabilidad Administracion**/
+    /** Consulta Rentabilidad Director**/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
                                                                                                          @RequestParam Date fechaFin,
@@ -276,6 +278,36 @@ public class RentabilidadController {
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
+    }
+
+    ////////////////////////// DISTRIBUCION MENSUAL DE INGRESOS ///////////////////////
+
+    /**Método para la consulta de Rentabilidad - distribución de mensual de ingresos **/
+    @GetMapping(value = "/rentabilidad/distribucion",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<DistribucionRentabilidadDTO>> getAllDistribution(@RequestParam Date fechaInicio,
+                                                                                @RequestParam Date fechaFin,
+                                                                                @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                @RequestParam(required = false) List<Integer> idsUnit,
+                                                                                @RequestParam(required = false) List<Integer> idsCostumers ) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio,fechaFin,idsProjects,idsUnit,idsCostumers);
+            return new ResponseEntity<>(results,httpStatus);
+        }
+
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+
     }
 
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
