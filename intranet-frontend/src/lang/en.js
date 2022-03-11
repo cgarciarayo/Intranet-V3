@@ -519,6 +519,13 @@ const messages = {
     bDisconnect: 'Disconnect',
     bReject: 'Reject',
     bYes: 'Yes',
+    //menu
+    menu: {
+        personalSpace:{
+            title:'My Space',
+            menuIA: 'IA',
+        }
+    },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)

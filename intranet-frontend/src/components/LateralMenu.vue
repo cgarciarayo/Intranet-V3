@@ -5,7 +5,7 @@
         <v-list-item-title>
           <span>
             <v-img
-              :src="require('../assets/logo_fs_01.jpg')"
+              :src="require('../assets/logo_fs_sinfondo_blanco.png')"
               alt="Left image"
               max-width="256"
               @click="toHome()">
@@ -20,7 +20,7 @@
         <template v-slot:activator>
           <v-list-item>
             <v-list-item-content>
-              <v-list-item-title>{{ menu.title }}</v-list-item-title>
+              <v-list-item-title style="color:white">{{ menu.title }}</v-list-item-title>
             </v-list-item-content>
           </v-list-item>
         </template>
@@ -29,9 +29,9 @@
             v-for="subMenu in menu.subMenu"
             :key="subMenu.id"
           >
-            <v-list-item dense style="background: white;" v-if="subMenu.subOpcion.length == 0" :to="{ name: subMenu.id }">
+            <v-list-item v-if="subMenu.subOpcion.length !== 0" :to="{ name: subMenu.id }">
               <v-list-item-content>
-                <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
+                <v-list-item-title style="color:white">{{ subMenu.title }}</v-list-item-title>
               </v-list-item-content>
             </v-list-item>
             <v-menu
@@ -39,13 +39,13 @@
               top
               offset-x v-else>
               <template v-slot:activator="{ on }">
-                <v-btn dense style="background: white; margin-left: -90px" small block
+                <v-btn  style="background: white; margin-left: -90px" small block
                        v-on="on"
                        depressed>
                   {{subMenu.title}}
                 </v-btn>
               </template>
-              <v-list-item dense style="background: white;"
+              <v-list-item  style="color:white"
                            v-for="subOpcion in subMenu.subOpcion"
                            :key="subOpcion.id" :to="{ name: subOpcion.id }">
                 <v-list-item-content>
@@ -61,7 +61,7 @@
               <div v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id">
                 <v-list-item :to="{ name: subMenu.id }"
                              v-if="key%2 == 0 && subMenu.title != null"
-                             dense style="background: white;">
+                             style="color:white">
                   <v-list-item-content>
                     <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
                   </v-list-item-content>
@@ -71,10 +71,9 @@
             <v-col>
               <div v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id">
                 <v-list-item :to="{ name: subMenu.id }"
-                             v-if="key%2 == 1 && subMenu.title != null"
-                             dense style="background: white;">
+                             v-if="key%2 == 1 && subMenu.title != null">
                   <v-list-item-content>
-                    <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
+                    <v-list-item-title style="color:white">{{ subMenu.title }}</v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
               </div>

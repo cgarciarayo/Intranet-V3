@@ -552,6 +552,127 @@ const messages = {
     bSearch: 'Buscar',
     bValidate: 'Validar',
     bYes: 'Sí',
+    //menu
+    menu: {
+        personalSpace:{
+            title:'Mi Espacio',
+            menuIA:{
+                title:'IA',
+                IA:'Mi IA',
+                IAPass:'IAs Pasadas'
+            },
+            consults:{
+                title:'Consultas',
+                director: 'Estado IAs',
+                comercialResponsable:'Estado IAs',
+                IAs:"Estado de IAs",
+            },
+            holidays: 'Solucitud de Vacaciones',
+            changeBankAccount: 'Cambio de cuenta bancaria',
+            changeAddress: 'Cambio de domicilio',
+        },
+        tools:{
+            title:'Herramientas',
+        },
+        news:{
+            title:"Mantenme Informado",
+        },
+        rrhh:{
+            title:'Recursos Humanos',
+        },
+        system:{
+            title:'Sistemas',
+        },
+        dividers:{
+            communityFuture: 'COMUNIDAD FUTURE',
+            teamBuilding: 'Teambuilding',
+            rsc:'RSC',
+            innovation: 'Innovación',
+            communication:'Comunicación',
+            event:'Eventos',
+            training:'Formación',
+            video:"Videos",
+            documents:"Documentos"
+        },
+        others:{
+            title: 'OTROS',
+            questions: 'FAQs',
+            projectLeader:{
+                title: 'Project Leader',
+                IaValidation:'Validación IA',
+                projects:"Proyectos",
+                holidaysValidator:"Validación de Vacaciones",
+                consults:{
+                    title:"Consultas",
+                    holidays:"Vacaciones",
+                    IAs:"IAs",
+                    projects:"Rentabilidad"
+                }
+            } ,
+            validatorsSpace:{
+                title:'Espacio de Validadores',
+                IAs:"IAs",
+                holidays:"Vacaciones"
+            },
+            comercialResponsable:{
+                title:'Responsable Comercial',
+                consults:{
+                    title:"Consultas",
+                    IAs:"IAs",
+                    costEffectiveness:"Rentabilidad"
+                }
+            },
+            managers:{
+                title:'Managers',
+                consults:{
+                    title:"Consultas",
+                    IAs:"IAS",
+                    holidays:"Vacaciones"
+                },
+                validation: "Validacion Vacaciones",
+                IAs: "IAs",
+                overexertion:"Sobreesfuerzo"
+            },
+            directors:{
+                title:'Directores',
+                consults:{
+                    title:"Consultas",
+                    holidays:"Vacaciones",
+                    costEffectiveness:"Rentabilidad"
+                },
+
+            },
+            administrationRrhh: {
+                title:'RRHH & Administración',
+                menuIAs:{
+                    title:'IAs',
+                    week:'Semanal',
+                    longTerm:'Largo Plazo',
+                },
+                signing:{
+                    title:'Fichaje',
+                    signing: "Fichajes",
+                    totalHours: "Horas Totales",
+                    mensual:"Desglose Mensual",
+                    tarjets:"Tarjetas"
+                },
+                validationHollidays:'Validación de Vacaciones',
+                holidays: "Solicitud Vacaciones",
+                calendar:{
+                    title:'Calendarios',
+                },
+                employees:'Empleados',
+                consults:{
+                    title:'Consultas',
+                    IAs:'IAs',
+                    holidays:'Vacaciones',
+                    projects:"Rentabilidad"
+                }
+            },
+            maintance:'Mantenimeinto de la intranet',
+        },
+        logOut:'Cerrar sesión'
+    },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
