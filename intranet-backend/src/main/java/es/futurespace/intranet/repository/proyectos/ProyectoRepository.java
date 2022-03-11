@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.proyectos;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -229,5 +230,28 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
                     "WHERE pvp.idSolicitudVacaciones = :idSolicitudVacaciones)")
     List<PrProyectos> findByIdSolicitudVacaciones(Integer idSolicitudVacaciones);
 
+                        ///////////////////////////////// Calidad ////////////////////////////////////
+    /**Consulta dinámica con los filtros de la vista de consulta calidad
+     * @param fechaInicio  fecha donde comienza la búsqueda
+     * @param  fechaFin  fecha donde termina la búsqueda
+     * @param idsProjects  lista de ids de proyectos
+     * @param  idsRT  lista con los ids de los responsables técnicos
+     * @return la lista de los proyectos
+     * **/
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin " +
+            "AND ( :#{#idsProjects.isEmpty()} = true OR p.idProyecto IN (:idsProjects)) " +
+            "AND ( :#{#idsRT.isEmpty()} = true OR p.idCiaRT IN (:idsRT)) ")
+    List<PrProyectos> getProyectosCalidad(@Param("fechaInicio") Date fechaInicio,
+                                            @Param("fechaFin") Date fechaFin,
+                                            @Param("idsProjects") List<Integer> idsProjects,
+                                            @Param("idsRT") List<Integer> idsRT);
+
+    @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_OFERTAS WHERE idProyecto = :idProyecto " +
+            "AND importe IS NOT NULL AND importe > 0) THEN 'true' ELSE 'false' END AS tieneOferta",nativeQuery = true)
+    Boolean oferta(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
+            "THEN 'true' ELSE 'false' END AS tienePedido ",nativeQuery = true)
+    Boolean pedido(@Param("idProyecto") Integer idProyecto);
 }
 

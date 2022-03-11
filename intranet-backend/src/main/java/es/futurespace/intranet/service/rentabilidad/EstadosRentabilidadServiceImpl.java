@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -439,5 +440,32 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
         return -1;
     }
+
+                ///////////////////////////////// Calidad ////////////////////////////////////
+    @Override
+    public List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT) {
+
+        List<CalidadDTO> results = new ArrayList<>();
+        List<PrProyectos> listProjects = proyectoRepository.getProyectosCalidad(fechaInicio, fechaFin, idsProjects, idsRT);
+
+        for(PrProyectos project : listProjects){
+            CalidadDTO proyectoCalidad = new CalidadDTO();
+
+            proyectoCalidad.setCodigo(project.getIdProyecto());
+            proyectoCalidad.setNombre(project.getNombre());
+            proyectoCalidad.setFechaInicio(this.formatDate(project.getFechaInicio()));
+            proyectoCalidad.setFechaFin(this.formatDate(project.getFechaFin()));
+            proyectoCalidad.setFechaGarantia(project.getFechaGarantia() != null ? this.formatDate(project.getFechaGarantia()) : null);
+            proyectoCalidad.setEstado(project.getEstadoProyecto().getNombre());
+            Boolean oferta = proyectoRepository.oferta(proyectoCalidad.getCodigo());
+            proyectoCalidad.setOferta(oferta);
+            Boolean pedido = proyectoRepository.pedido(proyectoCalidad.getCodigo());
+            proyectoCalidad.setPedido(pedido);
+
+            results.add(proyectoCalidad);
+        }
+        return results;
+    }
+
 
 }

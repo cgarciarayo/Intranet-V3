@@ -82,15 +82,6 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
                         ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
-    /**
-     * Método para obtener la lista de ejecuciones dentro de un rango de fechas
-     * @param fechaInicio la fecha donde comienza la búsqueda
-     * @param  fechaFin la fecha donde termina la búsqueda
-     * @return la lista obtenida
-     * **/
-    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin ")
-    List<RtEjecuciones> getEjecucionesByDate(@Param("fechaInicio") Date fechaInicio,
-                                             @Param("fechaFin") Date fechaFin);
 
     /**Método para obtener una lista con la distrubcuion mensual dentro de un rango de fechas y un id de proyecto
      * @param fechaInicio la fecha donde comienza la búsqueda
@@ -120,5 +111,6 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
                                        @Param("idsProjects") List<Integer> idsProjects,
                                        @Param("idsUnit") List<Integer> idsUnit,
                                        @Param("idsCostumers") List<Integer> idsCostumers);
+
 
 }

@@ -210,7 +210,6 @@
           </v-card>
       </v-container>
     </div>
-    <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
   </div>
 
 </template>
@@ -251,7 +250,6 @@ export default {
       modalFechaIni: false,
       modalFechaFin: false,
 
-      buscar: false,
       //Modals of expanded data
       expanded : [],
 
@@ -292,10 +290,13 @@ export default {
       //headers
       headers: [
         { text: this.$t('lCode'), value: 'code', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lName'), value: 'name', align: 'left', sortable: true, filterable: true, width: '20%'},
+        { text: this.$t('lName'), value: 'name', align: 'left', sortable: true, filterable: true, width: '15%'},
         { text: this.$t('lEU'), value: 'unitExecution', align: 'left', sortable: true, filterable: true, width: '20%'},
-        { text: this.$t('DevelopmentType'), value: 'developmentType', align: 'left', sortable: true, filterable: true, width: '20%'},
-        { text: this.$t('lClient'), value: 'client', align: 'left', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('DevelopmentType'), value: 'developmentType', align: 'left', sortable: true, filterable: true, width: '15%'},
+        { text: this.$t('lClient'), value: 'client', align: 'left', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '10%'},
+        { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%' },
         { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
 
       ],

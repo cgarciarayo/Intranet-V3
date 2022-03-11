@@ -1,8 +1,5 @@
 package es.futurespace.intranet.controller.rentabilidad;
-import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
-import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
-import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -308,6 +305,32 @@ public class RentabilidadController {
             return new ResponseEntity<>(httpStatus);
         }
 
+    }
+
+                                ////////////////////////// CALIDAD ///////////////////////
+    /**Método para la consulta calidad  **/
+    @GetMapping(value = "/rentabilidad/calidad",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CalidadDTO>> getCalidad(@RequestParam Date fechaInicio,
+                                                       @RequestParam Date fechaFin,
+                                                       @RequestParam(required = false) List<Integer> idsProjects,
+                                                       @RequestParam(required = false) List<Integer> idsRT) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio,fechaFin,idsProjects,idsRT);
+            return new ResponseEntity<>(results,httpStatus);
+        }
+
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
     }
 
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////

@@ -780,6 +780,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             project.setUnitExecution(element.getProyecto().getUnidadEjecucion().getNombre());
             project.setDevelopmentType(element.getProyecto().getTipoDesarrollo().getNombre());
             project.setClient(element.getProyecto().getCliente().getNombre());
+            project.setFechaInicio(this.formatFullDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(this.formatFullDate(element.getProyecto().getFechaFin()));
+            project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? this.formatFullDate(element.getProyecto().getFechaGarantia()) : null );
             //consultamos uno a uno los proyectos para tener sus ejecuciones
             List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(fechaInicio, fechaFin, element.getIdProyecto());
             List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
@@ -807,6 +810,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     /**Método para formatear las fechas a nombre de mes y año **/
     private String formatDate(Date fecha){
         SimpleDateFormat formato = new SimpleDateFormat("MMMM-yyyy");
+        String result = formato.format(fecha);
+        return result;
+    }
+
+    private String formatFullDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
         String result = formato.format(fecha);
         return result;
     }

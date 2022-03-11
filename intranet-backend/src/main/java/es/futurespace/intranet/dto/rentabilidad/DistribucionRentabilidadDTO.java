@@ -10,21 +10,53 @@ public class DistribucionRentabilidadDTO {
     private String unitExecution;
     private String developmentType;
     private String client;
+    private String fechaInicio;
+    private String fechaFin;
+    private String fechaGarantia;
     private List<MesEjecucionDTO> months;
 
     /**Constructor por defecto**/
     public DistribucionRentabilidadDTO() {
     }
     /**Constructor con parámetros**/
-    public DistribucionRentabilidadDTO(Integer code, String name, String unitExecution, String developmentType, String client, List<MesEjecucionDTO> months) {
+    public DistribucionRentabilidadDTO(Integer code, String name, String unitExecution, String developmentType, String client,
+                                       String fechaInicio, String fechaFin, String fechaGarantia, List<MesEjecucionDTO> months) {
         this.code = code;
         this.name = name;
         this.unitExecution = unitExecution;
         this.developmentType = developmentType;
         this.client = client;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.fechaGarantia = fechaGarantia;
         this.months = months;
     }
+
     /**Getters and Setters**/
+    public String getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public void setFechaInicio(String fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public String getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(String fechaFin) {
+        this.fechaFin = fechaFin;
+    }
+
+    public String getFechaGarantia() {
+        return fechaGarantia;
+    }
+
+    public void setFechaGarantia(String fechaGarantia) {
+        this.fechaGarantia = fechaGarantia;
+    }
+
     public Integer getCode() {
         return code;
     }
@@ -79,12 +111,12 @@ public class DistribucionRentabilidadDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         DistribucionRentabilidadDTO that = (DistribucionRentabilidadDTO) o;
-        return Objects.equals(code, that.code) && Objects.equals(name, that.name) && Objects.equals(unitExecution, that.unitExecution) && Objects.equals(developmentType, that.developmentType) && Objects.equals(client, that.client) && Objects.equals(months, that.months);
+        return Objects.equals(code, that.code) && Objects.equals(name, that.name) && Objects.equals(unitExecution, that.unitExecution) && Objects.equals(developmentType, that.developmentType) && Objects.equals(client, that.client) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(months, that.months);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(code, name, unitExecution, developmentType, client, months);
+        return Objects.hash(code, name, unitExecution, developmentType, client, fechaInicio, fechaFin, fechaGarantia, months);
     }
 
     /**toString**/
@@ -96,6 +128,9 @@ public class DistribucionRentabilidadDTO {
                 ", unitExecution='" + unitExecution + '\'' +
                 ", developmentType='" + developmentType + '\'' +
                 ", client='" + client + '\'' +
+                ", fechaInicio='" + fechaInicio + '\'' +
+                ", fechaFin='" + fechaFin + '\'' +
+                ", fechaGarantia='" + fechaGarantia + '\'' +
                 ", months=" + months +
                 '}';
     }

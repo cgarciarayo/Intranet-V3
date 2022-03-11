@@ -57,6 +57,7 @@ import ConsultaRentabilidadAdmin from "@/views/proyectos/ConsultaRentabilidadAdm
 import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
 import ConsultaRentabilidadRT from "../views/proyectos/ConsultaRentabilidadRT";
 import RentabilidadMensualIngresos from "../views/proyectos/RentabilidadMensualIngresos";
+import ConsultaCalidad from "../views/proyectos/ConsultaCalidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -346,7 +347,7 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
         name: 'consultasProyectosCalidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaCalidad,
         meta: { requiresAuth: true, title: i18n.t('tQuality') }
       },
       {
