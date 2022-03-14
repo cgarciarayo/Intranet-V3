@@ -301,11 +301,12 @@
 
       <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
       <div class="pa-5" v-if="this.productivityReports.length > 0">
-        <v-card v-for="(report) in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
+        <v-card v-for="(report, nReport) in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
           <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
             <v-card-text>
-              <v-simple-table>
+              <v-container :id="nReport.toString()" :ref="nReport.toString()">
+                <v-simple-table>
                 <thead>
                   <tr>
                     <th rowspan="2">Unidad de Ejecución</th>
@@ -349,18 +350,19 @@
                   </tr>
                   <tr>
                     <td class="text-right" :colspan="colspanTotal">Total</td>
-                    <template v-for="(mes, nMes) in report.imputacionesSemanales[0].imputacionesMes">
-                      <td v-for="(imputacion, nSemana) in mes.imputaciones" :key="mes.month + mes.year + imputacion.totalHoras">
-                        <v-chip color="primary">{{ nMes }} - {{nSemana}}</v-chip>
+                    <template v-for="(estadosMes, keyMes) in report.estados">
+                      <td v-for="(imputacion,indexHE) in estadosMes.estados" :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE">
+                        <v-chip color="primary"> {{ totalColumna[nReport][(keyMes)*estadosMes.estados.length+indexHE+keyMes] }} </v-chip>
                       </td>
-                      <td class="columnaTotal" :key="'total-' + mes.month + mes.year">
-                        <v-chip color="error">{{  }}</v-chip>
+                      <td class="columnaTotal" :key="'total-' + report.empleado.idCiaEmpleado + estadosMes.month">
+                        <v-chip color="error"> {{ totalColumna[nReport][(keyMes+1)*estadosMes.estados.length+keyMes] }} </v-chip>
                       </td>
                     </template>
                   </tr>
                 </tbody>
               </v-simple-table>
-            </v-card-text>
+              </v-container>
+          </v-card-text>
         </v-card>
       </div>
     </v-card>
@@ -381,6 +383,7 @@ export default {
     proyectoSelector
   },
   name: 'informeProductividad',
+
   data () {
     return {
       activities: [],
@@ -412,7 +415,7 @@ export default {
       rules: validations,
       withActivity: false,
       colspanTotal: 5,
-      totalColumna: [[]],
+      totalColumna: [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[],[],[],[],[],[]],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -472,6 +475,26 @@ export default {
         total += horas.totalHoras
       })
       return total
+    },
+    sumaColumna(tableId, col) {
+      let div = this.$refs[tableId][0]
+      let tab = div.getElementsByTagName("TABLE")[0];
+      let n = tab.rows.length;
+      let i, s = null, tr, td;
+
+      if (col < 0) {
+        return null;
+      }
+
+      s = 0
+      for (i = 2; i < n-1; i++) {
+        tr = tab.rows[i];
+        if (tr.cells.length > col + 6) {
+          td = tr.cells[col + 6];
+          s += parseFloat(td.innerText);
+        }
+      }
+      return s;
     },
     saveProyectoSelector(item) {
       this.projectsSelected = item
@@ -662,7 +685,6 @@ export default {
 
         this.fechaInicioAux = String(year1+'-'+month1+'-'+day1)
 
-        //TODO: modificar cuando esté listo el back, ya no será necesario calcular el último día del mes
         let fecha2 = new Date (this.fechaFin)
         let month2 = fecha2.getMonth()+1
         let year2 = fecha2.getFullYear()
@@ -703,20 +725,6 @@ export default {
       }
       return apellidos
     },
-    getExecutionUnitName(proyecto){
-      let nombreUnidadEjecucion= ''
-      if(proyecto.idProyecto !== 0){
-        nombreUnidadEjecucion = proyecto.unidadEjecucion.nombre
-      }
-      return nombreUnidadEjecucion
-    },
-    getParentProjectCode(proyecto){
-      let idProyectoPadre = '-'
-      if(proyecto.idProyectoPadre !== null){
-        idProyectoPadre = proyecto.idProyectoPadre
-      }
-      return idProyectoPadre
-    },
     getMaxEndDate(){
       let now = new Date();
       let month = now.getMonth()+1
@@ -738,6 +746,27 @@ export default {
       else {
         this.colspanTotal = 6
       }
+    },
+    productivityReports: function() {
+      this.$nextTick(function () {
+        let total = []
+        let totalColumnaAux = []
+        let nSemana = 0
+        for (let i=0; i<this.productivityReports.length;i++) {
+          totalColumnaAux = []
+          nSemana = 0
+          for (let j=0; j<this.productivityReports[i].estados.length;j++) {
+            for (let k=0; k<this.productivityReports[i].estados[j].estados.length;k++) {
+              totalColumnaAux.push(this.sumaColumna(i,nSemana))
+              nSemana++
+            }
+            totalColumnaAux.push(this.sumaColumna(i,nSemana))
+            nSemana++
+          }
+          total.push(totalColumnaAux)
+        }
+        this.totalColumna = total
+      })
     }
   },
   mounted() {

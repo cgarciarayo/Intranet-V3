@@ -9,6 +9,8 @@ public class EstadosMesDTO {
 
     private List<String> estados;
 
+    private List<Float> totalHoras;
+
     public EstadosMesDTO() {
     }
 
@@ -33,17 +35,25 @@ public class EstadosMesDTO {
         this.estados = estados;
     }
 
+    public List<Float> getTotalHoras() {
+        return totalHoras;
+    }
+
+    public void setTotalHoras(List<Float> totalHoras) {
+        this.totalHoras = totalHoras;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EstadosMesDTO that = (EstadosMesDTO) o;
-        return Objects.equals(getMonth(), that.getMonth()) && Objects.equals(getEstados(), that.getEstados());
+        return Objects.equals(getMonth(), that.getMonth()) && Objects.equals(getEstados(), that.getEstados()) && Objects.equals(getTotalHoras(), that.getTotalHoras());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getMonth(), getEstados());
+        return Objects.hash(getMonth(), getEstados(), getTotalHoras());
     }
 
     @Override
@@ -51,6 +61,7 @@ public class EstadosMesDTO {
         return "EstadosMesDTO{" +
                 "month='" + month + '\'' +
                 ", estados=" + estados +
+                ", totalHoras=" + totalHoras +
                 '}';
     }
 }
