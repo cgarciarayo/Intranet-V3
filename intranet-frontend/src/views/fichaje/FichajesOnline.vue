@@ -1,9 +1,9 @@
 <template>
   <div>
   <v-btn icon @click="toogleFichajeOnline">
-    <v-icon v-if = "estadoFichaje === 1" large color="red darken-2">mdi-history </v-icon>
-    <v-icon v-if = "estadoFichaje === 0" large color="green darken-2">mdi-history </v-icon>
-    <v-icon v-if = "estadoFichaje === 2" large color="orange darken-2">mdi-history </v-icon>
+    <v-icon v-if = "estadoFichaje === 1"  color="red darken-2">mdi-history </v-icon>
+    <v-icon v-if = "estadoFichaje === 0"  color="green darken-2">mdi-history </v-icon>
+    <v-icon v-if = "estadoFichaje === 2"  color="orange darken-2">mdi-history </v-icon>
   </v-btn>
 
   <v-dialog v-model="dialogFichajeOnline" persistent max-width="700px" hide-overlay>

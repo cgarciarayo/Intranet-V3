@@ -554,6 +554,7 @@ const messages = {
     bYes: 'Sí',
     //menu
     menu: {
+        search:'¿Dónde quieres ir?',
         personalSpace:{
             title:'Mi Espacio',
             menuIA:{
