@@ -50,7 +50,9 @@
                 v-model="employeesIdsCiaSelected"
                 :disabled="!activeFilters"
                 append-icon="mdi-magnify"
+                clearable
                 @click:append="assignIdsFromTextField(1)"
+                @click:clear="employeesIdsCiaSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -61,6 +63,8 @@
                 append-icon="mdi-magnify"
                 :disabled="!activeFilters"
                 @click:append="assignIdsFromTextField(2)"
+                clearable
+                @click:clear="projectsIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -71,6 +75,8 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(3)"
                 :disabled="!activeFilters"
+                clearable
+                @click:clear="executionUnitsIdsSelected=[]"
               ></v-text-field>
             </v-col>
             <v-col>
@@ -80,6 +86,8 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(4)"
                 :disabled="!withActivity"
+                clearable
+                @click:clear="activitiesIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -651,6 +659,10 @@ export default {
     },
     getProductivityReport(){
       if(this.$refs.form.validate()){
+        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || []
+        this.projectsIdsSelected = this.projectsIdsSelected || []
+        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || []
+        this.activitiesIdsSelected = this.activitiesIdsSelected || []
         let consulta = {
           fechaInicio: this.fechaInicioAux,
           fechaFin: this.fechaFinAux,
@@ -751,6 +763,9 @@ export default {
     },
     productivityReports: function() {
       this.$nextTick(function () {
+        if (this.productivityReports.length === 0) {
+          return
+        }
         let total = []
         let totalColumnaAux = []
         let nSemana = 0
