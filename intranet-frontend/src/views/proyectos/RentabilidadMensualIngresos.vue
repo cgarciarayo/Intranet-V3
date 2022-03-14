@@ -80,7 +80,7 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col>
             <v-text-field
-                :value="selectedUEId"
+                :value="selectedUEId.join(', ')"
                 :label="$t('lEU')"
                 type="text"
                 clearable
@@ -122,7 +122,7 @@
           <!-- Text-field para buscar Cliente -->
           <v-col>
             <v-text-field
-                :value="selectedClienteId"
+                :value="selectedClienteId.join(', ')"
                 :label="$t('lClient')"
                 type="text"
                 clearable
@@ -382,11 +382,8 @@ export default {
     },
 
     saveUESelector(unidadesEjecucion){
-      this.selectedUEId = []
       this.selectedUE = unidadesEjecucion
-      for (let ue of unidadesEjecucion) {
-        this.selectedUEId.push(ue.idUnidadEjecucion)
-      }
+      this.selectedUEId = unidadesEjecucion.map(x => x.idUnidadEjecucion)
       this.dialogUESelector = false
     },
 
@@ -399,12 +396,12 @@ export default {
       this.dialogProyectoSelector = false
     },
 
-
     saveClienteSelector(clientes){
       this.selectedClienteId = []
       this.selectedCliente = clientes
       for (let cl of clientes) {
-        this.selectedClienteId.push(cl.idCliente)
+        if(cl.idCliente !== undefined) this.selectedClienteId.push(cl.idCliente)
+        
       }
       this.dialogClienteSelector = false
     },

@@ -144,7 +144,7 @@
       </v-card>
       <!--TABLA CON LOS DATOS DE CALIDAD-->
       <v-container fluid v-if="showDataTableProjects">
-       <v-card>
+       
          <v-card-title>
             <v-text-field
                   v-model="search"
@@ -165,17 +165,25 @@
               >
 
               <template v-slot:[`item.oferta`]="{ item }">
-                          <v-icon v-if="item.oferta">
+                          <v-icon v-if="item.oferta" color="green">
+                            {{item.oferta}}
                             mdi-checkbox-marked-circle
+                          </v-icon>
+                          <v-icon v-else color="orange">
+                            mdi-minus-circle
                           </v-icon>
               </template>
               <template v-slot:[`item.pedido`]="{ item }">
-                          <v-icon v-if="item.pedido">
+                          <v-icon v-if="item.pedido" color="green">
+                            {{item.pedido}}
                             mdi-checkbox-marked-circle
+                          </v-icon>
+                          <v-icon v-else color="orange">
+                            mdi-minus-circle
                           </v-icon>
               </template>
               </v-data-table>
-          </v-card>
+          
       </v-container>
     </div>
   </div>
@@ -276,12 +284,13 @@ export default {
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
-          if(this.itemsProjects.length !== 0){
+          if(this.itemsProjects.length != 0){
             this.dialogLoadSpinner = false
             this.showDataTableProjects = true
           }else{
             gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
             this.dialogLoadSpinner = false
+            this.showDataTableProjects = false
           }
 
         })
