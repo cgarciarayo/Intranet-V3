@@ -2,11 +2,9 @@
   <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0">
     <v-row>
       <v-col>
-        <h1 class="pl-6 py-3">
-          <a style="text-decoration-line: initial;"
-             href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="t1">Future</span><span class="t2"> Comunica</span></a>
-        </h1>
+        <h2 class="pl-6 py-3">
+          <span>Future</span><span class="t2"> Comunica</span>
+        </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">

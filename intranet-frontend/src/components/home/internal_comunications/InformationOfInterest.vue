@@ -6,7 +6,7 @@
       elevation="4"
       tile>
     <h2 class="px-6 py-3">
-      <span id="t1">Información</span><span id="t2"> de interés</span>
+      <span>Información</span><span id="t2"> de interés</span>
     </h2>
     <div id="divider" style="background-color: #026fc1; height: 4px; width:30%;" class="ml-6"></div>
     <v-list-item-group color="primary" class="">

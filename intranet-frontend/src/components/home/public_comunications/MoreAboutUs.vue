@@ -3,7 +3,7 @@
     <v-row>
       <v-col cols="auto">
         <h1 class="pl-6 py-3">
-          <span class="t1">Descubre más</span><span class="t2"> Sobre Nosotros</span>
+          <span>Descubre más</span><span class="t2"> Sobre Nosotros</span>
         </h1>
       </v-col>
       <v-spacer></v-spacer>

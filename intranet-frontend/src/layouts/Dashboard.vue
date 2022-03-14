@@ -9,6 +9,13 @@
           alt="Left image" max-width="256" @click="toHome()">
       </v-img>
       <v-spacer></v-spacer>
+      <v-btn
+        @click="darkThemeOn()"
+      >
+        <v-icon>
+          mdi-theme-light-dark
+        </v-icon>
+      </v-btn>
       <FichajesOnline></FichajesOnline>
       <span class="text-username-main-page" style="color:white">{{ this.user.nombre }}
       {{this.user.primerApellido}} {{ this.user.segundoApellido }} {{ this.ultimoInicio }}</span>
@@ -105,6 +112,9 @@ export default {
           })
           .catch(() => {
           })
+    },
+    darkThemeOn(){
+      !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
     },
   },
 

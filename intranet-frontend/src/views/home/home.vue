@@ -4,7 +4,7 @@
       <v-img :src="require('@/assets/development_ribbon.png')"></v-img>
     </div>
     <future-space-tools></future-space-tools>
-    <v-row class="row_color">
+    <v-row>
       <v-col class="col-lg-3">
         <information-of-interest></information-of-interest>
       </v-col>

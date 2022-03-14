@@ -2,11 +2,11 @@
   <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0">
     <v-row>
       <v-col>
-        <h1 class="pl-6 py-3">
+        <h2 class="pl-6 py-3">
           <a style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t1">Blog</span><span class="t2"> Future Bites</span></a>
-        </h1>
+             target="_blank"><span>Blog</span><span class="t2"> Future Bites</span></a>
+        </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
