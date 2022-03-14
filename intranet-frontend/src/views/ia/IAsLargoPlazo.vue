@@ -266,8 +266,8 @@ export default {
 
       headers: [
         { text: 'Cod. Proyecto', value: 'idProyecto', sortable: false, align: 'Left', width: '10%' },
-        { text: '', value: 'nombre', sortable: false, filterable: false, width: '25%' },
-        { text: 'Actividad', value: 'actividad', align: 'left', sortable: false, width: '20%' },
+        { text: '', value: 'nombre', sortable: false, filterable: false, width: '35%' },
+        { text: 'Actividad', value: 'actividad', align: 'left', sortable: false, width: '45%' },
         { text: 'Horas', value: 'L', sortable: false, width: '%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
@@ -319,10 +319,9 @@ export default {
     },
     setRowsList() {
       this.filas = this.rows
-      this.imputacionLargoPlazo.idCiaEmpleado = this.user[0].idCiaEmpleado
-      this.imputacionLargoPlazo.fechaInicio = this.fechaInicio // TODO Cambiar
-      this.imputacionLargoPlazo.fechaFin = this.fechaFin  // TODO Cambiar
-      // this.imputacionLargoPlazo.idEstado = 2
+      this.imputacionLargoPlazo.idCiaEmpleado = this.selectedEmpleados[0].idCiaEmpleado
+      this.imputacionLargoPlazo.fechaInicio = this.fechaInicio
+      this.imputacionLargoPlazo.fechaFin = this.fechaFin
       this.imputacionLargoPlazo.imputaciones = []
       let imputacion = {}
       let horas
@@ -330,16 +329,13 @@ export default {
         imputacion = {}
         imputacion.idProyecto = row.idProyecto
         imputacion.idTipoActividad = row.actividad.idTipoActividad
-        //imputacion.idImputacionProyecto = row.idImputacionProyecto
         horas = parseFloat(row.L.toString().replace(",","."))
         imputacion.horas = horas
         this.imputacionLargoPlazo.imputaciones.push(imputacion)
       })
     },
     saveIALargoPlazo() {
-      this.setRowsList(/* false */)
-/*       var fechaInicio = new Date(new Date (this.fechaInicio).setDate(new Date (this.fechaInicio).getDate() - new Date (this.fechaInicio).getDay()+ (new Date (this.fechaInicio).getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      var fechaFin = new Date(new Date (this.fechaFin).setDate(new Date (this.fechaFin).getDate() - new Date (this.fechaFin).getDay()+ (new Date (this.fechaFin).getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10) */
+      this.setRowsList()
       var fechaInicio = new Date(new Date (this.fechaInicio).setDate(new Date (this.fechaInicio).getDate())).toISOString().substring(0,10)
       var fechaFin = new Date(new Date (this.fechaFin).setDate(new Date (this.fechaFin).getDate())).toISOString().substring(0,10)
       imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo).then(result => {
@@ -369,11 +365,11 @@ export default {
               result.data.proyecto.activities = [this.proyecto0.activities[2]]
               if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
                 result.data.proyecto.idEstado = 3
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto/* , true, true */))
+                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto))
               } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
               {
                 result.data.proyecto.idEstado = 2
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto/* , true, true */))
+                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto))
               }
               else {
                 gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -431,11 +427,11 @@ export default {
           item[0].activities = [this.proyecto0.activities[2]]
           if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
             item[0].idEstado = 3
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0]/* ,true, true */))
+            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0]))
           } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
           {
             item[0].idEstado = 2
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0]/* , true, true */))
+            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0]))
           }
           else {
             gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -447,7 +443,7 @@ export default {
       }
     },
     addRow (item) {
-      this.rows.splice(this.rows.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}/* , true, true */))
+      this.rows.splice(this.rows.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}))
       this.deleteEnabled = true
     },
     removeRow (item) {
@@ -505,7 +501,7 @@ export default {
     }
   },
   mounted() {
-    Date.prototype.GetDaysOfWeek = function(/* actual */) {
+    Date.prototype.GetDaysOfWeek = function() {
       let fechas = []
       fechas[0] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
       fechas[1] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
@@ -517,9 +513,8 @@ export default {
       return fechas
     }
     let fecha = new Date()
-    this.fechas = fecha.GetDaysOfWeek(/* true */)
+    this.fechas = fecha.GetDaysOfWeek()
     this.estadoIA = "Pendiente"
-    // TODO: Modificar esta llamada a service para que te traiga
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data)
       proyectoService.retrieveProjectInfo(0).then((result) => {
@@ -531,43 +526,7 @@ export default {
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
             this.proyecto0 = this.addDefaultDayTime(this.proyecto0)
-            imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[6],user.data.idCiaEmpleado).then((resultIA) => {
-              if (resultIA.data.len === 0) {
-                this.rows.push(this.addDefaultDayTime({...this.proyecto0}))
-              }
-              this.estadoIA = resultIA.data[0][0].imputacionProyecto.periodoImputacion.estadoImputacion.nombre
-              resultIA.data.forEach(ia => {
-                let proyecto = {...ia[0].imputacionProyecto.proyecto}
-                proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
-                if (proyecto.idProyecto === 0){
-                  proyecto.activities = resultActivities.data
-                }
-                else {
-                  proyecto.activities = [resultActivities.data[2]]
-                }
-                proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
-                proyecto = this.addDefaultDayTime(proyecto)
-                proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
-                proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
-                proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
-                proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
-                proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
-                proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
-                proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
-                proyecto.sumaFila = this.sumaFila(proyecto)
-                proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
-                this.rows.push({...proyecto})
-                this.rowsBeginning.push({...proyecto})
-                if (this.rows.length >= 2) {
-                  this.deleteEnabled = true;
-                }
-                this.$forceUpdate()
-              })
-            }).catch((error) => {
-              console.log(error)
-              this.rows.push(this.addDefaultDayTime({...this.proyecto0}))
-              this.rowsBeginning.push({...this.proyecto0})
-            })
+            this.rows.push(this.proyecto0)
           })
         })
       })
