@@ -305,7 +305,7 @@
           <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
             <v-card-text>
-              <v-container :id="nReport.toString()" :ref="nReport.toString()">
+              <v-container class="noMargin" :id="nReport.toString()" :ref="nReport.toString()">
                 <v-simple-table>
                 <thead>
                   <tr>
@@ -778,7 +778,9 @@ export default {
 
 <style scoped>
 .columnaTotal {
-
   text-align: center;
+}
+.noMargin {
+  max-width: 100%;
 }
 </style>
