@@ -99,7 +99,7 @@
            <!-- Text-field para buscar RT -->
           <v-col>
             <v-text-field
-                :value="selectedRTId"
+                :value="selectedRTId.join(', ')"
                 type="text" clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter1')"
