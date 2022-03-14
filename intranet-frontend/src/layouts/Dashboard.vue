@@ -25,9 +25,9 @@
     </v-app-bar>
     <v-app-bar min-height="65px" class="pt-3" color="#001021">
     </v-app-bar>
-    <div @mouseover="mini=false" @mouseleave="mini=true">
+    <div @mouseover="extendMenu" @mouseleave="colapseMenu">
       <v-navigation-drawer class="mt-4" v-model="drawer" app clipped permanent overlay-opacity="0" width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
-        <LateralMenuIcon  :menu="menu" :mini="mini"></LateralMenuIcon>
+        <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini"></LateralMenuIcon>
       </v-navigation-drawer>
     </div>
     <v-container fluid class="pa-0 pl-16">
@@ -83,8 +83,11 @@ export default {
         })
   },
   methods: {
-    test() {
-      console.log('test');
+    extendMenu() {
+      setTimeout(() => { this.mini = false}, 200 )   
+    },
+    colapseMenu() {
+      setTimeout(() => { this.mini = true}, 200 )
     },
     toHome() {
       this.$router.push('/intranet/inicio')
@@ -138,5 +141,19 @@ main {
   position: absolute;
   bottom: 0;
   left: 0;
+}
+
+.barColor {
+  height: 15vh;
+  overflow-y: scroll;
+  &::-webkit-scrollbar {
+      background-color: lime;
+      border-radius: 20px;
+      width: 15px;
+  }
+  &::-webkit-scrollbar-thumb {
+      background-color: blue;
+      border-radius: 30px;
+  }
 }
 </style>
