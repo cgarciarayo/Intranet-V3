@@ -1,63 +1,55 @@
 <template>
-  <v-container fluid class="pa-0">
-    <v-app-bar fixed color="#001021" min-height="85px" class="pt-3">
-      <v-navigation-drawer v-model="drawer" app temporary>
-        <LateralMenu></LateralMenu>
-      </v-navigation-drawer>
-      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer"
-                          style="color: white"></v-app-bar-nav-icon>
-      <v-img
-          id="go-home"
-          :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-          alt="Left image"
-          max-width="256"
-          @click="toHome()"
-      >
+  <v-container fluid class="wrapper">
+    <v-app-bar app clipped-left  color="#001021" min-height="85px" class="pt-3">
+      <v-app-bar-nav-icon  @click.stop="mini = !mini" dark/>
+      <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+          alt="Left image" max-width="256" @click="toHome()">
       </v-img>
-      <Menu class="hidden-sm-and-down menu-div"></Menu>
-
       <v-spacer></v-spacer>
-
       <FichajesOnline></FichajesOnline>
-
-      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{
-          this.user.primerApellido
-        }} {{ this.user.segundoApellido }} {{ this.ultimoInicio }}</span>
-
+      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }}
+      {{this.user.primerApellido}} {{ this.user.segundoApellido }} {{ this.ultimoInicio }}</span>
       <v-btn icon @click="logout()" style="color:white">
         <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
-    <v-app-bar min-height="85px" class="pt-3" dark>
+    <v-app-bar min-height="65px" class="pt-3" color="#001021">
     </v-app-bar>
+    <div @mouseover="mini=false" @mouseleave="mini=true">
+      <v-navigation-drawer class="mt-4" v-model="drawer" app clipped width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
+        <LateralMenuIcon  :menu="menu" :mini="mini"></LateralMenuIcon>
+      </v-navigation-drawer>
+    </div>
     <main>
-      <!-- En este area se pintaran las redirecciones que lancemos-->
-      <router-view></router-view>
+      <v-container fluid class="pa-0 pl-16">
+        <router-view></router-view>
+      </v-container>
     </main>
     <Footer id="ftr"></Footer>
   </v-container>
 </template>
 
 <script>
-import LateralMenu from '@/components/LateralMenu.vue'
-import Menu from '@/components/Menu.vue'
+import LateralMenuIcon from '@/components/LateralMenuIcons.vue'
 import Footer from '@/components/Footer.vue'
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {menuService} from "@/services/menu.service";
 
 export default {
   name: 'dashboard',
   components: {
-    LateralMenu,
-    Menu,
+    LateralMenuIcon,
     Footer,
     FichajesOnline
   },
   data() {
     return {
-      drawer: false,
+      drawer: true,
+      mini: true,
       user: [],
+      menu:[],
       ultimoInicio: null,
     }
   },
@@ -68,6 +60,7 @@ export default {
     },
   },
   created() {
+    this.getMenu()
     empleadosService.getUserLoggedIn()
         .then((response) => {
           this.user = response.data
@@ -80,7 +73,9 @@ export default {
         })
   },
   methods: {
-
+    test() {
+      console.log('test');
+    },
     toHome() {
       this.$router.push('/intranet/inicio')
     },
@@ -93,19 +88,26 @@ export default {
           .then((response) => {
             fecha = new Date(response.data)
             this.ultimoInicio=fecha.toLocaleDateString(this.$t('lDateStringFormat').toString()) +"  "+fecha.toLocaleTimeString(this.$t('lDateStringFormat').toString())
-            //this.ultimoInicio = fecha.getDay()+"/"+(fecha.getMonth() + 1 )+"/"+ fecha.getFullYear()+"  "+fecha.getHours() + ':' + fecha.getMinutes() + ':' + fecha.getSeconds();
           })
 
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-    }
+    },
+    getMenu () {
+      menuService.navBar()
+          .then((response) => {
+            this.menu = response.data
+          })
+          .catch(() => {
+          })
+    },
   },
 
 }
 </script>
-<style>
+<style lang="scss">
 main {
   padding-bottom: 270px;
 }
