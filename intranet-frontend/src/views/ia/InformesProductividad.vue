@@ -96,7 +96,7 @@
         <div>
           <v-card>
             <div class="mt-5 pl-5" v-if=this.pageTitle>
-              <h2>{{this.pageTitle}}</h2>
+              <h2>Seleccionar Empleados</h2>
             </div>
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
@@ -159,7 +159,8 @@
       <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
+            <h2>{{$t('tAssignEU')}}</h2>
+          </v-card-title>
           <v-card-text>
             <v-container>
               <v-row justify="space-between">
@@ -215,7 +216,8 @@
       <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
+            <h2>Seleccionar actividad</h2>
+          </v-card-title>
           <v-card-text>
             <v-container>
               <v-row justify="space-between">
