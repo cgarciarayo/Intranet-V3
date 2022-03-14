@@ -8,7 +8,7 @@
         <v-list-item-title style="color:white">{{ $t("menu.personalSpace.title") }}</v-list-item-title>
       </template>
       <!-- IAs -->
-      <v-list-item-group>
+      <v-list-item-group >
         <v-list-group style="color:white" sub-group no-action>
           <template v-slot:activator>
             <v-list-item-title style="color:white">{{ $t("menu.personalSpace.menuIA.title") }}</v-list-item-title>
@@ -117,10 +117,10 @@
           <v-list-item-title style="color:white">{{ $t("menu.dividers.communication") }}</v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'videos' }">
-          <v-list-item-title style="color:white">{{  $t("menu.others.dividers.video") }}</v-list-item-title>
+          <v-list-item-title style="color:white">{{  $t("menu.dividers.video") }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'documentos' }">
-          <v-list-item-title style="color:white">{{$t("menu.others.dividers.documents") }}</v-list-item-title>
+          <v-list-item-title style="color:white">{{$t("menu.dividers.documents") }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
       <!-- Eventos -->
@@ -384,3 +384,15 @@ export default {
   },
 }
 </script>
+<style lang="scss">
+.v-list-item__title {
+  font-size: 15px !important;
+}
+.v-list-group__header__append-icon { 
+  min-width: 0 !important;
+}
+.v-list-item__icon i {
+  color: white !important;
+  
+}
+</style>

@@ -1,9 +1,11 @@
 <template>
   <v-div fluid>
-    <v-app-bar app clipped-left elevation="0" min-height="84px" class="pt-3" tile>
-        <v-app-bar-nav-icon class="ml-n1" @click.stop="miniSwitch" >
-          <v-icon color="primary" v-if="!mini">mdi-backburger</v-icon>
-          <v-icon color="primary" v-else>mdi-forwardburger</v-icon>
+    <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3" tile>
+        <v-app-bar-nav-icon class="" @click.stop="miniSwitch" >
+          <div class="burgerIconButton">
+            <v-icon color="primary" v-if="!mini">mdi-backburger</v-icon>
+            <v-icon color="primary" v-else>mdi-forwardburger</v-icon>
+          </div>
         </v-app-bar-nav-icon>
         <v-toolbar-title class="pt-0">
           <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo.png')"
@@ -63,27 +65,31 @@
         </v-toolbar-items>
     </v-app-bar>
     <v-app-bar min-height="65px" class="pt-3" color="#001021"></v-app-bar>
-    <div  @mouseenter="extendMenu" @mouseleave="collapseMenu">
-      <v-navigation-drawer 
-        class="pt-5" 
-        v-model="drawer" 
-        app 
-        clipped 
-        permanent 
-        width="350" 
-        color="#001021" 
-        :mini-variant.sync="mini" 
-        mini-variant-width="76"
-      >
-        <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini"></LateralMenuIcon>
-      </v-navigation-drawer>
-    </div>
-    <v-container fluid class="pa-0 pl-16">
-      <main>
-        <router-view></router-view>
-      </main>
+    <v-container fluid class="pa-0">
+      <v-row>
+      <!-- <div @mouseenter="extendMenu" @mouseleave="collapseMenu"> -->
+        <v-col>
+          <v-navigation-drawer 
+            class="mt-14 pt-8" 
+            v-model="drawer" 
+            clipped 
+            permanent 
+            fixed
+            width="320"
+            color="#001021" 
+            :mini-variant.sync="mini" 
+            mini-variant-width="76"
+          >
+            <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini"></LateralMenuIcon>
+          </v-navigation-drawer>
+        <!-- </div> -->
+            <main class="pl-3" :style="{ marginLeft: responsiveMargin + 'px' }">
+              <router-view></router-view>
+              <Footer id="ftr" class="ma-0"></Footer>
+            </main>
+        </v-col>  
+      </v-row>
     </v-container>
-    <Footer id="ftr"></Footer>
   </v-div>
 </template>
 
@@ -102,22 +108,27 @@ export default {
     Footer,
     FichajesOnline
   },
+  props: {
+    title: {
+      type: String,
+      default: ''
+    },
+  },
   data() {
     return {
       isNotification: false,
       isEmail:false,
       drawer: true,
       mini: true,
-      hoverableMenu: true,
+      hoverableMenu: false,
       user: [],
       menu:[],
     }
   },
-  props: {
-    title: {
-      type: String,
-      default: ''
-    },
+  computed: {
+    responsiveMargin() {
+      return this.mini ? "76" : "320"
+    }
   },
   created() {
     this.getMenu()
@@ -135,14 +146,14 @@ export default {
   methods: {
     extendMenu() {
       if (this.hoverableMenu)
-        setTimeout(() => { this.mini = false}, 300 )   
+        setTimeout(() => { this.mini = false}, 200 )   
     },
     collapseMenu() {
       if (this.hoverableMenu)
-        setTimeout(() => { this.mini = true}, 300 )
+        setTimeout(() => { this.mini = true}, 200 )
     },  
     miniSwitch() {
-      this.hoverableMenu = !this.hoverableMenu
+      //this.hoverableMenu = !this.hoverableMenu
       this.mini = !this.mini
     },
     darkThemeOn(){
@@ -167,9 +178,7 @@ export default {
 }
 </script>
 <style lang="scss">
-main {
-  padding-bottom: 270px;
-}
+
 
 #go-home :hover {
   cursor: pointer;
@@ -181,9 +190,15 @@ main {
 
 #ftr {
   width: 100%;
-  position: absolute;
+  position: relative;
   bottom: 0;
   left: 0;
+}
+.burgerIconButton {
+  //background-color: #001021;
+  padding: 8px;
+  border-radius: 20px;
+  margin-left: 8px;
 }
 
 </style>
