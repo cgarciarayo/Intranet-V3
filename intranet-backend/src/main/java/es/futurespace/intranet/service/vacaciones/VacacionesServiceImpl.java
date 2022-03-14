@@ -471,9 +471,10 @@ public class VacacionesServiceImpl implements VacacionesService {
                     mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos);
                     break;
                 case MAIL_OPTION_CANCEL:
-                    proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
-                            solicitudVacaciones.getIdSolicitudVacaciones());
-                    sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+                    proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+                    VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
+                    mailService.cancelaVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solVac.getIdEstadoVacaciones());
+//                    sendMailCancelVacationRequest
                     break;
                 case MAIL_OPTION_REMINDER:
                     List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
@@ -610,119 +611,119 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
-    /**
-     * Envia correos correspondientes de cancelacion de vacaciones
-     * @param solicitudVacaciones solicitud de vacaciones cancelada
-     * @param empleado empleado que cancelo la solicitud
-     * @param proyectosEmpleadoList lista de proyectos en los que se encuentra el empleado
-     * @throws MessagingException Si falla el envio de correos
-     */
-    private void sendMailCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException, IntranetException {
-        VcSolicitudesVacaciones vcSolicitudesVacaciones;
-        vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-        List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones());
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        List<String> periodos = new ArrayList<>();
-        String periodo;
-
-        for( VcPeriodosVacaciones per: periodosVacaciones){
-
-            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
-            LocalDate fechaFin = per.getFechaFin().toLocalDate();
-
-            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-
-            if(fechaInicio.equals(fechaFin)){
-                periodo = fechaInicioFormated;
-            }else{
-                periodo = fechaInicioFormated + " - " + fechaFinFormated;
-            }
-            periodos.add(periodo);
-        }
-
-        CtEstadosVacaciones estadoSolicitud = vcSolicitudesVacaciones.getEstadoVacaciones();
-
-        String emailManager = empleado.getManager().getEmail();
-        String emailPL;
-        String emailEmpleado = empleado.getEmail();
-
-        String asunto;
-        String cuerpo;
-        String nombreCompletoEmpleado = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String nombreCompletoIdCiaEmpleado = empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String proyectoIdNombre;
-
-        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION PL/RT
-        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones())){
-            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-
-
-                //Email nuevo: Solicitud a cancelar pendiente de validacion PL
-
-                proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_BODY,
-                        nombreCompletoEmpleado, proyectoIdNombre, periodos) +
-                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-
-                try {
-                    mailService.cancelaVacaciones(userLoggedIn,emailPL,cuerpo);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION MANAGER
-        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones())){
-            //Email nuevo
-            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, periodos) +
-                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-            try {
-                mailService.cancelaVacaciones(userLoggedIn, emailManager,cuerpo);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION RRHH o esta VALIDADA
-        if(estadoSolicitud.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
-                estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())){
-
-            //Aviso a RRHH
-            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_BODY,
-                    nombreCompletoEmpleado, periodos) +
-                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-            try {
-                mailService.cancelaVacaciones(userLoggedIn,env.getProperty(ENV_MAIL_RRHH),cuerpo);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-            //Aviso a Manager
-            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, periodos) +
-                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-            try {
-                mailService.cancelaVacaciones(userLoggedIn,emailManager,cuerpo);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        //Email nuevo - Confirmación al empleado de cancelación de solicitud de vacaciones
-
-        cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
-                periodos) +
-                MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-        try {
-            mailService.cancelaVacaciones(userLoggedIn,empleado.getEmail(), cuerpo);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
+//    /**
+//     * Envia correos correspondientes de cancelacion de vacaciones
+//     * @param solicitudVacaciones solicitud de vacaciones cancelada
+//     * @param empleado empleado que cancelo la solicitud
+//     * @param proyectosEmpleadoList lista de proyectos en los que se encuentra el empleado
+//     * @throws MessagingException Si falla el envio de correos
+//     */
+//    private void sendMailCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException, IntranetException {
+//        VcSolicitudesVacaciones vcSolicitudesVacaciones;
+//        vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
+//        List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones());
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//
+//        List<String> periodos = new ArrayList<>();
+//        String periodo;
+//
+//        for( VcPeriodosVacaciones per: periodosVacaciones){
+//
+//            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
+//            LocalDate fechaFin = per.getFechaFin().toLocalDate();
+//
+//            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+//            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+//
+//            if(fechaInicio.equals(fechaFin)){
+//                periodo = fechaInicioFormated;
+//            }else{
+//                periodo = fechaInicioFormated + " - " + fechaFinFormated;
+//            }
+//            periodos.add(periodo);
+//        }
+//
+//        CtEstadosVacaciones estadoSolicitud = vcSolicitudesVacaciones.getEstadoVacaciones();
+//
+//        String emailManager = empleado.getManager().getEmail();
+//        String emailPL;
+//        String emailEmpleado = empleado.getEmail();
+//
+//        String asunto;
+//        String cuerpo;
+//        String nombreCompletoEmpleado = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+//        String nombreCompletoIdCiaEmpleado = empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+//        String proyectoIdNombre;
+//
+//        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION PL/RT
+//        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones())){
+//            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+//
+//
+//                //Email nuevo: Solicitud a cancelar pendiente de validacion PL
+//
+//                proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+//                emailPL = proyectoAux.getResponsableTecnico().getEmail();
+//                cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_BODY,
+//                        nombreCompletoEmpleado, proyectoIdNombre, periodos) +
+//                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+//
+//                try {
+//                    mailService.cancelaVacaciones(userLoggedIn,emailPL,cuerpo);
+//                } catch (Exception e) {
+//                    e.printStackTrace();
+//                }
+//            }
+//        }
+//        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION MANAGER
+//        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones())){
+//            //Email nuevo
+//            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
+//                    nombreCompletoEmpleado, periodos) +
+//                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+//            try {
+//                mailService.cancelaVacaciones(userLoggedIn, emailManager,cuerpo);
+//            } catch (Exception e) {
+//                e.printStackTrace();
+//            }
+//        }
+//        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION RRHH o esta VALIDADA
+//        if(estadoSolicitud.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
+//                estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())){
+//
+//            //Aviso a RRHH
+//            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_BODY,
+//                    nombreCompletoEmpleado, periodos) +
+//                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+//            try {
+//                mailService.cancelaVacaciones(userLoggedIn,env.getProperty(ENV_MAIL_RRHH),cuerpo);
+//            } catch (Exception e) {
+//                e.printStackTrace();
+//            }
+//
+//            //Aviso a Manager
+//            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
+//                    nombreCompletoEmpleado, periodos) +
+//                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+//            try {
+//                mailService.cancelaVacaciones(userLoggedIn,emailManager,cuerpo);
+//            } catch (Exception e) {
+//                e.printStackTrace();
+//            }
+//        }
+//
+//        //Email nuevo - Confirmación al empleado de cancelación de solicitud de vacaciones
+//
+//        cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
+//                periodos) +
+//                MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+//        try {
+//            mailService.cancelaVacaciones(userLoggedIn,empleado.getEmail(), cuerpo);
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//    }
 
 
     /**
