@@ -30,8 +30,11 @@ public enum MailTags {
     MANAGER("%MANAGER%"),
     EMPLEADO("%EMPLEADO%"),
     DIAS_SOBREESFUERZO("%DIAS_SOBREESFUERZO%"),
-            ;
+    RECHAZO_ARGUMENTO("%RECHAZO_ARGUMENTO%"),
+    PROYECTO_ID_NOMBRE("%PROYECTO_ID_NOMBRE%"),
+    VACACIONES_PERIODOS("%VACACIONES_PERIODOS%"),
 
+    ;
 
     private final String value;
 

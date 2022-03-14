@@ -440,9 +440,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException Si no se pudo enviar los correos
      */
     public void vacationPeriodMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException {
-        String userLoggedIn = userUidCia == 0 ?
-                empleadosService.findEmpleadoByIdCia(0).getNombre() :
-                SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = userUidCia == 0 ? empleadosService.findEmpleadoByIdCia(0).getNombre() : SecurityUtils.getCurrentUserLogin();
 
         EmEmpleados empleadoSolicitante = empleadosService.findEmpleadoByIdCia(solicitudVacaciones.getIdCiaEmpleado());
         List<PrProyectos> proyectosEmpleadoList;
@@ -450,55 +448,63 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}",
                 userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones());
 
+        List<String> periodos = new ArrayList<>();
+        if(tipoOperacion != MAIL_OPTION_REMINDER) {
+            List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
+            for (VcPeriodosVacaciones per : periodosVacaciones) {
+
+                LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
+                LocalDate fechaFin = per.getFechaFin().toLocalDate();
+
+                String fechaInicioFormated = per.getFechaInicio().toLocalDate().format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+                String fechaFinFormated = per.getFechaFin().toLocalDate().format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+
+                periodos.add(fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated);
+            }
+        }
+
         try {
             /* Enviar correo de REALIZACION de solicitud */
-            if (tipoOperacion.equals(MAIL_OPTION_SAVE)) {
-                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
-                        solicitudVacaciones.getIdCiaEmpleado(),
-                        new Date(System.currentTimeMillis()));
-
-                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-            }
-
-            /* Enviar correo de CANCELACION de solicitud */
-            if (tipoOperacion.equals(MAIL_OPTION_CANCEL)) {
-                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
-                        solicitudVacaciones.getIdSolicitudVacaciones());
-                sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-            }
-
-            /* Enviar correo de RECORDATORIO*/
-            if (tipoOperacion.equals(MAIL_OPTION_REMINDER)) {
-                List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-                VcPeriodosVacaciones periodoVacaciones =  periodosVacaciones.get(0);
-
-                int idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
-                EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-
-                boolean urgente = 1 >= calendarioService.getWorkdaysBetweenDates(
-                        Date.valueOf(LocalDate.now()),
-                        periodoVacaciones.getFechaInicio(),
-                        empleado.getIdOficina()).size();
-
-                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
-                        solicitudVacaciones.getIdSolicitudVacaciones());
-                sendMailReminderVacationPeriod(solicitudVacaciones, urgente, proyectosEmpleadoList);
-            }
-
-            /* Enviar correo de VALIDACION*/
-            if (tipoOperacion.equals(MAIL_OPTION_VALIDATION)) {
-                //Correo de validación de solicitud
-                if(solicitudVacaciones.getIdEstadoVacaciones().equals(16) || solicitudVacaciones.getIdEstadoVacaciones().equals(18)){
+            switch(tipoOperacion){
+                case MAIL_OPTION_SAVE:
+                    proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
+                    mailService.solicitudVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos);
+                    break;
+                case MAIL_OPTION_CANCEL:
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
                             solicitudVacaciones.getIdSolicitudVacaciones());
-                    sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, true);
-                }
-                //Correo de rechazo de solicitud
-                if(solicitudVacaciones.getIdEstadoVacaciones().equals(15)){
+                    sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+                    break;
+                case MAIL_OPTION_REMINDER:
+                    List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
+                    VcPeriodosVacaciones periodoVacaciones =  periodosVacaciones.get(0);
+
+                    int idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
+                    EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+                    boolean urgente = 1 >= calendarioService.getWorkdaysBetweenDates(
+                            Date.valueOf(LocalDate.now()),
+                            periodoVacaciones.getFechaInicio(),
+                            empleado.getIdOficina()).size();
+
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
                             solicitudVacaciones.getIdSolicitudVacaciones());
-                    sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, false);
-                }
+                    sendMailReminderVacationPeriod(solicitudVacaciones, urgente, proyectosEmpleadoList);
+                    break;
+                case MAIL_OPTION_VALIDATION:
+                    //Correo de validación de solicitud
+                    if(solicitudVacaciones.getIdEstadoVacaciones().equals(16) || solicitudVacaciones.getIdEstadoVacaciones().equals(18)){
+                        proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
+                                solicitudVacaciones.getIdSolicitudVacaciones());
+                        sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, true);
+                    }
+                    //Correo de rechazo de solicitud
+                    if(solicitudVacaciones.getIdEstadoVacaciones().equals(15)){
+                        proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(
+                                solicitudVacaciones.getIdSolicitudVacaciones());
+                        sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, false);
+                    }
+                    break;
             }
         }
         catch (MessagingException e){
@@ -713,119 +719,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             mailService.cancelaVacaciones(userLoggedIn,empleado.getEmail(), cuerpo);
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Envia correos correspondientes de solicitud de vacaciones
-     * @param solicitudVacaciones solicitud de vacaciones creada
-     * @param empleado empleado que ha solicitado las vacaciones
-     * @param proyectosEmpleadoList proyectos en los que se encuentra el empleado
-     * @throws MessagingException Si falla el envio de correso
-     */
-    private void sendMailSaveVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
-        List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-        VcPeriodosVacaciones primerPeriodo = periodosVacaciones.get(0);
-        String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
-        List<String> periodos = new ArrayList<>();
-        String periodo;
-
-        for( VcPeriodosVacaciones per: periodosVacaciones){
-
-            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
-            LocalDate fechaFin = per.getFechaFin().toLocalDate();
-
-            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-
-            if(fechaInicio.equals(fechaFin)){
-                periodo = fechaInicioFormated;
-            }else{
-                periodo = fechaInicioFormated + " - " + fechaFinFormated;
-            }
-            periodos.add(periodo);
-        }
-
-
-        LocalDate fechaInicio = primerPeriodo.getFechaInicio().toLocalDate();
-        int diasEntreInicioActual = (int) DAYS.between(LocalDate.now(), fechaInicio);
-
-        String emailManager = empleado.getManager().getEmail();
-        String emailPL;
-        String emailEmpleado = empleado.getEmail();
-
-        String asunto;
-        String cuerpo;
-        String nombreCompletoEmpleado = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String nombreCompletoIdCiaEmpleado = empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String proyectoIdNombre;
-
-
-        if(diasEntreInicioActual <= 0){             // Dia solicitado MENOR o IGUAL a fecha actual
-
-            // Correito a RRHH para que valide
-            cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_BODY,
-                    nombreCompletoEmpleado, periodos) +
-                    MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
-            try {
-                mailService.solicitudVacaciones(userLoggedIn, env.getProperty(ENV_MAIL_RRHH), cuerpo);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-            // Correito informativo al manager para que sepa lo que ha hecho el empleado
-            cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, periodos) +
-                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-            try {
-                mailService.solicitudVacaciones(userLoggedIn, emailManager, cuerpo);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-        }
-        else{                                       // Dia solicitado MAYOR a fecha actual
-            if(proyectosEmpleadoList.isEmpty()) {    // El empleado solicitante NO esta en ningun proyecto
-
-                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, periodos) +
-                        MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
-
-                try {
-                    mailService.solicitudVacaciones(userLoggedIn, emailManager, cuerpo);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-            else{                               // El empleado solicitante SI esta en algun proyecto
-                for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-
-                    proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                    emailPL = proyectoAux.getResponsableTecnico().getEmail();
-
-                    cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_BODY,
-                            nombreCompletoEmpleado, proyectoIdNombre, periodos) +
-                            MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
-
-                    try {
-                        mailService.solicitudVacaciones(userLoggedIn, emailPL, cuerpo);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        }
-
-        // Por ultimo enviamos mail al empleado solicitante
-        asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
-        cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_BODY,
-                periodos) +
-                MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
-
-        try {
-            mailService.solicitudVacaciones(userLoggedIn, emailEmpleado, cuerpo);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -2513,19 +2406,19 @@ public class VacacionesServiceImpl implements VacacionesService {
             body = String.format(VACATION_REQUEST_REJECTED_BY_MANAGER_BODY, nombreManager,
                     idSolicitud,periodosString,comment);
         }
-        try {
-            log.info("[{}] - Sending notification email with manager response to holiday request {}, to employee {} ",
-                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
-
-            mailService.solicitudVacaciones(userLogged, empleado.getEmail(), body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        }
+//        try {
+//            log.info("[{}] - Sending notification email with manager response to holiday request {}, to employee {} ",
+//                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+//
+//            mailService.solicitudVacaciones(userLogged, empleado.getEmail(), body);
+//
+//        } catch (MessagingException messagingException) {
+//            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+//            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+//                    messagingException.getMessage());
+//            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+//            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+//        }
     }
 
     /**
@@ -2579,21 +2472,21 @@ public class VacacionesServiceImpl implements VacacionesService {
             body = String.format(VACATION_REQUEST_REJECTED_BY_PL_BODY, nombrePL,
                     idSolicitud,periodosString,comment);
         }
-        try {
-            log.info("[{}] - Sending notification email with response to holiday request {}, to employee {} ",
-                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
-
-             mailService.solicitudVacaciones(userLogged, empleado.getEmail(), body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+//        try {
+//            log.info("[{}] - Sending notification email with response to holiday request {}, to employee {} ",
+//                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+//
+//             mailService.solicitudVacaciones(userLogged, empleado.getEmail(), body);
+//
+//        } catch (MessagingException messagingException) {
+//            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+//            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+//                    messagingException.getMessage());
+//            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+//            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
 
     }
 
@@ -2629,20 +2522,20 @@ public class VacacionesServiceImpl implements VacacionesService {
         subject = String.format(MANAGER_PENDIENTE_SUBJECT, nombreEmpleado);
         body = String.format(MANAGER_PENDIENTE_BODY, nombreEmpleado, periodosString);
 
-        try {
-            log.info("[{}] - Sending notification email to manager for holiday request {} of employee {} ",
-                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
-            mailService.solicitudVacaciones(userLogged, empleado.getManager().getEmail(), body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+//        try {
+//            log.info("[{}] - Sending notification email to manager for holiday request {} of employee {} ",
+//                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+//            mailService.solicitudVacaciones(userLogged, empleado.getManager().getEmail(), body);
+//
+//        } catch (MessagingException messagingException) {
+//            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+//            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+//                    messagingException.getMessage());
+//            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+//            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
     }
 
     /**
@@ -2678,19 +2571,19 @@ public class VacacionesServiceImpl implements VacacionesService {
         subject = String.format(RRHH_PENDIENTE_SUBJECT, nombreEmpleado);
         body = String.format(RRHH_PENDIENTE_BODY, nombreEmpleado, periodosString);
 
-        try {
-            log.info("[{}] - Sending notification email to RRHH for holiday request {} of employee {} ",
-                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
-            mailService.solicitudVacaciones(userLogged, env.getProperty(ENV_MAIL_RRHH), body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+//        try {
+//            log.info("[{}] - Sending notification email to RRHH for holiday request {} of employee {} ",
+//                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+//            mailService.solicitudVacaciones(userLogged, env.getProperty(ENV_MAIL_RRHH), body);
+//
+//        } catch (MessagingException messagingException) {
+//            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+//            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+//                    messagingException.getMessage());
+//            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+//            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
     }
 }

@@ -38,6 +38,7 @@ public class MailTemplateLoader {
         return new MailBean(transformedBody, transformedSubject);
     }
 
+
     private static String loadHtmlBody(String trId, HtmlFileEnum htmlFileEnum) {
         ClassLoader classLoader = MailTemplateLoader.class.getClassLoader();
         InputStream inputStream = classLoader.getResourceAsStream(RESOURCE_FOLDER +
