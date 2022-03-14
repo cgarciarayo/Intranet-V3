@@ -347,19 +347,19 @@ export default {
           id: 10,
           descripcion: "Pendiente Validacion Pl",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         pendienteManager:{
           id: 11,
           descripcion: "Pendiente Validacion Manager",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         pendienteRRHH:{
           id: 12,
           descripcion: "Pendiente Validacion RRHH",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         rechazadaPL:{
           id: 13,
@@ -653,7 +653,8 @@ export default {
       }
 
       if(isWeekend){
-        element.parentElement.style.backgroundColor = '#E8F2F9'
+        element.parentElement.style.backgroundColor = '#026FC1'
+
       }
 
       if(workdayDaysBetweenToday > 10){

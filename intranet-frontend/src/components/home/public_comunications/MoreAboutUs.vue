@@ -2,9 +2,9 @@
   <div class="mx-6">
     <v-row>
       <v-col cols="auto">
-        <h1 class="pl-6 py-3">
+        <h2 class="pl-6 py-3">
           <span>Descubre más</span><span class="t2"> Sobre Nosotros</span>
-        </h1>
+        </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col  cols="auto" class="text-right">

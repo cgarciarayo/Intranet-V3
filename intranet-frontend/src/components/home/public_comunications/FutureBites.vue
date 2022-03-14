@@ -3,9 +3,7 @@
     <v-row>
       <v-col>
         <h2 class="pl-6 py-3">
-          <a style="text-decoration-line: initial;"
-             href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span>Blog</span><span class="t2"> Future Bites</span></a>
+          <span>Blog</span><span class="t2"> Future Bites</span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>

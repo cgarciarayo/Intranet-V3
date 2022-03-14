@@ -166,9 +166,9 @@
             <!-- Card de calendario para solicitar los días de vacaciones -->
             <v-card v-show="isCalendarLoaded" tile>
               <v-card-title class="justify-center">
-                    <span style="color: black; font-size:3ex" class="ma-4">
+                    <h2 style="color: black; font-size:3ex" class="ma-4">
                       {{ $t('lTypeOfDay')}}
-                    </span>
+                    </h2>
               </v-card-title>
               <v-card-subtitle class="ma-4">
                 <v-row>

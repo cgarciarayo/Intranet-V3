@@ -1,8 +1,8 @@
 <template>
   <div class="ma-10">
-    <div class="development" >
+    <!-- <div class="development" >
       <v-img :src="require('@/assets/development_ribbon.png')"></v-img>
-    </div>
+    </div> -->
     <future-space-tools></future-space-tools>
     <v-row>
       <v-col class="col-lg-3">
@@ -22,7 +22,7 @@
       </v-col>
     </v-row>
 
-    <v-row class="row_color">
+    <v-row>
       <v-col>
         <more-about-us></more-about-us>
       </v-col>

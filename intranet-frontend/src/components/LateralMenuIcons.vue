@@ -4,7 +4,7 @@
     <!-- Menu mi espacio -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-trello</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-trello</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.personalSpace.title") }}</v-list-item-title>
       </template>
       <!-- IAs -->
@@ -50,28 +50,28 @@
     <!-- Menu Herramientas -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-tools</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-tools</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.tools.title") }}</v-list-item-title>
       </template>
     </v-list-group>
     <!-- Mantenme informado -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-text-box</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-text-box</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.news.title") }}</v-list-item-title>
       </template>
     </v-list-group>
     <!-- Recursos humanos -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-account-multiple-outline</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-account-multiple-outline</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.title") }}</v-list-item-title>
       </template>
     </v-list-group>
     <!-- Sistemas -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-code-not-equal</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-code-not-equal</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.system.title") }}</v-list-item-title>
       </template>
     </v-list-group>
@@ -80,40 +80,40 @@
   <!-- COMUNIDAD FUTURE -->
     <v-list-item style="color:white" group no-action>
       <div>
-        <v-list-item-icon ><v-icon class="pt-5 ml-7 mb-0" v-if="mini" style="color:white">mdi-circle-small</v-icon></v-list-item-icon>
-        <v-list-item-title class="pt-0 mb-5" v-icon v-if="!mini" style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
+        <v-list-item-icon ><v-icon class="pt-5 ml-7 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon></v-list-item-icon>
+        <v-list-item-title class="pt-0 mb-5" v-if="!mini" style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
       </div>  
     </v-list-item>
     <template v-slot:activator>
-      <v-list-item-icon><v-icon style="color:white">mdi-circle</v-icon></v-list-item-icon>
+      <v-list-item-icon><v-icon color="primary">mdi-circle</v-icon></v-list-item-icon>
       <v-list-item-title style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
     </template>
     <v-list-item-group>
       <!-- Teambuilding -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-puzzle-outline</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-puzzle-outline</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.teamBuilding") }}</v-list-item-title>
         </template>
       </v-list-group>
       <!-- RSC -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-earth</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-earth</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.rsc") }}</v-list-item-title>
         </template>
       </v-list-group>
       <!-- Innovación -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-flask-outline</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-flask-outline</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.innovation") }}</v-list-item-title>
         </template>
       </v-list-group>
       <!-- Comunicación -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-wechat</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-wechat</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.communication") }}</v-list-item-title>
         </template>
         <v-list-item link :to="{ name: 'videos' }">
@@ -126,14 +126,14 @@
       <!-- Eventos -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-volume-medium</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-volume-medium</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.event") }}</v-list-item-title>
         </template>
       </v-list-group>
       <!-- Fromacion -->
       <v-list-group style="color:white" group no-action>
         <template v-slot:activator>
-          <v-list-item-icon><v-icon style="color:white">mdi-pencil-box-multiple-outline</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-pencil-box-multiple-outline</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.training") }}</v-list-item-title>
         </template>
       </v-list-group>
@@ -143,19 +143,19 @@
     <!-- OTROS -->
     <v-list-item style="color:white" group no-action>
       <div>
-        <v-list-item-icon><v-icon class="pt-5 ml-7 mb-0" v-if="mini" style="color:white">mdi-circle-small</v-icon></v-list-item-icon>
-        <v-list-item-title class="pt-0 mb-5" v-icon v-if="!mini" style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
+        <v-list-item-icon><v-icon class="pt-5 ml-7 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon></v-list-item-icon>
+        <v-list-item-title class="pt-0 mb-5" v-if="!mini" style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
       </div>  
     </v-list-item>
     <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA -->
     <v-list-item link>
-      <v-list-item-icon><v-icon style="color:white">mdi-help-circle-outline</v-icon></v-list-item-icon>
+      <v-list-item-icon><v-icon color="primary">mdi-help-circle-outline</v-icon></v-list-item-icon>
       <v-list-item-title style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
     </v-list-item>
     <!-- Project Leader -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-lightning-bolt-circle</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-lightning-bolt-circle</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.projectLeader.title") }}</v-list-item-title>
       </template>
       <v-list-item link :to="{ name: 'proyectos' }">
@@ -185,7 +185,7 @@
     <!-- Espacio Validadores -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-beaker-check-outline</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-beaker-check-outline</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.validatorsSpace.title") }}</v-list-item-title>
       </template>
       <v-list-item link :to="{ name: 'consultaValidador' }">
@@ -198,7 +198,7 @@
     <!-- Responsable comercial -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-briefcase-variant</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-briefcase-variant</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.comercialResponsable.title") }}</v-list-item-title>
       </template>
       <v-list-item link :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }">
@@ -211,7 +211,7 @@
     <!-- Managers -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-account-voice</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-account-voice</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.managers.title") }}</v-list-item-title>
       </template>
       <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
@@ -238,7 +238,7 @@
     <!-- Directores -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-account-tie</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-account-tie</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.directors.title") }}</v-list-item-title>
       </template>
       <v-list-group style="color:white" sub-group no-action>
@@ -259,7 +259,7 @@
     <!-- RRHH y Administracion -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-account-group-outline</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-account-group-outline</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.administrationRrhh.title") }}</v-list-item-title>
       </template>
       <v-list-group style="color:white" sub-group no-action>
@@ -329,7 +329,7 @@
       <!-- Mantenimiento -->
     <v-list-group style="color:white" group no-action>
       <template v-slot:activator>
-        <v-list-item-icon><v-icon style="color:white">mdi-traffic-cone</v-icon></v-list-item-icon>
+        <v-list-item-icon><v-icon color="primary">mdi-traffic-cone</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.maintance") }}</v-list-item-title>
       </template>
       <v-list-item-group>
@@ -339,7 +339,7 @@
       </v-list-item-group>
     </v-list-group>
     <v-list-item>
-      <v-list-item-icon><v-icon style="color:white">mdi-logout</v-icon></v-list-item-icon>
+      <v-list-item-icon><v-icon color="primary">mdi-logout</v-icon></v-list-item-icon>
       <v-list-item-title style="color:white">{{ $t("menu.logOut") }}</v-list-item-title>
     </v-list-item>
     <v-divider style="color:white" inset dark></v-divider>

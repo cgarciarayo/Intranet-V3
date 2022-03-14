@@ -1,51 +1,99 @@
 <template>
-  <v-container fluid class="wrapper">
-    <v-app-bar app clipped-left  color="#001021" min-height="85px" class="pt-3">
-      <v-app-bar-nav-icon  @click.stop="mini = !mini" dark >
-        <v-icon v-if="!mini">mdi-backburger</v-icon> 
-        <v-icon v-if="mini">mdi-forwardburger</v-icon>     
-      </v-app-bar-nav-icon>
-      <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-          alt="Left image" max-width="256" @click="toHome()">
-      </v-img>
-      <v-spacer></v-spacer>
-      <v-btn
-        @click="darkThemeOn()"
+  <v-div fluid>
+    <v-app-bar app clipped-left elevation="0" min-height="84px" class="pt-3" tile>
+        <v-app-bar-nav-icon class="ml-n1" @click.stop="miniSwitch" >
+          <v-icon color="primary" v-if="!mini">mdi-backburger</v-icon>
+          <v-icon color="primary" v-else>mdi-forwardburger</v-icon>
+        </v-app-bar-nav-icon>
+        <v-toolbar-title class="pt-0">
+          <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo.png')"
+                 alt="Left image" max-width="180" @click="toHome()" >
+          </v-img>
+        </v-toolbar-title>
+        <v-spacer></v-spacer>
+        <v-text-field
+            :label="$t('menu.search')"
+            clearable
+            class="pt-7"
+            dense
+            flat
+            outlined
+            append-icon="mdi-magnify"
+            @click:append="toHome"
+        ></v-text-field>
+        <v-spacer></v-spacer>
+        <v-toolbar-items>
+          <v-btn @click="darkThemeOn()" icon>
+            <v-icon>mdi-compare</v-icon>
+          </v-btn>
+          <v-btn icon>
+            <v-badge bordered color="green" dot
+                     offset-x="10" offset-y="10">
+              <v-icon>mdi-bell-outline</v-icon>
+            </v-badge>
+          </v-btn>
+          <v-btn icon>
+            <v-badge bordered color="green" dot
+                     offset-x="10" offset-y="10">
+              <v-icon>mdi-email-outline</v-icon>
+            </v-badge>
+          </v-btn>
+          <v-btn icon>
+            <FichajesOnline></FichajesOnline>
+          </v-btn>
+          <v-divider class="mx-4" vertical></v-divider>
+            <v-div max-height="30px" class="pa-0" max-width="800px">
+              <v-list-item>
+                <v-list-item-avatar left>
+                  <v-badge bordered bottom color="green" dot
+                           offset-x="10" offset-y="10">
+                    <v-icon large>mdi-account</v-icon>
+                  </v-badge>
+                </v-list-item-avatar>
+                <v-list-item-content style="max-width:250px">
+                  <v-list-item-title>{{user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
+                  <v-list-item-subtitle>
+                    {{ user.email }}
+                    <v-icon>mdi-menu-down</v-icon>
+                  </v-list-item-subtitle>
+                </v-list-item-content>
+              </v-list-item>
+            </v-div>
+          <v-btn icon @click="logout()"><v-icon>mdi-logout-variant</v-icon></v-btn>
+        </v-toolbar-items>
+    </v-app-bar>
+    <v-app-bar min-height="65px" class="pt-3" color="#001021"></v-app-bar>
+    <div  @mouseenter="extendMenu" @mouseleave="collapseMenu">
+      <v-navigation-drawer 
+        class="pt-5" 
+        v-model="drawer" 
+        app 
+        clipped 
+        permanent 
+        width="350" 
+        color="#001021" 
+        :mini-variant.sync="mini" 
+        mini-variant-width="76"
       >
-        <v-icon>
-          mdi-theme-light-dark
-        </v-icon>
-      </v-btn>
-      <FichajesOnline></FichajesOnline>
-      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }}
-      {{this.user.primerApellido}} {{ this.user.segundoApellido }} {{ this.ultimoInicio }}</span>
-      <v-btn icon @click="logout()" style="color:white">
-        <v-icon>mdi-logout</v-icon>
-      </v-btn>
-    </v-app-bar>
-    <v-app-bar min-height="65px" class="pt-3" color="#001021">
-    </v-app-bar>
-    <div @mouseover="extendMenu" @mouseleave="colapseMenu">
-      <v-navigation-drawer class="mt-4" v-model="drawer" app clipped permanent overlay-opacity="0" width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
         <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini"></LateralMenuIcon>
       </v-navigation-drawer>
     </div>
     <v-container fluid class="pa-0 pl-16">
       <main>
-          <router-view></router-view>
+        <router-view></router-view>
       </main>
     </v-container>
     <Footer id="ftr"></Footer>
-  </v-container>
+  </v-div>
 </template>
 
 <script>
-import LateralMenuIcon from '@/components/LateralMenuIcons.vue'
-import Footer from '@/components/Footer.vue'
-import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {menuService} from "@/services/menu.service";
+import LateralMenuIcon from "@/components/LateralMenuIcons";
+import Footer from "@/components/Footer";
+import FichajesOnline from "@/views/fichaje/FichajesOnline";
 
 export default {
   name: 'dashboard',
@@ -56,11 +104,13 @@ export default {
   },
   data() {
     return {
+      isNotification: false,
+      isEmail:false,
       drawer: true,
       mini: true,
+      hoverableMenu: true,
       user: [],
       menu:[],
-      ultimoInicio: null,
     }
   },
   props: {
@@ -84,29 +134,25 @@ export default {
   },
   methods: {
     extendMenu() {
-      setTimeout(() => { this.mini = false}, 200 )   
+      if (this.hoverableMenu)
+        setTimeout(() => { this.mini = false}, 300 )   
     },
-    colapseMenu() {
-      setTimeout(() => { this.mini = true}, 200 )
+    collapseMenu() {
+      if (this.hoverableMenu)
+        setTimeout(() => { this.mini = true}, 300 )
+    },  
+    miniSwitch() {
+      this.hoverableMenu = !this.hoverableMenu
+      this.mini = !this.mini
+    },
+    darkThemeOn(){
+      !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
     },
     toHome() {
       this.$router.push('/intranet/inicio')
     },
     logout() {
       this.$router.push('/')
-    },
-    lastSesion(id) {
-      var fecha;
-      empleadosService.getUltimoInicio(id)
-          .then((response) => {
-            fecha = new Date(response.data)
-            this.ultimoInicio=fecha.toLocaleDateString(this.$t('lDateStringFormat').toString()) +"  "+fecha.toLocaleTimeString(this.$t('lDateStringFormat').toString())
-          })
-
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
     },
     getMenu () {
       menuService.navBar()
@@ -115,9 +161,6 @@ export default {
           })
           .catch(() => {
           })
-    },
-    darkThemeOn(){
-      !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
     },
   },
 
@@ -143,17 +186,4 @@ main {
   left: 0;
 }
 
-.barColor {
-  height: 15vh;
-  overflow-y: scroll;
-  &::-webkit-scrollbar {
-      background-color: lime;
-      border-radius: 20px;
-      width: 15px;
-  }
-  &::-webkit-scrollbar-thumb {
-      background-color: blue;
-      border-radius: 30px;
-  }
-}
 </style>
