@@ -22,7 +22,7 @@
       </v-col>
     </v-row>
 
-    <v-row class="row_color">
+    <v-row>
       <v-col>
         <more-about-us></more-about-us>
       </v-col>
