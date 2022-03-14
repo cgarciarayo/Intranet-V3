@@ -1,7 +1,10 @@
 <template>
   <v-container fluid class="wrapper">
     <v-app-bar app clipped-left  color="#001021" min-height="85px" class="pt-3">
-      <v-app-bar-nav-icon  @click.stop="mini = !mini" dark/>
+      <v-app-bar-nav-icon  @click.stop="mini = !mini" dark >
+        <v-icon v-if="!mini">mdi-backburger</v-icon> 
+        <v-icon v-if="mini">mdi-forwardburger</v-icon>     
+      </v-app-bar-nav-icon>
       <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
           alt="Left image" max-width="256" @click="toHome()">
       </v-img>
@@ -16,15 +19,15 @@
     <v-app-bar min-height="65px" class="pt-3" color="#001021">
     </v-app-bar>
     <div @mouseover="mini=false" @mouseleave="mini=true">
-      <v-navigation-drawer class="mt-4" v-model="drawer" app clipped width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
+      <v-navigation-drawer class="mt-4" v-model="drawer" app clipped permanent overlay-opacity="0" width="350" color="#001021" :mini-variant.sync="mini" mini-variant-width="76">
         <LateralMenuIcon  :menu="menu" :mini="mini"></LateralMenuIcon>
       </v-navigation-drawer>
     </div>
-    <main>
-      <v-container fluid class="pa-0 pl-16">
-        <router-view></router-view>
-      </v-container>
-    </main>
+    <v-container fluid class="pa-0 pl-16">
+      <main>
+          <router-view></router-view>
+      </main>
+    </v-container>
     <Footer id="ftr"></Footer>
   </v-container>
 </template>
