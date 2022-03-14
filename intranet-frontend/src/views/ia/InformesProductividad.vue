@@ -487,6 +487,9 @@ export default {
       return total
     },
     sumaColumna(tableId, col) {
+      if (this.productivityReports.length === 0) {
+        return
+      }
       let div = this.$refs[tableId][0]
       let tab = div.getElementsByTagName("TABLE")[0];
       let n = tab.rows.length;
@@ -769,6 +772,7 @@ export default {
         let total = []
         let totalColumnaAux = []
         let nSemana = 0
+        this.totalColumna = [[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]
         for (let i=0; i<this.productivityReports.length;i++) {
           totalColumnaAux = []
           nSemana = 0
