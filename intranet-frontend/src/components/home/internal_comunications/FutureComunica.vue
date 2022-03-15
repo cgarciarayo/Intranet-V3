@@ -8,7 +8,7 @@
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
-        <h3 class="pa-6">
+        <h3 class="pa-6 py-3">
           <a style="text-decoration-line: initial;"
              href="http://comunicacionesprueba.futurespace.es/"
              target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
@@ -18,7 +18,7 @@
     <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
     <div class="ma-3">
       <v-row no-gutters>
-        <v-col class="col-lg-4 col-md-4" v-for="(key, index) in communications" :key="index">
+        <v-col cols="12" md="4" v-for="(key, index) in communications" :key="index">
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
               <v-card id="card"

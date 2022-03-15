@@ -166,7 +166,7 @@
             <!-- Card de calendario para solicitar los días de vacaciones -->
             <v-card v-show="isCalendarLoaded" tile>
               <v-card-title class="justify-center">
-                    <h2 style="color: black; font-size:3ex" class="ma-4">
+                    <h2 style=" font-size:3ex" class="ma-4">
                       {{ $t('lTypeOfDay')}}
                     </h2>
               </v-card-title>
@@ -249,7 +249,7 @@
               <v-tooltip top :max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
-                      style="color:black"
+
                       v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado)"
                       v-bind="attrs"
                       v-on="on"
@@ -273,7 +273,7 @@
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
-              <v-card-text style="color:black" v-show="diasVacacionesTotal>=0">
+              <v-card-text  v-show="diasVacacionesTotal>=0">
                 <span style="font-size:10ex">{{ diasVacacionesPasado }}</span>
               </v-card-text>
               <v-progress-circular
@@ -289,7 +289,7 @@
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
               </v-card-title>
-              <v-card-text style="color:black" v-show="diasVacacionesTotal>=0">
+              <v-card-text  v-show="diasVacacionesTotal>=0">
                 <span style="font-size:10ex">{{ diasVacacionesPresente }}</span>
               </v-card-text>
               <v-progress-circular
@@ -305,7 +305,7 @@
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
               </v-card-title>
-              <v-card-text style="color:black" v-show="fechaCaducidad>=0">
+              <v-card-text v-show="fechaCaducidad>=0">
                 <span style="font-size:10ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
               </v-card-text>
               <v-progress-circular
