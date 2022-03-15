@@ -319,7 +319,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 return new ArrayList<>();
             }
             List<IaImputacionesProyectos> imputacionesProyectos =
-                    imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(periodoImputaciones.getIdPeriodoImputacion());
+                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
             List<List<IaImputacionesHoras>> imputacionesDias = new ArrayList<>();
             for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos) {
                 imputacionesDias.add(imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
@@ -342,7 +342,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if (imputacionesProyectos.isEmpty()) {
                 return new ArrayList<>();
             }
-            imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(periodoImputaciones.getIdPeriodoImputacion());
+            imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
             List<List<IaImputacionesHoras>> imputacionesDias = new ArrayList<>();
             for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos) {
                 imputacionesDias.add(imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
@@ -354,7 +354,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) {
         try {
             // Si no hay registros inserta uno nuevo
@@ -383,10 +383,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
 
             List<IaImputacionesProyectos> imputacionProyecto =
-                    imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(
+                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(
                             periodoImputaciones.getIdPeriodoImputacion());
 
-            int contadorImputaciones = imputacionProyecto.size() - 1;
             List<Integer> listaImputacionesProyecto = new ArrayList<>();
             for (int i = 0; i < imputacionActividadDTO.getImputaciones().size(); i++) {
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
@@ -417,16 +416,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
                     imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
 
-                    imputacionesProyectosRepository.save(imputacionesProyectos);
-
-                    contadorImputaciones++; // FIXME
+                    IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
 
                     // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
                     IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-                    List<IaImputacionesProyectos> imputacionesProyectosAux = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(imputacionesProyectos.getIdPeriodoImputacion());
 
-                    imputacionesDia.setImputacionProyecto(imputacionesProyectosAux.get(contadorImputaciones));
-                    Integer idImputacionesProyecto = imputacionesProyectosAux.get(contadorImputaciones).getIdImputacionProyecto();
+                    imputacionesDia.setImputacionProyecto(savedImputacionesProyectos);
+                    Integer idImputacionesProyecto = savedImputacionesProyectos.getIdImputacionProyecto();
                     listaImputacionesProyecto.add(idImputacionesProyecto);
                     imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
                     imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -540,7 +536,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios
@@ -762,20 +758,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         c.add(Calendar.DATE, 1);
         date = new Date(c.getTime().getTime());
         return date;
-    }
-
-    private String getNextDate(String curDate) {
-        try {
-            final SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
-            final Date date = (Date) format.parse(curDate);
-            final Calendar calendar = Calendar.getInstance();
-            calendar.setTime(date);
-            calendar.add(Calendar.DAY_OF_YEAR, 1);
-            return format.format(calendar.getTime());
-        } catch (ParseException e) {
-            log.error(e);
-            return null;
-        }
     }
 
     public List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> idEmpleados) {
