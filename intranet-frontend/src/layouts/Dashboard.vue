@@ -1,11 +1,8 @@
 <template>
-  <v-div fluid>
+  <v-div class="fullHeigth">
     <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3" tile>
-        <v-app-bar-nav-icon class="" @click.stop="miniSwitch" >
-          <div class="burgerIconButton">
-            <v-icon color="primary" v-if="!mini">mdi-backburger</v-icon>
-            <v-icon color="primary" v-else>mdi-forwardburger</v-icon>
-          </div>
+        <v-app-bar-nav-icon class="ml-n2" @click.stop="miniSwitch" >
+          <v-icon color="primary">{{ mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
         </v-app-bar-nav-icon>
         <v-toolbar-title class="pt-0">
           <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo.png')"
@@ -92,31 +89,24 @@
           </v-tooltip>
         </v-toolbar-items>
     </v-app-bar>
-    <v-app-bar min-height="65px" class="pt-3" color="#001021"></v-app-bar>
-    <v-container fluid class="pa-0">
-      <v-row>
-      <!-- <div @mouseenter="extendMenu" @mouseleave="collapseMenu"> -->
-        <v-col>
-          <v-navigation-drawer 
-            class="mt-14 pt-8" 
-            v-model="drawer" 
-            clipped 
-            permanent 
-            fixed
-            width="320"
-            color="#001021" 
-            :mini-variant.sync="mini" 
-            mini-variant-width="76"
-          >
-            <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
-          </v-navigation-drawer>
-        <!-- </div> -->
-            <main class="pl-3" :style="{ marginLeft: responsiveMargin + 'px' }">
-              <router-view></router-view>
-              <Footer id="ftr" class="ma-0"></Footer>
-            </main>
-        </v-col>  
-      </v-row>
+    <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
+      <v-navigation-drawer 
+        class="mt-14 pt-8" 
+        v-model="drawer" 
+        clipped 
+        permanent 
+        fixed
+        width="320"
+        color="#001021" 
+        :mini-variant.sync="mini" 
+        mini-variant-width="76"
+      >
+        <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
+      </v-navigation-drawer>
+      <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
+        <router-view></router-view>
+        <Footer id="ftr" class="ma-0 pa-0 pt-6"></Footer>
+      </main>
     </v-container>
   </v-div>
 </template>
@@ -221,12 +211,6 @@ export default {
   position: relative;
   bottom: 0;
   left: 0;
-}
-.burgerIconButton {
-  //background-color: #001021;
-  padding: 8px;
-  border-radius: 20px;
-  margin-left: 8px;
 }
 
 </style>
