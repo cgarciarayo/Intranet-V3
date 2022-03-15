@@ -25,24 +25,45 @@
         ></v-text-field>
         <v-spacer></v-spacer>
         <v-toolbar-items>
-          <v-btn @click="darkThemeOn()" icon>
-            <v-icon>mdi-compare</v-icon>
-          </v-btn>
-          <v-btn icon>
-            <v-badge bordered color="green" dot
-                     offset-x="10" offset-y="10">
-              <v-icon>mdi-bell-outline</v-icon>
-            </v-badge>
-          </v-btn>
-          <v-btn icon>
-            <v-badge bordered color="green" dot
-                     offset-x="10" offset-y="10">
-              <v-icon>mdi-email-outline</v-icon>
-            </v-badge>
-          </v-btn>
-          <v-btn icon>
-            <FichajesOnline></FichajesOnline>
-          </v-btn>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn @click="darkThemeOn()" icon v-bind="attrs" v-on="on">
+                <v-icon>mdi-compare</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('menu.tooltips.darkLight')}}</span>
+          </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon v-bind="attrs"
+                     v-on="on">
+                <v-badge bordered color="green" dot
+                         offset-x="10" offset-y="10">
+                  <v-icon>mdi-bell-outline</v-icon>
+                </v-badge>
+              </v-btn>
+            </template>
+            <span>{{$t('menu.tooltips.notifications')}}</span>
+          </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon v-bind="attrs" v-on="on">
+                <v-badge bordered color="green" dot
+                         offset-x="10" offset-y="10">
+                  <v-icon>mdi-email-outline</v-icon>
+                </v-badge>
+              </v-btn>
+            </template>
+            <span>{{$t('menu.tooltips.messages')}}</span>
+          </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon v-bind="attrs" v-on="on">
+                <FichajesOnline></FichajesOnline>
+              </v-btn>
+            </template>
+            <span>{{$t('menu.tooltips.signing')}}</span>
+          </v-tooltip>
           <v-divider class="mx-4" vertical></v-divider>
             <v-div max-height="30px" class="pa-0" max-width="800px">
               <v-list-item>
@@ -61,7 +82,14 @@
                 </v-list-item-content>
               </v-list-item>
             </v-div>
-          <v-btn icon @click="logout()"><v-icon>mdi-logout-variant</v-icon></v-btn>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn icon @click="logout()" v-bind="attrs" v-on="on">
+                <v-icon>mdi-logout-variant</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('menu.tooltips.signing')}}</span>
+          </v-tooltip>
         </v-toolbar-items>
     </v-app-bar>
     <v-app-bar min-height="65px" class="pt-3" color="#001021"></v-app-bar>
@@ -80,7 +108,7 @@
             :mini-variant.sync="mini" 
             mini-variant-width="76"
           >
-            <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini"></LateralMenuIcon>
+            <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
           </v-navigation-drawer>
         <!-- </div> -->
             <main class="pl-3" :style="{ marginLeft: responsiveMargin + 'px' }">

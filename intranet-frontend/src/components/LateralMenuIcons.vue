@@ -111,7 +111,7 @@
         </template>
       </v-list-group>
       <!-- Comunicación -->
-      <v-list-group style="color:white" group no-action>
+      <v-list-group style="color:white" group no-action v-if="isComunicacion">
         <template v-slot:activator>
           <v-list-item-icon><v-icon color="primary">mdi-wechat</v-icon></v-list-item-icon>
           <v-list-item-title style="color:white">{{ $t("menu.dividers.communication") }}</v-list-item-title>
@@ -153,7 +153,7 @@
       <v-list-item-title style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
     </v-list-item>
     <!-- Project Leader -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action v-if="isPL">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-lightning-bolt-circle</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.projectLeader.title") }}</v-list-item-title>
@@ -183,7 +183,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Espacio Validadores -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action v-if="isValidator">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-beaker-check-outline</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.validatorsSpace.title") }}</v-list-item-title>
@@ -196,7 +196,7 @@
       </v-list-item>
     </v-list-group>
     <!-- Responsable comercial -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action  v-if="isRC">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-briefcase-variant</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.comercialResponsable.title") }}</v-list-item-title>
@@ -236,7 +236,7 @@
       </v-list-item>
     </v-list-group>
     <!-- Directores -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action v-if="isDirector">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-account-tie</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.directors.title") }}</v-list-item-title>
@@ -257,7 +257,7 @@
       </v-list-group>
     </v-list-group>
     <!-- RRHH y Administracion -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action v-if="isAdminQA || isAdmin">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-account-group-outline</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.administrationRrhh.title") }}</v-list-item-title>
@@ -327,7 +327,7 @@
       </v-list-group>
     </v-list-group>
       <!-- Mantenimiento -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action  v-if="isAdmin || isAdminQA">
       <template v-slot:activator>
         <v-list-item-icon><v-icon color="primary">mdi-traffic-cone</v-icon></v-list-item-icon>
         <v-list-item-title style="color:white">{{ $t("menu.others.maintance") }}</v-list-item-title>
@@ -352,16 +352,27 @@
 export default {
   props:{
     menu:{type: Array, required: true},
-    mini: { type: Boolean }
+    mini: { type: Boolean },
+    user:{type:Array, required: true}
   },
   data () {
     return {
       maintenanceMenu:[],
+      isAdmin:false,
+      isValidator:false,
+      isRC:false,
+      isComunicacion:false,
+      isAdminQA:false,
+      isDirector:false,
+      isPL: false
     }
   },
   computed:{
     maintenanceMenuCreated(){
       return this.getMaintenanceMenuInitial()
+    },
+    getRolesMenu(){
+      return this.getRoles()
     }
   },
   methods: {
@@ -371,6 +382,35 @@ export default {
     toHome () {
       this.$router.push('/intranet/inicio')
     },
+    getRoles () {
+     for(let i=0;i<this.user.roles.length;i++){
+       if(this.user.roles[i].nombre ==="ROLE_ADMIN"){
+         this.isAdmin =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_RESP_COMERCIAL"){
+         this.isRC =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_VALIDADOR"){
+         this.isValidator =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_COMUNICACION"){
+         this.isComunicacion =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_ADMINIQA"){
+         this.isAdminQA =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_DIRECTOR"){
+         this.isDirector =true
+       }
+       if(this.user.roles[i].nombre ==="ROLE_JEFE_PROYECTO"){
+         this.isPL =true
+       }
+     }
+    },
+    /**
+     *
+     * @returns {[]}
+     */
     getMaintenanceMenuInitial(){
       for(let i=0;i<this.menu.length;i++){
         if(this.menu[i].title === 'Mantenimiento'){

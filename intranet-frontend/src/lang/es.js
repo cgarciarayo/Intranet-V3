@@ -554,6 +554,13 @@ const messages = {
     bYes: 'Sí',
     //menu
     menu: {
+        tooltips:{
+          notifications:'Notificaciones',
+          messages:'Mensajes',
+          logOut:'Cerrar sesión',
+          signing:'Fichaje',
+          darkLight:'Cambio de tema'
+        },
         search:'¿Dónde quieres ir?',
         personalSpace:{
             title:'Mi Espacio',
