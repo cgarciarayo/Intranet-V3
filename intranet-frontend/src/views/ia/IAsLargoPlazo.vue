@@ -145,8 +145,8 @@
             ></v-select>
           </template>
 
-          <template v-slot:[`item.L`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
+          <template v-slot:[`item.Horas`]="{ item }">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.Horas)" @blur="valueOr0(item)" v-model="item.Horas" :class="item.horasClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
 
@@ -169,7 +169,7 @@
             <tr style="text-align: center">
               <td v-for="(header,i) in headers" :key="i">
 
-                <div v-if="header.value == 'L'">
+                <div v-if="header.value == 'Horas'">
                   <v-chip color="primary" dark>{{sumaColumnaHoras(items)}}</v-chip>
                 </div>
 
@@ -268,7 +268,7 @@ export default {
         { text: 'Cod. Proyecto', value: 'idProyecto', sortable: false, align: 'Left', width: '10%' },
         { text: '', value: 'nombre', sortable: false, filterable: false, width: '35%' },
         { text: 'Actividad', value: 'actividad', align: 'left', sortable: false, width: '45%' },
-        { text: 'Horas', value: 'L', sortable: false, width: '%', align: 'center' },
+        { text: 'Horas', value: 'Horas', sortable: false, width: '%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
       rows: [],
@@ -310,7 +310,7 @@ export default {
       let i = 0
       rows.forEach(row => {
         if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
-            row.L !== rows2[i].L) {
+            row.Horas !== rows2[i].Horas) {
           equals = false
         }
         i++
@@ -329,7 +329,7 @@ export default {
         imputacion = {}
         imputacion.idProyecto = row.idProyecto
         imputacion.idTipoActividad = row.actividad.idTipoActividad
-        horas = parseFloat(row.L.toString().replace(",","."))
+        horas = parseFloat(row.Horas.toString().replace(",","."))
         imputacion.horas = horas
         this.imputacionLargoPlazo.imputaciones.push(imputacion)
       })
@@ -412,8 +412,8 @@ export default {
           }
         }
       })
-      item.L = 0
-      item.lClass=colores[0] || "input-number rounded"
+      item.Horas = 0
+      item.horasClass=colores[0] || "input-number rounded"
       return item
     },
     saveProyectoSelector(item) {
@@ -460,8 +460,8 @@ export default {
       })
     },
     valueOr0 (item) {
-      item.L = item.L || 0
-      if (item.L > 24) item.L=24
+      item.Horas = item.Horas || 0
+      if (item.Horas > 24) item.Horas=24
       this.$forceUpdate()
     },
     onlyForCurrency ($event,item) {
@@ -480,14 +480,14 @@ export default {
       }
     },
     sumaFila (item) {
-      item.sumaFila = (parseFloat(item.L) || 0)
+      item.sumaFila = (parseFloat(item.Horas) || 0)
       this.$forceUpdate();
       return item.sumaFila
     },
     sumaColumnaHoras (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.L.toString().replace(",",".")) || 0
+        suma += parseFloat(item.Horas.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     }
