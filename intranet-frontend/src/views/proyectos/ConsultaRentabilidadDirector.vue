@@ -452,7 +452,7 @@ export default {
       clientes: [],
 
       //Filtros proyectos activos
-      projectsFilterValueRentabilidad: false,
+      projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
 
       // Boolean para mostrar tablas

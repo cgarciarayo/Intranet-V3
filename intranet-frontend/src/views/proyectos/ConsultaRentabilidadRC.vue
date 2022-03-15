@@ -319,7 +319,7 @@ export default {
       showProyectosRentabilidad: false,
       showProyectosSinRentabilidad: false,
       //Filtros proyectos activos
-      projectsFilterValueRentabilidad: false,
+      projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
       // Leyenda estado rentabilidad
       rent: {
