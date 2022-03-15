@@ -7,7 +7,6 @@ import es.futurespace.intranet.email.templates.tags.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
-import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
@@ -23,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.PENDIENTE_RRHH;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 
@@ -33,6 +32,9 @@ public class EmailService {
     private static final Logger log = FsLogManager.getLogger(EmailService.class);
     private static final String LOG_MAIL_VACATION_REQUEST = "[{}] Preparing to send vacation request email [{}]";
     private static final String LOG_MAIL_VACATION_CANCELED = "[{}] Preparing to send email to cancel vacation [{}]";
+    private static final String LOG_MAIL_VACATION_VALIDATED = "[{}] Preparing to send validated vacation email [{}]";
+    private static final String LOG_MAIL_VACACTION_REJECTED = "[{}] Preparing to send rejected holidays email [{}]";
+    private static final String LOG_MAIL_BANK_ACCOUNT_CHANGED = "[{}] Preparing to send bank account changed email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
@@ -58,7 +60,7 @@ public class EmailService {
     public void solicitudVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        MailBean mailBean = null;
+        MailBean mailBean;
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
         // Dia solicitado MENOR o IGUAL a fecha actual
@@ -114,10 +116,10 @@ public class EmailService {
     public void cancelaVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos, Integer estadoSolicitud) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
-        MailBean mailBean = null;
+        MailBean mailBean;
 
         // Solicitud cancelada PENDIENTE de VALIDACION RRHH o esta VALIDADA
-        if (estadoSolicitud.equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || estadoSolicitud.equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())) {
+        if (estadoSolicitud.equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) || estadoSolicitud.equals(VALIDADA.getIdEstadoVacaciones())) {
             //Aviso a RRHH y Manager
             log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
             mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
@@ -127,7 +129,7 @@ public class EmailService {
         }
 
         // Solicitud cancelada PENDIENTE de VALIDACION MANAGER
-        if (estadoSolicitud.equals(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
+        if (estadoSolicitud.equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())) {
             // Aviso manager
             log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
             mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesCancelada(empleado, periodos.toString()));
@@ -137,7 +139,7 @@ public class EmailService {
         }
 
         // Solicitud cancelada PENDIENTE de VALIDACION PL/RT
-        if (estadoSolicitud.equals(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones())) {
+        if (estadoSolicitud.equals(PENDIENTE_PL.getIdEstadoVacaciones())) {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                 // Aviso PL
                 String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
@@ -170,19 +172,18 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void solicitudVacacionesValidada(String trId, String email, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send validated vacation email [{}]", trId, email);
-        TagSolicitudVacacionesValidada tagSolicitudVacacionesValidada = new TagSolicitudVacacionesValidada(body);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacacionesValidada);
+    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<String> periodos) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        // Correo al empleado solicitante
+        log.debug(LOG_MAIL_VACATION_VALIDATED, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidada(periodos.toString()));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void solicitudVacacionesRechazada(String trId, String email, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send rejected holidays email [{}]", trId, email);
+    public void solicitudVacacionesRechazada(String trId, String email, String body) throws MessagingException {
+        log.debug(LOG_MAIL_VACACTION_REJECTED, trId, email);
         TagSolicitudVacacionesRechazada tagSolicitudVacacionesRechazada = new TagSolicitudVacacionesRechazada(body);
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacacionesRechazada);
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
@@ -190,13 +191,17 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void solicitudCambioCuentaBancaria(String trId, String email, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send rejected holidays email [{}]", trId, email);
-        TagSolicitudCambioCuentaBancaria solicitudCambioCuentaBancaria = new TagSolicitudCambioCuentaBancaria(body);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, solicitudCambioCuentaBancaria);
+    /**
+     * Envia un correo a rrhh para actualizar el numero de cuenta del empleado.
+     * @param emp - empleado que actualiza el numero de cuenta.
+     */
+    public void solicitudCambioCuentaBancaria(String trId, EmEmpleados emp) throws MessagingException {
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getEmail());
+        log.debug(LOG_MAIL_BANK_ACCOUNT_CHANGED, trId, to.get(0));
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudCambioCuentaBancaria(empleado));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
