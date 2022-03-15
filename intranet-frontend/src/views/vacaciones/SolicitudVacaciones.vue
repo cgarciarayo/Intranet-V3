@@ -846,7 +846,7 @@ export default {
       }
 
       if(isWeekend){
-        element.parentElement.style.backgroundColor = '#E8F2F9'
+        element.className = "red--text"
       }
 
       if(workdayDaysBetweenToday > 10){
@@ -874,13 +874,14 @@ export default {
         case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
         case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
       }
-    },
+    }
   },
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
     },
   },
+
   created () {
     this.fetchVacationRequests(-1)
     this.fetchUserVacationData(-1)
