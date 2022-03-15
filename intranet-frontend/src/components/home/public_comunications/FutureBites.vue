@@ -8,7 +8,7 @@
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
-        <h3 class="pa-6">
+        <h3 class="pa-6 py-3">
           <a style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
              target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>

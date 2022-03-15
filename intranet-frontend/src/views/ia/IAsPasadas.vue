@@ -12,7 +12,7 @@
           <v-card-title>
           <v-row class="mx-2">
             <!-- Poner fecha de inicio -->
-            <v-col cols="2">
+            <v-col  xs="10" sm="6" md="2">
               <v-menu
                   ref="menuMesInicio"
                   v-model="modalFechaIni"
@@ -47,7 +47,7 @@
               </v-menu>
             </v-col>
             <!-- Fecha final -->
-            <v-col cols="2">
+            <v-col cols="12" xs="10" sm="6" md="2">
               <v-menu
                   ref="menuMesFin"
                   v-model="modalFechaFin"
@@ -81,7 +81,7 @@
             </v-col>
 
             <!-- Text-field para buscar Estado de las IAs-->
-            <v-col cols="2">
+            <v-col cols="12" xs="10" sm="6" md="2">
               <v-autocomplete
                   v-model="selectedEstadoIAs"
                   :items="estadosNecesarios"
@@ -94,7 +94,7 @@
               </v-autocomplete>
             </v-col>
             <!-- Boton -->
-            <v-col cols ="2">
+            <v-col cols ="2" sm="6" md="2">
               <v-btn
                   class="px-3 ma-3"
                   hide-details

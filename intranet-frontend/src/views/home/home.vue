@@ -5,10 +5,10 @@
     </div> -->
     <future-space-tools></future-space-tools>
     <v-row>
-      <v-col class="col-lg-3">
+      <v-col cols="12" lg="3">
         <information-of-interest></information-of-interest>
       </v-col>
-      <v-col class="col-lg-9">
+      <v-col  lg="9">
         <future-comunica></future-comunica>
       </v-col>
     </v-row>
