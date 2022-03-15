@@ -540,7 +540,7 @@ const messages = {
     bEdit: 'Editar',
     bExport: 'Exportar',
     bLoad: 'Cargar',
-    bLogin: 'Login',
+    bLogin: 'Acceder',
     bNo: 'No',
     bPause: 'Pausa',
     bPreviousWeek: 'Ir a semana anterior',
@@ -679,7 +679,15 @@ const messages = {
             },
             maintance:'Mantenimeinto de la intranet',
         },
-        logOut:'Cerrar sesión'
+        logOut:'Cerrar sesión',
+    },
+    //login
+    login:{
+      rememberMe:'Recordar constraseña',
+        report:'¿Tiene algún incidente?',
+        changePassword:'¿Ha olvidado la contraseña?',
+        title:'Lets get started now!',
+        subtitle:'Inicia sesión con tu correo personal de Future Space para acceder a la intranet'
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
