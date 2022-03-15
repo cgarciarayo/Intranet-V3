@@ -167,9 +167,6 @@
 </script>
 
 <style lang="scss">
-  .no-scroll {
-    overflow: hidden;
-  }
 
   .login-bg {
     /* Location of the image */
