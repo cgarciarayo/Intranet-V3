@@ -33,6 +33,7 @@
                     @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
+                    :allowed-dates="maxFechaIni"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
@@ -502,6 +503,22 @@ export default {
         return true
       } else {
         return false
+      }
+    },
+    maxFechaIni (val) {
+      if (this.fechaFin != "") {
+        var finalDayOfWeek = new Date (new Date (this.fechaFin).setDate(new Date (this.fechaFin).getDate())).getDay()
+        if (finalDayOfWeek == 0) {
+          finalDayOfWeek = 7
+        }
+        let maxFechaIni = new Date (new Date (this.fechaFin).setDate(new Date (this.fechaFin).getDate() - finalDayOfWeek)).toISOString().substring(0,10)
+        if (val <= maxFechaIni) {
+          return true
+        } else {
+          return false
+        }
+      } else {
+        return true
       }
     }
   },
