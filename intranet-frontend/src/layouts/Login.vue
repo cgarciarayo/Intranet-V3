@@ -2,24 +2,23 @@
   <div class="fill-height login-bg" style="overflow: hidden">
     <v-row align="center" justify="center" class="fill-height">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          <h1 class="mx-15" style="color: white">
+          <h1 style="color: white" align="center">
             {{ $t('login.title') }}
           </h1>
-          <p class="presentation" style="color: white">
+          <p class="presentation" style="color: white" align="center">
             {{ $t('login.subtitle') }}
           </p>
-        <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()"
-        class="my-0">
+        <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="mx-10">
           <v-card class="elevation-1 box">
             <v-row class="align-center">
               <v-col cols="12" class="d-flex justify-center">
                 <v-img
                     :src="require('../assets/logo_fs_01.jpg')"
-                    alt="Left image" max-width="300" >
+                    alt="Left image" max-width="300px" :aspect-ratio="27/9">
                 </v-img>
               </v-col>
             </v-row>
-            <v-card-text class="py-0">
+            <v-card-text class="box">
               <!-- login alerts/errors -->
               <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
                        class="transition-swing" transition="scale-transition">
@@ -30,7 +29,7 @@
                   <span v-html="$t('messages.login.expired')"></span>
               </v-alert>
               <!-- login form -->
-              <v-row justify="center" class="px-16">
+              <v-row justify="center" class="justify-center mx-10">
                 <v-text-field
                     :label="$t('lUser')"
                     v-model="username"
@@ -40,7 +39,7 @@
                     :rules="[rules.required]">
                 </v-text-field>
               </v-row>
-              <v-row justify="center"  class="px-16 py-0 my-0">
+              <v-row class="justify-center mx-10">
                 <v-text-field
                     solo
                     :label="$t('lPassword')"
@@ -53,7 +52,7 @@
                     @click:append="showPassword = !showPassword">
                 </v-text-field>
               </v-row>
-              <v-row justify="left"  class="px-16 py-0 my-0">
+              <v-row justify="left" class="justify-lg-start mx-10">
                 <v-checkbox class="pa-0 ma-0"
                     :label="$t('login.rememberMe')">
                 </v-checkbox>
@@ -61,7 +60,7 @@
             </v-card-text>
             <v-card-actions>
               <!-- default button -->
-              <v-row class="ma-0 pa-0" justify="center">
+              <v-row class="justify-center">
                 <v-col cols="6">
                   <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
                       {{ $t("bLogin") }}
@@ -70,12 +69,12 @@
               </v-row>
             </v-card-actions>
             <v-card class="ma-0 pa-0" flat>
-              <v-card-actions>
-                    <v-row justify="center">
-                      <v-col cols="12" sm="5">
+              <v-card-actions class="px-0">
+                    <v-row justify="center" class="px-3">
+                      <v-col cols="12" sm="5" class="px-3">
                         <v-div>{{$t("login.report")}}</v-div>
                       </v-col>
-                      <v-col cols="12" sm="5" offset-sm="2">
+                      <v-col cols="12" sm="6" offset-sm="1" class="px-3" align="right">
                         <v-div>{{$t("login.changePassword")}}</v-div>
                       </v-col>
                     </v-row>
@@ -190,15 +189,15 @@
   .presentation{
     position: relative;
     top: 0;
-    padding: 0px 0px 30px 30px;
+    padding: 10px 10px 30px 30px;
   }
   .box {
     position: relative;
     top: 0;
     opacity: 1;
     float: left;
-    padding: 60px 0px 20px 20px;
-    width: 100%;
+    padding: 60px 20px 20px 20px;
+    width: 95%;
     background: #fff;
     border-radius: 10px !important;
     transform: scale(1);

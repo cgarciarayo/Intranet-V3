@@ -683,7 +683,7 @@ const messages = {
     },
     //login
     login:{
-      rememberMe:'Recordar constraseña',
+      rememberMe:'Recordar contraseña',
         report:'¿Tiene algún incidente?',
         changePassword:'¿Ha olvidado la contraseña?',
         title:'Lets get started now!',
