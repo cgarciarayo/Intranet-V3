@@ -69,6 +69,7 @@
                     @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
+                    :allowed-dates="minFechaFin"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
@@ -490,6 +491,18 @@ export default {
         suma += parseFloat(item.Horas.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    minFechaFin (val) {
+      var initialDayOfWeek = new Date (new Date (this.fechaInicio).setDate(new Date (this.fechaInicio).getDate())).getDay()
+      if (initialDayOfWeek == 0) {
+        initialDayOfWeek = 7
+      }
+      let minFechaFin = new Date (new Date (this.fechaInicio).setDate(new Date (this.fechaInicio).getDate() + 8 - initialDayOfWeek)).toISOString().substring(0,10)
+      if (val >= minFechaFin) {
+        return true
+      } else {
+        return false
+      }
     }
   },
   computed: {

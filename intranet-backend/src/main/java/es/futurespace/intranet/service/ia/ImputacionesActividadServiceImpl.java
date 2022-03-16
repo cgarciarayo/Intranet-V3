@@ -65,9 +65,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final String SABADO = "SATURDAY";
     private static final String DOMINGO = "SUNDAY";
 
-    private static final Integer OBTENER_EMPLEADOS = 1;
-    private static final Integer OBTENER_IDS_CIA = 2;
-
     private static final Integer FUTURE_SPACE_ID_CIA = 0;
 
 
@@ -539,6 +536,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
+        log.debug(imputacionLargoPlazo);
         //Se comprueba que se tienen los roles necesarios
         this.checkAdminPermissions();
 
@@ -574,9 +572,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         List<ActividadLargoPlazoDTO> imputaciones = imputacionLargoPlazo.getImputaciones();
 
+        List<Float> horasImpPrimerPeriodo = new ArrayList<>();
+
         imputaciones.forEach(elemento -> {
 
-            List<Float> horasImpPrimerPeriodo = new ArrayList<>();
+            horasImpPrimerPeriodo.clear();
 
             Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicio, iniLunes, idPrimerPeriodoImputacion, elemento, false);
             Float horasPrimerLunes = primerLunes.getValue();
@@ -623,9 +623,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             List<ImputacionDTO> imputacionDTOList = new ArrayList<>();
 
+            List<Float> horasImp = new ArrayList<>();
+
             imputaciones.forEach(elemento -> {
 
-                List<Float> horasImp = new ArrayList<>();
+                horasImp.clear();
 
                 Float horas = elemento.getHoras();
                 horasImp.add(horas);
@@ -669,9 +671,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             idUltimoPeriodoImputacion = null;
         }
 
+        List<Float> horasImpUltimoPeriodo = new ArrayList<>();
+
         imputaciones.forEach(elemento -> {
 
-            List<Float> horasImpUltimoPeriodo = new ArrayList<>();
+            horasImpUltimoPeriodo.clear();
 
             Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFin, ultDomingo, idUltimoPeriodoImputacion, elemento, false);
             Float horasUltimoDomingo = ultimoDomingo.getValue();
@@ -736,10 +740,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             if (null != idPeriodoImputacion) {
                 IaImputacionesProyectos imputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
                         elemento.getIdProyecto(), elemento.getIdTipoActividad());
-                Integer idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
 
-                if (null != idImputacionProyecto) {
+                if (null != imputacionProyecto) {
+                    Integer idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
                     Float horasImp = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyectoAndFechaImputacion(dia, idImputacionProyecto);
+
                     if (null == horasImp) {
                         horasImp = 0.0f;
                     }
@@ -978,7 +983,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un administrador
      *
      * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
      * @param fechaInicio           fecha de inicio de la consulta
@@ -986,7 +991,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return ias, lista de imputaciones de actividad de los empleados
-     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
      */
     @Override
     public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
