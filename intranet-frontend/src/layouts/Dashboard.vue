@@ -2,7 +2,7 @@
   <v-div class="fullHeigth">
     <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3" tile>
         <v-app-bar-nav-icon class="ml-n2" @click.stop="miniSwitch" >
-          <v-icon color="primary">{{ mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
+          <v-icon color="primary">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
         </v-app-bar-nav-icon>
         <v-toolbar-title class="pt-0">
           <v-img id="go-home" :src="require('../assets/logo_fs_sinfondo.png')"
@@ -91,7 +91,7 @@
     </v-app-bar>
     <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
       <v-navigation-drawer 
-        class="mt-14 pt-8" 
+        :class="{ 'mt-14': true, 'pt-8': true, 'rightShadow': elevatedMenuBar }" 
         v-model="drawer" 
         clipped 
         permanent 
@@ -101,7 +101,7 @@
         :mini-variant.sync="mini" 
         mini-variant-width="76"
       >
-        <LateralMenuIcon class="mainMenuBarColor" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
+        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
@@ -145,7 +145,10 @@ export default {
   },
   computed: {
     responsiveMargin() {
-      return this.mini ? "76" : "320"
+      return (this.mini || window.innerWidth < 1264) ? "76" : "320"
+    },
+    elevatedMenuBar() {
+      return !this.mini && window.innerWidth < 1264
     }
   },
   created() {

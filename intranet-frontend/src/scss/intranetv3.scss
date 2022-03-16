@@ -359,7 +359,7 @@ status*/
 //// ESTILOS POR COMPONENTE
 
 
-.mainMenuBarColor {
+.mainMenuScrollBar {
   overflow-y: scroll;
   overflow-x: hidden;
   height: 100%;
@@ -372,4 +372,8 @@ status*/
     background-color: $primaryColor;
     border-radius: 30px;
   }
+}
+
+.rightShadow {
+  box-shadow: 3px 0 10px 8px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12)!important;
 }
