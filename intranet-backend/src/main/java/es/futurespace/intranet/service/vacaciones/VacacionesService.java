@@ -3,9 +3,7 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -63,7 +61,7 @@ public interface VacacionesService {
 
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 
-    Integer checkResponseValidationSolicitudByPL(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
+    Integer checkResponseValidationSolicitudByPL(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException, MessagingException;
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
 

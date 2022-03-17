@@ -215,8 +215,4 @@ public class MailConstants {
   public static final String EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_BODY = "Has sido asignado como miembro del equipo" +
           "de trabajo del proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/><br/>";
 
-  /////////////////////////////////////////////////Módulo de solicitudes\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-  public static final String OVEREXERTION_DAYS_REQUEST_VALIDATED_BY_RRHH = "Validada por RRHH la solicitud de sobreesfuerzo de %s dias del manager %s para el empleado %s. <br>";
-  public static final String OVEREXERTION_DAYS_REQUEST_REJECTED_BY_RRHH = "Rechazada por RRHH la solicitud de sobreesfuerzo de %s dias del manager %s para el empleado %s. Argumenta el siguiente motivo:  <br/><br/>  <i>%s</i> <br/><br/>";
-
 }

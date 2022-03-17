@@ -33,8 +33,9 @@ public class EmailService {
     private static final String LOG_MAIL_VACATION_REQUEST = "[{}] Preparing to send vacation request email [{}]";
     private static final String LOG_MAIL_VACATION_CANCELED = "[{}] Preparing to send email to cancel vacation [{}]";
     private static final String LOG_MAIL_VACATION_VALIDATED = "[{}] Preparing to send validated vacation email [{}]";
-    private static final String LOG_MAIL_VACACTION_REJECTED = "[{}] Preparing to send rejected holidays email [{}]";
+    private static final String LOG_MAIL_VACATION_REJECTED = "[{}] Preparing to send rejected holidays email [{}]";
     private static final String LOG_MAIL_BANK_ACCOUNT_CHANGED = "[{}] Preparing to send bank account changed email [{}]";
+    private static final String LOG_MAIL_PROJECT_ALARM = "[{}] Preparing to send project alarm [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
@@ -60,6 +61,7 @@ public class EmailService {
     public void solicitudVacaciones(String trId, EmEmpleados emp, List<PrProyectos> proyectosEmpleadoList, List<String> periodos) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+
         MailBean mailBean;
         LocalDate fechaInicio = LocalDate.parse(periodos.get(0).substring(0, 10), DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
@@ -172,27 +174,136 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<String> periodos) throws MessagingException {
-        List<String> to = Arrays.asList(emp.getEmail());
-        // Correo al empleado solicitante
-        log.debug(LOG_MAIL_VACATION_VALIDATED, trId, to);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidada(periodos.toString()));
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
+    /**
+     * Envia correos correspondientes de validacion de vacaciones
+     *
+     * @param trId            identificador de la operacion
+     * @param emp             empleado que ha solicitado las vacaciones
+     * @param periodos        dias de vacaciones solicitados
+     * @param estadoSolicitud estado de la solicitud a validar
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void solicitudVacacionesValidada(String trId, EmEmpleados emp, List<String> periodos, Integer estadoSolicitud) throws MessagingException {
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+        MailBean mailBean;
+
+        // Validad por PL
+        if (estadoSolicitud == PENDIENTE_PL.getIdEstadoVacaciones()) {
+            // Correo a empleado solicitud validada por PL
+            log.debug(LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidadaByPL(periodos.toString()));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+            // Aviso a manager para validar
+            log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
+        // Validada por MANAGER
+        else if (estadoSolicitud == PENDIENTE_MANAGER.getIdEstadoVacaciones()) {
+            String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
+            // Correo a empleado solicitud validada por manager
+            log.debug(LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidadaByManager(manager, periodos.toString()));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+            // Aviso a RRHH para validar
+            log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.get(0));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
+        // Validada por RRHH
+        else if (estadoSolicitud == (VALIDADA.getIdEstadoVacaciones()) || estadoSolicitud == (DISFRUTADA.getIdEstadoVacaciones())) {
+            // Correo a empleado solicitud validada por RRHH
+            log.debug(LOG_MAIL_VACATION_VALIDATED, trId, to.get(2));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesValidada(periodos.toString()));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
     }
 
-    public void solicitudVacacionesRechazada(String trId, String email, String body) throws MessagingException {
-        log.debug(LOG_MAIL_VACACTION_REJECTED, trId, email);
-        TagSolicitudVacacionesRechazada tagSolicitudVacacionesRechazada = new TagSolicitudVacacionesRechazada(body);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacacionesRechazada);
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
+    /**
+     * Envia correos correspondientes de validacion de vacaciones
+     *
+     * @param trId            identificador de la operacion
+     * @param emp             empleado que ha solicitado las vacaciones
+     * @param periodos        dias de vacaciones solicitados
+     * @param estadoSolicitud estado de la solicitud a validar
+     * @param rechazo         motivo del rechazo
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void solicitudVacacionesRechazada(String trId, EmEmpleados emp, List<PrProyectos> proyectos, List<String> periodos, Integer estadoSolicitud, String rechazo) throws MessagingException {
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH), emp.getManager().getEmail(), emp.getEmail());
+
+        // Rechazada por PL
+        if (estadoSolicitud == RECHAZADA_PL.getIdEstadoVacaciones()) {
+            // Correo al empleado
+            log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
+            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(2,3), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
+        // Rechazo por manager
+        else if(estadoSolicitud == RECHAZADA_MANAGER.getIdEstadoVacaciones()){
+            String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
+            // Correo al empleado
+            log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
+            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1,2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+
+            // Correo a los PL
+            for (PrProyectos pro : proyectos) {
+                String proyectoIdNombre = pro.getIdProyecto() + " - " + pro.getNombre();
+                String emailPL = pro.getResponsableTecnico().getEmail();
+                log.debug(LOG_MAIL_VACATION_CANCELED, trId, emailPL);
+                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManagerPL(empleado, proyectoIdNombre, periodos.toString(), manager, rechazo));
+                log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                mailSender.send(Arrays.asList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
+                log.debug(LOG_MAIL_SENT, trId);
+            }
+        }
+        // Rechazo por RRHH
+        else if(estadoSolicitud == RECHAZADA_RRHH.getIdEstadoVacaciones()){
+            // Correo al empleado
+            log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
+            MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1,2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+            // Correo a los PL
+            for (PrProyectos pro : proyectos) {
+                String proyectoIdNombre = pro.getIdProyecto() + " - " + pro.getNombre();
+                String emailPL = pro.getResponsableTecnico().getEmail();
+                log.debug(LOG_MAIL_VACATION_CANCELED, trId, emailPL);
+                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, proyectoIdNombre, periodos.toString(), rechazo));
+                log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                mailSender.send(Arrays.asList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
+                log.debug(LOG_MAIL_SENT, trId);
+            }
+            // Correo al manager
+            log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
     }
 
     /**
      * Envia un correo a rrhh para actualizar el numero de cuenta del empleado.
+     *
      * @param emp - empleado que actualiza el numero de cuenta.
      */
     public void solicitudCambioCuentaBancaria(String trId, EmEmpleados emp) throws MessagingException {
