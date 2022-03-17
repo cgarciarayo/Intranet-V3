@@ -175,7 +175,7 @@ public class EmailService {
     }
 
     /**
-     * Envia correos correspondientes de validacion de vacaciones
+     * Envia correos correspondientes a la validacion de vacaciones
      *
      * @param trId            identificador de la operacion
      * @param emp             empleado que ha solicitado las vacaciones
@@ -231,7 +231,7 @@ public class EmailService {
     }
 
     /**
-     * Envia correos correspondientes de validacion de vacaciones
+     * Envia correos correspondientes al rechazo de vacaciones
      *
      * @param trId            identificador de la operacion
      * @param emp             empleado que ha solicitado las vacaciones
@@ -250,17 +250,17 @@ public class EmailService {
             log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByPL(periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(2,3), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
         }
         // Rechazo por manager
-        else if(estadoSolicitud == RECHAZADA_MANAGER.getIdEstadoVacaciones()){
+        else if (estadoSolicitud == RECHAZADA_MANAGER.getIdEstadoVacaciones()) {
             String manager = emp.getManager().getNombre() + " " + emp.getManager().getPrimerApellido() + " " + emp.getManager().getSegundoApellido();
             // Correo al empleado
             log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1,2), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
 
             // Correo a los PL
@@ -275,25 +275,25 @@ public class EmailService {
             }
         }
         // Rechazo por RRHH
-        else if(estadoSolicitud == RECHAZADA_RRHH.getIdEstadoVacaciones()){
+        else if (estadoSolicitud == RECHAZADA_RRHH.getIdEstadoVacaciones()) {
             // Correo al empleado
             log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1,2), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
             // Correo a los PL
             for (PrProyectos pro : proyectos) {
                 String proyectoIdNombre = pro.getIdProyecto() + " - " + pro.getNombre();
                 String emailPL = pro.getResponsableTecnico().getEmail();
-                log.debug(LOG_MAIL_VACATION_CANCELED, trId, emailPL);
+                log.debug(LOG_MAIL_VACATION_REJECTED, trId, emailPL);
                 mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHPL(empleado, proyectoIdNombre, periodos.toString(), rechazo));
                 log.debug(LOG_MAIL_BODY_GENERATED, trId);
                 mailSender.send(Arrays.asList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
                 log.debug(LOG_MAIL_SENT, trId);
             }
             // Correo al manager
-            log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.get(1));
+            log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(1));
             mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByRRHHManager(empleado, periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
             mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
@@ -304,7 +304,8 @@ public class EmailService {
     /**
      * Envia un correo a rrhh para actualizar el numero de cuenta del empleado.
      *
-     * @param emp - empleado que actualiza el numero de cuenta.
+     * @param trId identificador de la operacion
+     * @param emp  empleado que actualiza el numero de cuenta.
      */
     public void solicitudCambioCuentaBancaria(String trId, EmEmpleados emp) throws MessagingException {
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
@@ -316,13 +317,20 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void alarmaProyecto(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send proejct alarm [{}]", trId, email);
-        TagAlarmaProyecto alarmaProyecto = new TagAlarmaProyecto(body, subject);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, alarmaProyecto);
+    /**
+     * Envia los correos para las alarmas
+     *
+     * @param trId    identificador de la operacion
+     * @param to      email de los receptores
+     * @param subject asunto del correo
+     * @param body    cuerpo del correo
+     * @throws MessagingException
+     */
+    public void alarmaProyecto(String trId, List<String> to, String subject, String body) throws MessagingException {
+        log.debug(LOG_MAIL_PROJECT_ALARM, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAlarmaProyecto(subject, body));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
