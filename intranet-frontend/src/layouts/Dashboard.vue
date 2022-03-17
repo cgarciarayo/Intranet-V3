@@ -1,6 +1,6 @@
 <template>
   <v-div class="fullHeigth">
-    <v-container fluid>
+    <v-container  fluid>
       <BarraHerramientas  :user="user" :menu="menu" :mini="mini"
                          :switch-mini="miniSwitch" :go-home="toHome" :log-out="logout">
       </BarraHerramientas>
@@ -81,14 +81,6 @@ export default {
         })
   },
   methods: {
-    extendMenu() {
-      if (this.hoverableMenu)
-        setTimeout(() => { this.mini = false}, 200 )   
-    },
-    collapseMenu() {
-      if (this.hoverableMenu)
-        setTimeout(() => { this.mini = true}, 200 )
-    },  
     miniSwitch() {
       //this.hoverableMenu = !this.hoverableMenu
       this.mini = !this.mini
