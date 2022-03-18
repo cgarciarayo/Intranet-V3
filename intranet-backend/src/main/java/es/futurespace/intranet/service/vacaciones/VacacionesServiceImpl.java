@@ -33,7 +33,6 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
-import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -77,17 +76,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     // Opciones del gestor de envio de correos de vacaciones
     private static final String MAIL_OPTION_SAVE = "save";
     private static final String MAIL_OPTION_CANCEL = "cancel";
-    private static final String MAIL_OPTION_REMINDER = "reminder";
     private static final String MAIL_OPTION_VALIDATED = "validated";
     private static final String MAIL_OPTION_REJECTED = "rejected";
     private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
-    private static final String ENV_MAIL_RRHH = "mail.rrhh";
     private static final String HOLIDAYS = "vacaciones";
-
-    private static final int ID_PENDIENTE_PL = 10;
-    private static final int ID_PENDIENTE_MANAGER = 11;
-    private static final int ID_PENDIENTE_RRHH = 12;
-    private static final int ID_DISFRUTADA_PENDIENTE_RRHH = 19;
 
     /* Constantes de respuesta al completar la validación*/
     private static final Integer RESPONSE_VALIDATION_COMPLETED_BY_ALL_PL_AND_MANAGER = 1;
@@ -1997,30 +1989,22 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     public void vacationPeriodMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException {
         String userLoggedIn = userUidCia == 0 ? empleadosService.findEmpleadoByIdCia(0).getNombre() : SecurityUtils.getCurrentUserLogin();
-
-        EmEmpleados empleadoSolicitante = empleadosService.findEmpleadoByIdCia(solicitudVacaciones.getIdCiaEmpleado());
+        EmEmpleados empleadoSolicitante = empleadosRepository.findByIdCiaEmpleado(solicitudVacaciones.getIdCiaEmpleado());
         List<PrProyectos> proyectosEmpleadoList;
 
-        log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}",
-                userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones());
+        log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}", userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones());
 
         List<String> periodos = new ArrayList<>();
-        if (tipoOperacion != MAIL_OPTION_REMINDER) {
-            List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-            for (VcPeriodosVacaciones per : periodosVacaciones) {
-
-                LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
-                LocalDate fechaFin = per.getFechaFin().toLocalDate();
-
-                String fechaInicioFormated = per.getFechaInicio().toLocalDate().format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-                String fechaFinFormated = per.getFechaFin().toLocalDate().format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-
-                periodos.add(fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated);
-            }
+        List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
+        for (VcPeriodosVacaciones per : periodosVacaciones) {
+            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
+            LocalDate fechaFin = per.getFechaFin().toLocalDate();
+            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+            periodos.add(fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated);
         }
 
         try {
-            /* Enviar correo de REALIZACION de solicitud */
             switch (tipoOperacion) {
                 case MAIL_OPTION_SAVE:
                     proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(solicitudVacaciones.getIdCiaEmpleado(), new Date(System.currentTimeMillis()));
@@ -2030,21 +2014,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                     proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
                     VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
                     mailService.cancelaVacaciones(userLoggedIn, empleadoSolicitante, proyectosEmpleadoList, periodos, solVac.getIdEstadoVacaciones());
-                    break;
-                case MAIL_OPTION_REMINDER:
-                    List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-                    VcPeriodosVacaciones periodoVacaciones = periodosVacaciones.get(0);
-
-                    int idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
-                    EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-
-                    boolean urgente = 1 >= calendarioService.getWorkdaysBetweenDates(
-                            Date.valueOf(LocalDate.now()),
-                            periodoVacaciones.getFechaInicio(),
-                            empleado.getIdOficina()).size();
-
-                    proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
-                    sendMailReminderVacationPeriod(solicitudVacaciones, urgente, proyectosEmpleadoList);
                     break;
                 case MAIL_OPTION_VALIDATED:
                     mailService.solicitudVacacionesValidada(userLoggedIn, empleadoSolicitante, periodos, solicitudVacaciones.getIdEstadoVacaciones());
@@ -2060,104 +2029,5 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error("[{}] Unexpected error occurred during vacation mail sending", userLoggedIn);
             throw e;
         }
-    }
-
-    /**
-     * Envia correos correspondientes al recordatorio de validacion de vacaciones
-     *
-     * @param solicitudVacaciones   Solicitud de vacaciones que se debe recordar validar
-     * @param urgente               Indica si el contenido del correo recordatorio es urgente
-     * @param proyectosEmpleadoList lista de proyectos en los que se encuentra el empleado
-     */
-    private void sendMailReminderVacationPeriod(VcSolicitudesVacaciones solicitudVacaciones, boolean urgente, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
-        List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-        VcPeriodosVacaciones primerPeriodoVaccoines = periodosVacaciones.get(0);
-
-        String usserLoggedin = SecurityUtils.getCurrentUserLogin();
-        LocalDate fechaInicio = primerPeriodoVaccoines.getFechaInicio().toLocalDate();
-        LocalDate fechaFin = primerPeriodoVaccoines.getFechaFin().toLocalDate();
-
-        int idCiaEmpleado = solicitudVacaciones.getIdCiaEmpleado();
-        EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-
-        String emailManager = empleado.getManager().getEmail();
-        String emailPL;
-        String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-        String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-
-
-        String cuerpo;
-        String nombreCompletoEmpleado = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String nombreCompletoIdCiaEmpleado = empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
-        String proyectoIdNombre;
-        String asuntoUrgente = urgente ? MailConstants.URGENT_VACATION_VALIDATION_MAIL_SUBJET : "";
-        String cuerpoUrgente = urgente ? MailConstants.URGENT_VACATION_VALIDATION_MAIL_BODY : "";
-
-        VcSolicitudesVacaciones vcSolicitudesVacaciones;
-        vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
-
-
-        switch (vcSolicitudesVacaciones.getIdEstadoVacaciones()) {
-            case ID_PENDIENTE_PL:
-                for (PrProyectos proyectoAux : proyectosEmpleadoList) {
-
-                    proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                    emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                    cuerpo = cuerpoUrgente + String.format(MailConstants.REMINDER_VACATION_REQUEST_PL_BODY,
-                            nombreCompletoEmpleado, proyectoIdNombre, fechaInicioFormated, fechaFinFormated);
-
-
-                    try {
-                        mailService.recordatorioValidacion(usserLoggedin, emailPL, cuerpo);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                }
-                break;
-
-            case ID_PENDIENTE_MANAGER:
-
-
-                cuerpo = cuerpoUrgente + String.format(MailConstants.REMINDER_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated);
-
-                try {
-                    mailService.recordatorioValidacion(usserLoggedin, emailManager, cuerpo);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                break;
-
-            case ID_PENDIENTE_RRHH:
-
-                cuerpo = cuerpoUrgente + String.format(MailConstants.REMINDER_VACATION_REQUEST_RRHH_BODY,
-                        nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated);
-
-                try {
-                    mailService.recordatorioValidacion(usserLoggedin, env.getProperty(ENV_MAIL_RRHH), cuerpo);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                break;
-
-            case ID_DISFRUTADA_PENDIENTE_RRHH:
-
-                cuerpo = String.format(MailConstants.REMINDER_VACATION_REQUEST_RRHH_BODY,
-                        nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated);
-
-                try {
-                    mailService.recordatorioValidacion(usserLoggedin, env.getProperty(ENV_MAIL_RRHH), cuerpo);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-
-                break;
-            default:
-                break;
-
-        }
-
     }
 }
