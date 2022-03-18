@@ -17,7 +17,7 @@
         :mini-variant.sync="mini" 
         mini-variant-width="76"
       >
-        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user"></LateralMenuIcon>
+        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
@@ -34,6 +34,7 @@ import {menuService} from "@/services/menu.service";
 import LateralMenuIcon from "@/components/LateralMenuIcons";
 import Footer from "@/components/Footer";
 import BarraHerramientas from "@/components/BarraHerramientas";
+import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 
 export default {
   name: 'dashboard',
@@ -57,6 +58,7 @@ export default {
       hoverableMenu: false,
       user: [],
       menu:[],
+      documents:[]
     }
   },
   computed: {
@@ -100,6 +102,21 @@ export default {
           })
     },
   },
+  mounted () {
+    const originView = 'home'
+    comunicacionService.getDocuments(originView)
+        .then((response) => {
+          this.documents = response.data
+          for (var i = 0; i < this.documents.length; i++) {
+            this.documents[i].opened = false
+            this.documents[i].closed = true
+          }
+          console.log(response)
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+  }
 
 }
 </script>

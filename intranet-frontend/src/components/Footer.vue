@@ -1,104 +1,79 @@
 <template>
   <div>
-<!--    <v-footer id="social-networks" padless dark>-->
-<!--      <v-row>-->
-<!--        <div class="col">-->
-<!--          <v-row>-->
-<!--            <v-spacer></v-spacer>-->
-<!--            <h1>Síguenos en nuestras <strong>Redes Sociales</strong></h1>-->
-<!--            <v-spacer></v-spacer>-->
-<!--          </v-row>-->
-<!--          <v-row>-->
-<!--            <v-spacer></v-spacer>-->
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                class="icon"-->
-<!--                v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"-->
-<!--                :src="require('@/assets/Twitter.png')"-->
-<!--                style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
-
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"-->
-<!--                  :src="require('@/assets/Linkedin.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
-
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"-->
-<!--                  :src="require('@/assets/Instagram.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
-
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"-->
-<!--                  :src="require('@/assets/Youtube.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
-<!--            <v-spacer></v-spacer>-->
-<!--          </v-row>-->
-<!--        </div>-->
-<!--      </v-row>-->
-<!--    </v-footer>-->
     <v-footer padless>
       <v-row id="ftr-future">
-        <div class="col pa-0">
-          <v-img
-              :src="require('@/assets/Footer_bombilla_FS.png')"
-              style="width: 230px; height: 130px; position: absolute">
-          </v-img>
-        </div>
-        <div class="col pt-5" align="center">
-          <v-img class="logo-future"
-                 :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
-                 style="width: 250px; height: 70px">
-          </v-img>
-        </div>
-        <div class="col  mt-5 mr-3">
-          <v-row class="mr-4">
-            <v-spacer></v-spacer>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
-              </v-img>
+        <v-col cols="12" sm="6" class="justify-center" >
+          <v-row class="justify-center">
+            <v-img class="logo-future"
+                   :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
+                   :aspect-ratio="27/9" max-width="300px">
+            </v-img>
+          </v-row>
+            <v-row class="justify-center">
+              <h4 style="color: white">Suscribe to keep up with the lastest news</h4>
+            </v-row>
+          <v-row class="justify-center">
+            <v-col cols="12" sm="4" class="justify-center">
+              <v-text-field v-model="version"
+                            solo
+                            label="Solo"
+                            width="55px"
+                            hint="by submiting this form, yoy acknowledge you have the therms of our Privacy Statement"
+                            dark
+                            background-color="white"
+              ></v-text-field>
             </v-col>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="ens-icon"
-                     :src="require('@/assets/iso_&_csq_icons/ens.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="sello-pyme-icon"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="ens-icon"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
-              </v-img>
+            <v-col cols="12" sm="1">
+              <v-btn large color="primary">
+                <v-icon style="color: white">mdi-arrow-right-bold</v-icon>
+              </v-btn>
             </v-col>
           </v-row>
-        </div>
+        </v-col>
+        <v-col cols="12" sm="4" class="justify-center">
+          <v-row>
+            <v-col cols="12" sm="4" class="mx-5 my-8">
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Solutions</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">MasterCard</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Louis Vuitton</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Gillette</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Apple</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">General Electric</h5>
+              </v-row>
+            </v-col>
+            <v-col cols="12" sm="4" class="mx-10 my-8">
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Solutions</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">MasterCard</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Louis Vuitton</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Gillette</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">Apple</h5>
+              </v-row>
+              <v-row cols="12" sm="5" class="my-2">
+                <h5 style="color: white">General Electric</h5>
+              </v-row>
+            </v-col>
+          </v-row>
+        </v-col>
       </v-row>
     </v-footer>
     <v-footer padless dark>
