@@ -1,87 +1,97 @@
 <template>
   <div class="fill-height login-bg" style="overflow: hidden">
-    <v-row align="center" justify="center" class="fill-height">
+    <v-row align="center"  justify="center">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-          <h1 style="color: white" align="center">
-            {{ $t('login.title') }}
-          </h1>
-          <p class="presentation" style="color: white" align="center">
-            {{ $t('login.subtitle') }}
-          </p>
-        <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="mx-10">
-          <v-card class="elevation-1 box">
-            <v-row class="align-center">
-              <v-col cols="12" class="d-flex justify-center">
-                <v-img
-                    :src="require('../assets/logo_fs_01.jpg')"
-                    alt="Left image" max-width="300px" :aspect-ratio="27/9">
-                </v-img>
-              </v-col>
-            </v-row>
-            <v-card-text class="box">
-              <!-- login alerts/errors -->
-              <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
-                       class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('lLoginError')"></span>
-              </v-alert>
-              <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                       class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('messages.login.expired')"></span>
-              </v-alert>
-              <!-- login form -->
-              <v-row justify="center" class="justify-center mx-10">
-                <v-text-field
-                    :label="$t('lUser')"
-                    v-model="username"
-                    prepend-inner-icon="person"
-                    :disabled="loading"
-                    solo
-                    :rules="[rules.required]">
-                </v-text-field>
-              </v-row>
-              <v-row class="justify-center mx-10">
-                <v-text-field
-                    solo
-                    :label="$t('lPassword')"
-                    v-model="password"
-                    prepend-inner-icon="lock"
-                    :disabled="loading"
-                    :rules="[rules.required]"
-                    :type="showPassword ? 'text' : 'password'"
-                    :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-                    @click:append="showPassword = !showPassword">
-                </v-text-field>
-              </v-row>
-              <v-row justify="left" class="justify-lg-start mx-10">
-                <v-checkbox class="pa-0 ma-0"
-                    :label="$t('login.rememberMe')">
-                </v-checkbox>
-              </v-row>
-            </v-card-text>
-            <v-card-actions>
-              <!-- default button -->
-              <v-row class="justify-center">
-                <v-col cols="6">
-                  <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
-                      {{ $t("bLogin") }}
-                  </v-btn>
+        <div class="justify-lg-start">
+          <v-row  class="titleLogin mx-0" justify="center">
+            <h2 style="color: white">
+              {{ $t('login.title') }}
+            </h2>
+            <p style="color: white">
+              {{ $t('login.subtitle') }}
+            </p>
+          </v-row>
+        </div>
+        <v-div class="justify-end">
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" >
+            <v-card class="elevation-1 box mx-5">
+              <v-row class="align-center">
+                <v-col cols="12" class="d-flex justify-center">
+                  <v-img
+                      :src="require('../assets/logo_fs_01.jpg')"
+                      alt="Left image" max-width="300px" :aspect-ratio="27/9">
+                  </v-img>
                 </v-col>
               </v-row>
-            </v-card-actions>
-            <v-card class="ma-0 pa-0" flat>
-              <v-card-actions class="px-0">
-                    <v-row justify="center" class="px-3">
-                      <v-col cols="12" sm="5" class="px-3">
-                        <v-div>{{$t("login.report")}}</v-div>
-                      </v-col>
-                      <v-col cols="12" sm="6" offset-sm="1" class="px-3" align="right">
-                        <v-div>{{$t("login.changePassword")}}</v-div>
-                      </v-col>
-                    </v-row>
+              <v-card-text class="box">
+                <!-- login alerts/errors -->
+                <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
+                         class="transition-swing" transition="scale-transition">
+                  <span v-html="$t('lLoginError')"></span>
+                </v-alert>
+                <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
+                         class="transition-swing" transition="scale-transition">
+                  <span v-html="$t('messages.login.expired')"></span>
+                </v-alert>
+                <!-- login form -->
+                <v-row  class="justify-center mx-10">
+                  <v-text-field
+                      :label="$t('lUser')"
+                      v-model="username"
+                      :disabled="loading"
+                      solo
+                      flat
+                      outlined
+                      :rules="[rules.required]">
+                    <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
+                  </v-text-field>
+                </v-row>
+                <v-row class="justify-center mx-10">
+                  <v-text-field
+                      :label="$t('lPassword')"
+                      solo
+                      flat
+                      outlined
+                      v-model="password"
+                      :disabled="loading"
+                      :rules="[rules.required]"
+                      :type="showPassword ? 'text' : 'password'"
+                      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                      @click:append="showPassword = !showPassword">
+                    <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
+                  </v-text-field>
+                </v-row>
+                <v-row justify="left" class="justify-lg-start mx-10">
+                  <v-checkbox class="pa-0 ma-0"
+                              :label="$t('login.rememberMe')">
+                  </v-checkbox>
+                </v-row>
+              </v-card-text>
+              <v-card-actions>
+                <!-- default button -->
+                <v-row class="justify-center">
+                  <v-col cols="6">
+                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
+                      {{ $t("bLogin") }}
+                    </v-btn>
+                  </v-col>
+                </v-row>
               </v-card-actions>
+              <v-card class="ma-0 pa-0" flat>
+                <v-card-actions class="px-0">
+                  <v-row justify="center" class="px-3">
+                    <v-col cols="12" sm="5" class="px-3">
+                      <v-div>{{$t("login.report")}}</v-div>
+                    </v-col>
+                    <v-col cols="12" sm="6" offset-sm="1" class="px-3" align="right">
+                      <v-div>{{$t("login.changePassword")}}</v-div>
+                    </v-col>
+                  </v-row>
+                </v-card-actions>
+              </v-card>
             </v-card>
-          </v-card>
-        </v-form>
+          </v-form>
+        </v-div>
       </v-col>
     </v-row>
   </div>
@@ -186,17 +196,26 @@
        on the container's size */
     background-size: cover;
   }
-  .presentation{
+  .titleLogin{
     position: relative;
     top: 0;
-    padding: 10px 10px 30px 30px;
+    padding: 60px 0px 0px 0px;
+  }
+  .icon{
+    background-color: #026fc1;
+    border: #026fc1;
+    padding: 16px;
+    margin: 0px 10px 0px 0px;
+  }
+  .v-input__slot{
+    padding-left: 0px !important;
   }
   .box {
     position: relative;
     top: 0;
     opacity: 1;
     float: left;
-    padding: 60px 20px 20px 20px;
+    padding: 30px 20px 20px 20px;
     width: 95%;
     background: #fff;
     border-radius: 10px !important;
