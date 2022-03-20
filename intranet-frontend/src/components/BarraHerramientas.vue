@@ -23,9 +23,18 @@
     <v-toolbar-items class="mx-5 d-flex">
       <v-tooltip bottom>
         <template v-slot:activator="{ on, attrs }">
-          <v-btn @click="darkThemeOn()" icon v-bind="attrs" v-on="on">
+          <v-switch
+            v-bind="attrs" 
+            v-on="on"
+            class="globalSwitch"
+            v-model="themeSwitch"
+            inset
+            @change="this.$vuetify.theme.dark = !this.$vuetify.theme.dark"
+          >   
+          </v-switch>  
+          <!-- <v-btn @click="darkThemeOn()" icon v-bind="attrs" v-on="on">
             <v-icon>mdi-compare</v-icon>
-          </v-btn>
+          </v-btn> -->
         </template>
         <span>{{$t('menu.tooltips.darkLight')}}</span>
       </v-tooltip>
@@ -93,6 +102,8 @@
 <script>
 
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
+import informationOfInterest from '@/components/home/internal_comunications/InformationOfInterest.vue';
+import { imputacionesActividadService } from '@/services/ia/imputacionesActividad.service';
 export default {
   components: {
     FichajesOnline
@@ -107,6 +118,7 @@ export default {
   },
   data () {
     return {
+      themeSwitch: false
     }
   },
   methods: {
@@ -121,9 +133,9 @@ export default {
       this.mini = !this.mini
       this.switchMini()
     },
-    darkThemeOn(){
-      !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
-    },
+    // themeChange(){
+    //   this.$vuetify.theme.dark = !this.$vuetify.theme.dark
+    // },
     logout() {
       this.logOut()
     },
