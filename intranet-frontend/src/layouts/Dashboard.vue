@@ -1,8 +1,7 @@
 <template>
   <v-div class="fullHeigth">
     <v-container  fluid>
-      <BarraHerramientas  :user="user" :menu="menu" :mini="mini"
-                         :switch-mini="miniSwitch" :go-home="toHome" :log-out="logout">
+      <BarraHerramientas  :user="user" :menu="menu" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
     </v-container>
     <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
@@ -84,14 +83,7 @@ export default {
   },
   methods: {
     miniSwitch() {
-
       this.mini = !this.mini
-    },
-    toHome() {
-      this.$router.push('/intranet/inicio')
-    },
-    logout() {
-      this.$router.push('/')
     },
     getMenu () {
       menuService.navBar()
