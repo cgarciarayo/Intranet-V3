@@ -140,9 +140,10 @@ export default {
     logout() {
       this.logOut()
     },
-  },
-}
+  }
+}  
 </script>
+
 <style lang="scss">
 .v-list-item__title {
   font-size: 15px !important;
