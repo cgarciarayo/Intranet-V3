@@ -16,6 +16,7 @@ import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
+import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -91,6 +92,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ProyectoServiceImpl proyectoService;
     private final Environment env;
     private final TiposActividadRepository tiposActividadRepository;
+    private final TipoProyectoRepository tipoProyectoRepository;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -102,7 +104,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             CalendarioRepository calendarioRepository,
                                             ProyectoServiceImpl proyectoService,
                                             Environment env,
-                                            TiposActividadRepository tiposActividadRepository) {
+                                            TiposActividadRepository tiposActividadRepository,
+                                            TipoProyectoRepository tipoProyectoRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -113,6 +116,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.proyectoService = proyectoService;
         this.env = env;
         this.tiposActividadRepository = tiposActividadRepository;
+        this.tipoProyectoRepository = tipoProyectoRepository;
     }
 
 
@@ -232,6 +236,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesSemanalesDTO.setIdProyectoPadre(imputacionProyecto.getProyecto().getIdProyectoPadre());
                     imputacionesSemanalesDTO.setIdProyecto(imputacionProyecto.getIdProyecto());
                     imputacionesSemanalesDTO.setProyecto(imputacionProyecto.getProyecto().getNombre());
+                    imputacionesSemanalesDTO.setTipoProyecto(tipoProyectoRepository.getOne(imputacionProyecto.getProyecto().getIdTipoProyecto()).getNombre());
                     if (imputacionProyecto.getProyecto().getCliente() == null) {
                         imputacionesSemanalesDTO.setCliente(null);
                     } else {
@@ -276,8 +281,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                     || (!conActividad && imputacionesSemanalesEmpleado.stream().filter(imputacion -> imputacion.getIdProyecto().equals(imputacionProyecto.getIdProyecto())).findFirst().orElse(null) != null)) {
                                 repetido = true;
                                 imputacionesEstadoYTotalDTO.set(i,
-                                        new ImputacionesEstadoYTotalDTO(imputacionesSemanalesEmpleado.get(imputacionesSemanalesEmpleado.size() - 1).getimputacionesMes().get(nMes).getImputaciones().get(i).getEstado(),
-                                                imputacionesSemanalesEmpleado.get(imputacionesSemanalesEmpleado.size() - 1).getimputacionesMes().get(nMes).getImputaciones().get(i).getTotalHoras()));
+                                        new ImputacionesEstadoYTotalDTO(imputacionesSemanalesEmpleado.get(imputacionesSemanalesEmpleado.size() - 1).getImputacionesMes().get(nMes).getImputaciones().get(i).getEstado(),
+                                                imputacionesSemanalesEmpleado.get(imputacionesSemanalesEmpleado.size() - 1).getImputacionesMes().get(nMes).getImputaciones().get(i).getTotalHoras()));
                             } else {
                                 imputacionesEstadoYTotalDTO.set(i, new ImputacionesEstadoYTotalDTO());
                             }
@@ -287,7 +292,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionMes = new ImputacionesMesDTO();
                         nMes++;
                     }
-                    imputacionesSemanalesDTO.setimputacionesMes(imputacionesMes);
+                    imputacionesSemanalesDTO.setImputacionesMes(imputacionesMes);
                     if (repetido) {
                         imputacionesSemanalesEmpleado.set(imputacionesSemanalesEmpleado.size() - 1, imputacionesSemanalesDTO);
                     } else {

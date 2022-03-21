@@ -323,6 +323,7 @@
                     <th rowspan="2">Proy. Padre</th>
                     <th rowspan="2">Cód. Proyecto</th>
                     <th rowspan="2">Proyecto</th>
+                    <th rowspan="2">Tipo Proyecto</th>
                     <th rowspan="2">Cliente</th>
                     <th rowspan="2" v-show="withActivity">Actividad</th>
                     <th class="text-center" :colspan="mes.imputaciones.length" v-for="mes in report.imputacionesSemanales[0].imputacionesMes" :key="mes.month + mes.year">
@@ -347,6 +348,7 @@
                     <td>{{ imputacion.idProyectoPadre }}</td>
                     <td>{{ imputacion.idProyecto }}</td>
                     <td>{{ imputacion.proyecto}}</td>
+                    <td>{{ imputacion.tipoProyecto}}</td>
                     <td>{{ imputacion.cliente }}</td>
                     <td v-show="withActivity">{{ imputacion.actividad }}</td>
                     <template v-for="(imputacionMes, indexMes) in imputacion.imputacionesMes">
@@ -424,7 +426,7 @@ export default {
       maxEndDate:'',
       rules: validations,
       withActivity: false,
-      colspanTotal: 5,
+      colspanTotal: 6,
       totalColumna: [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[],[],[],[],[],[]],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -502,8 +504,8 @@ export default {
       s = 0
       for (i = 2; i < n-1; i++) {
         tr = tab.rows[i];
-        if (tr.cells.length > col + 6) {
-          td = tr.cells[col + 6];
+        if (tr.cells.length > col + 7) {
+          td = tr.cells[col + 7];
           s += parseFloat(td.innerText);
         }
       }
@@ -758,10 +760,10 @@ export default {
     withActivity: function (){
       if(this.withActivity === false) {
         this.activitiesIdsSelected = []
-        this.colspanTotal = 5
+        this.colspanTotal = 6
       }
       else {
-        this.colspanTotal = 6
+        this.colspanTotal = 7
       }
     },
     productivityReports: function() {

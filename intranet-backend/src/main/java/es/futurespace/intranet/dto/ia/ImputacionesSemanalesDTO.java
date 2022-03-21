@@ -15,6 +15,8 @@ public class ImputacionesSemanalesDTO {
 
     private String proyecto;
 
+    private String tipoProyecto;
+
     private String cliente;
 
     private String actividad;
@@ -22,16 +24,6 @@ public class ImputacionesSemanalesDTO {
     private List<ImputacionesMesDTO> imputacionesMes;
 
     public ImputacionesSemanalesDTO() {
-    }
-
-    public ImputacionesSemanalesDTO(String unidadEjecucion, Integer idProyectoPadre, Integer idProyecto, String proyecto, String cliente, String actividad, List<ImputacionesMesDTO> imputacionesMes) {
-        this.unidadEjecucion = unidadEjecucion;
-        this.idProyectoPadre = idProyectoPadre;
-        this.idProyecto = idProyecto;
-        this.proyecto = proyecto;
-        this.cliente = cliente;
-        this.actividad = actividad;
-        this.imputacionesMes = imputacionesMes;
     }
 
     public String getUnidadEjecucion() {
@@ -66,6 +58,14 @@ public class ImputacionesSemanalesDTO {
         this.proyecto = proyecto;
     }
 
+    public String getTipoProyecto() {
+        return tipoProyecto;
+    }
+
+    public void setTipoProyecto(String tipoProyecto) {
+        this.tipoProyecto = tipoProyecto;
+    }
+
     public String getCliente() {
         return cliente;
     }
@@ -82,11 +82,11 @@ public class ImputacionesSemanalesDTO {
         this.actividad = actividad;
     }
 
-    public List<ImputacionesMesDTO> getimputacionesMes() {
+    public List<ImputacionesMesDTO> getImputacionesMes() {
         return imputacionesMes;
     }
 
-    public void setimputacionesMes(List<ImputacionesMesDTO> imputacionesMes) {
+    public void setImputacionesMes(List<ImputacionesMesDTO> imputacionesMes) {
         this.imputacionesMes = imputacionesMes;
     }
 
@@ -95,12 +95,12 @@ public class ImputacionesSemanalesDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ImputacionesSemanalesDTO that = (ImputacionesSemanalesDTO) o;
-        return Objects.equals(getUnidadEjecucion(), that.getUnidadEjecucion()) && Objects.equals(getIdProyectoPadre(), that.getIdProyectoPadre()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getCliente(), that.getCliente()) && Objects.equals(getActividad(), that.getActividad()) && Objects.equals(getimputacionesMes(), that.getimputacionesMes());
+        return Objects.equals(getUnidadEjecucion(), that.getUnidadEjecucion()) && Objects.equals(getIdProyectoPadre(), that.getIdProyectoPadre()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getCliente(), that.getCliente()) && Objects.equals(getActividad(), that.getActividad()) && Objects.equals(getImputacionesMes(), that.getImputacionesMes());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getUnidadEjecucion(), getIdProyectoPadre(), getIdProyecto(), getProyecto(), getCliente(), getActividad(), getimputacionesMes());
+        return Objects.hash(getUnidadEjecucion(), getIdProyectoPadre(), getIdProyecto(), getProyecto(), getCliente(), getActividad(), getImputacionesMes());
     }
 
     @Override
