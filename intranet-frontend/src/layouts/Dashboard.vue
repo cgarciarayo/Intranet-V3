@@ -84,7 +84,7 @@ export default {
   },
   methods: {
     miniSwitch() {
-      //this.hoverableMenu = !this.hoverableMenu
+
       this.mini = !this.mini
     },
     toHome() {
