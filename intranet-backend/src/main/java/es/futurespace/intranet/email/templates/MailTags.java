@@ -37,6 +37,8 @@ public enum MailTags {
     VACACIONES_PERIODOS("%VACACIONES_PERIODOS%"),
     TIEMPO_FICHAJE("%TIEMPO_FICHAJE%"),
     FECHA("%FECHA%"),
+    ERROR_TARJETA("%ERROR_TARJETA%"),
+    MODULO_FICHAJE("%MODULO_FICHAJE%"),
     ;
 
     private final String value;

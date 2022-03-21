@@ -4,6 +4,7 @@ package es.futurespace.intranet.service.email;
 import es.futurespace.intranet.email.templates.MailBean;
 import es.futurespace.intranet.email.templates.MailTemplateLoader;
 import es.futurespace.intranet.email.templates.tags.*;
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
@@ -37,6 +38,7 @@ public class EmailService {
     private static final String LOG_MAIL_PROJECT_ALARM = "[{}] Preparing to send project alarm [{}]";
     private static final String LOG_MAIL_CRON_SIGNINGS = "[{}] Preparing to send cron notice[{}]";
     private static final String LOG_MAIL_CRON_HOLIDAYS = "[{}] Preparing to send cron holidays notice[{}]";
+    private static final String LOG_MAIL_CARD_NOTIFICATION = "[{}] Preparing to send card notice[{}]";
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
@@ -45,6 +47,9 @@ public class EmailService {
     private static final String CRON_VACACATION_REMINDER = "reminder";
     private static final String CRON_VACACATION_SUCCESS = "success";
     private static final String CRON_VACACATION_ERROR = "error";
+
+    private static final String ERROR_CARDS_MATCH = "cards not match";
+    private static final String ERROR_SIGNS_RASPBERRY = "get signs from raspberry";
 
     private final MailSender mailSender;
     private final Environment env;
@@ -452,14 +457,50 @@ public class EmailService {
         }
     }
 
-    public void avisoTarjetas(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send card notice[{}]", trId, email);
-        TagAvisoTarjetas tagAvisoTarjetas = new TagAvisoTarjetas(body, subject);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAvisoTarjetas);
+    /**
+     * Método para enviar un correo a RRHH cuando ha habido un error al eliminar una tarjeta
+     *
+     * @param trId    identificador de la operacion
+     * @param card    tarjeta borrado fallado
+     * @param modulos modulo de control de acceso
+     * @throws MessagingException
+     */
+    public void avisoTarjetasErrorDeleteCard(String trId, AcTarjetas card, String modulos) throws MessagingException {
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
+        log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorDeleteCard(card.getIdCiaEmpleado().toString(), modulos));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar un correo a RRHH cuando ha habido un error al eliminar una tarjeta
+     *
+     * @param trId      identificador de la operacion
+     * @param error     informacion del error
+     * @param tipoError tipo de error sufrido
+     * @throws MessagingException
+     */
+    public void avisoTarjetasError(String trId, String error, String tipoError) throws MessagingException {
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
+        MailBean mailBean;
+        switch (tipoError) {
+            case ERROR_CARDS_MATCH:
+                log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
+                mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorCardsMatch(error));
+                log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+                log.debug(LOG_MAIL_SENT, trId);
+                break;
+            case ERROR_SIGNS_RASPBERRY:
+                log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
+                mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorSingsRaspberry(error));
+                log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+                log.debug(LOG_MAIL_SENT, trId);
+                break;
+        }
     }
 
     public void avisoAsignacion(String trId, String email, String subject, String body)
@@ -505,10 +546,10 @@ public class EmailService {
     /**
      * Envia correos correspondientes a la validacion de solicitudes de sobreesfuerzo
      *
-     * @param trId            identificador de la operacion
-     * @param ss              solicitud de sobresfuerzo
-     * @param emp             empleado que ha solicitado las vacaciones
-     * @param man             manager del empleado solicitante
+     * @param trId identificador de la operacion
+     * @param ss   solicitud de sobresfuerzo
+     * @param emp  empleado que ha solicitado las vacaciones
+     * @param man  manager del empleado solicitante
      * @throws MessagingException Si falla el envio de correos
      */
     public void solicitudSobreesfuerzoValidada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
@@ -526,10 +567,10 @@ public class EmailService {
     /**
      * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
      *
-     * @param trId            identificador de la operacion
-     * @param ss              solicitud de sobresfuerzo
-     * @param emp             empleado que ha solicitado las vacaciones
-     * @param man             manager del empleado solicitante
+     * @param trId identificador de la operacion
+     * @param ss   solicitud de sobresfuerzo
+     * @param emp  empleado que ha solicitado las vacaciones
+     * @param man  manager del empleado solicitante
      * @throws MessagingException Si falla el envio de correos
      */
     public void solicitudSobreesfuerzoRechazada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
