@@ -584,21 +584,52 @@ const messages = {
         },
         news:{
             title:"Mantenme Informado",
+            conciliationMeasure:{
+                title:"Medidas de conciliación",
+                conciliationMeasureMadrid:"Madrid",
+                conciliationMeasureCuenca:"Cuenca",
+            },
+            calendar:{
+                title:'Calendarios',
+                MadridCalendar: 'Madrid',
+                CuencaCalendar: 'Cuenca'
+            }
         },
         rrhh:{
             title:'Recursos Humanos',
+            team:'Conoce nuestro equipo',
+            corporateBenefits:'Corporate Benefits',
+            comeWithFriend:'Trae a un amigo',
+            blog:'Blog',
+            advisory:'Asesoría Madrid'
         },
         system:{
             title:'Sistemas',
+            incidents:'Incidencias',
+            vpn:'Acceso VPN',
+            securityCertificate: 'Certificado de seguridad',
+            certificateFuture:'Certificados Future'
         },
         dividers:{
             communityFuture: 'COMUNIDAD FUTURE',
             teamBuilding: 'Teambuilding',
             rsc:'RSC',
             innovation: 'Innovación',
-            communication:'Comunicación',
+            communication:{
+                title:'Comunicación',
+                liveOnAir:"Live ons Air",
+                templates:"Plantillas Corporativas",
+                icons:" Iconos",
+                journalist:"Mamá, quiero ser redactor"
+            },
             event:'Eventos',
-            training:'Formación',
+            training:{
+                title:'Formación',
+                check:'Cheque de formación',
+                request:'Solicitud de formación',
+                courses: 'Cursos online/charlas',
+                ourKnolege:' Nuestro conocimiento'
+            },
             video:"Videos",
             documents:"Documentos"
         },
@@ -665,7 +696,7 @@ const messages = {
                     tarjets:"Tarjetas"
                 },
                 validationHollidays:'Validación de Vacaciones',
-                holidays: "Solicitud Vacaciones",
+                holidays:'Vacaciones',
                 calendar:{
                     title:'Calendarios',
                 },
@@ -673,13 +704,38 @@ const messages = {
                 consults:{
                     title:'Consultas',
                     IAs:'IAs',
+                    IAsState: 'Estado IA',
+                    yieldDocument:'Informe de productividad',
+                    ValidationStatement: 'Estado de validación',
+                    employeeManager:'Empleado por Manager',
                     holidays:'Vacaciones',
                     projects:"Rentabilidad"
                 }
             },
-            maintance:'Mantenimeinto de la intranet',
+            maintenance:{
+                title:'Mantenimeinto de la intranet',
+                communication:{
+                    title:'Comunicación',
+                    videos:'Videos',
+                    documents:'Documentos',
+                },
+                alerts:'Alarmas',
+                commitments:'Compormisos',
+                contact:'Contacto',
+                clients:'Clientes',
+                offertStatus:'Estados Ofertas',
+                projectsStatus:'Estados projectos',
+                probability:'Probabilidad',
+                stalls:'Puestos',
+                roles:'Roles',
+                sections:'Secotres',
+                activityTypes:'Tipos de actividad',
+                clientsType: 'Tipos de cliente',
+                developmentType:'Tipos de desarrollo',
+                units:'Unidades de Ejecución',
+                values:'Valores'
+            },
         },
-        logOut:'Cerrar sesión',
     },
     //login
     login:{
