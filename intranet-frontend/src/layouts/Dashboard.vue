@@ -15,7 +15,7 @@
         width="320"
         color="#001021" 
         :mini-variant.sync="mini" 
-        mini-variant-width="76"
+        mini-variant-width="70"
       >
         <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"></LateralMenuIcon>
       </v-navigation-drawer>
@@ -63,7 +63,7 @@ export default {
   },
   computed: {
     responsiveMargin() {
-      return (this.mini || window.innerWidth < 1264) ? "76" : "320"
+      return (this.mini || window.innerWidth < 1264) ? "70" : "320"
     },
     elevatedMenuBar() {
       return !this.mini && window.innerWidth < 1264
