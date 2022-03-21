@@ -1393,7 +1393,7 @@ export default {
 
       this.workTeam = this.workTeamSelected
       this.proyectoDTO.equiposTrabajo = this.workTeam
-      if (this.proyectoDTO.proyecto.idCiaRT!==undefined || this.proyectoDTO.proyecto.idCiaRT !== null){
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
         let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT===-1){
