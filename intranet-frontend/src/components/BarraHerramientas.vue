@@ -113,38 +113,39 @@ export default {
     user:{type:Object, required: true}
   },
   data () {
-<<<<<<< HEAD
     return {
-      themeSwitch: false
-=======
-    return {}
-  },
-  computed:{
-    responsiveImage(){
-      return (window.innerWidth >= 1264)
->>>>>>> e3717b1767dcd1a13d3c6721975e5eb3f3758c73
+      themeSwitch: false,
     }
   },
-  methods: {
-    /**
-     * Sale de la sesión del usuario
-     */
-    toHome () {
-      this.goHome()
+    computed:{
+      responsiveImage()
+      {
+        return (window.innerWidth >= 1264)
+      }
     },
-    miniSwitch() {
-      //this.hoverableMenu = !this.hoverableMenu
-      this.mini = !this.mini
-      this.switchMini()
+    methods: {
+      /**
+       * Sale de la sesión del usuario
+       */
+      toHome()
+      {
+        this.goHome()
+      },
+      miniSwitch()
+      {
+        //this.hoverableMenu = !this.hoverableMenu
+        this.mini = !this.mini
+        this.switchMini()
+      },
+      // themeChange(){
+      //   this.$vuetify.theme.dark = !this.$vuetify.theme.dark
+      // },
+      logout()
+      {
+        this.logOut()
+      },
     },
-    // themeChange(){
-    //   this.$vuetify.theme.dark = !this.$vuetify.theme.dark
-    // },
-    logout() {
-      this.logOut()
-    },
-  },
-}
+  }
 </script>
 <style lang="scss">
 .v-list-item__title {
