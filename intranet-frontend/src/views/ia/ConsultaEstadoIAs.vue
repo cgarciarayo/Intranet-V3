@@ -14,7 +14,8 @@
           <v-row>
             <!-- Fecha inicio -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-menu
                   class="px-4 ma-4"
@@ -56,7 +57,8 @@
 
             <!-- Fecha fin -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-menu
                   ref="menuFechaFin"
@@ -99,7 +101,8 @@
 
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-text-field
                   :value="selectedEmpleadosIds.join(', ')"
@@ -125,7 +128,8 @@
             </v-col>
             <!-- Campo de texto para buscar manager -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-text-field
                   :value="managerSelectedIds"
@@ -150,7 +154,8 @@
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-text-field
                   :value="rTSelectedIds"
@@ -175,7 +180,8 @@
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-select
                   :items="estadosImputaciones"
@@ -187,63 +193,63 @@
           </v-row>
           <v-row>
             <v-col
-              cols="4"
+              cols="12"
               class="text-body-2 justify-end"
             >
               <v-row>
-                <v-col cols="4" class="red--text">
+                <v-col cols="12" sm="12" md="2" lg="1"  class="red--text">
                   Pendiente:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   No existe IA o algún día con 0 horas.
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="4" class="red--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
                   Rechazado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   IA rechazado por PL/Validador/Manager.
                 </v-col>
               </v-row>
             </v-col>
             <v-col
-                cols="4"
+                cols="12"
                 class="text-body-2"
             >
               <v-row>
-                <v-col cols="4" class="blue--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
                   Completado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
                   IA a la espera de ser validado.
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="4" class="blue--text">
+                <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
                   Modificado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   IA modificado después de un rechazo a la espera de ser validado.
                 </v-col>
               </v-row>
             </v-col>
             <v-col
-                cols="4"
+                cols="12"
                 class="text-body-2"
             >
               <v-row>
-                <v-col cols="4" class="green--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
                   Validado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   IA validado por PL/Validador y Manager.
                 </v-col>
               </v-row>
             </v-col>
           </v-row>
           <v-row>
-            <v-col class="text-right">
+            <v-col>
               <!-- Botones de buscar y exportar-->
               <v-btn
                   class="px-3 ma-3"

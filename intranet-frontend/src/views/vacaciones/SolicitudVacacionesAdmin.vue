@@ -15,7 +15,7 @@
     <div class="ma-5" >
       <v-container fluid>
         <v-row>
-          <v-col cols="9">
+          <v-col cols="12" sm="12" md="9">
 
             <!-- Card del listado de solicitud de vacaciones -->
             <v-card v-show="!isCalendarLoaded" tile>
@@ -239,11 +239,11 @@
 
           </v-col>
 
-          <v-col cols="3">
+          <v-col cols="12" sm="12" md="3">
 
             <!-- Cards de contadores de vacaciones -->
             <v-card class="text-center">
-              <v-card-title style="font-size:3ex" class="justify-center">
+              <v-card-title style="font-size:2.2ex" class="justify-center">
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
               <v-tooltip top :max-width="300">
@@ -254,8 +254,8 @@
                       v-bind="attrs"
                       v-on="on"
                   >
-                    <span style="font-size:10ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado) }}</span>
-                    <span style="font-size:5ex; color:gray">/{{ diasVacacionesTotal }}</span>
+                    <span style="font-size:7ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado) }}</span>
+                    <span style="font-size:3ex; color:gray">/{{ diasVacacionesTotal }}</span>
                   </v-card-text>
                 </template>
                 <span>{{ $t('lVacationDaysExplanation') }}</span>
@@ -270,11 +270,11 @@
               </v-progress-circular>
             </v-card>
             <v-card class="text-center">
-              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+              <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
               <v-card-text  v-show="diasVacacionesTotal>=0">
-                <span style="font-size:10ex">{{ diasVacacionesPasado }}</span>
+                <span style="font-size:7ex">{{ diasVacacionesPasado }}</span>
               </v-card-text>
               <v-progress-circular
                   v-show="diasVacacionesPasado<0"
@@ -286,11 +286,11 @@
               </v-progress-circular>
             </v-card>
             <v-card class="text-center">
-              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+              <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
               </v-card-title>
               <v-card-text  v-show="diasVacacionesTotal>=0">
-                <span style="font-size:10ex">{{ diasVacacionesPresente }}</span>
+                <span style="font-size:7ex">{{ diasVacacionesPresente }}</span>
               </v-card-text>
               <v-progress-circular
                   v-show="diasVacacionesPresente<0"
@@ -302,11 +302,11 @@
               </v-progress-circular>
             </v-card>
             <v-card class="text-center">
-              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+              <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
               </v-card-title>
               <v-card-text v-show="fechaCaducidad>=0">
-                <span style="font-size:10ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
+                <span style="font-size:7ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
               </v-card-text>
               <v-progress-circular
                   v-show="!fechaCaducidad<0"

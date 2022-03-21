@@ -29,7 +29,7 @@
 
                     <v-row >
                       <!-- Direccion -->
-                      <v-col cols="9">
+                      <v-col cols="12" sm="9">
                         <v-text-field
                             v-model.trim="editedHabitual.direccion"
                             :rules="[rules.validations.required, rules.length100ValidationMax]"
@@ -42,7 +42,7 @@
                       </v-col>
 
                       <!-- Codigo Postal -->
-                      <v-col cols="3">
+                      <v-col cols="12" sm="3">
                         <v-text-field
                             v-model.trim="editedHabitual.codigoPostal"
                             :rules="[rules.validations.required]"
@@ -57,7 +57,7 @@
 
                     <v-row>
                       <!-- Pais -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
                             item-text="nombre"
                             item-value="idPais"
@@ -70,7 +70,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Provincia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
                             item-text="nombre"
                             item-value="idProvincia"
@@ -83,7 +83,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Localidad -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
                             v-model.trim="editedHabitual.localidad"
                             :rules="[rules.validations.required, rules.length20ValidationMax]"
@@ -126,7 +126,7 @@
 
                     <v-row>
                       <!-- Codigo Postal -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
                             v-model.trim="editedProvisonal.codigoPostal"
                             :rules="[rules.validations.required]"
@@ -138,7 +138,7 @@
                         ></v-text-field>
                       </v-col>
                       <!-- Fecha Inicio Estancia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-menu
                             class="px-4 ma-4"
                             ref="menuFechaInicio"
@@ -175,7 +175,7 @@
                         </v-menu>
                       </v-col>
                       <!-- Fecha Fin Estancia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-menu
                             class="px-4 ma-4"
                             ref="menuFechaFin"
@@ -215,7 +215,7 @@
 
                     <v-row>
                       <!-- Pais -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
                             item-text="nombre"
                             item-value="idPais"
@@ -228,7 +228,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Provincia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
                             item-text="nombre"
                             item-value="idProvincia"
@@ -241,7 +241,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Localidad -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
                             v-model.trim="editedProvisonal.localidad"
                             :rules="[rules.validations.required, rules.length20ValidationMax]"

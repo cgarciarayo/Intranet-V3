@@ -63,6 +63,7 @@
                     :no-data-text="$t('tNoDataAvailable')"
                     :expanded.sync="expanded"
                     show-expand
+                    mobile-breakpoint="800"
                     item-key="solicitudesVacaciones.idSolicitudVacaciones"
                 >
                   <!-- Personalización de columna de acciones con el boton de baja-->
