@@ -35,6 +35,7 @@ public class EmailService {
     private static final String LOG_MAIL_VACATION_REJECTED = "[{}] Preparing to send rejected holidays email [{}]";
     private static final String LOG_MAIL_BANK_ACCOUNT_CHANGED = "[{}] Preparing to send bank account changed email [{}]";
     private static final String LOG_MAIL_PROJECT_ALARM = "[{}] Preparing to send project alarm [{}]";
+    private static final String LOG_MAIL_CRON_SIGNINGS = "[{}] Preparing to send cron notice[{}]";
     private static final String LOG_MAIL_CRON_HOLIDAYS = "[{}] Preparing to send cron holidays notice[{}]";
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
@@ -375,14 +376,43 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void cronFichajes(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send cron notice[{}]", trId, email);
-        TagCronFichajes cronFichajes = new TagCronFichajes(body, subject);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, cronFichajes);
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
+    /**
+     * Método para enviar los correos de avisos relativos al cron de fichajes
+     *
+     * @param trId        identificador de la operacion
+     * @param emp         empleado que ha solicitado las vacaciones
+     * @param horas       horas de overtime
+     * @param fechaLimite fecha limite de ficaje
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void cronFichajes(String trId, EmEmpleados emp, Integer horas, String fechaLimite, boolean cutOff) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+        String idCia = emp.getIdCiaEmpleado().toString();
+        MailBean mailBean;
+        // Correo por overtime
+        if (!cutOff) {
+            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(1));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
+        // Correo por cut off
+        else {
+            // Correo a empleado
+            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(1));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+            // Correo a manager
+            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(0));
+            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
+            log.debug(LOG_MAIL_BODY_GENERATED, trId);
+            mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
+            log.debug(LOG_MAIL_SENT, trId);
+        }
     }
 
     /**
@@ -393,7 +423,7 @@ public class EmailService {
      * @throws MessagingException
      */
     public void cronVacaciones(String trId, String operacion) throws MessagingException {
-        List<String> to = Arrays.asList("amrubio@futurespace.es");//env.getProperty(ENV_MAIL_RRHH));
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
         MailBean mailBean;
         switch (operacion) {
             case CRON_VACACATION_REMINDER:
@@ -472,6 +502,15 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
+    /**
+     * Envia correos correspondientes a la validacion de solicitudes de sobreesfuerzo
+     *
+     * @param trId            identificador de la operacion
+     * @param ss              solicitud de sobresfuerzo
+     * @param emp             empleado que ha solicitado las vacaciones
+     * @param man             manager del empleado solicitante
+     * @throws MessagingException Si falla el envio de correos
+     */
     public void solicitudSobreesfuerzoValidada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
         List<String> to = Arrays.asList(man.getEmail(), emp.getEmail());
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
@@ -484,6 +523,15 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
+    /**
+     * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
+     *
+     * @param trId            identificador de la operacion
+     * @param ss              solicitud de sobresfuerzo
+     * @param emp             empleado que ha solicitado las vacaciones
+     * @param man             manager del empleado solicitante
+     * @throws MessagingException Si falla el envio de correos
+     */
     public void solicitudSobreesfuerzoRechazada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
         List<String> to = Arrays.asList(man.getEmail(), emp.getEmail());
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
