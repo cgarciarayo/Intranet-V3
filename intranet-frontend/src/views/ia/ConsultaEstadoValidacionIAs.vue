@@ -14,8 +14,7 @@
           <v-row>
             <!-- Fecha inicio -->
             <v-col
-              cols="6"
-              md="2">
+                cols="12" sm="6" md="2">
               <v-menu
                   class="px-4 ma-4"
                   ref="menuFechaInicio"
@@ -52,8 +51,7 @@
             </v-col>
             <!-- Fecha fin -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm="6" md="2">
               <v-menu
                   ref="menuFechaFin"
                   v-model="modalFin"
@@ -91,8 +89,7 @@
             </v-col>
             <!-- Campo de texto para buscar manager -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm="6" md="3">
               <v-text-field
                   :value="managerSelectedIds"
                   type="text" clearable
@@ -116,8 +113,7 @@
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm="6" md="4">
               <v-text-field
                   :value="rTSelectedIds"
                   type="text" clearable

@@ -13,7 +13,7 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm ="6" md="4">
               <v-menu
                   class="px-4 ma-4"
                   ref="menuFechaInicio"
@@ -48,7 +48,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm ="6" md="4">
               <v-menu
                   ref="menuFechaFin"
                   v-model="modalFin"
@@ -84,8 +84,7 @@
 
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm ="6" md="4">
               <v-text-field
                   :value="selectedEmpleadosIds.join(', ')"
                   :label="$t('tSelectEmployee')"
@@ -110,8 +109,7 @@
             </v-col>
             <!-- Campo de texto para buscar manager -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm ="6" md="4">
               <v-text-field
                   :value="managerSelectedIds"
                   type="text" clearable
@@ -135,8 +133,7 @@
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm ="6" md="4">
               <v-text-field
                   :value="rTSelectedIds"
                   type="text" clearable
@@ -160,8 +157,7 @@
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12" sm ="6" md="4">
               <v-text-field
                   :value="unidadesEjecucionSelectedIds"
                   :label="$t('tSelectExecutionUnit')"

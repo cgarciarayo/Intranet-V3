@@ -116,6 +116,7 @@
             :options.sync="optionsTable"
             :server-items-length="optionsTable.totalItems"
             :loading="showLoading"
+            mobile-breakpoint="800"
             @update:page="this.getProjects"
             @update:items-per-page="this.getProjects"
             @update:sort-by="this.getProjects"

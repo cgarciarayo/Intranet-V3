@@ -14,7 +14,8 @@
           <v-row>
             <!-- Fecha inicio -->
             <v-col
-              cols="6"
+              cols="12"
+              sm="6"
               md="2">
               <v-menu
                   class="px-4 ma-4"
@@ -53,7 +54,8 @@
 
             <!-- Fecha fin -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-menu
                   ref="menuFechaFin"
@@ -93,7 +95,9 @@
 
             <!-- Campo de texto para buscar proyecto -->
             <v-col
-                cols="6"
+
+                cols="12"
+                sm="6"
                 md="3">
               <v-text-field
                   :value="projectSelectedIds"
@@ -118,7 +122,9 @@
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col
-                cols="6"
+
+                cols="12"
+                sm="6"
                 md="2">
               <v-text-field
                   :value="executionUnitSelectedIds"

@@ -40,6 +40,7 @@
                   :footer-props="footerProps"
                   show-expand
                   item-key="solicitudesVacaciones.idSolicitudVacaciones"
+                  mobile-breakpoint="800"
                   @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
               >
                 <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -114,6 +115,7 @@
                 style="border: none !important;"
                 show-expand
                 item-key="idSolicitudVacaciones"
+                mobile-breakpoint="700"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
               <template v-slot:[`item.empleado`]="{item}">
@@ -230,6 +232,7 @@
             </template>
           </v-row>
           <v-row>
+            <v-col>
             <v-btn
                 class="ma-5"
                 color="secondary"
@@ -237,7 +240,9 @@
             >
               {{ $t('bCancel') }}
             </v-btn>
+            </v-col>
             <v-spacer></v-spacer>
+            <v-col>
             <v-btn
                 class="ma-5"
                 color="secondary"
@@ -245,6 +250,7 @@
             >
               {{ $t('bReject') }}
             </v-btn>
+
             <v-btn
                 class="ma-5"
                 color="primary"
@@ -252,6 +258,7 @@
             >
               {{ $t('bValidate') }}
             </v-btn>
+            </v-col>
           </v-row>
         </v-card-text>
       </v-card>

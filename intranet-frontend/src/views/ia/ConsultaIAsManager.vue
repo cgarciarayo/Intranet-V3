@@ -82,7 +82,9 @@
           </v-col>
 
           <!-- Campo de texto para buscar empleados -->
-          <v-col cols="6" md="3">
+          <v-col cols="12"
+                 sm="6"
+                 md="3">
             <v-text-field
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('tSelectEmployee')"
@@ -111,7 +113,9 @@
             </empleado-selector>
           </v-col>
           <!-- Campo de texto para buscar proyecto -->
-          <v-col cols="6" md="3">
+          <v-col cols="12"
+                 sm="6"
+                 md="3">
             <v-text-field
               :value="selectedProjectsIds"
               type="text"
@@ -137,7 +141,9 @@
             </proyecto-selector>
           </v-col>
           <!-- Campo de texto para buscar unidad de ejecución -->
-          <v-col cols="6" md="2">
+          <v-col cols="12"
+                 sm="6"
+                 md="2">
             <v-text-field
               :value="unidadesEjecucionSelectedIds"
               type="text"
@@ -161,32 +167,36 @@
             >
             </UnidadesEjecucionSelector>
           </v-col>
-        </v-row>
-        <!-- Botones de buscar y exportar -->
-        <v-btn
-          class="px-3 ma-3"
-          right
-          @click="searchIAs"
-          color="primary"
-          :disabled="!fechaFin || !fechaInicio"
-          >{{ $t("bSearch") }}</v-btn
-        >
 
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
+          <v-col cols="12" sm="6">
+            <!-- Botones de buscar y exportar -->
             <v-btn
-              class="px-3 ma-3"
-              right
-              :loading="dialogLoadSpinner"
-              v-bind="attrs"
-              v-on="on"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bExport") }}</v-btn
+                class="px-3 ma-3"
+                right
+                @click="searchIAs"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{ $t("bSearch") }}</v-btn
             >
-          </template>
-          <span>{{ $t("ttExcelExport") }}</span>
-        </v-tooltip>
+
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    class="px-3 ma-3"
+                    right
+                    :loading="dialogLoadSpinner"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{ $t("bExport") }}</v-btn
+                >
+              </template>
+              <span>{{ $t("ttExcelExport") }}</span>
+            </v-tooltip>
+          </v-col>
+        </v-row>
+
       </v-card>
     </v-form>
     <v-card

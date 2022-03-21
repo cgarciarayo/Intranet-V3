@@ -96,7 +96,8 @@
 
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="3">
               <v-text-field
                   :value="selectedIds.join(', ')"
@@ -120,7 +121,8 @@
             </v-col>
 
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="2">
               <v-autocomplete
                   v-model="selectEstado"
