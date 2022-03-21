@@ -28,14 +28,6 @@
       <v-toolbar-items class="mx-2">
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-btn @click="darkThemeOn()" icon v-bind="attrs" v-on="on">
-              <v-icon>mdi-compare</v-icon>
-            </v-btn>
-          </template>
-          <span>{{$t('menu.tooltips.darkLight')}}</span>
-        </v-tooltip>
-        <v-tooltip bottom>
-          <template v-slot:activator="{ on, attrs }">
             <v-btn icon v-bind="attrs"
                    v-on="on">
               <v-badge bordered color="green" dot
@@ -94,15 +86,18 @@
         </v-tooltip>
       </v-toolbar-items>
     </v-app-bar>
+    <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" :user="user"/>
   </v-div>
 </template>
 
 <script>
 
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
+import Perfil from "@/components/Perfil";
 export default {
   components: {
-    FichajesOnline
+    FichajesOnline,
+    Perfil
   },
   props:{
     menu:{type: Array, required: true},
@@ -111,7 +106,8 @@ export default {
   },
   data () {
     return {
-      themeSwitch: false
+      themeSwitch: false,
+      isMyAccountOpened:false
     }
   },
   computed:{
@@ -131,7 +127,15 @@ export default {
     },
     miniSwitch(){
       this.$emit('miniSwitch')
-    }
+    },
+    // My accounts Settings
+    openMyAccount() {
+      this.isMyAccountOpened = true
+    },
+    // Close my accounts Settings
+    closeMyAccount() {
+      this.isMyAccountOpened = false
+    },
   }
 }  
 </script>

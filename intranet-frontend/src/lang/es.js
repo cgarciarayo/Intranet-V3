@@ -554,6 +554,14 @@ const messages = {
     bYes: 'Sí',
     //menu
     menu: {
+        profile:{
+            activity:'Actividad',
+            notifications:'Notificaciones',
+            dashboard:' Dashboard',
+            settings:'Ajustes',
+            profile:'Perfil',
+            theme:'Tema Oscuro',
+        },
         tooltips:{
           notifications:'Notificaciones',
           messages:'Mensajes',
