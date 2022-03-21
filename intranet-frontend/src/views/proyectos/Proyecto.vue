@@ -97,7 +97,7 @@
                       <clientsSelector
                           :dialogListaClientes.sync="dialogListaClientes"
                           :clientSelected.sync="cliente"
-                          :singleSelection="true"
+                          :singleSelect="true"
                           @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"
@@ -122,7 +122,7 @@
                       <clientsSelector
                           :dialogListaClientes.sync="dialogListaClientes"
                           :clientSelected.sync="cliente"
-                          :singleSelection="true"
+                          :singleSelect="true"
                           @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"

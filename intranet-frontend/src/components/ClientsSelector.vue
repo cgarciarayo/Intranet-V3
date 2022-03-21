@@ -158,7 +158,7 @@ export default {
   watch:{
 
     clientSelected: function(){
-      if(this.singleSelection) {
+      if(this.singleSelect) {
         this.beforeSelectedCliente[0] = this.selectedClient[0] = this.clientSelected
       }
       else {
