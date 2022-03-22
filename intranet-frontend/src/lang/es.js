@@ -721,7 +721,7 @@ const messages = {
                 }
             },
             maintenance:{
-                title:'Mantenimeinto de la intranet',
+                title:'Mantenimiento Intranet',
                 communication:{
                     title:'Comunicación',
                     videos:'Videos',

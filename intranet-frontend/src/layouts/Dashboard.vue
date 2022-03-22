@@ -6,12 +6,12 @@
     </v-container>
     <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
       <v-navigation-drawer 
-        :class="{ 'mt-14': true, 'pt-8': true, 'rightShadow': elevatedMenuBar }" 
+        :class="{'pt-6': true, 'rightShadow': elevatedMenuBar }" 
         v-model="drawer" 
         clipped 
         permanent 
-        fixed
-        width="320"
+        app
+        width="300"
         color="#001021" 
         :mini-variant.sync="mini" 
         mini-variant-width="70"
@@ -62,7 +62,7 @@ export default {
   },
   computed: {
     responsiveMargin() {
-      return (this.mini || window.innerWidth < 1264) ? "70" : "320"
+      return (this.mini || window.innerWidth < 1264) ? "70" : "300"
     },
     elevatedMenuBar() {
       return !this.mini && window.innerWidth < 1264

@@ -475,7 +475,7 @@
     </v-list-group>
     <v-list-item>
       <v-list-item-icon class="mx-0"><v-icon dense color="primary">mdi-logout</v-icon></v-list-item-icon>
-      <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.logOut") }}</v-list-item-title>
+      <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.tooltips.logOut") }}</v-list-item-title>
     </v-list-item>
     <v-divider style="color:white" inset dark></v-divider>
   </v-list>
