@@ -128,6 +128,7 @@ export default {
       this.$vuetify.theme.dark = !this.$vuetify.theme.dark
     },
     logout() {
+      this.$vuetify.theme.dark=false
       this.$router.push('/')
     },
     miniSwitch(){

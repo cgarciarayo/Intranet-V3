@@ -20,6 +20,7 @@
           <v-switch
               color="primary"
               input-value="false"
+              inset
           >
           </v-switch>
         </v-list-item>
@@ -57,6 +58,7 @@
               v-model="themeSwitch"
               input-value="false"
               @change="darkThemeOn"
+              inset
           >
           </v-switch>
         </v-list-item>

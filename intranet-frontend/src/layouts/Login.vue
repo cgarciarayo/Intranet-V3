@@ -199,7 +199,7 @@
   .titleLogin{
     position: relative;
     top: 0;
-    padding: 60px 0px 0px 0px;
+    padding: 40px 0px 0px 0px;
   }
   .icon{
     background-color: #026fc1;
