@@ -13,11 +13,9 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import javax.mail.MessagingException;
@@ -28,7 +26,6 @@ import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
-import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 
 
 /** Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto) */
@@ -46,7 +43,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private final EmpleadosRepository empleadosRepository;
 
-    private final MailSender mailSender;
 
     private final EmailService emailService;
 
@@ -54,11 +50,10 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     public EquiposTrabajoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
                                      ProyectoRepository proyectoRepository,
                                      EmpleadosRepository empleadosRepository,
-                                     @Qualifier("smtpMailSender") MailSender mailSender, EmailService emailService){
+                                     EmailService emailService){
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.proyectoRepository = proyectoRepository;
         this.empleadosRepository = empleadosRepository;
-        this.mailSender = mailSender;
         this.emailService = emailService;
     }
 
@@ -67,7 +62,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosList - empleados que forman parte del equipo de trabajo
      * @param idProyecto - id de proyecto
      */
-    public void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException {
+    public void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException, MessagingException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -79,7 +74,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 createWorkTeam(empleado, proyecto);
             }
 
-        } catch (Exception e){
+        } catch (MessagingException e){
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
@@ -91,7 +86,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosNuevos - empleados que forman parte del equipo de trabajo
      * @param idProyecto - id de proyecto
      */
-    public void updateEquipoTrabajo(List<EmEmpleados> empleadosNuevos, Integer idProyecto) throws IntranetException {
+    public void updateEquipoTrabajo(List<EmEmpleados> empleadosNuevos, Integer idProyecto) throws IntranetException, MessagingException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try{
@@ -120,7 +115,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 if(!encontrado) equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto());
             }
 
-        } catch (Exception e){
+        } catch (MessagingException e){
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
@@ -155,7 +150,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-    private void createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) throws IntranetException {
+    private void createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) throws MessagingException {
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         equipoTrabajo.setEmpleado(empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()));
@@ -167,31 +162,9 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         equiposTrabajoRepository.save(equipoTrabajo);
 
-        sendNotificationAssignedAsWorkTeam(empleado, proyecto.getIdProyecto());
+        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
     }
 
-    private void sendNotificationAssignedAsWorkTeam(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto) throws IntranetException{
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        String subject = String.format(EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_SUBJECT, idProyecto);
-        String body = String.format(EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_BODY, idProyecto,
-                proyecto.getNombre());
-        try {
-            log.info("[{}] - Sending notification email, employee {} assigned as workteam for project {}",userLogged,
-                    empleado.getIdCiaEmpleado(),idProyecto);
-
-            emailService.avisoAsignacion(userLogged, empleado.getEmail(), subject, body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 
     /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -209,8 +182,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         log.info("[{}] - Validation of workteam for project {} has been started",userLogged,proyecto.getIdProyecto());
 
         validateProyecto(proyecto.getIdProyecto(), userLogged);
-
-        PrProyectos proyectoAntiguo = proyectoRepository.getProyectoById(proyecto.getIdProyecto());
 
         if(proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null){
             log.error("[{}] any date is null. Throwing {}",

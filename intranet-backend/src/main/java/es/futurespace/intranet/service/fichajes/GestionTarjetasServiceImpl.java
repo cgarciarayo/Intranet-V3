@@ -13,7 +13,6 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.json.simple.JSONArray;
@@ -21,7 +20,6 @@ import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -61,8 +59,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final String PERMANENT_NUMBER = "1";
     private static final String KEY = "Bar12345Bar12345";
     private static final String PROPERTIES_PREFIX = "AccessControll.";
-    private static final String ERROR_CARDS_MATCH = "cards not match";
-    private static final String ERROR_SIGNS_RASPBERRY = "get signs from raspberry";
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosRepository empleadosRepository;
@@ -1222,7 +1218,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             iteracion++;
         }
         if (listaErroresDetectados.length() > 1) {
-            emailService.avisoTarjetasError(userLogged, listaErroresDetectados.toString(), ERROR_CARDS_MATCH);
+            emailService.avisoTarjetasErrorCardsMatch(userLogged, listaErroresDetectados.toString());
         }
 
     }
@@ -1452,7 +1448,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
         if (raspDondeHaFallado.length() > 0) {
-            emailService.avisoTarjetasError(userLogged, raspDondeHaFallado, ERROR_SIGNS_RASPBERRY);
+            emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
             this.mantenimientoFichajesRepository.update(fechaHoraActual, 1);
         }

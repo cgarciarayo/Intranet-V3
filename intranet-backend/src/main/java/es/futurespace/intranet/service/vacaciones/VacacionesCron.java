@@ -36,10 +36,6 @@ class VacacionesCron {
 
     private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
 
-    private static final String REMINDER = "reminder";
-    private static final String SUCCESS = "success";
-    private static final String ERROR = "error";
-
     private static final String USER_LOGGED = "FUTURE SPACE";
     private static final Integer USER_UIDCIA = 0;
 
@@ -132,7 +128,7 @@ class VacacionesCron {
 
         try {
             log.info("[{}] Sending mail to RRHH on {} to remind setting the vacation days and expiration date for the next year", USER_LOGGED, LocalDate.now());
-            emailService.cronVacaciones(USER_LOGGED, REMINDER);
+            emailService.cronVacacionesReminder(USER_LOGGED);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
@@ -150,7 +146,7 @@ class VacacionesCron {
         try {
             log.info("[{}] Updating all vacation days counters of all employees on {} ", USER_LOGGED, LocalDate.now());
             empleadosRepository.updateVacationDaysCountersNewYear(USER_UIDCIA);
-            emailService.cronVacaciones(USER_LOGGED, SUCCESS);
+            emailService.cronVacacionesSuccess(USER_LOGGED);
 
         } catch (MessagingException e) {
             log.error("[{}] Unable to send confirmation mail to RRHH", USER_LOGGED);
@@ -162,7 +158,7 @@ class VacacionesCron {
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
 
             try {
-                emailService.cronVacaciones(USER_LOGGED, ERROR);
+                emailService.cronVacacionesError(USER_LOGGED);
 
             } catch (MessagingException messagingException) {
                 log.error("[{}] Unable to send error mail to RRHH", USER_LOGGED);

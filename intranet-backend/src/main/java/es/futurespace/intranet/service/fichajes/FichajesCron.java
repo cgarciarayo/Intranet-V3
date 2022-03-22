@@ -574,7 +574,7 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                emailService.cronFichajes(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)), true);
+                emailService.cronFichajesCutOff(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
                 log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
@@ -589,7 +589,7 @@ public class FichajesCron {
 
             if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                emailService.cronFichajes(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)), false);
+                emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
                 log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
             }
@@ -608,7 +608,7 @@ public class FichajesCron {
                                 notificationThreshold + (n * notificationPeriod) + ((float) differenceOfCronChecksInSeconds / 3600))) {
                     if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
                         log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
-                        emailService.cronFichajes(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)), false);
+                        emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                     } else {
                         log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                     }

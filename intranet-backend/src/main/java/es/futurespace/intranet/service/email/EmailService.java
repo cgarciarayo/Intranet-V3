@@ -39,17 +39,11 @@ public class EmailService {
     private static final String LOG_MAIL_CRON_SIGNINGS = "[{}] Preparing to send cron notice[{}]";
     private static final String LOG_MAIL_CRON_HOLIDAYS = "[{}] Preparing to send cron holidays notice[{}]";
     private static final String LOG_MAIL_CARD_NOTIFICATION = "[{}] Preparing to send card notice[{}]";
+    private static final String LOG_MAIL_ASSIGMENT_NOTIFICATION = "[{}] Preparing to send assigment notice[{}]";
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
-
-    private static final String CRON_VACACATION_REMINDER = "reminder";
-    private static final String CRON_VACACATION_SUCCESS = "success";
-    private static final String CRON_VACACATION_ERROR = "error";
-
-    private static final String ERROR_CARDS_MATCH = "cards not match";
-    private static final String ERROR_SIGNS_RASPBERRY = "get signs from raspberry";
 
     private final MailSender mailSender;
     private final Environment env;
@@ -382,7 +376,7 @@ public class EmailService {
     }
 
     /**
-     * Método para enviar los correos de avisos relativos al cron de fichajes
+     * Método para enviar los correos de avisos de overtime de conexión online
      *
      * @param trId        identificador de la operacion
      * @param emp         empleado que ha solicitado las vacaciones
@@ -390,71 +384,87 @@ public class EmailService {
      * @param fechaLimite fecha limite de ficaje
      * @throws MessagingException Si falla el envio de correos
      */
-    public void cronFichajes(String trId, EmEmpleados emp, Integer horas, String fechaLimite, boolean cutOff) throws MessagingException {
+    public void cronFichajesOvertime(String trId, EmEmpleados emp, Integer horas, String fechaLimite) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar los correos de avisos de desconexión online tras superar el overtime permitido
+     *
+     * @param trId        identificador de la operacion
+     * @param emp         empleado que ha solicitado las vacaciones
+     * @param horas       horas de overtime
+     * @param fechaLimite fecha limite de ficaje
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void cronFichajesCutOff(String trId, EmEmpleados emp, Integer horas, String fechaLimite) throws MessagingException {
         List<String> to = Arrays.asList(emp.getManager().getEmail(), emp.getEmail());
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
         String idCia = emp.getIdCiaEmpleado().toString();
         MailBean mailBean;
-        // Correo por overtime
-        if (!cutOff) {
-            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesOvertime(horas.toString(), fechaLimite));
-            log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LOG_MAIL_SENT, trId);
-        }
-        // Correo por cut off
-        else {
-            // Correo a empleado
-            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(1));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
-            log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LOG_MAIL_SENT, trId);
-            // Correo a manager
-            log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to.get(0));
-            mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
-            log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
-            log.debug(LOG_MAIL_SENT, trId);
-        }
+        log.debug(LOG_MAIL_CRON_SIGNINGS, trId, to);
+        // Correo a empleado
+        mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOff(horas.toString(), fechaLimite));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+        // Correo a manager
+        mailBean = MailTemplateLoader.generateBody(trId, new TagCronFichajesCutOffManager(empleado, idCia, horas.toString(), fechaLimite));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to.subList(0, 1), null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
     }
 
     /**
-     * Envia los correos para el cron de vacaciones
+     * Método para enviar un correo a RRHH para que establezca los dias de vacaciones
      *
-     * @param trId      identificador de la operacion
-     * @param operacion tipo de correo
+     * @param trId identificador de la operacion
      * @throws MessagingException
      */
-    public void cronVacaciones(String trId, String operacion) throws MessagingException {
+    public void cronVacacionesReminder(String trId) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
-        MailBean mailBean;
-        switch (operacion) {
-            case CRON_VACACATION_REMINDER:
-                log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearReminder());
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
-                break;
-            case CRON_VACACATION_SUCCESS:
-                log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearSuccess());
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
-                break;
-            case CRON_VACACATION_ERROR:
-                log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearError());
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
-                break;
-            default:
-                break;
-        }
+        log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearReminder());
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar un correo a RRHH para cuando la actualizacion de los contadores
+     * de vacaciones de los empleados ha tenido exito
+     *
+     * @param trId identificador de la operacion
+     * @throws MessagingException
+     */
+    public void cronVacacionesSuccess(String trId) throws MessagingException {
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
+        log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearSuccess());
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar un correo a RRHH para cuando la actualizacion de los contadores
+     * de vacaciones de los empleados ha sufrido algun error
+     *
+     * @param trId identificador de la operacion
+     * @throws MessagingException
+     */
+    public void cronVacacionesError(String trId) throws MessagingException {
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
+        log.debug(LOG_MAIL_CRON_HOLIDAYS, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagCronVacacionesNextYearError());
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
     }
 
     /**
@@ -475,71 +485,103 @@ public class EmailService {
     }
 
     /**
-     * Método para enviar un correo a RRHH cuando ha habido un error al eliminar una tarjeta
+     * Método para enviar un correo a RRHH cuando las tarjetas de fichajes de las raspberries
+     * no coinciden con las de BBDD
      *
-     * @param trId      identificador de la operacion
-     * @param error     informacion del error
-     * @param tipoError tipo de error sufrido
+     * @param trId  identificador de la operacion
+     * @param error informacion del error
      * @throws MessagingException
      */
-    public void avisoTarjetasError(String trId, String error, String tipoError) throws MessagingException {
+    public void avisoTarjetasErrorCardsMatch(String trId, String error) throws MessagingException {
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
-        MailBean mailBean;
-        switch (tipoError) {
-            case ERROR_CARDS_MATCH:
-                log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorCardsMatch(error));
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
-                break;
-            case ERROR_SIGNS_RASPBERRY:
-                log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorSingsRaspberry(error));
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
-                break;
-        }
-    }
-
-    public void avisoAsignacion(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send assigment notice[{}]", trId, email);
-        TagAvisoAsignacionProyecto tagAvisoAsignacionProyecto = new TagAvisoAsignacionProyecto(body, subject);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAvisoAsignacionProyecto);
+        log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorCardsMatch(error));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void avisoAsignacionValidador(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send assigment notice[{}]", trId, email);
-        TagAvisoAsignacionValidador tagAvisoAsignacionValidador = new TagAvisoAsignacionValidador(body, subject);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAvisoAsignacionValidador);
+    /**
+     * Método para enviar un correo a RRHH cuando ha habido un error en el volcado de fichajes de las raspberries
+     *
+     * @param trId  identificador de la operacion
+     * @param error informacion del error
+     * @throws MessagingException
+     */
+    public void avisoTarjetasErrorSignsRaspberry(String trId, String error) throws MessagingException {
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH));
+        log.debug(LOG_MAIL_CARD_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagAvisoTarjetaErrorSingsRaspberry(error));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void avisoRT(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send notification email, employee asigned as a RT [{}]", trId, email);
-        TagAsignacionRT tagAsignacionRT = new TagAsignacionRT(subject, body);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAsignacionRT);
+    /**
+     * Método para enviar correos de aviso al asignar un empleado al equipo de trabajo de un proyecto.
+     *
+     * @param trId identificador de la operacion
+     * @param emp  empleado asignado
+     * @param pro  proyecto al que se asigna
+     * @throws MessagingException
+     */
+    public void avisoAsignacion(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacion(pro.getIdProyecto().toString(), pro.getNombre()));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    public void avisoRC(String trId, String email, String subject, String body)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send notification email, employee asigned as a RC [{}]", trId, email);
-        TagAsignacionRC tagAsignacionRC = new TagAsignacionRC(subject, body);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAsignacionRC);
+    /**
+     * Método para enviar correos de aviso al asignar un empleado como validador de un proyecto.
+     *
+     * @param trId identificador de la operacion
+     * @param emp  empleado asignado
+     * @param pro  proyecto al que se asigna
+     * @throws MessagingException
+     */
+    public void avisoAsignacionValidador(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionValidador(pro.getIdProyecto().toString(), pro.getNombre()));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar correos de aviso al asignar un empleado como RT de un proyecto.
+     *
+     * @param trId identificador de la operacion
+     * @param emp  empleado asignado
+     * @param pro  proyecto al que se asigna
+     * @throws MessagingException
+     */
+    public void avisoRT(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionRT(pro.getIdProyecto().toString(), pro.getNombre()));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Método para enviar correos de aviso al asignar un empleado como RC de un proyecto.
+     *
+     * @param trId identificador de la operacion
+     * @param emp  empleado asignado
+     * @param pro  proyecto al que se asigna
+     * @throws MessagingException
+     */
+    public void avisoRC(String trId, EmEmpleados emp, PrProyectos pro) throws MessagingException {
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_ASSIGMENT_NOTIFICATION, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagProyectoAsignacionRC(pro.getIdProyecto().toString(), pro.getNombre()));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
     }
 
@@ -585,64 +627,5 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
-    /*
-    public void sendAltaEmail(String trId, AgrTCredenciales credenciales, String email, String empresaNombre)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send alta mail for email [{}] and nombreEmpresa [{}]", trId, email, empresaNombre);
-        long expirationDays = Long.parseLong(WebConfigCache.getSingletonConfig().getConfig(WebadmConfig.KEY_SECRET_EXPIRATION_DAYS.value));
-        credenciales.setApiSecret(Cypher.decryptDatabaseStr(credenciales.getApiSecret()));
-        LocalDateTime ldt = credenciales.getFechaGeneracion().toInstant().atZone(ZoneId.systemDefault())
-                .toLocalDateTime().plus(expirationDays, ChronoUnit.DAYS);
-        Date expirationDate = java.util.Date.from(ldt.atZone(ZoneId.systemDefault())
-                .toInstant());
-
-        String formattedDate = formatSpanishDate(expirationDate, DateTimePatternDef.SPANISH_EMAIL_DATETIME_FORMAT);
-        TagEmpresaAlta tagEmpresaAlta = new TagEmpresaAlta(empresaNombre, credenciales.getApiKey(),
-                credenciales.getApiSecret(), formattedDate);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagEmpresaAlta);
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
-    }
-
-    public void sendAltaEmail(String trId, AgrTUser user, String url)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send alta email for user {}", trId, user.getUserName());
-        //String formattedExpirationTokenDate = formatSpanishDate(user.getPasswordResetTokenExpirationDateTime(), DateTimePatternDef.SPANISH_EMAIL_DATETIME_FORMAT);
-        TagUsuarioAlta tagUsuarioAlta = new TagUsuarioAlta(user.getUserName(),
-                user.getUserLogin(),url,
-                formattedExpirationTokenDate);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagUsuarioAlta);
-
-
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        ////EmailSenderWrapper.send(trId, user.getUserEmail(), mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
-    }
-
-
-    public void sendCredencialesEmail(String trId, AgrTCredenciales credenciales, String email, String empresaNombre)
-            throws MessagingException {
-        log.debug("[{}] Preparing to send credenciales mail for email [{}] and nombreEmpresa [{}]", trId, email, empresaNombre);
-        String formattedDate = formatSpanishDate(credenciales.getFechaGeneracion(), DateTimePatternDef.SPANISH_EMAIL_DATETIME_FORMAT);
-        TagEmpresaEnvioCredenciales tagEmpresaEnvioCredenciales = new TagEmpresaEnvioCredenciales(empresaNombre, credenciales.getApiKey(),
-                Cypher.decryptDatabaseStr(credenciales.getApiSecret()), formattedDate);
-        //MailBean mailBean = MailTemplateLoader.generateBody(trId, tagEmpresaEnvioCredenciales);
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        ////EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
-    }
-
-    public void sendRecoveryPasswordEmail(String trId, AgrTUser user, String url) throws MessagingException{
-        log.debug("[{}] Preparing to send new credenciales mail for username [{}]", trId, user.getUserName());
-        String formattedTokenExpiryDate = formatSpanishDate(user.getPasswordResetTokenExpirationDateTime(), DateTimePatternDef.SPANISH_EMAIL_DATETIME_FORMAT);
-        TagUsuarioEnvioNuevasCredenciales tagUsuarioEnvioNuevasCredenciales = new TagUsuarioEnvioNuevasCredenciales(user.getUserLogin(),
-                user.getUserName(), url, formattedTokenExpiryDate, null);
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagUsuarioEnvioNuevasCredenciales);
-        log.debug(LOG_MAIL_BODY_GENERATED, trId);
-        //EmailSenderWrapper.send(trId, user.getUserEmail(), mailBean.getSubject(), mailBean.getBody());
-        log.debug(LOG_MAIL_SENT, trId);
-    }
-    */
 }
 
