@@ -500,7 +500,6 @@
 
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
@@ -510,7 +509,7 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
+
 
 export default {
   name: 'gestionProyectos',
