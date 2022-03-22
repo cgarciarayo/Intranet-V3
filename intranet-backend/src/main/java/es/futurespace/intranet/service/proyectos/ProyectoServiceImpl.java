@@ -17,15 +17,14 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -33,15 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
-
-import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
-import static es.futurespace.intranet.utils.definitions.MailConstants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
-
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
+
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+
 
 @Service
 public class ProyectoServiceImpl implements ProyectoService {
@@ -94,7 +92,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final TiposGestorDocumentalService tiposGestorDocumentalService;
 
-    private final MailSender mailSender;
+    private final EmailService emailService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
@@ -110,7 +108,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                 RentabilidadService rentabilidadService, OfertasService ofertasService,
                                 PedidosProyectoService pedidosProyectoService,
                                 TiposGestorDocumentalService tiposGestorDocumentalService,
-                                @Qualifier("smtpMailSender") MailSender mailSender, RolesEmpleadoRepository rolesEmpleadoRepository){
+                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository){
         this.env = env;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -128,7 +126,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.ofertasService = ofertasService;
         this.pedidosProyectoService = pedidosProyectoService;
         this.tiposGestorDocumentalService = tiposGestorDocumentalService;
-        this.mailSender = mailSender;
+        this.emailService = emailService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
 
     }
@@ -138,15 +136,16 @@ public class ProyectoServiceImpl implements ProyectoService {
      * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
      * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser
      * utilizado en el formulario de alta de proyecto
-     * @param idProyecto id del proyecto
+     *
+     * @param idProyecto  id del proyecto
      * @param usserLogged usuario que esta realizando la operación
      * @return el objeto ProyectosDTO generado
      */
-    public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException{
-        if (idProyecto==null){
+    public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException {
+        if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
         }
-        log.info("[{}] - Getting proyecto with code {}",usserLogged,
+        log.info("[{}] - Getting proyecto with code {}", usserLogged,
                 idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
@@ -156,10 +155,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setProyecto(proyecto);
 
         //Responsables y validadores
-        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
+        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
         proyectosDTO.setValidadores(new ArrayList<>());
-        if (!validadoresList.isEmpty()){
-            for (PrValidadores validador : validadoresList){
+        if (!validadoresList.isEmpty()) {
+            for (PrValidadores validador : validadoresList) {
                 proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
                         validador.getIdCiaEmpleado()));
             }
@@ -180,7 +179,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createProyecto", userLoggedIn);
@@ -189,11 +188,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Datos del proyecto
             validateProject(proyectosDTO);
-            if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
+            if (proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")) {
                 proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
                 proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
-            }
-            else{
+            } else {
                 proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
                 proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
             }
@@ -203,12 +201,12 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Validar responsables y validadores
             this.validateResponsableComercial(proyectosDTO.getProyecto());
-            if (proyectosDTO.getValidadores()!=null){
+            if (proyectosDTO.getValidadores() != null) {
                 this.validateResponsableTecnico(proyectosDTO.getProyecto());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
                 //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
-            }else {
+            } else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
@@ -235,24 +233,21 @@ public class ProyectoServiceImpl implements ProyectoService {
             EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
 
             //Enviar correo a los responsables
-            this.sendNotificationAssignedAsRT(responsableTecnico,
-                    proyectoCreado.getIdProyecto());
-            this.sendNotificationAssignedAsRC(responsableComercial,
-                    proyectoCreado.getIdProyecto());
+            emailService.avisoRT(userLoggedIn, responsableTecnico, proyectoCreado);
+            emailService.avisoRC(userLoggedIn, responsableComercial, proyectoCreado);
             return proyectosDTO;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
         }
-         catch (Exception e) {
-             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-             throw e;
-    }
 
     }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
@@ -304,14 +299,15 @@ public class ProyectoServiceImpl implements ProyectoService {
            //Gestionar Documentación
 
 
-           //Enviar correos a los responsables si corresponde
-           if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())){
-               this.sendNotificationAssignedAsRT(empleadosRepository.findByIdCiaEmpleado(
-                       proyectosDTO.getProyecto().getIdCiaRT()), idProyecto);
-           }
-            if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())){
-                this.sendNotificationAssignedAsRC(empleadosRepository.findByIdCiaEmpleado(
-                        proyectosDTO.getProyecto().getIdCiaRC()), idProyecto);
+            //Enviar correos a los responsables si corresponde
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+            if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
+                EmEmpleados rt = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                emailService.avisoRT(userLoggedIn, rt, proyecto);
+            }
+            if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
+                EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+                emailService.avisoRC(userLoggedIn, rc, proyecto);
             }
 
            return proyectosDTO;
@@ -325,6 +321,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
+     *
      * @return lista con los empleados
      */
     public List<EmEmpleados> getEmpleadosCanBeValidators(){
@@ -650,64 +647,8 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     @Override
     public List<PrProyectos> getHijos(Integer idProyecto){
-        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ()",SecurityUtils.getCurrentUserLogin(), idProyecto);
+        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ({})",SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
-    }
-
-    /**
-     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RT de un proyecto
-     * @param empleado el empleado en cuestión
-     * @param idProyecto el id del proyecto al que ha sido asignado
-     * @throws IntranetException si falla el envío del correo
-     */
-    private void sendNotificationAssignedAsRT(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
-            throws IntranetException{
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_SUBJECT, idProyecto);
-        String body = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_BODY, idProyecto,
-                proyecto.getNombre());
-        try {
-            log.info("[{}] - Sending notification email, employee {} assigned as RT for project {}",userLogged,
-                    empleado.getIdCiaEmpleado(),idProyecto);
-            mailSender.send(empleado.getEmail(), "",
-                    subject, body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        }
-    }
-
-    /**
-     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RC de un proyecto
-     * @param empleado el empleado en cuestión
-     * @param idProyecto el id del proyecto al que ha sido asignado
-     * @throws IntranetException si falla el envío del correo
-     */
-    private void sendNotificationAssignedAsRC(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
-            throws IntranetException{
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_SUBJECT, idProyecto);
-        String body = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_BODY, idProyecto,
-                proyecto.getNombre());
-        try {
-            log.info("[{}] - Sending notification email, employee {} assigned as RC for project {}",userLogged,
-                    empleado.getIdCiaEmpleado(),idProyecto);
-            mailSender.send(empleado.getEmail(), "",
-                    subject, body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        }
     }
 
     /**
