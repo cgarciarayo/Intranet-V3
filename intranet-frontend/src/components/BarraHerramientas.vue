@@ -60,7 +60,7 @@
                 <span>{{$t('menu.tooltips.signing')}}</span>
               </v-tooltip>
             </template>
-            <fichaje-menu :user="user"></fichaje-menu>
+            <fichaje-menu></fichaje-menu>
           </v-menu>
         <v-divider v-if="responsiveImage" class="mx-4" vertical></v-divider>
         <v-div max-height="30px" class="px-0 justify-end" max-width="800px">
@@ -148,9 +148,6 @@ export default {
     closeMyAccount() {
       this.isMyAccountOpened = false
     },
-    openSigning(){
-      this.isOpenSigning =true
-    }
   }
 }  
 </script>
