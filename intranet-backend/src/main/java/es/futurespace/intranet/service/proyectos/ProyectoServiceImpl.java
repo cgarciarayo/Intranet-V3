@@ -36,6 +36,11 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+
+
 @Service
 public class ProyectoServiceImpl implements ProyectoService {
 
@@ -103,7 +108,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                 RentabilidadService rentabilidadService, OfertasService ofertasService,
                                 PedidosProyectoService pedidosProyectoService,
                                 TiposGestorDocumentalService tiposGestorDocumentalService,
-                                RolesEmpleadoRepository rolesEmpleadoRepository){
+                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository){
         this.env = env;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -228,12 +233,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
 
             //Enviar correo a los responsables
-            this.sendNotificationAssignedAsRT(responsableTecnico,
-                    proyectoCreado.getIdProyecto());
-            this.sendNotificationAssignedAsRC(responsableComercial,
-                    proyectoCreado.getIdProyecto());
-            emailService.avisoRT(userLoggedIn, proyectosDTO.getProyecto().getResponsableTecnico(), proyectoCreado);
-            emailService.avisoRC(userLoggedIn, proyectosDTO.getProyecto().getResponsableComercial(), proyectoCreado);
+            emailService.avisoRT(userLoggedIn, responsableTecnico, proyectoCreado);
+            emailService.avisoRC(userLoggedIn, responsableComercial, proyectoCreado);
             return proyectosDTO;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -246,7 +247,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
@@ -646,64 +647,8 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     @Override
     public List<PrProyectos> getHijos(Integer idProyecto){
-        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ()",SecurityUtils.getCurrentUserLogin(), idProyecto);
+        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ({})",SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
-    }
-
-    /**
-     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RT de un proyecto
-     * @param empleado el empleado en cuestión
-     * @param idProyecto el id del proyecto al que ha sido asignado
-     * @throws IntranetException si falla el envío del correo
-     */
-    private void sendNotificationAssignedAsRT(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
-            throws IntranetException{
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_SUBJECT, idProyecto);
-        String body = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_BODY, idProyecto,
-                proyecto.getNombre());
-        try {
-            log.info("[{}] - Sending notification email, employee {} assigned as RT for project {}",userLogged,
-                    empleado.getIdCiaEmpleado(),idProyecto);
-            mailSender.send(empleado.getEmail(), "",
-                    subject, body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        }
-    }
-
-    /**
-     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RC de un proyecto
-     * @param empleado el empleado en cuestión
-     * @param idProyecto el id del proyecto al que ha sido asignado
-     * @throws IntranetException si falla el envío del correo
-     */
-    private void sendNotificationAssignedAsRC(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
-            throws IntranetException{
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_SUBJECT, idProyecto);
-        String body = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_BODY, idProyecto,
-                proyecto.getNombre());
-        try {
-            log.info("[{}] - Sending notification email, employee {} assigned as RC for project {}",userLogged,
-                    empleado.getIdCiaEmpleado(),idProyecto);
-            mailSender.send(empleado.getEmail(), "",
-                    subject, body);
-
-        } catch (MessagingException messagingException) {
-            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
-            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
-                    messagingException.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
-            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
-        }
     }
 
     /**
