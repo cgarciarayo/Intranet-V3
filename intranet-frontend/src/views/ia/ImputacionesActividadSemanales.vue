@@ -638,7 +638,7 @@ export default {
         this.currentWeek = false
       }
       imputacionesActividadService.getIAPorSemana(fechaInicio,fechaFin,this.user[0].idCiaEmpleado).then((resultIA) => {
-        if (resultIA.data.len === 0) {
+        if (resultIA.data.length === 0) {
           this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
           this.rowsBeginning.push({...this.proyecto0})
         }
