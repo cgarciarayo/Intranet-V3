@@ -120,7 +120,7 @@ public class NavBarController {
     private final SubMenu sobreesfuerzo = new SubMenu("sobreesfuerzo", "Sobreesfuerzo", true, "#", "dropdown-submenu");
     private final SubMenu solicitudSobreesfuerzo = new SubMenu("solicitudSobreesfurzo", "Solicitud Sobreesfuerzo", false, "sobreesfuerzo.solicitudSobreesfurzo");
     private final SubMenu validacionSobreesfuerzo = new SubMenu("validacionSobreesfurzo", "Validacion Sobreesfuerzo", false, "validacion.Sobreesfurzo");
-
+    private final SubMenu consultasSobreesfuerzo = new SubMenu("consultaSobreesfuerzo","Consultas Sobreesfuerzo", false, "sobreesfuerzo.consultaSobreesfuerzo");
     /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Proyectos*/
@@ -382,6 +382,7 @@ public class NavBarController {
         menuSolicitudes.subMenu.add(sobreesfuerzo);
         sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
         sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
         navBar.add(menuSolicitudes);
 
         if (listaRoles.contains(ROLE_JEFE_PROYECTO))
@@ -503,6 +504,7 @@ public class NavBarController {
         menuSolicitudes.subMenu.add(sobreesfuerzo);
         sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
         sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
         navBar.add(menuSolicitudes);
         // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);
