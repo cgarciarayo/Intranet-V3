@@ -683,33 +683,19 @@ export default {
     setProjectTextField(item) {
       proyectoService.retrieveProjectInfo(item.idProyecto).then((result) => {
         if (result.data) {
-          let date = new Date()
-          let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
-          if ((result.data.proyecto.fechaGarantia === null && result.data.proyecto.fechaFin >= dateString) ||
-              result.data.proyecto.fechaGarantia >= dateString) {
-            proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto).then((result) => {
-              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo
-              result.data.proyecto.actividad = this.proyecto0.activities[2]
-              result.data.proyecto.activities = [this.proyecto0.activities[2]]
-              if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-                result.data.proyecto.idEstado = 3
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
-              } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
-              {
-                result.data.proyecto.idEstado = 2
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
-              }
-              else {
-                gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
-                item.idProyecto = this.idProyectoInput
-              }
-              this.dialogProyectoSelector = false
-            })
+          result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo
+          result.data.proyecto.actividad = this.proyecto0.activities[2]
+          result.data.proyecto.activities = [this.proyecto0.activities[2]]
+          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+            result.data.proyecto.idEstado = 3
+          } else {
+            result.data.proyecto.idEstado = 2
           }
-          else {
-            gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
-            item.idProyecto = this.idProyectoInput
-          }
+          this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
+          this.dialogProyectoSelector = false
+        }
+        else {
+          item.idProyecto = this.idProyectoInput
         }
       }, (reason) => {
         console.log(reason)
@@ -720,33 +706,19 @@ export default {
     setProjectTextFieldRechazada(item) {
       proyectoService.retrieveProjectInfo(item.idProyecto).then((result) => {
         if (result.data) {
-          let date = new Date()
-          let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
-          if ((result.data.proyecto.fechaGarantia === null && result.data.proyecto.fechaFin >= dateString) ||
-              result.data.proyecto.fechaGarantia >= dateString) {
-            proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto).then((result) => {
-              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo
-              result.data.proyecto.actividad = this.proyecto0.activities[2]
-              result.data.proyecto.activities = [this.proyecto0.activities[2]]
-              if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-                result.data.proyecto.idEstado = 3
-                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, false))
-              } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
-              {
-                result.data.proyecto.idEstado = 2
-                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, false))
-              }
-              else {
-                gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
-                item.idProyecto = this.idProyectoInput
-              }
-              this.dialogProyectoSelectorRechazada = false
-            })
+          result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo
+          result.data.proyecto.actividad = this.proyecto0.activities[2]
+          result.data.proyecto.activities = [this.proyecto0.activities[2]]
+          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+            result.data.proyecto.idEstado = 3
+          } else {
+            result.data.proyecto.idEstado = 2
           }
-          else {
-            gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
-            item.idProyecto = this.idProyectoInput
-          }
+          this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
+          this.dialogProyectoSelector = false
+        }
+        else {
+          item.idProyecto = this.idProyectoInput
         }
       }, (reason) => {
         console.log(reason)
@@ -840,55 +812,37 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector = false
-      let date = new Date()
-      let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
-      if ((item[0].hasOwnProperty('fechaGarantia') && item[0].fechaFin >= dateString) || item[0].fechaGarantia >= dateString) {
-        proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
-          item[0].equiposTrabajo = result.data.equiposTrabajo
-          item[0].actividad = this.proyecto0.activities[2]
-          item[0].activities = [this.proyecto0.activities[2]]
-          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-            item[0].idEstado = 3
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0],true, true))
-          } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
-          {
-            item[0].idEstado = 2
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, true))
-          }
-          else {
-            gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
-          }
-        })
-      }
-      else {
+      proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
+        item[0].equiposTrabajo = result.data.equiposTrabajo
+        item[0].actividad = this.proyecto0.activities[2]
+        item[0].activities = [this.proyecto0.activities[2]]
+        if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+          item[0].idEstado = 3
+        } else {
+          item[0].idEstado = 2
+        }
+        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, true))
+      }).catch(error => {
+        console.log(error)
         gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
-      }
+      })
     },
     saveProyectoSelectorRechazada(item) {
       this.dialogProyectoSelectorRechazada = false
-      let date = new Date()
-      let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
-      if ((item[0].fechaGarantia === null && item[0].fechaFin >= dateString) || item[0].fechaGarantia >= dateString) {
-        proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
-          item[0].equiposTrabajo = result.data.equiposTrabajo
-          item[0].actividad = this.proyecto0.activities[2]
-          item[0].activities = [this.proyecto0.activities[2]]
-          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-            item[0].idEstado = 3
-            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, false))
-          } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
-          {
-            item[0].idEstado = 5
-            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, false))
-          }
-          else {
-            gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
-          }
-        })
-      }
-      else {
+      proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
+        item[0].equiposTrabajo = result.data.equiposTrabajo
+        item[0].actividad = this.proyecto0.activities[2]
+        item[0].activities = [this.proyecto0.activities[2]]
+        if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+          item[0].idEstado = 3
+        } else {
+          item[0].idEstado = 5
+        }
+        this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, false))
+      }).catch(error => {
+        console.log(error)
         gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
-      }
+      })
     },
     addRow (item) {
       this.rows.splice(this.rows.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}, true, true))
