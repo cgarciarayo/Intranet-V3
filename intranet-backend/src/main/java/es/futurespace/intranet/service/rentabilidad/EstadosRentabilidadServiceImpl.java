@@ -357,16 +357,16 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA);
         }
 
-        double rentabilidadMinimaObetivoCalculada;
+        double rentabilidadMinimaObjetivoCalculada;
 
         if (userPermissions==ROLE_ADMIN.getIdRol()&& rentabilidadMinimaObjetivo!=null){
             //Si es admin y la rentabilidad minima objetivo es diferente de null, se pone el valor que venga en lugar
             //de calcularlo
-            rentabilidadMinimaObetivoCalculada = rentabilidadMinimaObjetivo;
+            rentabilidadMinimaObjetivoCalculada = rentabilidadMinimaObjetivo;
         }else{
             //Si el usuario no es admin, o no se indica un valor de rentabilidad minima objetivo, la rentabilidad minima
             // se calcula ocn la formula por defecto
-            rentabilidadMinimaObetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
+            rentabilidadMinimaObjetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
         }
 
         try{
@@ -374,21 +374,21 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
             if (estadosRentabilidad!=null){
                 rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, BigDecimal.valueOf(valorOferta),
-                        BigDecimal.valueOf(rentabilidadMinimaObetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
+                        BigDecimal.valueOf(rentabilidadMinimaObjetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
                         estadosRentabilidad.getRentabilidadActualFinal(),userLoggedIdCia);
                 log.info("[{}] - Project {}, updated offer value to {}, minimum rentability to {} and initial rentability to {}",
-                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObetivoCalculada,rentabilidadInicial);
+                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObjetivoCalculada,rentabilidadInicial);
             }else{
                 RtEstadosRentabilidad nuevoEstadoRentabilidad = new RtEstadosRentabilidad();
                 nuevoEstadoRentabilidad.setIdProyecto(idProyecto);
                 nuevoEstadoRentabilidad.setValorOferta(BigDecimal.valueOf(valorOferta));
                 nuevoEstadoRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidadInicial));
-                nuevoEstadoRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidadMinimaObetivoCalculada));
+                nuevoEstadoRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidadMinimaObjetivoCalculada));
                 nuevoEstadoRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(0));
                 nuevoEstadoRentabilidad.setIdCiaUsuarioAlta(userLoggedIdCia);
                 rtEstadosRentabilidadRepository.save(nuevoEstadoRentabilidad);
                 log.info("[{}] - Project {}, saved offer value {}, minimum rentability {} and initial rentability {}",
-                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObetivoCalculada,rentabilidadInicial);
+                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObjetivoCalculada,rentabilidadInicial);
             }
         }catch (Exception e){
             log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn,idProyecto);
