@@ -221,24 +221,6 @@ import validations from "@/mixins/validations"
 
 export default {
   name: 'largoPlazo',
-  beforeRouteLeave (to, from, next) {
-    if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
-        if (result.isConfirmed) {
-          this.saveIALargoPlazo()
-          next()
-        } else if (result.isDenied) {
-          next()
-        } else if (result.isDismissed) {
-          next(false)
-        }
-      })
-    }
-    else {
-      next()
-    }
-  },
   components: {
     empleadoSelector,
     ProyectoSelector,
