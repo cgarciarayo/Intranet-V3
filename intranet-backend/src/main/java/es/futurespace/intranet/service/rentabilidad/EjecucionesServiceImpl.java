@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TiposCalculoRentabilidadOnStartUpCache;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -15,14 +17,15 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -127,6 +130,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 idProyecto,GRADO_AVANCE.getIdTipoCal());
         ejecucionesProyectoDTO.setGradoAvance(this.createEjecucionesMap(ejecucionesList));
 
+        ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,COSTES_TOTAL.getIdTipoCal());
+        ejecucionesProyectoDTO.setCosteTotal(this.createEjecucionesMap(ejecucionesList));
+
         return ejecucionesProyectoDTO;
 
     }
@@ -157,7 +164,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      *                           pasado sin ser administrador
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -245,6 +251,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param userPermissions un Integer para comprobar si el usuario tiene permisos o no para modificar los registros
      * @throws IntranetException si hay fallo o si se intenta modificar un registro sin permisos
      */
+
     private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String, Double> ejecuciones, Integer idTipoRentabilidad,
                                          Integer userPermissions)
             throws IntranetException{
@@ -254,14 +261,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
 
-        //Se establece como fecha limite de modificación el mes anterior o hace 2 meses si se modifica el grado de avance
-        LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+        //Se establece como fecha limite de modificación la que corresponda al tipo de dato
+        LocalDate limitDate2Update = this.getLimitDate2Update(idTipoRentabilidad);
 
-        if (idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal())){
-            limitDate2Update = limitDate2Update.minusMonths(2);
-        }else {
-            limitDate2Update = limitDate2Update.minusMonths(1);
-        }
+        //Se comprueba tambien si un registro se puede editar a pasado por el admin, las horas no se editan a pasado nunca
+        boolean isEditableAPasadoPorAdmin = this.isEditableAPasadoByAdmin(idTipoRentabilidad);
 
         //Se van a obtener las ejecuciones relativas a lo que se quiere guardar, cada vez que se actualice una
         //ejecución está se elimina de la lista para que al final, si hay ejecuciones en la lista saber cuales hay que
@@ -278,28 +282,45 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 RtEjecuciones ejecucion2Update = ejecucionesList.stream()
                         .filter(rte -> rte.getMes().equals(dateEjecucion)).findAny().orElse(null);
 
-                //Si el registro ya existe en base de datos y el valor es diferente, se comprueba si se puede editar
-                if (ejecucion2Update !=null){
-                    if (ejecucion2Update.isEditable() || userPermissions.equals(ROLE_ADMIN.getIdRol())){
-                        //Si la columna se puede editar o el usuario tiene rol de administrador se permite la edicion
-                        ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
-                                ejecucion.getValue(), userLoggedIdCia);
-                        //Se elimina de la lista para saber que no se tiene que eliminar este registro
-                        ejecucionesList.remove(ejecucion2Update);
-                        log.info("[{}] - Updated execution data for project {}, type {}, month {} and new value {}",
-                                userLoggedIn,idProyecto,
-                                tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
-                                dateEjecucion,ejecucion.getValue());
-                    }else {
-                        //Si se intenta editar a pasado sin rol de administrador se lanza una excepción
-                        log.error("[{}] - Trying to modify past execution data but employee is not admin. Project {} and " +
-                                "date {}",userLoggedIdCia,idProyecto,ejecucion.getKey());
-                        throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
-                    }
+                //Si el registro ya existe en base de datos y tiene el mismo valor no se hace nada
+                if (ejecucion2Update != null && ejecucion.getValue()!=null && ejecucion2Update.getValor().equals(ejecucion.getValue())){
+                    log.info("[{}] - Just exits execution data for project {}, type {}, month {} and value {}, " +
+                                    "register not updated",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+                    //Se elimina de la lista para saber que no se tiene que eliminar este registro
+                    ejecucionesList.remove(ejecucion2Update);
                 }
-                // Si no existe el registro y la fecha actual es anterior al mes que se quiere imputar se guarda un nuevo
-                // registro o tiene rol de administrador
-                else if (limitDate2Update.isAfter(dateEjecucion.toLocalDate()) || userPermissions.equals(ROLE_ADMIN.getIdRol())){
+                //Si el registro ya existe en base de datos y el valor es diferente y si la fecha del registro es anterior
+                // a la fecha limite o el usuario tiene rol de administrador y se permite al administrador
+                // editar a pasado se permite la edición
+                else if (ejecucion2Update !=null && ejecucion.getValue()!=null &&
+                        (!ejecucion2Update.getMes().toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
+
+                    ejecucionesRepository.updateValorRtEjecucion(ejecucion2Update.getIdEjecucion(),
+                            ejecucion.getValue(), userLoggedIdCia);
+                    //Se elimina de la lista para saber que no se tiene que eliminar este registro
+                    ejecucionesList.remove(ejecucion2Update);
+                    log.info("[{}] - Updated execution data for project {}, type {}, month {} and new value {}",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+
+                }
+                //Si se intenta editar a pasado sin cuando no está permitido se lanza una excepcion
+                else if (ejecucion2Update !=null && ejecucion.getValue()!=null ) {
+                    log.error("[{}] - Not allowed to modify past execution data. Project {}, type {} and date {}",
+                            userLoggedIn,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            ejecucion.getKey());
+                    throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
+                }
+                //Si no existe el registro y la fecha del registro no es anterior a la fecha actual o tiene
+                //rol de administrador se guarda un nuevo registro
+                else if (ejecucion.getValue()!=null &&(!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
                     //Si el registro no existe en base de datos se crea uno nuevo
                     RtEjecuciones newEjecucion = new RtEjecuciones();
                     newEjecucion.setIdTipoCalculoRentabilidad(idTipoRentabilidad);
@@ -309,16 +330,27 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     newEjecucion.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(newEjecucion);
                     log.info("[{}] - New execution data saved for project {}, type {}, month {} and value {}",
-                            userLoggedIn,idProyecto,idTipoRentabilidad,dateEjecucion,ejecucion.getValue());
-                }else{
-                    //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                    log.error("[{}] - Trying to save past execution data but employee is not admin. Project {} and " +
-                            "date {}",userLoggedIdCia,idProyecto,ejecucion.getKey());
+                            userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion,ejecucion.getValue());
+                }
+                //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
+                else if (ejecucion.getValue()==null &&(!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
+                    log.info("[{}] - Null execution data for project {}, type {} and month {} will be deleted",
+                            userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            dateEjecucion);
+                }
+                else{
+                    log.error("[{}] - Not allowed to save past execution data. Project {}, type {} and " +
+                                    "date {}",userLoggedIdCia,idProyecto,
+                            tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                            ejecucion.getKey());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
             }catch (Exception e){
                 log.error("[{}] - Error when try to save execution data for project {}, type {}, month {} and value {}",
-                        userLoggedIn,idProyecto,idTipoRentabilidad,ejecucion.getKey(),ejecucion.getValue());
+                        userLoggedIn,idProyecto,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion()
+                        ,ejecucion.getKey(),ejecucion.getValue());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
                 throw new IntranetException(EXECUTION_DATA_SAVE_ERROR);
@@ -328,6 +360,37 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         
         this.deleteEjecucionesList(ejecucionesList,userPermissions);
         
+    }
+
+    /**
+     * Método para revisar cual es la fecha límite para guardar un determinado registro de ejecución
+     * Por norma general no se puede editar ejecuciones del mes actual ni anteriores salvo 2 casos:
+     *  - Grado de avance: se permite editar el mes actual y el anterior
+     *  - Otros costes: se pueden editar todos los registros de cualquier mes
+     * @param idTipoRentabilidad el id del tipo de rentabilidad de la que se quiere saber la fechaa limite
+     * @return la fecha limite para actualizar un registro, la cual no se debe alcanzar ni sobrepasar
+     */
+    private LocalDate getLimitDate2Update(@NotNull Integer idTipoRentabilidad){
+
+        LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+
+        if (idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal())){
+            //Al grado de avance se le da un mes de margen
+            limitDate2Update = limitDate2Update.plusMonths(1);
+        }else if (idTipoRentabilidad.equals(OTROS_COSTES.getIdTipoCal())){
+            //Otros costes se pueden actualizar siempre, por ello se usa la fecha maxima
+            limitDate2Update = LocalDate.MAX;
+        }
+
+        return limitDate2Update;
+    }
+
+    private boolean isEditableAPasadoByAdmin(@NotNull Integer idTipoRentabilidad){
+        boolean isEditable;
+
+        isEditable= idTipoRentabilidad.equals(GRADO_AVANCE.getIdTipoCal()) || idTipoRentabilidad.equals(OTROS_COSTES.getIdTipoCal());
+
+        return isEditable;
     }
 
     /**
@@ -346,25 +409,25 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
 
         for (RtEjecuciones ejecucion2Delete: ejecucionesList) {
-            //Se establece como fecha limite de modificación el mes anterior o hace 2 meses si se modifica el grado de avance
-            LocalDate limitDate2Update = LocalDate.now().withDayOfMonth(1);
+            //Se establece como fecha limite de modificación la que corresponda al tipo de dato
+            LocalDate limitDate2Update = this.getLimitDate2Update(ejecucion2Delete.getIdTipoCalculoRentabilidad());
 
-            if (ejecucion2Delete.getIdTipoCalculoRentabilidad().equals(GRADO_AVANCE.getIdTipoCal())){
-                limitDate2Update = limitDate2Update.minusMonths(2);
-            }else {
-                limitDate2Update = limitDate2Update.minusMonths(1);
-            }
+            //Se comprueba tambien si un registro se puede editar a pasado por el admin, las horas no se editan a pasado nunca
+            boolean isEditableAPasadoPorAdmin = this.isEditableAPasadoByAdmin(ejecucion2Delete.getIdTipoCalculoRentabilidad());
+
             try {
-                if (limitDate2Update.isAfter(ejecucion2Delete.getMes().toLocalDate()) || userPermissions.equals(ROLE_ADMIN.getIdRol())){
+                if (!ejecucion2Delete.getMes().toLocalDate().isBefore(limitDate2Update) ||
+                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin)){
                     ejecucionesRepository.deleteById(ejecucion2Delete.getIdEjecucion());
                     log.info("[{}] - Deleted execution data for project {}, type {}, month {} and value {}",
                             userLoggedIn,ejecucion2Delete.getIdProyecto(),ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                             ejecucion2Delete.getMes(),ejecucion2Delete.getValor());
                 }else {
                     //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                    log.error("[{}] - Trying to delete past execution data but employee is not admin. Project {}, " +
-                            "type {}, date {}",userLoggedIdCia,ejecucion2Delete.getProyecto(), 
-                            ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),ejecucion2Delete.getMes());
+                    log.error("[{}] - Not allowed to delete past execution data. Project {}, type {} and " +
+                                    "date {}",userLoggedIdCia,ejecucion2Delete.getIdProyecto(),
+                            ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
+                            ejecucion2Delete.getMes());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
                 
@@ -415,7 +478,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
 
         for (Map.Entry<String, Double> ejecucion: ejecuciones.entrySet()){
-            if (ejecucion.getValue()<0){
+            if (ejecucion.getValue()!=null && ejecucion.getValue()<0){
                 log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
                         userLoggedIn,tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                         ejecucion.getKey(),ejecucion.getValue());
@@ -491,6 +554,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             }
             double valorOferta = valorOfertaAux.doubleValue();
 
+            //Se revisa mes a mes los datos de grado de avance y distribución de ingresos
             while (!mesActualRevision.isAfter(mesFin)){
                 //Variable para poder utilizar una expresion lambda sin que de error
                 LocalDate lambdaMesActualRevision = mesActualRevision;
@@ -518,7 +582,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     log.info("[{}] - Updated distribution data for project {}, month {} and value {}",
                             userLoggedIn,idProyecto,distribucionMes.getMes(), distribucionMes.getValor());
 
-                } else if (distribucionMes!=null){
+                } else if (distribucionMes!=null && gradoAvanceMes==null){
                     //Si ya no hay grado de avance pero si distribución de ingresos, se elimina la antigua distribución
                     ejecucionesRepository.deleteById(distribucionMes.getIdEjecucion());
                     log.info("[{}] - Deleted distribution data for project {}, month {} and value {}",
@@ -583,42 +647,48 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     idProyecto, tiposRentabilidadConsulta);
 
             while (!mesActualRevision.isAfter(mesFin)) {
-                //Variable para poder utilizar una expresion lambda sin que de error
+                //Variable para poder utilizar una expresión lambda sin que de error
                 LocalDate lambdaMesActualRevision = mesActualRevision;
                 List<RtEjecuciones> ejecucionesMesList = ejecucionesList.stream().filter(
                         rtE -> rtE.getMes().equals(Date.valueOf(lambdaMesActualRevision))).collect(Collectors.toList());
 
                 RtEjecuciones costes2Update = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
                         idProyecto, COSTES_TOTAL.getIdTipoCal(), Date.valueOf(mesActualRevision));
-                Double nuevaDistribucionCalculada = this.calcularCostes(ejecucionesMesList);
+                double nuevosCostesCalculados = this.calcularCostes(ejecucionesMesList);
 
-                if (ejecucionesMesList.isEmpty() && costes2Update != null) {
-                    //No hay costes en el mes actual pero hay un registro antiguo que se tiene que eliminar
+                if (nuevosCostesCalculados==0 && costes2Update != null) {
+                    //Si los costes del mes actual son 0 pero hay un registro antiguo, se elimina
                     ejecucionesRepository.deleteById(costes2Update.getIdEjecucion());
                     log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
                             userLoggedIn, idProyecto, costes2Update.getMes(), costes2Update.getValor());
 
-                } else if (costes2Update != null && (costes2Update.getValor().doubleValue() != nuevaDistribucionCalculada.doubleValue())) {
+                } else if (costes2Update != null && (costes2Update.getValor() != nuevosCostesCalculados)) {
                     //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
                     ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
-                            nuevaDistribucionCalculada, userLoggedIdCia);
+                            nuevosCostesCalculados, userLoggedIdCia);
                     log.info("[{}] - Updated total cost data for project {}, month {} and new value {}",
-                            userLoggedIn, idProyecto, costes2Update.getMes(), nuevaDistribucionCalculada);
-                } else {
-                    //Si el registro no existe en base de datos se crea uno nuevo
+                            userLoggedIn, idProyecto, costes2Update.getMes(), nuevosCostesCalculados);
+                } else if (costes2Update == null && nuevosCostesCalculados>0){
+                    //Si el registro no existe en base de datos y los costes son mayor que 0 se crea uno nuevo
                     RtEjecuciones costesMes = new RtEjecuciones();
                     costesMes.setMes(Date.valueOf(mesActualRevision));
                     costesMes.setIdProyecto(idProyecto);
                     costesMes.setIdTipoCalculoRentabilidad(COSTES_TOTAL.getIdTipoCal());
-                    costesMes.setValor(nuevaDistribucionCalculada);
+                    costesMes.setValor(nuevosCostesCalculados);
                     costesMes.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(costesMes);
                     log.info("[{}] - New total cost data saved for project {}, month {} and value {}",
-                            userLoggedIn, idProyecto, costesMes.getMes(), nuevaDistribucionCalculada);
+                            userLoggedIn, idProyecto, costesMes.getMes(), nuevosCostesCalculados);
                 }
                 mesActualRevision = mesActualRevision.plusMonths(1);
             }
         } catch (IntranetException e){
+            throw e;
+        }catch (IncorrectResultSizeDataAccessException e){
+            log.error("[{}] - There is duplicated total cost register in one month for the project {}, it must be revised",
+                    userLoggedIn, idProyecto);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -743,5 +813,67 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         primerViernesMes.set(Calendar.DAY_OF_WEEK,Calendar.FRIDAY);
         primerViernesMes.set(Calendar.DAY_OF_WEEK_IN_MONTH, 1);
         return primerViernesMes;
+    }
+                            /////////////////////////////////// DISTRIBUCIÓN MENSUAL DE INGRESOS //////////////////////////
+    /**Método que devuelve una lista de DTO de la distribucion de ingresos por mes
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda
+     * @param  idsProjects lista de ids de los Proyectos
+     * @param  idsUnit lista de ids de las Unidades de Ejecución
+     * @param idsCostumers lista de ids de los clientes
+     * @return  una lista de DTO de la distribución de mensual de ingresos**/
+    @Override
+    public List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                     List<Integer> idsUnit, List<Integer> idsCostumers) {
+
+        List<DistribucionRentabilidadDTO> result = new ArrayList<>();
+        List<RtEjecuciones> projects = ejecucionesRepository.getAllEjecuciones(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+
+        for(RtEjecuciones element : projects){
+            DistribucionRentabilidadDTO project = new DistribucionRentabilidadDTO();
+
+            project.setCode(element.getIdProyecto());
+            project.setName(element.getProyecto().getNombre());
+            project.setUnitExecution(element.getProyecto().getUnidadEjecucion().getNombre());
+            project.setDevelopmentType(element.getProyecto().getTipoDesarrollo().getNombre());
+            project.setClient(element.getProyecto().getCliente().getNombre());
+            project.setFechaInicio(this.formatFullDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(this.formatFullDate(element.getProyecto().getFechaFin()));
+            project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? this.formatFullDate(element.getProyecto().getFechaGarantia()) : "");
+            //consultamos uno a uno los proyectos para tener sus ejecuciones
+            List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(fechaInicio, fechaFin, element.getIdProyecto());
+            List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
+            //rellenamos la lista de meses con su estado de avance e ingreso mensual
+            for(RtEjecuciones meses : list){
+
+                MesEjecucionDTO mes = new MesEjecucionDTO();
+                mes.setMonth(this.formatDate(meses.getMes()));
+
+                if(meses.getIdTipoCalculoRentabilidad() == 1){
+                    mes.setProgress(meses.getValor().floatValue());
+                }
+                if(meses.getIdTipoCalculoRentabilidad() == 2){
+                    mes.setEarnings( meses.getValor().floatValue());
+                }
+                listMesDTO.add(mes);
+             }
+            project.setMonths(listMesDTO);
+            if(result.contains(project) == false) result.add(project);
+
+        }
+        return result;
+    }
+
+    /**Método para formatear las fechas a nombre de mes y año **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("MMMM-yyyy");
+        String result = formato.format(fecha);
+        return result;
+    }
+
+    private String formatFullDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        String result = formato.format(fecha);
+        return result;
     }
 }

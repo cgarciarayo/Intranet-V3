@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
@@ -29,6 +30,15 @@ public interface EstadosRentabilidadService {
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                  List<Integer> idsClientes) throws IntranetException;
 
+    RtEstadosRentabilidad getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException;
+
+    void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
+                           Double rentabilidadMinimaObjetivo) throws IntranetException;
+
+    void updateRentabilidadActualFinal(Integer idProyecto);
+
+                                ///////////////////////////////// Calidad ////////////////////////////////////
+    List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT);
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

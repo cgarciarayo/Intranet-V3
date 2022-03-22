@@ -19,24 +19,23 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstadosRentabilidad,Long> {
+public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstadosRentabilidad,Integer> {
 
     //obtiene el estado de rentabiludad de un proyecto por su id
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
     RtEstadosRentabilidad getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto);
 
-    //Da de alta o modifica un estadp rentbailidad
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE RtEstadosRentabilidad er SET er.valorOferta =: valorOferta, " +
-            "er.rentabilidadMinimaObjetivo =: rentMinObjetivo, er.rentabilidadInicial =: rentInicial, " +
-            "er.rentabilidadActualFinal =: rentActualFinal, er.idCiaUsuarioModi =: idCiaUsuarioModi WHERE er.idProyecto =: idProyecto")
-    void updateEstadosRent(@Param("idProyecto") long idProyecto,
+    //Da de alta o modifica un estado de rentabilidad
+    @Modifying(clearAutomatically = true)
+    @Query(value = "UPDATE RtEstadosRentabilidad er SET er.valorOferta = :valorOferta, " +
+            "er.rentabilidadMinimaObjetivo = :rentMinObjetivo, er.rentabilidadInicial = :rentInicial, " +
+            "er.rentabilidadActualFinal = :rentActualFinal, er.idCiaUsuarioModi = :idCiaUsuarioModi WHERE er.idProyecto = :idProyecto")
+    void updateEstadosRent(@Param("idProyecto") Integer idProyecto,
                          @Param("valorOferta") BigDecimal valorOferta,
                          @Param("rentMinObjetivo") BigDecimal rentMinObjetivo,
-                         @Param("rentIniicial") BigDecimal rentInicial,
+                         @Param("rentInicial") BigDecimal rentInicial,
                          @Param("rentActualFinal") BigDecimal rentActualFinal,
-                         @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
+                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")

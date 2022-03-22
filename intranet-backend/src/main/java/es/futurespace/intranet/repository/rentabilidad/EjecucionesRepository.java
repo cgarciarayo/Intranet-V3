@@ -82,26 +82,35 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
                         ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
-    /**
-     * Método para obtener la lista de ejecuciones dentro de un rango de fechas
+
+    /**Método para obtener una lista con la distrubcuion mensual dentro de un rango de fechas y un id de proyecto
      * @param fechaInicio la fecha donde comienza la búsqueda
      * @param  fechaFin la fecha donde termina la búsqueda
-     * @return la lista obtenida
+     * @param  idProyecto el id del proyecto a consultar
+     * @return la lista de resultados
      * **/
-    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin ")
-    List<RtEjecuciones> getEjecucionesByDate(@Param("fechaInicio") Date fechaInicio,
-                                             @Param("fechaFin") Date fechaFin);
+    @Query(value="SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin AND re.idProyecto = :idProyecto ")
+    List<RtEjecuciones> getExecutionProject(@Param("fechaInicio") Date fechaInicio,
+                                            @Param("fechaFin") Date fechaFin,
+                                            @Param("idProyecto") Integer idProyecto);
 
-    /**Consulta dinámica **/
-
-    @Query(value="SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin " +
+    /**Consulta dinámica con los filtros de la vista
+     * @param fechaInicio la fecha donde comienza la búsqueda
+     * @param  fechaFin la fecha donde termina la búsqueda
+     * @param idsProjects una lista de ids de proyectos
+     * @param idsUnit una lista de ids de las unidades de ejecución
+     * @param  idsCostumers una lista con los ids de los clientes
+     * @return la lista de los proyectos scon su distribución mensual de ingresos
+     * **/
+    @Query(value="SELECT re FROM RtEjecuciones re WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsUnidad.isEmpty()} = true OR re.proyecto.idUnidadEjecucion IN (:idsUnidad)) "+
-            "AND ( :#{#idsCliente.isEmpty()} = true OR re.proyecto.idCliente IN (:idsClientes))")
-    List<RtEjecuciones> getEjecuciones(@Param("fechaInicio") Date fechaInicio,
+            "AND ( :#{#idsUnit.isEmpty()} = true OR re.proyecto.idUnidadEjecucion IN (:idsUnit)) "+
+            "AND ( :#{#idsCostumers.isEmpty()} = true OR re.proyecto.idCliente IN (:idsCostumers))  ")
+    List<RtEjecuciones> getAllEjecuciones(@Param("fechaInicio") Date fechaInicio,
                                        @Param("fechaFin") Date fechaFin,
-                                       @Param("idsUnidad") List<Integer> idsUnidad,
                                        @Param("idsProjects") List<Integer> idsProjects,
-                                       @Param("idsClientes") List<Integer> idsClientes);
+                                       @Param("idsUnit") List<Integer> idsUnit,
+                                       @Param("idsCostumers") List<Integer> idsCostumers);
+
 
 }

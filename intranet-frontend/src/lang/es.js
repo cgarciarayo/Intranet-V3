@@ -85,6 +85,8 @@ const messages = {
     lDescriptionEventModifiedIA: 'Avisa al responsable de la IA modificada',
     lDescriptionEventRejectedIA: 'Avisa al empleado que su IA ha sido rechazada',
     DevelopmentType:'Tipo de desarrollo',
+    lEarnings: 'Ingresos',
+    lAdvenceLevel: 'Grado de Avance',
     lDifferentCalculatedHours: 'Distintas horas calculadas',
     lDirector: 'Director',
     lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
@@ -155,6 +157,7 @@ const messages = {
     lInitialDateAterFinalDate: 'Fecha de inicio no puede ser posterior a fecha final',
     lInitialHour: 'Hora de Inicio',
     lInitialMonth: 'Mes de Inicio',
+    lMonth: 'Mes',
     lIntranetCard: 'Tarjeta Intranet',
     lInvalidForm: 'Campo Inválido',
     lInvalidSigning: 'El empleado realizó dos registros de entrada o salida de distinta procedencia',
@@ -786,7 +789,7 @@ const messages = {
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900:'Se ha producido un error al intentar guardar los datos de ejecución',
     e1901:'No tienes permisos para ver los datos de ejecución del proyecto',
-    e1902:'Se ha intentado cambiar un dato a pasado, pero el usuario no dispone de rol de administrador',
+    e1902:'Se ha intentado cambiar un dato a pasado que está bloqueado',
     e1903:'Solo puede modificar las ejecuciones cuando el proyecto está en estado pedido o acuerdo',
     e1904:'No tienes permiso para editar los datos de ejecución para este proyecto',
     e1905:'La suma total de los grados de avance no es igual a 100',
@@ -794,7 +797,8 @@ const messages = {
     e1907:'Los datos de costes no pueden contener valores negativos',
     e1908:'No tienes permiso para editar los estados de oferta del proyecto',
     e1909:'El proyecto ya no está en estado Propuesta, no tienes permitido modificar los estados de oferta',
-    e1910:'El valor de oferta para esté proyecto es nulo',
+    e1910:'El valor de oferta para este proyecto es nulo',
+    e1911:'No tienes autorización para ver los estados de rentabilidad',
 }
 
 export default messages

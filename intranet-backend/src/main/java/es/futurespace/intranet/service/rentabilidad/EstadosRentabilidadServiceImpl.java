@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -44,7 +45,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     private final EjecucionesRepository ejecucionesRepository;
 
-    private final RentabilidadService rentabilidadService;
 
     private final Environment env;
 
@@ -54,10 +54,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,
-                                          RentabilidadService rentabilidadService, Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
+                                          Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.proyectoRepository = proyectoRepository;
-        this.rentabilidadService = rentabilidadService;
         this.ejecucionesRepository = ejecucionesRepository;
         this.env = env;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
@@ -271,13 +270,77 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetActivos();
 //    }
 
+    /////////////////////////////////Métodos para obtener los estados de rentabilidad//////////////////////////////////
+
+    /**
+     * Método para obtener los estados de rentabilidad de un proyecto
+     * @param idProyecto el id del proyecto
+     * @return un RtEstadosRentabilidad con los datos
+     * @throws IntranetException si el empleado no tiene permisos para ver los datos
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public RtEstadosRentabilidad getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException{
+
+        Integer userPermissions = this.checkPermissions2ReadEstadosRentailidad(idProyecto);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userPermissions.equals(-1)){
+            log.error("[{}] - Employee is not allowed to see rentability state for project {}", userLoggedIn,
+                    idProyecto);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
+        }
+
+        return rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+    }
+
+    /**
+     * Método para comprobar si el empleado que intenta acceder a los datos de estados rentabilidad tiene permiso para leerlos
+     * @param idProyecto el id del proyecto cuya ejecución se quiere ver
+     * @return el código del rol con el que el empleado tiene permiso para ver los datos o un -1 si no tiene permisos
+     */
+    private Integer checkPermissions2ReadEstadosRentailidad(Integer idProyecto){
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has admin role and can see all execution data", userLoggedIn);
+            return ROLE_ADMIN.getIdRol();
+        }else if (proyecto.getIdCiaRT().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is RT of the project and can see all execution data", userLoggedIn);
+            return ROLE_JEFE_PROYECTO.getIdRol();
+        }else if (proyecto.getUnidadEjecucion().getIdCiaDirector().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
+                    userLoggedIn);
+            return ROLE_DIRECTOR.getIdRol();
+        }else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
+                    userLoggedIn);
+            return ROLE_RESP_COMERCIAL.getIdRol();
+        }
+
+        return -1;
+    }
+
     ////////////////////////////Métodos para la actualización de los estados de rentabilidad/////////////////////////////
-    @Transactional(rollbackFor = Exception.class)
+
+    /**
+     * Método para guardar los estados de rentabilidad a excepción de la rentabilidad actual/final que se calcula en
+     * otro método a parte
+     * @param idProyecto el id del proyecto al cual se le quiere guardar o editar los estados de rentabilidad
+     * @param valorOferta el valor de oferta en euros
+     * @param rentabilidadInicial la rentabilidad inicial en %
+     * @param rentabilidadMinimaObjetivo la rentabilidad inicial en %
+     * @throws IntranetException si el empleado no tiene permisos para hacer los cambios
+     */
+    @Override
     public void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
                                   Double rentabilidadMinimaObjetivo)
             throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer usserLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
         Integer userPermissions = this.checkPermissions2SaveData(idProyecto);
 
         if (userPermissions.equals(-1)){
@@ -294,42 +357,86 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA);
         }
 
-        double rentabilidadMinimaObetivoCalculada;
+        double rentabilidadMinimaObjetivoCalculada;
 
         if (userPermissions==ROLE_ADMIN.getIdRol()&& rentabilidadMinimaObjetivo!=null){
             //Si es admin y la rentabilidad minima objetivo es diferente de null, se pone el valor que venga en lugar
             //de calcularlo
-            rentabilidadMinimaObetivoCalculada = rentabilidadMinimaObjetivo;
+            rentabilidadMinimaObjetivoCalculada = rentabilidadMinimaObjetivo;
         }else{
             //Si el usuario no es admin, o no se indica un valor de rentabilidad minima objetivo, la rentabilidad minima
             // se calcula ocn la formula por defecto
-            rentabilidadMinimaObetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
+            rentabilidadMinimaObjetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
         }
 
         try{
             RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
 
-            //Se obtienen los datos de distribucion de ingresos y costes totales para calcular la rentabilidad inicial/final
-            List<RtEjecuciones> distribucionIngresos = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
-                    idProyecto,DISTRIBUCION_INGRESOS.getIdTipoCal());
-            List<RtEjecuciones> costesTotales = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
-                    idProyecto,COSTES_TOTAL.getIdTipoCal());
-
-            double costeTotalProyecto = costesTotales.stream().mapToDouble(RtEjecuciones::getValor).sum();
-            double distribucionTotal = distribucionIngresos.stream().mapToDouble(RtEjecuciones::getValor).sum();
-
-            double rentabilidadInicialFinal = (distribucionTotal-costeTotalProyecto)/distribucionTotal;
-
             if (estadosRentabilidad!=null){
                 rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, BigDecimal.valueOf(valorOferta),
-                        BigDecimal.valueOf(rentabilidadMinimaObetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
-                        BigDecimal.valueOf(rentabilidadInicialFinal),usserLoggedIdCia);
+                        BigDecimal.valueOf(rentabilidadMinimaObjetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
+                        estadosRentabilidad.getRentabilidadActualFinal(),userLoggedIdCia);
+                log.info("[{}] - Project {}, updated offer value to {}, minimum rentability to {} and initial rentability to {}",
+                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObjetivoCalculada,rentabilidadInicial);
+            }else{
+                RtEstadosRentabilidad nuevoEstadoRentabilidad = new RtEstadosRentabilidad();
+                nuevoEstadoRentabilidad.setIdProyecto(idProyecto);
+                nuevoEstadoRentabilidad.setValorOferta(BigDecimal.valueOf(valorOferta));
+                nuevoEstadoRentabilidad.setRentabilidadInicial(BigDecimal.valueOf(rentabilidadInicial));
+                nuevoEstadoRentabilidad.setRentabilidadMinimaObjetivo(BigDecimal.valueOf(rentabilidadMinimaObjetivoCalculada));
+                nuevoEstadoRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(0));
+                nuevoEstadoRentabilidad.setIdCiaUsuarioAlta(userLoggedIdCia);
+                rtEstadosRentabilidadRepository.save(nuevoEstadoRentabilidad);
+                log.info("[{}] - Project {}, saved offer value {}, minimum rentability {} and initial rentability {}",
+                        userLoggedIn,idProyecto,valorOferta,rentabilidadMinimaObjetivoCalculada,rentabilidadInicial);
             }
         }catch (Exception e){
             log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn,idProyecto);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
+        }
+
+    }
+
+
+    /**
+     * Método para iniciar la operación de actualización de la rentabilidad inicial/final. Busca en base de datos los
+     * registros de distribución de ingresos y costes totales y calcula a partir de ellos la rentabilidad actual/final
+     * @param idProyecto el id del proyecto a actualizar
+     */
+    @Override
+    public void updateRentabilidadActualFinal(Integer idProyecto){
+        Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Calculating current/final rentability for project {}",userLoggedIn,idProyecto);
+        //Se obtienen los datos de distribución de ingresos y costes totales para calcular la rentabilidad actual/final
+        List<RtEjecuciones> distribucionIngresos = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,DISTRIBUCION_INGRESOS.getIdTipoCal());
+        List<RtEjecuciones> costesTotales = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                idProyecto,COSTES_TOTAL.getIdTipoCal());
+
+        double costeTotalProyecto = costesTotales.stream().mapToDouble(RtEjecuciones::getValor).sum();
+        double distribucionTotal = distribucionIngresos.stream().mapToDouble(RtEjecuciones::getValor).sum();
+
+        log.info("[{}] - Total cost {} and total distribution {} for project {}",userLoggedIn,
+                costeTotalProyecto,distribucionTotal,idProyecto);
+
+        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+        //Si la distribución total es cero, dara un -infinito al hacer la división, asi que se tiene que controlar
+        if (distribucionTotal == 0){
+            rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
+                    estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
+                    null,userLoggedIdCia);
+            log.info("[{}] - Current/final rentability for project {} can not be calculated because total distribution = 0",
+                    userLoggedIn,idProyecto);
+        }else {
+            double rentabilidadActualFinal = (distribucionTotal-costeTotalProyecto)/distribucionTotal;
+            rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
+                    estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
+                    BigDecimal.valueOf(rentabilidadActualFinal),userLoggedIdCia);
+            log.info("[{}] - Current/final rentability = {} for project {}",userLoggedIn,rentabilidadActualFinal,idProyecto);
         }
 
     }
@@ -354,5 +461,32 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
         return -1;
     }
+
+                ///////////////////////////////// Calidad ////////////////////////////////////
+    @Override
+    public List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT) {
+
+        List<CalidadDTO> results = new ArrayList<>();
+        List<PrProyectos> listProjects = proyectoRepository.getProyectosCalidad(fechaInicio, fechaFin, idsProjects, idsRT);
+
+        for(PrProyectos project : listProjects){
+            CalidadDTO proyectoCalidad = new CalidadDTO();
+
+            proyectoCalidad.setCodigo(project.getIdProyecto());
+            proyectoCalidad.setNombre(project.getNombre());
+            proyectoCalidad.setFechaInicio(this.formatDate(project.getFechaInicio()));
+            proyectoCalidad.setFechaFin(this.formatDate(project.getFechaFin()));
+            proyectoCalidad.setFechaGarantia(project.getFechaGarantia() != null ? this.formatDate(project.getFechaGarantia()) : null);
+            proyectoCalidad.setEstado(project.getEstadoProyecto().getNombre());
+            Boolean oferta = proyectoRepository.oferta(proyectoCalidad.getCodigo());
+            proyectoCalidad.setOferta(oferta);
+            Boolean pedido = proyectoRepository.pedido(proyectoCalidad.getCodigo());
+            proyectoCalidad.setPedido(pedido);
+
+            results.add(proyectoCalidad);
+        }
+        return results;
+    }
+
 
 }

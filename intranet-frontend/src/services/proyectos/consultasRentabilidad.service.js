@@ -5,7 +5,47 @@ export const consultasRentabilidadService = {
   getRentabilidadDirector,
   getRentabilidadRC,
   getRentabilidadRT,
-  getEjecucionesByIdProyecto
+  getEjecucionesByIdProyecto,
+  getDistribucionMensualIngresos,
+  getCalidadProyectos,
+  getEstadosOfertaByIdProyecto,
+  saveEstadosOferta,
+  saveEjecuciones,
+}
+
+function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
+  return AXIOS({
+    method: 'get',
+    url:'/api/rentabilidad/calidad',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsProjects: idsProjects.toString(),
+      idsRT: idsRT.toString()
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente ){
+  return AXIOS({
+    method: 'get',
+    url:'/api/rentabilidad/distribucion',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsProjects: idsProjects.toString(),
+      idsUnit: idsUnits.toString(),
+      idsCostumers: idsCliente.toString()
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 function getRentabilidadProyectos(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
@@ -92,6 +132,44 @@ function getEjecucionesByIdProyecto(idProyecto){
     params: {
       idProyecto:  idProyecto.toString(),
     },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEstadosOfertaByIdProyecto(idProyecto){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/estadosRentabilidad',
+    params: {
+      idProyecto: idProyecto,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function saveEstadosOferta(estadoRentabilidadDTO){
+  return AXIOS({
+    method: 'post',
+    url: '/api/rentabilidad/saveEstadosRentabilidad',
+    data: estadoRentabilidadDTO,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function saveEjecuciones(ejecucionesProyectoDTO){
+  return AXIOS({
+    method: 'post',
+    url: '/api/rentabilidad/saveEjecucionesProyecto',
+    data: ejecucionesProyectoDTO,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

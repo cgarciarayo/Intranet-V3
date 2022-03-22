@@ -124,7 +124,7 @@
           <!--  Filtros      -->
           <template v-slot:body.prepend v-if="filterMultiStatus">
             <tr>
-<!--              Filtro por nombre-->
+<!--              Filtro por codigo-->
               <td :width="headers[0].width" style="white-space: nowrap; overflow: hidden;">
                 <v-text-field v-model="searchVariableByCode" type="text" clearable
                               :hint="'Filtrar por '+headers[0].text ">
@@ -133,7 +133,7 @@
                   </template>
                 </v-text-field>
               </td>
-<!--              Filtro por código-->
+<!--              Filtro por nombre-->
               <td :width="headers[1].width" style="white-space: nowrap; overflow: hidden;">
                 <v-text-field v-model="searchVariableByName" type="text" clearable
                               :hint="'Filtrar por '+headers[1].text">
@@ -142,16 +142,10 @@
                   </template>
                 </v-text-field>
               </td>
-<!--              Filtro por código padre vacío-->
-              <td :width="headers[2].width">
-                <v-text-field
-                    :value="proyectosPadreSelectedFilter"
-                    @click="dialogProyectoSelector=true"
-                    readonly
-                    clearable
-                    :hint="'Filtrar por '+headers[2].text"
-                    @click:clear="proyectosPadreSelectedFilter=[];proyectosPadreSelectedModal=[]"
-                >
+<!--              Filtro por código padre-->
+              <td :width="headers[2].width" style="white-space: nowrap; overflow: hidden;">
+                <v-text-field v-model="proyectosPadreSelectedFilter" type="text" clearable
+                              :hint="'Filtrar por '+headers[2].text ">
                   <template v-slot:label>
                     <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
                   </template>
@@ -166,6 +160,7 @@
 
                 />
               </td>
+
 <!--              Filtro por fecha de inicio (va por rango)-->
               <td :width="headers[3].width" style="white-space: nowrap; overflow: hidden;">
 
@@ -513,6 +508,7 @@ import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWi
 import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
+import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
 import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 
@@ -843,6 +839,11 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
+    //Antiguamente se utilizaba un selector de proyectos para el filtro por proyecto padre, por razones técnicas el
+    //componente ya no es adecuado para la tarea y no se puede usar, asi que se ha sustituido por un campo de texto normal
+    //Dejo las funciones por si en un futuro alguien quiere volver a implementar un selector de proyectos para filtrar
+    //por proyecto padre
     getProyectosPadre() {
       this.proyectosPadreList = []
       gestionProyectosService.getParentProjectsLimitedFromProjects(this.filterActive)
@@ -999,7 +1000,7 @@ export default {
     this.getResponsablesTecnicos()
     this.getResponsablesComerciales()
     this.getUnidadesEjecucion()
-    this.getProyectosPadre()
+    // this.getProyectosPadre()
   },
   created() {
     window.addEventListener('keyup', (e) => {

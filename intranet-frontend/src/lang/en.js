@@ -75,6 +75,8 @@ const messages = {
     lDescriptionEventModifiedIA: 'Notify the manager of modified IA',
     lDescriptionEventRejectedIA: 'Notify the employee that his or her IA has been rejected',
     DevelopmentType:'Type of Development',
+    lEarnings: 'Earnings',
+    lAdvenceLevel: 'Advence Level',
     lDifferentCalculatedHours: 'Different calculated hours',
     lDirector: 'Director',
     lDisabledTabNewProyect: 'This tab can be accessed after the project is created',
@@ -122,6 +124,7 @@ const messages = {
     lFilterSigning: 'Filter by type, origin or id of the card',
     lFilerValores: 'Filter by Descripction o el Type',
     lFinalMonth: 'Final Month',
+    lMonth: 'Month',
     lFooterOf: 'of',
     lFrom: 'from',
     lHolidayDays: 'Holiday Days',
@@ -748,7 +751,7 @@ const messages = {
     // ====== Módulo rentabilidad (1900 - 1999) ======
     e1900:'An error occurred while trying to save execution data',
     e1901:'You do not have permission to view the project execution data',
-    e1902:'An attempt was made to change data from a previous month, but the user does not have an administrator role',
+    e1902:'An attempt was made to change data from a previous month, but the data is blocked',
     e1903:'You can only modify runs when the project is in order or agreement status',
     e1904:'You do not have permission to edit the execution data for this project',
     e1905:'The total sum of the percentage of progress is not equal to 100',
@@ -757,6 +760,7 @@ const messages = {
     e1908:'You do not have permission to edit project offer state',
     e1909:'The project is no longer in Proposed status, you are not allowed to modify the offer state',
     e1910:'Offer value for this project is null',
+    e1911:'You do not have permission to view the project rentability estates',
 }
 
 export default messages
