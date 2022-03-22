@@ -18,7 +18,7 @@
               <v-row class="align-center">
                 <v-col cols="12" class="d-flex justify-center">
                   <v-img
-                      :src="require('../assets/logo_fs_01.jpg')"
+                      :src="require('../assets/logo_fs_sinfondo.png')"
                       alt="Left image" max-width="300px" :aspect-ratio="27/9">
                   </v-img>
                 </v-col>
@@ -217,7 +217,6 @@
     float: left;
     padding: 30px 20px 20px 20px;
     width: 95%;
-    background: #fff;
     border-radius: 10px !important;
     transform: scale(1);
     -webkit-transform: scale(1);
