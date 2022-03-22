@@ -60,7 +60,7 @@
         <v-divider v-if="responsiveImage" class="mx-4" vertical></v-divider>
         <v-div max-height="30px" class="px-0 justify-end" max-width="800px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"
-                  :nudge-width="200" transition="slide-y-transition">
+                   transition="slide-y-transition" origin="center center">
             <template v-slot:activator="{ on, attrs }">
               <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on">
                 <v-list-item-avatar left class="mx-0 px-0">
