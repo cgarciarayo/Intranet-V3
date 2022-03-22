@@ -554,6 +554,14 @@ const messages = {
     bYes: 'Sí',
     //menu
     menu: {
+        signingMenu:{
+            status: 'Conectado',
+          title:'Registro de conexión',
+           connectionHour:'Hora de conexión',
+            connectionTime:'Tiempo de conexión',
+            personalStatus: 'STATUS PERSONAL'
+
+        },
         profile:{
             activity:'Actividad',
             notifications:'Notificaciones',

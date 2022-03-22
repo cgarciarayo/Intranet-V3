@@ -49,14 +49,19 @@
           </template>
           <span>{{$t('menu.tooltips.messages')}}</span>
         </v-tooltip>
-        <v-tooltip bottom>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn icon v-bind="attrs" v-on="on">
-              <FichajesOnline></FichajesOnline>
-            </v-btn>
-          </template>
-          <span>{{$t('menu.tooltips.signing')}}</span>
-        </v-tooltip>
+          <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y>
+            <template v-slot:activator="{ on:menu, attrs }">
+              <v-tooltip bottom>
+                <template v-slot:activator="{ on:tooltip }">
+                  <v-btn icon v-bind="attrs" v-on="{...tooltip,...menu}">
+                    <v-icon>mdi-history</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{$t('menu.tooltips.signing')}}</span>
+              </v-tooltip>
+            </template>
+            <fichaje-menu :user="user"></fichaje-menu>
+          </v-menu>
         <v-divider v-if="responsiveImage" class="mx-4" vertical></v-divider>
         <v-div max-height="30px" class="px-0 justify-end" max-width="800px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"
@@ -97,12 +102,12 @@
 
 <script>
 
-import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import Perfil from "@/components/Perfil";
+import FichajeMenu from "@/components/FichajeMenu";
 export default {
   components: {
-    FichajesOnline,
-    Perfil
+    Perfil,
+    FichajeMenu
   },
   props:{
     menu:{type: Array, required: true},
@@ -112,7 +117,8 @@ export default {
   data () {
     return {
       themeSwitch: false,
-      isMyAccountOpened:false
+      isMyAccountOpened:false,
+      isOpenSigning:false
     }
   },
   computed:{
@@ -142,6 +148,9 @@ export default {
     closeMyAccount() {
       this.isMyAccountOpened = false
     },
+    openSigning(){
+      this.isOpenSigning =true
+    }
   }
 }  
 </script>
