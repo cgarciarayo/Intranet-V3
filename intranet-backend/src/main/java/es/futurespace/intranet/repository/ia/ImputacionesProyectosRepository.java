@@ -16,7 +16,133 @@ import java.util.List;
 public interface ImputacionesProyectosRepository extends JpaRepository<IaImputacionesProyectos, Integer> {
 
     /**
+     * Query para consultar las imputaciones de los empleados que pertenecen
+     * a las unidades de ejecucion espeficidas, en un rango de fechas
+     *
+     * @param idUnidadEjecucionList lista con los id de las unidades de ejecucion
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
+    List<IaImputacionesProyectos> getIAsByExecutionUnit(@Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList,
+                                                        @Param("fechaInicio") Date fechaInicio,
+                                                        @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para consultar las imputaciones de los empleados de los
+     * RT espeficidos, en un rango de fechas
+     *
+     * @param idRTList    lista con los id de los RT
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin    fecha de fin de la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.proyecto.idCiaRT IN :idRTList")
+    List<IaImputacionesProyectos> getIAsByIdsRT(@Param("idRTList") List<Integer> idRTList,
+                                                @Param("fechaInicio") Date fechaInicio,
+                                                @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para consultar las imputaciones de una lista de empleados
+     * en un rango de fechas
+     *
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio    fecha de inicio de la consulta
+     * @param fechaFin       fecha de fin de la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad ")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQuery(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                    @Param("fechaInicio") Date fechaInicio,
+                                                                    @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para consultar las imputaciones de una lista de empleados en una lista de unidades de ejecución
+     * en un rango de fechas
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList " +
+            "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                 @Param("fechaInicio") Date fechaInicio,
+                                                                                 @Param("fechaFin") Date fechaFin,
+                                                                                 @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
+
+    /**
+     * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos
+     * en un rango de fechas
+     *
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio    fecha de inicio de la consulta
+     * @param fechaFin       fecha de fin de la consulta
+     * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
+            "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin") Date fechaFin,
+                                                                           @Param("idProyectoList") List<Integer> idProyectoList);
+
+    /**
+     * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
+     * en un rango de fechas
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
+            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad" +
+            "")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                                           @Param("fechaFin") Date fechaFin,
+                                                                                           @Param("idProyectoList") List<Integer> idProyectoList,
+                                                                                           @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
+
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryAdmin(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                         @Param("fechaInicio") Date fechaInicio,
+                                                                         @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Query para consultar las imputaciones de los empleados de los managers en un rango de fechas
+     *
+     * @param idManagerList lista con los idCia de los managers
+     * @param fechaInicio   fecha de inicio de la consulta
+     * @param fechaFin      fecha de fin de la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE  ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.periodoImputacion.empleado.idCiaManager IN :idManagerList ")
+    List<IaImputacionesProyectos> getActivityAllocationRequestByIdsManager(@Param("idManagerList") List<Integer> idManagerList,
+                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin") Date fechaFin);
+
+    /**
      * Query para obtener las imputaciones de un empleado en un proyecto y semana determinados
+     *
+     * @param idPeriodoImputaciones id de IaPeriodoImputaciones
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputaciones")
+    List<IaImputacionesProyectos> getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
+
+    /**
+     * Query para obtener las imputaciones de un empleado en un proyecto y semana determinados
+     *
      * @param idPeriodoImputaciones id de IaPeriodoImputaciones
      * @return lista con los registros obtenidos.
      */
@@ -25,7 +151,59 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputaciones(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones);
 
     /**
+     * Query para obtener la imputación al proyecto de un periodo, proyecto y actividad
+     *
+     * @param idPeriodoImputacion id del periodo de imputación
+     * @param idProyecto          id del proyecto
+     * @param idTipoActividad     id del tipo de actividad
+     * @return imputación al proyecto.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia " +
+            "WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
+            "AND ia.idProyecto = :idProyecto " +
+            "AND ia.idTipoActividad = :idTipoActividad")
+    IaImputacionesProyectos getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                                                       @Param("idProyecto") Integer idProyecto,
+                                                                                       @Param("idTipoActividad") Integer idTipoActividad);
+
+
+    /**
+     * Query para obtener las imputaciones de un empleado en un proyecto y semana determinados
+     *
+     * @param idPeriodoImputaciones id de IaPeriodoImputaciones
+     * @param idsProyectos          lista de ids de proyectos
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputaciones AND ia.idProyecto IN :idsProyectos")
+    List<IaImputacionesProyectos> getImputedProjectsByPeriodoImputacionesAndProjects(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones,
+                                                                                     @Param("idsProyectos") List<Integer> idsProyectos);
+
+    /**
+     * Query para obtener las imputaciones de un empleado en un proyecto y semanas determinados
+     *
+     * @param idsPeriodoImputaciones ids de IaPeriodoImputaciones
+     * @param idsProyectos           lista de ids de proyectos
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
+            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones AND ia.idProyecto IN :idsProyectos ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+    List<IaImputacionesProyectos> getImputedProjectsByPeriodosImputacionesAndProjects(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones,
+                                                                                      @Param("idsProyectos") List<Integer> idsProyectos);
+
+    /**
+     * Query para obtener las imputaciones en base a una lista de ids de periodo imputaciones
+     *
+     * @param idsPeriodoImputaciones lista de id de IaPeriodoImputaciones
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE" +
+            " ia.idPeriodoImputacion IN :idsPeriodoImputaciones ORDER BY ia.idProyecto, ia.idTipoActividad, ia.idPeriodoImputacion")
+    List<IaImputacionesProyectos> getImputedProjectsByIdsPeriodoImputaciones(@Param("idsPeriodoImputaciones") List<Integer> idsPeriodoImputaciones);
+
+    /**
      * Query para obtener las imputaciones rechazadas de un empleado
+     *
      * @param idPeriodoImputaciones id de IaPeriodoImputaciones
      * @return lista con los registros obtenidos.
      */
@@ -35,8 +213,9 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
 
     /**
      * Query para actualizar el tipo de actividad de una imputación
+     *
      * @param idImputacionProyecto id de IaImputacionesProyectos
-     * @param idTipoActividad id del tipo de actividad
+     * @param idTipoActividad      id del tipo de actividad
      * @return número con los registros actualizados.
      */
     @Modifying
@@ -48,6 +227,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
 
     /**
      * Query para borrar las imputaciones
+     *
      * @param idImputacionProyecto lista de id de IaImputacionesProyectos
      * @return número con los registros borrados.
      */
@@ -58,7 +238,9 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                @Param("idPeriodoImputacion") Integer idPeriodoImputacion);
 
 
-    /**Consultar el id de la imputacion de un empleado a un proyecto dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones**/
+    /**
+     * Consultar el id de la imputacion de un empleado a un proyecto dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones
+     **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
             "AND ia.idProyecto >= :idProyecto AND ia.idTipoActividad <= :idTipoActividad AND ia.idEstadoImputacion = :idEstadoImputacion")
     Integer getIdImputacionProyecto(@Param("idPeriodoImputacion") int idPeriodoImputacion,
@@ -68,9 +250,117 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
 
     /**
      * Query para eliminar datos de la tabla de ia imputacion proyecto una vez se ha cancelado una solicitud ya validada
-     * por RRHH **/
+     * por RRHH
+     **/
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto")
-    void deleteIaImputacionProyectoByIdImputacionProyecto (@Param("idImputacionProyecto") Integer idImputacionProyecto);
+    void deleteIaImputacionProyectoByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+
+    ////////////////// CONSULTA ESTADO DE PERIODOS  /////////////////////
+
+    /**
+     * Query para periodo y estado de validacion de los proyectos de un responsable técnico
+     *
+     * @param idCiaValidador id del empleado validador
+     * @param fechaInicio
+     * @param fechaFin
+     **/
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin")
+    List<IaImputacionesProyectos> getStatusValidationProyects(@Param("idCiaValidador") Integer idCiaValidador,
+                                                              @Param("fechaInicio") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Consulta para obtener los idProyectos de las imputaciones proyectos cdentro de un rango de fechas
+     * agurpada por id de proyectos para que no se repitan
+     **/
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
+            "GROUP BY ia.idProyecto")
+    List<IaImputacionesProyectos> getStatusValidationProyectsGroup(@Param("idCiaValidador") Integer idCiaValidador,
+                                                                   @Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin);
+
+    /**
+     * Consulta para obtener las fechas de los periodos de imputacion por validador y el id de proyecto
+     **/
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND ia.idProyecto = :idProyecto")
+    List<IaImputacionesProyectos> getStatusValidationPeriodos(@Param("idCiaValidador") Integer idCiaValidador,
+                                                              @Param("fechaInicio") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin,
+                                                              @Param("idProyecto") Integer idProyecto);
+
+
+    /**
+     * Consulta para obtener la imputación de un periodo para un determinado proyecto y tipo de actividad
+     *
+     * @param idPeriodoImputacion el periodo de la imputación
+     * @param idProyecto          el id del proyecto
+     * @param idTipoActividad     el id del tipo de actividad
+     * @return un objeto con el proyecto imputado
+     */
+    @Query("SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion AND " +
+            "ia.idProyecto = :idProyecto AND ia.idTipoActividad = :idTipoActividad")
+    IaImputacionesProyectos findIdPeriodoProyectoActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                           @Param("idProyecto") Integer idProyecto,
+                                                           @Param("idTipoActividad") Integer idTipoActividad);
+
+
+    /**
+     * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
+     **/
+    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
+            "AND ia.idProyecto IN (:idProyectosRT)")
+    List<Integer> getIdImputacionProyectoByProyectosAndIdImputacion(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
+                                                                    @Param("idProyectosRT") List<Integer> idProyectosRT);
+
+    /**
+     * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
+     **/
+    @Query(value = "SELECT ia.idProyecto FROM IaImputacionesProyectos ia WHERE ia.idProyecto IN (:idProyectosRT) AND ia.idPeriodoImputacion IN (:idPeriodosImputaciones)")
+    List<Integer> getIdProyectosImputadosByIdProyecto(@Param("idProyectosRT") List<Integer> idProyectosRT, @Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones);
+
+    /**
+     * Query para actualizar el estado de una imputación
+     *
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @param idEstadoImputacion   id del estado de la imputación
+     */
+    @Modifying
+    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
+            " ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                           @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+    /**
+     * Query para actualizar el estado de todas las imputaciones de un periodo excepto la rechazada
+     *
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @param idEstadoImputacion   id del estado de la imputación
+     */
+    @Modifying
+    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
+            " ia.idPeriodoImputacion = :idPeriodoImputacion AND ia.idImputacionProyecto NOT IN (:idImputacionProyecto)")
+    Integer validateImputacionProyectoByIdPeriodo(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                                  @Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                  @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+    /**
+     * Query para obtener el id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto
+     **/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")
+    Integer getIdPeriodoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
+
+    /**
+     * @param idPeriodoImputacion
+     * @return lista con los estados de las imputaciones
+     */
+    @Query(value = "SELECT ia.idEstadoImputacion FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion ")
+    List<Integer> getEstadosImputacionesByIdPeriodo(@Param("idPeriodoImputacion") Integer idPeriodoImputacion);
+
 }

@@ -41,6 +41,11 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 	List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(@Param("fechaInicio") Date fechaInicio,
 																	@Param("fechaFin") Date fechaFin);
 
+  //Devuelve una lista con los id de las unidades de ejecución asignadas al director que le pasemos
+  @Query(value = "SELECT ue FROM CtUnidadesEjecucion ue " +
+          "WHERE ue.idCiaDirector = :idCiaDirector")
+  List<CtUnidadesEjecucion> findUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector")Integer idCiaDirector);
+
 	//Devuelve una lista con los id de las unidades de ejecución asignadas al director que le pasemos
 	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
 			"WHERE ue.idCiaDirector = :idCiaDirector")

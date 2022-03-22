@@ -1,21 +1,15 @@
 package es.futurespace.intranet.dto.ia;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 public class ImputacionesSemanalesDTO {
 
-    private UUID uuid;
-
-    private Integer idSemana;
-
-    private Integer idMes;
-
-    private Integer idCiaEmpleado;
-
     private String unidadEjecucion;
 
-    private String idProyectoPadre;
+    private Integer idProyectoPadre;
 
     private Integer idProyecto;
 
@@ -25,40 +19,19 @@ public class ImputacionesSemanalesDTO {
 
     private String actividad;
 
-    private String estado;
+    private List<ImputacionesMesDTO> imputacionesMes;
 
-    private BigDecimal horasTotalSemana;
-
-    public UUID getUuid() {
-        return uuid;
+    public ImputacionesSemanalesDTO() {
     }
 
-    public void setUuid(UUID uuid) {
-        this.uuid = uuid;
-    }
-
-    public Integer getIdSemana() {
-        return idSemana;
-    }
-
-    public void setIdSemana(Integer idSemana) {
-        this.idSemana = idSemana;
-    }
-
-    public Integer getIdMes() {
-        return idMes;
-    }
-
-    public void setIdMes(Integer idMes) {
-        this.idMes = idMes;
-    }
-
-    public Integer getIdCiaEmpleado() {
-        return idCiaEmpleado;
-    }
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
+    public ImputacionesSemanalesDTO(String unidadEjecucion, Integer idProyectoPadre, Integer idProyecto, String proyecto, String cliente, String actividad, List<ImputacionesMesDTO> imputacionesMes) {
+        this.unidadEjecucion = unidadEjecucion;
+        this.idProyectoPadre = idProyectoPadre;
+        this.idProyecto = idProyecto;
+        this.proyecto = proyecto;
+        this.cliente = cliente;
+        this.actividad = actividad;
+        this.imputacionesMes = imputacionesMes;
     }
 
     public String getUnidadEjecucion() {
@@ -69,11 +42,11 @@ public class ImputacionesSemanalesDTO {
         this.unidadEjecucion = unidadEjecucion;
     }
 
-    public String getIdProyectoPadre() {
+    public Integer getIdProyectoPadre() {
         return idProyectoPadre;
     }
 
-    public void setIdProyectoPadre(String idProyectoPadre) {
+    public void setIdProyectoPadre(Integer idProyectoPadre) {
         this.idProyectoPadre = idProyectoPadre;
     }
 
@@ -109,37 +82,38 @@ public class ImputacionesSemanalesDTO {
         this.actividad = actividad;
     }
 
-    public String getEstado() {
-        return estado;
+    public List<ImputacionesMesDTO> getimputacionesMes() {
+        return imputacionesMes;
     }
 
-    public void setEstado(String estado) {
-        this.estado = estado;
+    public void setimputacionesMes(List<ImputacionesMesDTO> imputacionesMes) {
+        this.imputacionesMes = imputacionesMes;
     }
 
-    public BigDecimal getHorasTotalSemana() {
-        return horasTotalSemana;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ImputacionesSemanalesDTO that = (ImputacionesSemanalesDTO) o;
+        return Objects.equals(getUnidadEjecucion(), that.getUnidadEjecucion()) && Objects.equals(getIdProyectoPadre(), that.getIdProyectoPadre()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getCliente(), that.getCliente()) && Objects.equals(getActividad(), that.getActividad()) && Objects.equals(getimputacionesMes(), that.getimputacionesMes());
     }
 
-    public void setHorasTotalSemana(BigDecimal horasTotalSemana) {
-        this.horasTotalSemana = horasTotalSemana;
+    @Override
+    public int hashCode() {
+        return Objects.hash(getUnidadEjecucion(), getIdProyectoPadre(), getIdProyecto(), getProyecto(), getCliente(), getActividad(), getimputacionesMes());
     }
 
     @Override
     public String toString() {
         return "ImputacionesSemanalesDTO{" +
-                "uuid=" + uuid +
-                ", idSemana=" + idSemana +
-                ", idMes=" + idMes +
-                ", idCiaEmpleado=" + idCiaEmpleado +
-                ", unidadEjecucion='" + unidadEjecucion + '\'' +
-                ", idProyectoPadre='" + idProyectoPadre + '\'' +
+                "unidadEjecucion='" + unidadEjecucion + '\'' +
+                ", idProyectoPadre=" + idProyectoPadre +
                 ", idProyecto=" + idProyecto +
                 ", proyecto='" + proyecto + '\'' +
                 ", cliente='" + cliente + '\'' +
                 ", actividad='" + actividad + '\'' +
-                ", estado='" + estado + '\'' +
-                ", horasTotalSemana=" + horasTotalSemana +
+                ", imputacionesMes=" + imputacionesMes +
                 '}';
     }
+    
 }

@@ -1,50 +1,253 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
+import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.definitions.MailConstants;
-import org.apache.logging.log4j.LogManager;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
+import static es.futurespace.intranet.utils.enums.RentabilidadEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadService {
 
-    private static final Logger log = LogManager.getLogger(EstadosRentabilidadServiceImpl.class);
+    private final Logger log = FsLogManager.getLogger(EstadosRentabilidadServiceImpl.class);
+    private final Logger errorLog = FsLogManager.getErrorLog();
+
+    private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+
+    private final ProyectoRepository proyectoRepository;
+
+    private final EjecucionesRepository ejecucionesRepository;
+
+    private final RentabilidadService rentabilidadService;
+
+    private final Environment env;
+
+    private final UnidadEjecucionRepository unidadEjecucionRepository;
 
     @Autowired
-    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+    public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
+                                          ProyectoRepository proyectoRepository,
+                                          EjecucionesRepository ejecucionesRepository,
+                                          RentabilidadService rentabilidadService, Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
+        this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
+        this.proyectoRepository = proyectoRepository;
+        this.rentabilidadService = rentabilidadService;
+        this.ejecucionesRepository = ejecucionesRepository;
+        this.env = env;
+        this.unidadEjecucionRepository = unidadEjecucionRepository;
+    }
 
-    @Autowired
-    private ProyectoRepository proyectoRepo;
 
-    @Autowired
-    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
+//////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
 
-    @Autowired
-    private RentabilidadService rentabilidadService;
+    /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
+                                                                                                  List<Integer> idsProjects,
+                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+        //comprobamos si tiene rol de admin o director
+        this.checkDirectorOrAdminPermissions();
 
-    @Autowired
-    private Environment env;
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
+                    idsUnits, idsRT, idsRC, idsCliente);
+            return this.builderRentList(lista);
 
+        }catch (Exception e){
+            throw e;
+        }
+    }
+
+    /**Método de consulta Director **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
+                                                                                                  List<Integer> idsProjects,
+                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+      //comprobamos si tiene rol de admin o director
+      this.checkDirectorOrAdminPermissions();
+
+      if(idsUnits.isEmpty())
+        idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
+
+      try{
+        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
+                idsUnits, idsRT, idsRC, idsCliente);
+        return this.builderRentList(lista);
+
+      }catch (Exception e){
+        throw e;
+      }
+    }
+
+    /**Método de consulta Responsable Comercial **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                        List<Integer> idsClientes) throws IntranetException {
+        //comprobamos si tiene rol de RC
+        this.checkRCPermissions();
+
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio,fechaFin, idCiaEmpleado,
+                                                                                                idsProjects, idsClientes);
+            lista.size();
+            return this.builderRentList(lista);
+
+        }catch (Exception e){
+            throw e;
+        }
+    }
+    /**Método de consulta Responsable Técnico **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                        List<Integer> idsClientes) throws IntranetException {
+        //comprobamos si tiene el rol de RT
+        this.checkRTPermissions();
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio,fechaFin, idCiaEmpleado,
+                    idsProjects, idsClientes);
+            lista.size();
+            return this.builderRentList(lista);
+
+        }catch (Exception e){
+            throw e;
+        }
+    }
+
+    /**Método para calcular el estado de rentabilidad del proyecto **/
+    private String stateRent(Float ri, Float raf){
+        String estado = "";
+        if(raf <= (ri -(ri*0.2))){
+            estado = "Baja";
+
+        }else if(raf < (ri - (ri*0.1))){
+            estado = "Media";
+        }else if(raf >= (ri - (ri*0.1))){
+            estado = "Buena";
+        }
+        return estado;
+    }
+
+    /**Método para comprobar si el usuario tiene rol de administrador o de director**/
+    private void checkDirectorOrAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de RT
+     * @throws IntranetException cuando no tiene permisos ni de RT
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RT role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**Método para comparar fecha de garantía y fecha actual**/
+    private Boolean compareDates(Date fechaGarantia){
+        Date today = new Date(System.currentTimeMillis());
+        if(fechaGarantia == null || fechaGarantia.equals(today) || fechaGarantia.after(today)){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
+    /**Método para formatear las fechas **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        String result = formato.format(fecha);
+        return result;
+    }
+
+    /**Método para construir la lista de rentabilidad de proyectos **/
+    private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
+
+        List<RentabilidadProyectoDTO> listaRentabilidad = new ArrayList<>();
+        List<RentabilidadProyectoDTO> listSinRentabilidad = new ArrayList<>();
+
+        for(RtEstadosRentabilidad element : listaRent){
+            RentabilidadProyectoDTO project = new RentabilidadProyectoDTO();
+            project.setCodigo(element.getIdProyecto());
+            project.setNombre(element.getProyecto().getNombre());
+            project.setUnidadEjecucion( element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
+            project.setFechaInicio(this.formatDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(this.formatDate(element.getProyecto().getFechaFin()));
+            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
+            project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
+            project.setCliente(element.getProyecto().getCliente().getNombre());
+
+            project.setValorOferta(element.getValorOferta() != null ? element.getValorOferta().floatValue() : 0);
+            project.setRentabilidadMinimaObjetivo(element.getRentabilidadMinimaObjetivo() != null ? element.getRentabilidadMinimaObjetivo().floatValue() : 0);
+            project.setRentabilidadInicial(element.getRentabilidadInicial() != null ? element.getRentabilidadInicial().floatValue() : 0);
+            project.setRentabilidadActualFinal(element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0);
+
+            project.setEstado(element.getProyecto().getEstadoProyecto().getNombre());
+            project.setRentabilidad(this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal()));
+
+            if(project.getValorOferta() == 0 && project.getRentabilidadInicial() == 0 && project.getRentabilidadActualFinal() == 0 && project.getRentabilidadMinimaObjetivo() == 0){
+                listSinRentabilidad.add(project);
+
+            }else{
+                listaRentabilidad.add(project);
+            }
+
+        }
+
+        return new Pair<>(listaRentabilidad, listSinRentabilidad);
+    }
 
 //    /**
 //     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos
@@ -67,5 +270,89 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //
 //        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetActivos();
 //    }
+
+    ////////////////////////////Métodos para la actualización de los estados de rentabilidad/////////////////////////////
+    @Transactional(rollbackFor = Exception.class)
+    public void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
+                                  Double rentabilidadMinimaObjetivo)
+            throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer usserLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userPermissions = this.checkPermissions2SaveData(idProyecto);
+
+        if (userPermissions.equals(-1)){
+            log.error("[{}] - Employee is not allowed to edit offer state for project {}", userLoggedIn,
+                    idProyecto);
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE);
+        }
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+        if (proyecto.getIdEstadoProyecto()!=PROPUESTA.getIdEstadoProyecto() && userPermissions!=ROLE_ADMIN.getIdRol()){
+            log.error("[{}] - Employee is not allowed to edit offer state for project {} because state is not " +
+                            "'Propuesta', state is {}", userLoggedIn, idProyecto, proyecto.getEstadoProyecto().getNombre());
+            throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA);
+        }
+
+        double rentabilidadMinimaObetivoCalculada;
+
+        if (userPermissions==ROLE_ADMIN.getIdRol()&& rentabilidadMinimaObjetivo!=null){
+            //Si es admin y la rentabilidad minima objetivo es diferente de null, se pone el valor que venga en lugar
+            //de calcularlo
+            rentabilidadMinimaObetivoCalculada = rentabilidadMinimaObjetivo;
+        }else{
+            //Si el usuario no es admin, o no se indica un valor de rentabilidad minima objetivo, la rentabilidad minima
+            // se calcula ocn la formula por defecto
+            rentabilidadMinimaObetivoCalculada = rentabilidadInicial - (rentabilidadInicial *0.25);
+        }
+
+        try{
+            RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+            //Se obtienen los datos de distribucion de ingresos y costes totales para calcular la rentabilidad inicial/final
+            List<RtEjecuciones> distribucionIngresos = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                    idProyecto,DISTRIBUCION_INGRESOS.getIdTipoCal());
+            List<RtEjecuciones> costesTotales = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
+                    idProyecto,COSTES_TOTAL.getIdTipoCal());
+
+            double costeTotalProyecto = costesTotales.stream().mapToDouble(RtEjecuciones::getValor).sum();
+            double distribucionTotal = distribucionIngresos.stream().mapToDouble(RtEjecuciones::getValor).sum();
+
+            double rentabilidadInicialFinal = (distribucionTotal-costeTotalProyecto)/distribucionTotal;
+
+            if (estadosRentabilidad!=null){
+                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, BigDecimal.valueOf(valorOferta),
+                        BigDecimal.valueOf(rentabilidadMinimaObetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
+                        BigDecimal.valueOf(rentabilidadInicialFinal),usserLoggedIdCia);
+            }
+        }catch (Exception e){
+            log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn,idProyecto);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    /**
+     * Método para comprobar si el empleado que intenta editar los datos de tiene permiso para hacerlo
+     * @param idProyecto el id del proyecto cuya ejecución se quiere editar
+     * @return el código del rol con el que el empleado tiene permiso para editar los datos o un -1 si no tiene autorización
+     */
+    private Integer checkPermissions2SaveData(Integer idProyecto){
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has admin role and can update offer state", userLoggedIn);
+            return ROLE_ADMIN.getIdRol();
+        }else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is RC of the project and can update offer state", userLoggedIn);
+            return ROLE_RESP_COMERCIAL.getIdRol();
+        }
+        return -1;
+    }
 
 }

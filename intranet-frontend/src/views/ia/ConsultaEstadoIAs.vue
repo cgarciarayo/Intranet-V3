@@ -6,7 +6,7 @@
         :progressColor.sync="progressColor"
     />
     <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
@@ -319,8 +319,6 @@ export default{
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
-      total: [],
 
       // Modales de tiempo
       modalInit: false,

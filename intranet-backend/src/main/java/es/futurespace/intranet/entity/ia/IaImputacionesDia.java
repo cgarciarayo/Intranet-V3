@@ -5,8 +5,9 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Objects;
 
+@Deprecated
 @Entity
-@Table(name = "IA_IMPUTACIONES_HORAS")
+@Table(name = "IA_IMPUTACIONES_DIA")
 public class IaImputacionesDia {
 
     @Id

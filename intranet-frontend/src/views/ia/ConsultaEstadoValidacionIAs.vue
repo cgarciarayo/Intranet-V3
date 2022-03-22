@@ -6,7 +6,7 @@
         :progressColor.sync="progressColor"
     />
     <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
@@ -165,46 +165,27 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
-        <!-- tabla con los datos de los estados de la validación -->
-         <v-data-table
-            v-if="dateSelected"
-            :headers=headersFinal
-            :items=listaFinal
-            sort-by=key
-            :footer-props="footerProps"
-            class="fluid-table"
-        >
-          <template v-slot:body="{ items }" >
-            <tr v-for="(item,i) in items" :key="i">
-              <td v-for="header in headersFinal" :key="header.codEmp" class="text-center">
-                <div v-if="header.value==='codEmp'" >
-                  {{ item.codEmp }}
-                </div>
-                <div v-else-if="header.value==='nombre'">
-                  {{ item.nombre }}
-                </div>
-                
-                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] !== undefined ? item[header.value].value : ' '}}
-                </div>
-              </td>
-            </tr>
-            
-          </template>
-        </v-data-table>
+
+
+        <v-container fluid v-if="finalManagers">
         <!-- tabla con los datos de los estados de managers -->
+        <v-card>
          <v-data-table
-            v-if="finalManagers"
-            :headers=headersFinal
+
+            :headers=headersManager
             :items=listaFinalManagers
             sort-by=key
             :footer-props="footerProps"
             class="fluid-table"
         >
-        <h2>Managers</h2>
+            <template v-slot:top>
+             <v-toolbar flat>
+              <v-toolbar-title><b>Managers</b></v-toolbar-title>
+             </v-toolbar>
+            </template>
           <template v-slot:body="{ items }" >
             <tr v-for="(item,i) in items" :key="i">
-              <td v-for="header in headersFinal" :key="header.codEmp" class="text-center">
+              <td v-for="header in headersManager" :key="header.codEmp" class="text-center">
                 <div v-if="header.value==='codEmp'" >
                   {{ item.codEmp }}
                 </div>
@@ -217,11 +198,49 @@
                 </div>
               </td>
             </tr>
-            
           </template>
         </v-data-table>
+        </v-card>
+        </v-container>
+
+        <v-container fluid v-if="finalRTs">
+        <!-- tabla con los datos de los estados de responsables tecnicos -->
+          <h2>Responsables Técnicos</h2>
+        <!-- hacemos un bucle con un data-table para cada RT -->
+          <v-card v-for="(item,i) in listaFinalRTs" :key="i">
+
+         <v-data-table
+            :headers=headersRT
+            :items="item.projects"
+            sort-by=key
+            :footer-props="footerProps"
+            class="fluid-table"
+        >
+            <template v-slot:top>
+             <v-toolbar flat>
+              <v-toolbar-title><b>{{item.codEmp+' - '}}  {{item.nombre}}</b></v-toolbar-title>
+             </v-toolbar>
+            </template>
+
+          <template v-slot:body="{ items }" >
+            <tr v-for="(item,x) in items" :key="x">
+              <td v-for="header in headersRT" :key="header.nombrePro" class="text-center">
+                <div v-if="header.value==='nombrePro'" >
+                  {{ item.nombrePro }}
+                </div>
+                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
+                  {{ item[header.value] !== undefined ? item[header.value].value : ''}}
+                </div>
+              </td>
+            </tr>
+          </template>
+        </v-data-table>
+        </v-card>
+      </v-container>
+
       </v-card>
     </v-form>
+
   </div>
 </template>
 <script>
@@ -235,7 +254,7 @@ import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default{
 
-  name: 'ConsultaEstadoValidacionIAs',
+  name: 'consultaEstadoValidacion',
 
   components: {
     LoadSpinner,
@@ -295,7 +314,11 @@ export default{
     }
   },
   computed: {
-    headersFinal() {
+    
+    pageTitle () {
+      return this.$route.meta.title;
+    },
+    headersManager() {
       let header = []
       let p = {
         text: 'Cód. Emp.',
@@ -314,8 +337,16 @@ export default{
       
       this.statusValidations.forEach(function(validation){
         validation.periodo.forEach(function(fecha) {
+          //creamos las fechas a mostrar y las formateamos
+            let dateInicio = Date.parse(fecha.fechaInicio)
+            let inicio = new Date(dateInicio)
+            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
+            let dateFin = Date.parse(fecha.fechaFin)
+            let fin = new Date(dateFin)
+            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
+            //creamos la cabecera
           let ob = {
-            text: 'Del '+fecha.fechaInicio+' al '+ fecha.fechaFin,
+            text: 'Del '+periodoInicio+' al '+ periodoFin,
             value: 'Del '+fecha.fechaInicio+' al '+ fecha.fechaFin,
             width: '90',
             align: 'center',
@@ -323,93 +354,115 @@ export default{
 
             header.push(ob)
         })
-
-        console.log(header)
-        
+        //console.log(header)
       })
       return header;
     },
 
-    listaFinal(){
-      let lista = []
-      this.statusValidations.forEach(function(validation) {
-          if(validation.length !== 0){
+    headersRT(){
+      let header = []
+
+      let r = {
+        text: 'Proyecto',
+        value: 'nombrePro',
+        width: '100',
+        align: 'center',
+      }
+      header.push(r)
+
+      this.statusValidations.forEach(function(validations){
+        validations.projectsStatus.forEach(function(projects) {
+          projects.periodos.forEach(function(periodo){
+            //creamos las fechas a mostrar y las formateamos
+            let dateInicio = Date.parse(periodo.fechaInicio)
+            let inicio = new Date(dateInicio)
+            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
+            let dateFin = Date.parse(periodo.fechaFin)
+            let fin = new Date(dateFin)
+            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
+            //creamos la cabecera
             let ob = {
-            codEmp: validation.codEmp,
-            nombre: validation.nombre
-          }
-
-          validation.periodo.forEach(function(fecha){
-            ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
-
-              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
-              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+              text: 'Del '+periodoInicio+' al '+ periodoFin,
+              value: 'Del '+periodo.fechaInicio+' al '+ periodo.fechaFin,
+              width: '90',
+              align: 'center',
             }
-          })
+            let value = ob['value']
+            if(header.findIndex((ob) => ob.value == value) == -1){
+              header.push(ob)
+            }
 
-          lista.push(ob)
-          }
+          })
+        })
+        //console.log(header)
       })
-      console.log(lista)
-      return lista
+      return header;
     },
+
 
     listaFinalManagers(){
       let lista =  []
       this.statusValidations.forEach(function(validation){
         validation.rol.forEach(function(rol){
           if(rol.nombre == "ROLE_MANAGER"){ //si tiene rol de manager lo agrega a la vista
-          this.finalManagers = true
+
               let ob = {
                 codEmp: validation.codEmp,
                 nombre: validation.nombre
                  }
 
-          validation.periodo.forEach(function(fecha){
-            ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
-
-              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
-              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+              validation.periodo.forEach(function(fecha){
+                ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
+                    value: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+                    color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
             }
           })
 
           lista.push(ob)
-            
 
           }
         })
        
       })
-       
+
       return lista
     },
     listaFinalRTs(){
-      let lista =  []
+      let listaRT =  []
       this.statusValidations.forEach(function(validation){
         validation.rol.forEach(function(rol){
           if(rol.nombre == "ROLE_JEFE_PROYECTO"){ // si tiene rol de RT lo agrega a la lista
               let ob = {
                 codEmp: validation.codEmp,
-                nombre: validation.nombre
+                nombre: validation.nombre,
+                projects : []
                  }
 
-          validation.periodo.forEach(function(fecha){
-            ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
+            validation.projectsStatus.forEach(function(projects){
+              console.log(projects)
+              let project = {
+                nombrePro: projects.codigo+' - '+projects.nombre
+              }
+              projects.periodos.forEach(function(periodo){
 
-              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
-              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+              project[('Del '+periodo.fechaInicio+' al '+ periodo.fechaFin)] = {
+                value: periodo.estado !== 'Validada' ? 'Pendiente' : periodo.estado,
+                color: periodo.estado !== 'Validada' ? 'Pendiente' : periodo.estado,
             }
+              })
+              ob['projects'].push(project)
           })
-
-          lista.push(ob)
-            
+            //si el empleado con rol de RT tiene proyectos asigandos se agrega a la lista
+            if(ob.projects.length !== 0){
+              listaRT.push(ob)
+            }
 
           }
         })
        
       })
-       console.log(lista)
-      return lista
+       console.log(listaRT)
+      return listaRT
     },
   },
 
@@ -430,6 +483,12 @@ export default{
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
                 this.dateSelected = true
+                if((this.listaFinalManagers).length !== 0){
+                  this.finalManagers = true
+                }
+                if((this.listaFinalRTs).length !== 0 ){
+                  this.finalRTs = true
+                }
               }
               this.loading = false
           })
@@ -502,7 +561,7 @@ export default{
 </script>
 <style scoped>
   .Pendiente {
-    background-color: #FFC300;
+    background-color:  #AED6F1;
   }
 
   .Validada {

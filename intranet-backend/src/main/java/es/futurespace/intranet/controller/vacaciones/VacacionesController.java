@@ -353,6 +353,7 @@ public class VacacionesController {
     }
 
     /**
+     * ESTE MÉTODO YA NO TIENE UTILIDAD
      * GET  /vacaciones/solicitudesTeamWork
      * Devuelve las solicitudes de vacaciones de los empleados relacionados con la solicitud de vacaciones dada
      * @return
@@ -360,6 +361,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @Deprecated
     @GetMapping(value = "/vacaciones/solicitudesTeamWork",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork(){
@@ -564,7 +566,7 @@ public class VacacionesController {
     }
 
     /**
-     * PUT  /vacaciones/validacionVacacionesP
+     * PUT  /vacaciones/validacionVacacionesPL
      * Envia la respuesta a la solicitud de vacaciones que ha validado o rechazado un PL o validador
      * @return
      *  - ResponseEntity con status 200 (Ok) y body List<Integer>, con una respuesta sobre el estado al que pasa la solicitud

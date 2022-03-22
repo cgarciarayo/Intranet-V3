@@ -3,7 +3,7 @@
       v-model="dialogEmpleadoSelector"
       persistent
       max-width="1000px"
-      hide-overlay
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
@@ -186,7 +186,7 @@ export default {
     },
     save(){
       if(this.singleSelection) {
-        this.$emit('save', this.selectedEmpleado[0])
+        this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
       }
       else {
@@ -225,7 +225,7 @@ export default {
           this.esAdmin=true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
           this.esRT=true
-        } else if(this.rolesEmployee[i].idRol===5){ //rol de Manager
+        } else if(this.rolesEmployee[i].idRol===6){ //rol de Manager
           this.esManager=true
         }
       }

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h1>
+      <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
     </div>
     <template>
       <v-card>
@@ -10,12 +10,31 @@
               v-model="tabs"
               centered
           >
-            <v-tab
-                v-for="n in tabItems"
-                :key="n"
-            >
-              {{ n }}
-            </v-tab>
+            <template v-for="(n,i) in tabItems">
+              <div :key="n" style="height: 100%">
+                <v-tooltip top>
+                  <template v-slot:activator="{ on }">
+                    <div v-if="!disabledTabs[i]" style="height: 100%">
+                      <v-tab
+                          style="height: 100%"
+                          :disabled="disabledTabs[i]"
+                      >
+                        {{ n }}
+                      </v-tab>
+                    </div>
+                    <div v-else v-on="on" style="height: 100%">
+                      <v-tab
+                          style="height: 100%"
+                          :disabled="disabledTabs[i]"
+                      >
+                        {{ n }}
+                      </v-tab>
+                    </div>
+                  </template>
+                  <span> {{ $t('lDisabledTabNewProyect') }} </span>
+                </v-tooltip>
+              </div>
+            </template>
           </v-tabs>
         </template>
 
@@ -78,7 +97,7 @@
                       <clientsSelector
                           :dialogListaClientes.sync="dialogListaClientes"
                           :clientSelected.sync="cliente"
-                          :singleSelection="true"
+                          :singleSelect="true"
                           @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"
@@ -103,7 +122,7 @@
                       <clientsSelector
                           :dialogListaClientes.sync="dialogListaClientes"
                           :clientSelected.sync="cliente"
-                          :singleSelection="true"
+                          :singleSelect="true"
                           @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"
@@ -172,7 +191,7 @@
                       >
                       </v-autocomplete>
                     </v-col>
-                    <!--unidad de ejecuciçon-->
+                    <!--unidad de ejecucion-->
                     <v-col>
                       <v-autocomplete
                           v-model="proyectoDTO.proyecto.idUnidadEjecucion"
@@ -199,6 +218,7 @@
                           append-icon="mdi-account-outline"
                           @click="dialogProyectoSelector = true"
                           readonly
+                          :rules="[rules.val.required]"
                       ></v-text-field>
                       <proyecto-selector
                           :dialog-proyecto-selector.sync="dialogProyectoSelector"
@@ -475,7 +495,7 @@
                               transition="dialog-bottom-transition"
                           >
                             <v-card>
-                              <h1 class="ml-5 pt-5">{{ $t('tValidators') }}</h1>
+                              <h2 class="ml-5 pt-5">{{ $t('tValidators') }}</h2>
                               <v-card-title>
                                 <v-text-field
                                     v-model="validatorSearch"
@@ -573,7 +593,7 @@
                               max-width="1000px"
                           >
                             <v-card>
-                              <h1 class="pt-5 ml-5">{{ $t('tWorkTeam') }}</h1>
+                              <h2 class="pt-5 ml-5">{{ $t('tWorkTeam') }}</h2>
                               <v-card-title>
                                 <v-text-field
                                     v-model="workTeamSearch"
@@ -597,51 +617,6 @@
                                     class="elevation-1"
                                 >
                                 </v-data-table>
-                                <v-menu
-                                    v-model="menu2"
-                                    :close-on-content-click="false"
-                                    :nudge-right="40"
-                                    transition="scale-transition"
-                                    offset-y
-                                    min-width="auto"
-                                >
-                                  <template v-slot:activator="{ on, attrs }">
-                                    <v-text-field
-                                        v-model="date"
-                                        label="Picker without buttons"
-                                        prepend-icon="mdi-calendar"
-                                        readonly
-                                        v-bind="attrs"
-                                        v-on="on"
-                                    ></v-text-field>
-                                  </template>
-                                  <v-date-picker
-                                      v-model="date"
-                                      @input="menu2 = false"
-                                  ></v-date-picker>
-                                </v-menu><v-menu
-                                  v-model="menu2"
-                                  :close-on-content-click="false"
-                                  :nudge-right="40"
-                                  transition="scale-transition"
-                                  offset-y
-                                  min-width="auto"
-                              >
-                                <template v-slot:activator="{ on, attrs }">
-                                  <v-text-field
-                                      v-model="date"
-                                      label="Picker without buttons"
-                                      prepend-icon="mdi-calendar"
-                                      readonly
-                                      v-bind="attrs"
-                                      v-on="on"
-                                  ></v-text-field>
-                                </template>
-                                <v-date-picker
-                                    v-model="date"
-                                    @input="menu2 = false"
-                                ></v-date-picker>
-                              </v-menu>
                               </v-container>
                               <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -673,7 +648,7 @@
           <v-tab-item>
             <rentabilidad
                 :tab-item-rentabilidad="true"
-                :estado-proyecto="proyectoDTO"
+                :estadoProyecto="proyectoDTO"
             />
           </v-tab-item>
           <!--          Pestaña de Documentación-->
@@ -1018,6 +993,7 @@ export default {
   data() {
     return {
       tabs: null,
+      disabledTabs: [false, false, false, false, false],
       now: null,
       empleadoAdmin: null,
       tabItems: [
@@ -1074,6 +1050,7 @@ export default {
       dialogProyectoSelector: false,
       selectedProyecto: null,
       cliente: [],
+      clienteSelected: "",
       estadosProyecto: [],
       lugar: ['Oficina', 'Cliente'],
       tiposDesarrollo: [],
@@ -1186,28 +1163,29 @@ export default {
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
-          this.proyectoDTO.proyecto.cliente = cliente :
+          this.proyectoDTO.proyecto.cliente = cliente[0] :
           this.proyectoDTO.proyecto.cliente = null
-
-    this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
+      this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
+      this.clienteSelected = cliente[0].nombre
     },
 
     saveEmpleadoSelector(empleado) {
-      this.selectedEmpleado = empleado
-      this.nombreEmpleado = empleado.idCiaEmpleado + ' - ' +
-          empleado.nombre + ' ' +
-          empleado.primerApellido + ' ' +
-          empleado.segundoApellido
-      this.idCiaEmpleadoSelec = empleado.idCiaEmpleado
+      this.selectedEmpleado = empleado[0]
+      this.nombreEmpleado = empleado[0].idCiaEmpleado + ' - ' +
+          empleado[0].nombre + ' ' +
+          empleado[0].primerApellido + ' ' +
+          empleado[0].segundoApellido
+      this.idCiaEmpleadoSelec = empleado[0].idCiaEmpleado
       this.dialogEmpleadoSelector = false
     },
 
     saveProyectoSelector(proyectoPadre){
       proyectoPadre != null ?
-          this.selectProyectoPadre = proyectoPadre :
+          this.selectProyectoPadre = proyectoPadre[0] :
           this.selectProyectoPadre = null
-      this.nombreProyectoPadreCompuesto = this.selectProyectoPadre[0].idProyecto + ' - ' + this.selectProyectoPadre[0].nombre
-      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].idProyecto
+      this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
+      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
+      this.proyectoDTO.proyecto.proyectoPadre = proyectoPadre[0]
       this.dialogProyectoSelector = false
     },
 
@@ -1415,7 +1393,7 @@ export default {
 
       this.workTeam = this.workTeamSelected
       this.proyectoDTO.equiposTrabajo = this.workTeam
-      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
         let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT===-1){
@@ -1637,7 +1615,7 @@ export default {
       }
     },
     cancel() {
-      this.$router.push('/intranet/gestionProyectos/proyectos')
+      this.$router.go(-1)
       this.clearValidations()
     },
 
@@ -1671,7 +1649,7 @@ export default {
       if(this.$route.params.id === undefined){
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
-
+        this.disabledTabs = [false, false, false, true, true]
       }
     },
     dateNow(){
@@ -1698,6 +1676,9 @@ export default {
     },
   },
   mounted() {
+    if(this.$route.params.rent === 'rentabilidad')
+      this.tabs = 3
+
     if (this.$route.params.id !== undefined){
       this.getProjectInfo(this.$route.params.id)
     }

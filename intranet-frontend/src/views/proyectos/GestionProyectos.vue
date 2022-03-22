@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{ this.pageTitle }}</h1>
+      <h2>{{ this.pageTitle }}</h2>
     </div>
     <div class="ma-5">
       <v-card tile elevation="4">
@@ -195,6 +195,7 @@
                       no-title
                       width="300"
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarStartDateStartActive = false">{{ $t('bCancel') }}</v-btn>
@@ -228,6 +229,7 @@
                       width="300"
                       no-title
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarStartDateEndActive = false">{{ $t('bCancel') }}</v-btn>
@@ -264,6 +266,7 @@
                       no-title
                       width="300"
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarEndDateStartActive = false">{{ $t('bCancel') }}</v-btn>
@@ -297,6 +300,7 @@
                       no-title
                       width="300"
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarEndDateEndActive = false">{{ $t('bCancel') }}</v-btn>
@@ -332,6 +336,7 @@
                       no-title
                       width="300"
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarWarrantyDateStartActive = false">{{ $t('bCancel') }}</v-btn>
@@ -365,6 +370,7 @@
                       width="300"
                       no-title
                       locale="es-ES"
+                      first-day-of-week="1"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarWarrantyDateEndActive = false">{{ $t('bCancel') }}</v-btn>
@@ -508,7 +514,7 @@ import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import proyectoSelector from "@/components/ProyectoSelector";
-import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
+import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 
 export default {
   name: 'gestionProyectos',
@@ -936,6 +942,7 @@ export default {
       }
     },
     toggleFilterCheckbox() {
+      this.estadosSelected = []
       this.getProjects()
       this.getEstadosProyecto()
       this.getClientes()

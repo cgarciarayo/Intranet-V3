@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <v-card class="ma-5" title elevation="4">
     <v-row class="mx-2" justify-center align-center>

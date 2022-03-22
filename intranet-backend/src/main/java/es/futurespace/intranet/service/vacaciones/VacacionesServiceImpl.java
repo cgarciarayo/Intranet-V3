@@ -61,14 +61,13 @@ import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
+import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class VacacionesServiceImpl implements VacacionesService {
 
     private static final Logger log = FsLogManager.getLogger(VacacionesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = "contenido";

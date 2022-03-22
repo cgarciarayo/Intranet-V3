@@ -19,6 +19,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   //////////////////////////////////////////////// Empleados \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+  @Query()
+  EmEmpleados findByIdEmpleado(@Param("idEmpleado") Integer idEmpleado);
+
   // Obtiene la lista de empleados activos en el momento de la consulta
   @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployees();

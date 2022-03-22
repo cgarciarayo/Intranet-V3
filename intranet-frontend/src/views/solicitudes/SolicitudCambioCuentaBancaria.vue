@@ -1,15 +1,13 @@
 <template>
   <div>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
       <v-card tile elevation="4">
         <!-- Form para mostrar Cuenta Bancaria Anterior -->
             <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
               <v-card tile>
-                <v-card-title>
-                  <span class="headline">{{ oldBankAccountTitle }}</span></v-card-title>
                 <v-card-text>
                   <v-container>
                   <v-row justify="space-between">
@@ -58,8 +56,6 @@
             <!-- Form  para introducir la nueva Cuenta Bancaria-->
             <v-form ref="formNuevaCuenta" v-model="isValid">
               <v-card tile>
-                <v-card-title>
-                  <span class="headline">{{ newBankAccountTitle }}</span></v-card-title>
                 <v-card-text>
                   <v-container>
                   <v-row justify="space-between">

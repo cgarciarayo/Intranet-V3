@@ -3,11 +3,11 @@
       v-model="dialogListaClientes"
       persistent
       max-width="1000px"
-      hide-overlay
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="pt-5 pl-5" v-if=this.pageTitle>
+        <div class="mt-5 pl-5" v-if=this.pageTitle>
           <h1>{{this.pageTitle}}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
@@ -25,30 +25,34 @@
         </v-card-title>
         <!-- Tabla -->
         <v-container>
-          <v-data-table
-              v-model="selectedClient"
-              :headers="headers"
-              :items="clientes"
-              :search="userTextFilter"
-              sort-by="idCliente"
-              item-key ="idCliente"
-              :footer-props="footerProps"
-              :options.sync="pageOptions"
-              :server-items-length="pageOptions.totalItems"
-              :loading="loading"
-              :single-select="singleSelect"
-              :loading-text="$t('lLoading')"
-              :no-reults="this.clientes.length===0"
-              :no-data-text="this.$t('tNoDataAvailable')"
-              show-select
-              class="elevation-1"
-              return-object
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
+          <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
+              <v-data-table
+                  v-model="selectedClient"
+                  :headers="headers"
+                  :items="clientes"
+                  :search="userTextFilter"
+                  sort-by="idCliente"
+                  item-key ="idCliente"
+                  :footer-props="footerProps"
+                  :options.sync="pageOptions"
+                  :server-items-length="pageOptions.totalItems"
+                  :loading="loading"
+                  :single-select="singleSelect"
+                  :loading-text="$t('lLoading')"
+                  :no-reults="this.clientes.length===0"
+                  :no-data-text="this.$t('tNoDataAvailable')"
+                  show-select
+                  class="elevation-1"
+                  return-object
+              >
+                <!-- footer de la tabla-->
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
+              </v-data-table>
+            </v-flex>
+          </v-layout>
         </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -83,7 +87,7 @@ export default {
     clientSelected: null,
     singleSelect:{
       type: Boolean,
-      default: true,
+      default: false,
     }
 
   },
@@ -153,6 +157,15 @@ export default {
   },
   watch:{
 
+    clientSelected: function(){
+      if(this.singleSelect) {
+        this.beforeSelectedCliente[0] = this.selectedClient[0] = this.clientSelected
+      }
+      else {
+        this.beforeSelectedCliente = this.selectedClient = this.clientSelected
+      }
+    },
+
     userTextFilter: {
       handler(){
         this.getClientes()
@@ -168,7 +181,6 @@ export default {
   },
 
   mounted () {
-    this.selectedClient = this.clientSelected
     this.getClientes()
   }
 }

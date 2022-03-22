@@ -3,12 +3,12 @@
       v-model="dialogUnidadesEjecucionSelector"
       persistent
       max-width="1000px"
-      hide-overlay
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{this.pageTitleFinal}}</h1>
+          <h2>{{this.pageTitleFinal}}</h2>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
