@@ -200,8 +200,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
  a las unidades de ejecución indicadas
  */
     @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)" +
-            " AND (p.fechaGarantia IS NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin))" +
-            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaGarantia <= :fechaFin))")
+            " AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))" +
+            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))")
     List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio")Date fechaInicio,
                                                                    @Param("fechaFin")Date fechaFin,
                                                                    @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);

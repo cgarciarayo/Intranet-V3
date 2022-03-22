@@ -124,7 +124,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 empleadosIaDTO.setPrimerApellido(empleado.getPrimerApellido());
                 empleadosIaDTO.setSegundoApellido(empleado.getSegundoApellido());
 
-                List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(ias.get(i).getIdPeriodoImputacion());
+                List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ias.get(i).getIdPeriodoImputacion());
                 List<Float> arrayList = new ArrayList<Float>();
                 for (int j = 0; j < imputacionesProyectos.size(); j++) {
                     List<Float> horasProyecto = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imputacionesProyectos.get(j).getIdImputacionProyecto());

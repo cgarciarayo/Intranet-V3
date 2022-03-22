@@ -496,7 +496,7 @@ export default {
     exportConsulta(){
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
-        this.message = 'Procesando excel'
+        this.message = this.$t('lProcessingExcel')
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {

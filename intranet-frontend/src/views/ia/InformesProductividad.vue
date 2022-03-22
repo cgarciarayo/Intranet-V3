@@ -50,7 +50,9 @@
                 v-model="employeesIdsCiaSelected"
                 :disabled="!activeFilters"
                 append-icon="mdi-magnify"
+                clearable
                 @click:append="assignIdsFromTextField(1)"
+                @click:clear="employeesIdsCiaSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -61,6 +63,8 @@
                 append-icon="mdi-magnify"
                 :disabled="!activeFilters"
                 @click:append="assignIdsFromTextField(2)"
+                clearable
+                @click:clear="projectsIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -71,6 +75,8 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(3)"
                 :disabled="!activeFilters"
+                clearable
+                @click:clear="executionUnitsIdsSelected=[]"
               ></v-text-field>
             </v-col>
             <v-col>
@@ -80,6 +86,8 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(4)"
                 :disabled="!withActivity"
+                clearable
+                @click:clear="activitiesIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -96,7 +104,7 @@
         <div>
           <v-card>
             <div class="mt-5 pl-5" v-if=this.pageTitle>
-              <h2>{{this.pageTitle}}</h2>
+              <h2>Seleccionar Empleados</h2>
             </div>
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
@@ -159,7 +167,8 @@
       <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
+            <h2>{{$t('tAssignEU')}}</h2>
+          </v-card-title>
           <v-card-text>
             <v-container>
               <v-row justify="space-between">
@@ -215,7 +224,8 @@
       <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
+            <h2>Seleccionar actividad</h2>
+          </v-card-title>
           <v-card-text>
             <v-container>
               <v-row justify="space-between">
@@ -301,17 +311,19 @@
 
       <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
       <div class="pa-5" v-if="this.productivityReports.length > 0">
-        <v-card v-for="report in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
+        <v-card v-for="(report, nReport) in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
           <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
             <v-card-text>
-              <v-simple-table>
+              <v-container class="noMargin" :id="nReport.toString()" :ref="nReport.toString()">
+                <v-simple-table>
                 <thead>
                   <tr>
                     <th rowspan="2">Unidad de Ejecución</th>
                     <th rowspan="2">Proy. Padre</th>
                     <th rowspan="2">Cód. Proyecto</th>
                     <th rowspan="2">Proyecto</th>
+                    <th rowspan="2">Tipo Proyecto</th>
                     <th rowspan="2">Cliente</th>
                     <th rowspan="2" v-show="withActivity">Actividad</th>
                     <th class="text-center" :colspan="mes.imputaciones.length" v-for="mes in report.imputacionesSemanales[0].imputacionesMes" :key="mes.month + mes.year">
@@ -320,28 +332,49 @@
                     <th v-for="(mes) in report.imputacionesSemanales[0].imputacionesMes" :key="mes + Math.random()"></th>
                   </tr>
                   <tr>
-                    <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in report.estados" :key="indexHE + imputacion">
-                      <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
-                    </th>
+                    <template v-for="(estadosMes, keyMes) in report.estados">
+                      <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in estadosMes.estados" :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE">
+                        <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
+                      </th>
+                      <th :key="keyMes + estadosMes.month">
+                        Total
+                      </th>
+                    </template>
                   </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
-                      <td>{{ imputacion.unidadEjecucion }}</td>
-                      <td>{{ imputacion.idProyectoPadre }}</td>
-                      <td>{{ imputacion.idProyecto }}</td>
-                      <td>{{ imputacion.proyecto}}</td>
-                      <td>{{ imputacion.cliente }}</td>
-                      <td v-show="withActivity">{{ imputacion.actividad }}</td>
-                      <template v-for="(imputacionMes) in imputacion.imputacionesMes">
-                        <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
-                          {{ totalHoras.totalHoras }}
-                        </td>
-                      </template>
-                    </tr>
+                  <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
+                    <td>{{ imputacion.unidadEjecucion }}</td>
+                    <td>{{ imputacion.idProyectoPadre }}</td>
+                    <td>{{ imputacion.idProyecto }}</td>
+                    <td>{{ imputacion.proyecto}}</td>
+                    <td>{{ imputacion.tipoProyecto}}</td>
+                    <td>{{ imputacion.cliente }}</td>
+                    <td v-show="withActivity">{{ imputacion.actividad }}</td>
+                    <template v-for="(imputacionMes, indexMes) in imputacion.imputacionesMes">
+                      <td class="text-center" v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
+                        {{ totalHoras.totalHoras }}
+                      </td>
+                      <td class="columnaTotal" :key="'total-' + indexMes">
+                        <v-chip color="primary">{{ sumaFilaMes(imputacionMes.imputaciones) }}</v-chip>
+                      </td>
+                    </template>
+                  </tr>
+                  <tr>
+                    <td class="text-right" :colspan="colspanTotal">Total</td>
+                    <template v-for="(estadosMes, keyMes) in report.estados">
+                      <td v-for="(imputacion,indexHE) in estadosMes.estados" :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE">
+                        <v-chip color="primary"> {{ totalColumna[nReport][(keyMes)*estadosMes.estados.length+indexHE+keyMes] }} </v-chip>
+                      </td>
+                      <td class="columnaTotal" :key="'total-' + report.empleado.idCiaEmpleado + estadosMes.month">
+                        <v-chip color="error"> {{ totalColumna[nReport][(keyMes+1)*estadosMes.estados.length+keyMes] }} </v-chip>
+                      </td>
+                    </template>
+                  </tr>
                 </tbody>
               </v-simple-table>
-            </v-card-text>
+              </v-container>
+          </v-card-text>
         </v-card>
       </div>
     </v-card>
@@ -362,6 +395,7 @@ export default {
     proyectoSelector
   },
   name: 'informeProductividad',
+
   data () {
     return {
       activities: [],
@@ -392,6 +426,8 @@ export default {
       maxEndDate:'',
       rules: validations,
       withActivity: false,
+      colspanTotal: 6,
+      totalColumna: [[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[],[],[],[],[],[]],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -444,6 +480,36 @@ export default {
           color = ""
       }
       return "text-center " + color
+    },
+    sumaFilaMes(listaHoras) {
+      let total = 0
+      listaHoras.forEach(horas => {
+        total += horas.totalHoras
+      })
+      return total
+    },
+    sumaColumna(tableId, col) {
+      if (this.productivityReports.length === 0) {
+        return
+      }
+      let div = this.$refs[tableId][0]
+      let tab = div.getElementsByTagName("TABLE")[0];
+      let n = tab.rows.length;
+      let i, s = null, tr, td;
+
+      if (col < 0) {
+        return null;
+      }
+
+      s = 0
+      for (i = 2; i < n-1; i++) {
+        tr = tab.rows[i];
+        if (tr.cells.length > col + 7) {
+          td = tr.cells[col + 7];
+          s += parseFloat(td.innerText);
+        }
+      }
+      return s;
     },
     saveProyectoSelector(item) {
       this.projectsSelected = item
@@ -598,6 +664,10 @@ export default {
     },
     getProductivityReport(){
       if(this.$refs.form.validate()){
+        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || []
+        this.projectsIdsSelected = this.projectsIdsSelected || []
+        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || []
+        this.activitiesIdsSelected = this.activitiesIdsSelected || []
         let consulta = {
           fechaInicio: this.fechaInicioAux,
           fechaFin: this.fechaFinAux,
@@ -634,7 +704,6 @@ export default {
 
         this.fechaInicioAux = String(year1+'-'+month1+'-'+day1)
 
-        //TODO: modificar cuando esté listo el back, ya no será necesario calcular el último día del mes
         let fecha2 = new Date (this.fechaFin)
         let month2 = fecha2.getMonth()+1
         let year2 = fecha2.getFullYear()
@@ -675,20 +744,6 @@ export default {
       }
       return apellidos
     },
-    getExecutionUnitName(proyecto){
-      let nombreUnidadEjecucion= ''
-      if(proyecto.idProyecto !== 0){
-        nombreUnidadEjecucion = proyecto.unidadEjecucion.nombre
-      }
-      return nombreUnidadEjecucion
-    },
-    getParentProjectCode(proyecto){
-      let idProyectoPadre = '-'
-      if(proyecto.idProyectoPadre !== null){
-        idProyectoPadre = proyecto.idProyectoPadre
-      }
-      return idProyectoPadre
-    },
     getMaxEndDate(){
       let now = new Date();
       let month = now.getMonth()+1
@@ -705,7 +760,36 @@ export default {
     withActivity: function (){
       if(this.withActivity === false) {
         this.activitiesIdsSelected = []
+        this.colspanTotal = 6
       }
+      else {
+        this.colspanTotal = 7
+      }
+    },
+    productivityReports: function() {
+      this.$nextTick(function () {
+        if (this.productivityReports.length === 0) {
+          return
+        }
+        let total = []
+        let totalColumnaAux = []
+        let nSemana = 0
+        this.totalColumna = [[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]
+        for (let i=0; i<this.productivityReports.length;i++) {
+          totalColumnaAux = []
+          nSemana = 0
+          for (let j=0; j<this.productivityReports[i].estados.length;j++) {
+            for (let k=0; k<this.productivityReports[i].estados[j].estados.length;k++) {
+              totalColumnaAux.push(this.sumaColumna(i,nSemana))
+              nSemana++
+            }
+            totalColumnaAux.push(this.sumaColumna(i,nSemana))
+            nSemana++
+          }
+          total.push(totalColumnaAux)
+        }
+        this.totalColumna = total
+      })
     }
   },
   mounted() {
@@ -716,5 +800,10 @@ export default {
 </script>
 
 <style scoped>
-
+.columnaTotal {
+  text-align: center;
+}
+.noMargin {
+  max-width: 100%;
+}
 </style>

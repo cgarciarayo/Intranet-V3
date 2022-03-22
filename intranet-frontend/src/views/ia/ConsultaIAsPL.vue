@@ -322,7 +322,7 @@ export default {
       executionUnitList: [],
       executionUnitDisabled: false,
 
-      estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
+      estadoImputaciones: ["white","blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],

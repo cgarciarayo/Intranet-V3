@@ -3,7 +3,9 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
@@ -43,12 +45,23 @@ public interface ImputacionesActividadService {
                                                                                       Date fechaFin,
                                                                                       List<Integer> idManagerList,
                                                                                       List<Integer> idRTList,
-                                                                                      List<Integer> idUnidadEjecucionList) throws IntranetException;
+                                                                                      List<Integer> idUnidadEjecucionList)
+            throws IntranetException;
 
     List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT);
 
     Integer migrarDatosV2() throws IntranetException;
 
     List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> empleados);
+
+    ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList,
+                                       Date fechaInicio,
+                                       Date fechaFin,
+                                       List<Integer> idManagerList,
+                                       List<Integer> idRTList,
+                                       List<Integer> idUnidadEjecucionList,
+                                       HttpServletResponse response,
+                                       String userLogged)
+            throws IntranetException;
 
 }

@@ -198,6 +198,7 @@
                   class="px-3 ma-3"
                   right
                   :loading="dialogLoadSpinner"
+                  @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
@@ -315,7 +316,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 
 export default {
@@ -365,7 +366,7 @@ export default {
       unidadesEjecucionList: [],
       uEDisabled:false,
 
-      estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
+      estadoImputaciones: ["white","blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array de imputaciones
       empleadosImputaciones: [],
@@ -555,6 +556,40 @@ export default {
       this.total = pro
       console.log(pro)
       console.log(this.total)
+    },
+
+    confirmExport(){
+      if(this.selectedEmpleadosIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAs'),this.$t('lExportIAs'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }else{
+        this.exportConsulta()
+      }
+    },
+    exportConsulta(){
+      if(this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        imputacionesActividadService.exportConsultaAdmin(this.selectedEmpleadosIds.toString(), this.fechaInicio, this.fechaFin, this.managerSelectedIds.toString(), this.rTSelectedIds.toString(), this.unidadesEjecucionSelectedIds.toString())
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'IAsConsultaAdmin'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+        })
+      }
     },
 
   },

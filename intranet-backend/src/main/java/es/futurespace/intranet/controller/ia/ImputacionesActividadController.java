@@ -20,7 +20,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -216,7 +218,7 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn,e.toString(), e.getStackTrace()[0].getLineNumber());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -264,7 +266,7 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn,e.toString(), e.getStackTrace()[0].getLineNumber());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -310,7 +312,7 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn,e.toString(), e.getStackTrace()[0].getLineNumber());
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -400,6 +402,40 @@ public class ImputacionesActividadController {
         }
     }
 
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un administrador
+     *
+     * @param idEmpleadosList       listado de ids Empleado de los que se quiere hacer la consulta
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idManagerList         listado de ids de Managers
+     * @param idRTList              listado de ids de Responsables Técnicos
+     * @param idUnidadEjecucionList listado de ids de Unidades de Ejecución
+     * @param response              El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/ia/consultas/admin/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaIAsAdminExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam java.sql.Date fechaInicio,
+                                                     @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam List<Integer> idManagerList,
+                                                     @RequestParam List<Integer> idRTList,
+                                                     @RequestParam List<Integer> idUnidadEjecucionList,
+                                                     HttpServletResponse response) {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return imputacionesActividadService.getConsultaAdminExcel(idEmpleadosList,
+                    fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
 
     /**
      * GET  /ia/consultas/manager
