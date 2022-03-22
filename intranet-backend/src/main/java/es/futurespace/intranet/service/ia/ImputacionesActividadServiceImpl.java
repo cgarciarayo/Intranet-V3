@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.ConsultaAdminIAsExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
@@ -31,10 +32,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
+import javax.servlet.http.HttpServletResponse;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.math.BigInteger;
@@ -58,6 +61,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final Logger log = LogManager.getLogger(ImputacionesActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    /* Constantes de clase */
+    private static final String CONTENIDO_LITERAL   = "contenido";
+    private static final String CONTENT_DISPOSITION = "Content-Disposition";
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
     private static final String MIERCOLES = "WEDNESDAY";
@@ -89,10 +95,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final EmpleadosRepository empleadosRepository;
     private final ProyectoRepository proyectosRepository;
     private final CalendarioRepository calendarioRepository;
-    private final ProyectoServiceImpl proyectoService;
-    private final Environment env;
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
+    private final ProyectoServiceImpl proyectoService;
+    private final ConsultaAdminIAsExcelView consultaAdminIAs;
+    private final Environment env;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -102,10 +109,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             EmpleadosRepository empleadosRepository,
                                             ProyectoRepository proyectosRepository,
                                             CalendarioRepository calendarioRepository,
-                                            ProyectoServiceImpl proyectoService,
-                                            Environment env,
                                             TiposActividadRepository tiposActividadRepository,
-                                            TipoProyectoRepository tipoProyectoRepository) {
+                                            TipoProyectoRepository tipoProyectoRepository,
+                                            ProyectoServiceImpl proyectoService,
+                                            ConsultaAdminIAsExcelView consultaAdminIAs,
+                                            Environment env) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -113,10 +121,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.empleadosRepository = empleadosRepository;
         this.proyectosRepository = proyectosRepository;
         this.calendarioRepository = calendarioRepository;
-        this.proyectoService = proyectoService;
-        this.env = env;
         this.tiposActividadRepository = tiposActividadRepository;
         this.tipoProyectoRepository = tipoProyectoRepository;
+        this.proyectoService = proyectoService;
+        this.consultaAdminIAs = consultaAdminIAs;
+        this.env = env;
     }
 
 
@@ -1004,7 +1013,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                              Date fechaFin,
                                                                                              List<Integer> idManagerList,
                                                                                              List<Integer> idRTList,
-                                                                                             List<Integer> idUnidadEjecucionList) throws IntranetException {
+                                                                                             List<Integer> idUnidadEjecucionList)
+            throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios de director o administrador
         this.checkDirectorOrAdminPermissions();
@@ -1166,7 +1176,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                                List<Integer> idUnidadEjecucionList)
             throws IntranetException, ParseException {
 
-        //Se comprueba que se tienen los roles necesarios
+        //Se comprueba que se tienen los roles necesarios de manager
         this.checkManagerPermissions();
 
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
@@ -1300,6 +1310,38 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return mapa;
     }
 
+    @Override
+    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList,
+                                              Date fechaInicio,
+                                              Date fechaFin,
+                                              List<Integer> idManagerList,
+                                              List<Integer> idRTList,
+                                              List<Integer> idUnidadEjecucionList,
+                                              HttpServletResponse response,
+                                              String userLogged)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de director o administrador
+        this.checkDirectorOrAdminPermissions();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryAdmin(idEmpleadosList,
+                fechaInicio,
+                fechaFin,
+                idManagerList,
+                idRTList,
+                idUnidadEjecucionList);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin"+strFInicio+"-"+strFFin+".xlsx\"");
+        return new ModelAndView(consultaAdminIAs, mapaAuxiliar);
+
+    }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

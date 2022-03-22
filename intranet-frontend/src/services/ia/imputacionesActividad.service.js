@@ -9,6 +9,7 @@ export const imputacionesActividadService = {
     getEmployeeIas,
     getStatusValidations,
     getActivityAllocationRequestQueryAdmin,
+    exportConsultaAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
     getEstadoIas,
@@ -117,7 +118,6 @@ function getProductivityReports (consult){
   })
 }
 
-
 function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
   return AXIOS({
     method: 'get',
@@ -135,6 +135,27 @@ function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fec
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
+  })
+}
+
+function exportConsultaAdmin(idEmpleadosList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
+  return AXIOS({
+      method: 'post',
+      url: '/api/ia/consultas/admin/exportarInforme',
+      params: {
+          idEmpleadosList: idEmpleadosList,
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
+          idManagerList: idManagerList,
+          idRTList: idRTList,
+          idUnidadEjecucionList: idUnidadEjecucionList,
+      },
+
+      responseType: 'blob',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
   })
 }
 

@@ -375,6 +375,7 @@ export default {
 
       // Array con los colores de los estados de imputaciones
       estadoImputaciones: [
+        "white",
         "blue-grey lighten-4",
         "blue darken-4",
         "green accent-2",
