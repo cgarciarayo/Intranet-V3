@@ -1,6 +1,5 @@
 <template>
-  <v-dialog v-model="open" max-width="300px">
-    <v-card class="ma-auto">
+    <v-card width="300px">
       <!-- Title -->
           <v-list-item>
             <v-list-item-avatar>
@@ -14,7 +13,7 @@
               </v-list-item-subtitle>
             </v-list-item-content>
           </v-list-item>
-    <v-card-text>
+    <v-card-text class="pa-0">
       <v-list dense>
         <v-list-item>
           <v-list-item-title>Conectado</v-list-item-title>
@@ -26,31 +25,31 @@
         </v-list-item>
       <v-divider></v-divider>
         <v-list-item link>
-          <v-list-item-icon><v-icon>mdi-note-edit-outline</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-note-edit-outline</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.activity") }}</v-list-item-title>
         </v-list-item>
         <v-list-item link>
-          <v-list-item-icon><v-icon class="color_icon" >mdi-bell</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary" >mdi-bell</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.notifications") }}</v-list-item-title>
         </v-list-item>
         <v-list-item link>
-          <v-list-item-icon><v-icon>mdi-view-dashboard</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-view-dashboard</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.dashboard") }}</v-list-item-title>
         </v-list-item>
         <v-divider></v-divider>
         <v-list-item link>
-          <v-list-item-icon><v-icon>mdi-note-edit-outline</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-note-edit-outline</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.settings") }}</v-list-item-title>
         </v-list-item>
         <v-list-item link>
-          <v-list-item-icon><v-icon>mdi-bell</v-icon></v-list-item-icon>
+          <v-list-item-icon><v-icon color="primary">mdi-bell</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.profile") }}</v-list-item-title>
         </v-list-item>
         <v-divider></v-divider>
         <v-list-item>
           <v-list-item-icon class="icono_tema">
-            <v-icon v-if="!themeSwitch">mdi-white-balance-sunny</v-icon>
-            <v-icon v-else>mdi-moon-waning-crescent</v-icon>
+            <v-icon color="primary" v-if="!themeSwitch">mdi-white-balance-sunny</v-icon>
+            <v-icon v-else color="primary">mdi-moon-waning-crescent</v-icon>
           </v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.theme") }}</v-list-item-title>
           <v-switch
@@ -64,14 +63,12 @@
       </v-list>
     </v-card-text>
     </v-card>
-  </v-dialog>
 </template>
 
 <script>
 export default {
   name: "Perfil",
   props: {
-    open: {type: Boolean, required: true},
     user:{type:Object, required: true}
   },
   data(){
@@ -83,6 +80,9 @@ export default {
     darkThemeOn(){
       !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
     },
+    closeProfile(){
+      this.$emit('closeMyAccount')
+    }
   }
 }
 </script>
