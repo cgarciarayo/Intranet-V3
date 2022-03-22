@@ -8,7 +8,7 @@
       <v-card class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="2">
+          <v-col cols="6" sm="3">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -39,7 +39,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="2">
+          <v-col cols="6" sm="3">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -70,10 +70,8 @@
               </v-date-picker>
             </v-menu>
           </v-col>
-        </v-row>
-        <v-row class="mx-2">
           <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col>
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
                 :value="selectedUEId"
                 :label="$t('lEU')"
@@ -96,7 +94,7 @@
             </UnidadesEjecucionSelector>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
-          <v-col>
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
@@ -114,8 +112,9 @@
                 @save="saveProyectoSelector"
             />
           </v-col>
+
           <!-- Text-field para buscar RT -->
-          <v-col>
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
                 :value="selectedRTId"
                 type="text" clearable
@@ -137,7 +136,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar RC -->
-          <v-col>
+          <v-col cold="12" sm="6" md="3">
             <v-text-field
                 :value="selectedRCId"
                 type="text" clearable
@@ -159,7 +158,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col>
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
                 :value="selectedClienteId"
                 :label="$t('lClient')"
@@ -178,28 +177,31 @@
                 @save="saveClienteSelector"
             />
           </v-col>
-        </v-row>
-        <v-card-actions>
-          <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
-            <v-btn
-                color="primary"
-                class="ma-4 btns-fichajes"
-                @click="getRentabilidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
+          <v-col cols="12" sm="4" >
+          <v-card-actions>
+            <!-- Botones de buscar y exportar-->
+
+              <v-btn
+                  color="primary"
+                  class="px-3 ma-3"
+                  @click="getRentabilidadProyectos"
+                  :disabled="!fechaInicio || !fechaFin"
+              >
+                {{ $t('bSearch') }}
+              </v-btn>
+              <v-btn
+                  color="primary"
+                  class="px-3 ma-3"
+                  :loading="loadingExcel"
+                  :disabled="!fechaInicio || !fechaFin"
+              >
+                {{ $t('bExport') }}
+              </v-btn>
+
+          </v-card-actions>
           </v-col>
-        </v-card-actions>
+        </v-row>
+
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->

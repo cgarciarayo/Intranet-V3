@@ -166,8 +166,9 @@
         <v-spacer></v-spacer>
 
         <!--Button to search employees assigned to selected managers-->
+
         <v-btn
-            class="ml-2"
+            class="px-3 ma-3"
             hide-details
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
@@ -176,6 +177,7 @@
         </v-btn>
         <!--Button to export data-->
         <v-btn
+            class="px-3 ma-3"
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
@@ -184,6 +186,7 @@
             @click="Export()"
         >{{$t('bExport')}}
         </v-btn>
+
       </v-card-title>
       <v-card v-model="managerExist">
         <!--Tabs for each manager's table-->

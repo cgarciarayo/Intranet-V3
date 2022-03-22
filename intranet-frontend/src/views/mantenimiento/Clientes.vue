@@ -52,7 +52,7 @@
                   <v-card-text>
                     <v-container>
                       <v-row>
-                        <v-col cols="8">
+                        <v-col cols="12" sm="8">
                           <v-text-field
                               v-model.trim="editedItem.nombre"
                               :label="$t('lName')"
@@ -61,7 +61,7 @@
                               append-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
                               v-model.trim="editedItem.cif"
                               :rules="[rules.validations.cif]"
@@ -70,7 +70,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-checkbox
                               v-model.trim="editedItem.exCliente"
                               :label="$t('lExClient')"
@@ -131,7 +131,7 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
                               v-model.trim="editedItem.telefono1"
                               :rules="[rules.validations.phoneNumber]"
@@ -140,7 +140,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
                               v-model.trim="editedItem.telefono2"
                               :rules="[rules.validations.phoneNumber]"
@@ -149,7 +149,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
                               v-model.trim="editedItem.fax"
                               :rules="[rules.validations.phoneNumber]"
@@ -169,7 +169,7 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="3">
+                        <v-col cols="6" sm="3">
                           <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.tipoCliente"
@@ -178,7 +178,7 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="3">
+                        <v-col cols="6" sm="3">
                           <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.sector"
@@ -187,7 +187,7 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="6">
+                        <v-col cols="12" sm="3">
                           <v-text-field
                               :value="editedItem.empleadoTAM !== null ?
                                       editedItem.empleadoTAM.idCiaEmpleado + ' - ' +

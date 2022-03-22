@@ -14,7 +14,8 @@
           <v-row>
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="6"
                 md="3">
               <v-text-field
                   :value="selectedIds.join(', ')"
@@ -40,7 +41,8 @@
             <!-- Campo de texto para buscar manager -->
             <v-col
                 v-show="isAdmin"
-                cols="6"
+                cols="12"
+                sm="6"
                 md="3">
               <v-text-field
                   :value="managerSelectedIds"
@@ -65,7 +67,7 @@
               </empleado-selector>
             </v-col>
             <v-col
-                cols="6"
+                cols="12"
                 md="5">
               <v-checkbox
                   v-model="checkboxValue"
