@@ -78,4 +78,25 @@ public class SolicitudesController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+    @PostMapping(value= "/solicitudes/sobreesfuerzo/save",produces = MediaType.APPLICATION_JSON_VALUE )
+    @ResponseBody
+    public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} -  Set overexertion request validation",
+                userLoggedIn, RequestMethod.POST);
+        try{
+            solicitudesService.save(solicitudSobreesfuerzo);
+            return new ResponseEntity<>(httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 }
