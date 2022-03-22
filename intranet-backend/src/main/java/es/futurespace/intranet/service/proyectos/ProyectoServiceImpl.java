@@ -206,7 +206,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (proyectosDTO.getValidadores()!=null){
                 this.validateResponsableTecnico(proyectosDTO.getProyecto());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
-                equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
+                //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
             }else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
@@ -230,10 +230,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectosDTO.setOfertas(new ArrayList<>());
             proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
+            // Obtener datos de RT y RC
+            EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+            EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+
             //Enviar correo a los responsables
-            this.sendNotificationAssignedAsRT(proyectosDTO.getProyecto().getResponsableTecnico(),
+            this.sendNotificationAssignedAsRT(responsableTecnico,
                     proyectoCreado.getIdProyecto());
-            this.sendNotificationAssignedAsRC(proyectosDTO.getProyecto().getResponsableComercial(),
+            this.sendNotificationAssignedAsRC(responsableComercial,
                     proyectoCreado.getIdProyecto());
             return proyectosDTO;
         }
