@@ -1,5 +1,5 @@
 <template>
-  <v-div class="wrapper">
+  <v-div>
     <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3 fill-height">
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
         <v-icon color="primary">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>

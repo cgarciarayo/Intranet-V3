@@ -562,7 +562,8 @@ const messages = {
             personalStatus: 'STATUS PERSONAL',
             pauseConnectionHour:'Hora de pausa',
             pauseConnectionTime:'Tiempo de pausa',
-            lastConnectionDate:'Última conexion'
+            lastConnectionDate:'Última conexion',
+            listConnectionPaused:'Pausas realizadas'
         },
         profile:{
             activity:'Actividad',

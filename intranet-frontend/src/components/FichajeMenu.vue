@@ -1,5 +1,5 @@
 <template>
-    <v-card width="400px" class="py-0">
+    <v-card  width="450px" class="py-0 mx-auto flex flex-column overflow-y-auto" max-height="350px">
       <v-card-text>
         <v-list dense>
           <v-list-item>
@@ -36,6 +36,19 @@
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
+          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="pa-0">
+
+              <v-data-table dense item-key="name"
+                            class="elevation-1 mx-0"
+                            :footer-props=footerProps
+                            :headers="headers"
+                            :items="intervalosPausa">
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
+              </v-data-table>
+
+          </v-list-item>
           <v-divider  class="py-2"></v-divider>
           <v-list-item>
             <v-row>
@@ -53,6 +66,8 @@
           </v-list-item>
         </v-list>
       </v-card-text>
+      <v-overlay :value="overlay">
+      </v-overlay>
     </v-card>
 </template>
 
@@ -74,7 +89,19 @@ export default {
       tiempoPausaString:'',
       horaPausaString:'',
       polling: null,
-      horaPausa:null
+      horaPausa:null,
+      overlay:false,
+      intervalosPausa:[],
+      intervalosPausaInicio: [],
+      intervalosPausaFin:[],
+      headers:[
+        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start'},
+        { text: this.$t('lEndPause'), value: 'fechaFin'  }
+      ],
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, { text: this.$t('lAll'), value: -1 }]
+      },
     }
   },
   methods:{
@@ -84,6 +111,32 @@ export default {
           this.getFormatTimeElapsedPause()
           this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
       },1000)
+    },
+    getTiemposPausa(){
+      fichajesOnlineService.tiemposPausa()
+          .then((response) => {
+            this.intervalosPausaInicio= []
+            this.intervalosPausaFin = []
+            for(let data of response.data){
+              let date = new Date(data)
+              if(!this.par){
+                this.intervalosPausaInicio.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
+                this.par = true;
+              }else{
+                this.intervalosPausaFin.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
+                this.par = false;
+              }
+            }
+            let longitud = this.intervalosPausaInicio.length
+            this.intervalosPausa=[]
+            for(let i = 0; i< longitud; i ++){
+              this.intervalosPausa.push({fechaInicio: this.intervalosPausaInicio[i], fechaFin: this.intervalosPausaFin[i]})
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
     /**
      * Obtiene la fecha del servidor
@@ -209,6 +262,7 @@ export default {
      * Realiza la conexión
      */
     saveFichajeConexion(){
+      this.overlay=true
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
@@ -218,11 +272,15 @@ export default {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      .finally(()=>{
+        this.overlay=false
+      })
     },
     /**
      * Realiza la desconexion
      */
     saveFichajeDesconexion(){
+      this.overlay=true
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh()
@@ -232,20 +290,28 @@ export default {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      .finally(()=>{
+        this.overlay=false
+      })
     },
     /**
      * Realiza la pausa de conexión
      */
     saveFichajePause(){
+      this.overlay=true
       fichajesOnlineService.newFichajePausa()
           .then(() => {
             this.refresh()
+            this.getTiemposPausa()
             gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      .finally(()=>{
+        this.overlay=false
+      })
     },
 
     refresh(){
@@ -270,5 +336,7 @@ export default {
 </script>
 
 <style scoped>
-
+.v-data-table  .v-data-table__wrapper  table  thead  tr  th {
+  font-size: 14px !important;
+}
 </style>
