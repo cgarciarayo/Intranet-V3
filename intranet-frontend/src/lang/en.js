@@ -535,12 +535,12 @@ const messages = {
     e1012: 'Error sending a notification email',
 
     // ====== Módulo IAs (1100 - 1199) ======
-    // Errores back de vacaciones
     e1001: 'Error selecting project',
     e1002: 'You are not among the members of the work team',
     e1103: 'The guarantee or end date of the selected project has been exceeded',
     e1104: 'Error saving AI',
     e1105: 'An error occurred while saving AI',
+    e1106: 'Activity field is required',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

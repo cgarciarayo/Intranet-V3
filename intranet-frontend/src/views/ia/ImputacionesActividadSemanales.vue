@@ -280,6 +280,8 @@
                       return-object
                       label="Selecciona la Actividad"
                       autowidth
+                      :error="item.actividadNull"
+                      @change="item.actividadNull = false"
             ></v-select>
           </template>
 
@@ -417,8 +419,15 @@
             right
             color="primary"
             class="ml-4"
-            @click="saveIA(item)">{{this.$t('bSave')}}
+            @click="saveIA()">{{this.$t('bSave')}}
         </v-btn>
+        <v-snackbar
+            v-model="alertSaveIA"
+            :timeout="3000"
+            color="error"
+        >
+          {{ $t('e1106') }}
+        </v-snackbar>
       </v-card-title>
     </v-card>
   </div>
@@ -508,7 +517,8 @@ export default {
       imputaciones: [],
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
-      ]
+      ],
+      alertSaveIA: false
     }
   },
   computed: {
@@ -589,6 +599,15 @@ export default {
       })
     },
     saveIA() {
+      this.rows.forEach(row => {
+        if (row.actividad === null) {
+          this.alertSaveIA = true
+          row.actividadNull = true
+        }
+      })
+      if (this.alertSaveIA) {
+        return
+      }
       this.setRowsList(false)
       imputacionesActividadService.saveIA(this.imputacionActividad).then(result => {
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
