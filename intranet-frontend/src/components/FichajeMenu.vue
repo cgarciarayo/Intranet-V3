@@ -4,7 +4,7 @@
         <v-list dense>
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="#51b44e" input-value="false" inset>
+            <v-switch color="green" input-value="false" inset>
             </v-switch>
           </v-list-item>
           <v-divider class="py-2"></v-divider>
@@ -22,7 +22,8 @@
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-list-item-title>{{ $t('menu.signingMenu.connectionTime') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold">{{tiempoConexionString}}</v-list-item-title>
+            <v-list-item-title v-if="normalHours" class="font-weight-bold" style="color:green">{{tiempoConexionString}}</v-list-item-title>
+            <v-list-item-title v-else class="font-weight-bold" style="color:red">{{tiempoConexionString}}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 1">
             <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionHour') }}: </v-list-item-title>
@@ -30,7 +31,7 @@
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 1">
             <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionTime') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold">{{tiempoPausaString}}</v-list-item-title>
+            <v-list-item-title class="font-weight-bold" style="color:orange">{{tiempoPausaString}}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 2">
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
@@ -79,6 +80,14 @@ import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   name: "FichajeMenu.vue",
+  props:{
+    user:{type:Object, required: true}
+  },
+  computed:{
+    normalHours(){
+      return this.getExtraHours
+    }
+  },
   data(){
     return{
       currentDateTime:'',
@@ -91,6 +100,7 @@ export default {
       polling: null,
       horaPausa:null,
       overlay:false,
+      extraHours:false,
       intervalosPausa:[],
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
@@ -105,6 +115,14 @@ export default {
     }
   },
   methods:{
+    getExtraHours(){
+      if(this.user.horasSemanales/5 > this.tiempoConexionString){
+        this.extraHours=false
+      }
+      else{
+        this.extraHours=true
+      }
+    },
     pollData(){
       this.polling = setInterval(()=>{
           this.getFormatTimeElapsedConnection()
@@ -323,6 +341,7 @@ export default {
   },
   mounted() {
     this.pollData()
+    this.getExtraHours()
     this.getTiemposPausa()
     this.getEstadoFichaje()
     this.getHoraFichaje()
