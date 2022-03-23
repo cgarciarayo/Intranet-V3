@@ -16,13 +16,25 @@
             </v-list-item-icon>
             <v-list-item-title class="font-weight-bold">{{ $t('menu.signingMenu.title') }}</v-list-item-title>
           </v-list-item>
-          <v-list-item>
+          <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-list-item-title>{{ $t('menu.signingMenu.connectionHour') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
-          <v-list-item>
+          <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-list-item-title>{{ $t('menu.signingMenu.connectionTime') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold">{{tiempoConexionString}}</v-list-item-title>
+          </v-list-item>
+          <v-list-item v-if="estadoFichaje === 1">
+            <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionHour') }}: </v-list-item-title>
+            <v-list-item-title class="font-weight-bold">{{horaPausaString}}</v-list-item-title>
+          </v-list-item>
+          <v-list-item v-if="estadoFichaje === 1">
+            <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionTime') }}: </v-list-item-title>
+            <v-list-item-title class="font-weight-bold">{{tiempoPausaString}}</v-list-item-title>
+          </v-list-item>
+          <v-list-item v-if="estadoFichaje === 2">
+            <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
+            <v-list-item-title class="font-weight-bold">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
           <v-divider  class="py-2"></v-divider>
           <v-list-item>
@@ -31,11 +43,7 @@
                 <v-list-item-title>{{ $t('menu.signingMenu.personalStatus') }}</v-list-item-title>
               </v-col>
               <v-col>
-                <v-btn-toggle
-                    v-model="estadoFichaje"
-                    rounded
-                    dense
-                >
+                <v-btn-toggle v-model="estadoFichaje" rounded dense>
                   <v-btn small @click="saveFichajeConexion"><v-text>ON</v-text></v-btn>
                   <v-btn small @click="saveFichajePause"><v-icon>mdi-pause</v-icon></v-btn>
                   <v-btn small @click="saveFichajeDesconexion"><v-text>OFF</v-text></v-btn>
@@ -62,10 +70,21 @@ export default {
       horaConexion:'',
       tiempoConexionString:'',
       horaConexionString:'',
-      estadoFichaje:1
+      estadoFichaje:1,
+      tiempoPausaString:'',
+      horaPausaString:'',
+      polling: null,
+      horaPausa:null
     }
   },
   methods:{
+    pollData(){
+      this.polling = setInterval(()=>{
+          this.getFormatTimeElapsedConnection()
+          this.getFormatTimeElapsedPause()
+          this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
+      },1000)
+    },
     /**
      * Obtiene la fecha del servidor
      */
@@ -99,6 +118,43 @@ export default {
         this.getFormatTimeElapsedConnection()
       })
     },
+    getHoraPausa(){
+      fichajesOnlineService.lastPausa()
+          .then((response) => {
+            if (response.data != null){
+              this.horaPausa = new Date(response.data)
+            }else{
+              this.horaPausa = null
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getFormatTimeElapsedPause(){
+      let tiempoAux = new Date()
+      let diffDateTime = this.currentDateTime - this.horaPausa
+      tiempoAux.setTime(0)
+      tiempoAux.setHours(0)
+      tiempoAux.setMinutes(0)
+      tiempoAux.setSeconds(0)
+      tiempoAux.setMilliseconds(diffDateTime)
+
+      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
+      daysElapsed = parseInt(daysElapsed)
+
+      if (daysElapsed >= 1){
+        this.tiempoPausaString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+            this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else {
+        this.tiempoPausaString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }
+    },
     /**
      * Calcula el tiempo trascurrido durante el fichaje
      */
@@ -130,11 +186,17 @@ export default {
       fichajesOnlineService.statusEmpleado()
           .then((response) => {
             if (response.data == null){
-              this.fichaje = 1
+              fichaje = 1
             }else{
-              this.fichaje = response.data.acTipoFichaje.tipoFichaje
-              if (this.fichaje>2){
-                this.fichaje =1
+              fichaje = response.data.acTipoFichaje.tipoFichaje
+              if (fichaje>2 || fichaje===1){
+                this.estadoFichaje =2
+              }
+              else if(fichaje===2){
+                this.estadoFichaje=1
+              }
+              else{
+                this.estadoFichaje=0
               }
             }
           })
@@ -142,17 +204,6 @@ export default {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-      .finally(()=>{
-        if(fichaje=1){
-          this.estadoFichaje=2
-        }
-        else if(fichaje=2){
-          this.estadoFichaje=1
-        }
-        else{
-          this.estadoFichaje=0
-        }
-      })
     },
     /**
      * Realiza la conexión
@@ -189,7 +240,6 @@ export default {
       fichajesOnlineService.newFichajePausa()
           .then(() => {
             this.refresh()
-            this.getTiemposPausa()
             gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'))
           })
           .catch((error) => {
@@ -197,6 +247,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
     refresh(){
       this.getEstadoFichaje()
       this.getHoraFichaje()
@@ -205,11 +256,16 @@ export default {
     },
   },
   mounted() {
-    this.getDatabaseCurrentTimestamp()
-    this.getHoraFichaje()
+    this.pollData()
+    this.getTiemposPausa()
     this.getEstadoFichaje()
+    this.getHoraFichaje()
+    this.getHoraPausa()
+    this.getDatabaseCurrentTimestamp()
+  },
+  beforeDestroy() {
+    clearInterval(this.polling)
   }
-
 }
 </script>
 

@@ -559,8 +559,10 @@ const messages = {
           title:'Registro de conexión',
            connectionHour:'Hora de conexión',
             connectionTime:'Tiempo de conexión',
-            personalStatus: 'STATUS PERSONAL'
-
+            personalStatus: 'STATUS PERSONAL',
+            pauseConnectionHour:'Hora de pausa',
+            pauseConnectionTime:'Tiempo de pausa',
+            lastConnectionDate:'Última conexion'
         },
         profile:{
             activity:'Actividad',
