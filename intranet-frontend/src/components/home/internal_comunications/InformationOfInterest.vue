@@ -6,11 +6,10 @@
       elevation="4"
       color="background2"
       tile>
-    <v-card-title>
       <h2 class="px-6 py-3">
-        <span>Información</span><span id="t2"> de interés</span>
+        <span>Información</span><span> de interés</span>
       </h2>
-    </v-card-title>
+
 
     <div id="divider" style="background-color: #026fc1; height: 4px; width:30%;" class="ml-6"></div>
     <v-list-item-group color="primary" class="">
@@ -19,7 +18,7 @@
           target="_blank"
           v-for="(item, i) in documents" :key="i">
         <v-list-item-icon>
-          <v-icon v-if="item.closed">mdi-folder-outline</v-icon>
+          <v-icon v-if="item.closed" color="iconColor">mdi-folder-outline</v-icon>
           <v-icon v-else>mdi-folder-open-outline</v-icon>
         </v-list-item-icon>
         <v-list-item-content>

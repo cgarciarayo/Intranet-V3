@@ -7,7 +7,7 @@
       </v-card>
       <v-col>
         <h2 class="pl-6 py-3">
-          <span>Future</span><span class="t2"> Comunica</span>
+          <span>Future</span><span> Comunica</span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>
@@ -15,7 +15,7 @@
         <h3 class="pa-6 py-3">
           <a style="text-decoration-line: initial;"
              href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>

@@ -211,7 +211,6 @@ status*/
     background-color: $backgroundDark3;
   }
 
-
 }
 
 
@@ -419,6 +418,10 @@ status*/
     background-color: $primaryColor;
     border-radius: 30px;
   }
+}
+
+.v-application a {
+  color: $blueGrad1;
 }
 
 .rightShadow {
