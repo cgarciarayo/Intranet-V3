@@ -9,13 +9,14 @@ export const imputacionesActividadService = {
     getEmployeeIas,
     getStatusValidations,
     getActivityAllocationRequestQueryAdmin,
-    exportConsultaAdmin,
+    exportIAsConsultaAdmin,
     getActivityAllocationRequestQueryManager,
     exportIAsConsultaManager,
     getEstadoIas,
     getIAsEmpleadosEstados,
     getAllIAsEmpleadosEstados,
     getActivityAllocationRequestQueryRT,
+    exportIAsConsultaRT,
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
     getEstadosImputacionesEmpleadosRT,
@@ -138,7 +139,7 @@ function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fec
   })
 }
 
-function exportConsultaAdmin(idEmpleadosList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
+function exportIAsConsultaAdmin(idEmpleadosList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
   return AXIOS({
       method: 'post',
       url: '/api/ia/consultas/admin/exportarInforme',
@@ -215,6 +216,26 @@ function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaF
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function exportIAsConsultaRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+  return AXIOS({
+      method: 'post',
+      url: '/api/ia/consultas/RT/exportarInforme',
+      params: {
+          idEmpleadoList: idEmpleadoList,
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
+          idProyectoList: idProyectoList,
+          idUnidadEjecucionList: idUnidadEjecucionList,
+      },
+
+      responseType: 'blob',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 
 //método para devolver las IAs de un empleado

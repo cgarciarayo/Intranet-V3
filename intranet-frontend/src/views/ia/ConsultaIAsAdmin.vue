@@ -16,7 +16,6 @@
             <v-col cols="6" md="2">
               <v-menu
                   class="px-4 ma-4"
-                  ref="menuFechaInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
                   :nude-right="40"
@@ -50,7 +49,6 @@
             <!-- Fecha fin -->
             <v-col cols="6" md="2">
               <v-menu
-                  ref="menuFechaFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
                   :disabled="!fechaInicio"
@@ -574,8 +572,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = this.$t('lProcessingExcel')
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        imputacionesActividadService.exportConsultaAdmin(this.selectedEmpleadosIds.toString(), this.fechaInicio, this.fechaFin, this.managerSelectedIds.toString(), this.rTSelectedIds.toString(), this.unidadesEjecucionSelectedIds.toString())
+        imputacionesActividadService.exportIAsConsultaAdmin(this.selectedEmpleadosIds.toString(), this.fechaInicio, this.fechaFin, this.managerSelectedIds.toString(), this.rTSelectedIds.toString(), this.unidadesEjecucionSelectedIds.toString())
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));

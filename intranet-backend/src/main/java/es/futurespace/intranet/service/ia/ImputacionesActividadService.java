@@ -65,12 +65,21 @@ public interface ImputacionesActividadService {
             throws IntranetException;
 
     ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
-                                       Date fechaInicio,
-                                       Date fechaFin,
-                                       List<Integer> idProyectoList,
-                                       List<Integer> idUnidadEjecucionList,
-                                       HttpServletResponse response,
-                                       String userLogged)
+                                         Date fechaInicio,
+                                         Date fechaFin,
+                                         List<Integer> idProyectoList,
+                                         List<Integer> idUnidadEjecucionList,
+                                         HttpServletResponse response,
+                                         String userLogged)
+            throws IntranetException;
+
+    ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
+                                    Date fechaInicio,
+                                    Date fechaFin,
+                                    List<Integer> idProyectoList,
+                                    List<Integer> idUnidadEjecucionList,
+                                    HttpServletResponse response,
+                                    String userLogged)
             throws IntranetException;
 
 }

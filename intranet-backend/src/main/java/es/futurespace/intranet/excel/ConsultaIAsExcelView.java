@@ -15,7 +15,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Component
-public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
+public class ConsultaIAsExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {

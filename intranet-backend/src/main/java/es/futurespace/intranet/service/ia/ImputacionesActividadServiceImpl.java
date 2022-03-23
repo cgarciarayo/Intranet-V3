@@ -10,15 +10,14 @@ import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.excel.ConsultaAdminIAsExcelView;
-import es.futurespace.intranet.excel.ConsultaManagerIAsExcelView;
+import es.futurespace.intranet.excel.ConsultaIAsExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -44,7 +43,6 @@ import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.sql.Date;
 import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -63,7 +61,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     /* Constantes de clase */
-    private static final String CONTENIDO_LITERAL   = "contenido";
+    private static final String CONTENIDO_LITERAL = "contenido";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
@@ -99,8 +97,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
     private final ProyectoServiceImpl proyectoService;
-    private final ConsultaAdminIAsExcelView consultaAdminIAs;
-    private final ConsultaManagerIAsExcelView consultaManagerIAs;
+    private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
 
     @Autowired
@@ -114,8 +111,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TiposActividadRepository tiposActividadRepository,
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
-                                            ConsultaAdminIAsExcelView consultaAdminIAs,
-                                            ConsultaManagerIAsExcelView consultaManagerIAs,
+                                            ConsultaIAsExcelView consultaIAsExcelView,
                                             Environment env) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -127,8 +123,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.tiposActividadRepository = tiposActividadRepository;
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.proyectoService = proyectoService;
-        this.consultaAdminIAs = consultaAdminIAs;
-        this.consultaManagerIAs = consultaManagerIAs;
+        this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
     }
 
@@ -1342,23 +1337,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin"+strFInicio+"-"+strFFin+".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin" + strFInicio + "-" + strFFin + ".xlsx\"");
 
-        return new ModelAndView(consultaAdminIAs, mapaAuxiliar);
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
 
     @Override
     public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
-                                              Date fechaInicio,
-                                              Date fechaFin,
-                                              List<Integer> idProyectoList,
-                                              List<Integer> idUnidadEjecucionList,
-                                              HttpServletResponse response,
-                                              String userLogged)
+                                                Date fechaInicio,
+                                                Date fechaFin,
+                                                List<Integer> idProyectoList,
+                                                List<Integer> idUnidadEjecucionList,
+                                                HttpServletResponse response,
+                                                String userLogged)
             throws IntranetException {
 
-        //Se comprueba que se tienen los roles necesarios de director o administrador
-        this.checkDirectorOrAdminPermissions();
+        //Se comprueba que se tienen los roles necesarios de manager
+        this.checkManagerPermissions();
 
         Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryManager(idEmpleadoList,
                 fechaInicio,
@@ -1373,9 +1368,40 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaManager"+strFInicio+"-"+strFFin+".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaManager" + strFInicio + "-" + strFFin + ".xlsx\"");
 
-        return new ModelAndView(consultaManagerIAs, mapaAuxiliar);
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+    }
+
+    @Override
+    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
+                                           Date fechaInicio,
+                                           Date fechaFin,
+                                           List<Integer> idProyectoList,
+                                           List<Integer> idUnidadEjecucionList,
+                                           HttpServletResponse response,
+                                           String userLogged)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de responsable técnico
+        this.checkRTPermissions();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRT(idEmpleadoList,
+                fechaInicio,
+                fechaFin,
+                idProyectoList,
+                idUnidadEjecucionList);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRT" + strFInicio + "-" + strFFin + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
