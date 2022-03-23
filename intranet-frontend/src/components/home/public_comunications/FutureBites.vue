@@ -1,17 +1,17 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0">
+  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0" color="background2">
     <v-row>
       <v-col>
         <h2 class="pl-6 py-3">
-          <span>Blog</span><span class="t2"> Future Bites</span>
+          <span>Blog</span><span> Future Bites</span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
-        <h3 class="pa-6 py-3">
+        <h3 class="pa-6">
           <a style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
@@ -21,7 +21,7 @@
         <v-col class="col-lg-4 col-md-4" v-for="(key, index) in futureBites" :key="index">
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
-              <v-card id="card"
+              <v-card color="background3" id="card"
                       :href="key.link"
                       :elevation="hover ? 9 : 3"
                       max-width="auto"

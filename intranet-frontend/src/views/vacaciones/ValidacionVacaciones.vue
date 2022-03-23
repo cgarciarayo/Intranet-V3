@@ -10,7 +10,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card v-show="vistaSolicitudes" tile elevation="4">
+      <v-card v-show="vistaSolicitudes" tile elevation="4" color="background2">
         <v-card-title>
           <v-text-field
               v-model="search"
@@ -25,7 +25,7 @@
         </v-card-title>
 
         <v-list v-for="(item,index) in validacion"
-                :key="index">
+                :key="index" color="background2">
           <v-list-item
               v-if="searchFunction(item)"
           >
@@ -94,7 +94,7 @@
           </v-list-item>
         </v-list>
       </v-card>
-      <v-card v-show="vistaCalendario" tile>
+      <v-card v-show="vistaCalendario" tile color="background2">
         <v-card-text>
           <v-row>
             <v-card-title>
@@ -107,7 +107,9 @@
             </v-card-title>
           </v-row>
           <v-row>
+            <v-col>
             <v-data-table
+
                 :headers="headersSolape"
                 :items="solapesList"
                 :footer-props="footerProps"
@@ -164,6 +166,7 @@
 
               </template>
             </v-data-table>
+            </v-col>
           </v-row>
           <v-card-subtitle class="ma-4">
             <v-row>
@@ -660,7 +663,7 @@ export default {
       }
 
       if(isWeekend){
-        element.parentElement.style.backgroundColor = '#026FC1'
+        element.className = "red--text"
 
       }
 

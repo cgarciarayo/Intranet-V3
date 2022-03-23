@@ -26,7 +26,7 @@
           <v-tabs-items v-model="tab">
             <v-tab-item>
 
-            <v-card-title>
+            <v-card-title >
               <v-text-field
                   v-model="search"
                   class="mr-6"
@@ -662,7 +662,9 @@ created () {
 }
 
 </script>
-<style scoped>
+<style>
+
+
 
 </style>
 

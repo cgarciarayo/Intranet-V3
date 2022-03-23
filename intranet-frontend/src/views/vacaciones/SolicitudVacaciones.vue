@@ -18,7 +18,7 @@
           <v-col cols="12" sm="12" md="9">
 
             <!-- Card del listado de solicitud de vacaciones -->
-            <v-card v-show="!isCalendarLoaded" tile>
+            <v-card v-show="!isCalendarLoaded" tile color="background2">
               <v-card-title style="font-size:3ex">
                 <v-container fluid>
                   <v-row>
@@ -52,6 +52,7 @@
               </v-card-title>
               <v-card-text>
                 <v-data-table
+                    color="background2"
                     :headers="headers"
                     :items="vacationRequestsList"
                     :search="search"
@@ -146,7 +147,7 @@
             </v-card>
 
             <!-- Card de calendario para solicitar los días de vacaciones -->
-            <v-card v-show="isCalendarLoaded" tile>
+            <v-card v-show="isCalendarLoaded" tile color="background2">
               <v-card-title class="justify-center">
                     <h3 class="ma-4">
                       {{ $t('lTypeOfDay')}}
@@ -224,7 +225,7 @@
           <v-col cols="12" sm="12" md="3">
 
             <!-- Cards de contadores de vacaciones -->
-            <v-card class="text-center">
+            <v-card class="text-center" color="background2">
               <v-card-title style="font-size:2.2ex" class="justify-center">
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
@@ -251,7 +252,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" color="background2">
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
@@ -267,7 +268,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" color="background2">
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingOverexertionDays')}}</span>
               </v-card-title>
@@ -283,7 +284,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" color="background2">
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
               </v-card-title>
@@ -299,7 +300,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" color="background2">
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
               </v-card-title>

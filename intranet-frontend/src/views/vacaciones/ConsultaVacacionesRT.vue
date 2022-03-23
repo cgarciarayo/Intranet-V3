@@ -10,7 +10,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
         <v-card-title>
 
           <v-row>

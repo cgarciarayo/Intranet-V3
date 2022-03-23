@@ -3,7 +3,7 @@
     <div class="mt-5 ml-5" v-if=this.pageTitle>
       <h2>{{ this.pageTitle }}</h2>
     </div>
-    <v-card class="ma-5" elevation="4">
+    <v-card class="ma-5" elevation="4" color="background2">
       <v-card-title class="pb-0" v-for="(user,i) in user" :key="i">
         {{ user.idCiaEmpleado }} - {{ user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
       </v-card-title>

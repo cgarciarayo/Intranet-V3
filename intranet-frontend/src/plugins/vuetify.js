@@ -22,6 +22,18 @@ export default new Vuetify({
             light: {
                 primary: '#026FC1',
                 secondary: '#FFFFFF',//transparent
+                other: '#09CBE3',
+
+                iconColor: '#026FC1',
+                barTool: '#FFFFFF',
+                barColor: '#001021',
+                background1:'#F3F7FB',
+                background2:'#F6F6F6',
+                background3: '#FFFFFF',
+                textColor1: '#1B1B1B',
+                textColor2: '#363740',
+                textColor3: '#C4C4C4',
+
                 accent: '#028CF5',
                 error: '#A4151E',
                 info: '#09CBE3',
@@ -31,6 +43,18 @@ export default new Vuetify({
             dark: {
                 primary: '#026FC1',
                 secondary: '#FFFFFF',//transparent
+                other: '#028CF5',
+
+                iconColor:'#FFFFFF',
+                barTool:'#132737',
+                barColor: '#132737',
+                background1: '#204051',
+                background2:'#3B6978',
+                background3:'#6998AB',
+                textColor1: '#CAE8D5',
+                textColor2: '#C4C4C4',
+                textColor3: '#E4E3E3',
+
                 accent: '#028CF5',
                 error: '#A4151E',
                 info: '#09CBE3',

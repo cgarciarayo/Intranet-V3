@@ -4,7 +4,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="4" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field

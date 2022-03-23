@@ -1,9 +1,13 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0">
+  <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0" color="background2">
+
     <v-row>
+      <v-card>
+
+      </v-card>
       <v-col>
         <h2 class="pl-6 py-3">
-          <span>Future</span><span class="t2"> Comunica</span>
+          <span>Future</span><span> Comunica</span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>
@@ -11,23 +15,23 @@
         <h3 class="pa-6 py-3">
           <a style="text-decoration-line: initial;"
              href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
     <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
     <div class="ma-3">
       <v-row no-gutters>
+
         <v-col cols="12" md="4" v-for="(key, index) in communications" :key="index">
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
-              <v-card id="card"
+              <v-card  color="background3" id="card"
                 :href="key.link"
                 :elevation="hover ? 9 : 3"
                 max-width="auto"
                 max-height="auto"
-                target="_blank"
-              >
+                target="_blank">
                 <v-img :src="key.img" :aspect-ratio="16/9"/>
                 <v-divider></v-divider>
                 <div id="card-title" class="ml-3 mt-3">
