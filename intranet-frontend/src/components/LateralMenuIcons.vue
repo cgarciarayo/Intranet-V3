@@ -575,7 +575,7 @@ export default {
       }
     },
   },
-  mounted() {
+  created() {
     this.getRoles()
   }
 }

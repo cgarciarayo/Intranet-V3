@@ -1,5 +1,5 @@
 <template>
-    <v-card  width="450px" class="py-0 mx-auto flex flex-column overflow-y-auto" max-height="350px">
+    <v-card  width="475px" class="py-0 mx-auto flex flex-column overflow-y-auto" max-height="350px">
       <v-card-text>
         <v-list dense>
           <v-list-item>
@@ -39,7 +39,7 @@
           <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="pa-0">
 
               <v-data-table dense item-key="name"
-                            class="mx-0"
+                            class="mx-0 my-4"
                             :footer-props=footerProps
                             :headers="headers"
                             :items="intervalosPausa">
