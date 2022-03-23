@@ -4,7 +4,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="4" color="background2">
         <!-- Form para mostrar Cuenta Bancaria Anterior -->
             <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
               <v-card tile>
@@ -55,7 +55,7 @@
 
             <!-- Form  para introducir la nueva Cuenta Bancaria-->
             <v-form ref="formNuevaCuenta" v-model="isValid">
-              <v-card tile>
+              <v-card tile color="background2">
                 <v-card-text>
                   <v-container>
                   <v-row justify="space-between">
@@ -131,7 +131,7 @@
               </v-card>
             </v-form>
             <!-- Boton solicitud cambio-->
-              <v-card tile>
+              <v-card tile color="background2">
                   <v-container>
                   <v-row justify="end">
                          <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>

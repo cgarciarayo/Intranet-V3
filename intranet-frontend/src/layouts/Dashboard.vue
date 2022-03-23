@@ -12,7 +12,7 @@
         permanent 
         app
         width="300"
-        color="#001021" 
+        color="#001021"
         :mini-variant.sync="mini" 
         mini-variant-width="70"
       >

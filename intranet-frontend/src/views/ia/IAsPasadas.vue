@@ -4,7 +4,7 @@
       <h2>{{this.pageTitle}}</h2>
       <div>
 
-        <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="ma-5" title elevation="4">
+        <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="ma-5" title elevation="4" color="background2">
           <v-card-title class="pb-0" v-for="(user,i) in user" :key="i">
             {{ user.idCiaEmpleado }} - {{ user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
           </v-card-title>
@@ -108,7 +108,7 @@
           </v-card-title>
         </v-card>
           <!-- Template de la tabla -->
-          <v-card v-if="buscar" class="ma-5" title elevation="4">
+          <v-card v-if="buscar" class="ma-5" title elevation="4" color="background2">
 
             <template>
 

@@ -5,9 +5,9 @@
     </div>
 
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="4" color="background2">
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
-        <template>
+        <template class="background2">
           <v-tabs v-model="tabs" centered  >
             <v-tab @click="showDomHabitual">
               {{$t('tCurrentAddress')}}
@@ -23,7 +23,7 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomHabitual" lazy-validation>
-              <v-card flat>
+              <v-card flat color="background2">
                 <v-card-text>
                   <v-container>
 
@@ -105,7 +105,7 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomProvisional" lazy-validation>
-              <v-card flat>
+              <v-card flat color="background2">
                 <v-card-text>
                   <v-container>
 

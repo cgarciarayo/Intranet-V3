@@ -1,5 +1,5 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0">
+  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0" color="background2">
     <v-row>
       <v-col>
         <h2 class="pl-6 py-3">
@@ -21,7 +21,7 @@
         <v-col class="col-lg-4 col-md-4" v-for="(key, index) in futureBites" :key="index">
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
-              <v-card id="card"
+              <v-card color="background3" id="card"
                       :href="key.link"
                       :elevation="hover ? 9 : 3"
                       max-width="auto"

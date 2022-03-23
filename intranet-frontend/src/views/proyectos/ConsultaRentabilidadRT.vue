@@ -5,7 +5,7 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4">
+      <v-card class="ma-5" title elevation="4" color="background2">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
           <v-col cols="6" sm="6" md="2">

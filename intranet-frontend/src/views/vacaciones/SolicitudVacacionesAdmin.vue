@@ -849,7 +849,7 @@ export default {
       }
 
       if(isWeekend){
-        element.parentElement.style.backgroundColor = '#E8F2F9'
+        element.className = "red--text"
       }
 
       if(workdayDaysBetweenToday > 10){

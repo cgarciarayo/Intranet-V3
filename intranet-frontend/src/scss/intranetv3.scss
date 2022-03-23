@@ -5,8 +5,9 @@ $primaryColor: #026FC1;
 $secondaryColor: #028CF5;
 $accent: #028CF5;
 $backgroundLight1: #001021;
-$backgroundLight2: #F3F7F8;
+$backgroundLight2: #F3F7FB;
 $backgroundLight3: #F6F6F6;
+$backgroundLight4: #FFFFFF;
 $textColorLight1: #1B1B1B;
 $textColorLight2: #363740;
 $textColorLight3: #C4C4C4;
@@ -189,6 +190,52 @@ status*/
   color: $text-button-white !important;
   background-color: $blue-mouse-over !important;
   font-size: $normal-font-size-button;
+}
+
+.theme--dark.v-application {
+  background-color: $backgroundDark1;
+
+  .v-slide-group__wrapper {
+    background-color: $backgroundDark2;
+  }
+
+  .theme--dark.v-card {
+    background-color: $backgroundDark2;
+  }
+
+  .v-card__title{
+    background-color: $backgroundDark2;
+  }
+
+  .theme--dark.v-data-table {
+    background-color: $backgroundDark3;
+  }
+
+
+}
+
+
+
+.theme--light.v-application {
+  background: $backgroundLight2;
+
+  .v-slide-group__wrapper {
+    background-color: $backgroundLight3;
+  }
+
+  .theme--light.v-card {
+    background-color: $backgroundLight3;
+  }
+
+  .v-card__title{
+    background-color: $backgroundLight3;
+  }
+
+
+  .theme--light.v-data-table {
+    background-color: $backgroundLight4;
+  }
+
 }
 
 /*Style for delete button*/
