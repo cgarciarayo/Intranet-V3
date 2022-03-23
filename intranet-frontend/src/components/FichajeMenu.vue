@@ -39,7 +39,7 @@
           <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="pa-0">
 
               <v-data-table dense item-key="name"
-                            class="elevation-1 mx-0"
+                            class="mx-0"
                             :footer-props=footerProps
                             :headers="headers"
                             :items="intervalosPausa">
@@ -335,8 +335,8 @@ export default {
 }
 </script>
 
-<style scoped>
-.v-data-table  .v-data-table__wrapper  table  thead  tr  th{
+<style lang="scss">
+.v-data-table  .v-data-table__wrapper  table  thead  tr  th {
   font-size: 14px !important;
 }
 </style>
