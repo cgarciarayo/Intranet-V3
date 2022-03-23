@@ -13,9 +13,9 @@ $textColorLight2: #363740;
 $textColorLight3: #C4C4C4;
 
 // theme dark especificos
-$backgroundDark1: #132737;
-$backgroundDark2: #204051;
-$backgroundDark3: #3B6978;
+$backgroundDark1: #204051;
+$backgroundDark2: #3B6978;
+$backgroundDark3: #6998AB;
 $textColorDark1: #CAE8D5;
 $textColorDark2: #C4C4C4;
 $textColorDark3: #E4E3E3;
@@ -193,7 +193,7 @@ status*/
 }
 
 .theme--dark.v-application {
-  background-color: $backgroundDark2;
+  background-color: $backgroundDark1;
 
   .v-slide-group__wrapper {
     background-color: $backgroundDark3;
