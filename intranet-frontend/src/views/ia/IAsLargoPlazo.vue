@@ -216,29 +216,12 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import {proyectoService} from "@/services/proyectos/proyecto.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionDeny} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import validations from "@/mixins/validations"
 
 export default {
   name: 'largoPlazo',
-  beforeRouteLeave (to, from, next) {
-    if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
-        if (result.isConfirmed) {
-          this.saveIALargoPlazo()
-          next()
-        } else if (result.isDenied) {
-          next()
-        } else if (result.isDismissed) {
-          next(false)
-        }
-      })
-    }
-    else {
-      next()
-    }
-  },
+
   components: {
     empleadoSelector,
     ProyectoSelector,
