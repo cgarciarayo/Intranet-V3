@@ -899,15 +899,18 @@ export default {
     onlyForCurrency ($event,item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
-      if ((keyCode < 48 || keyCode > 57) && (keyCode !== 44 || item.indexOf(',') != -1)) { // 46 is dot
+      // 44 coma
+      // 46 punto
+      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || item.indexOf(',') !== -1 || item.indexOf('.') !== -1)) {
         $event.preventDefault();
       }
 
-      if(item!=null && item.indexOf(",")>-1 && (item.split(',')[1].length > 1)){
+      if(item!=null && ((item.indexOf(",")>-1 && (item.split(',')[1].length > 1)) ||
+          (item.indexOf(".")>-1 && (item.split('.')[1].length > 1)))){
         $event.preventDefault();
       }
 
-      if(item > 24) {
+      if(parseFloat(item + $event.key) > 99) {
         $event.preventDefault();
       }
     },
