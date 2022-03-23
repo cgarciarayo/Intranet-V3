@@ -73,6 +73,13 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         }
     }
 
+    @Override
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) {
+        solicitudesSobreesfuerzoRepository.save(emDiasSobreesfuerzo);
+    }
+
+
+
     /**
      * Método para comprobar si el empleado tiene rol de administrador
      *
