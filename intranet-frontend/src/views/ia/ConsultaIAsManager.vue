@@ -178,6 +178,7 @@
               class="px-3 ma-3"
               right
               :loading="dialogLoadSpinner"
+              @click="confirmExport"
               v-bind="attrs"
               v-on="on"
               color="primary"
@@ -329,7 +330,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations"
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service"
 import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service"
-import { gestionarErrores, gestionarAvisos } from "@/mixins/gestionAvisos"
+import { gestionarErrores, gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
 
 export default {
   name: "consultaManager",
@@ -510,6 +511,41 @@ export default {
         }
       })
       this.total = pro
+    },
+
+    confirmExport(){
+      if(this.selectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAs'),this.$t('lExportIAs'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }else{
+        this.exportConsulta()
+      }
+    },
+
+    exportConsulta(){
+      if(this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        imputacionesActividadService.exportIAsConsultaManager(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.unidadesEjecucionSelectedIds.toString())
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'IAsConsultaManager'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+        })
+      }
     },
   },
 

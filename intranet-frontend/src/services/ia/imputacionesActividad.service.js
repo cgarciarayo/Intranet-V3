@@ -11,7 +11,7 @@ export const imputacionesActividadService = {
     getActivityAllocationRequestQueryAdmin,
     exportConsultaAdmin,
     getActivityAllocationRequestQueryManager,
-    exportActivityAllocationConsultaManager,
+    exportIAsConsultaManager,
     getEstadoIas,
     getIAsEmpleadosEstados,
     getAllIAsEmpleadosEstados,
@@ -178,6 +178,26 @@ function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, f
     })
 }
 
+function exportIAsConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+  return AXIOS({
+      method: 'post',
+      url: '/api/ia/consultas/manager/exportarInforme',
+      params: {
+          idEmpleadoList: idEmpleadoList,
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
+          idProyectoList: idProyectoList,
+          idUnidadEjecucionList: idUnidadEjecucionList,
+      },
+
+      responseType: 'blob',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+
 function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
     return AXIOS({
         method: 'get',
@@ -197,25 +217,6 @@ function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaF
     })
 }
 
-function exportActivityAllocationConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
-    return AXIOS({
-        method: 'post',
-        url: '/api/ia/consultas/manager/exportarInforme',
-        params: {
-            idEmpleadoList: idEmpleadoList,
-            fechaInicio: fechaInicio,
-            fechaFin: fechaFin,
-            idProyectoList: idProyectoList,
-            idUnidadEjecucionList: idUnidadEjecucionList,
-        },
-
-        responseType: 'blob',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
 //método para devolver las IAs de un empleado
 function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion ){
   return AXIOS({

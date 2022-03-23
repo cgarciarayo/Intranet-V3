@@ -17,8 +17,6 @@ import java.util.*;
 @Component
 public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
 
-    private Row row; // fila
-
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
@@ -32,6 +30,7 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
         Map<String, List<ImputacionesProyectoDTO>> contenido = (Map<String, List<ImputacionesProyectoDTO>>) mapAuxiliar.get("contenido");
 
         Sheet sheet = workbook.createSheet("Consulta de Imputaciones"); // hoja de Excel
+        Row row; // fila
 
         if (contenido.isEmpty()) {
             row = sheet.createRow(0); // Creación de la primera fila

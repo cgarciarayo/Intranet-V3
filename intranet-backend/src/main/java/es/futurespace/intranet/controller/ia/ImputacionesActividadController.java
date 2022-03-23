@@ -360,11 +360,12 @@ public class ImputacionesActividadController {
      * GET  /ia/consultas/admin
      * Devuelve las imputaciones de los empleados para que sean consultadas por un administrador
      *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param idEmpleadoList       listado de ids de los empleados de los que se quiere hacer la consulta
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
-     * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param idManagerList         listado de ids de Managers
+     * @param idRTList              listado de ids de Responsables Técnicos
+     * @param idUnidadEjecucionList listado de ids de Unidades de Ejecución
      * @return - ResponseEntity con status 200 (OK) y body Map<String, List<ImputacionesProyectoDTO>>
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
@@ -405,7 +406,7 @@ public class ImputacionesActividadController {
     /**
      * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un administrador
      *
-     * @param idEmpleadosList       listado de ids Empleado de los que se quiere hacer la consulta
+     * @param idEmpleadosList       listado de ids de los empleados de los que se quiere hacer la consulta
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
      * @param idManagerList         listado de ids de Managers
@@ -478,6 +479,39 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un manager
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param response              El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/ia/consultas/manager/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaIAsManagerExcel(@RequestParam(required = false) List<Integer> idEmpleadoList,
+                                                   @RequestParam java.sql.Date fechaInicio,
+                                                   @RequestParam java.sql.Date fechaFin,
+                                                   @RequestParam(required = false) List<Integer> idProyectoList,
+                                                   @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
+                                                 HttpServletResponse response) {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return imputacionesActividadService.getConsultaManagerExcel(idEmpleadoList,
+                    fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 

@@ -64,4 +64,13 @@ public interface ImputacionesActividadService {
                                        String userLogged)
             throws IntranetException;
 
+    ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
+                                       Date fechaInicio,
+                                       Date fechaFin,
+                                       List<Integer> idProyectoList,
+                                       List<Integer> idUnidadEjecucionList,
+                                       HttpServletResponse response,
+                                       String userLogged)
+            throws IntranetException;
+
 }

@@ -597,7 +597,6 @@ export default {
         })
       }
     },
-
   },
 
   created() {
