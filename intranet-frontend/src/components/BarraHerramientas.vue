@@ -1,8 +1,8 @@
 <template>
   <v-div class="wrapper">
-    <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3 fill-height">
+    <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3 fill-height" color="barTool">
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
-        <v-icon color="primary">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
+        <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
       </v-app-bar-nav-icon>
       <v-toolbar-title class="pt-0 px-0 mx-5">
         <v-img  v-if=responsiveImage :src="require('../assets/logo_fs_sinfondo.png')"
