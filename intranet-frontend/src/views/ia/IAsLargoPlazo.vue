@@ -216,11 +216,12 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import {proyectoService} from "@/services/proyectos/proyecto.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionDeny} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import validations from "@/mixins/validations"
 
 export default {
   name: 'largoPlazo',
+
   components: {
     empleadoSelector,
     ProyectoSelector,
