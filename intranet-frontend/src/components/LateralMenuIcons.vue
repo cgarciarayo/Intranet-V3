@@ -575,6 +575,9 @@ export default {
       }
     },
   },
+  mounted() {
+    this.getRoles()
+  }
 }
 </script>
 <style lang="scss">
