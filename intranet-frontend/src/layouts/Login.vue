@@ -11,18 +11,18 @@
               {{ $t('login.subtitle') }}
             </p>
           </v-row>
+            <v-row  class="justify-center mx-auto">
+              <v-card class=" box_im ma-10" flat>
+                <v-img
+                    :src="require('../assets/logo_fs_sinfondo.png')"
+                     max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
+                </v-img>
+              </v-card>
+            </v-row>
         </div>
         <v-div class="justify-end">
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
             <v-card class=" box mx-5 transparent" flat>
-              <v-row class="align-center">
-                <v-col cols="12" class="d-flex justify-center">
-                  <v-img
-                      :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-                      alt="Left image" max-width="300px" :aspect-ratio="27/9">
-                  </v-img>
-                </v-col>
-              </v-row>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
                 <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
@@ -82,10 +82,10 @@
                 <v-card-actions class="px-0">
                   <v-row justify="center" class="px-3">
                     <v-col cols="12" sm="5" class="px-3">
-                      <v-div>{{$t("login.report")}}</v-div>
+                      <v-div style="color: white">{{$t("login.report")}}</v-div>
                     </v-col>
                     <v-col cols="12" sm="6" offset-sm="1" class="px-3" align="right">
-                      <v-div>{{$t("login.changePassword")}}</v-div>
+                      <v-div style="color: white">{{$t("login.changePassword")}}</v-div>
                     </v-col>
                   </v-row>
                 </v-card-actions>
@@ -211,13 +211,24 @@
   .v-input__slot{
     padding-left: 0px !important;
   }
-  .box {
+  box {
     position: relative;
     top: 0;
     opacity: 1;
     float: left;
     padding: 30px 20px 20px 20px;
     width: 95%;
+    transform: scale(1);
+    -webkit-transform: scale(1);
+    -ms-transform: scale(1);
+    z-index: 5;
+  }
+  .box_im {
+    position: center;
+    top: 0;
+    opacity: 1;
+    padding: 10px 10px 10px 10px;
+    width: 75%;
     transform: scale(1);
     -webkit-transform: scale(1);
     -ms-transform: scale(1);
