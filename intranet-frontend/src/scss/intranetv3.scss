@@ -211,6 +211,10 @@ status*/
     background-color: $backgroundDark3;
   }
 
+  .theme--dark.v-tabs>.v-tabs-bar {
+    background-color: $backgroundDark3;
+  }
+
 }
 
 
@@ -218,7 +222,7 @@ status*/
 .theme--light.v-application {
   background: $backgroundLight2;
 
-  .v-slide-group__wrapper {
+  .theme--light.v-application .v-slide-group__wrapper {
     background-color: $backgroundLight3;
   }
 
@@ -228,6 +232,10 @@ status*/
 
   .v-card__title{
     background-color: $backgroundLight3;
+  }
+
+  .theme--light.v-tabs>.v-tabs-bar {
+    background-color: $backgroundLight4;
   }
 
 

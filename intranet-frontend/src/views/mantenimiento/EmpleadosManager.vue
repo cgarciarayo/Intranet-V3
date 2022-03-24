@@ -190,7 +190,7 @@
       </v-card-title>
       <v-card v-model="managerExist">
         <!--Tabs for each manager's table-->
-        <v-tabs v-model="tab" show-arrows>
+        <v-tabs v-model="tab" show-arrows color="background2">
           <v-tabs-slider></v-tabs-slider>
           <v-tab
               v-for="n in menu"
@@ -211,33 +211,36 @@
             </v-btn>
           </v-tab>
         </v-tabs>
-        <v-tabs-items v-model="tab">
+        <v-tabs-items v-model="tab" >
           <v-tab-item
               v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
-            <div class="ma-5">
-              <v-row style="align-items: center">
-                <!--Search field for each manager's table-->
-                <v-text-field
-                    v-model="empleadoSearch"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterEUCode')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-                <!--Button to open the employee assignment modal-->
-                <v-btn
-                    :disabled="assignEmployeeButtonDisabled"
-                    color="primary"
-                    style="margin-right: 8px"
-                    @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
-                >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
-              </v-row>
-            </div>
+            <v-card-title>
+              <div>
+                <v-row style="align-items: center">
+                  <!--Search field for each manager's table-->
+                  <v-text-field
+                      v-model="empleadoSearch"
+                      class="mr-6"
+                      append-icon="mdi-magnify"
+                      :label="$t('lFilterEUCode')"
+                      single-line
+                      hide-details
+                  ></v-text-field>
+                  <v-spacer></v-spacer>
+                  <v-spacer></v-spacer>
+                  <!--Button to open the employee assignment modal-->
+                  <v-btn
+                      :disabled="assignEmployeeButtonDisabled"
+                      color="primary"
+                      style="margin-right: 8px"
+                      @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
+                  >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
+                </v-row>
+              </div>
+            </v-card-title>
+
             <!--Table with the employees assigned to the selected manager-->
             <v-data-table
                 :headers="headers"
