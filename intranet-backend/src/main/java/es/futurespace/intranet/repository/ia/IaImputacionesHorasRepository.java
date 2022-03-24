@@ -27,9 +27,19 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
      * @param idImputacionProyecto id de IaImputacionesProyectos
      * @return lista con los registros obtenidos.
      */
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE" +
+    @Query(value = "SELECT new IaImputacionesHoras(ia.idImputacion,ia.idImputacionProyecto,ia.horasImputadas) FROM IaImputacionesHoras ia WHERE" +
             " ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.idImputacion DESC")
     List<IaImputacionesHoras> getImputedHoursByImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+    /**
+     * Query para obtener las horas de un empleado en una imputación
+     *
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia.horasImputadas FROM IaImputacionesHoras ia WHERE" +
+            " ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.idImputacion DESC")
+    List<Float> getImputedHoursByImputacionProyectoWithoutId(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     @Query(value = "SELECT ih.horasImputadas FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto ")

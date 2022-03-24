@@ -111,6 +111,20 @@ public class IaImputacionesHoras implements Serializable {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
+    public IaImputacionesHoras() {
+    }
+
+    public IaImputacionesHoras(Integer idImputacion, Float horasImputadas) {
+        this.idImputacion = idImputacion;
+        this.horasImputadas = horasImputadas;
+    }
+
+    public IaImputacionesHoras(Integer idImputacion, Integer idImputacionProyecto, Float horasImputadas) {
+        this.idImputacion = idImputacion;
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.horasImputadas = horasImputadas;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

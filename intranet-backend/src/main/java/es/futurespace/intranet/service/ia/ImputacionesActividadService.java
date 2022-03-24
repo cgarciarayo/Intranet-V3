@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -20,9 +19,9 @@ public interface ImputacionesActividadService {
                                                                     boolean conActividad,
                                                                     List<Integer> idsTiposActividad);
 
-    List<List<IaImputacionesHoras>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
+    IAPorSemanaDTO getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
 
-    List<List<IaImputacionesHoras>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
+    IAPorSemanaDTO getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
 
     Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO);
 

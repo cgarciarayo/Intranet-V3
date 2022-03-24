@@ -122,6 +122,11 @@ public class PrProyectos {
     public PrProyectos(){
     }
 
+    public PrProyectos(Integer idProyecto, String nombre) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+    }
+
     public PrProyectos(Integer idProyecto, String nombre, Integer idProyectoPadre, CtUnidadesEjecucion unidadEjecucion,
                        ClClientes cliente) {
         this.idProyecto = idProyecto;

@@ -80,6 +80,20 @@ public class IaImputacionesProyectos implements Serializable {
 
     }
 
+    public IaImputacionesProyectos(Integer idImputacionProyecto, PrProyectos proyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.proyecto = proyecto;
+        this.tipoActividad = tipoActividad;
+        this.estadoImputacion = estadoImputacion;
+    }
+
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.idProyecto = idProyecto;
+        this.tipoActividad = tipoActividad;
+        this.estadoImputacion = estadoImputacion;
+    }
+
     /** contructor con parametros **/
     public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;

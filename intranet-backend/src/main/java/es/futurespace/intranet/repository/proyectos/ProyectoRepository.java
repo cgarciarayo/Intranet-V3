@@ -253,5 +253,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
             "THEN 'true' ELSE 'false' END AS tienePedido ",nativeQuery = true)
     Boolean pedido(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findByIdNoRecursive(Integer idProyecto);
 }
 

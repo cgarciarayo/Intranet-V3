@@ -80,6 +80,8 @@
                         return-object
                         label="Selecciona la Actividad"
                         autowidth
+                        :error="item.actividadNull"
+                        @change="item.actividadNull = false"
               ></v-select>
             </template>
 
@@ -554,19 +556,22 @@ export default {
     setRowsList(rechazada) {
       if (rechazada) {
         this.filas = this.rowsRechazada
+        this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
+        this.imputacionActividad.fechaFin = this.fechasAnterior[6]
       }
       else {
         this.filas = this.rows
+
+        if (this.currentWeek) {
+          this.imputacionActividad.fechaInicio = this.fechas[0]
+          this.imputacionActividad.fechaFin = this.fechas[6]
+        }
+        else {
+          this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
+          this.imputacionActividad.fechaFin = this.fechasAnterior[6]
+        }
       }
       this.imputacionActividad.idCiaEmpleado = this.user[0].idCiaEmpleado
-      if (this.currentWeek) {
-        this.imputacionActividad.fechaInicio = this.fechas[0]
-        this.imputacionActividad.fechaFin = this.fechas[6]
-      }
-      else {
-        this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
-        this.imputacionActividad.fechaFin = this.fechasAnterior[0]
-      }
       this.imputacionActividad.idEstado = 2
       if (this.sumaColumnaL(this.filas) === 0 || this.sumaColumnaM(this.filas) === 0 ||
           this.sumaColumnaX(this.filas) === 0 || this.sumaColumnaJ(this.filas) === 0 ||
@@ -621,12 +626,20 @@ export default {
       })
     },
     saveIARechazada() {
+      this.rowsRechazada.forEach(row => {
+        if (row.actividad === null) {
+          this.alertSaveIA = true
+          row.actividadNull = true
+        }
+      })
+      if (this.alertSaveIA) {
+        return
+      }
       mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.fechasAnterior[0], this.fechasAnterior[6], this.user[0].idCiaEmpleado, 5,
-              this.request).then(result => {
+          imputacionesActividadService.saveIA(this.imputacionActividad).then(result => {
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
           }).catch(error => {
@@ -662,25 +675,25 @@ export default {
           this.rowsBeginning.push({...this.proyecto0})
         }
         else {
-          resultIA.data.forEach(ia => {
-            let proyecto = {...ia[0].imputacionProyecto.proyecto}
-            proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
+          resultIA.data.imputacionesProyectos.forEach(ia => {
+            let proyecto = {...ia.proyecto}
+            proyecto.actividad = ia.actividad
             if (proyecto.idProyecto == 0) {
               proyecto.activities = this.proyecto0.activities
             } else {
               proyecto.activities = [this.proyecto0.activities[2]]
             }
-            proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
+            proyecto.idImputacionProyecto = ia.idImputacionProyecto
             proyecto = this.addDefaultDayTime(proyecto, true, true)
-            proyecto.L = ia[6].horasImputadas.toString().replace(".", ",")
-            proyecto.M = ia[5].horasImputadas.toString().replace(".", ",")
-            proyecto.X = ia[4].horasImputadas.toString().replace(".", ",")
-            proyecto.J = ia[3].horasImputadas.toString().replace(".", ",")
-            proyecto.V = ia[2].horasImputadas.toString().replace(".", ",")
-            proyecto.S = ia[1].horasImputadas.toString().replace(".", ",")
-            proyecto.D = ia[0].horasImputadas.toString().replace(".", ",")
+            proyecto.L = ia.horas[6].toString().replace(".",",")
+            proyecto.M = ia.horas[5].toString().replace(".",",")
+            proyecto.X = ia.horas[4].toString().replace(".",",")
+            proyecto.J = ia.horas[3].toString().replace(".",",")
+            proyecto.V = ia.horas[2].toString().replace(".",",")
+            proyecto.S = ia.horas[1].toString().replace(".",",")
+            proyecto.D = ia.horas[0].toString().replace(".",",")
             proyecto.sumaFila = this.sumaFila(proyecto)
-            proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
+            proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
             this.rows.push({...proyecto})
           })
         }
@@ -1040,27 +1053,27 @@ export default {
                 this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
                 this.rowsBeginning.push({...this.proyecto0})
               }
-              this.estadoIA = resultIA.data[0][0].imputacionProyecto.periodoImputacion.estadoImputacion.nombre
-              resultIA.data.forEach(ia => {
-                let proyecto = {...ia[0].imputacionProyecto.proyecto}
-                proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
+              this.estadoIA = resultIA.data.estadoImputacion.nombre
+              resultIA.data.imputacionesProyectos.forEach(ia => {
+                let proyecto = {...ia.proyecto}
+                proyecto.actividad = ia.actividad
                 if (proyecto.idProyecto === 0){
                   proyecto.activities = resultActivities.data
                 }
                 else {
                   proyecto.activities = [resultActivities.data[2]]
                 }
-                proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
+                proyecto.idImputacionProyecto = ia.idImputacionProyecto
                 proyecto = this.addDefaultDayTime(proyecto, true, true)
-                proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
-                proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
-                proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
-                proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
-                proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
-                proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
-                proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
+                proyecto.L = ia.horas[6].toString().replace(".",",")
+                proyecto.M = ia.horas[5].toString().replace(".",",")
+                proyecto.X = ia.horas[4].toString().replace(".",",")
+                proyecto.J = ia.horas[3].toString().replace(".",",")
+                proyecto.V = ia.horas[2].toString().replace(".",",")
+                proyecto.S = ia.horas[1].toString().replace(".",",")
+                proyecto.D = ia.horas[0].toString().replace(".",",")
                 proyecto.sumaFila = this.sumaFila(proyecto)
-                proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
+                proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                 this.rows.push({...proyecto})
                 this.rowsBeginning.push({...proyecto})
                 if (this.rows.length >= 2) {
@@ -1074,24 +1087,26 @@ export default {
                   this.rowsRechazadaBeginning.push({...this.proyecto0})
                 }
                 else {
-                  resultRechazada.data.forEach(ia => {
-                    let proyecto = {...ia[0].imputacionProyecto.proyecto}
-                    proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
-                    if (proyecto.idProyecto === 0) {
+                  console.log(resultRechazada.data)
+                  this.estadoIA = resultRechazada.data.estadoImputacion.nombre
+                  resultRechazada.data.imputacionesProyectos.forEach(ia => {
+                    let proyecto = {...ia.proyecto}
+                    proyecto.actividad = ia.actividad
+                    if (proyecto.idProyecto === 0){
                       proyecto.activities = resultActivities.data
-                    } else {
+                    }
+                    else {
                       proyecto.activities = [resultActivities.data[2]]
                     }
-                    proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
-                    proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
-                    proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, false))
-                    proyecto.L = ia[6].horasImputadas.toString().replace(".", ",")
-                    proyecto.M = ia[5].horasImputadas.toString().replace(".", ",")
-                    proyecto.X = ia[4].horasImputadas.toString().replace(".", ",")
-                    proyecto.J = ia[3].horasImputadas.toString().replace(".", ",")
-                    proyecto.V = ia[2].horasImputadas.toString().replace(".", ",")
-                    proyecto.S = ia[1].horasImputadas.toString().replace(".", ",")
-                    proyecto.D = ia[0].horasImputadas.toString().replace(".", ",")
+                    proyecto.idImputacionProyecto = ia.idImputacionProyecto
+                    proyecto = this.addDefaultDayTime(proyecto, true, true)
+                    proyecto.L = ia.horas[6].toString().replace(".",",")
+                    proyecto.M = ia.horas[5].toString().replace(".",",")
+                    proyecto.X = ia.horas[4].toString().replace(".",",")
+                    proyecto.J = ia.horas[3].toString().replace(".",",")
+                    proyecto.V = ia.horas[2].toString().replace(".",",")
+                    proyecto.S = ia.horas[1].toString().replace(".",",")
+                    proyecto.D = ia.horas[0].toString().replace(".",",")
                     proyecto.sumaFila = this.sumaFila(proyecto)
                     this.rowsRechazada.push({...proyecto})
                     this.rowsRechazadaBeginning.push({...proyecto})

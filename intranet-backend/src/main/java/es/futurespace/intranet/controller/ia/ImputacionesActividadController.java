@@ -61,7 +61,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/ia-por-semana", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<List<IaImputacionesHoras>>> getIAPorSemana(@RequestParam Date fechaInicio,
+    public ResponseEntity<IAPorSemanaDTO> getIAPorSemana(@RequestParam Date fechaInicio,
                                                                           @RequestParam Date fechaFin,
                                                                           @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
@@ -76,7 +76,7 @@ public class ImputacionesActividadController {
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
 
         try {
-            List<List<IaImputacionesHoras>> iaSemanal = imputacionesActividadService.getIAPorSemana
+             IAPorSemanaDTO iaSemanal = imputacionesActividadService.getIAPorSemana
                     (fechaInicio, fechaFin, idCiaEmpleado);
             return new ResponseEntity<>(iaSemanal, httpStatus);
         } catch (Exception e) {
@@ -98,7 +98,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/ia-rechazada", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<List<IaImputacionesHoras>>> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
+    public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -109,7 +109,7 @@ public class ImputacionesActividadController {
         }
 
         try {
-            List<List<IaImputacionesHoras>> iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
+            IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
             return new ResponseEntity<>(iaRechazada, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

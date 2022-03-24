@@ -62,6 +62,14 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "fechaModi")
     private java.util.Date fechaModi;
 
+    public IaPeriodoImputaciones() {
+    }
+
+    public IaPeriodoImputaciones(Integer idPeriodoImputacion, CtEstadosImputaciones estadoImputacion) {
+        this.idPeriodoImputacion = idPeriodoImputacion;
+        this.estadoImputacion = estadoImputacion;
+    }
+
     public Integer getIdPeriodoImputacion() {
         return idPeriodoImputacion;
     }
