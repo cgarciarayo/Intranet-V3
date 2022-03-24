@@ -13,12 +13,12 @@
           </v-row>
         </div>
         <v-div class="justify-end">
-          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" >
-            <v-card class="elevation-1 box mx-5">
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
+            <v-card class=" box mx-5 transparent" flat>
               <v-row class="align-center">
                 <v-col cols="12" class="d-flex justify-center">
                   <v-img
-                      :src="require('../assets/logo_fs_sinfondo.png')"
+                      :src="require('../assets/logo_fs_sinfondo_blanco.png')"
                       alt="Left image" max-width="300px" :aspect-ratio="27/9">
                   </v-img>
                 </v-col>
@@ -61,11 +61,12 @@
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
                   </v-text-field>
                 </v-row>
+                <!-- Check de recordar contraseña
                 <v-row justify="left" class="justify-lg-start mx-10">
                   <v-checkbox class="pa-0 ma-0"
                               :label="$t('login.rememberMe')">
                   </v-checkbox>
-                </v-row>
+                </v-row> -->
               </v-card-text>
               <v-card-actions>
                 <!-- default button -->
@@ -77,7 +78,7 @@
                   </v-col>
                 </v-row>
               </v-card-actions>
-              <v-card class="ma-0 pa-0" flat>
+              <v-card class="ma-0 pa-0 transparent" flat>
                 <v-card-actions class="px-0">
                   <v-row justify="center" class="px-3">
                     <v-col cols="12" sm="5" class="px-3">
@@ -217,7 +218,6 @@
     float: left;
     padding: 30px 20px 20px 20px;
     width: 95%;
-    border-radius: 10px !important;
     transform: scale(1);
     -webkit-transform: scale(1);
     -ms-transform: scale(1);
