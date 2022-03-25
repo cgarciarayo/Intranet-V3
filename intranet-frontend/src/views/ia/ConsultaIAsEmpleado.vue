@@ -13,17 +13,15 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-              cols="6"
-              md="2">
+            <v-col cols="6" md="2">
               <v-menu
                   class="px-4 ma-4"
-                  ref="menuFechaInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
+                  :nude-right="40"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -37,32 +35,27 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
+                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+
                 </v-date-picker>
               </v-menu>
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-menu
-                  ref="menuFechaFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
                   :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -77,16 +70,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
+                    @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -234,7 +225,7 @@
                   {{ item.total }}
                 </div>
                 <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] !== undefined ? item[header.value].value  : 0}}
+                  {{ item[header.value] ? item[header.value].value  : 0}}
                 </div>
               </td>
             </tr>
@@ -242,8 +233,8 @@
               <td colspan="4">
                 <span><b>Total Horas imputadas</b></span>
               </td>
-              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia ">
-                {{totalImputado[header.value]}}
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia ">
+                {{totalImputado[header.value] ? totalImputado[header.value] : 0}}
                 </td>
             </tr> <!-- Para horas calculadas-->
             <tr class="text-center header totalcol">
@@ -554,8 +545,6 @@ getHoursJorney(){
     },
     listaFinal(){
       let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
       
       this.empleadoImputaciones.forEach(function (impu){
         if(impu.length !== 0){
@@ -565,43 +554,27 @@ getHoursJorney(){
             nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion != null ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
             actividadNombre: impu.imputacionProyecto.tipoActividad.nombre
           };
-
-          let fechaPuntero = new Date(fInicio)
-          while(fFin.getTime() >= fechaPuntero.getTime()){
-            ob[(fechaPuntero.toISOString()).substr(0,10)] 
-            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
-          }
-          let contadorTotal = 0;
-
-              let per = impu.imputacionProyecto.periodoImputacion
-              let fechaPuntero2 = new Date(per.fechaInicio)
-              let finPer = new Date(per.fechaFin)
-              while(finPer.getTime() >= fechaPuntero2.getTime()){
-
-                ob[(fechaPuntero2.toISOString()).substr(0,10)] = {
-                  value: impu.horasImputadas,
-                  color: impu.imputacionProyecto.estadoImputacion.nombre,
-                };
-                fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
-              }
-           
           
-          //recorremos la imputaciones para sumar las horas del periodo
-          Object.values(ob).forEach(function (elemento){
-            
-            if( elemento.value >= 0) contadorTotal = contadorTotal + elemento.value
-          })
+          ob[impu.fechaImputacion] = {
+              value: impu.horasImputadas,
+              color: impu.horasImputadas == 0 ? 'Ninguno' : impu.imputacionProyecto.estadoImputacion.nombre,
+          }
+
+          
+         let contadorTotal = impu.horasImputadas;
           // lo agregamos al total
           ob["total"] = contadorTotal
-  
+
           let codigo = ob["Codigo"]
-         // buscamos en la lista si ya hay imputaciones a ese proyecto 
+          let actividad = ob['actividadNombre']
+         // buscamos en la lista si ya hay imputaciones a ese proyecto
          if((lista.findIndex((proyecto) => proyecto.Codigo == codigo) != -1)){
           lista.map(function(proyecto){
-            if(proyecto.Codigo == codigo){
-              Object.assign(proyecto,ob)// los fusinamos
-              proyecto.total = proyecto.total + contadorTotal// sumamos el total de todos los periodos
-              //console.log(ob)
+            if(proyecto.Codigo == codigo && proyecto.actividadNombre == actividad){
+              let totalFinal = proyecto.total //guardamos el total antes de fusionarlo para que no se pierda el valor
+              Object.assign(proyecto,ob)// los fusionamos
+              proyecto.total = totalFinal + contadorTotal// sumamos el total de todos los periodos
+
             }
           })
          }else{ // si no existe lo agregamos
@@ -612,6 +585,7 @@ getHoursJorney(){
       })
       
       //console.table(lista)
+      console.log(lista)
       return lista;
     },
 
