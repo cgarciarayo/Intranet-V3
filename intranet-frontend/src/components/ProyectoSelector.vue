@@ -179,7 +179,7 @@ export default {
           }else if(this.esRT){
             this.retrieveProyectosByRT()
           }
-      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad'){
+      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad' || this.$route.name === 'consultaRC'){
             if(this.esRC){
               this.retrieveProyectosByRC()
           }
