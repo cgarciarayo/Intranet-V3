@@ -1,6 +1,5 @@
 <template>
-    <v-card  width="475px" class="py-0 mx-auto flex flex-column overflow-y-auto mainMenuScrollBar" max-height="350px">
-      <v-card-text class="ma-0">
+    <v-card  width="475px" class="py-0 flex flex-column overflow-y-auto mainMenuScrollBarSigning" max-height="400px" max-width="350px">
         <v-list dense>
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
@@ -17,56 +16,62 @@
             <v-list-item-title class="font-weight-bold">{{ $t('menu.signingMenu.title') }}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
-            <v-list-item-title>{{ $t('menu.signingMenu.connectionHour') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold">{{horaConexionString}}</v-list-item-title>
+            <v-list-item-title>{{$t('menu.signingMenu.connectionHour')}}:</v-list-item-title>
+            <v-list-item-title class="font-weight-bold" v-text="horaConexionString" align="right"></v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
-            <v-list-item-title>{{ $t('menu.signingMenu.connectionTime') }}: </v-list-item-title>
-            <v-list-item-title v-if="normalHours" class="font-weight-bold" style="color:green">{{tiempoConexionString}}</v-list-item-title>
-            <v-list-item-title v-else class="font-weight-bold" style="color:red">{{tiempoConexionString}}</v-list-item-title>
+            <v-row>
+              <v-col>
+                <v-list-item-title>{{ $t('menu.signingMenu.connectionTime') }}: </v-list-item-title>
+              </v-col>
+              <v-col>
+                <v-list-item-title v-if="normalHours" class="font-weight-bold" style="color:green" align="right">{{tiempoConexionString}}</v-list-item-title>
+                <v-list-item-title v-else class="font-weight-bold mx-2" style="color:red" align="right">{{tiempoConexionString}}</v-list-item-title>
+              </v-col>
+            </v-row>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 1">
-            <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionHour') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold">{{horaPausaString}}</v-list-item-title>
+            <v-row>
+              <v-col>
+                <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionHour') }}: </v-list-item-title>
+              </v-col>
+              <v-col>
+                <v-list-item-title class="font-weight-bold" align="right">{{horaPausaString}}</v-list-item-title>
+              </v-col>
+            </v-row>
+
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 1">
-            <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionTime') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold" style="color:orange">{{tiempoPausaString}}</v-list-item-title>
+            <v-row>
+              <v-col>
+                <v-list-item-title>{{ $t('menu.signingMenu.pauseConnectionTime') }}: </v-list-item-title>
+              </v-col>
+              <v-col>
+                <v-list-item-title class="font-weight-bold" style="color:orange" align="right">{{tiempoPausaString}}</v-list-item-title>
+              </v-col>
+            </v-row>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 2">
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
-            <v-list-item-title class="font-weight-bold">{{horaConexionString}}</v-list-item-title>
+            <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
-          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="pa-0">
 
-              <v-data-table dense item-key="name"
-                            class="mx-0 my-4"
-                            :footer-props=footerProps
-                            :headers="headers"
-                            :items="intervalosPausa">
-                <template v-slot:[`footer.page-text`]="props">
-                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                </template>
-              </v-data-table>
-
-          </v-list-item>
           <v-divider  class="py-2"></v-divider>
           <v-list-item>
             <v-row>
               <v-col>
                 <v-list-item-title>{{ $t('menu.signingMenu.personalStatus') }}</v-list-item-title>
               </v-col>
-              <v-col>
-                <v-btn-toggle v-model="estadoFichaje" rounded dense>
-                  <v-btn small @click="saveFichajeConexion"><v-text>ON</v-text></v-btn>
-                  <v-btn small @click="saveFichajePause"><v-icon>mdi-pause</v-icon></v-btn>
-                  <v-btn small @click="saveFichajeDesconexion"><v-text>OFF</v-text></v-btn>
+              <v-col align="right">
+                <v-btn-toggle v-model="estadoFichaje" rounded dense class="my-0">
+                  <v-btn x-small @click="saveFichajeConexion"><v-text>ON</v-text></v-btn>
+                  <v-btn x-small @click="saveFichajePause"><v-icon>mdi-pause</v-icon></v-btn>
+                  <v-btn x-small @click="saveFichajeDesconexion"><v-text>OFF</v-text></v-btn>
                 </v-btn-toggle>
               </v-col>
             </v-row>
           </v-list-item>
         </v-list>
-      </v-card-text>
       <v-overlay :value="overlay">
       </v-overlay>
     </v-card>
@@ -356,7 +361,8 @@ export default {
 
 <style lang="scss">
 
-.v-data-table  .v-data-table__wrapper  table  thead  tr  th {
+.v-data-table .v-data-table__wrapper table thead tr th {
   font-size: 14px !important;
 }
+
 </style>
