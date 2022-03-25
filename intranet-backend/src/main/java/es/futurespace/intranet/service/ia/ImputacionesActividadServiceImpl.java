@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -15,6 +16,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
@@ -100,6 +102,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ProyectoServiceImpl proyectoService;
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
+    private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -113,7 +116,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
-                                            Environment env) {
+                                            Environment env,
+                                            CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -126,6 +130,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.proyectoService = proyectoService;
         this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
+        this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
     }
 
 
@@ -392,9 +397,64 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+        // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
+        if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
+                    " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
+        }
+
+        // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
+        Date fechaActual = new Date(new java.util.Date().getTime());
+        if (!fechaActual.after(imputacionActividadDTO.getFechaInicio()) || !fechaActual.before(imputacionActividadDTO.getFechaFin())) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() +
+                    " fechaInicio: " + imputacionActividadDTO.getFechaInicio() + " fechaActual: " + fechaActual +
+                    " fechaFin: " + imputacionActividadDTO.getFechaFin());
+        }
+
+        // Comprueba que el estado existe en la base de datos
+        if (!ctEstadosImputacionesRepository.findById(imputacionActividadDTO.getIdEstado()).isPresent()) {
+            throw new IntranetException("El estado " + imputacionActividadDTO.getIdEstado() + " no existe");
+        }
+
+        // Valida las imputaciones
+        for (ImputacionDTO imputacion: imputacionActividadDTO.getImputaciones()) {
+
+            // Comprueba que el proyecto existe en la base de datos
+            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+                throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
+            }
+
+            // Comprueba que el tipo actividad existe en la base de datos
+            if (!tiposActividadRepository.findById(imputacion.getIdTipoActividad()).isPresent()) {
+                throw new IntranetException("El tipo de actividad " + imputacion.getIdTipoActividad() + " no existe");
+            }
+
+            // Comprueba que el estado existe en la base de datos
+            if (!ctEstadosImputacionesRepository.findById(imputacion.getIdEstado()).isPresent()) {
+                throw new IntranetException("El estado " + imputacion.getIdEstado() + " no existe");
+            }
+
+            // Comprueba que el registro de imputacionProyecto existe en la base de datos
+            if (imputacion.getIdImputacionProyecto() != null && !imputacionesProyectosRepository.findById(imputacion.getIdImputacionProyecto()).isPresent()) {
+                throw new IntranetException("El registro de imputacionProyecto " + imputacion.getIdImputacionProyecto() + " no existe");
+            }
+
+            // Valida las horas
+            for (Float hora: imputacion.getHoras()) {
+                if (hora == null || hora < 0 || hora > 24) {
+                    throw new IntranetException("Empleado: " + SecurityUtils.getCurrentUserLogin() + " Proyecto: " + imputacion.getIdProyecto() + " Tipo actividad: " + imputacion.getIdTipoActividad() + " Horas: " + hora);
+                }
+            }
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) {
+    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
         try {
+            // Valida los datos recibidos
+            this.validateImputacionActividadDTO(imputacionActividadDTO);
+
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
