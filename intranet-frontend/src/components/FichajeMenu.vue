@@ -1,6 +1,6 @@
 <template>
-    <v-card  width="475px" class="py-0 mx-auto flex flex-column overflow-y-auto" max-height="350px">
-      <v-card-text>
+    <v-card  width="475px" class="py-0 mx-auto flex flex-column overflow-y-auto mainMenuScrollBar" max-height="350px">
+      <v-card-text class="ma-0">
         <v-list dense>
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
@@ -355,6 +355,7 @@ export default {
 </script>
 
 <style lang="scss">
+
 .v-data-table  .v-data-table__wrapper  table  thead  tr  th {
   font-size: 14px !important;
 }

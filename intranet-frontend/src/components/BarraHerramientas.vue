@@ -4,31 +4,28 @@
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
         <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
       </v-app-bar-nav-icon>
-      <v-toolbar-title class="pt-0 px-0 mx-5">
-        <v-img  v-if="responsiveImage && !isDarkTheme" :src="require('../assets/logo_fs_sinfondo.png')"
-                alt="Left image" max-width="180" @click="toHome()" >
+      <v-toolbar-title class="pt-0 px-3 mx-2">
+        <v-img  v-if="!isDarkTheme" :src="require('../assets/logo_fs_sinfondo.png')"
+                alt="Left image" min-width="150" max-width="180"  @click="toHome()" class="logoFull">
         </v-img>
-        <v-img  v-else-if="!responsiveImage && !isDarkTheme" :src="require('../assets/logo_fs_sinfondo-.png')"
-                alt="Left image" width="20px" @click="toHome()" class="mx-0" >
+        <v-img  v-if="!isDarkTheme" :src="require('../assets/logo_fs_sinfondo-.png')"
+                alt="Left image" min-width="30px" max-width="30px" @click="toHome()" class="logoMini" >
         </v-img>
-        <v-img  v-if="responsiveImage && isDarkTheme" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-                alt="Left image" max-width="180" @click="toHome()" >
+        <v-img  v-if="isDarkTheme" :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+                alt="Left image" min-width="150" max-width="180" @click="toHome()" class="logoFull">
         </v-img>
-        <v-img  v-else-if="!responsiveImage && isDarkTheme" :src="require('../assets/logo_fs_sinfondo_blanco-.png')"
-                alt="Left image" width="20px" @click="toHome()" class="mx-0" >
+        <v-img  v-if="isDarkTheme" :src="require('../assets/logo_fs_sinfondo_blanco-.png')"
+                alt="Left image" min-width="30px" max-width="30px" @click="toHome()" class="logoMini" >
         </v-img>
       </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-text-field
-          v-if="responsiveImage"
           :label="$t('menu.search')"
-          clearable
-          class="pt-7"
-          dense
-          flat
           outlined
+          type="text"
           append-icon="mdi-magnify"
           @click:append="toHome"
+          class="text-field-class pt-7"
       ></v-text-field>
       <v-spacer></v-spacer>
       <v-toolbar-items class="mx-2">
@@ -68,25 +65,24 @@
             </template>
             <fichaje-menu :user="user"></fichaje-menu>
           </v-menu>
-        <v-divider v-if="responsiveImage" class="mx-4" vertical></v-divider>
+        <v-divider  class="mx-4" vertical></v-divider>
         <v-div max-height="30px" class="px-0 justify-end" max-width="800px" style="margin-bottom: 10px">
-              <v-list-item class="px-0 mx-0" >
+          <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
+            <template v-slot:activator="{ on, attrs }">
+              <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on">
                 <v-list-item-avatar left class="mx-0 px-0">
                   <v-badge bordered bottom color="green" dot offset-x="10" offset-y="10">
-                      <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
-                        <template v-slot:activator="{ on, attrs }">
-                      <v-icon v-if="responsiveImage" large @click="openMyAccount" v-bind="attrs" v-on="on">mdi-account</v-icon>
-                      <v-icon v-else v-bind="attrs" v-on="on">mdi-account</v-icon>
-                        </template>
-                        <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount"/>
-                      </v-menu>
+                      <v-icon large @click="openMyAccount">mdi-account</v-icon>
                   </v-badge>
                 </v-list-item-avatar>
-                <v-list-item-content style="max-width:250px" v-if="responsiveImage">
+                <v-list-item-content style="max-width:250px" class="userData">
                   <v-list-item-title class="mx-2 pa-0">{{user.nombre }} {{user.primerApellido}} {{user.segundoApellido }}</v-list-item-title>
                   <v-list-item-subtitle  class="mx-2 pa-0">{{ user.email }}</v-list-item-subtitle>
                 </v-list-item-content>
               </v-list-item>
+            </template>
+            <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount"/>
+          </v-menu>
         </v-div>
         <v-tooltip bottom class="text-no-wrap">
           <template v-slot:activator="{ on, attrs }">
@@ -123,9 +119,6 @@ export default {
     }
   },
   computed:{
-    responsiveImage(){
-      return (window.innerWidth >= 1264)
-    },
     isDarkTheme(){
       return this.$vuetify.theme.dark
     }
@@ -165,6 +158,18 @@ export default {
 }
 .v-list-item__icon i {
   color: white !important;
-
+}
+@media (min-width: 945px) {
+  .v-image.v-responsive.logoMini {
+    display : none
+  }
+}
+@media (max-width: 945px) {
+  .v-image.v-responsive.logoFull {
+    display : none
+  }
+  .v-list-item__content.userData{
+    display : none
+  }
 }
 </style>

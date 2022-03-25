@@ -1,5 +1,5 @@
 <template>
-    <v-card width="250px" v-if="open" color="barTool">
+    <v-card  v-if="open" class="barTool">
     <v-card-text class="pa-0">
       <v-list dense>
         <v-list-item link>
