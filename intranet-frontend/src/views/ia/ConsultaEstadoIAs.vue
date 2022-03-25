@@ -1,195 +1,211 @@
 <template>
   <div>
     <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
+      :dialogLoadSpinner.sync="dialogLoadSpinner"
+      :message.sync="message"
+      :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
+    <div class="mt-5 ml-5" v-if="this.pageTitle">
+      <h2>{{ this.pageTitle }}</h2>
     </div>
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-menu
-                  class="px-4 ma-4"
-                  ref="menuFechaInicio"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
-                  transition="scale-transition"
-                  offset-y
+                class="px-4 ma-4"
+                ref="menuFechaInicio"
+                v-model="modalInit"
+                :close-on-content-click="false"
+                :nudge-right="40"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    v-model="fechaInicio"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lInitialDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
+                  @input="modalInit = false"
+                  v-model="fechaInicio"
+                  :max="fechaFin"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
-              <v-chip v-if="this.mostrarFechaInicio" class="text-wrap text-body-2">
-                {{this.getPeriodoByDate(this.fechaInicio)[0]}} a {{this.getPeriodoByDate(this.fechaInicio)[6]}}
+              <v-chip
+                v-if="this.mostrarFechaInicio"
+                class="text-wrap text-body-2"
+              >
+                {{ this.getPeriodoByDate(this.fechaInicio)[0] }} a
+                {{ this.getPeriodoByDate(this.fechaInicio)[6] }}
               </v-chip>
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-menu
-                  ref="menuFechaFin"
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  :disabled="!fechaInicio"
-                  transition="scale-transition"
-                  offset-y
+                v-model="modalFin"
+                :close-on-content-click="false"
+                :nudge-right="40"
+                :disabled="!fechaInicio"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lEndDate')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    v-model="fechaFin"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')"
+                    :disabled="!fechaInicio"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
+                  @input="modalFin = false"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
               <v-chip v-if="this.mostrarFechaFin" class="text-wrap text-body-2">
-                {{this.getPeriodoByDate(this.fechaFin)[0]}} a {{this.getPeriodoByDate(this.fechaFin)[6]}}
+                {{ this.getPeriodoByDate(this.fechaFin)[0] }} a
+                {{ this.getPeriodoByDate(this.fechaFin)[6] }}
               </v-chip>
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-text-field
-                  :value="selectedEmpleadosIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
-                  :disabled="empDisabled"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados();managerSelected=[]; managerSelectedIds=[];rTSelected=[]; rTSelectedIds=[]"
-                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[];"
+                :value="empleadosIdsYNombres.join(', ')"
+                :label="$t('tSelectEmployee')"
+                :disabled="empDisabled"
+                type="text"
+                clearable
+                readonly
+                append-icon="mdi-magnify"
+                @click="
+                  openDialogEmpleados();
+                  managerSelected = [];
+                  managerSelectedIds = [];
+                  rTSelected = [];
+                  rTSelectedIds = [];
+                "
+                @click:clear="
+                  selectedEmpleados = [];
+                  selectedEmpleadosIds = [];
+                  empleadosIdsYNombres = [];
+                "
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
+                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                :empleadoSelected.sync="selectedEmpleados"
+                :singleSelection="false"
+                @cancel="dialogEmpleadoSelector = false"
+                @save="saveEmpleadoSelector"
+                class="elevation-2"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-text-field
-                  :value="managerSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager();rTSelected=[]; rTSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[];"
+                :value="managerSelectedIds"
+                type="text"
+                clearable
+                append-icon="mdi-magnify"
+                :label="$t('tSelectManagers')"
+                :disabled="manDisabled"
+                @click="
+                  openDialogManager();
+                  rTSelected = [];
+                  rTSelectedIds = [];
+                  selectedEmpleados = [];
+                  selectedEmpleadosIds = [];
+                "
+                @click:clear="
+                  managerSelected = [];
+                  managerSelectedIds = [];
+                "
               >
               </v-text-field>
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
+                :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                :empleadoSelected.sync="managerSelected"
+                :empleadosList.sync="managerList"
+                :page-title="this.$t('tSelectManagers')"
+                :singleSelection="false"
+                @cancel="dialogManagerSelector = false"
+                @save="saveManagerSelector"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-text-field
-                  :value="rTSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('tSelectRT')"
-                  :disabled="rTDisabled"
-                  @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
-                  @click:clear="rTSelected=[]; rTSelectedIds=[];"
+                :value="rTSelectedIds"
+                type="text"
+                clearable
+                append-icon="mdi-magnify"
+                :label="$t('tSelectRT')"
+                :disabled="rTDisabled"
+                @click="
+                  openDialogResponsablesTecnicos();
+                  managerSelected = [];
+                  managerSelectedIds = [];
+                  selectedEmpleados = [];
+                  selectedEmpleadosIds = [];
+                "
+                @click:clear="
+                  rTSelected = [];
+                  rTSelectedIds = [];
+                "
               >
               </v-text-field>
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRTSelector"
-                  :empleadoSelected.sync="rTSelected"
-                  :empleadosList.sync="rTList"
-                  :page-title="this.$t('tSelectRT')"
-                  :singleSelection="false"
-                  @cancel="dialogRTSelector = false;"
-                  @save="saveResponsableTecnicosSelector"
+                :dialogEmpleadoSelector.sync="dialogRTSelector"
+                :empleadoSelected.sync="rTSelected"
+                :empleadosList.sync="rTList"
+                :page-title="this.$t('tSelectRT')"
+                :singleSelection="false"
+                @cancel="dialogRTSelector = false"
+                @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-select
-                  :items="estadosImputaciones"
-                  :disabled="manDisabled"
-                  v-model="estadoSelected"
-                  label="Estado"
+                :items="estadosImputaciones"
+                :disabled="manDisabled"
+                v-model="estadoSelected"
+                label="Estado"
               ></v-select>
             </v-col>
           </v-row>
           <v-row>
-            <v-col
-              cols="4"
-              class="text-body-2 justify-end"
-            >
+            <v-col cols="4" class="text-body-2 justify-end">
               <v-row>
                 <v-col cols="4" class="red--text">
                   Pendiente:
@@ -207,10 +223,7 @@
                 </v-col>
               </v-row>
             </v-col>
-            <v-col
-                cols="4"
-                class="text-body-2"
-            >
+            <v-col cols="4" class="text-body-2">
               <v-row>
                 <v-col cols="4" class="blue--text">
                   Completado:
@@ -224,14 +237,12 @@
                   Modificado:
                 </v-col>
                 <v-col cols="8" class="text-wrap">
-                  IA modificado después de un rechazo a la espera de ser validado.
+                  IA modificado después de un rechazo a la espera de ser
+                  validado.
                 </v-col>
               </v-row>
             </v-col>
-            <v-col
-                cols="4"
-                class="text-body-2"
-            >
+            <v-col cols="4" class="text-body-2">
               <v-row>
                 <v-col cols="4" class="green--text">
                   Validado:
@@ -246,70 +257,99 @@
             <v-col class="text-right">
               <!-- Botones de buscar y exportar-->
               <v-btn
-                  class="px-3 ma-3"
-                  right
-                  @click="searchIAs"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bSearch')}}</v-btn>
+                class="px-3 ma-3"
+                right
+                @click="searchIAs"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+                >{{ $t("bSearch") }}</v-btn
+              >
 
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                      class="px-3 ma-3"
-                      right
-                      :loading="dialogLoadSpinner"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      :disabled="!fechaFin || !fechaInicio"
-                  >{{$t('bExport')}}</v-btn>
+                    class="px-3 ma-3"
+                    right
+                    :loading="dialogLoadSpinner"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                    >{{ $t("bExport") }}</v-btn
+                  >
                 </template>
-                <span>{{$t('ttExcelExport')}}</span>
+                <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
             </v-col>
           </v-row>
         </v-card-title>
       </v-card>
     </v-form>
-      <v-card class="ma-5 card-consultas" tile elevation="4" v-if="employeesSelected">
-        <v-data-table
-            :headers=headersFinal
-            :items="this.empleadosImputaciones"
+    <v-card
+      class="ma-5 card-consultas"
+      tile
+      elevation="4"
+      v-if="employeesSelected"
+    >
+      <v-data-table :headers="headersFinal" :items="this.empleadosImputaciones">
+        <template
+          v-slot:body="{ items }"
+          :estadosColor="this.estadosColor"
+          :estadosImputaciones="this.estadosImputaciones"
         >
-          <template v-slot:body="{ items }" :estadosColor="this.estadosColor" :estadosImputaciones="this.estadosImputaciones">
-            <tr v-for="(item) in items" :key="items.indexOf(item)">
-              <td  v-for="header in headersFinal" class="text-center" :key="headersFinal.indexOf(header)" >
-                <div v-if="header.value==='idCiaEmpleado'">
-                  {{ item.idCiaEmpleado }}
-                </div>
-                <div v-else-if="header.value==='empleados'">
-                  {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
-                </div>
-                <div v-else-if="item.idEstadoImputacion[headersFinal.indexOf(header)-2] != null &&
-                                item.fechaInicio[headersFinal.indexOf(header)-2] === header.value"
-                                :class="estadosColor[item.idEstadoImputacion[headersFinal.indexOf(header)-2]-1]">
-                  {{ estadosImputaciones[item.idEstadoImputacion[headersFinal.indexOf(header)-2]] }}
-                </div>
-                <div v-else >
-                  -
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-      </v-card>
+          <tr v-for="item in items" :key="items.indexOf(item)">
+            <td
+              v-for="header in headersFinal"
+              class="text-center"
+              :key="headersFinal.indexOf(header)"
+            >
+              <div v-if="header.value === 'idCiaEmpleado'">
+                {{ item.idCiaEmpleado }}
+              </div>
+              <div v-else-if="header.value === 'empleados'">
+                {{ item.nombre }} {{ item.primerApellido }}
+                {{ item.segundoApellido }}
+              </div>
+              <div
+                v-else-if="
+                  item.idEstadoImputacion[headersFinal.indexOf(header) - 2] !=
+                    null &&
+                    item.fechaInicio[headersFinal.indexOf(header) - 2] ===
+                      header.value
+                "
+                :class="
+                  estadosColor[
+                    item.idEstadoImputacion[headersFinal.indexOf(header) - 2] -
+                      1
+                  ]
+                "
+              >
+                {{
+                  estadosImputaciones[
+                    item.idEstadoImputacion[headersFinal.indexOf(header) - 2]
+                  ]
+                }}
+              </div>
+              <div v-else>
+                -
+              </div>
+            </td>
+          </tr>
+        </template>
+      </v-data-table>
+    </v-card>
   </div>
 </template>
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
+import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
 
-export default{
+export default {
   components: {
     empleadoSelector,
     LoadSpinner,
@@ -317,8 +357,8 @@ export default{
   data() {
     return {
       // Fechas de inicio y fin
-      fechaInicio: '',
-      fechaFin: '',
+      fechaInicio: "",
+      fechaFin: "",
 
       // Modales de tiempo
       modalInit: false,
@@ -328,6 +368,7 @@ export default{
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedEmpleadosIds: [],
+      empleadosIdsYNombres: [],
       empDisabled: true,
 
       // Variables para el selector de Manager
@@ -344,26 +385,50 @@ export default{
       rTList: [],
       rTDisabled: true,
 
-      estadoImputaciones: ["white","blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
+      estadoImputaciones: [
+        "white",
+        "blue-grey lighten-4",
+        "blue darken-4",
+        "green accent-2",
+        "red lighten-4",
+        "yellow lighten-1",
+        "white",
+      ],
 
       // Array de imputaciones
-      empleadosImputaciones: [[{idCiaEmpleado: 1, empleados:{nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"}}]],
+      empleadosImputaciones: [
+        [
+          {
+            idCiaEmpleado: 1,
+            empleados: {
+              nombre: "Mario",
+              primerApellido: "González",
+              segundoApellido: "Pérez",
+            },
+          },
+        ],
+      ],
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
 
       // String para filtro de búsqueda
-      search: '',
+      search: "",
 
       // Reglas de validación
       rules: {
-        val: validations
+        val: validations,
       },
 
       // Propiedades para el pie de tabla
       footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [
+          5,
+          10,
+          20,
+          { text: this.$t("lAll"), value: "-1" },
+        ],
       },
 
       // Modal para la carga de datos
@@ -372,21 +437,34 @@ export default{
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
-      progressColor: 'blue',
+      progressColor: "blue",
 
       // Lista de estados de imputaciones
-      estadosImputaciones: ["Todos", "Pendiente", "Completada", "Validada", "Rechazada", "Modificada"],
+      estadosImputaciones: [
+        "Todos",
+        "Pendiente",
+        "Completada",
+        "Validada",
+        "Rechazada",
+        "Modificada",
+      ],
 
       // Array de colores para los estados
-      estadosColor: ["red--text", "blue--text", "green--text", "red--text", "blue--text"],
+      estadosColor: [
+        "red--text",
+        "blue--text",
+        "green--text",
+        "red--text",
+        "blue--text",
+      ],
 
       // Estado seleccionado en el selector
       estadoSelected: "Todos",
 
       // Boolean para mostrar los chips de fechas
       mostrarFechaInicio: false,
-      mostrarFechaFin: false
-    }
+      mostrarFechaFin: false,
+    };
   },
   methods: {
     /**
@@ -395,16 +473,18 @@ export default{
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
-      this.selectedEmpleadosIds = []
-      this.selectedEmpleados = empleados
+      this.selectedEmpleadosIds = [];
+      this.empleadosIdsYNombres = [];
+      this.selectedEmpleados = empleados;
       for (let emp of empleados) {
-        this.selectedEmpleadosIds.push(emp.idCiaEmpleado)
+        this.selectedEmpleadosIds.push(emp.idCiaEmpleado);
+        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
-      this.dialogEmpleadoSelector = false
+      this.dialogEmpleadoSelector = false;
     },
 
     openDialogEmpleados() {
-      this.dialogEmpleadoSelector = true
+      this.dialogEmpleadoSelector = true;
     },
 
     /**
@@ -413,12 +493,12 @@ export default{
      * @param managers los empleados seleccionados
      */
     saveManagerSelector(managers) {
-      this.managerSelectedIds = []
-      this.managerSelected = managers
+      this.managerSelectedIds = [];
+      this.managerSelected = managers;
       for (let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
+        this.managerSelectedIds.push(mng.idCiaEmpleado);
       }
-      this.dialogManagerSelector = false
+      this.dialogManagerSelector = false;
     },
 
     /**
@@ -427,149 +507,235 @@ export default{
      * @param responsablesTecnicos los RTs seleccionados
      */
     saveResponsableTecnicosSelector(responsablesTecnicos) {
-      this.rTSelectedIds = []
-      this.rTSelected = responsablesTecnicos
+      this.rTSelectedIds = [];
+      this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
-        this.rTSelectedIds.push(rt.idCiaEmpleado)
+        this.rTSelectedIds.push(rt.idCiaEmpleado);
       }
-      this.dialogRTSelector = false
+      this.dialogRTSelector = false;
     },
 
     openDialogResponsablesTecnicos() {
-      this.getResponsablesTecnicos()
-      this.dialogRTSelector = true
+      this.getResponsablesTecnicos();
+      this.dialogRTSelector = true;
     },
 
     getResponsablesTecnicos() {
-      let idRolResponsableTecnico = 5
-      empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
-          .then((response) => {
-            this.rTList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      let idRolResponsableTecnico = 5;
+      empleadosService
+        .getEmployeesByIdRol(idRolResponsableTecnico)
+        .then((response) => {
+          this.rTList = response.data;
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
 
     getManagers() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      this.managerList = [];
+      empleadosService
+        .getAllManagers(true)
+        .then((response) => {
+          this.managerList = response.data;
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("lErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
 
     openDialogManager() {
-      this.getManagers()
-      this.dialogManagerSelector = true
+      this.getManagers();
+      this.dialogManagerSelector = true;
     },
 
     searchIAs() {
       if (this.$refs.form.validate()) {
-        this.loading = true
-        this.message = 'Realizando busqueda'
-        let idEmpleados = []
+        this.loading = true;
+        this.message = "Realizando busqueda";
+        let idEmpleados = [];
         if (this.selectedEmpleados.length > 0) {
-          this.selectedEmpleados.forEach(empleado => {
-            idEmpleados.push(empleado.idCiaEmpleado)
-          })
-          imputacionesActividadService.getEstadosImputacionesEmpleados(idEmpleados,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.estadoSelected))
-              .then((response) => {
-                console.log(response.data)
-                this.empleadosImputaciones = response.data
-                if (this.empleadosImputaciones.length === 0) {
-                  gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
-                  this.employeesSelected = false
-                } else {
-                  this.employeesSelected = true
-                }
-                this.loading = false
-              }).catch(error => {
-            console.log(error)
-          })
-        }
-        else if (this.managerSelected.length > 0) {
-          this.managerSelected.forEach(empleado => {
-            idEmpleados.push(empleado.idCiaEmpleado)
-          })
-          imputacionesActividadService.getEstadosImputacionesEmpleadosManager(idEmpleados,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadosImputaciones.indexOf(this.estadoSelected))
-              .then((response) => {
-                this.empleadosImputaciones = response.data
-                if (this.empleadosImputaciones.length === 0) {
-                  gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
-                  this.employeesSelected = false
-                } else {
-                  this.employeesSelected = true
-                }
-                this.loading = false
-              }).catch(error => {
-            console.log(error)
-          })
-        }
-        else if (this.rTSelected.length > 0) {
-          this.rTSelected.forEach(empleado => {
-            idEmpleados.push(empleado.idCiaEmpleado)
-          })
-          imputacionesActividadService.getEstadosImputacionesEmpleadosRT(idEmpleados,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadosImputaciones.indexOf(this.estadoSelected))
-              .then((response) => {
-                this.empleadosImputaciones = response.data
-                if (this.empleadosImputaciones.length === 0) {
-                  gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
-                  this.employeesSelected = false
-                } else {
-                  this.employeesSelected = true
-                }
-                this.loading = false
-              }).catch(error => {
-            console.log(error)
-          })
-        }
-        else {
-          imputacionesActividadService.getEstadosImputacionesEmpleados([],
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.estadoSelected))
-              .then((response) => {
-                this.empleadosImputaciones = response.data
-                if (this.empleadosImputaciones.length === 0) {
-                  gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
-                  this.employeesSelected = false
-                } else {
-                  this.employeesSelected = true
-                }
-                this.loading = false
-              }).catch(error => {
-            console.log(error)
-          })
+          this.selectedEmpleados.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+          });
+          imputacionesActividadService
+            .getEstadosImputacionesEmpleados(
+              idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0],
+              this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected)
+            )
+            .then((response) => {
+              console.log(response.data);
+              this.empleadosImputaciones = response.data;
+              if (this.empleadosImputaciones.length === 0) {
+                gestionarAvisos(
+                  "warning",
+                  this.$t("tInfoAlert"),
+                  this.$t("lNoIAs")
+                );
+                this.employeesSelected = false;
+              } else {
+                this.employeesSelected = true;
+              }
+              this.loading = false;
+            })
+            .catch((error) => {
+              console.log(error);
+            });
+        } else if (this.managerSelected.length > 0) {
+          this.managerSelected.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+          });
+          imputacionesActividadService
+            .getEstadosImputacionesEmpleadosManager(
+              idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0],
+              this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected)
+            )
+            .then((response) => {
+              this.empleadosImputaciones = response.data;
+              if (this.empleadosImputaciones.length === 0) {
+                gestionarAvisos(
+                  "warning",
+                  this.$t("tInfoAlert"),
+                  this.$t("lNoIAs")
+                );
+                this.employeesSelected = false;
+              } else {
+                this.employeesSelected = true;
+              }
+              this.loading = false;
+            })
+            .catch((error) => {
+              console.log(error);
+            });
+        } else if (this.rTSelected.length > 0) {
+          this.rTSelected.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+          });
+          imputacionesActividadService
+            .getEstadosImputacionesEmpleadosRT(
+              idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0],
+              this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected)
+            )
+            .then((response) => {
+              this.empleadosImputaciones = response.data;
+              if (this.empleadosImputaciones.length === 0) {
+                gestionarAvisos(
+                  "warning",
+                  this.$t("tInfoAlert"),
+                  this.$t("lNoIAs")
+                );
+                this.employeesSelected = false;
+              } else {
+                this.employeesSelected = true;
+              }
+              this.loading = false;
+            })
+            .catch((error) => {
+              console.log(error);
+            });
+        } else {
+          imputacionesActividadService
+            .getEstadosImputacionesEmpleados(
+              [],
+              this.getPeriodoByDate(this.fechaInicio)[0],
+              this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected)
+            )
+            .then((response) => {
+              this.empleadosImputaciones = response.data;
+              if (this.empleadosImputaciones.length === 0) {
+                gestionarAvisos(
+                  "warning",
+                  this.$t("tInfoAlert"),
+                  this.$t("lNoIAs")
+                );
+                this.employeesSelected = false;
+              } else {
+                this.employeesSelected = true;
+              }
+              this.loading = false;
+            })
+            .catch((error) => {
+              console.log(error);
+            });
         }
       }
     },
     getPeriodoByDate(date) {
-      let fecha
+      let fecha;
       if (date !== "") {
-        fecha = new Date(date)
+        fecha = new Date(date);
+      } else {
+        fecha = new Date();
       }
-      else {
-        fecha = new Date()
-      }
-      let fechas = []
-      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
-      return fechas
-    }
+      let fechas = [];
+      fechas[0] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1)
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[1] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 1
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[2] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 2
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[3] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 3
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[4] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 4
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[5] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 5
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      fechas[6] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 6
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      return fechas;
+    },
   },
   mounted: () => {
     //imputacionesActividadService.getEstadoIas().then(result => {
@@ -578,112 +744,154 @@ export default{
   },
 
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title;
     },
     headersFinal() {
-      let header = []
+      let header = [];
       let p = {
-        text: 'Cód. Emp.',
-        value: 'idCiaEmpleado',
-        width: '100',
-        align: 'center',
-      }
-      header.push(p)
+        text: "Cód. Emp.",
+        value: "idCiaEmpleado",
+        width: "100",
+        align: "center",
+      };
+      header.push(p);
       let q = {
-        text: 'Empleado',
-        value: 'empleados',
-        width: '220',
-        align: 'center',
-      }
-      header.push(q)
-      let inicio = new Date(this.fechaInicio)
-      let fin = new Date(this.fechaFin)
-      while(fin.getTime() >= inicio.getTime()){
-        let dates = this.getPeriodoByDate(inicio)
-        let lunes = new Date(dates[0])
-        let domingo = new Date(dates[6])
+        text: "Empleado",
+        value: "empleados",
+        width: "220",
+        align: "center",
+      };
+      header.push(q);
+      let inicio = new Date(this.fechaInicio);
+      let fin = new Date(this.fechaFin);
+      while (fin.getTime() >= inicio.getTime()) {
+        let dates = this.getPeriodoByDate(inicio);
+        let lunes = new Date(dates[0]);
+        let domingo = new Date(dates[6]);
         let o = {
-          text:  lunes.getDate() + "/" + (lunes.getMonth() + 1) + "/" + lunes.getFullYear() + " - " +
-              domingo.getDate() + "/" + (domingo.getMonth() + 1) + "/" + domingo.getFullYear(),
-          value:  dates[0],
-          width: '100',
-          align: 'center',
-          fixed: false
-        }
+          text:
+            lunes.getDate() +
+            "/" +
+            (lunes.getMonth() + 1) +
+            "/" +
+            lunes.getFullYear() +
+            " - " +
+            domingo.getDate() +
+            "/" +
+            (domingo.getMonth() + 1) +
+            "/" +
+            domingo.getFullYear(),
+          value: dates[0],
+          width: "100",
+          align: "center",
+          fixed: false,
+        };
         inicio.setDate(inicio.getDate() + 7);
-        header.push(o)
+        header.push(o);
       }
       if (inicio.getDay() > fin.getDay()) {
-        let dates = this.getPeriodoByDate(inicio)
-        let lunes = new Date(dates[0])
-        let domingo = new Date(dates[6])
+        let dates = this.getPeriodoByDate(inicio);
+        let lunes = new Date(dates[0]);
+        let domingo = new Date(dates[6]);
         let o = {
-          text:  lunes.getDate() + "/" + (lunes.getMonth() + 1) + "/" + lunes.getFullYear() + " - " +
-              domingo.getDate() + "/" + (domingo.getMonth() + 1) + "/" + domingo.getFullYear(),
-          value:  dates[0],
-          width: '100',
-          align: 'center',
-          fixed: false
-        }
-        header.push(o)
+          text:
+            lunes.getDate() +
+            "/" +
+            (lunes.getMonth() + 1) +
+            "/" +
+            lunes.getFullYear() +
+            " - " +
+            domingo.getDate() +
+            "/" +
+            (domingo.getMonth() + 1) +
+            "/" +
+            domingo.getFullYear(),
+          value: dates[0],
+          width: "100",
+          align: "center",
+          fixed: false,
+        };
+        header.push(o);
       }
       return header;
     },
 
-    listaFinal(){
-      let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
-      this.empleadosImputaciones.length
+    listaFinal() {
+      let lista = [];
+      let fInicio = new Date(this.fechaInicio);
+      let fFin = new Date(this.fechaFin);
+      this.empleadosImputaciones.length;
 
-      Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0) {
-          emp.forEach(function (imp) {
+      Object.values(this.empleadosImputaciones).forEach(function(emp) {
+        if (emp.length !== 0) {
+          emp.forEach(function(imp) {
             let ob = {
               idProyecto: imp.idProyecto,
-              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
+              empleado:
+                imp.empleados.idCiaEmpleado +
+                "-" +
+                imp.empleados.nombre +
+                " " +
+                imp.empleados.primerApellido +
+                " " +
+                imp.empleados.segundoApellido,
               unidadEjecucion: imp.unidadEjecucion,
               actividad: imp.empleados.actividad,
             };
 
-            let fechaPuntero = new Date(fInicio)
+            let fechaPuntero = new Date(fInicio);
             while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[fechaPuntero.getFullYear() + '-' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+              ob[
+                fechaPuntero.getFullYear() +
+                  "-" +
+                  (fechaPuntero.getMonth() + 1) +
+                  "-" +
+                  fechaPuntero.getDate()
+              ] = {
                 value: 0,
                 color: "Ninguno",
-              }
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+              };
+              fechaPuntero.setDate(fechaPuntero.getDate() + 1);
             }
 
-            let contadorTotal = 0
-            imp.empleados.fechaImputacion.forEach(function (fecha) {
-              let fechaPuntero2 = new Date(fecha.substring(0,10))
-              if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-                ob[fechaPuntero2.getFullYear() + '-' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                  value: imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)],
-                  color: "Ninguno"
-                }
-            })
-            lista.push(ob)
-          })
+            let contadorTotal = 0;
+            imp.empleados.fechaImputacion.forEach(function(fecha) {
+              let fechaPuntero2 = new Date(fecha.substring(0, 10));
+              if (fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
+                ob[
+                  fechaPuntero2.getFullYear() +
+                    "-" +
+                    (fechaPuntero2.getMonth() + 1) +
+                    "-" +
+                    fechaPuntero2.getDate()
+                ] = {
+                  value:
+                    imp.empleados.horasImputadas[
+                      imp.empleados.fechaImputacion.indexOf(fecha)
+                    ],
+                  color: "Ninguno",
+                };
+            });
+            lista.push(ob);
+          });
         }
-      })
+      });
       return lista;
     },
   },
   watch: {
     fechaInicio: function() {
-      this.mostrarFechaInicio = true
+      this.mostrarFechaInicio = true;
     },
     fechaFin: function() {
-      this.mostrarFechaFin = true
-      this.empDisabled = false
-      this.manDisabled = false
-      this.rTDisabled = false
+      this.mostrarFechaFin = true;
+      this.empDisabled = false;
+      this.manDisabled = false;
+      this.rTDisabled = false;
     },
-  }
-}
+  },
+};
 </script>
 <style scoped>
 .Pendiente {
@@ -691,19 +899,19 @@ export default{
 }
 
 .Cancelada {
-  background-color: #C44437;
+  background-color: #c44437;
 }
 
 .Validada {
-  background-color: #7DCEA0;
+  background-color: #7dcea0;
 }
 
 .Rechazada {
-  background-color: #F5B7B1;
+  background-color: #f5b7b1;
 }
 
 .Completada {
-  background-color: #2874A6;
+  background-color: #2874a6;
 }
 .Desconocido {
   background-color: #fff176;

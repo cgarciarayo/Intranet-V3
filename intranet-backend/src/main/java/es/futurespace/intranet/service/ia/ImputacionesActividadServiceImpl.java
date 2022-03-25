@@ -1395,6 +1395,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                               List<Integer> idManagerList,
                                               List<Integer> idRTList,
                                               List<Integer> idUnidadEjecucionList,
+                                              List<String> managerAndRTNames,
                                               HttpServletResponse response,
                                               String userLogged)
             throws IntranetException {
@@ -1409,10 +1410,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 idRTList,
                 idUnidadEjecucionList);
 
+        String managerNames = managerAndRTNames.get(0).replace(",", ", ");
+        String rTNames = managerAndRTNames.get(1).replace(",", ", ");
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
         mapaAuxiliar.put("fechaInicio", fechaInicio);
         mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put("managerNames", managerNames);
+        mapaAuxiliar.put("rTNames", rTNames);
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
@@ -1534,13 +1539,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
-    private void checkRCPermissions()throws IntranetException{
+    /**
+     * Método para comprobar si el usuario tiene rol de responsable comercial
+     **/
+    private void checkRCPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not RC role",userLoggedIn);
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not RC role", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

@@ -65,6 +65,7 @@ public interface ImputacionesActividadService {
                                        List<Integer> idManagerList,
                                        List<Integer> idRTList,
                                        List<Integer> idUnidadEjecucionList,
+                                       List<String> managerAndRTNames,
                                        HttpServletResponse response,
                                        String userLogged)
             throws IntranetException;

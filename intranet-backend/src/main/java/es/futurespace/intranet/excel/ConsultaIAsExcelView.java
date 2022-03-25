@@ -43,6 +43,9 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             LocalDate ldFechaFin = dateFechaFin.toLocalDate();
             LocalDate ldFechaPuntero;
 
+            String managers = (String) mapAuxiliar.get("managerNames");
+            String rTs = (String) mapAuxiliar.get("rTNames");
+
             int iRow = 0; // nº de fila
             int iColumn = 0;  // nº de columna
 
@@ -53,7 +56,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(mapAuxiliar.get("fechaInicio").toString());
+            cellFIni.setCellValue(dateFechaInicio.toString());
 
             // Fecha fin
             iRow++;
@@ -63,7 +66,27 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(mapAuxiliar.get("fechaFin").toString());
+            cellFFin.setCellValue(dateFechaFin.toString());
+
+            // Managers
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCManagers = row.createCell(iColumn);
+            cellCManagers.setCellValue("Managers");
+            cellCManagers.setCellStyle(headerCellStyle);
+
+            Cell cellManagers = row.createCell(1);
+            cellManagers.setCellValue(managers);
+
+            // Responsables Técnicos
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCRTs = row.createCell(iColumn);
+            cellCRTs.setCellValue("Responsables Técnicos");
+            cellCRTs.setCellStyle(headerCellStyle);
+
+            Cell cellRTs = row.createCell(1);
+            cellRTs.setCellValue(rTs);
 
             // Estados
             iRow++;
