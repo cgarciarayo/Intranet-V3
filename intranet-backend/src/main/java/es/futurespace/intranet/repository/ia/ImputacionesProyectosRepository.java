@@ -148,11 +148,11 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @param idTipoActividad     id del tipo de actividad
      * @return imputación al proyecto.
      */
-    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia " +
+    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia " +
             "WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
             "AND ia.idProyecto = :idProyecto " +
             "AND ia.idTipoActividad = :idTipoActividad")
-    IaImputacionesProyectos getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+    Integer getImputedProjectByPeriodoImputacionIdProyectoAndActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                                                                        @Param("idProyecto") Integer idProyecto,
                                                                                        @Param("idTipoActividad") Integer idTipoActividad);
 

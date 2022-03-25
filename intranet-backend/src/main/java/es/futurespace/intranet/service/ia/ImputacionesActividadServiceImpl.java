@@ -779,11 +779,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         } else {
 
             if (null != idPeriodoImputacion) {
-                IaImputacionesProyectos imputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
+                Integer idImputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
                         elemento.getIdProyecto(), elemento.getIdTipoActividad());
 
-                if (null != imputacionProyecto) {
-                    Integer idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
+                if (null != idImputacionProyecto) {
                     Float horasImp = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyectoAndFechaImputacion(dia, idImputacionProyecto);
 
                     if (null == horasImp) {
