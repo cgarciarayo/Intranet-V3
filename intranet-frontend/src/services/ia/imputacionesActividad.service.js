@@ -16,6 +16,7 @@ export const imputacionesActividadService = {
     getIAsEmpleadosEstados,
     getAllIAsEmpleadosEstados,
     getActivityAllocationRequestQueryRT,
+    getActivityAllocationRequestQueryRC,
     exportIAsConsultaRT,
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
@@ -216,6 +217,25 @@ function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaF
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function getActivityAllocationRequestQueryRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+  return AXIOS({
+      method: 'get',
+      url: '/api/ia/consultas/RC',
+      params: {
+          idEmpleadoList: idEmpleadoList,
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
+          idProyectoList: idProyectoList,
+          idUnidadEjecucionList: idUnidadEjecucionList,
+      },
+
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 
 function exportIAsConsultaRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){

@@ -43,6 +43,7 @@ import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.sql.Date;
 import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -1289,6 +1290,57 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un RC
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList, Date fechaInicio,
+                                                                                          Date fechaFin, List<Integer> idProyectoList,
+                                                                                          List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkRCPermissions();
+
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+
+        List<IaImputacionesProyectos> ias;
+
+        if (idEmpleadoList.isEmpty()) {
+
+            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+            List<Integer> listIdsProyectos;
+
+            Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+
+            listIdsProyectos = proyectoService.getProjectsIdsByIdRT(idCiaRT);
+
+            idEmpleadoList = proyectoService.getAllEmployeesIdsByProjectsIds(listIdsProyectos);
+
+        }
+
+        // Distintas peticiones en función de los filtros seleccionados
+        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
+        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+        } else if (idProyectoList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
+        } else {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+        }
+
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+    }
+
+
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin) {
 
         Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
@@ -1478,6 +1530,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
