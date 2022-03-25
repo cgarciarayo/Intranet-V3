@@ -13,8 +13,9 @@
       <v-card v-show="vistaSolicitudes" tile elevation="4" color="background2">
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line

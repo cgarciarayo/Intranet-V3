@@ -20,10 +20,13 @@
     >
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
+            outlined
+            class="text-field-class"
             v-model="dateSelected"
-            label="Día"
-            prepend-icon="mdi-calendar"
-            readonly
+            :rules="[rules.val.required]"
+            :label="$t('lInitialDate')"
+            append-icon="mdi-calendar"
+
             v-bind="attrs"
             v-on="on"
         ></v-text-field>
@@ -47,7 +50,7 @@
 
       <v-col cols ="2">
         <v-btn
-            class="px-3 ma-3"
+
             right
             hide-details
             color="primary"

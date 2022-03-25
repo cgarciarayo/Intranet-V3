@@ -26,6 +26,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -64,6 +66,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -95,6 +99,8 @@
                 sm="6"
                 md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedEmpleadosIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
@@ -122,6 +128,8 @@
                 sm="6"
                 md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -148,6 +156,8 @@
                 sm="6"
                 md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="rTSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -174,6 +184,8 @@
                 sm="6"
                 md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="unidadesEjecucionSelectedIds"
                   :label="$t('tSelectExecutionUnit')"
                   type="text" clearable
@@ -196,7 +208,7 @@
           </v-row>
           <!-- Botones de buscar y exportar-->
           <v-btn
-              class="px-3 ma-3"
+
               right
               @click="searchIAs"
               color="primary"
@@ -206,7 +218,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class="px-3 ma-3"
+                  class="ma-3"
                   right
                   :loading="dialogLoadSpinner"
                   v-bind="attrs"

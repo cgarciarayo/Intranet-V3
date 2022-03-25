@@ -19,6 +19,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -50,6 +52,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -73,6 +77,8 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedUEId"
                 :label="$t('lEU')"
                 type="text"
@@ -96,6 +102,8 @@
           <!-- Text-field para buscar Proyecto -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -119,6 +127,8 @@
           <!-- Text-field para buscar RT -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedRTId"
                 type="text" clearable
                 append-icon="mdi-magnify"
@@ -141,6 +151,8 @@
           <!-- Text-field para buscar RC -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedRCId"
                 type="text" clearable
                 append-icon="mdi-magnify"
@@ -163,6 +175,8 @@
           <!-- Text-field para buscar Cliente -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"

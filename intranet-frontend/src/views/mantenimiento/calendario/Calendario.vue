@@ -85,6 +85,7 @@
                       <v-row>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaNormal.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -98,6 +99,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaIntensiva.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -111,6 +113,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaReducida.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -125,6 +128,7 @@
                         <v-col>
                           <v-form ref="formVacationsDays">
                             <v-text-field
+                                class="text-field-class"
                                 :disabled="selectedYear <= new Date().getFullYear()"
                                 v-model.number="diasVacaciones.currentValue"
                                 :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
@@ -164,6 +168,7 @@
                   <v-col md="auto">
                     <v-form ref="formDaySelector">
                       <v-select
+
                           v-model="selectedTypeOfDay.currentValue"
                           :items="Object.values(typesOfDay)"
                           :rules="[rules.validations.required]"

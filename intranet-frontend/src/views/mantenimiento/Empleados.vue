@@ -6,6 +6,8 @@
     <v-card  class="ma-5" elevation="4" tile>
       <v-card-title>
         <v-text-field
+            class="text-field-class"
+            outlined
             v-model="search"
             append-icon="mdi-magnify"
             :label="$t('lFilter')"
@@ -13,6 +15,7 @@
             hide-details
         ></v-text-field>
         <v-checkbox
+            class="ml-3 mb-5"
             v-model="filterActive"
             hide-details
             :label="$t('lSeeActives2')"
@@ -20,7 +23,7 @@
         ></v-checkbox>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
-        <div class="pr-2">
+        <div >
           <v-btn
               right
               color="primary"

@@ -26,6 +26,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -61,6 +63,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -89,6 +93,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
@@ -116,6 +122,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -141,6 +149,8 @@
                 sm="6"
                 md="2">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -163,7 +173,7 @@
             </v-col>
 
             <!-- Botones de buscar y exportar -->
-            <v-col cols="12" sm="6">
+            <v-col cols="12" >
               <v-btn
                   class="px-3 ma-3"
                   right

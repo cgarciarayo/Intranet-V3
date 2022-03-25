@@ -26,6 +26,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -63,6 +65,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -91,6 +95,8 @@
             <v-col
                 cols="12" sm="6" md="3">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -115,6 +121,8 @@
             <v-col
                 cols="12" sm="6" md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="rTSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -136,30 +144,35 @@
               </empleado-selector>
             </v-col>
           </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchStatusValidations"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
-
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
+          <v-row>
+            <v-col cols="12">
+              <!-- Botones de buscar y exportar-->
               <v-btn
-                  class="px-3 ma-3"
+                  class="ma-3"
                   right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
+                  @click="searchStatusValidations"
                   color="primary"
                   :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
+              >{{$t('bSearch')}}</v-btn>
+
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                      class="ma-3"
+                      right
+                      :loading="dialogLoadSpinner"
+                      @click="confirmExport"
+                      v-bind="attrs"
+                      v-on="on"
+                      color="primary"
+                      :disabled="!fechaFin || !fechaInicio"
+                  >{{$t('bExport')}}</v-btn>
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
+            </v-col>
+          </v-row>
+
         </v-card-title>
 
 

@@ -26,6 +26,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -60,6 +62,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -86,6 +90,8 @@
             <v-col
                 cols="12" sm ="6" md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="selectedEmpleadosIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
@@ -111,6 +117,8 @@
             <v-col
                 cols="12" sm ="6" md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -135,6 +143,8 @@
             <v-col
                 cols="12" sm ="6" md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="rTSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -159,6 +169,8 @@
             <v-col
                 cols="12" sm ="6" md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="unidadesEjecucionSelectedIds"
                   :label="$t('tSelectExecutionUnit')"
                   type="text" clearable

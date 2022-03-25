@@ -36,8 +36,9 @@
                   <v-row>
                     <v-col cols="5">
                       <v-text-field
+                          class="text-field-class mr-6"
+                          outlined
                           v-model="search"
-                          class="mr-6"
                           append-icon="mdi-magnify"
                           :label="$t('lFilter')"
                           single-line
@@ -47,6 +48,8 @@
 
                     <v-col cols="5">
                       <v-text-field
+                          class="text-field-class"
+                          outlined
                           :value="selectedId"
                           :label="$t('tSelectEmployee')"
                           type="text"

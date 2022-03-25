@@ -18,7 +18,7 @@
           <v-col cols="12" sm="12" md="9">
 
             <!-- Card del listado de solicitud de vacaciones -->
-            <v-card v-show="!isCalendarLoaded" tile color="background2">
+            <v-card v-show="!isCalendarLoaded" tile>
               <v-card-title style="font-size:3ex">
                 <v-container fluid>
                   <v-row>
@@ -225,7 +225,7 @@
           <v-col cols="12" sm="12" md="3">
 
             <!-- Cards de contadores de vacaciones -->
-            <v-card class="text-center" color="background2">
+            <v-card class="text-center">
               <v-card-title style="font-size:2.2ex" class="justify-center">
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
@@ -252,7 +252,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center" color="background2">
+            <v-card class="text-center" >
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
@@ -268,7 +268,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center" color="background2">
+            <v-card class="text-center" >
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingOverexertionDays')}}</span>
               </v-card-title>
@@ -284,7 +284,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center" color="background2">
+            <v-card class="text-center" >
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
               </v-card-title>
@@ -300,7 +300,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center" color="background2">
+            <v-card class="text-center" >
               <v-card-title style="font-size:2.2ex" class="justify-center ma-3">
                 <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
               </v-card-title>
@@ -897,4 +897,5 @@ export default {
 .calendar table.month td.disabled, .calendar table.month td.disabled:hover {
   color: inherit;
 }
+
 </style>

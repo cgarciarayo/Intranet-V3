@@ -4,7 +4,7 @@
       <h2>{{this.pageTitle}}</h2>
       <div>
 
-        <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="ma-5" title elevation="4" color="background2">
+        <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="ma-5" title elevation="4">
           <v-card-title class="pb-0" v-for="(user,i) in user" :key="i">
             {{ user.idCiaEmpleado }} - {{ user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
           </v-card-title>
@@ -24,10 +24,13 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate,
                         rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
-                      append-icon="mdi-calendar-month"
+                      append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly
                       v-bind="attrs"
@@ -58,6 +61,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
@@ -83,6 +88,9 @@
             <!-- Text-field para buscar Estado de las IAs-->
             <v-col cols="12" xs="10" sm="6" md="2">
               <v-autocomplete
+                  class="text-field-class selector-class"
+                  height="32px"
+                  outlined
                   v-model="selectedEstadoIAs"
                   :items="estadosNecesarios"
                   :item-text="item => item.idEstadoImputacion + ' - ' + item.nombre"
@@ -96,7 +104,6 @@
             <!-- Boton -->
             <v-col cols ="2" sm="6" md="2">
               <v-btn
-                  class="px-3 ma-3"
                   hide-details
                   color="primary"
                   @click="searchIAs"
@@ -108,7 +115,7 @@
           </v-card-title>
         </v-card>
           <!-- Template de la tabla -->
-          <v-card v-if="buscar" class="ma-5" title elevation="4" color="background2">
+          <v-card v-if="buscar" class="ma-5" title elevation="4">
 
             <template>
 
@@ -265,3 +272,10 @@ export default{
   }
 }
 </script>
+
+<style>
+
+
+</style>
+
+

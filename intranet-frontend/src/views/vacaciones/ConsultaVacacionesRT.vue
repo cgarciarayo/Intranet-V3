@@ -29,6 +29,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -67,6 +69,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -97,6 +101,8 @@
                 sm="4"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="empleadosIdsYNombres.join(', ')"
                   :label="$t('tSelectEmployee')"
                   type="text" clearable
@@ -122,6 +128,8 @@
                 sm="4"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="proyectosIdsYNombres"
                   :label="$t('tSelectProject')"
                   type="text" clearable
@@ -147,12 +155,13 @@
                 md="2"
                 >
               <v-autocomplete
+                  outlined
+                  class="text-field-class"
                   v-model="selectEstado"
                   :items="estadosArray"
                   item-text="estado"
                   clearable
                   :label="$t('lState')"
-                  append-icon="mdi-magnify"
               >
               </v-autocomplete>
             </v-col>
@@ -216,9 +225,10 @@
         <v-row>
           <div class="col">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 v-model="search"
                 v-if="employeesSelected"
-                class="mr-6"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line

@@ -20,6 +20,9 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -55,6 +58,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -80,6 +85,8 @@
           <!-- Campo de texto para buscar empleados -->
           <v-col cols="12" md="4">
             <v-text-field
+                class="text-field-class"
+                outlined
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('tSelectEmployee')"
               :disabled="false"
@@ -119,7 +126,9 @@
                       hide-default-footer
         >
           <template v-slot:[`item.idProyecto`]="{ item }">
-            <v-text-field v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)" @blur="setProjectTextField(item)" class="input-number" hide-details dense value="0" align="center">
+            <v-text-field class="text-field-class input-number"
+                          outlined
+                          v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)" @blur="setProjectTextField(item)" hide-details dense value="0" align="center">
               <template v-slot:append-outer>
                 <v-icon color="primary" @click="openProyectoSelector(item)">
                   mdi-magnify
@@ -146,7 +155,10 @@
           </template>
 
           <template v-slot:[`item.L`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)"
+                          class="text-field-class"
+                          outlined
+                          @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
 

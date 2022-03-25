@@ -29,6 +29,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -68,6 +70,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -99,6 +103,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
@@ -125,6 +131,8 @@
                 sm="6"
                 md="2">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -215,11 +223,12 @@
           </v-row>
         </v-card-subtitle>
         <v-text-field
+            class="text-field-class mr-6"
+            outlined
             v-model="search"
             v-if="employeesSelected"
             :loading="loading"
             :loading-text="$t('lLoading')"
-            class="mr-6"
             append-icon="mdi-magnify"
             :label="$t('lFilterCiaCode')"
             single-line

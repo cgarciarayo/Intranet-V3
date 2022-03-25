@@ -19,6 +19,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -50,6 +52,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -75,6 +79,8 @@
                  sm="6"
                  md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -96,6 +102,8 @@
                  sm="6"
                  md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
