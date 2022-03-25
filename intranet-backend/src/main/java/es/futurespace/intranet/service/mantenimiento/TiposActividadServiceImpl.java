@@ -183,6 +183,27 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     }
 
     /**
+     * Método que obtiene una lista con todos los tipoActividad de la Base de Datos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return la lista de tipoActividad
+     */
+    @Override
+    public List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) {
+        try {
+            List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadIA();
+            log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
+            if(log.isTraceEnabled()){
+                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
+            }
+            return ctTiposActividadList;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Método que obtiene una lista con tipoActividad de la Base de Datos que no tengan fechaBaja
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @param filterActive booleano que indica si tiene que filtrar por activos

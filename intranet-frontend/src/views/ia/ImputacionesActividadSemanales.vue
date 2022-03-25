@@ -1055,13 +1055,13 @@ export default {
         this.proyecto0 = result.data.proyecto
         this.proyecto0.idEstado = 2
         this.proyecto0.actividad = null
-        tipoActividadService.retrieveActivities(true).then((resultActivities) => {
+        tipoActividadService.retrieveIAActivities().then((resultActivities) => {
           this.proyecto0.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
             this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
             imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[6],user.data.idCiaEmpleado).then((resultIA) => {
-              if (resultIA.data.len === 0) {
+              if (resultIA.data.length === 0) {
                 this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
                 this.rowsBeginning.push({...this.proyecto0})
               }
@@ -1094,12 +1094,11 @@ export default {
                 this.$forceUpdate()
               })
               imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], user.data.idCiaEmpleado).then(resultRechazada => {
-                if (resultRechazada.data.len === 0) {
+                if (resultRechazada.data.length === 0) {
                   this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
                   this.rowsRechazadaBeginning.push({...this.proyecto0})
                 }
                 else {
-                  console.log(resultRechazada.data)
                   this.estadoIA = resultRechazada.data.estadoImputacion.nombre
                   resultRechazada.data.imputacionesProyectos.forEach(ia => {
                     let proyecto = {...ia.proyecto}
