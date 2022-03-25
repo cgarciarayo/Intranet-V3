@@ -16,8 +16,9 @@ export const imputacionesActividadService = {
   getIAsEmpleadosEstados,
   getAllIAsEmpleadosEstados,
   getActivityAllocationRequestQueryRT,
-  getActivityAllocationRequestQueryRC,
   exportIAsConsultaRT,
+  getActivityAllocationRequestQueryRC,
+  exportIAsConsultaRC,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
   getEstadosImputacionesEmpleadosRT,
@@ -222,25 +223,6 @@ function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaF
   })
 }
 
-function getActivityAllocationRequestQueryRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/ia/consultas/RC',
-    params: {
-      idEmpleadoList: idEmpleadoList,
-      fechaInicio: fechaInicio,
-      fechaFin: fechaFin,
-      idProyectoList: idProyectoList,
-      idUnidadEjecucionList: idUnidadEjecucionList,
-    },
-
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
-
 function exportIAsConsultaRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
   return AXIOS({
     method: 'post',
@@ -261,7 +243,45 @@ function exportIAsConsultaRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoLi
   })
 }
 
-//método para devolver las IAs de un empleado
+function getActivityAllocationRequestQueryRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/consultas/RC',
+    params: {
+      idEmpleadoList: idEmpleadoList,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyectoList: idProyectoList,
+      idUnidadEjecucionList: idUnidadEjecucionList,
+    },
+
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function exportIAsConsultaRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/consultas/RC/exportarInforme',
+    params: {
+      idEmpleadoList: idEmpleadoList,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyectoList: idProyectoList,
+      idUnidadEjecucionList: idUnidadEjecucionList,
+    },
+
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion) {
   return AXIOS({
     method: 'get',

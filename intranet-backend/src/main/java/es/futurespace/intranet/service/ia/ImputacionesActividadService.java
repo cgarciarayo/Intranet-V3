@@ -6,7 +6,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -31,19 +30,22 @@ public interface ImputacionesActividadService {
                                                                                         Date fechaInicio,
                                                                                         Date fechaFin,
                                                                                         List<Integer> idProyectoList,
-                                                                                        List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
+                                                                                        List<Integer> idUnidadEjecucionList)
+            throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRT(List<Integer> idEmpleadoList,
                                                                                    Date fechaInicio,
                                                                                    Date fechaFin,
                                                                                    List<Integer> idProyectoList,
-                                                                                   List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
+                                                                                   List<Integer> idUnidadEjecucionList)
+            throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList,
                                                                                    Date fechaInicio,
                                                                                    Date fechaFin,
                                                                                    List<Integer> idProyectoList,
-                                                                                   List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
+                                                                                   List<Integer> idUnidadEjecucionList)
+            throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                       Date fechaInicio,
@@ -80,6 +82,15 @@ public interface ImputacionesActividadService {
             throws IntranetException;
 
     ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
+                                    Date fechaInicio,
+                                    Date fechaFin,
+                                    List<Integer> idProyectoList,
+                                    List<Integer> idUnidadEjecucionList,
+                                    HttpServletResponse response,
+                                    String userLogged)
+            throws IntranetException;
+
+    ModelAndView getConsultaRCExcel(List<Integer> idEmpleadoList,
                                     Date fechaInicio,
                                     Date fechaFin,
                                     List<Integer> idProyectoList,

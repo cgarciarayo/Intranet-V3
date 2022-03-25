@@ -637,6 +637,39 @@ public class ImputacionesActividadController {
         }
     }
 
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un responsable comercial
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param response              El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/ia/consultas/RC/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaIAsRCExcel(@RequestParam(required = false) List<Integer> idEmpleadoList,
+                                              @RequestParam java.sql.Date fechaInicio,
+                                              @RequestParam java.sql.Date fechaFin,
+                                              @RequestParam(required = false) List<Integer> idProyectoList,
+                                              @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
+                                              HttpServletResponse response) {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return imputacionesActividadService.getConsultaRCExcel(idEmpleadoList,
+                    fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -790,7 +823,7 @@ public class ImputacionesActividadController {
      * Consulta IAs empleado con estado
      **/
     @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<ImputacionesProyectoDTO>> AllIAsEmployeesStateAdmin(
+    ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
             @RequestParam(required = false) List<Integer> estadosIAs) throws IntranetException {
