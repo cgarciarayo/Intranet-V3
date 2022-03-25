@@ -409,7 +409,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" group no-action v-if="isAdmin">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-traffic-cone</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{$t("menu.others.maintenance.title") }}</v-list-item-title>
@@ -575,7 +575,7 @@ export default {
       }
     },
   },
-  created() {
+  mounted() {
     this.getRoles()
   }
 }
