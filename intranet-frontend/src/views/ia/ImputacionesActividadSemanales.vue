@@ -846,8 +846,14 @@ export default {
       this.dialogProyectoSelector = false
       proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
         item[0].equiposTrabajo = result.data.equiposTrabajo
-        item[0].actividad = this.proyecto0.activities[2]
-        item[0].activities = [this.proyecto0.activities[2]]
+        if (result.data.proyecto.idProyecto === 0) {
+          item[0].actividad = null
+          item[0].activities = this.proyecto0.activities
+        }
+        else {
+          item[0].actividad = this.proyecto0.activities[2]
+          item[0].activities = [this.proyecto0.activities[2]]
+        }
         if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
           item[0].idEstado = 3
         } else {
@@ -863,8 +869,14 @@ export default {
       this.dialogProyectoSelectorRechazada = false
       proyectoService.retrieveProjectInfo(item[0].idProyecto).then((result) => {
         item[0].equiposTrabajo = result.data.equiposTrabajo
-        item[0].actividad = this.proyecto0.activities[2]
-        item[0].activities = [this.proyecto0.activities[2]]
+        if (result.data.proyecto.idProyecto === 0) {
+          item[0].actividad = null
+          item[0].activities = this.proyecto0.activities
+        }
+        else {
+          item[0].actividad = this.proyecto0.activities[2]
+          item[0].activities = [this.proyecto0.activities[2]]
+        }
         if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
           item[0].idEstado = 3
         } else {
@@ -1044,7 +1056,7 @@ export default {
         this.proyecto0.idEstado = 2
         this.proyecto0.actividad = null
         tipoActividadService.retrieveActivities(true).then((resultActivities) => {
-          result.data.proyecto.activities = resultActivities.data
+          this.proyecto0.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
             this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
