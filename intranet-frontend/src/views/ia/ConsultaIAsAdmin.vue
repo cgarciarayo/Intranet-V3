@@ -185,11 +185,11 @@
                 :disabled="uEDisabled"
                 @click="openDialogUnidadesEjecucion"
                 @click:clear="
-                  (unidadesEjecucionSelectedIds = []),
-                    (unidadesEjecucionSelected = []),
-                    (empDisabled = false),
-                    (manDisabled = false),
-                    (rTDisabled = false)
+                  unidadesEjecucionSelectedIds = [];
+                  unidadesEjecucionSelected = [];
+                  empDisabled = false;
+                  manDisabled = false;
+                  rTDisabled = false;
                 "
               >
               </v-text-field>

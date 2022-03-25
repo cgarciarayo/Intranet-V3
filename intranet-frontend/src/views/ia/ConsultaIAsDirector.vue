@@ -83,7 +83,7 @@
             <!-- Campo de texto para buscar empleados -->
             <v-col cols="6" md="2">
               <v-text-field
-                :value="selectedEmpleadosIds.join(', ')"
+                :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('tSelectEmployee')"
                 :disabled="empDisabled"
                 type="text"
@@ -92,11 +92,12 @@
                 append-icon="mdi-magnify"
                 @click="openDialogEmpleados()"
                 @click:clear="
-                  (selectedEmpleados = []),
-                    (selectedEmpleadosIds = []),
-                    (manDisabled = false),
-                    (rTDisabled = false),
-                    (uEDisabled = false)
+                  selectedEmpleados = [];
+                  selectedEmpleadosIds = [];
+                  empleadosIdsYNombres = [];
+                  manDisabled = false;
+                  rTDisabled = false;
+                  uEDisabled = false;
                 "
               >
               </v-text-field>
@@ -114,7 +115,7 @@
             <!-- Campo de texto para buscar manager -->
             <v-col cols="6" md="2">
               <v-text-field
-                :value="managerSelectedIds"
+                :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -124,9 +125,10 @@
                 @click:clear="
                   managerSelected = [];
                   managerSelectedIds = [];
-                  (empDisabled = false),
-                    (rTDisabled = false),
-                    (uEDisabled = false);
+                  managersIdsYNombres = [];
+                  empDisabled = false;
+                  rTDisabled = false;
+                  uEDisabled = false;
                 "
               >
               </v-text-field>
@@ -144,7 +146,7 @@
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col cols="6" md="2">
               <v-text-field
-                :value="rTSelectedIds"
+                :value="rTsIdsYNombres.join(', ')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -154,9 +156,10 @@
                 @click:clear="
                   rTSelected = [];
                   rTSelectedIds = [];
-                  (empDisabled = false),
-                    (manDisabled = false),
-                    (uEDisabled = false);
+                  rTsIdsYNombres = [];
+                  empDisabled = false;
+                  manDisabled = false;
+                  uEDisabled = false;
                 "
               >
               </v-text-field>
@@ -182,11 +185,11 @@
                 :disabled="uEDisabled"
                 @click="openDialogUnidadesEjecucion"
                 @click:clear="
-                  (unidadesEjecucionSelectedIds = []),
-                    (unidadesEjecucionSelected = []),
-                    (empDisabled = false),
-                    (manDisabled = false),
-                    (rTDisabled = false)
+                  unidadesEjecucionSelectedIds = [];
+                  unidadesEjecucionSelected = [];
+                  empDisabled = false;
+                  manDisabled = false;
+                  rTDisabled = false;
                 "
               >
               </v-text-field>
@@ -403,12 +406,14 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedEmpleadosIds: [],
+      empleadosIdsYNombres: [],
       empDisabled: false,
 
       // Variables para el selector de Manager
       dialogManagerSelector: false,
       managerSelected: [],
       managerSelectedIds: [],
+      managersIdsYNombres: [],
       managerList: [],
       manDisabled: false,
 
@@ -416,6 +421,7 @@ export default {
       dialogRTSelector: false,
       rTSelected: [],
       rTSelectedIds: [],
+      rTsIdsYNombres: [],
       rTList: [],
       rTDisabled: false,
 
@@ -478,9 +484,11 @@ export default {
      */
     saveEmpleadoSelector(empleados) {
       this.selectedEmpleadosIds = [];
+      this.empleadosIdsYNombres = [];
       this.selectedEmpleados = empleados;
       for (let emp of empleados) {
         this.selectedEmpleadosIds.push(emp.idCiaEmpleado);
+        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false;
       this.manDisabled = empleados.length !== 0;
@@ -499,9 +507,11 @@ export default {
      */
     saveManagerSelector(managers) {
       this.managerSelectedIds = [];
+      this.managersIdsYNombres = [];
       this.managerSelected = managers;
       for (let mng of managers) {
         this.managerSelectedIds.push(mng.idCiaEmpleado);
+        this.managersIdsYNombres.push(mng.nombre + " " + mng.primerApellido);
       }
       this.dialogManagerSelector = false;
       this.empDisabled = managers.length !== 0;
@@ -537,9 +547,11 @@ export default {
      */
     saveResponsableTecnicosSelector(responsablesTecnicos) {
       this.rTSelectedIds = [];
+      this.rTsIdsYNombres = [];
       this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
         this.rTSelectedIds.push(rt.idCiaEmpleado);
+        this.rTsIdsYNombres.push(rt.nombre + " " + rt.primerApellido);
       }
       this.dialogRTSelector = false;
       this.empDisabled = responsablesTecnicos.length !== 0;
@@ -686,7 +698,9 @@ export default {
             this.fechaInicio,
             this.fechaFin,
             this.managerSelectedIds.toString(),
+            this.managersIdsYNombres.toString(),
             this.rTSelectedIds.toString(),
+            this.rTsIdsYNombres.toString(),
             this.unidadesEjecucionSelectedIds.toString()
           )
           .then((response) => {
