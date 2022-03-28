@@ -16,7 +16,7 @@
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
             <v-card class=" box mx-5 transparent" flat>
               <v-row  class="justify-center mx-auto">
-                <v-card class=" box_im ma-10" flat>
+                <v-card class=" box_im ma-5" flat>
                   <v-img
                       :src="require('../assets/logo_fs_sinfondo.png')"
                       max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
@@ -34,7 +34,7 @@
                   <span v-html="$t('messages.login.expired')"></span>
                 </v-alert>
                 <!-- login form -->
-                <v-row  class="justify-center mx-10">
+                <v-row  class="justify-center mx-15">
                   <v-text-field
                       :label="$t('lUser')"
                       v-model="username"
@@ -46,7 +46,7 @@
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
                 </v-row>
-                <v-row class="justify-center mx-10">
+                <v-row class="justify-center mx-15">
                   <v-text-field
                       :label="$t('lPassword')"
                       solo
@@ -70,9 +70,9 @@
               </v-card-text>
               <v-card-actions>
                 <!-- default button -->
-                <v-row class="justify-center">
+                <v-row class="justify-center ma-0" >
                   <v-col cols="6">
-                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
+                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading">
                       {{ $t("bLogin") }}
                     </v-btn>
                   </v-col>
@@ -205,12 +205,32 @@
   .icon{
     background-color: #026fc1;
     border: #026fc1;
-    padding: 16px;
+    padding: 8px;
     margin: 0px 10px 0px 0px;
   }
-  .v-input__slot{
-    padding-left: 0px !important;
+   .v-input__slot{
+    min-height: 0 !important;
+    padding: 0px !important;
+    margin-bottom: 0px !important;
+    display: flex !important;
+    align-items: center !important;
+    font-size: 13px;
+
+    .v-input__append-inner {
+      margin-top: 5px !important;
+      margin-right: 5px !important;
+    }
+    label {
+      margin-top: 0px !important;
+    }
+    label.v-label--active {
+      margin: 0 0 0 5px !important;
+    }
+    .v-text-field__details {
+      margin: 2px !important;
+    }
   }
+
   box {
     position: relative;
     top: 0;
