@@ -893,6 +893,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         Integer idOficina = empleado.getIdOficina();
         Integer idCiaManager = empleado.getIdCiaManager();
 
+        if(idCiaEmpleado.equals(idCiaManager)){
+            log.error("[{}] Employe can't be his own manager. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EMPLOYEE_EQUALS_MANAGER);
+        }
+
         if(horasSemanales == null){
             log.error("[{}] hours per week is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
