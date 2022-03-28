@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 
+import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 
 import java.sql.Date;
@@ -10,7 +11,7 @@ public interface IaImputacionesHorasService {
 
     List<IaImputacionesHoras> getAllIas();
 
-    List<IaImputacionesHoras> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion);
+    List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion);
 
 
 }

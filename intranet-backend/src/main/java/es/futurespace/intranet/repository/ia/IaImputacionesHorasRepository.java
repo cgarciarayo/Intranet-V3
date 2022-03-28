@@ -76,48 +76,30 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado ")
     List<IaImputacionesHoras> getIasEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /**
-     * Consultar las imputaciones de un empleado dentro de un rango de fechas
-     **/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.fechaImputacion >= :fechaInicio AND ia.fechaImputacion <= :fechaFin ")
-    List<IaImputacionesHoras> getIAsEmployeeDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                 @Param("fechaInicio") Date fechaInicio,
-                                                 @Param("fechaFin") Date fechaFin);
 
-    /**
-     * Consultar las imputaciones de un empleado dentro de rango de fechas y proyectos
-     **/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado AND " +
-            "ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin ")
-    List<IaImputacionesHoras> getIAsEmployeeDateAndProjects(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                            @Param("fechaInicio") Date fechaInicio,
-                                                            @Param("fechaFin") Date fechaFin,
-                                                            @Param("idProyecto") List<Integer> idsProyecto);
 
+                            ///////////////////// QUERY DINAMICA  EMPLEADO IA//////////////////////
     /**
-     * Consultar las imputaciones de un empleado dentro de rango de fechas y unidad de ejecuciòn
-     **/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.imputacionProyecto.proyecto.unidadEjecucion.idUnidadEjecucion IN (:idUnidadEjecucion) " +
-            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin ")
-    List<IaImputacionesHoras> getIAsDateAndUnit(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                @Param("fechaInicio") Date fechaInicio,
-                                                @Param("fechaFin") Date fechaFin,
-                                                @Param("idUnidadEjecucion") List<Integer> idUnidadEjecucion);
+     * Esta consultá se ejecutará dependiendo de los parámtros que se le provean
+     * @param fechaInicio fecha donde comienza la consulta
+     * @param fechaFin fecha donde acaba la consulta
+     * @param idCiaEmpleado id del empleado que hace la consulta
+     * @param idsProyecto una lista de ids de proyectos (opcional)
+     * @param idUnidadEjecucion una lista de los ids de las unidades de ejecución (opcional)
+     * @return una lista con todas la imputaciones que cumplan con los parámetros.
+     * **/
 
-    /**
-     * Consultar las imputaciones de un empleado dentro de rango de fechas, proyecto y unidad de ejecuciòn
-     **/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
-            "AND ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) " +
-            "AND ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion) " +
-            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin ")
-    List<IaImputacionesHoras> getIAsEmployeeDateProjectAndUnit(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+    @Query(value="SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ( :#{#idProyecto.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto)) " +
+            "AND ( :#{#idUnidadEjecucion.isEmpty()} = true OR ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion)) ")
+    List<IaImputacionesHoras> getIAsEmployeeIAs(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                @Param("fechaInicio") Date fechaInicio,
                                                                @Param("fechaFin") Date fechaFin,
                                                                @Param("idProyecto") List<Integer> idsProyecto,
                                                                @Param("idUnidadEjecucion") List<Integer> idUnidadEjecucion);
+
+
 
     @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +

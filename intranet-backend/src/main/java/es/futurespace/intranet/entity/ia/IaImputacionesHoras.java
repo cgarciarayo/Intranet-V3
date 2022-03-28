@@ -63,7 +63,7 @@ public class IaImputacionesHoras implements Serializable {
         this.idImputacionProyecto = idImputacionProyecto;
     }
 
-    public Date getFechaImputacion() {
+    public java.sql.Date getFechaImputacion() {
         return fechaImputacion;
     }
 

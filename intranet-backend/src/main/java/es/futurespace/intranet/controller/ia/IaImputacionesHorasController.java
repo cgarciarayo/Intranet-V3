@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.ia;
 
 
 
+import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -33,11 +34,11 @@ public class IaImputacionesHorasController {
     private IaImputacionesHorasService IaImputacionesHorasService;
 
     @GetMapping(value = "/ia/informes/empleado",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaImputacionesHoras>> getAll(@RequestParam Integer idCiaEmpleado,
-                          @RequestParam Date fechaInicio,
-                          @RequestParam Date fechaFin,
-                          @RequestParam (required = false) List<Integer> idProyecto,
-                          @RequestParam (required = false) List<Integer> idUnidadEjecucion) throws IntranetException{
+    ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Integer idCiaEmpleado,
+                                                         @RequestParam Date fechaInicio,
+                                                         @RequestParam Date fechaFin,
+                                                         @RequestParam (required = false) List<Integer> idProyecto,
+                                                         @RequestParam (required = false) List<Integer> idUnidadEjecucion) throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -47,7 +48,7 @@ public class IaImputacionesHorasController {
         }
 
         try{
-            List<IaImputacionesHoras> ias = IaImputacionesHorasService.searchIasEmployee(idCiaEmpleado,fechaInicio,fechaFin,idProyecto,idUnidadEjecucion);
+            List<ImputacionesEmpleadoDTO> ias = IaImputacionesHorasService.searchIasEmployee(idCiaEmpleado,fechaInicio,fechaFin,idProyecto,idUnidadEjecucion);
             return new ResponseEntity<>(ias,httpStatus);
 
         }catch (Exception e){

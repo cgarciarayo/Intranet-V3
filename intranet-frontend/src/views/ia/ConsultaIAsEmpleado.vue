@@ -208,18 +208,18 @@
             <tr v-for="(item,i) in items" :key="i">
               <td v-for="header in headersFinal" 
                   class="text-center headcol" 
-                  :key="header.Codigo">
+                  :key="header.codigo">
                 <div v-if="header.value==='codigoPro'">
-                  {{ item.Codigo }}
+                  {{ item.codigo }}
                 </div>
                 <div v-else-if="header.value==='nombrePro'">
                   {{ item.nombre }}
                 </div>
-                <div v-else-if="header.value==='nombreUnidad'">
-                  {{ item.nombreUnidad }}
+                <div v-else-if="header.value==='unidad'">
+                  {{ item.unidad }}
                 </div>
-                <div v-else-if="header.value==='actividadNombre'">
-                  {{ item.actividadNombre }}
+                <div v-else-if="header.value==='actividad'">
+                  {{ item.actividad }}
                 </div>
                 <div v-else-if="header.value==='total'">
                   {{ item.total }}
@@ -438,7 +438,7 @@ getHoursJorney(){
           
       })
       listas.forEach(function (lista){
-        console.log(lista)
+        //console.log(lista)
         suma['total'] = suma['total'] + lista.total
        
         header.forEach(function (head){
@@ -500,7 +500,7 @@ getHoursJorney(){
 
       let c = {
         text: 'Unidad Ejecución',
-        value: 'nombreUnidad',
+        value: 'unidad',
         width: '220',
         align: 'center',
       }
@@ -508,7 +508,7 @@ getHoursJorney(){
 
         let d = {
         text: 'Actividad',
-        value: 'actividadNombre',
+        value: 'actividad',
         width: '220',
         align: 'center',
       }
@@ -532,16 +532,16 @@ getHoursJorney(){
         if (currenDate < 10) { currenDate = '0' + currenDate}
         let o = {
           text: currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
-          value: (inicio.toISOString()).substr(0,10),
+          value: inicio.getFullYear() + '-' + currentMonth + '-' + currenDate,
           width: '90',
           align: 'center',
         }
         header.push(o)
         inicio.setDate(inicio.getDate() + 1);
       }
-  
-  
+
       return header;
+
     },
     listaFinal(){
       let lista = []
@@ -549,43 +549,43 @@ getHoursJorney(){
       this.empleadoImputaciones.forEach(function (impu){
         if(impu.length !== 0){
           let ob = {
-            Codigo: impu.imputacionProyecto.proyecto.idProyecto,
-            nombre: impu.imputacionProyecto.proyecto.nombre,
-            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion != null ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
-            actividadNombre: impu.imputacionProyecto.tipoActividad.nombre
+            codigo: impu.codigo,
+            nombre: impu.nombre,
+            unidad: impu.unidad,
+            actividad: impu.actividad
           };
-          
-          ob[impu.fechaImputacion] = {
-              value: impu.horasImputadas,
-              color: impu.horasImputadas == 0 ? 'Ninguno' : impu.imputacionProyecto.estadoImputacion.nombre,
-          }
 
           
+            ob[impu.fecha] = {
+              value: impu.horasImputadas,
+              color: impu.estado,
+             }
+          
+
          let contadorTotal = impu.horasImputadas;
           // lo agregamos al total
           ob["total"] = contadorTotal
+         // buscamos en la lista si la imputación tiene la misma actividad y codigo de proyecto
+          if((lista.findIndex((proyecto) => proyecto.codigo == ob["codigo"] ) != -1) && (lista.findIndex((proyecto) => proyecto.actividad === ob['actividad'] ) != -1)){
+            lista.map(function(proyecto){
+              //modificamos el array si coinciden ambos datos
+            if(proyecto.codigo == ob["codigo"] && proyecto.actividad == ob['actividad']){
 
-          let codigo = ob["Codigo"]
-          let actividad = ob['actividadNombre']
-         // buscamos en la lista si ya hay imputaciones a ese proyecto
-         if((lista.findIndex((proyecto) => proyecto.Codigo == codigo) != -1)){
-          lista.map(function(proyecto){
-            if(proyecto.Codigo == codigo && proyecto.actividadNombre == actividad){
-              let totalFinal = proyecto.total //guardamos el total antes de fusionarlo para que no se pierda el valor
-              Object.assign(proyecto,ob)// los fusionamos
-              proyecto.total = totalFinal + contadorTotal// sumamos el total de todos los periodos
+                let totalFinal = proyecto.total //guardamos el total antes de fusionarlo para que no se pierda el valor
+                Object.assign(proyecto,ob)// los fusionamos
+                proyecto.total = totalFinal + contadorTotal// sumamos el total de todos los periodos
+              }
 
-            }
-          })
-         }else{ // si no existe lo agregamos
+            })
+          }else{ // si no existe lo agregamos
             lista.push(ob)
-         }
+          }
           
+
         }
       })
       
-      //console.table(lista)
-      console.log(lista)
+      //console.log(lista)
       return lista;
     },
 

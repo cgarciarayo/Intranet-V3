@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 
+import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -34,48 +36,38 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         return imputacionesHorasRepository.findAll();
     }
 
-    //////////////////// CONSULTA DINÁMICA ///////////////
+
 
     /**
-     * Método que devolvera una consulta u otra dependiendo de los parámetros que se le provean
+     * Método que devolverá una lista de imputaciones del empleado
      **/
 
     @Override
-    public List<IaImputacionesHoras> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) {
+    public List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) {
 
-        List<IaImputacionesHoras> ias;
+        List<ImputacionesEmpleadoDTO>  listIAsEmployee = new ArrayList<>();
+        try {
+            List<IaImputacionesHoras> ias = imputacionesHorasRepository.getIAsEmployeeIAs(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+            for(IaImputacionesHoras ia : ias){
+                if(ia.getHorasImputadas() > 0){ //si tiene horas imputadas se crea el objeto
+                    ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
 
-        if (idUnidadEjecucion.isEmpty() && idProyecto.isEmpty()) {
-            try {
-                ias = imputacionesHorasRepository.getIAsEmployeeDate(idCiaEmpleado, fechaInicio, fechaFin);
-                return ias;
-            } catch (Exception e) {
-                throw e;
-            }
-        } else if (idUnidadEjecucion.isEmpty()) {
+                    iaEmployee.setCodigo(ia.getImputacionProyecto().getIdProyecto());
+                    iaEmployee.setNombre(ia.getImputacionProyecto().getProyecto().getNombre());
+                    iaEmployee.setUnidad(ia.getImputacionProyecto().getProyecto().getUnidadEjecucion() != null ? ia.getImputacionProyecto().getProyecto().getUnidadEjecucion().getNombre() : "");
+                    iaEmployee.setActividad(ia.getImputacionProyecto().getTipoActividad().getNombre());
+                    iaEmployee.setFecha(ia.getFechaImputacion());
+                    iaEmployee.setHorasImputadas(ia.getHorasImputadas());
+                    iaEmployee.setEstado(ia.getImputacionProyecto().getEstadoImputacion().getNombre());
 
-            try {
-                ias = imputacionesHorasRepository.getIAsEmployeeDateAndProjects(idCiaEmpleado, fechaInicio, fechaFin, idProyecto);
-                return ias;
-            } catch (Exception e) {
-                throw e;
+                    listIAsEmployee.add(iaEmployee);
+                }
             }
-        } else if (idProyecto.isEmpty()) {
-            try {
-                ias = imputacionesHorasRepository.getIAsDateAndUnit(idCiaEmpleado, fechaInicio, fechaFin, idUnidadEjecucion);
-                return ias;
-            } catch (Exception e) {
-                throw e;
-            }
-        } else {
-            try {
-                ias = imputacionesHorasRepository.getIAsEmployeeDateProjectAndUnit(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
-                return ias;
-            } catch (Exception e) {
-                throw e;
-            }
+            return listIAsEmployee;
+
+        } catch (Exception e) {
+            throw e;
         }
-
 
     }
 
