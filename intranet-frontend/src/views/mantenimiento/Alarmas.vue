@@ -9,14 +9,16 @@
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
+              class="text-field-class mr-6"
+              outlined
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
               hide-details
           ></v-text-field>
           <v-checkbox
+              class="mb-4"
               v-model="filterActive"
               hide-details
               :label="$t('lSeeActive')"
@@ -84,6 +86,8 @@
                             md="4"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedAlarm.nombre"
                               :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
@@ -96,6 +100,8 @@
                             md="4"
                         >
                           <v-textarea
+                              class="text-field-class"
+                              outlined
                               rows="1"
                               :counter="150"
                               v-model.trim="editedAlarm.descripcion"
@@ -110,6 +116,8 @@
                             md="4"
                         >
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.val.required]"
                               :items="tiposNotificacion"
@@ -129,6 +137,8 @@
                             md="4"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedAlarm.periodicidad"
                               :rules="[rules.val.required,rules.val.numeric, rules.maxLengthNumero]"
                               :placeholder="$t('lRequiredPlaceholder')"
@@ -149,6 +159,8 @@
                           >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
+                                class="text-field-class"
+                                outlined
                                 v-model="editedAlarm.fechaInicio"
                                 :rules="[rules.val.required, rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                 :label="$t('lInitialDate')"
@@ -179,6 +191,8 @@
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
+                                class="text-field-class"
+                                outlined
                                 v-model="editedAlarm.tiempoInicio"
                                 :rules="[rules.val.required, rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, true)]"
                                 append-icon="access_time"
@@ -223,6 +237,8 @@
                           <v-tooltip max-width="600px" top>
                             <template v-slot:activator="{ on, attrs}">
                               <v-text-field
+                                  class="text-field-class"
+                                  outlined
                                   v-on="on"
                                   v-bind="attrs"
                                   :label="$t('lEmailColumn')"
@@ -247,6 +263,8 @@
                             md="12"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
@@ -302,6 +320,8 @@
                                 md="4"
                             >
                               <v-autocomplete
+                                  class="text-field-class"
+                                  outlined
                                   v-model="editedAlarm.nombre"
                                   :rules="[rules.val.required]"
                                   :items="nombresEventos"
@@ -316,6 +336,8 @@
                                 md="8"
                             >
                               <v-textarea
+                                  class="text-field-class"
+                                  outlined
                                   rows="1"
                                   :counter="150"
                                   v-model="editedAlarm.descripcion"
@@ -338,6 +360,8 @@
                                 md="12"
                             >
                               <v-text-field
+                                  class="text-field-class"
+                                  outlined
                                   :label="$t('lSubject')"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   v-model="editedAlarm.asunto"
@@ -398,6 +422,8 @@
                             md="4"
                         >
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               v-model="editedAlarm.nombre"
                               :rules="[rules.val.required]"
                               :items="nombresEventos"
@@ -434,6 +460,8 @@
                             md="12"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
@@ -493,6 +521,8 @@
                             md="4"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedAlarm.nombre"
                               :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
@@ -505,6 +535,8 @@
                             md="4"
                         >
                           <v-textarea
+                              class="text-field-class"
+                              outlined
                               rows="1"
                               :counter="150"
                               v-model.trim="editedAlarm.descripcion"
@@ -519,6 +551,8 @@
                             md="4"
                         >
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.val.required]"
                               :items="tiposNotificacion"
@@ -538,6 +572,8 @@
                             md="4"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedAlarm.periodicidad"
                               :rules="[rules.val.required,rules.val.numeric, rules.maxLengthNumero]"
                               :placeholder="$t('lRequiredPlaceholder')"
@@ -558,6 +594,8 @@
                           >
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
+                                  class="text-field-class"
+                                  outlined
                                   v-model="editedAlarm.fechaInicio"
                                   :rules="[rules.val.required, rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, dirtyTextField)]"
                                   :label="$t('lInitialDate')"
@@ -588,6 +626,8 @@
                           >
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
+                                  class="text-field-class"
+                                  outlined
                                   v-model="editedAlarm.tiempoInicio"
                                   :rules="[rules.val.required, rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, dirtyTextField)]"
                                   append-icon="access_time"
@@ -618,6 +658,7 @@
                             md="8"
                         >
                           <v-textarea
+
                               :label="$t('lQuery')"
                               :counter="3000"
                               rows="1"
@@ -632,6 +673,8 @@
                           <v-tooltip max-width="600px" top>
                             <template v-slot:activator="{ on, attrs}">
                             <v-text-field
+                                class="text-field-class"
+                                outlined
                                 v-on="on"
                                 v-bind="attrs"
                                 :label="$t('lEmailColumn')"
@@ -656,6 +699,8 @@
                             md="12"
                         >
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"

@@ -8,7 +8,8 @@
         <v-card-title>
           <v-text-field
               v-model="search"
-              class="mr-6"
+              outlined
+              class="text-field-class mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilerValores')"
               single-line

@@ -143,12 +143,10 @@
               >
               </empleado-selector>
             </v-col>
-          </v-row>
-          <v-row>
             <v-col cols="12">
               <!-- Botones de buscar y exportar-->
               <v-btn
-                  class="ma-3"
+                  class=""
                   right
                   @click="searchStatusValidations"
                   color="primary"
@@ -172,7 +170,6 @@
               </v-tooltip>
             </v-col>
           </v-row>
-
         </v-card-title>
 
 

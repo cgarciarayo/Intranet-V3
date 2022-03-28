@@ -19,6 +19,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class mr-6"
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -50,6 +52,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class mr-6"
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -73,6 +77,8 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 :value="selectedUEId"
                 :label="$t('lEU')"
                 type="text"
@@ -96,6 +102,8 @@
           <!-- Text-field para buscar Proyecto -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -116,6 +124,8 @@
           <!-- Text-field para buscar RT -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 :value="selectedRTId"
                 type="text" clearable
                 append-icon="mdi-magnify"
@@ -138,6 +148,8 @@
           <!-- Text-field para buscar RC -->
           <v-col cold="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 :value="selectedRCId"
                 type="text" clearable
                 append-icon="mdi-magnify"
@@ -160,6 +172,8 @@
           <!-- Text-field para buscar Cliente -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
@@ -183,7 +197,7 @@
 
               <v-btn
                   color="primary"
-                  class="px-3 ma-3"
+
                   @click="getRentabilidadProyectos"
                   :disabled="!fechaInicio || !fechaFin"
               >
@@ -191,7 +205,7 @@
               </v-btn>
               <v-btn
                   color="primary"
-                  class="px-3 ma-3"
+                  class=" ma-3"
                   :loading="loadingExcel"
                   :disabled="!fechaInicio || !fechaFin"
               >

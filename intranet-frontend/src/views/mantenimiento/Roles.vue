@@ -7,8 +7,9 @@
       <v-card tile elevation="4" color="background2">
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
             v-model="search"
-            class="mr-6"
             append-icon="mdi-magnify"
             :label="$t('lFilterEUCode')"
             single-line
@@ -81,6 +82,8 @@
                     md="6"
                   >
                     <v-autocomplete
+                        outlined
+                        class="text-field-class"
                       :items="rolesEmpleados"
                       v-model="selectedRole"
                       item-text="label"
@@ -95,8 +98,9 @@
                   >
                   <span v-if="this.selectedRole">
                     <v-text-field
+                        outlined
+                        class="text-field-class"
                       v-model="assignSearch"
-                      class="mr-6"
                       append-icon="mdi-magnify"
                       :label="$t('lFilterEUCode')"
                       single-line
