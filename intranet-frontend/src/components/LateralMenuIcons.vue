@@ -53,6 +53,24 @@
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-tools</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.tools.title") }}</v-list-item-title>
       </template>
+      <v-list-item @click="goTo('https://jenkins.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.jenkins") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item  @click="goTo('https://wekan.futurespace.es/', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.wekan") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item  @click="goTo('https://nexus.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.nexus") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item  @click="goTo('https://sonar.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.sonarQube") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item  @click="goTo('https://gitlab.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.gitLab") }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item  @click="goTo('https://reporte.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{ $t("menu.tools.mantis") }}</v-list-item-title>
+      </v-list-item>
     </v-list-group>
 
     <!-- Mantenme informado -->
@@ -509,15 +527,10 @@ export default {
       solicitudFormacion:''
     }
   },
-  computed:{
-    getRolesMenu(){
-      return this.getRoles()
-    },
-    getDocuments() {
-      return this.getDocumentation()
-    }
-  },
   methods: {
+    goTo (link) {
+      window.open(link)
+    },
     /**
      * Sale de la sesión del usuario
      */
@@ -575,8 +588,9 @@ export default {
       }
     },
   },
-  mounted() {
+  beforeUpdate() {
     this.getRoles()
+    this.getDocumentation()
   }
 }
 </script>
