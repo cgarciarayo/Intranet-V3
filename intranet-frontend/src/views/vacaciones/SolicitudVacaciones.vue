@@ -36,8 +36,9 @@
                   <v-row>
                     <v-col cols="12">
                       <v-text-field
+                          outlined
+                          class="text-field-class mr-6"
                           v-model="search"
-                          class="mr-6"
                           append-icon="mdi-magnify"
                           :label="$t('lFilter')"
                           single-line

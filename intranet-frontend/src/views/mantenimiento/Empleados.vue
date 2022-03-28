@@ -72,6 +72,8 @@
                       <v-row>
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.idCiaEmpleado"
                             :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lCode')"
@@ -84,6 +86,8 @@
 
                       <v-col class="">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.horasSemanales"
                             :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lHoursPerWeek')"
@@ -95,6 +99,8 @@
 
                       <v-col class="">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.fechaAltaCia"
                             :rules="[rules.required]"
                             :label="$t('lEmployeeJoiningDate')"
@@ -106,6 +112,8 @@
 
                       <v-col class="">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.fechaBajaCia"
                             :label="$t('lEmployeeLeavingDate')"
                             type="date"
@@ -119,6 +127,8 @@
                     <v-row>
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.nombre"
                             :rules="[rules.required,rules.notEmptyText]"
                             :label="$t('lName')"
@@ -129,6 +139,8 @@
 
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.primerApellido"
                             :rules="[rules.required,rules.notEmptyText]"
                             :label="$t('lSurname')"
@@ -139,6 +151,8 @@
 
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.segundoApellido"
                             :label="$t('lSecondSurname')"
                             append-icon="mdi-account-outline"
@@ -148,6 +162,8 @@
                     <v-row>
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.email"
                             :rules="[rules.required,rules.email]"
                             :label="$t('lEmail')"
@@ -159,6 +175,8 @@
 
                       <v-col>
                         <v-select
+                            outlined
+                            class="v-selector-class"
                             v-model="editedItem.idPuesto"
                             :items="positions"
                             :item-text="item => item.nombre"
@@ -172,6 +190,8 @@
 
                       <v-col>
                         <v-select
+                            outlined
+                            class="v-selector-class"
                             v-model="editedItem.idOficina"
                             :items="offices"
                             :item-text="item => item.nombre"
@@ -188,6 +208,8 @@
                     <v-row>
                       <v-col cols="4" >
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.tarjeta"
                             :label="$t('lCard')"
                             append-icon="mdi-smart-card-outline"
@@ -234,6 +256,8 @@
                     <v-row>
                       <v-col cols="4">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="decryptedActualBankAccountSliced"
                             :label="$t('lBankAccountNumber')"
                             append-icon="mdi-bank-outline"
@@ -280,6 +304,8 @@
                     <v-row>
                       <v-col v-show="isEditEmployee === true">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model="editedItem.diasVacacionesPasado"
                           :label="pastHolidaysDaysTitle"
                           type="number"
@@ -301,6 +327,8 @@
 
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.diasVacacionesPresente"
                             :label="holidaysDaysTitle"
                             type="number"
@@ -313,6 +341,8 @@
 
                       <v-col v-show="isEditEmployee === true">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.diasVacacionesFuturo"
                             :label="futureHolidaysDaysTitle"
                             type="number"
@@ -328,6 +358,8 @@
                     <v-row>
                       <v-col>
                         <v-autocomplete
+                            outlined
+                            class="text-field-class"
                             v-model="editedItem.idCiaManager"
                             :items="managers"
                             :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"

@@ -428,36 +428,38 @@ status*/
 
 }
 
-/*
-.v-text-field .v-input__control .v-input__slot {
+//Select (v-select)
+.v-selector-class .v-input__control .v-input__slot{
+
   min-height: 0 !important;
   padding: 0 8px !important;
   margin-bottom: 2px !important;
   display: flex !important;
   align-items: center !important;
   font-size: 13px;
-}
- */
-/*
-.v-text-field .v-input__control .v-input__slot .v-input__append-inner {
-  margin-top: 5px !important;
+
+  .v-select__selections{
+    padding: 0px 0px !important;
+  }
+
+  .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+  label {
+    margin-top: -12px !important;
+  }
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
 }
 
-.v-text-field .v-input__control .v-input__slot label {
-  margin-top: -12px !important;
-}
 
-.v-text-field .v-input__control .v-input__slot label.v-label--active {
-  margin: 0 0 0 5px !important;
-}
 
-.v-text-field__details {
-  margin: 2px !important;
-}
-
- */
-
-//Select
+//Select ( v-autocomplete )
 //Mover el texto del select
 
 .selector-class .v-input__control .v-input__slot  .v-select__slot{
