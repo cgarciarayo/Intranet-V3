@@ -7,8 +7,9 @@
       <v-card tile elevation="4" color="background2">
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
             v-model="search"
-            class="mr-6"
             append-icon="mdi-magnify"
             :label="$t('lFilter')"
             single-line
@@ -110,6 +111,8 @@
                       md="12"
                     >
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                         v-model.trim="editedItem.nombre"
                         :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                         :placeholder="$t('lRequiredPlaceholder')"
@@ -123,6 +126,8 @@
                       md="12"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                         :items="directores"
                         :rules="[rules.validations.required]"
                         item-value="idCiaEmpleado"
@@ -140,6 +145,8 @@
                       md="12"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                         :items="productManagers"
                         item-value="idCiaEmpleado"
                         v-model.number="editedItem.idCiaPM"

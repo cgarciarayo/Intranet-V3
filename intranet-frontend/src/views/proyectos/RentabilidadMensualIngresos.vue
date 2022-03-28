@@ -19,6 +19,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -50,6 +52,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -75,6 +79,8 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col cols="12" sm="4">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedUEId"
                 :label="$t('lEU')"
                 type="text"
@@ -98,6 +104,8 @@
           <!-- Text-field para buscar Proyecto -->
           <v-col cols="12" sm="4">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -117,6 +125,8 @@
           <!-- Text-field para buscar Cliente -->
           <v-col cols="12" sm="4">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"

@@ -9,8 +9,9 @@
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -63,6 +64,8 @@
                             md="12"
                         >
                           <v-text-field
+                              outlined
+                              class="text-field-class mr-6"
                               v-model.trim="editedProjectType.nombre"
                               :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"

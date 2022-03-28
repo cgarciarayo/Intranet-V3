@@ -7,6 +7,8 @@
       <v-card-title>
         <!--Text field for manager selection -->
         <v-text-field
+            outlined
+            class="text-field-class"
             :value="idCiaSelectedManagersList.join(', ')"
             :label="$t('tSelectManagers')"
             type="text"
@@ -29,8 +31,9 @@
               <!-- Card with search filter -->
               <v-card-title>
                 <v-text-field
+                    outlined
+                    class="text-field-class mr-6"
                     v-model="managerSearch"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -155,7 +158,7 @@
         <!-- Checkbox to show only active managers -->
         <v-checkbox
             v-model="filterActive"
-            class="ml-2"
+            class="mb-9 ml-2"
             hide-details
             :label="$t('lSeeActives2')"
             style="margin: 1%"
@@ -168,7 +171,7 @@
         <!--Button to search employees assigned to selected managers-->
 
         <v-btn
-            class="px-3 ma-3"
+            class=" ma-3 mb-8"
             hide-details
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
@@ -177,7 +180,7 @@
         </v-btn>
         <!--Button to export data-->
         <v-btn
-            class="px-3 ma-3"
+            class=" ma-3 mb-8"
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
@@ -190,7 +193,7 @@
       </v-card-title>
       <v-card v-model="managerExist">
         <!--Tabs for each manager's table-->
-        <v-tabs v-model="tab" show-arrows color="background2">
+        <v-tabs v-model="tab" v-if="show" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab
               v-for="n in menu"
@@ -221,8 +224,9 @@
                 <v-row style="align-items: center">
                   <!--Search field for each manager's table-->
                   <v-text-field
+                      outlined
+                      class="text-field-class ml-3"
                       v-model="empleadoSearch"
-                      class="mr-6"
                       append-icon="mdi-magnify"
                       :label="$t('lFilterEUCode')"
                       single-line
@@ -232,6 +236,7 @@
                   <v-spacer></v-spacer>
                   <!--Button to open the employee assignment modal-->
                   <v-btn
+                      class="ml-3"
                       :disabled="assignEmployeeButtonDisabled"
                       color="primary"
                       style="margin-right: 8px"
@@ -321,8 +326,9 @@
             </v-card-title>
             <v-card-title>
               <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
                   v-model="assignSearch"
-                  class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilterEUCode')"
                   single-line
@@ -492,6 +498,7 @@ export default {
           })
     },
     searchEmployeesAssigned2Manager(){
+      this.show=true
       let managerSelectedAux = []
       this.managerExist = true
       this.empleadosForEachManager = []

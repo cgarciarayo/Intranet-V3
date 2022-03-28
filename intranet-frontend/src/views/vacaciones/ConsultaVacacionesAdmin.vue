@@ -158,6 +158,8 @@
                 cols="6"
                 md="2">
               <v-autocomplete
+                  outlined
+                  class="text-field-class"
                   v-model="selectEstado"
                   :items="estadosArray"
                   item-text="estado"
