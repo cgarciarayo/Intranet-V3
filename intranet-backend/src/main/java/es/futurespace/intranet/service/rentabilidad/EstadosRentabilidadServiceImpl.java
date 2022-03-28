@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -280,7 +281,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      */
     @Override
     @Transactional(readOnly = true)
-    public RtEstadosRentabilidad getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException{
+    public EstadoRentabilidadDTO getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException{
 
         Integer userPermissions = this.checkPermissions2ReadEstadosRentailidad(idProyecto);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -291,7 +292,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
         }
 
-        return rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+        RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+
+        EstadoRentabilidadDTO estadoRentabilidadDTO = new EstadoRentabilidadDTO();
+
+        estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
+        estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial().doubleValue());
+        estadoRentabilidadDTO.setIdProyecto(estadosRentabilidad.getIdProyecto());
+        estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
+        estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
+
+        return estadoRentabilidadDTO;
     }
 
     /**

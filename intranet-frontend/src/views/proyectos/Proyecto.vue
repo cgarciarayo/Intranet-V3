@@ -557,7 +557,7 @@
                     <v-btn
                         right
                         color="primary"
-                        @click="workTeamDialog=true;"
+                        @click="showWorkTeamDialog"
                     >{{ $t('bAddWorkTeam') }}
                     </v-btn>
                   </v-row>
@@ -1389,6 +1389,14 @@ export default {
       this.workTeam = []
 
     },
+
+    showWorkTeamDialog() {
+      this.getAllWorkTeam()
+      this.workTeamDialog = true;
+
+
+    },
+
     saveWorkTeam() {
 
       this.workTeam = this.workTeamSelected
@@ -1693,7 +1701,6 @@ export default {
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllValidators()
-    this.getAllWorkTeam()
     this.dateNow()
     this.getOffersStatus()
     this.getSonsProjects()

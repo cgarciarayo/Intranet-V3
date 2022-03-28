@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.domain.Page;
@@ -24,6 +25,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     //obtiene el estado de rentabiludad de un proyecto por su id
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
     RtEstadosRentabilidad getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto);
+
 
     //Da de alta o modifica un estado de rentabilidad
     @Modifying(clearAutomatically = true)

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.dto.rentabilidad.CostePuestosDTO;
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TiposCalculoRentabilidadOnStartUpCache;
@@ -13,11 +14,13 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
+import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -360,6 +363,38 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         
         this.deleteEjecucionesList(ejecucionesList,userPermissions);
         
+    }
+
+    /**
+     * Método para consultar el coste por hora de cada puesto
+     * @throws IntranetException si el empleado no tiene permisos para guardar algún dato o si intenta guardar datos a
+     *                           pasado sin ser administrador
+     */
+    @Override
+    public CostePuestosDTO getCostePuestos() {
+        PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
+
+
+        try{
+
+        costePuestosDTO.setHorasPl(puestosCache.getCosteHoraByIdAux(PROJECT_LEADER.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasDesigner(puestosCache.getCosteHoraByIdAux(DESIGNER.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasDeveloper(puestosCache.getCosteHoraByIdAux(DEVELOPER.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasBecario(puestosCache.getCosteHoraByIdAux(BECARIO.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasAnalistaInteligencia(puestosCache.getCosteHoraByIdAux(ANALISTA_INTELIGENCIA.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasAnalistaJuniorInteligencia(puestosCache.getCosteHoraByIdAux(ANALISTA_JUNIOR.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasAnalistaDatos(puestosCache.getCosteHoraByIdAux(ANALISTA_DATOS.getIdPuesto()).doubleValue());
+        costePuestosDTO.setHorasAnalistaDatosJunior(puestosCache.getCosteHoraByIdAux(ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue());
+
+        }catch (NullPointerException e){
+            log.error("[{}] - Position can not be found or its cost is null",
+                    userLoggedIn);
+            throw e;
+        }
+        return costePuestosDTO;
     }
 
     /**

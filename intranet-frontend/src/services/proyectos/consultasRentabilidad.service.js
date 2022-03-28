@@ -11,6 +11,7 @@ export const consultasRentabilidadService = {
   getEstadosOfertaByIdProyecto,
   saveEstadosOferta,
   saveEjecuciones,
+  getCostePuestos,
 }
 
 function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
@@ -170,6 +171,17 @@ function saveEjecuciones(ejecucionesProyectoDTO){
     method: 'post',
     url: '/api/rentabilidad/saveEjecucionesProyecto',
     data: ejecucionesProyectoDTO,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getCostePuestos(){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/costePuestos',
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
