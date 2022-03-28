@@ -3,7 +3,7 @@
     <v-row align="center"  justify="center">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
         <div class="justify-lg-start">
-          <v-row  class="titleLogin mx-0" justify="center">
+          <v-row  class="titleLogin mx-5" justify="center">
             <h2 style="color: white">
               {{ $t('login.title') }}
             </h2>
@@ -11,18 +11,18 @@
               {{ $t('login.subtitle') }}
             </p>
           </v-row>
-            <v-row  class="justify-center mx-auto">
-              <v-card class=" box_im ma-10" flat>
-                <v-img
-                    :src="require('../assets/logo_fs_sinfondo.png')"
-                     max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
-                </v-img>
-              </v-card>
-            </v-row>
         </div>
         <v-div class="justify-end">
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
             <v-card class=" box mx-5 transparent" flat>
+              <v-row  class="justify-center mx-auto">
+                <v-card class=" box_im ma-10" flat>
+                  <v-img
+                      :src="require('../assets/logo_fs_sinfondo.png')"
+                      max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
+                  </v-img>
+                </v-card>
+              </v-row>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
                 <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
