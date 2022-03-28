@@ -61,18 +61,12 @@
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
                   </v-text-field>
                 </v-row>
-                <!-- Check de recordar contraseña
-                <v-row justify="left" class="justify-lg-start mx-10">
-                  <v-checkbox class="pa-0 ma-0"
-                              :label="$t('login.rememberMe')">
-                  </v-checkbox>
-                </v-row> -->
               </v-card-text>
               <v-card-actions>
                 <!-- default button -->
                 <v-row class="justify-center ma-0" >
                   <v-col cols="6">
-                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading">
+                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
                       {{ $t("bLogin") }}
                     </v-btn>
                   </v-col>
@@ -83,9 +77,6 @@
                   <v-row justify="center" class="px-3">
                     <v-col cols="12" sm="5" class="px-3">
                       <v-div style="color: white">{{$t("login.report")}}</v-div>
-                    </v-col>
-                    <v-col cols="12" sm="6" offset-sm="1" class="px-3" align="right">
-                      <v-div style="color: white">{{$t("login.changePassword")}}</v-div>
                     </v-col>
                   </v-row>
                 </v-card-actions>
@@ -181,7 +172,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(126deg, rgba(8,187,249,0.5) 92%, rgba(255,255,255,0.5) 99%),
+        linear-gradient(106deg, rgba(114,206,242,0.7) 93%, rgba(255,255,255,1) 100%),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
