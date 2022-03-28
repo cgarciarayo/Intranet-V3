@@ -28,6 +28,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -68,6 +70,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -100,6 +104,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="projectSelectedIds"
                   type="text" 
                   clearable
@@ -125,8 +131,10 @@
 
                 cols="12"
                 sm="6"
-                md="2">
+                md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                   :value="executionUnitSelectedIds"
                   type="text"
                   clearable
@@ -149,9 +157,10 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
           <v-btn
-              class="px-3 ma-3"
+              class=" mb-5"
               right
               @click="searchIAs"
               color="primary"
@@ -161,7 +170,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class="px-3 ma-3"
+                  class="ml-3 mb-5"
                   right
                   :loading="dialogLoadSpinner"
                   @click="confirmExport"

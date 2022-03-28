@@ -8,7 +8,8 @@
         <v-card-title>
 
 <!--          Filtro por unidades de ejecución-->
-              <v-text-field :value="unidadesEjecucionSelectedIds"
+              <v-text-field outlined
+                            class="text-field-class" :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"
                             :label="$t('lRoleFilterByEU')"
@@ -17,6 +18,8 @@
                             @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
               ></v-text-field>
               <UnidadesEjecucionSelector
+                  outlined
+                  class="text-field-class"
                   :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                   :unidadesSelected.sync="unidadesEjecucionSelected"
                   :unidades-ejecucion-list.sync="unidadesEjecucionList"
@@ -26,7 +29,9 @@
               >
               </UnidadesEjecucionSelector>
 <!--          Filtro por responsables técnico-->
-              <v-text-field v-if="rtFilterActive"
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-if="rtFilterActive"
                             :value="rtsSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"
@@ -47,7 +52,9 @@
               >
               </empleado-selector>
 <!--          Filtros por responsables comerciales-->
-              <v-text-field v-if="rcFilterActive"
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-if="rcFilterActive"
                             :value="rcsSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"

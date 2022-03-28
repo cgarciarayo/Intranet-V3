@@ -30,6 +30,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -69,6 +71,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -100,6 +104,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   type="text" clearable
@@ -125,6 +131,8 @@
                 sm="6"
                 md="2">
               <v-autocomplete
+                  outlined
+                  class="text-field-class"
                   v-model="selectEstado"
                   :items="estadosArray"
                   item-text="estado"
@@ -191,9 +199,10 @@
         <v-row>
           <div class="col">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 v-model="search"
                 v-if="employeesSelected"
-                class="mr-6"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
