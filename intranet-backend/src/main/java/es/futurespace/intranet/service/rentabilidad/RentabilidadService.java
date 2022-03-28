@@ -15,7 +15,7 @@ import java.util.List;
 
 public interface RentabilidadService {
 
-    void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
+    void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException;
 
     void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
                                                                  Double rentabilidadInicial,

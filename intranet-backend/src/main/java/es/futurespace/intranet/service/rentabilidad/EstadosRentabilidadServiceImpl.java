@@ -435,20 +435,26 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
 
-        //Si la distribución total es cero, dara un -infinito al hacer la división, asi que se tiene que controlar
-        if (distribucionTotal == 0){
-            rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
-                    estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
-                    null,userLoggedIdCia);
-            log.info("[{}] - Current/final rentability for project {} can not be calculated because total distribution = 0",
-                    userLoggedIn,idProyecto);
-        }else {
-            double rentabilidadActualFinal = (distribucionTotal-costeTotalProyecto)/distribucionTotal;
-            rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
-                    estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
-                    BigDecimal.valueOf(rentabilidadActualFinal),userLoggedIdCia);
-            log.info("[{}] - Current/final rentability = {} for project {}",userLoggedIn,rentabilidadActualFinal,idProyecto);
-        }
+            //Si la distribución total es cero, dara un -infinito al hacer la división, asi que se tiene que controlar
+            if (distribucionTotal == 0) {
+                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
+                        estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
+                        null, userLoggedIdCia);
+                log.info("[{}] - Current/final rentability for project {} can not be calculated because total distribution = 0",
+                        userLoggedIn, idProyecto);
+            } else {
+                double rentabilidadActualFinal = ((distribucionTotal - costeTotalProyecto) / distribucionTotal) * 100;
+                if(rentabilidadActualFinal < -200){
+                    throw new IllegalArgumentException("Rentability is too low");
+                }
+                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
+
+                        estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
+                        BigDecimal.valueOf(rentabilidadActualFinal), userLoggedIdCia);
+                log.info("[{}] - Current/final rentability = {} for project {}", userLoggedIn, rentabilidadActualFinal, idProyecto);
+            }
+
+
 
     }
 

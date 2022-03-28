@@ -183,14 +183,14 @@ public class RentabilidadController {
 
     @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO){
+    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
-            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO);
+            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO, valorOferta);
             return ResponseEntity.ok()
                     .body(1);
         }

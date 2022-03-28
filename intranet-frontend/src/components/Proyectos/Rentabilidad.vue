@@ -209,12 +209,12 @@
 
                     <div class="center" v-else-if="item.name === '% Rentabilidad' && header.value === 'totalProyecto'" >
                       {{isNaN(parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key])) ?
-                        null : ((parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",")}}
+                        null : ((parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
                     </div>
 
                     <div class="center" v-else-if="item.name === '% Rentabilidad'" >
                       {{isNaN(parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key])) ?
-                        null : ((parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",")}}
+                        null : ((parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
                     </div>
 
                     <div v-else>{{ item[header.value] }}</div>
@@ -234,7 +234,7 @@
         >
           {{ $t('bCancel') }}
         </v-btn>
-        <v-btn color="primary" @click="saveEstadosOferta(); saveEjecuciones();">{{ $t('bSave') }}</v-btn>
+        <v-btn color="primary" @click="saveEjecuciones()">{{ $t('bSave') }}</v-btn>
 
       </v-col>
     </v-card-actions>
@@ -415,8 +415,8 @@ const currentYear = new Date().getFullYear();
 
       saveEjecuciones() {
 
-        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
+          this.saveEstadosOferta();
 
         }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),

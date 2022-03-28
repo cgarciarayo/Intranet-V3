@@ -166,11 +166,14 @@ function saveEstadosOferta(estadoRentabilidadDTO){
   })
 }
 
-function saveEjecuciones(ejecucionesProyectoDTO){
+function saveEjecuciones(ejecucionesProyectoDTO, valorOferta){
   return AXIOS({
     method: 'post',
     url: '/api/rentabilidad/saveEjecucionesProyecto',
     data: ejecucionesProyectoDTO,
+    params: {
+      valorOferta: valorOferta,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

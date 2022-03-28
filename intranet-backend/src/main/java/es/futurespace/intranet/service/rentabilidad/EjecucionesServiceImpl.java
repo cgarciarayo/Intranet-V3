@@ -178,6 +178,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA);
         }
 
+
         PrProyectos proyecto = proyectoRepository.getProyectoById(ejecucionesProyectoDTO.getIdProyecto());
 
         if (!proyecto.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto())
@@ -822,12 +823,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        Integer idCiaRT = proyectoRepository.findIdCiaRTByidProyecto(idProyecto);
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
             log.info("[{}] - Employee has admin role and can update all execution data", userLoggedIn);
             return ROLE_ADMIN.getIdRol();
-        }else if (proyecto.getIdCiaRT().equals(empleadoLogged.getIdCiaEmpleado())){
+        }else if (idCiaRT.equals(empleadoLogged.getIdCiaEmpleado())){
             log.info("[{}] - Employee is RT of the project and can update all execution data", userLoggedIn);
             return ROLE_JEFE_PROYECTO.getIdRol();
         }
