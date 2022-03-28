@@ -1,7 +1,7 @@
 <template>
-    <v-card  v-if="open" class="barTool">
+    <v-card  v-if="open" tile>
     <v-card-text class="pa-0">
-      <v-list dense>
+      <v-list dense color="barTool">
         <v-list-item link>
           <v-list-item-icon class="icono_tema"><v-icon color="iconColor">mdi-note-edit-outline</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.activity") }}</v-list-item-title>

@@ -52,7 +52,7 @@
           </template>
           <span>{{$t('menu.tooltips.messages')}}</span>
         </v-tooltip>
-          <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y>
+          <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="285px">
             <template v-slot:activator="{ on:menu, attrs }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on:tooltip }">
