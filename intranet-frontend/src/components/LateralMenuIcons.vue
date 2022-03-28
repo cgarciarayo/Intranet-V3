@@ -2,7 +2,7 @@
   <!-- User's options -->
   <v-list>
     <!-- Menu mi espacio -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-trello</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.personalSpace.title") }}</v-list-item-title>
@@ -48,7 +48,7 @@
 
 
     <!-- Menu Herramientas -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white" no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-tools</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.tools.title") }}</v-list-item-title>
@@ -56,7 +56,7 @@
     </v-list-group>
 
     <!-- Mantenme informado -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white"  no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-text-box</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.news.title") }}</v-list-item-title>
@@ -96,7 +96,7 @@
     </v-list-group>
 
     <!-- Recursos humanos -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white"  no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-account-multiple-outline</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.rrhh.title") }}</v-list-item-title>
@@ -119,7 +119,7 @@
     </v-list-group>
 
     <!-- Sistemas -->
-    <v-list-group style="color:white" group no-action>
+    <v-list-group style="color:white"  no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-code-not-equal</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.system.title") }}</v-list-item-title>
@@ -140,7 +140,7 @@
 
 
   <!-- COMUNIDAD FUTURE -->
-    <v-list-item style="color:white" group no-action>
+    <v-list-item style="color:white"  no-action>
       <div>
         <v-list-item-icon class="mx-0" ><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon></v-list-item-icon>
         <v-list-item-title class="pt-0 mb-5 ml-1" v-if="!mini" style="color:white">{{ $t("menu.dividers.communityFuture") }}</v-list-item-title>
@@ -153,7 +153,7 @@
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.teamBuilding") }}</v-list-item-title>
       </v-list-item>
       <!-- RSC -->
-      <v-list-item style="color:white" group link>
+      <v-list-item style="color:white"  link>
           <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-earth</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.rsc") }}</v-list-item-title>
       </v-list-item>
@@ -163,7 +163,7 @@
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.innovation") }}</v-list-item-title>
       </v-list-item>
       <!-- Comunicación -->
-      <v-list-group style="color:white" group no-action>
+      <v-list-group style="color:white"  no-action>
         <template v-slot:activator>
           <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-wechat</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.communication.title") }}</v-list-item-title>
@@ -187,7 +187,7 @@
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.event") }}</v-list-item-title>
       </v-list-item>
       <!-- Formación -->
-      <v-list-group style="color:white" group no-action>
+      <v-list-group style="color:white"  no-action>
         <template v-slot:activator>
           <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-pencil-box-multiple-outline</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.training.title") }}</v-list-item-title>
@@ -209,7 +209,7 @@
 
 
     <!-- OTROS -->
-    <v-list-item style="color:white" group no-action>
+    <v-list-item style="color:white"  no-action>
       <div>
         <v-list-item-icon class="mx-0"><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white">mdi-circle-small</v-icon></v-list-item-icon>
         <v-list-item-title class="pt-0 mb-5 ml-1" v-if="!mini" style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
@@ -221,7 +221,7 @@
       <v-list-item-title class="pl-3" style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
     </v-list-item>
     <!-- Project Leader -->
-    <v-list-group style="color:white" group no-action v-if="isPL">
+    <v-list-group style="color:white"  no-action v-if="isPL">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-lightning-bolt-circle</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.projectLeader.title") }}</v-list-item-title>
@@ -251,7 +251,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Espacio Validadores -->
-    <v-list-group style="color:white" group no-action v-if="isValidator">
+    <v-list-group style="color:white"  no-action v-if="isValidator">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-beaker-check-outline</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.validatorsSpace.title") }}</v-list-item-title>
@@ -264,7 +264,7 @@
       </v-list-item>
     </v-list-group>
     <!-- Responsable comercial -->
-    <v-list-group style="color:white" group no-action  v-if="isRC">
+    <v-list-group style="color:white"  no-action  v-if="isRC">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-briefcase-variant</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.comercialResponsable.title") }}</v-list-item-title>
@@ -277,7 +277,7 @@
       </v-list-item>
     </v-list-group>
     <!-- Managers -->
-    <v-list-group style="color:white" group no-action v-if="isAdminQA">
+    <v-list-group style="color:white"  no-action v-if="isAdminQA">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-account-voice</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.managers.title") }}</v-list-item-title>
@@ -301,7 +301,7 @@
       </v-list-item>
     </v-list-group>
     <!-- Directores -->
-    <v-list-group style="color:white" group no-action v-if="isDirector">
+    <v-list-group style="color:white"  no-action v-if="isDirector">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-account-tie</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.directors.title") }}</v-list-item-title>
@@ -322,7 +322,7 @@
       </v-list-group>
     </v-list-group>
     <!-- RRHH y Administracion -->
-    <v-list-group style="color:white" group no-action v-if="isAdminQA || isAdmin">
+    <v-list-group style="color:white"  no-action v-if="isAdminQA || isAdmin">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-account-group-outline</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.others.administrationRrhh.title") }}</v-list-item-title>
@@ -409,7 +409,7 @@
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
-    <v-list-group style="color:white" group no-action v-if="isAdmin">
+    <v-list-group style="color:white"  no-action v-if="isAdmin">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-traffic-cone</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{$t("menu.others.maintenance.title") }}</v-list-item-title>
@@ -488,7 +488,7 @@ export default {
   props:{
     menu:{type: Array, required: true},
     mini: { type: Boolean },
-    user:{type:Array, required: true},
+    user:{type:Object, required: true},
     communications:{type:Object}
   },
   data () {
@@ -525,51 +525,51 @@ export default {
       this.$router.push('/intranet/inicio')
     },
     getDocumentation(){
-      for(let a=0;a< this.communications.length;a++){
-        if(this.communications[a].idDocumento===6){
-          this.vpn=this.communications[a].url
+      for(let a of this.communications){
+        if(a.idDocumento===6){
+          this.vpn=a.url
         }
-        if(this.communications[a].idDocumento === 7){
-          this.securityCertificate=this.communications[a].url
+        if(a.idDocumento === 7){
+          this.securityCertificate=a.url
         }
-        if(this.communications[a].idDocumento === 8){
-          this.certificateFuture=this.communications[a].url
+        if(a.idDocumento === 8){
+          this.certificateFuture=a.url
         }
-        if(this.communications[a].idDocumento===14){
-          this.calendarioMadrid=this.communications[a].url
+        if(a.idDocumento===14){
+          this.calendarioMadrid=a.url
         }
-        if(this.communications[a].idDocumento===2){
-          this.medidasConciliacionMadrid=this.communications[a].url
+        if(a.idDocumento===2){
+          this.medidasConciliacionMadrid=a.url
         }
-        if(this.communications[a].idDocumento===3){
-          this.plantillasPresentaciones=this.communications[a].url
+        if(a.idDocumento===3){
+          this.plantillasPresentaciones=a.url
         }
-        if(this.communications[a].idDocumento===5){
-          this.solicitudFormacion=this.communications[a].url
+        if(a.idDocumento===5){
+          this.solicitudFormacion=a.url
         }
       }
     },
     getRoles() {
-      for (let i=0;i< this.user.roles.length;i++) {
-        if (this.user.roles[i].nombre === "ROLE_ADMIN") {
+      for (let i of this.user.roles) {
+        if (i.nombre === "ROLE_ADMIN") {
           this.isAdmin = true
         }
-        if (this.user.roles[i].nombre === "ROLE_RESP_COMERCIAL") {
+        if (i.nombre === "ROLE_RESP_COMERCIAL") {
           this.isRC = true
         }
-        if (this.user.roles[i].nombre === "ROLE_VALIDADOR") {
+        if (i.nombre === "ROLE_VALIDADOR") {
           this.isValidator = true
         }
-        if (this.user.roles[i].nombre === "ROLE_COMUNICACION") {
+        if (i.nombre === "ROLE_COMUNICACION") {
           this.isComunicacion = true
         }
-        if (this.user.roles[i].nombre === "ROLE_ADMINIQA") {
+        if (i.nombre === "ROLE_ADMINIQA") {
           this.isAdminQA = true
         }
-        if (this.user.roles[i].nombre === "ROLE_DIRECTOR") {
+        if (i.nombre === "ROLE_DIRECTOR") {
           this.isDirector = true
         }
-        if (this.user.roles[i].nombre === "ROLE_JEFE_PROYECTO") {
+        if (i.nombre === "ROLE_JEFE_PROYECTO") {
           this.isPL = true
         }
       }

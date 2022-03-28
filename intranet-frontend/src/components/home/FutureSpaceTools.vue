@@ -1,12 +1,15 @@
 <template>
-  <div id="fst" class="mt-1">
-    <v-row>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+    <v-card class="my-6 pl-6" elevation="4" tile color="background2">
+      <v-row>
+          <h2 class="pl-6 py-3"><span>Work</span><span> Space </span></h2></v-row>
+        <v-row>
+          <p class="px-6">Todas tus herramientas de trabajo en un solo clik</p>
+        </v-row>
+      <v-row justify="center cardsStyle">
+        <v-card class="my-3 px-15 mx-6" color="background3">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                       <span
                           v-bind="attrs"
                           v-on="on"
@@ -18,18 +21,17 @@
                   style="width: 50px; height: 50px">
                 </v-img>
               </span>
-            </template>
-            <span>Ir a Jenkins</span>
-          </v-tooltip>
-        </v-col>
-      </div>
+              </template>
+              <span>Ir a Jenkins</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
 
-      <v-spacer></v-spacer>
-
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+<!--
+        <v-card class="my-3 px-15 mx-6">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
               <span
                   v-bind="attrs"
                   v-on="on"
@@ -41,16 +43,16 @@
                     style="width: 50px; height: 50px">
                 </v-img>
               </span>
-            </template>
-            <span>Ir a Mantis</span>
-          </v-tooltip>
-        </v-col>
-      </div>
-      <v-spacer></v-spacer>
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+              </template>
+              <span>Ir a Mantis</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
+-->
+        <v-card class="my-3 px-15 mx-6" color="background3">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                       <span
                           v-bind="attrs"
                           v-on="on"
@@ -62,16 +64,15 @@
                   style="width: 50px; height: 50px">
               </v-img>
               </span>
-            </template>
-            <span>Ir a Wekan</span>
-          </v-tooltip>
-        </v-col>
-      </div>
-      <v-spacer></v-spacer>
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+              </template>
+              <span>Ir a Wekan</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
+        <v-card class="my-3 px-15 mx-6" color="background3">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                       <span
                           v-bind="attrs"
                           v-on="on"
@@ -83,16 +84,15 @@
                 style="width: 50px; height: 50px">
             </v-img>
              </span>
-            </template>
-            <span>Ir a Nexus</span>
-          </v-tooltip>
-        </v-col>
-      </div>
-      <v-spacer></v-spacer>
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+              </template>
+              <span>Ir a Nexus</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
+        <v-card class="my-3 px-15 mx-6" color="background3">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                       <span
                           v-bind="attrs"
                           v-on="on"
@@ -103,16 +103,15 @@
                   :src="require('@/assets/future_space_tools_icons/sonarqube.svg')"
                   style="width: 50px; height: 50px">
               </v-img>              </span>
-            </template>
-            <span>Ir a SonarQube</span>
-          </v-tooltip>
-        </v-col>
-      </div>
-      <v-spacer></v-spacer>
-      <div align="center">
-        <v-col cols="auto" v-show="!sinTT">
-          <v-tooltip bottom>
-            <template v-slot:activator="{ on, attrs }">
+              </template>
+              <span>Ir a SonarQube</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
+        <v-card class="my-3 px-15 mx-6">
+          <v-col cols="auto" v-show="!sinTT">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                       <span
                           v-bind="attrs"
                           v-on="on"
@@ -124,15 +123,13 @@
                   style="width: 50px; height: 50px">
               </v-img>
               </span>
-            </template>
-            <span>Ir a Gitlab</span>
-          </v-tooltip>
-        </v-col>
-      </div>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-    </v-row>
-  </div>
+              </template>
+              <span>Ir a Gitlab</span>
+            </v-tooltip>
+          </v-col>
+        </v-card>
+      </v-row>
+    </v-card>
 </template>
 
 <script>
@@ -160,6 +157,9 @@ export default {
 }
 .social-network-icon :hover{
   cursor: pointer;
+}
+.cardsStyle{
+  padding-bottom: 30px;
 }
 
 </style>
