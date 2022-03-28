@@ -62,7 +62,7 @@
              </template>
             <span class="ma-0 pa-0">
               <v-data-table dense
-                            class="mx-0 my-0 elevation-1 pa-0"
+                            class="elevation-1"
                             hide-default-footer
                             :headers="headers"
                             :items="intervalosPausa">
@@ -375,6 +375,7 @@ export default {
 }
 .v-tooltip__content {
   opacity: 1 !important;
+  font-size: 14px !important;
 }
 
 </style>
