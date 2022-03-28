@@ -1,9 +1,9 @@
 <template>
     <v-card  width="475px" class="py-0 flex flex-column overflow-y-auto mainMenuScrollBarSigning" max-height="400px" max-width="350px">
-        <v-list dense>
+        <v-list dense color="barTool">
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="green" input-value="false" inset>
+            <v-switch color="green" input-value="false" inset dense class="pa-0">
             </v-switch>
           </v-list-item>
           <v-divider class="py-2"></v-divider>
@@ -55,7 +55,20 @@
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
-
+          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" >
+            <v-tooltip  left color="barTool" max-width="250px" class="ma-0 pa-0">
+           <template v-slot:activator="{ on, attrs }">
+                <v-list-item-title v-bind="attrs" v-on="on">{{ $t('menu.signingMenu.listConnectionPaused') }} </v-list-item-title>
+             </template>
+            <span class="ma-0 pa-0">
+              <v-data-table dense
+                            class="mx-0 my-0 elevation-1 pa-0"
+                            hide-default-footer
+                            :headers="headers"
+                            :items="intervalosPausa">
+              </v-data-table></span>
+            </v-tooltip>
+          </v-list-item>
           <v-divider  class="py-2"></v-divider>
           <v-list-item>
             <v-row>
@@ -110,13 +123,9 @@ export default {
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
       headers:[
-        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start'},
-        { text: this.$t('lEndPause'), value: 'fechaFin'  }
+        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start', with:'45%' ,filterable: false, sortable:false},
+        { text: this.$t('lEndPause'), value: 'fechaFin',with:'55%',filterable: false,sortable:false }
       ],
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, { text: this.$t('lAll'), value: -1 }]
-      },
     }
   },
   methods:{
@@ -361,8 +370,11 @@ export default {
 
 <style lang="scss">
 
-.v-data-table .v-data-table__wrapper table thead tr th {
+.v-data-table .v-data-table-header tr th {
   font-size: 14px !important;
+}
+.v-tooltip__content {
+  opacity: 1 !important;
 }
 
 </style>

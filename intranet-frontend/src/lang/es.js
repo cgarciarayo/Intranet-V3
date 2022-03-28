@@ -758,11 +758,9 @@ const messages = {
     },
     //login
     login:{
-      rememberMe:'Recordar contraseña',
         report:'¿Tiene algún incidente?',
-        changePassword:'¿Ha olvidado la contraseña?',
-        title:'Lets get started now!',
-        subtitle:'Inicia sesión con tu correo personal de Future Space para acceder a la intranet'
+        title:'¡Bienvenido a la intranet!',
+        subtitle:'Inicia sesión con tu correo personal de Future Space para acceder'
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
