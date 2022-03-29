@@ -136,31 +136,31 @@
                 <td v-for="(header,i) in headers" :key="i">
 
                   <div v-if="header.value == 'L'">
-                    <v-chip id="sumTotalL" color="primary" dark>{{sumaColumnaL(items)}}</v-chip>
+                    <v-chip id="sumTotalL" :color="colorL(items)" dark>{{sumaColumnaL(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'M'">
-                    <v-chip id="sumTotalM" color="primary" dark>{{sumaColumnaM(items)}}</v-chip>
+                    <v-chip id="sumTotalM" :color="colorM(items)" dark>{{sumaColumnaM(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'X'">
-                    <v-chip id="sumTotalX" color="primary" dark>{{sumaColumnaX(items)}}</v-chip>
+                    <v-chip id="sumTotalX" :color="colorX(items)" dark>{{sumaColumnaX(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'J'">
-                    <v-chip id="sumTotalJ" color="primary" dark>{{sumaColumnaJ(items)}}</v-chip>
+                    <v-chip id="sumTotalJ" :color="colorJ(items)" dark>{{sumaColumnaJ(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'V'">
-                    <v-chip id="sumTotalV" color="primary" dark>{{sumaColumnaV(items)}}</v-chip>
+                    <v-chip id="sumTotalV" :color="colorV(items)" dark>{{sumaColumnaV(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'S'">
-                    <v-chip id="sumTotalS" color="primary" dark>{{sumaColumnaS(items)}}</v-chip>
+                    <v-chip id="sumTotalS" :color="colorS(items)" dark>{{sumaColumnaS(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'D'">
-                    <v-chip id="sumTotalD" color="primary" dark>{{sumaColumnaD(items)}}</v-chip>
+                    <v-chip id="sumTotalD" :color="colorD(items)" dark>{{sumaColumnaD(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'total'">
@@ -341,35 +341,35 @@
               <td v-for="(header,i) in headers" :key="i">
 
                 <div v-if="header.value == 'L'">
-                  <v-chip color="primary" dark>{{sumaColumnaL(items)}}</v-chip>
+                  <v-chip :color="colorL(items)" dark>{{sumaColumnaL(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'M'">
-                  <v-chip color="primary" dark>{{sumaColumnaM(items)}}</v-chip>
+                  <v-chip :color="colorM(items)" dark>{{sumaColumnaM(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'X'">
-                  <v-chip color="primary" dark>{{sumaColumnaX(items)}}</v-chip>
+                  <v-chip :color="colorX(items)" dark>{{sumaColumnaX(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'J'">
-                  <v-chip color="primary" dark>{{sumaColumnaJ(items)}}</v-chip>
+                  <v-chip :color="colorJ(items)" dark>{{sumaColumnaJ(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'V'">
-                  <v-chip color="primary" dark>{{sumaColumnaV(items)}}</v-chip>
+                  <v-chip :color="colorV(items)" dark>{{sumaColumnaV(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'S'">
-                  <v-chip color="primary" dark>{{sumaColumnaS(items)}}</v-chip>
+                  <v-chip :color="colorS(items)" dark>{{sumaColumnaS(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'D'">
-                  <v-chip color="primary" dark>{{sumaColumnaD(items)}}</v-chip>
+                  <v-chip :color="colorD(items)" dark>{{sumaColumnaD(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'total'">
-                  <v-chip color="error" dark>{{sumaColumnaT(items)}}</v-chip>
+                  <v-chip color="indigo darken-4" dark>{{sumaColumnaT(items)}}</v-chip>
                 </div>
 
                 <div v-else>
@@ -430,6 +430,13 @@
             color="error"
         >
           {{ $t('e1106') }}
+        </v-snackbar>
+        <v-snackbar
+            v-model="alertHorasSaveIA"
+            :timeout="3000"
+            color="error"
+        >
+          {{ $t('e1107') }}
         </v-snackbar>
       </v-card-title>
     </v-card>
@@ -521,7 +528,8 @@ export default {
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ],
-      alertSaveIA: false
+      alertSaveIA: false,
+      alertHorasSaveIA: false,
     }
   },
   computed: {
@@ -614,6 +622,11 @@ export default {
           row.actividadNull = true
         }
       })
+      if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
+        this.alertHorasSaveIA = true
+        return
+      }
       if (this.alertSaveIA) {
         return
       }
@@ -975,12 +988,30 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
+    colorL(items) {
+      let suma = parseFloat(this.sumaColumnaL(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
+    },
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.M.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    colorM(items) {
+      let suma = parseFloat(this.sumaColumnaM(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
     },
     sumaColumnaX (items) {
       let suma = 0
@@ -989,12 +1020,30 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
+    colorX(items) {
+      let suma = parseFloat(this.sumaColumnaX(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
+    },
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.J.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    colorJ(items) {
+      let suma = parseFloat(this.sumaColumnaJ(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
     },
     sumaColumnaV (items) {
       let suma = 0
@@ -1003,6 +1052,15 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
+    colorV(items) {
+      let suma = parseFloat(this.sumaColumnaV(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
+    },
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
@@ -1010,12 +1068,31 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
+    colorS(items) {
+      let suma = parseFloat(this.sumaColumnaS(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        return "primary"
+      }
+    },
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.D.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    colorD(items) {
+      let suma = parseFloat(this.sumaColumnaD(items).toString().replace(",","."))
+      if (suma > 24) {
+        return "error"
+      }
+      else {
+        console.log(suma)
+        return "primary"
+      }
     },
     sumaColumnaT (items) {
       let suma = 0

@@ -405,12 +405,30 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
 
         // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
-        Date fechaActual = new Date(new java.util.Date().getTime());
-        if (!fechaActual.after(imputacionActividadDTO.getFechaInicio()) || !fechaActual.before(imputacionActividadDTO.getFechaFin())) {
-            throw new IntranetException(SecurityUtils.getCurrentUserLogin() +
-                    " fechaInicio: " + imputacionActividadDTO.getFechaInicio() + " fechaActual: " + fechaActual +
+        // Get calendar set to current date and time
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesActual = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoActual = new Date(c.getTime().getTime());
+        c.add(Calendar.DATE, -7);
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesAnterior = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoAnterior = new Date(c.getTime().getTime());
+
+        log.info("Lunes actual: " + lunesActual + " Domingo actual: " + domingoActual);
+        log.info("Lunes anterior: " + lunesAnterior + " Domingo anterior: " + domingoAnterior);
+        log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+
+        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))
+                && !(imputacionActividadDTO.getFechaInicio().toString().equals(lunesAnterior.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoAnterior.toString()))) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                    " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
                     " fechaFin: " + imputacionActividadDTO.getFechaFin());
         }
+
+
 
         // Comprueba que el estado existe en la base de datos
         if (!ctEstadosImputacionesRepository.findById(imputacionActividadDTO.getIdEstado()).isPresent()) {
