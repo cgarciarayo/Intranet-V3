@@ -1,5 +1,5 @@
 <template>
-    <v-card  width="475px" class="py-0 flex flex-column overflow-y-auto mainMenuScrollBarSigning" max-height="400px" max-width="350px">
+    <v-card  class="py-0 flex flex-column overflow-y-auto SigningScrollBar" max-height="400px" max-width="350px">
         <v-list dense color="barTool">
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
@@ -55,21 +55,17 @@
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
-          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" >
-            <v-tooltip  left color="barTool" max-width="250px" class="ma-0 pa-0">
-           <template v-slot:activator="{ on, attrs }">
-                <v-list-item-title v-bind="attrs" v-on="on">{{ $t('menu.signingMenu.listConnectionPaused') }} </v-list-item-title>
-             </template>
-            <span class="ma-0 pa-0">
-              <v-data-table dense
-                            class="elevation-1"
-                            hide-default-footer
-                            :headers="headers"
-                            :items="intervalosPausa">
-              </v-data-table></span>
-            </v-tooltip>
+          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="px-4" >
+                  <v-list-item-title align="right" >
+                    <v-data-table dense item-key="name"
+                                  class="mx-0"
+                                  hide-default-footer
+                                  :headers="headers"
+                                  :items="intervalosPausa"  >
+                    </v-data-table>
+                  </v-list-item-title>
           </v-list-item>
-          <v-divider  class="py-2"></v-divider>
+          <v-divider  class="py-2 my-2"></v-divider>
           <v-list-item>
             <v-row>
               <v-col>
@@ -123,8 +119,8 @@ export default {
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
       headers:[
-        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start', with:'45%' ,filterable: false, sortable:false},
-        { text: this.$t('lEndPause'), value: 'fechaFin',with:'55%',filterable: false,sortable:false }
+        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start',filterable: false, sortable:false},
+        { text: this.$t('lEndPause'), value: 'fechaFin',filterable: false,sortable:false }
       ],
     }
   },
@@ -370,11 +366,10 @@ export default {
 
 <style lang="scss">
 
-.v-data-table .v-data-table-header tr th {
-  font-size: 14px !important;
+.v-data-table  .v-data-table__wrapper table thead tr th:nth-of-type(1){
+    font-size: 14px !important;
 }
-.v-tooltip__content {
-  opacity: 1 !important;
+.v-data-table  .v-data-table__wrapper table thead tr th:nth-of-type(2){
   font-size: 14px !important;
 }
 
