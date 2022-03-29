@@ -1,24 +1,30 @@
 <template>
   <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0" color="background2">
-
     <v-row>
-      <v-card>
-
-      </v-card>
-      <v-col>
-        <h2 class="pl-6 py-3">
-          <span>Future</span><span> Comunica</span>
-        </h2>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col class="text-right" id="explore">
-        <h3 class="pa-6 py-3">
-          <a :class="{link__dark: isDark, link__light: !isDark}"
-              style="text-decoration-line: initial;"
-             href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
-        </h3>
-      </v-col>
+      <h2 class="pl-6 py-3 mx-5" ><span>Blog </span><span>Future</span><span> Comunica </span></h2></v-row>
+    <v-row>
+      <p class="pl-6 mx-5">No te pierdas las últimas noticias sobre Future</p>
+    </v-row>
+    <v-row justify="center" class="pl-6 pr-6">
+      <v-tabs class="rounded-lg">
+        <v-tab v-for="item in menuComunications" :key="item.title" class="px-3 mx-3">
+          {{item.title}}
+        </v-tab>
+        <v-spacer></v-spacer>
+        <v-menu offset-y bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
+              <v-icon>mdi-dots-vertical</v-icon>
+            </v-btn>
+          </template>
+          <v-list>
+            <v-list-item link href="http://comunicacionesprueba.futurespace.es/" target="_blank">
+                <v-list-item-icon><v-icon color="iconColor">mdi-note-edit</v-icon></v-list-item-icon>
+                <v-list-item-title>Ir a Future Comunica</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </v-tabs>
     </v-row>
     <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
     <div class="ma-3">
@@ -43,8 +49,8 @@
                 </v-card-text>
                 <v-divider class="mx-3"></v-divider>
                 <div class="pa-2 text-center">
-                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.author }} &bull;</a>
-                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.date.split('-').reverse().join('-') }}</a>
+                  <a> {{ key.author }} &bull;</a>
+                  <a> {{ key.date.split('-').reverse().join('-') }}</a>
                 </div>
               </v-card>
             </v-col>
@@ -63,6 +69,14 @@ export default {
   data () {
     return {
       communications: [],
+      menuComunications:[
+        {title:'INICIO'},
+        {title:'RRHH'},
+        {title:'Sistemas'},
+        {title:'TeamBuilding'},
+        {title:'RSC'},
+        {title:'Innovación'},
+      ]
     }
   },
   mounted () {
@@ -74,28 +88,15 @@ export default {
         .catch((error) => {
           console.log(error)
         })
-  },
-  computed:{
-    isDark(){
-      return this.$vuetify.theme.dark
-    }
   }
-
 }
 </script>
-<style scoped>
+<style lang="scss">
 #card-title {
   min-height: 56px;
 }
 #card {
   border-radius:5px;
-}
-
-.link__light{
-  color: #024482;
-}
-.link__dark{
-  color: white;
 }
 
 </style>

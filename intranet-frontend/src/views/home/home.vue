@@ -5,10 +5,10 @@
     </div> -->
     <future-space-tools></future-space-tools>
     <v-row>
-      <v-col cols="12" lg="3">
+      <!--<v-col cols="12" lg="3">
         <information-of-interest></information-of-interest>
-      </v-col>
-      <v-col  lg="9">
+      </v-col> -->
+      <v-col  lg="12">
         <future-comunica></future-comunica>
       </v-col>
     </v-row>
@@ -36,7 +36,6 @@ import futureComunica from '@/components/home/internal_comunications/FutureComun
 import futureSpaceTools from '@/components/home/FutureSpaceTools.vue'
 import futureBites from '@/components/home/public_comunications/FutureBites.vue'
 import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
-import informationOfInterest from '@/components/home/internal_comunications/InformationOfInterest.vue'
 
 export default {
   name: 'homeView',
@@ -47,7 +46,6 @@ export default {
     futureSpaceTools,
     futureBites,
     moreAboutUs,
-    informationOfInterest,
   }
 
 }
