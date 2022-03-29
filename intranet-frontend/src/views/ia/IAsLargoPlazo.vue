@@ -144,7 +144,8 @@
           </template>
 
           <template v-slot:[`item.actividad`]="{ item }">
-            <v-select dense hide-details
+            <v-select outlined class="v-selector-class"
+                dense hide-details
                       v-model="item.actividad"
                       :items="item.activities"
                       item-text="nombre"

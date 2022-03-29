@@ -46,6 +46,7 @@ $warning-button-mouse-over: #f8bc72;
 
 $normal-font-size-button:12px;
 
+
 /*Colours are defined as global variables*/
 // :root {
   /*For buttons*/
@@ -196,8 +197,12 @@ status*/
 .theme--dark.v-application {
   background-color: $backgroundDark1;
 
-  .v-slide-group__wrapper {
-    background-color: $backgroundDark2;
+  .theme--dak.v-application .v-slide-group__wrapper {
+    background-color: $backgroundDark3;
+  }
+
+  .primary--text {
+  color: white !important;
   }
 
   .theme--dark.v-card {
@@ -225,6 +230,10 @@ status*/
 
   .theme--light.v-application .v-slide-group__wrapper {
     background-color: $backgroundLight3;
+  }
+
+  .primary--text {
+    color: $blueGrad1 !important;
   }
 
   .theme--light.v-card {
@@ -439,7 +448,7 @@ status*/
   font-size: 13px;
 
   .v-select__selections{
-    padding: 0px 0px !important;
+    padding: 0px 2px !important;
   }
 
   .v-input__append-inner {
@@ -536,10 +545,70 @@ status*/
   }
 }
 
-.v-application a {
-  color: $blueGrad1;
+.scrollBarHorizontal{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: $backgroundLight2;
+      border-radius: 20px;
+      width: 12px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: $primaryColor;
+      border-radius: 30px;
+    }
+  }
 }
 
 .rightShadow {
   box-shadow: 3px 0 10px 8px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12)!important;
 }
+
+
+.menuMovil {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .menuMovil {
+    display: block;
+  }logOut{
+     display: block;
+   }
+  notifications_btn{
+    display: block;
+  }
+  messages_btn{
+    display:block;
+  }
+  signing_btn{
+    display:block;
+  }
+  avatar_icon{
+    display:block;
+  }
+
+
+
+  .logOut{
+    display: none;
+  }
+  .notifications_btn{
+    display: none;
+  }
+  .messages_btn{
+    display:none;
+  }
+  .signing_btn{
+    display:none;
+  }
+  .avatar_icon{
+    display:none;
+  }
+
+}
+
+
+

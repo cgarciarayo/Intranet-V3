@@ -237,7 +237,8 @@
             v-if="dateSelected"
             :headers=headersFinal
             :items="value"
-            class="fluid-table"
+            class="fluid-table scrollBarHorizontal"
+            :class="{fluid_table_dark: isDark, fluid_table_light: !isDark}"
         >
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
@@ -526,6 +527,9 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
 
     headersFinal() {
       let header = []
@@ -534,13 +538,15 @@ export default {
         value: 'idProyecto',
         width: '100',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(p)
       let q = {
         text: 'Empleado',
         value: 'empleados',
         width: '220',
-        align: 'left'
+        align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(q)
       let r = {
@@ -548,6 +554,7 @@ export default {
         value: 'unidadEjecucion',
         width: '220',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(r)
       let a = {
@@ -555,6 +562,7 @@ export default {
         value: 'actividad',
         width: '220',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(a)
       let s = {
@@ -562,6 +570,7 @@ export default {
         value: 'total',
         width: '80',
         align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -635,64 +644,112 @@ export default {
 }
 </script>
 <style scoped>
-.fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
+
+.fluid-table table  thead tr th:nth-of-type(1) {
+
   position: sticky;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
   position: sticky;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
   position: sticky;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
   position: sticky;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
   position: sticky;
   left: 760px;
 }
-td.headcol:nth-of-type(1) {
+
+
+
+.fluid_table_dark td.headcol:nth-of-type(1) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 0;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(2) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 100px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(3) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 320px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(4) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 540px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(5) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 760px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(1) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 0px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(2) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 760px;
+}
+
+
+
+
+ .fluid_table_light td.headcol:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0;
 }
-td.headcol:nth-of-type(2) {
+.fluid_table_light td.headcol:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 100px;
 }
-td.headcol:nth-of-type(3) {
+.fluid_table_light td.headcol:nth-of-type(3) {
   background-color: white;
   position: sticky;
   left: 320px;
 }
-td.headcol:nth-of-type(4) {
+.fluid_table_light td.headcol:nth-of-type(4) {
   background-color: white;
   position: sticky;
   left: 540px;
 }
-td.headcol:nth-of-type(5) {
+.fluid_table_light td.headcol:nth-of-type(5) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
-tr.totalcol td:nth-of-type(1) {
+.fluid_table_light tr.totalcol td:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0px;
 }
-tr.totalcol td:nth-of-type(2) {
+.fluid_table_light tr.totalcol td:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
+
+
+
 </style>

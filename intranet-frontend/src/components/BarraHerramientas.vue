@@ -31,7 +31,7 @@
       <v-toolbar-items class="mx-2">
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon v-bind="attrs"
+            <v-btn class="notifications_btn" icon v-bind="attrs"
                    v-on="on">
               <v-badge bordered color="green" dot
                        offset-x="10" offset-y="10">
@@ -43,7 +43,7 @@
         </v-tooltip>
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon v-bind="attrs" v-on="on">
+            <v-btn class="messages_btn" icon v-bind="attrs" v-on="on">
               <v-badge bordered color="green" dot
                        offset-x="10" offset-y="10">
                 <v-icon>mdi-email-outline</v-icon>
@@ -56,7 +56,7 @@
             <template v-slot:activator="{ on:menu, attrs }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on:tooltip }">
-                  <v-btn icon v-bind="attrs" v-on="{...tooltip,...menu}">
+                  <v-btn class="signing_btn" icon v-bind="attrs" v-on="{...tooltip,...menu}">
                     <v-icon>mdi-history</v-icon>
                   </v-btn>
                 </template>
@@ -66,13 +66,13 @@
             <fichaje-menu :user="user"></fichaje-menu>
           </v-menu>
         <v-divider  class="mx-4" vertical></v-divider>
-        <v-div max-height="30px" class="px-0 justify-end" max-width="800px" style="margin-bottom: 10px">
+        <v-div max-height="30px" class="px-0 justify-end avatar_icon" max-width="800px" style="margin-bottom: 10px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
             <template v-slot:activator="{ on, attrs }">
               <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on" @click="openMyAccount">
                 <v-list-item-avatar left class="mx-0 px-0">
                   <v-badge bordered bottom color="green" dot offset-x="10" offset-y="10">
-                      <v-icon large>mdi-account</v-icon>
+                      <v-icon large @click="openMyAccount">mdi-account</v-icon>
                   </v-badge>
                 </v-list-item-avatar>
                 <v-list-item-content style="max-width:250px" class="userData">
@@ -86,14 +86,55 @@
         </v-div>
         <v-tooltip bottom class="text-no-wrap">
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon @click="logout()" v-bind="attrs" v-on="on">
+            <v-btn class="logOut" icon @click="logout()" v-bind="attrs" v-on="on">
               <v-icon>mdi-logout-variant</v-icon>
             </v-btn>
           </template>
           <span>{{$t('menu.tooltips.logOut')}}</span>
         </v-tooltip>
+
+        <v-menu >
+          <template v-slot:activator="{ on: menu, attrs }">
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on: tooltip }">
+                <v-btn v-bind="attrs"
+                       v-on="{ ...tooltip, ...menu}"
+                       class="menuMovil"
+                       >
+                <v-icon>
+                  mdi-dots-vertical
+                </v-icon>
+                </v-btn>
+
+
+              </template>
+            </v-tooltip>
+          </template>
+          <v-list>
+            <v-list-item
+                v-for="(item, index) in menuMovil"
+                :key="index"
+            >
+              <v-list-item-title>{{ item.title }}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+
       </v-toolbar-items>
+
+
     </v-app-bar>
+
+
+
+    <v-toolbar-items bottom >
+      <template v-slot:activator="{ on, attrs }">
+        <v-btn icon class="menuMovil" v-bind="attrs" v-on="on">
+          <v-icon>mdi-dots-vertical</v-icon>
+        </v-btn>
+      </template>
+      <span>{{$t('menu.tooltips.logOut')}}</span>
+    </v-toolbar-items>
   </v-div>
 </template>
 
@@ -115,7 +156,12 @@ export default {
     return {
       themeSwitch: false,
       isMyAccountOpened:false,
-      isOpenSigning:false
+      isOpenSigning:false,
+
+      menuMovil: [
+        {title: "Perfil" },
+        {title: "Fichaje"},
+      ]
     }
   },
   computed:{

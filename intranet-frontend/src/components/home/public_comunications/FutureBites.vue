@@ -9,9 +9,9 @@
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
         <h3 class="pa-6">
-          <a style="text-decoration-line: initial;"
+          <a :class="{link__dark: isDark, link__light: !isDark}" style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span :class="{link__dark: isDark, link__light: !isDark}" class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
@@ -38,8 +38,8 @@
                 </v-card-text>
                 <v-divider class="mx-3"></v-divider>
                 <div class="pa-2 text-center">
-                  <a> {{ key.author }} &bull;</a>
-                  <a> {{ key.date.split('-').reverse().join('-') }} </a>
+                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.author }} &bull;</a>
+                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.date.split('-').reverse().join('-') }} </a>
                 </div>
               </v-card>
             </v-col>
@@ -69,6 +69,11 @@ export default {
         .catch((error) => {
           console.log(error)
         })
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
   }
 }
 </script>
@@ -88,6 +93,12 @@ a {
 }
 #card {
   border-radius:5px;
+}
+.link__light{
+  color: #024482;
+}
+.link__dark{
+  color: white;
 }
 
 </style>
