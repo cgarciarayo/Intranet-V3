@@ -8,7 +8,7 @@
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h2>{{this.pageTitleFinal}}</h2>
+          <h2>{{ this.pageTitleFinal }}</h2>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -107,11 +107,12 @@ export default {
       esAdmin: false,
       esRC: false,
       esDirector: false,
+      esValidador: false,
 
       elements: [],
       proyectos: [{}],
       selectedProyecto: [],
-      defaultProyecto: [{}],
+      afterSelectionProyecto: [{}],
       emptySelection: [{}],
       search: '',
       filterActive: true,
@@ -121,12 +122,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '30%' },
-       // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lState'), value: 'estadoProyecto.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '30%'},
+        // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'start', sortable: true, filterable: true, width: '20%'},
       ],
     }
   },
@@ -162,33 +163,49 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
-    cancel(){
+    retrieveProyectosByValidador() {
+      gestionProyectosService.getProjectsByIdValidador(this.usserLoggedIn.idCiaEmpleado)
+          .then(response => {
+            this.elements = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    cancel() {
       this.$emit('cancel')
+      this.selectedProyecto = this.afterSelectionProyecto
+    },
+    save() {
+      this.$emit('save', this.selectedProyecto)
+      this.afterSelectionProyecto = this.selectedProyecto
       this.selectedProyecto = this.emptySelection
     },
-    save(){
-      this.$emit('save', this.selectedProyecto)
-      // this.selectedProyecto = this.emptySelection
-    },
-    checkView(){
-      
-      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL'){
-          if(this.esAdmin){
-            this.retrieveProyectos()
-          }else if(this.esRT){
-            this.retrieveProyectosByRT()
-          }
-      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad' || this.$route.name === 'consultaRC'){
-            if(this.esRC){
-              this.retrieveProyectosByRC()
-          }
-      }else if(this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad'){
-            if(this.esRT) {
-              this.retrieveProyectosByRT()
-            }
-      }else if(this.$route.name === 'consultasProyectosDirectorRentabilidad'){
-        if(this.esDirector)
+    checkView() {
+
+      if (this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL') {
+        if (this.esAdmin) {
+          this.retrieveProyectos()
+        } else if (this.esRT) {
+          this.retrieveProyectosByRT()
+        }
+      } else if (this.$route.name === 'consultasProyectosResponsableComercialRentabilidad') {
+        if (this.esRC) {
+          this.retrieveProyectosByRC()
+        }
+      } else if (this.$route.name === 'consultaValidador') {
+        if (this.esAdmin) {
+          this.retrieveProyectos()
+        } else if (this.esValidador) {
+          this.retrieveProyectosByValidador()
+        }
+      } else if (this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad') {
+        if (this.esRT) {
+          this.retrieveProyectosByRT()
+        }
+      } else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
+        if (this.esDirector)
           this.elements = this.proyectosList
       }else{
         this.retrieveProyectos()
@@ -214,6 +231,8 @@ export default {
           this.esRT= true
         }else if(this.rolesEmployee[i].idRol===7){ //rol de RC
           this.esRC = true
+        } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
+          this.esValidador = true
         }
       }
     },
@@ -236,13 +255,15 @@ export default {
       this.elements = this.proyectosList
     }
   },
-  mounted () {
-    this.selectedProyecto = this.proyectoSelected
-    if (this.proyectosList==null){
-      this.retrieveProyectos()
-    }else {
-      this.elements=this.proyectosList
-    }
+  mounted() {
+    // this.selectedProyecto = this.proyectoSelected
+    // if (this.proyectosList == null) {
+    //   this.retrieveProyectos()
+    // } else {
+    //   this.elements = this.proyectosList
+    // }
+    if(this.proyectosList != null)
+      this.elements = this.proyectosList
     this.getUserLogged()
   }
 }

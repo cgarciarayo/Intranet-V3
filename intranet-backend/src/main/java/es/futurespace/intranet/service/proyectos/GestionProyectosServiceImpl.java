@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -789,8 +791,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * Método para obtener todos los proyectos activos
      * @return lista con los proyectos activos
      */
-    public List<PrProyectos> getAllActiveProjects(){
-        return proyectoRepository.getAllActiveProjects();
+    public List<SelectorProyectosDTO> getAllActiveProjects(){
+        List<PrProyectos> proyectos = proyectoRepository.getAllActiveProjects();
+        return proyectos.stream().map(p-> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
     }
 
 

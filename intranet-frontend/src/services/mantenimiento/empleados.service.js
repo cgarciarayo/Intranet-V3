@@ -22,6 +22,7 @@ export const empleadosService = {
   getEmployeeByIdCiaManager,
   getEmployeesByIdsCia,
   getUltimoInicio,
+  getEmployeesByIdCiaValidador,
 }
 
 // executes the request to get the logged in employee
@@ -345,4 +346,16 @@ function getUltimoInicio (idCiaEmpleado) {
     }
   })
 }
+function getEmployeesByIdCiaValidador (idCiaValidador) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdCiaValidador',
+    params:{ idCiaValidador:idCiaValidador },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 

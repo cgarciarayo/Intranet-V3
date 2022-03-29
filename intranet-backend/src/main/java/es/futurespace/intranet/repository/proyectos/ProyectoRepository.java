@@ -48,6 +48,26 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN (:idsUE)")
     List<PrProyectos> findProyectoByUE(@Param("idsUE") List<Integer> idsUE);
 
+    /**
+     * Método para obtener los proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los ids de proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.proyectos.*;
@@ -35,6 +36,7 @@ import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -415,13 +417,15 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param idCiaRT id del responsable técnico
      * @return lista con los proyectos
      */
-    public List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException{
+    public List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRT is: {}",userLoggedIn, idCiaRT);
+        log.info("[{}] - Getting list of projects where idCiaRT is: {}", userLoggedIn, idCiaRT);
         this.checkRTPermissions();
-        try{
-            return proyectoRepository.findProyectoByRT(idCiaRT);
-        }catch (Exception e){
+        try {
+            List<PrProyectos> proyectos = proyectoRepository.findProyectoByRT(idCiaRT);
+            return proyectos.stream().map(p -> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
+
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -433,36 +437,61 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param idCiaRC id del responsable técnico
      * @return lista con los proyectos
      */
-    public List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException{
+    public List<SelectorProyectosDTO> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRC is: {}",userLoggedIn, idCiaRC);
+        log.info("[{}] - Getting list of projects where idCiaRC is: {}", userLoggedIn, idCiaRC);
         this.checkRCPermissions();
-        try{
-            return proyectoRepository.findProjectByRC(idCiaRC);
-        }catch (Exception e){
+        try {
+            List<PrProyectos> proyectos = proyectoRepository.findProjectByRC(idCiaRC);
+            return proyectos.stream().map(p -> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
+
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
-  /**
-   * Método para obtener la lista de los proyectos pertenecientes a una UE
-   * @param idsUE lista con los ids de las UE
-   * @return lista con los proyectos
-   */
-  public List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException{
-    String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-    log.info("[{}] - Getting list of projects where idUEs are: {}",userLoggedIn, idsUE);
-    this.checkDirectorPermissions();
-    try{
-      return proyectoRepository.findProyectoByUE(idsUE);
-    }catch (Exception e){
-      log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-      errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-      throw e;
+    /**
+     * Método para obtener la lista de los proyectos pertenecientes a una UE
+     *
+     * @param idsUE lista con los ids de las UE
+     * @return lista con los proyectos
+     */
+    public List<SelectorProyectosDTO> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects where idUEs are: {}", userLoggedIn, idsUE);
+        this.checkDirectorPermissions();
+        try {
+            List<PrProyectos> proyectos = proyectoRepository.findProyectoByUE(idsUE);
+            return proyectos.stream().map(p -> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
-  }
+
+
+    /**
+     * Método para obtener la lista de los proyectos asociados a un determinado RC
+     *
+     * @param idCiaValidador id del validador
+     * @return lista con los proyectos
+     */
+    public List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects where idCiaValidador is: {}", userLoggedIn, idCiaValidador);
+        this.checkValidatorPermissions();
+        try {
+            List<PrProyectos> proyectos = proyectoRepository.findProyectosByValidator(idCiaValidador);
+            return proyectos.stream().map(p -> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
@@ -681,15 +710,25 @@ public class ProyectoServiceImpl implements ProyectoService {
      * Método para comprobar si el empleado tiene rol de director o de administrador
      * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
      */
-    private void checkDirectorPermissions()throws IntranetException{
-      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-      EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-      if (empleadoLogged.getRoles().stream().filter(
-              rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-              && empleadoLogged.getRoles().stream().filter(
-              rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
-        log.error("[{}] - User has not manager role or admin role",userLoggedIn);
-        throw new IntranetException(UNAUTHORIZED_ROL);
-      }
+    private void checkDirectorPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    private void checkValidatorPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+            && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
     }
 }

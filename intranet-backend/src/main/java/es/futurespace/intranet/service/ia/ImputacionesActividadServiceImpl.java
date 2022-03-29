@@ -97,6 +97,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
+    private final ProyectoRepository proyectoRepository;
     private final ProyectoServiceImpl proyectoService;
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
@@ -114,7 +115,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
-                                            Environment env,
+                                            Environment env, ProyectoRepository proyectoRepository,
                                             CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -129,6 +130,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
 
@@ -1399,6 +1401,46 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un validador
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return getMap(ias, horasJornadas, fechaInicio, fechaFin), método que te devuelve un mapa con las ias a proyectos y
+     * las horas de las jornada entre fechaInicio y fechaFin
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryValidador(List<Integer> idEmpleadoList,
+                                                                                                 Date fechaInicio,
+                                                                                                 Date fechaFin,
+                                                                                                 List<Integer> idProyectoList,
+                                                                                                 List<Integer> idUnidadEjecucionList) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios de validador
+        this.checkValidatorPermissions();
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+        List<IaImputacionesProyectos> ias;
+
+        if (idEmpleadoList.isEmpty()) {
+            Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
+            List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+            idEmpleadoList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idsProyectos);
+        }
+
+        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
+        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+        } else if (idProyectoList.isEmpty()) {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
+        } else {
+            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+        }
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+    }
 
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin) {
 
@@ -1659,6 +1701,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    private void checkValidatorPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
     /////////////////////////////////////////Migración////////////////////////////////////////////////////////
 
     /**

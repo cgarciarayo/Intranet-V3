@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
@@ -21,7 +22,7 @@ public interface GestionProyectosService {
     Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO)
             throws IntranetException;
 
-    List<PrProyectos> getAllActiveProjects();
+    List<SelectorProyectosDTO> getAllActiveProjects();
 
     List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 

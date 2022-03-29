@@ -19,6 +19,7 @@ export const imputacionesActividadService = {
   exportIAsConsultaRT,
   getActivityAllocationRequestQueryRC,
   exportIAsConsultaRC,
+  getActivityAllocationRequestQueryValidador,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
   getEstadosImputacionesEmpleadosRT,
@@ -420,14 +421,33 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin) {
   })
 }
 
-function validateIA(ia, estado) {
+function validateIA (ia, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/validarImputacion',
+        params: {
+            estado: estado,
+        },
+        data: ia,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
   return AXIOS({
-    method: 'post',
-    url: '/api/ia/validarImputacion',
+    method: 'get',
+    url: '/api/ia/consultas/validador',
     params: {
-      estado: estado,
+      idEmpleadoList: idEmpleadoList,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyectoList: idProyectoList,
+      idUnidadEjecucionList: idUnidadEjecucionList,
     },
-    data: ia,
+
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
