@@ -1,12 +1,12 @@
 <template>
-    <v-card class="my-6 pl-6" elevation="4" tile color="background2">
+    <v-card elevation="4" tile color="background2" >
       <v-row>
-          <h2 class="pl-6 py-3"><span>Work</span><span> Space </span></h2></v-row>
+          <h2 class="pl-6 py-3 mx-5" ><span>Work</span><span> Space </span></h2></v-row>
         <v-row>
-          <p class="px-6">Todas tus herramientas de trabajo en un solo clik</p>
+          <p class="pl-6 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
         </v-row>
-      <v-row justify="center cardsStyle">
-        <v-card class="my-3 px-15 mx-6" color="background3">
+      <v-row class="cardsStyle" justify="center">
+        <v-card class="my-3 px-5 mx-6" color="background3">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -49,7 +49,7 @@
           </v-col>
         </v-card>
 -->
-        <v-card class="my-3 px-15 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6" color="background3">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -69,7 +69,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-15 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6" color="background3">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -89,7 +89,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-15 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6" color="background3">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -108,7 +108,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-15 mx-6">
+        <v-card class="my-3 px-5 mx-6" color="background3">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -120,7 +120,7 @@
                   id="icon"
                   v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
                   :src="require('@/assets/future_space_tools_icons/gitlab.png')"
-                  style="width: 50px; height: 50px">
+                  style="max-width: 50px; max-height: 50px">
               </v-img>
               </span>
               </template>
