@@ -328,6 +328,7 @@
                             v-model="editedItem.idCiaManager"
                             :items="managers"
                             :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
+                            :item-disabled="item => editedItem.idCiaEmpleado === item.idCiaEmpleado"
                             item-value="idCiaEmpleado"
                             :label="$t('lManager')"
                             type="String"
