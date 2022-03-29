@@ -600,6 +600,12 @@ const messages = {
         },
         tools:{
             title:'Herramientas',
+            jenkins: 'Jenkins',
+            wekan:'Wekan',
+            nexus: 'Nexus',
+            sonarQube: 'SonarQube',
+            gitLab: 'gitLab',
+            mantis:'Mantis'
         },
         news:{
             title:"Mantenme Informado",

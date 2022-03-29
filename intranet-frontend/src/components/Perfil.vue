@@ -40,7 +40,7 @@
               @change="darkThemeOn"
               inset
               dense
-              class="pa-0"
+              class="pa-0 mx-2"
           >
           </v-switch>
         </v-list-item>

@@ -69,10 +69,10 @@
         <v-div max-height="30px" class="px-0 justify-end" max-width="800px" style="margin-bottom: 10px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
             <template v-slot:activator="{ on, attrs }">
-              <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on">
+              <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on" @click="openMyAccount">
                 <v-list-item-avatar left class="mx-0 px-0">
                   <v-badge bordered bottom color="green" dot offset-x="10" offset-y="10">
-                      <v-icon large @click="openMyAccount">mdi-account</v-icon>
+                      <v-icon large>mdi-account</v-icon>
                   </v-badge>
                 </v-list-item-avatar>
                 <v-list-item-content style="max-width:250px" class="userData">
