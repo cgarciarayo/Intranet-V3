@@ -1169,6 +1169,28 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
 
     }
+    /**
+     * Busca todos los ids de proyectos en los que el empleado es responsable comercial y obtiene los empleados
+     * asignados a esos proyectos.
+     * @param idCiaRC id cia del empleado RC
+     * @return una lista con los empleados encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    @Override
+    public List<SelectorEmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkRCPermissions();
+        try {
+            List<Integer> idsProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
+            List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
+            return empleados.stream().map(e -> new SelectorEmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    ///////////////////////////////////////////////CHECKS DE PERMISOS ////////////////////////////////////////////////////////
 
     private void checkValidatorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -1176,6 +1198,17 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

@@ -60,6 +60,8 @@ public interface EmpleadosService {
 
     List<SelectorEmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidaor) throws IntranetException;
 
+    List<SelectorEmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
+
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException;
 

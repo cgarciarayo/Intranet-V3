@@ -109,6 +109,7 @@ export default {
       esRT: false,
       esManager: false,
       esValidador: false,
+      esRC: false,
       rolesEmployee: {},
       IdEmpleadoManager: null,
       empleadoManager: [],
@@ -191,6 +192,17 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
+    retrieveEmpleadosByRC() {
+      empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
@@ -240,6 +252,9 @@ export default {
           this.esManager = true
         } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
           this.esValidador = true
+        }
+        else if (this.rolesEmployee[i].idRol === 7) { //rol de Validador
+          this.esRC = true
         }
       }
     },
@@ -298,6 +313,16 @@ export default {
               this.retrieveEmpleados()
             else if (this.esValidador)
               this.retrieveEmpleadosByValidador()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+          case 'consultaRC':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esRC)
+              this.retrieveEmpleadosByRC()
           } else {
             this.empleados = this.empleadosList
           }
