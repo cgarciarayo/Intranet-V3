@@ -7,6 +7,7 @@ export const imputacionesActividadService = {
   saveIA,
   saveIALargoPlazo,
   getEmployeeIas,
+  exportIAsConsultaEmpleado,
   getStatusValidations,
   getActivityAllocationRequestQueryAdmin,
   exportIAsConsultaAdmin,
@@ -88,7 +89,6 @@ function saveIA(imputacionActividad) {
     }
   })
 }
-
 
 function saveIALargoPlazo(imputacionLargoPlazo) {
   return AXIOS({
@@ -299,7 +299,25 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
   })
 }
 
+function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/informes/empleado/exportarInforme',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyecto: idsProyectos.toString(),
+      idUnidadEjecucion: idsUnidadesEjecucion.toString()
+    },
 
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
 function getEstadoIas() {
   return AXIOS({
@@ -421,22 +439,22 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin) {
   })
 }
 
-function validateIA (ia, estado){
-    return AXIOS({
-        method: 'post',
-        url: '/api/ia/validarImputacion',
-        params: {
-            estado: estado,
-        },
-        data: ia,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
+function validateIA(ia, estado) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/validarImputacion',
+    params: {
+      estado: estado,
+    },
+    data: ia,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
-function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/consultas/validador',
