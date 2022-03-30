@@ -299,7 +299,7 @@
             </tr>
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <h3>Total Horas calculadas</h3>
+               <b>{{ $t('lTotalHoursCalculated')}}</b>
               </td>
               <td
                 v-for="(header, i) in headersFinal.slice(
@@ -322,7 +322,6 @@
                 </div>
               </td>
             </tr>
-            <!-- Para horas calculadas-->
           </template>
         </v-data-table>
       </v-card-text>

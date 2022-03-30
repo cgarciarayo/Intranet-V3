@@ -1719,34 +1719,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
-        List<IaImputacionesProyectos> ias;
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
 
-        if (idEmpleadoList.isEmpty()) {
 
-            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC( fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
 
-            List<Integer> listIdsProyectos;
+            return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
-            Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
 
-            listIdsProyectos = proyectoService.getProjectsIdsByIdRT(idCiaRT);
-
-            idEmpleadoList = proyectoService.getAllEmployeesIdsByProjectsIds(listIdsProyectos);
-
-        }
-
-        // Distintas peticiones en función de los filtros seleccionados
-        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
-        } else if (idProyectoList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-        }
-
-        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
     /**
@@ -2119,7 +2100,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             pw = new PrintWriter(fichero);
 
             pw.println("-- Migracion imputaciones V2");
-            pw.println("USE INTRANET_V3;");
+            pw.println("USE INTRANET_V3_V2_MIGRA;");
             pw.println("START TRANSACTION;");
 
             //Date format para la fecha alta

@@ -621,7 +621,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         } catch (IntranetException e) {

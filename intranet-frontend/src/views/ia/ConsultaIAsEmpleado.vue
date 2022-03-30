@@ -81,7 +81,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Campo de texto para buscar proyecto -->
             <v-col
                 cols="6"
@@ -184,18 +183,7 @@
             </v-col>
           </v-row>
         </v-card-subtitle>
-        <!-- este es el campo de busqueda 
-        <v-text-field
-            v-model="search"
-            v-if="dateSelected"
-            :loading="loading"
-            :loading-text="$t('lLoading')"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
-            single-line
-            hide-details
-        ></v-text-field> -->
+
         <v-data-table
             v-if="dateSelected"
             :headers=headersFinal
@@ -231,7 +219,7 @@
             </tr>
             <tr class="text-center totalcol">
               <td colspan="4">
-                <span><b>Total Horas imputadas</b></span>
+                <b>{{ $t('lTotalHoursCharged')}}</b>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia ">
                 {{totalImputado[header.value] ? totalImputado[header.value] : 0}}
@@ -239,7 +227,7 @@
             </tr> <!-- Para horas calculadas-->
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <span><b>Total Horas esperadas</b></span>
+                <b>{{ $t('lTotalexpectedHours')}}</b>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
                 {{horasJornada[header.value] ? horasJornada[header.value] : 0}}
@@ -335,13 +323,11 @@ export default {
       message: null,
       progressColor: 'blue',
 
-      
     }
     
   },
   methods: {
 
-    
     getUnidadesEjecucion(){
       unidadesEjecucionService.getAllUnits()
         .then((response) => {
