@@ -187,7 +187,7 @@ export default {
     save(){
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
-        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
+        this.afterSelectionEmpleado = this.selectedEmpleado
       }
       else {
         let realSelectedEmpleado = this.selectedEmpleado
@@ -197,7 +197,7 @@ export default {
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
-      this.selectedEmpleado = this.defaultEmpleado
+      // this.selectedEmpleado = this.defaultEmpleado
     },
 
     getManagerUser(){
@@ -303,7 +303,7 @@ export default {
   watch: {
     empleadoSelected: function(){
       if(this.singleSelection) {
-        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected
+        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected[0]
       }
       else {
         this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected

@@ -61,7 +61,6 @@
                     :footer-props="footerProps"
                     :no-results="vacationRequestsList.length===0"
                     :no-data-text="$t('tNoDataAvailable')"
-                    :expanded.sync="expanded"
                     show-expand
                     item-key="solicitudesVacaciones.idSolicitudVacaciones"
                 >
@@ -266,7 +265,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" v-show="diasVacacionesSobreEsfuerzo>0">
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingOverexertionDays')}}</span>
               </v-card-title>
@@ -298,7 +297,7 @@
               >
               </v-progress-circular>
             </v-card>
-            <v-card class="text-center">
+            <v-card class="text-center" v-if="fechaCaducidad!==null">
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
               </v-card-title>
