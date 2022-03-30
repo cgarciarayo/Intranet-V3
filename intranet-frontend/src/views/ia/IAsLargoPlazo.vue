@@ -207,7 +207,7 @@
               <tr style="text-align: center">
                 <td v-for="(header, i) in headers" :key="i">
                   <div v-if="header.value == 'Horas'">
-                    <v-chip color="primary" dark>{{
+                    <v-chip :color="colorHoras(items)" dark>{{
                       sumaColumnaHoras(items)
                     }}</v-chip>
                   </div>
@@ -237,6 +237,9 @@
           </v-btn>
           <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
             {{ $t("e1106") }}
+          </v-snackbar>
+          <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
+            {{ $t("e1107") }}
           </v-snackbar>
         </v-card-title>
       </v-card>
@@ -338,6 +341,7 @@ export default {
       imputacionLargoPlazo: {},
       imputaciones: [],
       alertSaveIA: false,
+      alertHorasSaveIA: false,
     };
   },
   methods: {
@@ -400,6 +404,10 @@ export default {
           row.actividadNull = true;
         }
       });
+      if (this.sumaColumnaHoras(this.rows) > 24) {
+        this.alertHorasSaveIA = true;
+        return;
+      }
       if (this.alertSaveIA) {
         return;
       }
@@ -578,6 +586,18 @@ export default {
         suma += parseFloat(item.Horas.toString().replace(",", ".")) || 0;
       });
       return (+suma.toFixed(2)).toString().replace(".", ",");
+    },
+    colorHoras(items) {
+      let suma = parseFloat(
+        this.sumaColumnaHoras(items)
+          .toString()
+          .replace(",", ".")
+      );
+      if (suma > 24) {
+        return "error";
+      } else {
+        return "primary";
+      }
     },
     minFechaFin(val) {
       var initialDayOfWeek = new Date(
