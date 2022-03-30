@@ -924,74 +924,32 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             Integer idPrimerPeriodoImputacion = primerPeriodoImputacion.getIdPeriodoImputacion();
             List<IaImputacionesProyectos> proyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idPrimerPeriodoImputacion);
 
-            if (!proyectos.isEmpty()) { // TODO Controlar no borrar. ->Extraer método
+            if (!proyectos.isEmpty()) {
 
-                proyectos.forEach(proyecto -> {
+                imputaciones.forEach(imputacion -> {
 
-                    Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
+                    proyectos.forEach(proyecto -> {
 
-                    List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutId(idImputacionProyecto);
+                        Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
 
-                    Integer idProyecto = proyecto.getIdProyecto();
-                    Integer idTipoActividad = proyecto.getIdTipoActividad();
+                        List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutIdAsc(idImputacionProyecto);
 
-                    imputaciones.forEach(imputacion -> {
+                        Integer idProyecto = proyecto.getIdProyecto();
+                        Integer idTipoActividad = proyecto.getIdTipoActividad();
+                        // Si el proyecto-actividad de los ya imputados no coinciden con los de Largo Plazo, se añaden a primeraImputacionDTOList
+                        if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
 
-                        if (Objects.equals(idProyecto, imputacion.getIdProyecto()) && Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
-                            // TODO Controlar no borrar. ->Extraer método
                             ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
                                     idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
-                            // TODO controlar horasProyecto
-                            primeraImputacionDTOList.add(primeraImputacionDTO);
-                        } else {
-
-                            List<Float> horasImpPrimerPeriodo = new ArrayList<>();
-
-                            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicio, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
-                            Float horasPrimerLunes = primerLunes.getValue();
-                            horasImpPrimerPeriodo.add(horasPrimerLunes);
-                            Boolean sobreescribirPrimerMartes = primerLunes.getKey();
-
-                            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicio, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
-                            Float horasPrimerMartes = primerMartes.getValue();
-                            horasImpPrimerPeriodo.add(horasPrimerMartes);
-                            Boolean sobreescribirPrimerMiercoles = primerMartes.getKey();
-
-                            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicio, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
-                            Float horasPrimerMiercoles = primerMiercoles.getValue();
-                            horasImpPrimerPeriodo.add(horasPrimerMiercoles);
-                            Boolean sobreescribirPrimerJueves = primerMiercoles.getKey();
-
-                            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicio, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
-                            Float horasPrimerJueves = primerJueves.getValue();
-                            horasImpPrimerPeriodo.add(horasPrimerJueves);
-                            Boolean sobreescribirPrimerViernes = primerJueves.getKey();
-
-                            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicio, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
-                            Float horasPrimerViernes = primerViernes.getValue();
-                            horasImpPrimerPeriodo.add(horasPrimerViernes);
-
-                            horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
-                            horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
-
-                            ImputacionDTO primeraImputacionDTO = new ImputacionDTO(imputacion.getIdProyecto(),
-                                    imputacion.getIdTipoActividad(), ID_ESTADO_COMPLETADO, null, horasImpPrimerPeriodo);
 
                             primeraImputacionDTOList.add(primeraImputacionDTO);
                         }
                     });
 
-                    ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
-                            idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto); // TODO controlar horasProyecto
-
-                    primeraImputacionDTOList.add(primeraImputacionDTO);
-
                 });
-
-                ImputacionActividadDTO primeraImputacionActividadDTO =
-                        new ImputacionActividadDTO(idCiaEmpleado, iniLunes, iniDomingo, ID_ESTADO_COMPLETADO, primeraImputacionDTOList);
-
-                saveIASemanaLargoPlazo(primeraImputacionActividadDTO);
+                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
+                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                        iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
 
             } else {
                 primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
@@ -1054,19 +1012,32 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             Integer idUltimoPeriodoImputacion = ultimoPeriodoImputacion.getIdPeriodoImputacion();
             List<IaImputacionesProyectos> proyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idUltimoPeriodoImputacion);
 
-            if (!proyectos.isEmpty()) { // TODO Controlar no borrar. ->Extraer método
+            if (!proyectos.isEmpty()) {
 
-                proyectos.forEach(proyecto -> {
+                imputaciones.forEach(imputacion -> {
 
-                    Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
+                    proyectos.forEach(proyecto -> {
 
-                    List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutId(idImputacionProyecto);
+                        Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
 
-                    ImputacionDTO ultimaImputacionDTO = new ImputacionDTO(proyecto.getIdProyecto(),
-                            proyecto.getIdTipoActividad(), ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
+                        List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutIdAsc(idImputacionProyecto);
 
-                    ultimaImputacionDTOList.add(ultimaImputacionDTO);
+                        Integer idProyecto = proyecto.getIdProyecto();
+                        Integer idTipoActividad = proyecto.getIdTipoActividad();
+                        // Si el proyecto-actividad de los ya imputados no coinciden con los de Largo Plazo, se añaden a primeraImputacionDTOList
+                        if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
+
+                            ImputacionDTO ultimaImputacionDTO = new ImputacionDTO(idProyecto,
+                                    idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
+
+                            ultimaImputacionDTOList.add(ultimaImputacionDTO);
+                        }
+                    });
+
                 });
+                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
+                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                        ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, idUltimoPeriodoImputacion);
 
             } else {
                 ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,

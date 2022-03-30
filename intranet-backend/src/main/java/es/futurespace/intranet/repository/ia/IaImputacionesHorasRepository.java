@@ -41,6 +41,16 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
             " ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.idImputacion DESC")
     List<Float> getImputedHoursByImputacionProyectoWithoutId(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
+    /**
+     * Query para obtener las horas de un empleado en una imputación en orden ascendente
+     *
+     * @param idImputacionProyecto id de IaImputacionesProyectos
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia.horasImputadas FROM IaImputacionesHoras ia WHERE" +
+            " ia.idImputacionProyecto = :idImputacionProyecto ORDER BY ia.idImputacion ASC")
+    List<Float> getImputedHoursByImputacionProyectoWithoutIdAsc(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
     @Query(value = "SELECT ih.horasImputadas FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto ")
     List<Float> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
