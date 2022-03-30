@@ -3,29 +3,36 @@ package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.excel.ConsultaIAsEmpleadoExcelView;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.ArrayList;
-import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 @Service
 public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasService {
 
+    /* Constantes de clase */
+    private static final String CONTENIDO_LITERAL = "contenido";
+    private static final String CONTENT_DISPOSITION = "Content-Disposition";
+
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
+    private final ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView;
 
     @Autowired
-    public IaImputacionesHorasServiceImpl(PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository, ImputacionesProyectosRepository imputacionesProyectosRepository, ProyectoRepository proyectosRepository) {
+    public IaImputacionesHorasServiceImpl(IaImputacionesHorasRepository imputacionesHorasRepository,
+                                          ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView) {
         this.imputacionesHorasRepository = imputacionesHorasRepository;
+        this.consultaIAsEmpleadoExcelView = consultaIAsEmpleadoExcelView;
     }
 
     /**
@@ -37,7 +44,6 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
     }
 
 
-
     /**
      * Método que devolverá una lista de imputaciones del empleado
      **/
@@ -45,11 +51,11 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
     @Override
     public List<ImputacionesEmpleadoDTO> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) {
 
-        List<ImputacionesEmpleadoDTO>  listIAsEmployee = new ArrayList<>();
+        List<ImputacionesEmpleadoDTO> listIAsEmployee = new ArrayList<>();
         try {
             List<IaImputacionesHoras> ias = imputacionesHorasRepository.getIAsEmployeeIAs(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
-            for(IaImputacionesHoras ia : ias){
-                if(ia.getHorasImputadas() > 0){ //si tiene horas imputadas se crea el objeto
+            for (IaImputacionesHoras ia : ias) {
+                if (ia.getHorasImputadas() > 0) { //si tiene horas imputadas se crea el objeto
                     ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
 
                     iaEmployee.setCodigo(ia.getImputacionProyecto().getIdProyecto());
@@ -71,5 +77,28 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
     }
 
+    @Override
+    public ModelAndView getIAConsultaEmpleadoExcel(Integer idCiaEmpleado,
+                                                   Date fechaInicio,
+                                                   Date fechaFin,
+                                                   List<Integer> idProyecto,
+                                                   List<Integer> idUnidadEjecucion,
+                                                   HttpServletResponse response,
+                                                   String userLogged)
+            throws IntranetException {
+
+        List<ImputacionesEmpleadoDTO> result = searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEmpleado" + strFInicio + "-" + strFFin + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsEmpleadoExcelView, mapaAuxiliar);
+    }
 
 }

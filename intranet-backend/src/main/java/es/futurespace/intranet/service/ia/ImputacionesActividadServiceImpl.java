@@ -97,7 +97,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
-    private final ProyectoRepository proyectoRepository;
     private final ProyectoServiceImpl proyectoService;
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
@@ -115,7 +114,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
-                                            Environment env, ProyectoRepository proyectoRepository,
+                                            Environment env,
                                             CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -130,7 +129,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
-        this.proyectoRepository = proyectoRepository;
     }
 
 
@@ -422,8 +420,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
                         " fechaFin: " + imputacionActividadDTO.getFechaFin());
             }
-        }
-        else {
+        } else {
             // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
             // Get calendar set to current date and time
             Calendar c = Calendar.getInstance();
@@ -546,7 +543,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectos.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesProyectos.setPeriodoImputacion(periodoImputaciones);
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
-                    //imputacionesProyectos.setProyecto(proyecto);
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                     imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
                     imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
@@ -1715,9 +1711,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
 
 
-            List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC( fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
 
-            return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
 
     }
@@ -1747,7 +1743,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         if (idEmpleadoList.isEmpty()) {
             Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
-            List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+            List<Integer> idsProyectos = proyectosRepository.findIdsProyectosByValidator(idCiaValidador);
             idEmpleadoList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idsProyectos);
         }
 

@@ -32,13 +32,38 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
         Sheet sheet = workbook.createSheet("Consulta de Imputaciones"); // hoja de Excel
         Row row; // fila
 
+        Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
+        Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
+
         if (contenido.isEmpty()) {
-            row = sheet.createRow(0); // Creación de la primera fila
-            Cell cell = row.createCell(0); // Creación de la primera celda
+            int iRow = 0; // nº de fila
+            int iColumn = 0;  // nº de columna
+
+            // Fecha inicio
+            row = sheet.createRow(iRow);
+            Cell cellCFIni = row.createCell(iColumn);
+            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellStyle(headerCellStyle);
+
+            Cell cellFIni = row.createCell(1);
+            cellFIni.setCellValue(dateFechaInicio.toString());
+
+            // Fecha fin
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCFFin = row.createCell(iColumn);
+            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellStyle(headerCellStyle);
+
+            Cell cellFFin = row.createCell(1);
+            cellFFin.setCellValue(dateFechaFin.toString());
+
+            // Sin imputaciones en el rango de fechas
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cell = row.createCell(iColumn);
             cell.setCellValue("No existen imputaciones de actividad para los días seleccionados");
         } else {
-            Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
-            Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
             LocalDate ldFechaInicio = dateFechaInicio.toLocalDate();
             LocalDate ldFechaFin = dateFechaFin.toLocalDate();
             LocalDate ldFechaPuntero;
