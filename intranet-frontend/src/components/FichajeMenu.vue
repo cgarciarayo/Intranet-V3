@@ -1,5 +1,6 @@
 <template>
-    <v-card  class="py-0 flex flex-column overflow-y-auto SigningScrollBar" max-height="400px" max-width="350px">
+    <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto SigningScrollBar" max-height="400px" max-width="350px">
+
         <v-list dense color="barTool">
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
@@ -95,7 +96,8 @@ import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 export default {
   name: "FichajeMenu.vue",
   props:{
-    user:{type:Object, required: true}
+    user:{type:Object, required: true},
+    open:{type:Boolean}
   },
   computed:{
     normalHours(){

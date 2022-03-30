@@ -513,6 +513,7 @@ status*/
 }
 
 
+
 //// ESTILOS POR COMPONENTE
 
 
@@ -570,25 +571,44 @@ status*/
 .menuMovil {
   display: none;
 }
+.close_list{
+  .v-list{
+    display:none
+  }
+}
+.close_list{
+  display:none
+}
+.menu-barraSuperior{
+  top: 80px !important;
+  right: 20px !important;
+  left: auto !important;
+}
 
-@media (max-width: 650px) {
+
+
+
+
+
+
+
+
+
+@media (max-width: 960px) {
   .menuMovil {
     display: block;
-  }logOut{
-     display: block;
-   }
-  notifications_btn{
-    display: block;
   }
-  messages_btn{
-    display:block;
+  .signing{
+    display:none
   }
-  signing_btn{
-    display:block;
+  .close_list{
+
+    display:block
+
   }
-  avatar_icon{
-    display:block;
-  }
+
+
+
 
 
 
