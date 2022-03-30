@@ -397,35 +397,56 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
         // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
         if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
             throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
                     " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
         }
 
-        // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
-        // Get calendar set to current date and time
-        Calendar c = Calendar.getInstance();
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesActual = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoActual = new Date(c.getTime().getTime());
-        c.add(Calendar.DATE, -7);
-        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-        Date lunesAnterior = new Date(c.getTime().getTime());
-        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-        Date domingoAnterior = new Date(c.getTime().getTime());
+        if (iasPasadas) {
+            // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
+            // Get calendar set to current date and time
+            Calendar c = Calendar.getInstance();
+            c.setTime(imputacionActividadDTO.getFechaInicio());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesActual = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoActual = new Date(c.getTime().getTime());
 
-        log.info("Lunes actual: " + lunesActual + " Domingo actual: " + domingoActual);
-        log.info("Lunes anterior: " + lunesAnterior + " Domingo anterior: " + domingoAnterior);
-        log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+            log.info("Lunes semana: " + lunesActual + " Domingo semana: " + domingoActual);
+            log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
 
-        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))
-                && !(imputacionActividadDTO.getFechaInicio().toString().equals(lunesAnterior.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoAnterior.toString()))) {
-            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
-                    " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
-                    " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                        " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
+                        " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            }
+        }
+        else {
+            // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
+            // Get calendar set to current date and time
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesActual = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoActual = new Date(c.getTime().getTime());
+            c.add(Calendar.DATE, -7);
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesAnterior = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoAnterior = new Date(c.getTime().getTime());
+
+            log.info("Lunes actual: " + lunesActual + " Domingo actual: " + domingoActual);
+            log.info("Lunes anterior: " + lunesAnterior + " Domingo anterior: " + domingoAnterior);
+            log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+
+            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))
+                    && !(imputacionActividadDTO.getFechaInicio().toString().equals(lunesAnterior.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoAnterior.toString()))) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                        " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
+                        " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            }
         }
 
         // Comprueba que el estado existe en la base de datos
@@ -466,10 +487,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
         try {
             // Valida los datos recibidos
-            this.validateImputacionActividadDTO(imputacionActividadDTO);
+            this.validateImputacionActividadDTO(imputacionActividadDTO, iasPasadas);
 
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =

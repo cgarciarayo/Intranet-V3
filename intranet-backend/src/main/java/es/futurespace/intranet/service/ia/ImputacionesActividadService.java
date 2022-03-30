@@ -23,7 +23,7 @@ public interface ImputacionesActividadService {
 
     IAPorSemanaDTO getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
 
-    Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException;
+    Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException;
 
     Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException;
 

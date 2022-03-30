@@ -695,7 +695,7 @@ export default {
           resultIA.data.imputacionesProyectos.forEach(ia => {
             let proyecto = {...ia.proyecto}
             proyecto.actividad = ia.actividad
-            if (proyecto.idProyecto == 0) {
+            if (proyecto.idProyecto === 0) {
               proyecto.activities = this.proyecto0.activities
             } else {
               proyecto.activities = [this.proyecto0.activities[2]]
