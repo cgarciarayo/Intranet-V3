@@ -230,6 +230,7 @@ const messages = {
     lPositionsPerPage: 'Puestos por página',
     lProcedence: 'Procedencia',
     lProcessingExcel: 'Procesando Excel',
+    lSearching: 'Buscando',
     lProyectDocumentation: 'Documentación',
     lProyectType:'Tipo de proyecto',
     lProvince:'Provincia',

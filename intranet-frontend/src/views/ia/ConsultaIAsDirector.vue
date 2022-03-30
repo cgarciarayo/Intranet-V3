@@ -619,31 +619,35 @@ export default {
 
     searchIAs() {
       if (this.$refs.form.validate()) {
-        this.loading = true;
-        this.message = "Realizando busqueda";
-        imputacionesActividadService
-          .getActivityAllocationRequestQueryAdmin(
-            this.selectedEmpleadosIds.toString(),
-            this.fechaInicio,
-            this.fechaFin,
-            this.managerSelectedIds.toString(),
-            this.rTSelectedIds.toString(),
-            this.unidadesEjecucionSelectedIds.toString()
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lSearching')
+        imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
+                    this.selectedEmpleadosIds.toString(),
+                    this.fechaInicio,
+                    this.fechaFin,
+                    this.managerSelectedIds.toString(),
+                    this.rTSelectedIds.toString(),
+                    this.unidadesEjecucionSelectedIds.toString()
+            
           )
           .then((response) => {
-            this.empleadosImputaciones = response.data;
+            this.empleadosImputaciones = response.data
+            if(this.empleadosImputaciones.length != 0)  this.dialogLoadSpinner = false
+
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
+              this.dialogLoadSpinner = false
             } else {
-              this.employeesSelected = true;
-              this.horasTotales();
+              this.employeesSelected = true
+              this.horasTotales()
+              this.dialogLoadSpinner = false
             }
-            this.loading = false;
-          });
+            
+          })
+          .catch(error => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
       }
     },
 

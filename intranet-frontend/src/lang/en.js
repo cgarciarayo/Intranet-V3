@@ -215,6 +215,7 @@ const messages = {
     lPositionsPerPage: 'Positions per page',
     lProcedence: 'Procedence',
     lProcessingExcel: 'Processing Excel',
+    lSearching: 'Searching',
     lProyectType:'Proyect type',
     lProvince:'Province',
     lProductManager: 'PM',
