@@ -119,19 +119,19 @@
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-account-multiple-outline</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.rrhh.title") }}</v-list-item-title>
       </template>
-      <v-list-item link>
+      <v-list-item href="https://comunicaciones.futurespace.es/category/rrhh/" target="_blank">
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.team") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <v-list-item href="https://comunicaciones.futurespace.es/category/rrhh/" target="_blank">
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.corporateBenefits") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <v-list-item href="https://comunicaciones.futurespace.es/category/rrhh/" target="_blank">
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.comeWithFriend") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <v-list-item href="https://comunicaciones.futurespace.es/category/rrhh/" target="_blank">
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.blog") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <v-list-item href="https://comunicaciones.futurespace.es/category/rrhh/" target="_blank">
         <v-list-item-title style="color:white">{{ $t("menu.rrhh.advisory") }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
@@ -165,42 +165,42 @@
       </div>  
     </v-list-item>
     <v-list-item-group>
-      <!-- Teambuilding -->
+      <!-- Teambuilding
       <v-list-item style="color:white" link>
           <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-puzzle-outline</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.teamBuilding") }}</v-list-item-title>
-      </v-list-item>
-      <!-- RSC -->
+      </v-list-item> -->
+      <!-- RSC
       <v-list-item style="color:white"  link>
           <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-earth</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.rsc") }}</v-list-item-title>
-      </v-list-item>
-      <!-- Innovación -->
+      </v-list-item> -->
+      <!-- Innovación
       <v-list-item style="color:white" group link>
           <v-list-item-icon class="mx-0" ><v-icon dense color="iconColor">mdi-flask-outline</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.innovation") }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item> -->
       <!-- Comunicación -->
       <v-list-group style="color:white"  no-action>
-        <template v-slot:activator>
+       <template v-slot:activator>
           <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-wechat</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.communication.title") }}</v-list-item-title>
         </template>
-        <v-list-item link>
+       <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{  $t("menu.dividers.communication.liveOnAir") }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item> -->
         <v-list-item :href="plantillasPresentaciones" target="_blank">
           <v-list-item-title style="color:white">{{$t("menu.dividers.communication.templates") }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link>
+        <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.communication.icons") }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link>
+        </v-list-item> -->
+        <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.communication.journalist") }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item> -->
       </v-list-group>
       <!-- Eventos -->
-      <v-list-item style="color:white" link>
+      <v-list-item style="color:white" href="https://comunicaciones.futurespace.es/category/eventos-y-noticias/" target="_blank">
           <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-volume-medium</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.event") }}</v-list-item-title>
       </v-list-item>
@@ -210,18 +210,18 @@
           <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-pencil-box-multiple-outline</v-icon></v-list-item-icon>
           <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.dividers.training.title") }}</v-list-item-title>
         </template>
-        <v-list-item link>
+        <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item> -->
         <v-list-item :href="solicitudFormacion" target="_blank">
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.request") }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link>
+        <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.courses") }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link>
+        </v-list-item> -->
+        <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.ourKnolege") }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item> -->
       </v-list-group>
     </v-list-item-group>
 
@@ -233,11 +233,11 @@
         <v-list-item-title class="pt-0 mb-5 ml-1" v-if="!mini" style="color:white">{{ $t("menu.others.title") }}</v-list-item-title>
       </div>  
     </v-list-item>
-    <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA -->
+    <!-- Preguntas -NO TIENE FUNCIONALIDAD POR AHORA
     <v-list-item link>
       <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-help-circle-outline</v-icon></v-list-item-icon>
       <v-list-item-title class="pl-3" style="color:white">{{  $t("menu.others.questions") }}</v-list-item-title>
-    </v-list-item>
+    </v-list-item> -->
     <!-- Project Leader -->
     <v-list-group style="color:white"  no-action v-if="isPL">
       <template v-slot:activator>
@@ -437,10 +437,10 @@
           <template v-slot:activator>
             <v-list-item-title style="color:white">{{ $t("menu.others.maintenance.communication.title") }}</v-list-item-title>
           </template>
-          <v-list-item link :to="{ name: 'semanalIA' }">
+          <v-list-item link :to="{ name: 'videos' }">
             <v-list-item-title style="color:white">{{ $t("menu.others.maintenance.communication.videos") }}</v-list-item-title>
           </v-list-item>
-          <v-list-item link :to="{ name: 'iasPasadas' }">
+          <v-list-item link :to="{ name: 'documentos' }">
             <v-list-item-title style="color:white">{{ $t("menu.others.maintenance.communication.documents") }}</v-list-item-title>
           </v-list-item>
         </v-list-group>

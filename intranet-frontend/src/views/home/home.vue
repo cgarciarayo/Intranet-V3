@@ -8,7 +8,7 @@
       <v-col cols="12" lg="3">
         <information-of-interest></information-of-interest>
       </v-col>
-      <v-col  lg="9">
+      <v-col cols="12" lg="9">
         <future-comunica></future-comunica>
       </v-col>
     </v-row>
