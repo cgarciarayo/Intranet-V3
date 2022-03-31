@@ -1,7 +1,7 @@
 <template>
   <div>
-    <v-footer padless>
-        <v-col cols="12" sm="4" class="my-8" style="padding-left: 60px">
+    <v-footer padless color="barTool">
+        <v-col cols="12" sm="5" class="my-8" style="padding-left: 60px">
           <v-row>
             <v-img v-if="!isDarkTheme" class="logo-future" :src="require('@/assets/logo_fs_sinfondo.png')"
                    :aspect-ratio="27/9" max-width="250px">
@@ -48,7 +48,7 @@
                 </v-col>
           </v-row>
         </v-col>
-        <v-col cols="12" sm="3" class="my-4">
+        <v-col cols="12" sm="2" class="my-4">
           <v-row cols="12" sm="5" class="my-2">
             <v-icon color="iconColor">mdi-domain</v-icon>
             <h4 class="px-3">Madrid</h4>
@@ -66,7 +66,7 @@
             <p class="address">+34 91 658 66 09</p>
           </v-row>
         </v-col>
-        <v-col cols="12" sm="3" class=" my-4">
+        <v-col cols="12" sm="2" offset-sm="1" class=" my-4">
           <v-row cols="12" sm="5" class="my-2">
             <v-icon color="iconColor">mdi-domain</v-icon>
             <h4 class="px-3">Cuenca</h4>
@@ -85,7 +85,7 @@
           </v-row>
         </v-col>
     </v-footer>
-    <v-footer padless>
+    <v-footer padless  color="barTool">
       <v-row justify="right" class="justify-end pr-10">
         <v-col cols="auto" align="right" >
           <v-img class="iso-csq-icon mt-2"
@@ -119,7 +119,24 @@
         </v-col>
       </v-row>
       </v-footer>
-    <v-footer padless>
+    <v-footer padless  color="barTool">
+      <v-row class="mx-2">
+        <v-col cols="12" sm="4">
+          <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+        </v-col>
+        <v-col cols="12" sm="3" align="center">
+          <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
+        </v-col>
+        <v-col cols="12" sm="4" align="right">
+            <v-text class="address">{{ new Date().getFullYear() }}{{ $t('tIntranet') }}-{{this.version}}</v-text>
+        </v-col>
+        <v-col cols="12" sm="1"  align="right">
+          <v-btn
+              v-scroll="onScroll" x-small v-show="fab" fab bottom color="primary" @click="toTop">
+            <v-icon>keyboard_arrow_up</v-icon>
+          </v-btn>
+        </v-col>
+      </v-row>
     </v-footer>
   </div>
 </template>
@@ -150,7 +167,7 @@ export default {
   },
   methods: {
     goTo (link) {
-      window.open(link)
+      window.open(link,'_blank')
     },
     onScroll (e) {
       if (typeof window === 'undefined') return
@@ -164,9 +181,6 @@ export default {
 }
 </script>
 <style scoped>
-/*#social-networks{*/
-/*  background: url("../assets/solcial-networks-background.jpg");*/
-/*}*/
 .social-network-icon :hover{
   cursor: pointer;
 }
@@ -194,24 +208,6 @@ export default {
   padding-left: 5px;
   margin-left: 5px;
 }
-#ftr-intranet-version {
-  background-color: #00030F;
-}
-#copyright {
-  font-size: small;
-}
-#support {
-  font-size: small;
-}
-#support-link {
-  color: #FFFFFF;
-}
-#support-link:hover {
-  color: #18a0ff;
-}
-#divider {
-  background-color: #FFFFFF;
-}
 .text-cuida{
   font-weight: bold;
   font-style: italic;
@@ -219,6 +215,9 @@ export default {
 .address{
   font-size: 12px !important;
   margin-bottom: 1px !important;
+}
+.incidencias{
+  font-size: 12px !important;
 }
 
 </style>
