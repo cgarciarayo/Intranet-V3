@@ -48,6 +48,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN (:idsUE)")
     List<PrProyectos> findProyectoByUE(@Param("idsUE") List<Integer> idsUE);
 
+    @Query(value="SELECT p.idCiaRT FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    Integer findIdCiaRTByidProyecto(@Param("idProyecto") Integer idProyecto);
+
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +

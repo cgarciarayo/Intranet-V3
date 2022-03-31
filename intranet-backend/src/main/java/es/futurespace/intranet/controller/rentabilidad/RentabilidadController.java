@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -182,16 +183,45 @@ public class RentabilidadController {
 
     @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO){
+    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
-            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO);
+            rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO, valorOferta);
             return ResponseEntity.ok()
                     .body(1);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/rentabilidad/costePuestos",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CostePuestosDTO> getCostePuestos(){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get Coste Puestos", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            CostePuestosDTO result = ejecucionesService.getCostePuestos();
+            return ResponseEntity.ok()
+                    .body(result);
         }
 
         catch (IntranetException e){
@@ -212,14 +242,14 @@ public class RentabilidadController {
     ///////////////////////////////////////Obtener y guardar estados de rentabilidad///////////////////////////////////
     @GetMapping(value = "/rentabilidad/estadosRentabilidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<RtEstadosRentabilidad> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto){
+    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
             log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
-            RtEstadosRentabilidad result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
+            EstadoRentabilidadDTO result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
             return ResponseEntity.ok()
                     .body(result);
         }

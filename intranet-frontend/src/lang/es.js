@@ -802,6 +802,7 @@ const messages = {
     e1909:'El proyecto ya no está en estado Propuesta, no tienes permitido modificar los estados de oferta',
     e1910:'El valor de oferta para este proyecto es nulo',
     e1911:'No tienes autorización para ver los estados de rentabilidad',
+    e1913:'La rentabilidad actual-final es demasiado baja',
 }
 
 export default messages

@@ -75,9 +75,19 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException{
-        this.ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
-        this.estadosRentabilidadService.updateRentabilidadActualFinal(ejecucionesProyectoDTO.getIdProyecto());
+    public void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException{
+        double costeTotalProyecto = ejecucionesProyectoDTO.getCosteTotal().values().stream().mapToDouble(f -> f.doubleValue()).sum();
+
+        if ((((valorOferta - costeTotalProyecto) / valorOferta) * 100) < -200){
+            throw new IntranetException(ErroresEnum.RENTABILITY_TOO_LOW);
+        }
+
+        else{
+            this.ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
+            this.estadosRentabilidadService.updateRentabilidadActualFinal(ejecucionesProyectoDTO.getIdProyecto());
+        }
+
+
     }
 
     @Override

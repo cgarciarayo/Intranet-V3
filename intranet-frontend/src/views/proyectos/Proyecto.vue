@@ -557,7 +557,7 @@
                     <v-btn
                         right
                         color="primary"
-                        @click="workTeamDialog=true;"
+                        @click="showWorkTeamDialog"
                     >{{ $t('bAddWorkTeam') }}
                     </v-btn>
                   </v-row>
@@ -1065,6 +1065,12 @@ export default {
       //Variables de DATOS DE PROYECTOS HIJOS
       sonProject: [],
 
+      //Variables del ususairo loggeado
+      userLoggedInRoles: null,
+      userLoggedInIdCia: null,
+      roles: [],
+      showRentabilidad: false,
+
       //Variables de RESPONSABLES
       responsablesComerciales: [],
       responsablesTecnicos: [],
@@ -1160,6 +1166,37 @@ export default {
     }
   },
   methods: {
+
+    getUserLoggedInRolesAndIdCia(){
+      empleadosService.getUserLoggedIn().then((response) => {
+        this.userLoggedInRoles = response.data.roles
+        this.userLoggedInIdCia = response.data.idCiaEmpleado
+        this.getUserRoles()
+        this.checkUserRoles()
+
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    getUserRoles(){
+      this.userLoggedInRoles.forEach((rol, index)=>{
+        this.roles[index] = this.userLoggedInRoles[index].nombre
+      });
+    },
+
+    checkUserRoles(){
+      if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
+          this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRC){
+        this.showRentabilidad = true
+      }
+
+    },
+
+
+
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
@@ -1389,6 +1426,14 @@ export default {
       this.workTeam = []
 
     },
+
+    showWorkTeamDialog() {
+      this.getAllWorkTeam()
+      this.workTeamDialog = true;
+
+
+    },
+
     saveWorkTeam() {
 
       this.workTeam = this.workTeamSelected
@@ -1693,10 +1738,10 @@ export default {
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllValidators()
-    this.getAllWorkTeam()
     this.dateNow()
     this.getOffersStatus()
     this.getSonsProjects()
+    this.getUserLoggedInRolesAndIdCia()
   }
 }
 </script>

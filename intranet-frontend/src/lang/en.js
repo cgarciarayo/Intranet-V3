@@ -761,6 +761,7 @@ const messages = {
     e1909:'The project is no longer in Proposed status, you are not allowed to modify the offer state',
     e1910:'Offer value for this project is null',
     e1911:'You do not have permission to view the project rentability estates',
+    e1913: 'The current-final rentability is too low',
 }
 
 export default messages
