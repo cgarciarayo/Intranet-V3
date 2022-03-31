@@ -99,7 +99,7 @@
 
           <v-menu  :close-on-content-click="false" transition="slide-y-transition"  content-class="menu-barraSuperior" nudge-right >
             <template v-slot:activator="{ on: menu, attrs }">
-              <v-btn v-bind="attrs" v-on="{ ...menu}" class="menuMovil" icon>
+              <v-btn v-bind="attrs" v-on="{ ...menu}" class="menuMovil" @click="closeComponentes" icon>
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>
@@ -214,6 +214,10 @@ export default {
         this.logout()
       }
     },
+    closeComponentes(){
+      this.isMyAccountOpenedMini = false
+      this.isOpenSigning = false
+    }
 
   }
 }  
