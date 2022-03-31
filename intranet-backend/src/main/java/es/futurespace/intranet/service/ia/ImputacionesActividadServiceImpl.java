@@ -97,6 +97,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
+    private final ProyectoRepository proyectoRepository;
     private final ProyectoServiceImpl proyectoService;
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
@@ -114,7 +115,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
-                                            Environment env,
+                                            Environment env, ProyectoRepository proyectoRepository,
                                             CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -129,6 +130,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
 
@@ -1652,38 +1654,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         //Se comprueba que se tienen los roles necesarios
         this.checkRTPermissions();
-
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
-        List<IaImputacionesProyectos> ias;
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
 
-        if (idEmpleadoList.isEmpty()) {
-
-            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-
-            List<Integer> listIdsProyectos;
-
-            Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
-
-            listIdsProyectos = proyectoService.getProjectsIdsByIdRT(idCiaRT);
-
-            idEmpleadoList = proyectoService.getAllEmployeesIdsByProjectsIds(listIdsProyectos);
-
-        }
-
-        // Distintas peticiones en función de los filtros seleccionados
-        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
-        } else if (idProyectoList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-        }
-
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT( fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-
     }
 
     /**
@@ -1710,12 +1687,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
 
-
-        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
-
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC( fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-
-
     }
 
     /**
@@ -1740,22 +1713,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.checkValidatorPermissions();
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
         List<IaImputacionesProyectos> ias;
+        Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
 
-        if (idEmpleadoList.isEmpty()) {
-            Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
-            List<Integer> idsProyectos = proyectosRepository.findIdsProyectosByValidator(idCiaValidador);
-            idEmpleadoList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idsProyectos);
+        if (idProyectoList.isEmpty()) {
+            idProyectoList = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
         }
 
-        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
-        } else if (idProyectoList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-        }
+        ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
