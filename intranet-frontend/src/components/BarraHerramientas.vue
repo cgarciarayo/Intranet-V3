@@ -166,7 +166,8 @@ export default {
         {title: "Perfil", icon:'mdi-account' },
         {title: "Fichaje", icon:'mdi-history'},
         {title: "Notificaciones", icon:'mdi-bell-outline'},
-        {title: "Mensajes",icon:'mdi-email-outline'}
+        {title: "Mensajes",icon:'mdi-email-outline'},
+        {title: "Cerrar sesión", icon: "mdi-logout-variant"}
       ]
     }
   },
@@ -205,8 +206,12 @@ export default {
     openMyAccountMini(item) {
       if(item === 'Perfil'){
         this.isMyAccountOpenedMini = !this.isMyAccountOpenedMini
+        this.isOpenSigning = false
       }else if(item === 'Fichaje'){
         this.isOpenSigning = !this.isOpenSigning
+        this.isMyAccountOpenedMini = false
+      }else if(item === 'Cerrar sesión'){
+        this.logout()
       }
     },
 

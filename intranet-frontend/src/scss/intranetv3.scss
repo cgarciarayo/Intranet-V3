@@ -221,6 +221,10 @@ status*/
     background-color: $backgroundDark3;
   }
 
+  .v-list{
+    background-color: $backgroundDark1;
+  }
+
 }
 
 
@@ -577,7 +581,8 @@ status*/
   }
 }
 .close_list{
-  display:none
+  display:none;
+
 }
 .menu-barraSuperior{
   top: 80px !important;
