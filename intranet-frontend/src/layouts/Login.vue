@@ -16,12 +16,10 @@
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
             <v-card class=" box mx-5 transparent" flat>
               <v-row  class="justify-center mx-auto">
-                <v-card class=" box_im ma-5" flat>
                   <v-img
-                      :src="require('../assets/logo_fs_sinfondo.png')"
+                      :src="require('../assets/logo_fs_sinfondo_blanco.png')"
                       max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
                   </v-img>
-                </v-card>
               </v-row>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
@@ -72,7 +70,7 @@
                   </v-col>
                 </v-row>
               </v-card-actions>
-              <v-card class="ma-0 pa-0 transparent" flat>
+              <!-- <v-card class="ma-0 pa-0 transparent" flat>
                 <v-card-actions class="px-0">
                   <v-row justify="center" class="px-3">
                     <v-col cols="12" sm="5" class="px-3">
@@ -80,7 +78,7 @@
                     </v-col>
                   </v-row>
                 </v-card-actions>
-              </v-card>
+              </v-card> -->
             </v-card>
           </v-form>
         </v-div>
@@ -172,7 +170,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(106deg, rgba(114,206,242,0.7) 93%, rgba(255,255,255,1) 100%),
+        linear-gradient(106deg, rgba(114,206,242,0.75) 95%, rgba(255,255,255,1) 100%),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
