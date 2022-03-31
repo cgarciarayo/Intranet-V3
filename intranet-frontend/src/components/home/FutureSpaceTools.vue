@@ -6,7 +6,7 @@
           <p class="pl-12 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
         </v-row>
       <v-row class="cardsStyle" justify="center">
-        <v-card class="my-3 px-5 mx-6" color="background3">
+        <v-card class="my-3 px-2 mx-6" color="backgroundDark4">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -17,8 +17,7 @@
               <v-img
                   class="social-network-icon"
                   v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/jenkins.png')"
-                  style="width: 50px; height: 50px">
+                  :src="require('@/assets/future_space_tools_icons/jenkins.png')">
                 </v-img>
               </span>
               </template>
@@ -60,8 +59,7 @@
               <v-img
                   class="social-network-icon"
                   v-on:click= "goTo('https://wekan.futurespace.es/', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/wekan-icon.png')"
-                  style="width: 50px; height: 50px">
+                  :src="require('@/assets/future_space_tools_icons/wekan.png')">
               </v-img>
               </span>
               </template>
@@ -80,8 +78,7 @@
             <v-img
                 class="social-network-icon"
                 v-on:click= "goTo('https://nexus.futurespace.es', '_blank')"
-                :src="require('@/assets/future_space_tools_icons/nexus.png')"
-                style="width: 50px; height: 50px">
+                :src="require('@/assets/future_space_tools_icons/nexus.png')">
             </v-img>
              </span>
               </template>
@@ -100,9 +97,9 @@
               <v-img
                   class="social-network-icon"
                   v-on:click= "goTo('https://sonar.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/sonarqube.svg')"
-                  style="width: 50px; height: 50px">
-              </v-img>              </span>
+                  :src="require('@/assets/future_space_tools_icons/sonarqube.png')">
+              </v-img>
+                      </span>
               </template>
               <span>Ir a SonarQube</span>
             </v-tooltip>
@@ -119,8 +116,7 @@
               <v-img
                   id="icon"
                   v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/gitlab.png')"
-                  style="max-width: 50px; max-height: 50px">
+                  :src="require('@/assets/future_space_tools_icons/gitlab.png')">
               </v-img>
               </span>
               </template>
