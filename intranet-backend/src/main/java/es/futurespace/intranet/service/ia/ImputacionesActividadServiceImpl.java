@@ -2022,11 +2022,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.info("[{}] - Employee has not admin role, can not start ias migration", userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
+//        if (empleadoLogged.getRoles().stream().filter(
+//                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+//            log.info("[{}] - Employee has not admin role, can not start ias migration", userLoggedIn);
+//            throw new IntranetException(UNAUTHORIZED_ROL);
+//        }
 
         log.info("[{}] - Started migration of ias from V2", userLoggedIn);
 
@@ -2091,10 +2091,18 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodo = queryPeriodos.getSingleResult();
 
                 try {
+                    Integer usuarioAlta;
+                    //Si el usuario de alta no tiene puesto el codigo de empleado, se pone revisando el codigo de la imputacion
+                    try{
+                        usuarioAlta = Integer.parseInt(periodo.getUsuarioAlta());
+                    }catch (Exception e){
+                        usuarioAlta = periodo.getId().getIdEmpleado();
+                    }
+
                     queryBuilder.append(INSERT_PERIODO_IA).append(periodo.getId().getIdEmpleado())
                             .append(SEPARADOR).append(periodo.getId().getFechaInicio()).append(SEPARADOR)
                             .append(periodo.getId().getFechaFin()).append(SEPARADOR).append(this.getIdEstadoIa(periodo.getEstado()))
-                            .append(SEPARADOR).append(Integer.parseInt(periodo.getUsuarioAlta())).append(SEPARADOR)
+                            .append(SEPARADOR).append(usuarioAlta).append(SEPARADOR)
                             .append(df.format(periodo.getFechaAlta())).append(SEPARADOR).append(FUTURE_SPACE_ID_CIA)
                             .append(CURRENT_TIMESTAMP).append(";");
 
@@ -2186,7 +2194,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             for (Integer tipoActividad : tiposActividad) {
 
                 try {
-                    Integer usuarioAlta = Integer.parseInt(proyectoImputado.getUsuarioAlta());
+                    Integer usuarioAlta;
+                    try{
+                        usuarioAlta = Integer.parseInt(proyectoImputado.getUsuarioAlta());
+                    }catch (Exception e){
+                        usuarioAlta = periodo.getId().getIdEmpleado();
+                    }
+
                     queryBuilder.append("((SELECT @idPeriodo)").append(",'")
                             .append(proyectoImputado.getId().getIdProyecto()).append(SEPARADOR)
                             .append(tipoActividad).append(SEPARADOR).append(this.getIdEstadoIa(proyectoImputado.getEstado()))
@@ -2254,7 +2268,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             try {
 
-                Integer usuarioAlta = Integer.parseInt(imputacionHora.getUsuarioAlta());
+                Integer usuarioAlta;
+                try{
+                    usuarioAlta = Integer.parseInt(imputacionHora.getUsuarioAlta());
+                }catch (Exception e){
+                    usuarioAlta = periodo.getId().getIdEmpleado();
+                }
 
                 queryBuilder.append("((SELECT idImputacionProyecto FROM IA_IMPUTACIONES_PROYECTO WHERE idPeriodoImputacion =")
                         .append("(SELECT @idPeriodo) ").append("AND idProyecto =").append(imputacionHora.getId().getIdProyecto())
