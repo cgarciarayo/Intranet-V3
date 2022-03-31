@@ -220,6 +220,8 @@
             <template>
               <div class="col m4" style="max-width: 700px">
                 <v-select
+                    outlined
+                    class="text-field-class v-selector-class"
                     v-model="empleadoTWSeleccionado"
                     :items="empleadosTW"
                     item-value="empleado.idCiaEmpleado"

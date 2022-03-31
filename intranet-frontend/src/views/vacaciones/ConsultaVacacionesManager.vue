@@ -102,7 +102,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                md="3"
+                lg="3">
               <v-text-field
                   outlined
                   class="text-field-class"
@@ -142,30 +143,31 @@
               >
               </v-autocomplete>
             </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
+            <!-- Botones de buscar y exportar-->
+            <v-btn
+                class="px-3 ma-3"
+                right
+                @click="searchVacations"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{$t('bSearch')}}</v-btn>
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class="px-3 ma-3"
-                  right
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    class="px-3 ma-3"
+                    right
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{$t('bExport')}}</v-btn>
+              </template>
+              <span>{{$t('ttExcelExport')}}</span>
+            </v-tooltip>
+          </v-row>
+
         </v-card-title>
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
@@ -203,7 +205,6 @@
                 class="text-field-class mr-6"
                 v-model="search"
                 v-if="employeesSelected"
-                append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
                 hide-details

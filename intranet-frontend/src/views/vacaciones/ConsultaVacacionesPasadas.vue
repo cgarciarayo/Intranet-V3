@@ -18,6 +18,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
@@ -45,6 +47,8 @@
                 sm="6"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -66,16 +70,13 @@
               >
               </empleado-selector>
             </v-col>
-            <v-col
-                cols="12"
-                md="5">
+
               <v-checkbox
                   v-model="checkboxValue"
                   :label="$t('lEmployeesPastDaysVacation')"
               >
               </v-checkbox>
-            </v-col>
-          </v-row>
+
           <!-- Botones de buscar y exportar-->
           <v-btn
               class="px-3 ma-3"
@@ -98,6 +99,7 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
+          </v-row>
         </v-card-title>
 
         <v-text-field

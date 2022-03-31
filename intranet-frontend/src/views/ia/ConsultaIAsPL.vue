@@ -15,7 +15,8 @@
             <!-- Fecha inicio -->
             <v-col
                 cols="6"
-                md="2">
+                sm="3"
+                md="3">
               <v-menu
                   v-model="modalInit"
                   :close-on-content-click="false"
@@ -52,7 +53,8 @@
             <!-- Fecha fin -->
             <v-col
                 cols="6"
-                md="2">
+                sm="3"
+                md="3">
               <v-menu
                   v-model="modalFin"
                   :close-on-content-click="false"
@@ -91,7 +93,7 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                lg="4">
               <v-text-field
                   outlined
                   class="text-field-class"
@@ -120,7 +122,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                md="3"
+                lg="3">
               <v-text-field
                   outlined
                   class="text-field-class"
@@ -147,7 +150,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="2">
+                md="3"
+                lg="3">
               <v-text-field
                   outlined
                   class="text-field-class"

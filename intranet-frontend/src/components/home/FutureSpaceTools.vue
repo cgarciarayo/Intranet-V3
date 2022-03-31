@@ -97,7 +97,7 @@
               <v-img
                   class="social-network-icon"
                   v-on:click= "goTo('https://sonar.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/sonarqube.png')">
+                  :src="require('@/assets/future_space_tools_icons/sonarQube.png')">
               </v-img>
                       </span>
               </template>

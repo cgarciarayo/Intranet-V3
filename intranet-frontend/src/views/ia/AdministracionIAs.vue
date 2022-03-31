@@ -70,7 +70,8 @@
        <!-- Barra de buscador-->
        <v-col cols="3">
          <v-text-field
-             class="px-3 ma-3"
+             outlined
+             class="text-field-class ml-3"
              v-model="search"
              append-icon="mdi-magnify"
              label="Buscar"
@@ -81,7 +82,8 @@
        <!-- Text-field para buscar Estado de las IAs-->
        <v-col cols="2">
          <v-select
-             class="px-3 ma-7"
+             outlined
+             class="  v-selector-class "
              dense hide-details
              v-model="selectedEstadoIAs"
              :items="estadosNecesarios"

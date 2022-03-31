@@ -102,7 +102,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                md="3"
+                lg="3">
               <v-text-field
                   outlined
                   class="text-field-class"
@@ -141,12 +142,10 @@
               >
               </v-autocomplete>
             </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-row>
-            <v-col>
+            <!-- Botones de buscar y exportar-->
+            <div class="mb-7">
               <v-btn
-                  class=""
+
                   right
                   @click="searchVacations"
                   color="primary"
@@ -167,8 +166,11 @@
                 </template>
                 <span>{{$t('ttExcelExport')}}</span>
               </v-tooltip>
-            </v-col>
+
+            </div>
           </v-row>
+
+
 
 
         </v-card-title>

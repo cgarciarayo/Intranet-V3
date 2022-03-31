@@ -194,7 +194,7 @@
                 sm="6"
                 md="2">
               <v-select
-                  class="text-field-class"
+                  class="text-field-class v-selector-class"
                   outlined
                   :items="estadosImputaciones"
                   :disabled="manDisabled"

@@ -2,6 +2,7 @@
     <v-card  v-if="open" tile>
     <v-card-text class="pa-0">
       <v-list dense color="barTool">
+        <!-- Aquí puedes escribir tu comentario
         <v-list-item link>
           <v-list-item-icon class="icono_tema"><v-icon color="iconColor">mdi-note-edit-outline</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.activity") }}</v-list-item-title>
@@ -30,6 +31,7 @@
           <v-list-item-title>{{ $t("menu.profile.profile") }}</v-list-item-title>
         </v-list-item>
         <v-divider class="my-2"></v-divider>
+        -->
         <v-list-item>
           <v-list-item-icon class="icono_tema_dark"><v-icon color="iconColor">mdi-moon-waning-crescent</v-icon></v-list-item-icon>
           <v-list-item-title>{{ $t("menu.profile.theme") }}</v-list-item-title>

@@ -19,6 +19,7 @@
         </v-img>
       </v-toolbar-title>
       <v-spacer></v-spacer>
+      <!-- Barra de busqueda
       <v-text-field
           :label="$t('menu.search')"
           outlined
@@ -27,8 +28,11 @@
           @click:append="toHome"
           class="text-field-class pt-7"
       ></v-text-field>
+      -->
       <v-spacer></v-spacer>
+
       <v-toolbar-items class="mx-2">
+        <!-- Aquí puedes escribir tu comentario
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="notifications_btn" icon v-bind="attrs"
@@ -41,9 +45,11 @@
           </template>
           <span>{{$t('menu.tooltips.notifications')}}</span>
         </v-tooltip>
+        -->
         <v-tooltip bottom>
+
           <template v-slot:activator="{ on, attrs }">
-            <v-btn class="messages_btn" icon v-bind="attrs" v-on="on">
+            <v-btn class="messages_btn" icon v-bind="attrs" v-on="on" @click="goTo('https://mail.google.com/mail/u/0/?hl=es')">
               <v-badge bordered color="green" dot
                        offset-x="10" offset-y="10">
                 <v-icon>mdi-email-outline</v-icon>
@@ -165,8 +171,10 @@ export default {
       menuMovil: [
         {title: "Perfil", icon:'mdi-account' },
         {title: "Fichaje", icon:'mdi-history'},
-        {title: "Notificaciones", icon:'mdi-bell-outline'},
+       /* {title: "Notificaciones", icon:'mdi-bell-outline'},
         {title: "Mensajes",icon:'mdi-email-outline'},
+
+        */
         {title: "Cerrar sesión", icon: "mdi-logout-variant"}
       ]
     }
@@ -217,7 +225,10 @@ export default {
     closeComponentes(){
       this.isMyAccountOpenedMini = false
       this.isOpenSigning = false
-    }
+    },
+    goTo (link) {
+      window.open(link)
+    },
 
   }
 }
