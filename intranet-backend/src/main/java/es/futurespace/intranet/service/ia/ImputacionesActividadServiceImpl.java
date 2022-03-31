@@ -1483,7 +1483,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             st.start();
 
             //Revisar periodo a periodo
-            for (int indexPeriodo = 0; indexPeriodo < 30000; indexPeriodo++) {
+            for (int indexPeriodo = 0; indexPeriodo < numeroPeriodos; indexPeriodo++) {
 
                 queryBuilder = new StringBuilder();
 

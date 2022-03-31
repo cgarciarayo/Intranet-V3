@@ -13,6 +13,7 @@
                 :rules="[rules.required]"
                 type="number"
                 append-icon="mdi-currency-eur"
+                :disabled=checkUserRoles()
             ></v-text-field>
           </v-col>
           <v-col cols="12" md="4">
@@ -23,6 +24,7 @@
                 :rules="[rules.required]"
                 type="number"
                 append-icon="mdi-percent-outline"
+                :disabled=checkUserRoles()
             ></v-text-field>
           </v-col>
           <v-col cols="12" md="4">
@@ -33,6 +35,7 @@
                 :rules="[rules.required]"
                 type="number"
                 append-icon="mdi-percent-outline"
+                :disabled=checkUserRoles()
             ></v-text-field>
           </v-col>
         </v-row>
@@ -243,10 +246,9 @@
 
 <script>
 import validations from "@/mixins/validations";
-import { menuService } from '@/services/menu.service'
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
-import {puestosService} from "@/services/mantenimiento/puestos.service";
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 const currentYear = new Date().getFullYear();
 
@@ -268,18 +270,18 @@ const currentYear = new Date().getFullYear();
           validations: validations,
         },
         rentabilidadProyecto: {
-          horasOtros: null,
-          horasPl: null,
-          horasDesigner: null,
-          horasDeveloper: null,
-          horasBecario: null,
-          horasAnalistaInteligencia: null,
-          horasAnalistaJuniorInteligencia: null,
-          horasAnalistaDatos: null,
-          horasAnalistaDatosJunior: null,
-          otrosCostes: null,
-          costeTotal: null,
-          gradoAvance: null
+          horasOtros: {},
+          horasPl: {},
+          horasDesigner: {},
+          horasDeveloper: {},
+          horasBecario: {},
+          horasAnalistaInteligencia: {},
+          horasAnalistaJuniorInteligencia: {},
+          horasAnalistaDatos: {},
+          horasAnalistaDatosJunior: {},
+          otrosCostes: {},
+          costeTotal: {},
+          gradoAvance: {}
         },
         estadosOfertaProyecto: {
           idProyecto: null,
@@ -289,13 +291,14 @@ const currentYear = new Date().getFullYear();
           valorOferta: null
         },
         horasTotal: [],
-        userLogged: [],
+        userLoggedInRoles: [],
         element: [],
         headers: [{value: 'name', sortable: false, align: 'center'}],
         items:[],
         fechas:[],
         puestos: [],
-        costeTotalAux: [],
+        roles: [],
+        userLoggedInIdCia: null,
 
         primeraFilaEjecucion: {sortable: false},
 
@@ -323,11 +326,13 @@ const currentYear = new Date().getFullYear();
       }
     },
     methods: {
-      getUser(){
-        menuService.userLogeado()
-        .then((response) => {
-          console.log(response.data)
-          this.userLogged = response.data
+      getUserLoggedInRolesAndIdCia(){
+        empleadosService.getUserLoggedIn().then((response) => {
+          this.userLoggedInRoles = response.data.roles
+          this.userLoggedInIdCia = response.data.idCiaEmpleado
+          this.getUserRoles()
+          this.checkUserRoles()
+
         })
         .catch((error) => {
          gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -372,6 +377,20 @@ const currentYear = new Date().getFullYear();
         this.headers.push({text:"Total Proyecto", value:'totalProyecto', sortable: false, align: 'Left', width: '10px'})
 
       },
+
+      checkUserRoles(){
+          return !this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRT &&
+              this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC
+
+      },
+
+      getUserRoles(){
+        this.userLoggedInRoles.forEach((rol, index)=>{
+          this.roles[index] = this.userLoggedInRoles[index].nombre
+        });
+      },
+
+
 
       getEjecucionesByIdProyecto() {
 
@@ -599,7 +618,8 @@ const currentYear = new Date().getFullYear();
           currentDate = today.getFullYear()+'-0'+(today.getMonth()+1);
         }
         return function (date) {
-          return date < currentDate;
+          return (date < currentDate || this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT || !this.roles.includes("ROLE_ADMIN"))
+
         };
 
       },
@@ -614,7 +634,8 @@ const currentYear = new Date().getFullYear();
           currentDate = today.getFullYear()+'-0'+(today.getMonth());
         }
         return function (date) {
-          return date < currentDate;
+            return (date < currentDate || this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT || !this.roles.includes("ROLE_ADMIN"))
+
         };
 
       },
@@ -632,6 +653,8 @@ const currentYear = new Date().getFullYear();
       this.retrieveEjecucionesRentabilidad()
       this.getEstadosOfertaByIdProyecto()
       this.getPositions()
+      this.getUserLoggedInRolesAndIdCia()
+
     }
   }
 </script>
