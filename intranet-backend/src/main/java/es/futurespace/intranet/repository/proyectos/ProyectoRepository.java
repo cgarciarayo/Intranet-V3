@@ -42,6 +42,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value="SELECT p FROM PrProyectos p WHERE p.idCiaRC= :idCiaRC")
     List<PrProyectos> findProjectByRC(@Param("idCiaRC") Integer idCiaRC);
 
+    @Query(value="SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRC= :idCiaRC")
+    List<Integer> findIdsProyectoByRC(@Param("idCiaRC") Integer idCiaRC);
+
     @Query(value="SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
     List<Integer> findIdsProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
 
@@ -50,6 +53,26 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     @Query(value="SELECT p.idCiaRT FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     Integer findIdCiaRTByidProyecto(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Método para obtener los proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los ids de proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
@@ -256,5 +279,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
             "THEN 'true' ELSE 'false' END AS tienePedido ",nativeQuery = true)
     Boolean pedido(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findByIdNoRecursive(Integer idProyecto);
 }
 

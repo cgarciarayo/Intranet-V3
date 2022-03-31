@@ -15,9 +15,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 @Component
-public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
-
-    private Row row; // fila
+public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
@@ -32,17 +30,45 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
         Map<String, List<ImputacionesProyectoDTO>> contenido = (Map<String, List<ImputacionesProyectoDTO>>) mapAuxiliar.get("contenido");
 
         Sheet sheet = workbook.createSheet("Consulta de Imputaciones"); // hoja de Excel
+        Row row; // fila
 
+        Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
+        Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
         if (contenido.isEmpty()) {
-            row = sheet.createRow(0); // Creación de la primera fila
-            Cell cell = row.createCell(0); // Creación de la primera celda
+            int iRow = 0; // nº de fila
+            int iColumn = 0;  // nº de columna
+
+            // Fecha inicio
+            row = sheet.createRow(iRow);
+            Cell cellCFIni = row.createCell(iColumn);
+            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellStyle(headerCellStyle);
+
+            Cell cellFIni = row.createCell(1);
+            cellFIni.setCellValue(dateFechaInicio.toString());
+
+            // Fecha fin
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCFFin = row.createCell(iColumn);
+            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellStyle(headerCellStyle);
+
+            Cell cellFFin = row.createCell(1);
+            cellFFin.setCellValue(dateFechaFin.toString());
+
+            // Sin imputaciones en el rango de fechas
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cell = row.createCell(iColumn);
             cell.setCellValue("No existen imputaciones de actividad para los días seleccionados");
         } else {
-            Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
-            Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
             LocalDate ldFechaInicio = dateFechaInicio.toLocalDate();
             LocalDate ldFechaFin = dateFechaFin.toLocalDate();
             LocalDate ldFechaPuntero;
+
+            String managers = (String) mapAuxiliar.get("managerNames");
+            String rTs = (String) mapAuxiliar.get("rTNames");
 
             int iRow = 0; // nº de fila
             int iColumn = 0;  // nº de columna
@@ -54,7 +80,7 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(mapAuxiliar.get("fechaInicio").toString());
+            cellFIni.setCellValue(dateFechaInicio.toString());
 
             // Fecha fin
             iRow++;
@@ -64,7 +90,27 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(mapAuxiliar.get("fechaFin").toString());
+            cellFFin.setCellValue(dateFechaFin.toString());
+
+            // Managers
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCManagers = row.createCell(iColumn);
+            cellCManagers.setCellValue("Managers");
+            cellCManagers.setCellStyle(headerCellStyle);
+
+            Cell cellManagers = row.createCell(1);
+            cellManagers.setCellValue(managers);
+
+            // Responsables Técnicos
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellCRTs = row.createCell(iColumn);
+            cellCRTs.setCellValue("Responsables Técnicos");
+            cellCRTs.setCellStyle(headerCellStyle);
+
+            Cell cellRTs = row.createCell(1);
+            cellRTs.setCellValue(rTs);
 
             // Estados
             iRow++;
@@ -140,7 +186,7 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
                 ldFechaPuntero = ldFechaInicio;
                 while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
                     Cell cellF = row.createCell(iColumn);
-                    String fechaPuntero = formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString()));
+                    String fechaPuntero = formatter.format(Date.valueOf(ldFechaPuntero.toString()));
                     cellF.setCellValue(fechaPuntero);
                     cellF.setCellStyle(headerCellStyle);
                     iColumn++;
@@ -183,7 +229,7 @@ public class ConsultaAdminIAsExcelView extends AbstractXlsxView {
                     int j = 0;
                     int k = 0;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
-                        String fechaPuntero = formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString()));
+                        String fechaPuntero = formatter.format(Date.valueOf(ldFechaPuntero.toString()));
                         Float horasDia;
                         Cell cellHoras = row.createCell(iColumn);
                         if (j < fechaImputacion.size() && fechaPuntero.equals(fechaImputacion.get(j))) {

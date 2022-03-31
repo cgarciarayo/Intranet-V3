@@ -10,14 +10,15 @@ import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.excel.ConsultaAdminIAsExcelView;
+import es.futurespace.intranet.excel.ConsultaIAsExcelView;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -43,7 +44,6 @@ import java.io.PrintWriter;
 import java.math.BigInteger;
 import java.sql.Date;
 import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -62,7 +62,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     /* Constantes de clase */
-    private static final String CONTENIDO_LITERAL   = "contenido";
+    private static final String CONTENIDO_LITERAL = "contenido";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
@@ -97,9 +97,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
+    private final ProyectoRepository proyectoRepository;
     private final ProyectoServiceImpl proyectoService;
-    private final ConsultaAdminIAsExcelView consultaAdminIAs;
+    private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
+    private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -112,8 +114,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TiposActividadRepository tiposActividadRepository,
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
-                                            ConsultaAdminIAsExcelView consultaAdminIAs,
-                                            Environment env) {
+                                            ConsultaIAsExcelView consultaIAsExcelView,
+                                            Environment env, ProyectoRepository proyectoRepository,
+                                            CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -124,8 +127,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.tiposActividadRepository = tiposActividadRepository;
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.proyectoService = proyectoService;
-        this.consultaAdminIAs = consultaAdminIAs;
+        this.consultaIAsExcelView = consultaIAsExcelView;
         this.env = env;
+        this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
 
@@ -322,52 +327,170 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     @Override
-    public List<List<IaImputacionesHoras>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
+    public IAPorSemanaDTO getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
         try {
+            IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
             IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
             if (null == periodoImputaciones) {
-                return new ArrayList<>();
+                return null;
             }
+            iaPorSemanaDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
+            iaPorSemanaDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion());
+
             List<IaImputacionesProyectos> imputacionesProyectos =
                     imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
-            List<List<IaImputacionesHoras>> imputacionesDias = new ArrayList<>();
+            IaImputacionesProyectosDTO iaImputacionesProyectosDTO;
+
+            List<IaImputacionesProyectosDTO> iaImputacionesProyectosDTOS = new ArrayList<>();
             for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos) {
-                imputacionesDias.add(imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
+                iaImputacionesProyectosDTO = new IaImputacionesProyectosDTO();
+                iaImputacionesProyectosDTO.setIdImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
+                iaImputacionesProyectosDTO.setActividad(imputacionProyecto.getTipoActividad());
+                iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
+                iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIdNoRecursive(imputacionProyecto.getIdProyecto()));
+                iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutId(imputacionProyecto.getIdImputacionProyecto()));
+                iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
             }
-            return imputacionesDias;
+            iaPorSemanaDTO.setImputacionesProyectos(iaImputacionesProyectosDTOS);
+            return iaPorSemanaDTO;
         } catch (Exception e) {
             log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
             throw e;
         }
     }
 
-    public List<List<IaImputacionesHoras>> getIARechazada(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) {
+    public IAPorSemanaDTO getIARechazada(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin) {
         try {
             log.info(fechaInicio);
             log.info(fechaFin);
+            IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
             IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            iaPorSemanaDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
+            iaPorSemanaDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion());
+
             List<IaImputacionesProyectos> imputacionesProyectos =
                     imputacionesProyectosRepository.getRejectedIAs(periodoImputaciones.getIdPeriodoImputacion());
             if (imputacionesProyectos.isEmpty()) {
-                return new ArrayList<>();
+                return null;
             }
             imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(periodoImputaciones.getIdPeriodoImputacion());
-            List<List<IaImputacionesHoras>> imputacionesDias = new ArrayList<>();
+
+            IaImputacionesProyectosDTO iaImputacionesProyectosDTO;
+
+            List<IaImputacionesProyectosDTO> iaImputacionesProyectosDTOS = new ArrayList<>();
             for (IaImputacionesProyectos imputacionProyecto : imputacionesProyectos) {
-                imputacionesDias.add(imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionProyecto.getIdImputacionProyecto()));
+                iaImputacionesProyectosDTO = new IaImputacionesProyectosDTO();
+                iaImputacionesProyectosDTO.setIdImputacionProyecto(imputacionProyecto.getIdImputacionProyecto());
+                iaImputacionesProyectosDTO.setActividad(imputacionProyecto.getTipoActividad());
+                iaImputacionesProyectosDTO.setEstadoImputacion(imputacionProyecto.getEstadoImputacion());
+                iaImputacionesProyectosDTO.setProyecto(proyectosRepository.findByIdNoRecursive(imputacionProyecto.getIdProyecto()));
+                iaImputacionesProyectosDTO.setHoras(imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutId(imputacionProyecto.getIdImputacionProyecto()));
+                iaImputacionesProyectosDTOS.add(iaImputacionesProyectosDTO);
             }
-            return imputacionesDias;
+            iaPorSemanaDTO.setImputacionesProyectos(iaImputacionesProyectosDTOS);
+            return iaPorSemanaDTO;
         } catch (Exception e) {
             log.error(e);
             throw e;
         }
     }
 
+    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
+        // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
+        if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
+                    " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
+        }
+
+        if (iasPasadas) {
+            // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
+            // Get calendar set to current date and time
+            Calendar c = Calendar.getInstance();
+            c.setTime(imputacionActividadDTO.getFechaInicio());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesActual = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoActual = new Date(c.getTime().getTime());
+
+            log.info("Lunes semana: " + lunesActual + " Domingo semana: " + domingoActual);
+            log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+
+            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                        " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
+                        " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            }
+        } else {
+            // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
+            // Get calendar set to current date and time
+            Calendar c = Calendar.getInstance();
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesActual = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoActual = new Date(c.getTime().getTime());
+            c.add(Calendar.DATE, -7);
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesAnterior = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoAnterior = new Date(c.getTime().getTime());
+
+            log.info("Lunes actual: " + lunesActual + " Domingo actual: " + domingoActual);
+            log.info("Lunes anterior: " + lunesAnterior + " Domingo anterior: " + domingoAnterior);
+            log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+
+            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))
+                    && !(imputacionActividadDTO.getFechaInicio().toString().equals(lunesAnterior.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoAnterior.toString()))) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                        " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
+                        " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            }
+        }
+
+        // Comprueba que el estado existe en la base de datos
+        if (!ctEstadosImputacionesRepository.findById(imputacionActividadDTO.getIdEstado()).isPresent()) {
+            throw new IntranetException("El estado " + imputacionActividadDTO.getIdEstado() + " no existe");
+        }
+
+        // Valida las imputaciones
+        for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
+
+            // Comprueba que el proyecto existe en la base de datos
+            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+                throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
+            }
+
+            // Comprueba que el tipo actividad existe en la base de datos
+            if (!tiposActividadRepository.findById(imputacion.getIdTipoActividad()).isPresent()) {
+                throw new IntranetException("El tipo de actividad " + imputacion.getIdTipoActividad() + " no existe");
+            }
+
+            // Comprueba que el estado existe en la base de datos
+            if (!ctEstadosImputacionesRepository.findById(imputacion.getIdEstado()).isPresent()) {
+                throw new IntranetException("El estado " + imputacion.getIdEstado() + " no existe");
+            }
+
+            // Comprueba que el registro de imputacionProyecto existe en la base de datos
+            if (imputacion.getIdImputacionProyecto() != null && !imputacionesProyectosRepository.findById(imputacion.getIdImputacionProyecto()).isPresent()) {
+                throw new IntranetException("El registro de imputacionProyecto " + imputacion.getIdImputacionProyecto() + " no existe");
+            }
+
+            // Valida las horas
+            for (Float hora : imputacion.getHoras()) {
+                if (hora == null || hora < 0 || hora > 24) {
+                    throw new IntranetException("Empleado: " + SecurityUtils.getCurrentUserLogin() + " Proyecto: " + imputacion.getIdProyecto() + " Tipo actividad: " + imputacion.getIdTipoActividad() + " Horas: " + hora);
+                }
+            }
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO) {
+    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
         try {
+            // Valida los datos recibidos
+            this.validateImputacionActividadDTO(imputacionActividadDTO, iasPasadas);
+
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
@@ -404,9 +527,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
                     log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +
                             imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
-                    log.info(imputacionesProyectosAux.getIdTipoActividad() + " - " +
+                    log.info(imputacionesProyectosAux.getTipoActividad().getIdTipoActividad() + " - " +
                             imputacionesProyectosAux.getIdProyecto());
-                    if (imputacionesProyectosAux.getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
+                    if (imputacionesProyectosAux.getTipoActividad().getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
                             imputacionesProyectosAux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
                         exists = true;
                         imputacionesProyectos = imputacionesProyectosAux;
@@ -422,7 +545,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectos.setFechaAlta(new Date(System.currentTimeMillis()));
                     imputacionesProyectos.setPeriodoImputacion(periodoImputaciones);
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
-                    imputacionesProyectos.setProyecto(proyecto);
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                     imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
                     imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
@@ -503,6 +625,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6));
                     imputacionesHorasRepository.save(imputacionesDia);
                 } else {
+                    log.info(imputacionesProyectos);
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
                     periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
@@ -547,6 +670,240 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    public void validateImputacionActividadDTOSemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+        // Comprueba que el estado existe en la base de datos
+        if (!ctEstadosImputacionesRepository.findById(imputacionActividadDTO.getIdEstado()).isPresent()) {
+            throw new IntranetException("El estado " + imputacionActividadDTO.getIdEstado() + " no existe");
+        }
+
+        // Valida las imputaciones
+        for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
+
+            // Comprueba que el proyecto existe en la base de datos
+            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+                throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
+            }
+
+            // Comprueba que el tipo actividad existe en la base de datos
+            if (!tiposActividadRepository.findById(imputacion.getIdTipoActividad()).isPresent()) {
+                throw new IntranetException("El tipo de actividad " + imputacion.getIdTipoActividad() + " no existe");
+            }
+
+            // Comprueba que el estado existe en la base de datos
+            if (!ctEstadosImputacionesRepository.findById(imputacion.getIdEstado()).isPresent()) {
+                throw new IntranetException("El estado " + imputacion.getIdEstado() + " no existe");
+            }
+
+            // Comprueba que el registro de imputacionProyecto existe en la base de datos
+            if (imputacion.getIdImputacionProyecto() != null && !imputacionesProyectosRepository.findById(imputacion.getIdImputacionProyecto()).isPresent()) {
+                throw new IntranetException("El registro de imputacionProyecto " + imputacion.getIdImputacionProyecto() + " no existe");
+            }
+
+            // Valida las horas
+            for (Float hora : imputacion.getHoras()) {
+                if (hora == null || hora < 0 || hora > 24) {
+                    throw new IntranetException("Empleado: " + SecurityUtils.getCurrentUserLogin() + " Proyecto: " + imputacion.getIdProyecto() + " Tipo actividad: " + imputacion.getIdTipoActividad() + " Horas: " + hora);
+                }
+            }
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean saveIASemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+        try {
+            // Valida los datos recibidos
+            this.validateImputacionActividadDTOSemanaLargoPlazo(imputacionActividadDTO);
+
+            // Si no hay registros inserta uno nuevo
+            IaPeriodoImputaciones periodosImputaciones =
+                    periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
+                            imputacionActividadDTO.getIdCiaEmpleado(),
+                            imputacionActividadDTO.getFechaInicio(),
+                            imputacionActividadDTO.getFechaFin());
+            IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
+            if (null == periodosImputaciones) {
+                // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
+                periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
+                periodoImputaciones.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                periodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+                periodoImputaciones.setFechaInicio(imputacionActividadDTO.getFechaInicio());
+                periodoImputaciones.setFechaFin(imputacionActividadDTO.getFechaFin());
+                periodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                periodoImputacionesRepository.save(periodoImputaciones);
+                periodoImputaciones =
+                        periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
+                                imputacionActividadDTO.getIdCiaEmpleado(),
+                                imputacionActividadDTO.getFechaInicio(),
+                                imputacionActividadDTO.getFechaFin());
+            } else {
+                periodoImputaciones = periodosImputaciones;
+            }
+
+            List<IaImputacionesProyectos> imputacionProyecto =
+                    imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(
+                            periodoImputaciones.getIdPeriodoImputacion());
+
+            List<Integer> listaImputacionesProyecto = new ArrayList<>();
+            for (int i = 0; i < imputacionActividadDTO.getImputaciones().size(); i++) {
+                IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
+                boolean exists = false;
+                for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
+                    log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +
+                            imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
+                    log.info(imputacionesProyectosAux.getTipoActividad().getIdTipoActividad() + " - " +
+                            imputacionesProyectosAux.getIdProyecto());
+                    if (imputacionesProyectosAux.getTipoActividad().getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
+                            imputacionesProyectosAux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
+                        exists = true;
+                        imputacionesProyectos = imputacionesProyectosAux;
+                        listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
+                        break;
+                    }
+                }
+                // Si no hay registros inserta uno nuevo
+                if (!exists) {
+                    // Inserta un registro en iaImputacionesProyectos con los datos recibidos
+                    PrProyectos proyecto = proyectosRepository.getProyectoById(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
+                    imputacionesProyectos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesProyectos.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesProyectos.setPeriodoImputacion(periodoImputaciones);
+                    imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
+                    imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
+                    imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
+                    imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+
+                    IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
+
+                    // Inserta un registro en iaImputacionesProyectos por cada día laboral de la semana
+                    IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+
+                    imputacionesDia.setImputacionProyecto(savedImputacionesProyectos);
+                    Integer idImputacionesProyecto = savedImputacionesProyectos.getIdImputacionProyecto();
+                    listaImputacionesProyecto.add(idImputacionesProyecto);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(imputacionActividadDTO.getFechaInicio());
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0));
+                    log.info(imputacionesDia);
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    Date fecha = addOneDay(imputacionActividadDTO.getFechaInicio());
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1));
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2));
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3));
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4));
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5));
+                    imputacionesHorasRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesHoras();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6));
+                    imputacionesHorasRepository.save(imputacionesDia);
+                } else {
+                    log.info(imputacionesProyectos);
+                    // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
+                    periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
+                    imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
+                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+
+                    List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(6).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(0),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(5).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(1),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(2),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(3),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(4),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(5),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesHorasRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(),
+                            imputacionActividadDTO.getImputaciones().get(i).getHoras().get(6),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+                }
+            }
+            log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
+            return true;
+        } catch (Exception e) {
+            log.error(e.toString() + " - " + e.getStackTrace()[0].getLineNumber());
+            throw e;
+        }
+    }
+
+    public void validateImputacionActividadDTOLargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
+        // Comprueba que la fecha de inicio es menor a la fecha final
+        Date fechaInicio = imputacionLargoPlazo.getFechaInicio();
+        Date fechaFin = imputacionLargoPlazo.getFechaFin();
+        if (fechaInicio.after(fechaFin)) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                    " fechaInicio: " + fechaInicio.toString() +
+                    " fechaFin: " + fechaFin.toString());
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
@@ -554,15 +911,33 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         //Se comprueba que se tienen los roles necesarios
         this.checkAdminPermissions();
 
+        // Valida los datos recibidos
+        this.validateImputacionActividadDTOLargoPlazo(imputacionLargoPlazo);
+
         final int ID_ESTADO_VALIDADO = 3;
+        final int ID_ESTADO_COMPLETADO = 2;
+        int idEstadoPrimeraSemana;
+        int idEstadoUltimaSemana;
 
         Integer idCiaEmpleado = imputacionLargoPlazo.getIdCiaEmpleado();
+
+        List<ActividadLargoPlazoDTO> imputaciones = imputacionLargoPlazo.getImputaciones();
 
         Date fechaInicio = imputacionLargoPlazo.getFechaInicio();
         Date fechaFin = imputacionLargoPlazo.getFechaFin();
 
         int initialDayOfWeek = DayOfWeek.from(fechaInicio.toLocalDate()).getValue();
+        if (1 == initialDayOfWeek) {
+            idEstadoPrimeraSemana = ID_ESTADO_VALIDADO;
+        } else {
+            idEstadoPrimeraSemana = ID_ESTADO_COMPLETADO;
+        }
         int finalDayOfWeek = DayOfWeek.from(fechaFin.toLocalDate()).getValue();
+        if (7 == finalDayOfWeek) {
+            idEstadoUltimaSemana = ID_ESTADO_VALIDADO;
+        } else {
+            idEstadoUltimaSemana = ID_ESTADO_COMPLETADO;
+        }
 
         // Primera semana:
         Date iniLunes = Date.valueOf(fechaInicio.toLocalDate().plusDays(1 - initialDayOfWeek));
@@ -577,58 +952,47 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         IaPeriodoImputaciones primerPeriodoImputacion =
                 periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, iniLunes, iniDomingo);
-        Integer idPrimerPeriodoImputacion;
+
         if (null != primerPeriodoImputacion) {
-            idPrimerPeriodoImputacion = primerPeriodoImputacion.getIdPeriodoImputacion();
+            Integer idPrimerPeriodoImputacion = primerPeriodoImputacion.getIdPeriodoImputacion();
+            List<IaImputacionesProyectos> proyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idPrimerPeriodoImputacion);
+
+            if (!proyectos.isEmpty()) {
+
+                imputaciones.forEach(imputacion -> {
+
+                    proyectos.forEach(proyecto -> {
+
+                        Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
+
+                        List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutIdAsc(idImputacionProyecto);
+
+                        Integer idProyecto = proyecto.getIdProyecto();
+                        Integer idTipoActividad = proyecto.getIdTipoActividad();
+                        // Si el proyecto-actividad de los ya imputados no coinciden con los de Largo Plazo, se añaden a primeraImputacionDTOList
+                        if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
+
+                            ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
+                                    idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
+
+                            primeraImputacionDTOList.add(primeraImputacionDTO);
+                        }
+                    });
+
+                });
+                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
+                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                        iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
+
+            } else {
+                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                        iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
+            }
+
         } else {
-            idPrimerPeriodoImputacion = null;
+            primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                    iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, null);
         }
-
-        List<ActividadLargoPlazoDTO> imputaciones = imputacionLargoPlazo.getImputaciones();
-
-        List<Float> horasImpPrimerPeriodo = new ArrayList<>();
-
-        imputaciones.forEach(elemento -> {
-
-            horasImpPrimerPeriodo.clear();
-
-            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicio, iniLunes, idPrimerPeriodoImputacion, elemento, false);
-            Float horasPrimerLunes = primerLunes.getValue();
-            horasImpPrimerPeriodo.add(horasPrimerLunes);
-            Boolean sobreescribirPrimerMartes = primerLunes.getKey();
-
-            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicio, iniMartes, idPrimerPeriodoImputacion, elemento, sobreescribirPrimerMartes);
-            Float horasPrimerMartes = primerMartes.getValue();
-            horasImpPrimerPeriodo.add(horasPrimerMartes);
-            Boolean sobreescribirPrimerMiercoles = primerMartes.getKey();
-
-            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicio, iniMiercoles, idPrimerPeriodoImputacion, elemento, sobreescribirPrimerMiercoles);
-            Float horasPrimerMiercoles = primerMiercoles.getValue();
-            horasImpPrimerPeriodo.add(horasPrimerMiercoles);
-            Boolean sobreescribirPrimerJueves = primerMiercoles.getKey();
-
-            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicio, iniJueves, idPrimerPeriodoImputacion, elemento, sobreescribirPrimerJueves);
-            Float horasPrimerJueves = primerJueves.getValue();
-            horasImpPrimerPeriodo.add(horasPrimerJueves);
-            Boolean sobreescribirPrimerViernes = primerJueves.getKey();
-
-            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicio, iniViernes, idPrimerPeriodoImputacion, elemento, sobreescribirPrimerViernes);
-            Float horasPrimerViernes = primerViernes.getValue();
-            horasImpPrimerPeriodo.add(horasPrimerViernes);
-
-            horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
-            horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
-
-            ImputacionDTO primeraImputacionDTO = new ImputacionDTO(elemento.getIdProyecto(),
-                    elemento.getIdTipoActividad(), ID_ESTADO_VALIDADO, null, horasImpPrimerPeriodo);
-
-            primeraImputacionDTOList.add(primeraImputacionDTO);
-        });
-
-        ImputacionActividadDTO primeraImputacionActividadDTO =
-                new ImputacionActividadDTO(idCiaEmpleado, iniLunes, iniDomingo, ID_ESTADO_VALIDADO, primeraImputacionDTOList);
-
-        saveIA(primeraImputacionActividadDTO);
         // FIN Primera semana
 
         // De la segunda a la penúltima semana:
@@ -637,13 +1001,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             List<ImputacionDTO> imputacionDTOList = new ArrayList<>();
 
-            List<Float> horasImp = new ArrayList<>();
+            imputaciones.forEach(imputacion -> {
 
-            imputaciones.forEach(elemento -> {
+                List<Float> horasImp = new ArrayList<>();
 
-                horasImp.clear();
-
-                Float horas = elemento.getHoras();
+                Float horas = imputacion.getHoras();
                 horasImp.add(horas);
                 horasImp.add(horas);
                 horasImp.add(horas);
@@ -652,8 +1014,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 horasImp.add(0.0f); // horas de los sábados seteadas a 0
                 horasImp.add(0.0f); // horas de los domingos seteadas a 0
 
-                ImputacionDTO imputacionDTO = new ImputacionDTO(elemento.getIdProyecto(),
-                        elemento.getIdTipoActividad(), ID_ESTADO_VALIDADO, null, horasImp);
+                ImputacionDTO imputacionDTO = new ImputacionDTO(imputacion.getIdProyecto(),
+                        imputacion.getIdTipoActividad(), ID_ESTADO_VALIDADO, null, horasImp);
 
                 imputacionDTOList.add(imputacionDTO);
             });
@@ -661,7 +1023,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             ImputacionActividadDTO imputacionActividadDTO =
                     new ImputacionActividadDTO(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(6)), ID_ESTADO_VALIDADO, imputacionDTOList);
 
-            saveIA(imputacionActividadDTO);
+            saveIASemanaLargoPlazo(imputacionActividadDTO);
         }
         // FIN De la segunda a la penúltima semana
 
@@ -678,85 +1040,162 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         IaPeriodoImputaciones ultimoPeriodoImputacion =
                 periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, ultLunes, ultDomingo);
-        Integer idUltimoPeriodoImputacion;
+
         if (null != ultimoPeriodoImputacion) {
-            idUltimoPeriodoImputacion = ultimoPeriodoImputacion.getIdPeriodoImputacion();
+            Integer idUltimoPeriodoImputacion = ultimoPeriodoImputacion.getIdPeriodoImputacion();
+            List<IaImputacionesProyectos> proyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputacion(idUltimoPeriodoImputacion);
+
+            if (!proyectos.isEmpty()) {
+
+                imputaciones.forEach(imputacion -> {
+
+                    proyectos.forEach(proyecto -> {
+
+                        Integer idImputacionProyecto = proyecto.getIdImputacionProyecto();
+
+                        List<Float> horasProyecto = imputacionesHorasRepository.getImputedHoursByImputacionProyectoWithoutIdAsc(idImputacionProyecto);
+
+                        Integer idProyecto = proyecto.getIdProyecto();
+                        Integer idTipoActividad = proyecto.getIdTipoActividad();
+                        // Si el proyecto-actividad de los ya imputados no coinciden con los de Largo Plazo, se añaden a primeraImputacionDTOList
+                        if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
+
+                            ImputacionDTO ultimaImputacionDTO = new ImputacionDTO(idProyecto,
+                                    idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
+
+                            ultimaImputacionDTOList.add(ultimaImputacionDTO);
+                        }
+                    });
+
+                });
+                // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
+                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                        ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, idUltimoPeriodoImputacion);
+
+            } else {
+                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                        ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, idUltimoPeriodoImputacion);
+            }
+
         } else {
-            idUltimoPeriodoImputacion = null;
+            ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                    ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, null);
         }
-
-        List<Float> horasImpUltimoPeriodo = new ArrayList<>();
-
-        imputaciones.forEach(elemento -> {
-
-            horasImpUltimoPeriodo.clear();
-
-            Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFin, ultDomingo, idUltimoPeriodoImputacion, elemento, false);
-            Float horasUltimoDomingo = ultimoDomingo.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoDomingo);
-            Boolean sobreescribirUltimoSabado = ultimoDomingo.getKey();
-
-            Pair<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFin, ultSabado, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoSabado);
-            Float horasUltimoSabado = ultimoSabado.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoSabado);
-            Boolean sobreescribirUltimoViernes = ultimoSabado.getKey();
-
-            Pair<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFin, ultViernes, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoViernes);
-            Float horasUltimoViernes = ultimoViernes.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoViernes);
-            Boolean sobreescribirUltimoJueves = ultimoViernes.getKey();
-
-            Pair<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFin, ultJueves, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoJueves);
-            Float horasUltimoJueves = ultimoJueves.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoJueves);
-            Boolean sobreescribirUltimoMiercoles = ultimoJueves.getKey();
-
-            Pair<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFin, ultMiercoles, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoMiercoles);
-            Float horasUltimoMiercoles = ultimoMiercoles.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoMiercoles);
-            Boolean sobreescribirUltimoMartes = ultimoMiercoles.getKey();
-
-            Pair<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFin, ultMartes, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoMartes);
-            Float horasUltimoMartes = ultimoMartes.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoMartes);
-            Boolean sobreescribirUltimoLunes = ultimoMartes.getKey();
-
-            Pair<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFin, ultLunes, idUltimoPeriodoImputacion, elemento, sobreescribirUltimoLunes);
-            Float horasUltimoLunes = ultimoLunes.getValue();
-            horasImpUltimoPeriodo.add(horasUltimoLunes);
-
-            Collections.reverse(horasImpUltimoPeriodo);
-
-            ImputacionDTO ultimaImputacionDTO = new ImputacionDTO(elemento.getIdProyecto(),
-                    elemento.getIdTipoActividad(), ID_ESTADO_VALIDADO, null, horasImpUltimoPeriodo);
-
-            ultimaImputacionDTOList.add(ultimaImputacionDTO);
-        });
-
-        ImputacionActividadDTO ultimaImputacionActividadDTO =
-                new ImputacionActividadDTO(idCiaEmpleado, ultLunes, ultDomingo, ID_ESTADO_VALIDADO, ultimaImputacionDTOList);
-
-        saveIA(ultimaImputacionActividadDTO);
         // FIN Última semana
 
         return true;
     }
 
-    private Pair<Boolean, Float> setHorasDiaSemana(Date fecha, Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO elemento, boolean sobreescribir) {
+    private void ultimaSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaFin, Date ultDomingo, Date ultSabado, Date ultViernes, Date ultJueves, Date ultMiercoles, Date ultMartes, Date ultLunes, List<ImputacionDTO> ultimaImputacionDTOList, Integer idUltimoPeriodoImputacion) throws IntranetException {
+        imputaciones.forEach(imputacion -> {
+
+            List<Float> horasImpUltimoPeriodo = new ArrayList<>();
+
+            Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFin, ultDomingo, idUltimoPeriodoImputacion, imputacion, false);
+            Float horasUltimoDomingo = ultimoDomingo.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoDomingo);
+            Boolean sobreescribirUltimoSabado = ultimoDomingo.getKey();
+
+            Pair<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFin, ultSabado, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoSabado);
+            Float horasUltimoSabado = ultimoSabado.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoSabado);
+            Boolean sobreescribirUltimoViernes = ultimoSabado.getKey();
+
+            Pair<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFin, ultViernes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoViernes);
+            Float horasUltimoViernes = ultimoViernes.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoViernes);
+            Boolean sobreescribirUltimoJueves = ultimoViernes.getKey();
+
+            Pair<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFin, ultJueves, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoJueves);
+            Float horasUltimoJueves = ultimoJueves.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoJueves);
+            Boolean sobreescribirUltimoMiercoles = ultimoJueves.getKey();
+
+            Pair<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFin, ultMiercoles, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMiercoles);
+            Float horasUltimoMiercoles = ultimoMiercoles.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoMiercoles);
+            Boolean sobreescribirUltimoMartes = ultimoMiercoles.getKey();
+
+            Pair<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFin, ultMartes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMartes);
+            Float horasUltimoMartes = ultimoMartes.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoMartes);
+            Boolean sobreescribirUltimoLunes = ultimoMartes.getKey();
+
+            Pair<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFin, ultLunes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoLunes);
+            Float horasUltimoLunes = ultimoLunes.getValue();
+            horasImpUltimoPeriodo.add(horasUltimoLunes);
+
+            Collections.reverse(horasImpUltimoPeriodo);
+
+            ImputacionDTO ultimaImputacionDTO = new ImputacionDTO(imputacion.getIdProyecto(),
+                    imputacion.getIdTipoActividad(), idEstado, null, horasImpUltimoPeriodo);
+
+            ultimaImputacionDTOList.add(ultimaImputacionDTO);
+        });
+
+        ImputacionActividadDTO ultimaImputacionActividadDTO =
+                new ImputacionActividadDTO(idCiaEmpleado, ultLunes, ultDomingo, idEstado, ultimaImputacionDTOList);
+
+        saveIASemanaLargoPlazo(ultimaImputacionActividadDTO);
+    }
+
+    private void primeraSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaInicio, Date iniLunes, Date iniMartes, Date iniMiercoles, Date iniJueves, Date iniViernes, Date iniDomingo, List<ImputacionDTO> primeraImputacionDTOList, Integer idPrimerPeriodoImputacion) throws IntranetException {
+        imputaciones.forEach(imputacion -> {
+
+            List<Float> horasImpPrimerPeriodo = new ArrayList<>();
+
+            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicio, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
+            Float horasPrimerLunes = primerLunes.getValue();
+            horasImpPrimerPeriodo.add(horasPrimerLunes);
+            Boolean sobreescribirPrimerMartes = primerLunes.getKey();
+
+            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicio, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
+            Float horasPrimerMartes = primerMartes.getValue();
+            horasImpPrimerPeriodo.add(horasPrimerMartes);
+            Boolean sobreescribirPrimerMiercoles = primerMartes.getKey();
+
+            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicio, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
+            Float horasPrimerMiercoles = primerMiercoles.getValue();
+            horasImpPrimerPeriodo.add(horasPrimerMiercoles);
+            Boolean sobreescribirPrimerJueves = primerMiercoles.getKey();
+
+            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicio, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
+            Float horasPrimerJueves = primerJueves.getValue();
+            horasImpPrimerPeriodo.add(horasPrimerJueves);
+            Boolean sobreescribirPrimerViernes = primerJueves.getKey();
+
+            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicio, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
+            Float horasPrimerViernes = primerViernes.getValue();
+            horasImpPrimerPeriodo.add(horasPrimerViernes);
+
+            horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
+            horasImpPrimerPeriodo.add(0.0f); // horas del primer domingo seteadas a 0
+
+            ImputacionDTO primeraImputacionDTO = new ImputacionDTO(imputacion.getIdProyecto(),
+                    imputacion.getIdTipoActividad(), idEstado, null, horasImpPrimerPeriodo);
+
+            primeraImputacionDTOList.add(primeraImputacionDTO);
+        });
+
+        ImputacionActividadDTO primeraImputacionActividadDTO =
+                new ImputacionActividadDTO(idCiaEmpleado, iniLunes, iniDomingo, idEstado, primeraImputacionDTOList);
+
+        saveIASemanaLargoPlazo(primeraImputacionActividadDTO);
+    }
+
+    private Pair<Boolean, Float> setHorasDiaSemana(Date fecha, Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion, boolean sobreescribir) {
 
         Float horas = 0.0f;
         if (fecha.toLocalDate().equals(dia.toLocalDate()) || sobreescribir) {
             sobreescribir = true;
-            horas = elemento.getHoras();
-            return new Pair<>(sobreescribir, horas);
+            horas = imputacion.getHoras();
         } else {
 
             if (null != idPeriodoImputacion) {
-                IaImputacionesProyectos imputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
-                        elemento.getIdProyecto(), elemento.getIdTipoActividad());
+                Integer idImputacionProyecto = imputacionesProyectosRepository.getImputedProjectByPeriodoImputacionIdProyectoAndActividad(idPeriodoImputacion,
+                        imputacion.getIdProyecto(), imputacion.getIdTipoActividad());
 
-                if (null != imputacionProyecto) {
-                    Integer idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
+                if (null != idImputacionProyecto) {
                     Float horasImp = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyectoAndFechaImputacion(dia, idImputacionProyecto);
 
                     if (null == horasImp) {
@@ -767,8 +1206,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     horas = 0.0f;
                 }
             }
-            return new Pair<>(sobreescribir, horas);
         }
+        return new Pair<>(sobreescribir, horas);
     }
 
     private java.sql.Date addOneDay(Date date) {
@@ -1174,7 +1613,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                                Date fechaFin,
                                                                                                List<Integer> idProyectoList,
                                                                                                List<Integer> idUnidadEjecucionList)
-            throws IntranetException, ParseException {
+            throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios de manager
         this.checkManagerPermissions();
@@ -1229,38 +1668,73 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         //Se comprueba que se tienen los roles necesarios
         this.checkRTPermissions();
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT( fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+    }
+
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un RC
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList, Date fechaInicio,
+                                                                                          Date fechaFin, List<Integer> idProyectoList,
+                                                                                          List<Integer> idUnidadEjecucionList)
+            throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkRCPermissions();
 
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
-        List<IaImputacionesProyectos> ias;
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
 
-        if (idEmpleadoList.isEmpty()) {
-
-            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-
-            List<Integer> listIdsProyectos;
-
-            Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
-
-            listIdsProyectos = proyectoService.getProjectsIdsByIdRT(idCiaRT);
-
-            idEmpleadoList = proyectoService.getAllEmployeesIdsByProjectsIds(listIdsProyectos);
-
-        }
-
-        // Distintas peticiones en función de los filtros seleccionados
-        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
-        } else if (idProyectoList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-        }
-
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC( fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+    }
 
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un validador
+     *
+     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return getMap(ias, horasJornadas, fechaInicio, fechaFin), método que te devuelve un mapa con las ias a proyectos y
+     * las horas de las jornada entre fechaInicio y fechaFin
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryValidador(List<Integer> idEmpleadoList,
+                                                                                                 Date fechaInicio,
+                                                                                                 Date fechaFin,
+                                                                                                 List<Integer> idProyectoList,
+                                                                                                 List<Integer> idUnidadEjecucionList) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios de validador
+        this.checkValidatorPermissions();
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+        List<IaImputacionesProyectos> ias;
+        Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
+
+        if (idProyectoList.isEmpty()) {
+            idProyectoList = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+        }
+
+        ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin) {
@@ -1317,6 +1791,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                               List<Integer> idManagerList,
                                               List<Integer> idRTList,
                                               List<Integer> idUnidadEjecucionList,
+                                              List<String> managerAndRTNames,
                                               HttpServletResponse response,
                                               String userLogged)
             throws IntranetException {
@@ -1331,6 +1806,41 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 idRTList,
                 idUnidadEjecucionList);
 
+        String managerNames = managerAndRTNames.get(0).replace(",", ", ");
+        String rTNames = managerAndRTNames.get(1).replace(",", ", ");
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put("managerNames", managerNames);
+        mapaAuxiliar.put("rTNames", rTNames);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin" + strFInicio + "-" + strFFin + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+    }
+
+    @Override
+    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
+                                                Date fechaInicio,
+                                                Date fechaFin,
+                                                List<Integer> idProyectoList,
+                                                List<Integer> idUnidadEjecucionList,
+                                                HttpServletResponse response,
+                                                String userLogged)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de manager
+        this.checkManagerPermissions();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryManager(idEmpleadoList,
+                fechaInicio,
+                fechaFin,
+                idProyectoList,
+                idUnidadEjecucionList);
+
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
         mapaAuxiliar.put("fechaInicio", fechaInicio);
@@ -1338,9 +1848,71 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin"+strFInicio+"-"+strFFin+".xlsx\"");
-        return new ModelAndView(consultaAdminIAs, mapaAuxiliar);
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaManager" + strFInicio + "-" + strFFin + ".xlsx\"");
 
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+    }
+
+    @Override
+    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
+                                           Date fechaInicio,
+                                           Date fechaFin,
+                                           List<Integer> idProyectoList,
+                                           List<Integer> idUnidadEjecucionList,
+                                           HttpServletResponse response,
+                                           String userLogged)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de responsable técnico
+        this.checkRTPermissions();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRT(idEmpleadoList,
+                fechaInicio,
+                fechaFin,
+                idProyectoList,
+                idUnidadEjecucionList);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRT" + strFInicio + "-" + strFFin + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+    }
+
+    @Override
+    public ModelAndView getConsultaRCExcel(List<Integer> idEmpleadoList,
+                                           Date fechaInicio,
+                                           Date fechaFin,
+                                           List<Integer> idProyectoList,
+                                           List<Integer> idUnidadEjecucionList,
+                                           HttpServletResponse response,
+                                           String userLogged)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de responsable técnico
+        this.checkRCPermissions();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRC(idEmpleadoList,
+                fechaInicio,
+                fechaFin,
+                idProyectoList,
+                idUnidadEjecucionList);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRC" + strFInicio + "-" + strFFin + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1395,6 +1967,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
+     * Método para comprobar si el usuario tiene rol de responsable comercial
+     **/
+    private void checkRCPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not RC role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
      * Método para comprobar si el empleado tiene rol de director o de administrador
      *
      * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
@@ -1411,6 +1996,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    private void checkValidatorPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
     /////////////////////////////////////////Migración////////////////////////////////////////////////////////
 
     /**
@@ -1472,7 +2066,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             pw = new PrintWriter(fichero);
 
             pw.println("-- Migracion imputaciones V2");
-            pw.println("USE INTRANET_V3;");
+            pw.println("USE INTRANET_V3_V2_MIGRA;");
             pw.println("START TRANSACTION;");
 
             //Date format para la fecha alta

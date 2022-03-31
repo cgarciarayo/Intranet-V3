@@ -88,14 +88,14 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="selectedIds.join(', ')"
+                  :value="empleadosIdsYNombres.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="dialogEmpleadoSelector = true"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; empDisabled=false"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]; empleadosIdsYNombres=[]; empDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado -->
@@ -174,6 +174,7 @@
                   class="px-3 ma-3"
                   right
                   :loading="dialogLoadSpinner"
+                  @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
@@ -306,6 +307,7 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
+      empleadosIdsYNombres: [],
       empDisabled: false,
 
       // Variables para el selector de proyecto
@@ -327,72 +329,12 @@ export default {
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
 
-      // String para filtro de búsqueda
-      search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
 
       // Reglas de validación
       rules: {
         val: validations
-      },
-
-
-
-      // Valores posibles de estado de imputación
-      /*       estadosImputaciones:{
-              pendiente:{
-                id: 1,
-                descripcion: "Pendiente",
-                estado: ESTADO_PENDIENTE,
-                color: '#FFFFFF'
-              },
-              completada:{
-                id: 2,
-                descripcion: "Completada",
-                estado: ESTADO_COMPLETADA,
-                color: '#2874A6'
-              },
-              validada:{
-                id: 3,
-                descripcion: "Validada",
-                estado: ESTADO_VALIDADA,
-                color: '#7DCEA0'
-              },
-              rechazada:{
-                id: 4,
-                descripcion: "Rechazada",
-                estado: ESTADO_RECHAZADA,
-                color: '#F5B7B1'
-              },
-              modificada:{
-                id: 5,
-                descripcion: "Modificada",
-                estado: ESTADO_MODIFICADA,
-                color: '#AED6F1'
-              },
-              desconocido:{
-                id: 6,
-                descripcion: "Desconocido",
-                estado: ESTADO_DESCONOCIDO,
-                color: '#FFFFFF'
-              },
-            }, */
-
-      // Array de estados
-      /*       estadosArray: [
-                ESTADO_PENDIENTE, ESTADO_COMPLETADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_MODIFICADA, ESTADO_DESCONOCIDO
-            ], */
-
-
-
-
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
 
       // Modal para la carga de datos
@@ -412,9 +354,11 @@ export default {
      */
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
+      this.empleadosIdsYNombres = [];
       this.selectedEmpleados = empleados
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
+        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false
     },
@@ -502,6 +446,65 @@ export default {
       console.log(this.total)
     },
 
+    confirmExport() {
+      if (this.selectedIds.length === 0) {
+        mostrarSolicitudConfirmarOperacion(
+          "question",
+          this.$t("tExportIAs"),
+          this.$t("lExportIAs"),
+          this.$t("bCancel").toUpperCase(),
+          this.$t("bExport").toUpperCase()
+        ).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
+        });
+      } else {
+        this.exportConsulta();
+      }
+    },
+
+    exportConsulta() {
+      if (this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true;
+        this.message = this.$t("lProcessingExcel");
+        imputacionesActividadService
+          .exportIAsConsultaRT(
+            this.selectedIds.toString(),
+            this.fechaInicio,
+            this.fechaFin,
+            this.selectedProjectsIds.toString(),
+            this.executionUnitSelectedIds.toString()
+          )
+          .then((response) => {
+            this.dialogLoadSpinner = false;
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute(
+              "download",
+              "IAsConsultaRT" +
+                this.fechaInicio +
+                "-" +
+                this.fechaFin +
+                ".xlsx"
+            );
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            gestionarErrores(
+              error,
+              "error",
+              this.$t("tErrorAlert"),
+              this.$t(
+                "e" + error.response.headers["x-intranetbaseapp-errorkey"]
+              )
+            );
+            this.dialogLoadSpinner = false;
+          });
+      }
+    },
   },
 
 
@@ -567,51 +570,8 @@ export default {
 
       return header;
     },
-
-    listaFinal(){
-      let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
-      this.empleadosImputaciones.length
-
-      Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0) {
-          emp.forEach(function (imp) {
-            let ob = {
-              idProyecto: imp.idProyecto,
-              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
-              unidadEjecucion: imp.unidadEjecucion,
-              actividad: imp.empleados.actividad,
-            };
-
-            let fechaPuntero = new Date(fInicio)
-            while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[fechaPuntero.getFullYear() + '-' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-                value: 0,
-                color: "Ninguno",
-              }
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
-            }
-
-          let contadorTotal = 0
-          imp.empleados.fechaImputacion.forEach(function (fecha) {
-            let fechaPuntero2 = new Date(fecha.substring(0,10))
-            if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-              ob[fechaPuntero2.getFullYear() + '-' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                value: imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)],
-                color: "Ninguno"
-              }
-          })
-
-
-            lista.push(ob)
-          })
-        }
-      })
-
-      return lista;
-    },
   },
+
   created() {
     this.getUnidadesEjecucion()
   }

@@ -279,7 +279,7 @@ export default {
 
     getCalidadProyectos(){
         this.dialogLoadSpinner = true
-        this.message = 'Realizando busqueda'
+        this.message = this.$t('lSearching')
       consultasRentabilidadService.getCalidadProyectos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId)
         .then( response => {
           this.itemsProjects = []

@@ -8,7 +8,7 @@
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{this.pageTitleFinal}}</h1>
+          <h1>{{ this.pageTitleFinal }}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -108,7 +108,9 @@ export default {
       esAdmin: false,
       esRT: false,
       esManager: false,
-      rolesEmployee:{},
+      esValidador: false,
+      esRC: false,
+      rolesEmployee: {},
       IdEmpleadoManager: null,
       empleadoManager: [],
       search: '',
@@ -180,7 +182,28 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    cancel(){
+    retrieveEmpleadosByValidador() {
+      empleadosService.getEmployeesByIdCiaValidador(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    retrieveEmpleadosByRC() {
+      empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
@@ -219,14 +242,19 @@ export default {
         this.getDataView()
       })
     },
-    checkRolUser(){
-      for (let i =0; i<this.rolesEmployee.length; i++){
-        if(this.rolesEmployee[i].idRol===1){ //rol de admin
-          this.esAdmin=true
-        }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
-          this.esRT=true
-        } else if(this.rolesEmployee[i].idRol===6){ //rol de Manager
-          this.esManager=true
+    checkRolUser() {
+      for (let i = 0; i < this.rolesEmployee.length; i++) {
+        if (this.rolesEmployee[i].idRol === 1) { //rol de admin
+          this.esAdmin = true
+        } else if (this.rolesEmployee[i].idRol === 5) { //rol de RT
+          this.esRT = true
+        } else if (this.rolesEmployee[i].idRol === 6) { //rol de Manager
+          this.esManager = true
+        } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
+          this.esValidador = true
+        }
+        else if (this.rolesEmployee[i].idRol === 7) { //rol de Validador
+          this.esRC = true
         }
       }
     },
@@ -275,6 +303,26 @@ export default {
               this.retrieveEmpleados()
             else if (this.esRT)
               this.retrieveEmpleadosByRT()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        case 'consultaValidador':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esValidador)
+              this.retrieveEmpleadosByValidador()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+          case 'consultaRC':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esRC)
+              this.retrieveEmpleadosByRC()
           } else {
             this.empleados = this.empleadosList
           }

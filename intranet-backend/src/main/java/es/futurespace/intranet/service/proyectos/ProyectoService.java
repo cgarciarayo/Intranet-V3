@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -31,11 +32,13 @@ public interface ProyectoService {
 
     List<PrProyectos> getHijos(Integer idProyecto);
 
-    List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
 
-    List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException;
 
-    List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException;
+
+    List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
 
 //
 //    /**

@@ -230,6 +230,7 @@ const messages = {
     lPositionsPerPage: 'Puestos por página',
     lProcedence: 'Procedencia',
     lProcessingExcel: 'Procesando Excel',
+    lSearching: 'Buscando',
     lProyectDocumentation: 'Documentación',
     lProyectType:'Tipo de proyecto',
     lProvince:'Provincia',
@@ -297,6 +298,9 @@ const messages = {
     lTimeStringFormat:'es-ES',
     lTo: 'hasta',
     lTotalTime: 'Tiempo total',
+    lTotalHoursCalculated: 'Total horas calculadas',
+    lTotalexpectedHours: 'Total horas esperadas',
+    lTotalHoursCharged: 'Total horas imputadas',
     lType:'Tipo',
     lTypeOfDay: 'Tipo de Día',
     lUEFilter: 'Filtre por Descripción de Unidad de Ejecución',
@@ -571,12 +575,13 @@ const messages = {
     e1012: 'Error enviando un email de notificación',
 
     // ====== Módulo IAs (1100 - 1199) ======
-    // Errores back de vacaciones
     e1101: 'Error al seleccionar proyecto',
     e1102: 'No se encuentra entre los miembros del equipo de trabajo',
     e1103: 'Se ha sobrepasado la fecha de garantía o fin del proyecto seleccionado',
     e1104: 'Error al guardar IA',
     e1105: 'Se ha producido un error al guardar la IA',
+    e1106: 'El campo "tipo de actividad" es obligatorio',
+    e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

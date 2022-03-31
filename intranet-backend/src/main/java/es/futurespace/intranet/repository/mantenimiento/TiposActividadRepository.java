@@ -20,7 +20,10 @@ public interface TiposActividadRepository extends JpaRepository<CtTiposActividad
     @Query(value= "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null order by tipoActividad.nombre asc ")
     List<CtTiposActividad> findTiposActividadActivos();
 
-    /* Atividades que suman dias de gracia para las validaciones de PL y manager:
+    @Query(value= "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null AND tipoActividad.idTipoActividad NOT IN (1,2,13) order by tipoActividad.nombre asc ")
+    List<CtTiposActividad> findTiposActividadIA();
+
+    /* Actividades que suman dias de gracia para las validaciones de PL y manager:
         1	Vacaciones
         3	Enfermedad
         4	Permisos Reglamentarios

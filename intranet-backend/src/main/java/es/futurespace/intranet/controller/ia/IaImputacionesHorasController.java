@@ -1,8 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 
-
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -13,11 +12,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
 
@@ -27,17 +25,16 @@ public class IaImputacionesHorasController {
 
     private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_HORAS";
 
     @Autowired
-    private IaImputacionesHorasService IaImputacionesHorasService;
+    private IaImputacionesHorasService imputacionesHorasService;
 
-    @GetMapping(value = "/ia/informes/empleado",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaImputacionesHoras>> getAll(@RequestParam Integer idCiaEmpleado,
-                          @RequestParam Date fechaInicio,
-                          @RequestParam Date fechaFin,
-                          @RequestParam (required = false) List<Integer> idProyecto,
-                          @RequestParam (required = false) List<Integer> idUnidadEjecucion) throws IntranetException{
+    @GetMapping(value = "/ia/informes/empleado", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Integer idCiaEmpleado,
+                                                         @RequestParam Date fechaInicio,
+                                                         @RequestParam Date fechaFin,
+                                                         @RequestParam(required = false) List<Integer> idProyecto,
+                                                         @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -46,16 +43,47 @@ public class IaImputacionesHorasController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        try{
-            List<IaImputacionesHoras> ias = IaImputacionesHorasService.searchIasEmployee(idCiaEmpleado,fechaInicio,fechaFin,idProyecto,idUnidadEjecucion);
-            return new ResponseEntity<>(ias,httpStatus);
+        try {
+            List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+            return new ResponseEntity<>(ias, httpStatus);
 
-        }catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
 
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones por un empleado
+     *
+     * @param idCiaEmpleado     id del empleado logueado que quiere hacer la consulta
+     * @param fechaInicio       fecha de inicio de la consulta
+     * @param fechaFin          fecha de fin de la consulta
+     * @param idProyecto        id del proyecto sobre el que quiere hacer la consulta
+     * @param idUnidadEjecucion id de la unidad de ejecución sobre la que quiere hacer la consulta
+     * @param response          El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/ia/informes/empleado/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
+                                                    @RequestParam Date fechaInicio,
+                                                    @RequestParam Date fechaFin,
+                                                    @RequestParam(required = false) List<Integer> idProyecto,
+                                                    @RequestParam(required = false) List<Integer> idUnidadEjecucion,
+                                                    HttpServletResponse response) {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 

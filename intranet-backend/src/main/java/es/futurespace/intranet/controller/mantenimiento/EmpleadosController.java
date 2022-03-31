@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -727,6 +728,71 @@ public class EmpleadosController {
         }
         finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    ///////////////////////////////////////////////////Selectores////////////////////////////////////////////////////
+
+    /**
+     * Método para obtener una lista de empleados asignados a los proyectos de los que se es validador
+     * @param idCiaValidador Id Cia del empleado validador
+     * @return lista de empleados y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/getEmpleadosByIdCiaValidador",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SelectorEmpleadosDTO>> getEmpleadosByIdCiaValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees by idCiaValidador:{}", userLoggedIn, RequestMethod.GET, idCiaValidador);
+
+        try{
+            List<SelectorEmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaValidador(idCiaValidador);
+            return new ResponseEntity<>(empleadosList, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Método para obtener una lista de empleados asignados a los proyectos de los que se es responsable comercial
+     * @param idCiaRC Id Cia del empleado RC
+     * @return lista de empleados y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/getEmpleadosByIdCiaRC",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SelectorEmpleadosDTO>> getEmpleadosByIdCiaRC(@RequestParam Integer idCiaRC) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees by idCiaRC:{}", userLoggedIn, RequestMethod.GET, idCiaRC);
+
+        try{
+            List<SelectorEmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaRC(idCiaRC);
+            return new ResponseEntity<>(empleadosList, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 }
