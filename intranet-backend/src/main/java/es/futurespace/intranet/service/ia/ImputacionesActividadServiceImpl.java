@@ -670,7 +670,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void validateImputacionActividadDTOLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+    public void validateImputacionActividadDTOSemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
         // Comprueba que el estado existe en la base de datos
         if (!ctEstadosImputacionesRepository.findById(imputacionActividadDTO.getIdEstado()).isPresent()) {
             throw new IntranetException("El estado " + imputacionActividadDTO.getIdEstado() + " no existe");
@@ -712,7 +712,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     public Boolean saveIASemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
         try {
             // Valida los datos recibidos
-            this.validateImputacionActividadDTOLargoPlazo(imputacionActividadDTO);
+            this.validateImputacionActividadDTOSemanaLargoPlazo(imputacionActividadDTO);
 
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =
@@ -893,12 +893,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    public void validateImputacionActividadDTOLargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
+        // Comprueba que la fecha de inicio es menor a la fecha final
+        Date fechaInicio = imputacionLargoPlazo.getFechaInicio();
+        Date fechaFin = imputacionLargoPlazo.getFechaFin();
+        if (fechaInicio.after(fechaFin)) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                    " fechaInicio: " + fechaInicio.toString() +
+                    " fechaFin: " + fechaFin.toString());
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         log.debug(imputacionLargoPlazo);
         //Se comprueba que se tienen los roles necesarios
         this.checkAdminPermissions();
+
+        // Valida los datos recibidos
+        this.validateImputacionActividadDTOLargoPlazo(imputacionLargoPlazo);
 
         final int ID_ESTADO_VALIDADO = 3;
         final int ID_ESTADO_COMPLETADO = 2;
