@@ -6,7 +6,7 @@
           <p class="pl-12 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
         </v-row>
       <v-row class="cardsStyle" justify="center">
-        <v-card class="my-3 px-2 mx-6" color="backgroundDark4">
+        <v-card class="my-3 px-5 mx-6 py-1" color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -15,10 +15,15 @@
                           v-on="on"
                       >
               <v-img
-                  class="social-network-icon"
+                  class="social-network-icon" v-if="!isDarkTheme"
                   v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
                   :src="require('@/assets/future_space_tools_icons/jenkins.png')">
                 </v-img>
+               <v-img
+                   class="social-network-icon" v-else
+                   v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
+                   :src="require('@/assets/future_space_tools_icons/jenkins_blanco.png')">
+              </v-img>
               </span>
               </template>
               <span>Ir a Jenkins</span>
@@ -48,7 +53,7 @@
           </v-col>
         </v-card>
 -->
-        <v-card class="my-3 px-5 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6 py-1" color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -57,9 +62,14 @@
                           v-on="on"
                       >
               <v-img
-                  class="social-network-icon"
+                  class="social-network-icon" v-if="!isDarkTheme"
                   v-on:click= "goTo('https://wekan.futurespace.es/', '_blank')"
                   :src="require('@/assets/future_space_tools_icons/wekan.png')">
+              </v-img>
+              <v-img
+                  class="social-network-icon" v-else
+                  v-on:click= "goTo('https://wekan.futurespace.es/', '_blank')"
+                  :src="require('@/assets/future_space_tools_icons/wekan_blanco.png')">
               </v-img>
               </span>
               </template>
@@ -67,7 +77,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-5 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6 py-3" color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -76,9 +86,14 @@
                           v-on="on"
                       >
             <v-img
-                class="social-network-icon"
+                class="social-network-icon" v-if="!isDarkTheme"
                 v-on:click= "goTo('https://nexus.futurespace.es', '_blank')"
                 :src="require('@/assets/future_space_tools_icons/nexus.png')">
+            </v-img>
+            <v-img
+                class="social-network-icon" v-else
+                v-on:click= "goTo('https://nexus.futurespace.es', '_blank')"
+                :src="require('@/assets/future_space_tools_icons/nexus_blanco.png')">
             </v-img>
              </span>
               </template>
@@ -86,7 +101,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-5 mx-6" color="background3">
+        <v-card class="my-3 px-5 mx-6" color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -95,9 +110,14 @@
                           v-on="on"
                       >
               <v-img
-                  class="social-network-icon"
+                  class="social-network-icon" v-if="!isDarkTheme"
                   v-on:click= "goTo('https://sonar.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/sonarQube.png')">
+                  :src="require('@/assets/future_space_tools_icons/sonarqube.png')">
+              </v-img>
+              <v-img
+                  class="social-network-icon" v-else
+                  v-on:click= "goTo('https://sonar.futurespace.es', '_blank')"
+                  :src="require('@/assets/future_space_tools_icons/sonarqube_blanco.png')">
               </v-img>
                       </span>
               </template>
@@ -105,19 +125,19 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-5 mx-6" color="background3">
+        <v-card class="my-3 py-2 px-5 mx-6" color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
-                      <span
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-              <v-img
-                  id="icon"
-                  v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/gitlab.png')">
-              </v-img>
+                <span v-bind="attrs" v-on="on">
+                  <v-img v-if="!isDarkTheme"
+                      v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
+                      :src="require('@/assets/future_space_tools_icons/gitlab.png')">
+                  </v-img>
+                  <v-img v-else
+                      v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
+                      :src="require('@/assets/future_space_tools_icons/gitlab_blanco.png')">
+                  </v-img>
               </span>
               </template>
               <span>Ir a Gitlab</span>
@@ -135,6 +155,11 @@ export default {
     return {
       switch1: true,
       sinTT: false
+    }
+  },
+  computed:{
+    isDarkTheme(){
+      return this.$vuetify.theme.dark
     }
   },
   methods: {
