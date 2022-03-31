@@ -1,13 +1,13 @@
 <template>
   <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0" color="background2">
     <v-row>
-      <h2 class="pl-6 py-3 mx-5" ><span>Blog </span><span>Future</span><span> Comunica </span></h2></v-row>
+      <h2 class="pl-10 py-3 mx-5" ><span>Blog </span><span>Future</span><span> Comunica </span></h2></v-row>
     <v-row>
-      <p class="pl-6 mx-5">No te pierdas las últimas noticias sobre Future</p>
+      <p class="pl-10 mx-5">No te pierdas las últimas noticias sobre Future</p>
     </v-row>
-    <v-row justify="center" class="pl-6 pr-6">
+    <v-row justify="center" class="pl-15 pr-15">
       <v-tabs class="rounded-lg">
-        <v-tab v-for="item in menuComunications" :key="item.title" class="px-3 mx-3">
+        <v-tab v-for="item in menuComunications" :key="item.title" class="px-6 mx-26">
           {{item.title}}
         </v-tab>
         <v-spacer></v-spacer>
@@ -26,38 +26,53 @@
         </v-menu>
       </v-tabs>
     </v-row>
-    <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
-    <div class="ma-3">
-      <v-row no-gutters>
 
-        <v-col cols="12" md="4" v-for="(key, index) in communications" :key="index">
-          <v-hover v-slot:default="{ hover }">
-            <v-col class="mb-6">
-              <v-card  color="background3" id="card"
-                :href="key.link"
-                :elevation="hover ? 9 : 3"
-                max-width="auto"
-                max-height="auto"
-                target="_blank">
-                <v-img :src="key.img" :aspect-ratio="16/9"/>
-                <v-divider></v-divider>
-                <div id="card-title" class="ml-3 mt-3">
-                  <h3>{{ key.title }}</h3>
-                </div>
-                <v-card-text class="cards-text-main-page">
-                  {{ key.desc.substring(0,200)+'...' }}
-                </v-card-text>
-                <v-divider class="mx-3"></v-divider>
-                <div class="pa-2 text-center">
-                  <a> {{ key.author }} &bull;</a>
-                  <a> {{ key.date.split('-').reverse().join('-') }}</a>
-                </div>
+    <v-row justify="center" class="pl-15 pr-15 my-5">
+      <v-card  color="background3" max-width="auto" max-height="auto" class="rounded-lg">
+        <v-img :src="communications[0].img" :aspect-ratio="27/9"/>
+        <v-card class="my-0 py-0 pl-0" color="background3">
+          <v-breadcrumbs divider="." class="pl-0 py-2">
+            <v-breadcrumbs-item>
+              <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
+              <v-text class="pl-1">{{ communications[0].date.split('-').reverse().join('-') }}</v-text>
+            </v-breadcrumbs-item>
+            <v-breadcrumbs-item class="px-2" :href="communications[0].link" target="_blank">
+              <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
+              <v-text class="pl-1">{{ communications[0].author }}</v-text>
+              </v-breadcrumbs-item>
+          </v-breadcrumbs>
+          <h3 class="px-5 py-0">{{ communications[0].title }}</h3>
+          <v-card-subtitle class="py-2">{{ communications[0].desc.substring(0,200)+'...' }}</v-card-subtitle>
+        </v-card>
+      </v-card>
+    </v-row>
+
+    <v-row no-gutters justify="center" class="pl-10 pr-10 ma-0">
+      <v-col cols="12" md="4" v-for="(key, index) in communications" :key="index">
+        <v-hover v-slot:default="{ hover }">
+          <v-col class="mb-6">
+            <v-card  color="background3"  :elevation="hover ? 9 : 3"
+              max-width="auto" max-height="auto"  class="rounded-lg">
+              <v-img :src="key.img" :aspect-ratio="16/9"/>
+              <v-card class="my-0 py-0 pl-0" color="background3">
+                <v-breadcrumbs class="pl-0 px-0 py-2">
+                  <v-breadcrumbs-item class="px-2">
+                    <v-icon>mdi-calendar-month-outline</v-icon>
+                    <v-card-subtitle class="pa-0 ma-0">{{ key.date.split('-').reverse().join('-') }}</v-card-subtitle>
+                  </v-breadcrumbs-item>
+                  <v-breadcrumbs-item class="px-2" target="_blank" :href="key.link">
+                    <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
+                    <v-text :class="{link__dark: isDark, link__light: !isDark}">{{ key.author }}</v-text>
+                  </v-breadcrumbs-item>
+                </v-breadcrumbs>
+                <h3 class="px-2 py-0">{{ key.title }}</h3>
+                <v-card-subtitle class="py-2 px-2">{{ key.desc.substring(0,200)+'...' }}</v-card-subtitle>
               </v-card>
-            </v-col>
-          </v-hover>
-        </v-col>
-      </v-row>
-    </div>
+            </v-card>
+          </v-col>
+        </v-hover>
+      </v-col>
+    </v-row>
   </v-card>
 </template>
 
@@ -79,6 +94,11 @@ export default {
       ]
     }
   },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
+  },
   mounted () {
     homeService.getFutureComunicaPosts()
         .then((response) => {
@@ -92,11 +112,17 @@ export default {
 }
 </script>
 <style lang="scss">
-#card-title {
+.card-title {
   min-height: 56px;
 }
-#card {
+.card {
   border-radius:5px;
+}
+.link__dark{
+  color: white;
+}
+.link__light{
+  color: #024482;
 }
 
 </style>

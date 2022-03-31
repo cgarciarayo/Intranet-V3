@@ -56,18 +56,16 @@
             <template v-slot:activator="{ on:menu, attrs }">
               <v-tooltip bottom>
                 <template v-slot:activator="{ on:tooltip }">
-                  <v-btn class="signing_btn" @click="openSigning" icon v-bind="attrs" v-on="{...tooltip,...menu}">
+                  <v-btn class="signing_btn" icon v-bind="attrs" v-on="{...tooltip,...menu}">
                     <v-icon>mdi-history</v-icon>
                   </v-btn>
                 </template>
                 <span>{{$t('menu.tooltips.signing')}}</span>
               </v-tooltip>
             </template>
-            <fichaje-menu  :open="isOpenSigning" :user="user" ></fichaje-menu>
+            <fichaje-menu :user="user"></fichaje-menu>
           </v-menu>
         <v-divider  class="mx-4" vertical></v-divider>
-
-
         <v-div max-height="30px" class="px-0 justify-end avatar_icon" max-width="800px" style="margin-bottom: 10px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
             <template v-slot:activator="{ on, attrs }">
@@ -83,7 +81,7 @@
                 </v-list-item-content>
               </v-list-item>
             </template>
-            <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
+            <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount"/>
           </v-menu>
         </v-div>
         <v-tooltip bottom class="text-no-wrap">
@@ -94,38 +92,21 @@
           </template>
           <span>{{$t('menu.tooltips.logOut')}}</span>
         </v-tooltip>
-
-
-
-          <v-menu  :close-on-content-click="false" transition="slide-y-transition"  content-class="menu-barraSuperior" nudge-right >
-            <template v-slot:activator="{ on: menu, attrs }">
-              <v-btn v-bind="attrs" v-on="{ ...menu}" class="menuMovil" @click="closeComponentes" icon>
-                <v-icon>mdi-dots-vertical</v-icon>
-              </v-btn>
-            </template>
-
-
-
-              <v-list class="close_list" >
-                <v-list-item v-for="(item, index) in menuMovil" :key="index" @click="openMyAccountMini(item.title)">
-                  <v-list-item-icon class="pl-1 pr-0" ><v-icon color="iconColor">{{item.icon}}</v-icon></v-list-item-icon>
-                  <v-list-item-title>{{item.title}}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-
-
-
-              <perfil :open="isMyAccountOpenedMini" />
-              <fichaje-menu  :open="isOpenSigning" :user="user"></fichaje-menu>
-
-
-          </v-menu>
-
-
-
-
-
-
+        <v-menu :close-on-content-click="false" transition="slide-y-transition" offset-y bottom nudge-left="50px">
+          <template v-slot:activator="{ on: menu, attrs }">
+                <v-btn v-bind="attrs" v-on="{ ...menu}" class="menuMovil" icon>
+                  <v-icon>mdi-dots-vertical</v-icon>
+                </v-btn>
+          </template>
+          <v-list>
+            <v-list-item v-for="(item, index) in menuMovil" :key="index" @click="openMyAccountMini(item.title)">
+              <v-list-item-icon><v-icon color="iconColor">{{item.icon}}</v-icon></v-list-item-icon>
+              <v-list-item-title>{{item.title}}</v-list-item-title>
+            </v-list-item>
+          </v-list>
+          <perfil :open="isMyAccountOpenedMini" @closeMyAccount="closeMyAccountMini"/>
+          <fichaje-menu :user="user"></fichaje-menu>
+        </v-menu>
       </v-toolbar-items>
     </v-app-bar>
     <v-toolbar-items bottom >
@@ -156,18 +137,13 @@ export default {
   data () {
     return {
       themeSwitch: false,
-
       isMyAccountOpened:false,
       isMyAccountOpenedMini:false,
-
       isOpenSigning:false,
 
       menuMovil: [
         {title: "Perfil", icon:'mdi-account' },
         {title: "Fichaje", icon:'mdi-history'},
-        {title: "Notificaciones", icon:'mdi-bell-outline'},
-        {title: "Mensajes",icon:'mdi-email-outline'},
-        {title: "Cerrar sesión", icon: "mdi-logout-variant"}
       ]
     }
   },
@@ -193,32 +169,21 @@ export default {
     // My accounts Settings
     openMyAccount() {
       this.isMyAccountOpened = true
-
     },
     // Close my accounts Settings
     closeMyAccount() {
       this.isMyAccountOpened = false
     },
-    openSigning(){
-      this.isOpenSigning = true
-    },
     // My accounts Settings
     openMyAccountMini(item) {
       if(item === 'Perfil'){
-        this.isMyAccountOpenedMini = !this.isMyAccountOpenedMini
-        this.isOpenSigning = false
-      }else if(item === 'Fichaje'){
-        this.isOpenSigning = !this.isOpenSigning
-        this.isMyAccountOpenedMini = false
-      }else if(item === 'Cerrar sesión'){
-        this.logout()
+        this.isMyAccountOpenedMini = true
       }
     },
-    closeComponentes(){
+    // Close my accounts Settings
+    closeMyAccountMini() {
       this.isMyAccountOpenedMini = false
-      this.isOpenSigning = false
-    }
-
+    },
   }
 }  
 </script>
@@ -245,8 +210,5 @@ export default {
   .v-list-item__content.userData{
     display : none
   }
-}
-.v-list--dense .v-list-item .v-list-item__title{
-  padding-left: 16px;
 }
 </style>

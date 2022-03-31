@@ -1,9 +1,9 @@
 <template>
     <v-card elevation="4" tile color="background2" >
       <v-row>
-          <h2 class="pl-6 py-3 mx-5" ><span>Work</span><span> Space </span></h2></v-row>
+          <h2 class="pl-12 py-3 mx-5" ><span>Work</span><span> Space </span></h2></v-row>
         <v-row>
-          <p class="pl-6 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
+          <p class="pl-12 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
         </v-row>
       <v-row class="cardsStyle" justify="center">
         <v-card class="my-3 px-5 mx-6" color="background3">
