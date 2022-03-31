@@ -534,12 +534,13 @@ const messages = {
 
     //Errores generales (1000 - 1099)
     e1000: 'Incorrect dates',
+    e1001: 'You don´t have the needed roles to see this project',
     e1004: 'Null name',
     e1006: 'Maximum length exceeded',
     e1012: 'Error sending a notification email',
 
     // ====== Módulo IAs (1100 - 1199) ======
-    e1001: 'Error selecting project',
+    e1101: 'Error selecting project',
     e1002: 'You are not among the members of the work team',
     e1103: 'The guarantee or end date of the selected project has been exceeded',
     e1104: 'Error saving AI',

@@ -570,6 +570,7 @@ const messages = {
 
     //Errores generales (1000 - 1099)
     e1000: 'Fechas incorrectas',
+    e1001: 'No tienes los roles necesarios para ver este proyecto',
     e1004: 'Nombre nulo',
     e1006: 'Longitud máxima superada',
     e1012: 'Error enviando un email de notificación',

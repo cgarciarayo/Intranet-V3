@@ -151,31 +151,45 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
         //Datos del proyecto
         PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-        proyectosDTO.setProyecto(proyecto);
 
-        //Responsables y validadores
-        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
-        proyectosDTO.setValidadores(new ArrayList<>());
-        if (!validadoresList.isEmpty()) {
-            for (PrValidadores validador : validadoresList) {
-                proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
-                        validador.getIdCiaEmpleado()));
+        List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+
+        if(rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol())
+            || empleadoLogged.getIdCiaEmpleado().equals(proyecto.getIdCiaRT()) || empleadoLogged.getIdCiaEmpleado().equals(proyecto.getIdCiaRC()) ||
+                empleadoLogged.getIdCiaEmpleado().equals(proyecto.getUnidadEjecucion().getIdCiaPM())) {
+
+
+            proyectosDTO.setProyecto(proyecto);
+
+            //Responsables y validadores
+            List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
+            proyectosDTO.setValidadores(new ArrayList<>());
+            if (!validadoresList.isEmpty()) {
+                for (PrValidadores validador : validadoresList) {
+                    proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
+                            validador.getIdCiaEmpleado()));
+                }
             }
+
+            //Equipo de trabajo
+            proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(proyecto.getIdProyecto()));
+
+            //Rentabilidad
+
+            //Documentación
+            proyectosDTO.setOfertas(ofertasRepository.findByProyecto(proyecto.getIdProyecto()));
+            proyectosDTO.setPedidos(pedidoRepository.findActiveByIdPro(proyecto.getIdProyecto()));
+
+            return proyectosDTO;
         }
 
-        //Equipo de trabajo
-        proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(proyecto.getIdProyecto()));
-
-        //Rentabilidad
-
-        //Documentación
-        proyectosDTO.setOfertas(ofertasRepository.findByProyecto(proyecto.getIdProyecto()));
-        proyectosDTO.setPedidos(pedidoRepository.findActiveByIdPro(proyecto.getIdProyecto()));
-
-        return proyectosDTO;
+        else {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,

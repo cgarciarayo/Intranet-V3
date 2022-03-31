@@ -195,7 +195,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   // Obtiene la lista de empleados que no contiene el idRol indicado y que no tengan el puesto
   //     de "Developer" o "Presales"
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.oficina, e.puesto)" +
+  @Query("SELECT e" +
           " FROM EmEmpleados e WHERE e.idPuesto NOT IN (0)" +
           " AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE )" +
           " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere" +
@@ -205,7 +205,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   /* Obtiene la lista de empleados que tiene más roles que el de "ROL_USER" y que no tengan el puesto
      de "Developer" o "Presales"
    */
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email, e.oficina, e.puesto)" +
+  @Query("SELECT e" +
           " FROM EmEmpleados e WHERE e.idPuesto NOT IN (0)" +
           " AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
           " AND e.idCiaEmpleado IN" +
