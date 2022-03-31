@@ -5,7 +5,7 @@
     <v-row>
       <p class="pl-10 mx-5">No te pierdas las últimas noticias sobre Future</p>
     </v-row>
-    <v-row justify="center" class="pl-15 pr-15">
+    <!--<v-row justify="center" class="pl-15 pr-15">
       <v-tabs class="rounded-lg">
         <v-tab v-for="item in menuComunications" :key="item.title" class="px-6 mx-26">
           {{item.title}}
@@ -25,7 +25,7 @@
           </v-list>
         </v-menu>
       </v-tabs>
-    </v-row>
+    </v-row> -->
 
     <v-row justify="center" class="pl-15 pr-15 my-5">
       <v-card  color="background3" max-width="auto" max-height="auto" class="rounded-lg">
