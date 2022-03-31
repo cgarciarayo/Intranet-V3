@@ -215,7 +215,7 @@ export default{
         estadosIAs : this.selectedEstadoIAsId
       }
 
-      if(params.fechaFin!="" && params.fechaFin!=""){
+      if(params.fechaInicio!="" && params.fechaFin!=""){
         imputacionesActividadService.getIAsEmpleadosEstados(params)
             .then((response) => {
               this.itemsIAs = response.data
