@@ -34,7 +34,7 @@ public class FeedReaderController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RssPosts>> getInternalBlogPosts2() {
         try {
-            return new ResponseEntity<>(feedReaderService.read(env.getProperty(FEED_INTERNAL), 3), HttpStatus.OK);
+            return new ResponseEntity<>(feedReaderService.read(env.getProperty(FEED_INTERNAL), 4), HttpStatus.OK);
         } catch(Exception e){
             log.error("Error retrieving internal feeds", e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

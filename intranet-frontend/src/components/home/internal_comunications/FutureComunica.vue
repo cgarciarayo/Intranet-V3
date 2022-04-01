@@ -29,26 +29,26 @@
 
     <v-row justify="center" class="pl-15 pr-15 my-5">
       <v-card  color="background3" max-width="auto" max-height="auto" class="rounded-lg">
-        <v-img :src="communications[0].img" :aspect-ratio="27/9"/>
+        <v-img :src="communications.img" :aspect-ratio="27/9"/>
         <v-card class="my-0 py-0 pl-0" color="background3">
           <v-breadcrumbs divider="." class="pl-0 py-2">
             <v-breadcrumbs-item>
               <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
-              <v-text class="pl-1">{{ communications[0].date.split('-').reverse().join('-') }}</v-text>
+              <v-text class="pl-1">{{ communications.date.split('-').reverse().join('-') }}</v-text>
             </v-breadcrumbs-item>
-            <v-breadcrumbs-item class="px-2" :href="communications[0].link" target="_blank">
+            <v-breadcrumbs-item class="px-2" :href="communications.link" target="_blank">
               <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
-              <v-text class="pl-1">{{ communications[0].author }}</v-text>
+              <v-text class="pl-1">{{ communications.author }}</v-text>
               </v-breadcrumbs-item>
           </v-breadcrumbs>
-          <h3 class="px-5 py-0">{{ communications[0].title }}</h3>
-          <v-card-subtitle class="py-2">{{ communications[0].desc.substring(0,200)+'...' }}</v-card-subtitle>
+          <h3 class="px-5 py-0">{{ communications.title }}</h3>
+          <v-card-subtitle class="py-2">{{ communications.desc.substring(0,200)+'...' }}</v-card-subtitle>
         </v-card>
       </v-card>
     </v-row>
 
     <v-row no-gutters justify="center" class="pl-10 pr-10 ma-0">
-      <v-col cols="12" md="4" v-for="(key, index) in communications" :key="index">
+      <v-col cols="12" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
         <v-hover v-slot:default="{ hover }">
           <v-col class="mb-6">
             <v-card  color="background3"  :elevation="hover ? 9 : 3"
@@ -84,6 +84,7 @@ export default {
   data () {
     return {
       communications: [],
+      communicationsSubmenu:[],
       menuComunications:[
         {title:'INICIO'},
         {title:'RRHH'},
@@ -103,11 +104,15 @@ export default {
     homeService.getFutureComunicaPosts()
         .then((response) => {
           console.log(response)
-          this.communications = response.data
+          this.communications = response.data[0]
+          this.communicationsSubmenu=response.data
         })
         .catch((error) => {
           console.log(error)
         })
+    .finally(()=>{
+      this.communicationsSubmenu.splice(0,1)
+    })
   }
 }
 </script>
