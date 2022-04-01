@@ -105,7 +105,8 @@
            :no-data-text="$t('tNoDataFound')"
            :footer-props="footerProps"
        >
-         <template v-slot:item.actions="{ item }">
+       <!-- TODO llamar a método incluyendo este push (Ver *1 en código)-->
+         <template v-slot:[`item.actions`]="{ item }">
            <v-icon
                :color="'primary'"
                @click="$router.push({name:'iasPasadasEditar', params: item})"
@@ -160,6 +161,10 @@ export default{
   },
   methods:{
 
+    metodo(){
+      $router.push({name:'iasPasadasEditar', params: item})
+    },
+
     searchIAs(){
       this.buscar = true
       this.itemsIAs = []
@@ -171,7 +176,12 @@ export default{
       }
 
       //Llamar al servicio que trae todas las IAs entre el periodo de fechas selccionado
-      imputacionesActividadService.AllIAsEmployeesStateAdmin(params)
+      // * 1) Construir un método que llame al getIAsSemanales para poder editar las imputaciones como hace en esa vista, que solo trae lo necesario
+      
+
+
+      // TODO Quitar esta consulta
+      imputacionesActividadService.allIAsEmployeesStateAdmin(params)
           .then((response) => {
             this.itemsIAs = response.data
             this.setObjetoDataTable(this.itemsIAs)

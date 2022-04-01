@@ -24,7 +24,7 @@ export const imputacionesActividadService = {
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
   getEstadosImputacionesEmpleadosRT,
-  AllIAsEmployeesStateAdmin,
+  allIAsEmployeesStateAdmin,
   getIAsByWeekForValidation,
   validateIA
 }
@@ -346,10 +346,10 @@ function getIAsEmpleadosEstados(params) {
     }
   })
 }
-function AllIAsEmployeesStateAdmin(params) {
+function allIAsEmployeesStateAdmin(params) {
   return AXIOS({
     method: 'get',
-    url: '/api/ia/AllIAsEmployeesStateAdmin',
+    url: '/api/ia/allIAsEmployeesStateAdmin',
     params: {
       fechaInicio: params.fechaInicio,
       fechaFin: params.fechaFin,

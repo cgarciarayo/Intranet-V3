@@ -131,7 +131,7 @@
             <template v-slot:[`item.total`]="{ item }">
               <v-chip id="sumTotal2" color="primary" dark>{{item.sumaFila}}</v-chip>
             </template>
-            <template v-slot:body.append="{headers, items}">
+            <template v-slot:[`body.append`]="{headers, items}">
               <tr style="text-align: center">
                 <td v-for="(header,i) in headers" :key="i">
 
@@ -336,7 +336,7 @@
             <v-chip id="sumTotal"  color="primary" dark>{{ item.sumaFila }}</v-chip>
           </template>
 
-          <template v-slot:body.append="{headers, items}">
+          <template v-slot:[`body.append`]="{headers, items}">
             <tr style="text-align: center">
               <td v-for="(header,i) in headers" :key="i">
 

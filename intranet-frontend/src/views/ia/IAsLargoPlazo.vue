@@ -203,7 +203,7 @@
               </v-tooltip>
             </template>
 
-            <template v-slot:body.append="{ headers, items }">
+            <template v-slot:[`body.append`]="{ headers, items }">
               <tr style="text-align: center">
                 <td v-for="(header, i) in headers" :key="i">
                   <div v-if="header.value == 'Horas'">

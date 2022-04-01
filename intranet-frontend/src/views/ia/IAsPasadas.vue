@@ -14,13 +14,12 @@
             <!-- Poner fecha de inicio -->
             <v-col cols="2">
               <v-menu
-                  ref="menuMesInicio"
                   v-model="modalFechaIni"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
+                  :nude-right="40"
                   transition="scale-transition"
-
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -35,26 +34,23 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFechaIni"
+                    @input="modalFechaIni = false"
                     v-model="fechaInicio"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFechaIni = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Fecha final -->
             <v-col cols="2">
               <v-menu
-                  ref="menuMesFin"
                   v-model="modalFechaFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
+                  :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -62,20 +58,19 @@
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
+                      :disabled="!fechaInicio"
                       readonly
                       v-bind="attrs"
                       v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFechaFin"
+                    @input="modalFechaFin = false"
                     v-model="fechaFin"
+                    :min="fechaInicio"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFechaFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -120,7 +115,7 @@
                   :no-data-text="$t('tNoDataFound')"
                   :footer-props="footerProps"
               >
-                <template v-slot:item.actions="{ item }">
+                <template v-slot:[`item.actions`]="{ item }">
                   <v-icon
                       :color="'primary'"
                       :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
