@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
+import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -400,7 +400,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/managers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManagers(@RequestParam Boolean managersActive)
+    public ResponseEntity<List<SelectorManagersDTO>> getAllManagers(@RequestParam Boolean managersActive)
             throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -412,7 +412,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
-            List<EmEmpleados> managers = empleadosService.getAllManager(managersActive);
+            List<SelectorManagersDTO> managers = empleadosService.getAllManager(managersActive);
             return  new ResponseEntity<>(managers,httpStatus);
 
         }catch (IntranetException e) {

@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorProyectosDTO;
+import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
@@ -29,7 +29,7 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
+    List<SelectorManagersDTO> getAllManager(Boolean managersActive) throws IntranetException;
 
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
