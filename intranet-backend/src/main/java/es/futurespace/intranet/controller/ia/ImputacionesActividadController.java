@@ -24,8 +24,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -141,7 +139,6 @@ public class ImputacionesActividadController {
         }
 
         try {
-            DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
             boolean saveIA = imputacionesActividadService.saveIA(imputaciones, iasPasadas);
             return new ResponseEntity<>(saveIA, httpStatus);
         } catch (Exception e) {
@@ -862,7 +859,7 @@ public class ImputacionesActividadController {
     /**
      * Consulta IAs empleado con estado
      **/
-    @GetMapping(value = "/ia/allIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,

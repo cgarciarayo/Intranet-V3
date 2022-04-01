@@ -349,7 +349,7 @@ function getIAsEmpleadosEstados(params) {
 function allIAsEmployeesStateAdmin(params) {
   return AXIOS({
     method: 'get',
-    url: '/api/ia/allIAsEmployeesStateAdmin',
+    url: '/api/ia/AllIAsEmployeesStateAdmin',
     params: {
       fechaInicio: params.fechaInicio,
       fechaFin: params.fechaFin,
