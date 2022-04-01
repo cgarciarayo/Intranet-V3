@@ -1,14 +1,14 @@
 <template>
-  <div class="px-3">
-    <div class="development" >
+  <div class="ma-10">
+    <!-- <div class="development" >
       <v-img :src="require('@/assets/development_ribbon.png')"></v-img>
-    </div>
+    </div> -->
     <future-space-tools></future-space-tools>
-    <v-row class="row_color">
-      <v-col class="col-lg-3">
+    <v-row>
+    <!--  <v-col cols="12" lg="3">
         <information-of-interest></information-of-interest>
-      </v-col>
-      <v-col class="col-lg-9">
+      </v-col> -->
+      <v-col cols="12">
         <future-comunica></future-comunica>
       </v-col>
     </v-row>
@@ -22,7 +22,7 @@
       </v-col>
     </v-row>
 
-    <v-row class="row_color">
+    <v-row>
       <v-col>
         <more-about-us></more-about-us>
       </v-col>
@@ -36,7 +36,6 @@ import futureComunica from '@/components/home/internal_comunications/FutureComun
 import futureSpaceTools from '@/components/home/FutureSpaceTools.vue'
 import futureBites from '@/components/home/public_comunications/FutureBites.vue'
 import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
-import informationOfInterest from '@/components/home/internal_comunications/InformationOfInterest.vue'
 
 export default {
   name: 'homeView',
@@ -47,7 +46,6 @@ export default {
     futureSpaceTools,
     futureBites,
     moreAboutUs,
-    informationOfInterest,
   }
 
 }

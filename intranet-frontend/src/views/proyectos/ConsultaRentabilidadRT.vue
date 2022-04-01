@@ -5,10 +5,10 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4">
+      <v-card class="ma-5" title elevation="4" color="background2">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="2">
+          <v-col cols="6" sm="6" md="2">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -19,6 +19,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -39,7 +41,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="2">
+          <v-col cols="6" sm="6" md="2">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -50,6 +52,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -71,8 +75,12 @@
             </v-menu>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
-          <v-col>
+          <v-col cols="12"
+                 sm="6"
+                 md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -90,8 +98,12 @@
             />
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col>
+          <v-col cols="12"
+                 sm="6"
+                 md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
@@ -112,10 +124,10 @@
         </v-row>
         <v-card-actions>
           <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
+          <v-col>
             <v-btn
                 color="primary"
-                class="ma-4 btns-fichajes"
+                class="px-3 ma-3"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
             >
@@ -123,7 +135,7 @@
             </v-btn>
             <v-btn
                 color="primary"
-                class="btns-fichajes"
+                class="px-3 ma-3"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
             >
@@ -171,6 +183,7 @@
             :items="filteredProjectsRentabilidad"
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
+            mobile-breakpoint="1000"
         >
 
           <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">

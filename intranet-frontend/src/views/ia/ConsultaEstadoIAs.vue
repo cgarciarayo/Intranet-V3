@@ -13,7 +13,10 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-menu
                 class="px-4 ma-4"
                 ref="menuFechaInicio"
@@ -26,13 +29,15 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaInicio"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month"
+                      :label="$t('lInitialDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -43,6 +48,9 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
               <v-chip
@@ -55,7 +63,10 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -67,14 +78,16 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaFin"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -85,6 +98,9 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
               <v-chip v-if="this.mostrarFechaFin" class="text-wrap text-body-2">
@@ -94,8 +110,21 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="selectedEmpleadosIds.join(', ')"
+                  :label="$t('tSelectEmployee')"
+                  :disabled="empDisabled"
+                  type="text" clearable
+                  readonly
+                  append-icon="mdi-magnify"
+                  @click="openDialogEmpleados();managerSelected=[]; managerSelectedIds=[];rTSelected=[]; rTSelectedIds=[]"
+                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[];"
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('tSelectEmployee')"
                 :disabled="empDisabled"
@@ -129,8 +158,20 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="managerSelectedIds"
+                  type="text" clearable
+                  append-icon="mdi-magnify"
+                  :label="$t('tSelectManagers')"
+                  :disabled="manDisabled"
+                  @click="openDialogManager();rTSelected=[]; rTSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
+                  @click:clear="managerSelected=[]; managerSelectedIds=[];"
                 :value="managerSelectedIds"
                 type="text"
                 clearable
@@ -162,8 +203,20 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="rTSelectedIds"
+                  type="text" clearable
+                  append-icon="mdi-magnify"
+                  :label="$t('tSelectRT')"
+                  :disabled="rTDisabled"
+                  @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
+                  @click:clear="rTSelected=[]; rTSelectedIds=[];"
                 :value="rTSelectedIds"
                 type="text"
                 clearable
@@ -195,8 +248,17 @@
               </empleado-selector>
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-select
+                  class="text-field-class v-selector-class"
+                  outlined
+                  :items="estadosImputaciones"
+                  :disabled="manDisabled"
+                  v-model="estadoSelected"
+                  label="Estado"
                 :items="estadosImputaciones"
                 :disabled="manDisabled"
                 v-model="estadoSelected"
@@ -205,56 +267,64 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col cols="4" class="text-body-2 justify-end">
+            <v-col
+              cols="12"
+              class="text-body-2 justify-end"
+            >
               <v-row>
-                <v-col cols="4" class="red--text">
+                <v-col cols="12" sm="12" md="2" lg="1"  class="red--text">
                   Pendiente:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   No existe IA o algún día con 0 horas.
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="4" class="red--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
                   Rechazado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   IA rechazado por PL/Validador/Manager.
                 </v-col>
               </v-row>
             </v-col>
-            <v-col cols="4" class="text-body-2">
+            <v-col
+                cols="12"
+                class="text-body-2"
+            >
               <v-row>
-                <v-col cols="4" class="blue--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
                   Completado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
                   IA a la espera de ser validado.
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="4" class="blue--text">
+                <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
                   Modificado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
-                  IA modificado después de un rechazo a la espera de ser
-                  validado.
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
+                  IA modificado después de un rechazo a la espera de ser validado.
                 </v-col>
               </v-row>
             </v-col>
-            <v-col cols="4" class="text-body-2">
+            <v-col
+                cols="12"
+                class="text-body-2"
+            >
               <v-row>
-                <v-col cols="4" class="green--text">
+                <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
                   Validado:
                 </v-col>
-                <v-col cols="8" class="text-wrap">
+                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
                   IA validado por PL/Validador y Manager.
                 </v-col>
               </v-row>
             </v-col>
           </v-row>
           <v-row>
-            <v-col class="text-right">
+            <v-col>
               <!-- Botones de buscar y exportar-->
               <v-btn
                 class="px-3 ma-3"
@@ -899,19 +969,19 @@ export default {
 }
 
 .Cancelada {
-  background-color: #c44437;
+  background-color: #C44437;
 }
 
 .Validada {
-  background-color: #7dcea0;
+  background-color: #7DCEA0;
 }
 
 .Rechazada {
-  background-color: #f5b7b1;
+  background-color: #F5B7B1;
 }
 
 .Completada {
-  background-color: #2874a6;
+  background-color: #2874A6;
 }
 .Desconocido {
   background-color: #fff176;

@@ -13,7 +13,8 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12" sm ="6" md="4">
               <v-menu
                 class="px-4 ma-4"
                 v-model="modalInit"
@@ -25,6 +26,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -42,12 +45,16 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12" sm ="6" md="4">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -58,14 +65,16 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      outlined
+                      class="text-field-class"
+                      v-model="fechaFin"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -76,13 +85,21 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('tSelectEmployee')"
                 :disabled="empDisabled"
@@ -113,8 +130,13 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
@@ -144,8 +166,13 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="4">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 :value="rTsIdsYNombres.join(', ')"
                 type="text"
                 clearable
@@ -175,8 +202,12 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="6"
+                md="2">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 :value="unidadesEjecucionSelectedIds"
                 :label="$t('tSelectExecutionUnit')"
                 type="text"
@@ -206,18 +237,17 @@
           </v-row>
           <!-- Botones de buscar y exportar-->
           <v-btn
-            class="px-3 ma-3"
-            right
-            @click="searchIAs"
-            color="primary"
-            :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-          >
+              class="px-3 ma-3"
+              right
+              @click="searchIAs"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
 
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                class="px-3 ma-3"
+                class="ma-3"
                 right
                 :loading="dialogLoadSpinner"
                 @click="confirmExport"
@@ -540,6 +570,7 @@ export default {
         });
     },
 
+
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
@@ -580,6 +611,7 @@ export default {
         });
     },
 
+
     /**
      * Mét0do que es llamado cuando el selector de unidades de ejecucion devuelve una lista de UEs.
      * Mete la lista en una variable y sus ids en otra
@@ -617,6 +649,7 @@ export default {
         });
     },
 
+
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
@@ -628,7 +661,7 @@ export default {
                     this.managerSelectedIds.toString(),
                     this.rTSelectedIds.toString(),
                     this.unidadesEjecucionSelectedIds.toString()
-            
+
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
@@ -642,7 +675,7 @@ export default {
               this.horasTotales()
               this.dialogLoadSpinner = false
             }
-            
+
           })
           .catch(error => {
           gestionarErrores(error, 'error', this.$t('tErrorAlert'),

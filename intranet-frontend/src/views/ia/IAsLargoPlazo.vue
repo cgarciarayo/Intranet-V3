@@ -18,6 +18,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                   v-model="fechaInicio"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month"
@@ -52,6 +54,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                   v-model="fechaFin"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month-outline"
@@ -78,6 +82,8 @@
           <!-- Campo de texto para buscar empleados -->
           <v-col cols="12" md="4">
             <v-text-field
+                class="text-field-class"
+                outlined
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('tSelectEmployee')"
               :disabled="false"
@@ -121,6 +127,8 @@
           >
             <template v-slot:[`item.idProyecto`]="{ item }">
               <v-text-field
+                  class="text-field-class input-number"
+                  outlined
                 v-model="item.idProyecto"
                 @focus="setIdProyectoInput(item.idProyecto)"
                 @blur="setProjectTextField(item)"
@@ -128,7 +136,6 @@
                 hide-details
                 dense
                 value="0"
-                align="center"
               >
                 <template v-slot:append-outer>
                   <v-icon color="primary" @click="openProyectoSelector(item)">
@@ -146,6 +153,7 @@
 
             <template v-slot:[`item.actividad`]="{ item }">
               <v-select
+                  outlined class="v-selector-class"
                 dense
                 hide-details
                 v-model="item.actividad"
@@ -161,6 +169,8 @@
 
             <template v-slot:[`item.Horas`]="{ item }">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                 @input="sumaFila(item)"
                 @keypress="onlyForCurrency($event, item.Horas)"
                 @blur="valueOr0(item)"

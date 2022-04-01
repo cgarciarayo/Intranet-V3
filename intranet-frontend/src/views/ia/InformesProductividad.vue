@@ -10,6 +10,8 @@
             <div style="outline-style: auto; color: #7f7f7f" class="row mx-3">
               <v-col >
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                   label="Fecha Inicio"
                   v-model="fechaInicio"
                   :max="fechaFin"
@@ -21,6 +23,8 @@
               </v-col>
               <v-col>
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                   label="Fecha Fin"
                   v-model="fechaFin"
                   :min="fechaInicio"
@@ -46,6 +50,8 @@
           <v-row class="mt-5">
             <v-col>
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 label="Empleados"
                 v-model="employeesIdsCiaSelected"
                 :disabled="!activeFilters"
@@ -58,6 +64,8 @@
             </v-col>
             <v-col>
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 label="Proyectos"
                 v-model="projectsIdsSelected"
                 append-icon="mdi-magnify"
@@ -70,6 +78,8 @@
             </v-col>
             <v-col>
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 label="Unidades de Ejecución"
                 v-model="executionUnitsIdsSelected"
                 append-icon="mdi-magnify"
@@ -81,6 +91,8 @@
             </v-col>
             <v-col>
               <v-text-field
+                  outlined
+                  class="text-field-class"
                 label="Actividades"
                 v-model="activitiesIdsSelected"
                 append-icon="mdi-magnify"
@@ -109,8 +121,9 @@
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
               <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
                 v-model="employeesSearch"
-                class="mr-6"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
@@ -178,7 +191,8 @@
                 >
                   <v-text-field
                     v-model="executionUnitsSearch"
-                    class="mr-6"
+                    outlined
+                    class="text-field-class mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilterEUCode')"
                     single-line
@@ -235,7 +249,8 @@
                 >
                   <v-text-field
                     v-model="activitiesSearch"
-                    class="mr-6"
+                    outlined
+                    class="text-field-class mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilterEUCode')"
                     single-line

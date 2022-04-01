@@ -26,10 +26,11 @@
           <v-tabs-items v-model="tab">
             <v-tab-item>
 
-            <v-card-title>
+            <v-card-title >
               <v-text-field
+                  class="text-field-class mr-6"
+                  outlined
                   v-model="search"
-                  class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilter')"
                   single-line
@@ -149,8 +150,9 @@
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -269,8 +271,9 @@
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -371,8 +374,9 @@
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -662,7 +666,9 @@ created () {
 }
 
 </script>
-<style scoped>
+<style>
+
+
 
 </style>
 

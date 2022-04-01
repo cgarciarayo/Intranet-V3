@@ -7,16 +7,21 @@
       <v-card tile elevation="4">
         <v-card-title>
 
-<!--          Filtro por unidades de ejecución-->
-              <v-text-field :value="unidadesEjecucionSelectedIds"
+
+              <v-col cols="12" sm="6" lg="2">
+              <!--    Filtro por unidades de ejecución-->
+              <v-text-field outlined
+                            class="text-field-class mt-4" :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"
                             :label="$t('lRoleFilterByEU')"
                             @click="dialogEUSelector=true"
-                            style="max-width: 25%; margin-right: 20px"
+
                             @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
               ></v-text-field>
               <UnidadesEjecucionSelector
+                  outlined
+                  class="text-field-class"
                   :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                   :unidadesSelected.sync="unidadesEjecucionSelected"
                   :unidades-ejecucion-list.sync="unidadesEjecucionList"
@@ -25,84 +30,113 @@
                   @save="saveEUSelector"
               >
               </UnidadesEjecucionSelector>
-<!--          Filtro por responsables técnico-->
-              <v-text-field v-if="rtFilterActive"
-                            :value="rtsSelectedIds"
-                            type="text" clearable
-                            append-icon="mdi-magnify"
-                            :label="$t('lFilterByRt')"
-                            style="max-width: 25%; margin-right: 20px"
-                            @click="dialogRTsSelector=true"
-                            @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRTsSelector"
-                  :empleadoSelected.sync="rtsSelected"
-                  :empleadosList.sync="rtsList"
-                  :page-title="this.$t('tSelectRT')"
-                  :singleSelection="false"
-                  @cancel="dialogRTsSelector = false;"
-                  @save="saveRTsSelector"
-              >
-              </empleado-selector>
-<!--          Filtros por responsables comerciales-->
-              <v-text-field v-if="rcFilterActive"
-                            :value="rcsSelectedIds"
-                            type="text" clearable
-                            append-icon="mdi-magnify"
-                            :label="$t('lFilterByRc')"
-                            style="max-width: 25%; margin-right: 20px"
-                            @click="dialogRCsSelector=true"
-                            @click:clear="rcsSelected=[]; rcsSelectedIds=[]"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRCsSelector"
-                  :empleadoSelected.sync="rcsSelected"
-                  :empleadosList.sync="rcsList"
-                  :page-title="this.$t('tSelectRC')"
-                  :singleSelection="false"
-                  @cancel="dialogRCsSelector = false;"
-                  @save="saveRCsSelector"
-              >
-              </empleado-selector>
-              <v-checkbox
-                  v-model="filterActive"
-                  style="margin-bottom: 15px"
-                  hide-details
-                  :label="$t('lSeeActives2')"
-                  @change="toggleFilterCheckbox"
-              ></v-checkbox>
+              </v-col>
+              <v-col cols="12" sm="6" lg="2" >
 
-          <v-spacer></v-spacer>
+                <!--          Filtro por responsables técnico-->
+                <v-text-field outlined
+                              class="text-field-class mt-4"
+                              v-if="rtFilterActive"
+                              :value="rtsSelectedIds"
+                              type="text" clearable
+                              append-icon="mdi-magnify"
+                              :label="$t('lFilterByRt')"
 
-          <div style="padding-left: 30px">
-          <v-btn
-              hide-details
-              color="primary"
-              @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
+                              @click="dialogRTsSelector=true"
+                              @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
+                >
+                </v-text-field>
+                <empleado-selector
+                    :dialogEmpleadoSelector.sync="dialogRTsSelector"
+                    :empleadoSelected.sync="rtsSelected"
+                    :empleadosList.sync="rtsList"
+                    :page-title="this.$t('tSelectRT')"
+                    :singleSelection="false"
+                    @cancel="dialogRTsSelector = false;"
+                    @save="saveRTsSelector"
+                >
+                </empleado-selector>
+              </v-col>
+              <v-col cols=12 xs="12" sm="6" lg="2">
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
+                <!--          Filtros por responsables comerciales-->
+                <v-text-field outlined
+                              class="text-field-class mt-4"
+                              v-if="rcFilterActive"
+                              :value="rcsSelectedIds"
+                              type="text" clearable
+                              append-icon="mdi-magnify"
+                              :label="$t('lFilterByRc')"
 
-              <v-btn
-                  class="px-3 ma-3"
-                  right
-                  :loading="loadingExcel"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-              >{{ $t('bExport') }}
-              </v-btn>
+                              @click="dialogRCsSelector=true"
+                              @click:clear="rcsSelected=[]; rcsSelectedIds=[]"
+                >
+                </v-text-field>
+                <empleado-selector
+                    :dialogEmpleadoSelector.sync="dialogRCsSelector"
+                    :empleadoSelected.sync="rcsSelected"
+                    :empleadosList.sync="rcsList"
+                    :page-title="this.$t('tSelectRC')"
+                    :singleSelection="false"
+                    @cancel="dialogRCsSelector = false;"
+                    @save="saveRCsSelector"
+                >
+                </empleado-selector>
+              </v-col>
 
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-          </div>
+
+                <v-checkbox
+                    v-model="filterActive"
+                    class="mb-6"
+                    hide-details
+                    :label="$t('lSeeActives2')"
+                    @change="toggleFilterCheckbox"
+                ></v-checkbox>
+
+
+
+                <v-spacer></v-spacer>
+
+
+                <div class="mb-2">
+                  <v-spacer></v-spacer>
+                  <v-btn
+
+                      hide-details
+                      color="primary"
+                      @click="addItem()"
+                  >{{ $t('bAdd') }}
+                  </v-btn>
+
+                  <v-tooltip top>
+                    <template v-slot:activator="{ on, attrs }">
+
+                      <v-btn
+                          class=" ma-3"
+                          right
+                          :loading="loadingExcel"
+                          @click="confirmExport"
+                          v-bind="attrs"
+                          v-on="on"
+                          color="primary"
+                      >{{ $t('bExport') }}
+                      </v-btn>
+
+                    </template>
+                    <span>{{$t('ttExcelExport')}}</span>
+                  </v-tooltip>
+                </div>
+
+
+
+
+
+
+
+
+
+
+
 
         </v-card-title>
 
@@ -116,6 +150,7 @@
             :options.sync="optionsTable"
             :server-items-length="optionsTable.totalItems"
             :loading="showLoading"
+            mobile-breakpoint="800"
             @update:page="this.getProjects"
             @update:items-per-page="this.getProjects"
             @update:sort-by="this.getProjects"

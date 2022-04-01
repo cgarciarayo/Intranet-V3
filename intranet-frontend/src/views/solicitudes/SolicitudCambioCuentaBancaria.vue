@@ -55,12 +55,14 @@
 
             <!-- Form  para introducir la nueva Cuenta Bancaria-->
             <v-form ref="formNuevaCuenta" v-model="isValid">
-              <v-card tile>
+              <v-card tile >
                 <v-card-text>
                   <v-container>
                   <v-row justify="space-between">
                       <v-col cols="12" md="1" >
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.countryCode"
                           :rules="[rules.validations.required,rules.validations.alphanumeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lCountryCode')"
@@ -72,6 +74,8 @@
                       </v-col>
                       <v-col cols="12" md="1">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.controlDigit"
                           :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lControlDigit')"
@@ -83,6 +87,8 @@
                       </v-col>
                       <v-col cols="12" md="2">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.bankCode"
                           :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
                           :label="$t('lBankCode')"
@@ -94,6 +100,8 @@
                       </v-col>
                       <v-col cols="12" md="2">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.bankOfficeCode"
                           :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
                           :label="$t('lBankOfficeCode')"
@@ -105,6 +113,8 @@
                       </v-col>
                       <v-col cols="12" md="2">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.bankControlDigit"
                           :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lControlDigit')"
@@ -116,6 +126,8 @@
                       </v-col>
                       <v-col cols="12" md="4">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                           v-model.trim="newBankAccount.bankAccountNumber"
                           :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
                           :label="$t('lAccountNumber')"
@@ -128,16 +140,17 @@
                   </v-row>
                   </v-container>
                 </v-card-text>
+                <!-- Boton solicitud cambio-->
+
+                <v-row >
+                  <v-col justify="right" class="ml-4">
+                    <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+                  </v-col>
+
+                </v-row>
+
               </v-card>
             </v-form>
-            <!-- Boton solicitud cambio-->
-              <v-card tile>
-                  <v-container>
-                  <v-row justify="end">
-                         <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
-                  </v-row>
-                  </v-container>
-              </v-card>
 
           <!-- overlay and loading -->
           <v-dialog v-model="overlay" fullscreen full-width>

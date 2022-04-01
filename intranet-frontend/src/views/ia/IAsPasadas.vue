@@ -12,7 +12,7 @@
           <v-card-title>
           <v-row class="mx-2">
             <!-- Poner fecha de inicio -->
-            <v-col cols="2">
+            <v-col  xs="10" sm="6" md="2">
               <v-menu
                   ref="menuMesInicio"
                   v-model="modalFechaIni"
@@ -24,10 +24,13 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+
+                      class="text-field-class"
+                      outlined
                       v-model="fechaInicio"
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate,
                         rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
-                      append-icon="mdi-calendar-month"
+                      append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly
                       v-bind="attrs"
@@ -47,7 +50,7 @@
               </v-menu>
             </v-col>
             <!-- Fecha final -->
-            <v-col cols="2">
+            <v-col cols="12" xs="10" sm="6" md="2">
               <v-menu
                   ref="menuMesFin"
                   v-model="modalFechaFin"
@@ -58,6 +61,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      class="text-field-class"
+                      outlined
                       v-model="fechaFin"
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
@@ -81,8 +86,11 @@
             </v-col>
 
             <!-- Text-field para buscar Estado de las IAs-->
-            <v-col cols="2">
+            <v-col cols="12" xs="10" sm="6" md="2">
               <v-autocomplete
+                  class="text-field-class selector-class"
+                  height="32px"
+                  outlined
                   v-model="selectedEstadoIAs"
                   :items="estadosNecesarios"
                   :item-text="item => item.idEstadoImputacion + ' - ' + item.nombre"
@@ -94,9 +102,8 @@
               </v-autocomplete>
             </v-col>
             <!-- Boton -->
-            <v-col cols ="2">
+            <v-col cols ="2" sm="6" md="2">
               <v-btn
-                  class="px-3 ma-3"
                   hide-details
                   color="primary"
                   @click="searchIAs"
@@ -265,3 +272,10 @@ export default{
   }
 }
 </script>
+
+<style>
+
+
+</style>
+
+

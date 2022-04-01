@@ -10,11 +10,12 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card v-show="vistaSolicitudes" tile elevation="4">
+      <v-card v-show="vistaSolicitudes" tile elevation="4" color="background2">
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -25,7 +26,7 @@
         </v-card-title>
 
         <v-list v-for="(item,index) in validacion"
-                :key="index">
+                :key="index" color="background2">
           <v-list-item
               v-if="searchFunction(item)"
           >
@@ -40,6 +41,7 @@
                   :footer-props="footerProps"
                   show-expand
                   item-key="solicitudesVacaciones.idSolicitudVacaciones"
+                  mobile-breakpoint="800"
                   @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
               >
                 <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -93,7 +95,7 @@
           </v-list-item>
         </v-list>
       </v-card>
-      <v-card v-show="vistaCalendario" tile>
+      <v-card v-show="vistaCalendario" tile color="background2">
         <v-card-text>
           <v-row>
             <v-card-title>
@@ -106,7 +108,9 @@
             </v-card-title>
           </v-row>
           <v-row>
+            <v-col>
             <v-data-table
+
                 :headers="headersSolape"
                 :items="solapesList"
                 :footer-props="footerProps"
@@ -114,6 +118,7 @@
                 style="border: none !important;"
                 show-expand
                 item-key="idSolicitudVacaciones"
+                mobile-breakpoint="700"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
               <template v-slot:[`item.empleado`]="{item}">
@@ -162,6 +167,7 @@
 
               </template>
             </v-data-table>
+            </v-col>
           </v-row>
           <v-card-subtitle class="ma-4">
             <v-row>
@@ -214,6 +220,8 @@
             <template>
               <div class="col m4" style="max-width: 700px">
                 <v-select
+                    outlined
+                    class="text-field-class v-selector-class"
                     v-model="empleadoTWSeleccionado"
                     :items="empleadosTW"
                     item-value="empleado.idCiaEmpleado"
@@ -230,6 +238,7 @@
             </template>
           </v-row>
           <v-row>
+            <v-col>
             <v-btn
                 class="ma-5"
                 color="secondary"
@@ -237,7 +246,9 @@
             >
               {{ $t('bCancel') }}
             </v-btn>
+            </v-col>
             <v-spacer></v-spacer>
+            <v-col>
             <v-btn
                 class="ma-5"
                 color="secondary"
@@ -245,6 +256,7 @@
             >
               {{ $t('bReject') }}
             </v-btn>
+
             <v-btn
                 class="ma-5"
                 color="primary"
@@ -252,6 +264,7 @@
             >
               {{ $t('bValidate') }}
             </v-btn>
+            </v-col>
           </v-row>
         </v-card-text>
       </v-card>
@@ -347,19 +360,19 @@ export default {
           id: 10,
           descripcion: "Pendiente Validacion Pl",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         pendienteManager:{
           id: 11,
           descripcion: "Pendiente Validacion Manager",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         pendienteRRHH:{
           id: 12,
           descripcion: "Pendiente Validacion RRHH",
           estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
+          color: '#026FC1'
         },
         rechazadaPL:{
           id: 13,
@@ -653,7 +666,8 @@ export default {
       }
 
       if(isWeekend){
-        element.parentElement.style.backgroundColor = '#E8F2F9'
+        element.className = "red--text"
+
       }
 
       if(workdayDaysBetweenToday > 10){

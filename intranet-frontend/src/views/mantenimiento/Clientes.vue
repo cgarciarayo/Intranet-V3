@@ -4,12 +4,14 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="4" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
+              class="text-field-class mr-6"
+              outlined
               v-model="userTextFilter"
-              class="mr-6"
+
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -52,8 +54,10 @@
                   <v-card-text>
                     <v-container>
                       <v-row>
-                        <v-col cols="8">
+                        <v-col cols="12" sm="8">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.nombre"
                               :label="$t('lName')"
                               :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
@@ -61,8 +65,10 @@
                               append-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.cif"
                               :rules="[rules.validations.cif]"
                               :label="$t('lCif')"
@@ -70,8 +76,9 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-checkbox
+                              class="margin"
                               v-model.trim="editedItem.exCliente"
                               :label="$t('lExClient')"
                           ></v-checkbox>
@@ -80,6 +87,8 @@
                       <v-row>
                         <v-col cols="8">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.direccion"
                               :rules="[rules.maxLength100]"
                               :label="$t('lAddress')"
@@ -89,6 +98,8 @@
                         </v-col>
                         <v-col cols="4">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.codigoPostal"
                               :rules="[rules.validations.alphanumeric, rules.maxLength5]"
                               :label="$t('lPostalCode')"
@@ -100,6 +111,8 @@
                       <v-row>
                         <v-col cols="3">
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               item-text="nombre"
                               v-model="editedItem.pais"
                               :items="paises"
@@ -111,6 +124,8 @@
                         </v-col>
                         <v-col cols="3">
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               item-text="nombre"
                               v-model="editedItem.provincia"
                               :items="provincias"
@@ -122,6 +137,8 @@
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.localidad"
                               :rules="[rules.maxLength30]"
                               :label="$t('lCity')"
@@ -131,8 +148,10 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.telefono1"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber1')"
@@ -140,8 +159,10 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.telefono2"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber2')"
@@ -149,8 +170,10 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="2">
+                        <v-col cols="6" sm="2">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.fax"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lFaxNumber')"
@@ -160,6 +183,8 @@
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               v-model.trim="editedItem.web"
                               :rules="[rules.validations.web]"
                               :label="$t('lWeb')"
@@ -169,8 +194,10 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="3">
+                        <v-col cols="6" sm="3">
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               item-text="nombre"
                               v-model="editedItem.tipoCliente"
                               :items="tiposCliente"
@@ -178,8 +205,10 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="3">
+                        <v-col cols="6" sm="3">
                           <v-autocomplete
+                              class="text-field-class"
+                              outlined
                               item-text="nombre"
                               v-model="editedItem.sector"
                               :items="sectores"
@@ -187,8 +216,10 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="6">
+                        <v-col cols="12" sm="3">
                           <v-text-field
+                              class="text-field-class"
+                              outlined
                               :value="editedItem.empleadoTAM !== null ?
                                       editedItem.empleadoTAM.idCiaEmpleado + ' - ' +
                                       editedItem.empleadoTAM.nombre + ' ' +

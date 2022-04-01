@@ -24,6 +24,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                   v-model="fechaInicio"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month"
@@ -58,6 +60,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    outlined
+                    class="text-field-class"
                   v-model="fechaFin"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month-outline"
@@ -81,8 +85,12 @@
           </v-col>
 
           <!-- Campo de texto para buscar empleados -->
-          <v-col cols="6" md="3">
+          <v-col cols="12"
+                 sm="6"
+                 md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('tSelectEmployee')"
               :disabled="false"
@@ -110,8 +118,12 @@
             </empleado-selector>
           </v-col>
           <!-- Campo de texto para buscar proyecto -->
-          <v-col cols="6" md="3">
+          <v-col cols="12"
+                 sm="6"
+                 md="3">
             <v-text-field
+                outlined
+                class="text-field-class"
               :value="selectedProjectsIds"
               type="text"
               clearable
@@ -126,6 +138,7 @@
             >
             </v-text-field>
             <proyecto-selector
+
               :dialog-proyecto-selector.sync="dialogProyectoSelector"
               :proyecto-selected.sync="selectedProjects"
               :page-title="this.$t('tSelectProject')"
@@ -136,8 +149,12 @@
             </proyecto-selector>
           </v-col>
           <!-- Campo de texto para buscar unidad de ejecución -->
-          <v-col cols="6" md="2">
+          <v-col cols="12"
+                 sm="6"
+                 lg="4">
             <v-text-field
+                outlined
+                class="text-field-class"
               :value="unidadesEjecucionSelectedIds"
               type="text"
               clearable
@@ -160,21 +177,24 @@
             >
             </UnidadesEjecucionSelector>
           </v-col>
-        </v-row>
-        <!-- Botones de buscar y exportar -->
-        <v-btn
-          class="px-3 ma-3"
-          right
-          @click="searchIAs"
-          color="primary"
-          :disabled="!fechaFin || !fechaInicio"
-          >{{ $t("bSearch") }}</v-btn
-        >
+
+
+            <!-- Botones de buscar y exportar -->
+            <div>
+
+              <v-btn
+                  class=" ma-3"
+                  right
+                  @click="searchIAs"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{ $t("bSearch") }}</v-btn
+              >
 
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
-              class="px-3 ma-3"
+              class=" ma-3"
               right
               :loading="dialogLoadSpinner"
               @click="confirmExport"
@@ -187,6 +207,9 @@
           </template>
           <span>{{ $t("ttExcelExport") }}</span>
         </v-tooltip>
+            </div>
+
+        </v-row>
       </v-card>
     </v-form>
     <v-card

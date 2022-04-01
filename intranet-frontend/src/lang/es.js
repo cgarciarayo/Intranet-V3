@@ -554,7 +554,7 @@ const messages = {
     bEdit: 'Editar',
     bExport: 'Exportar',
     bLoad: 'Cargar',
-    bLogin: 'Login',
+    bLogin: 'Acceder',
     bNo: 'No',
     bPause: 'Pausa',
     bPreviousWeek: 'Ir a semana anterior',
@@ -566,6 +566,222 @@ const messages = {
     bSearch: 'Buscar',
     bValidate: 'Validar',
     bYes: 'Sí',
+    //menu
+    menu: {
+        signingMenu:{
+            status: 'Conectado',
+          title:'Registro de conexión',
+           connectionHour:'Hora de conexión',
+            connectionTime:'Tiempo de conexión',
+            personalStatus: 'STATUS PERSONAL',
+            pauseConnectionHour:'Hora de pausa',
+            pauseConnectionTime:'Tiempo de pausa',
+            lastConnectionDate:'Última conexion',
+            listConnectionPaused:'Pausas realizadas'
+        },
+        profile:{
+            activity:'Actividad',
+            notifications:'Notificaciones',
+            dashboard:' Dashboard',
+            settings:'Ajustes',
+            profile:'Perfil',
+            theme:'Tema Oscuro',
+        },
+        tooltips:{
+          notifications:'Notificaciones',
+          messages:'Mensajes',
+          logOut:'Cerrar sesión',
+          signing:'Fichaje',
+          darkLight:'Cambio de tema'
+        },
+        search:'¿Dónde quieres ir?',
+        personalSpace:{
+            title:'Mi Espacio',
+            menuIA:{
+                title:'IA',
+                IA:'Mi IA',
+                IAPass:'IAs Pasadas'
+            },
+            consults:{
+                title:'Consultas',
+                director: 'Estado IAs',
+                comercialResponsable:'Estado IAs',
+                IAs:"Estado de IAs",
+            },
+            holidays: 'Solucitud de Vacaciones',
+            changeBankAccount: 'Cambio de cuenta bancaria',
+            changeAddress: 'Cambio de domicilio',
+        },
+        tools:{
+            title:'Herramientas',
+            jenkins: 'Jenkins',
+            wekan:'Wekan',
+            nexus: 'Nexus',
+            sonarQube: 'SonarQube',
+            gitLab: 'gitLab',
+            mantis:'Mantis'
+        },
+        news:{
+            title:"Mantenme Informado",
+            conciliationMeasure:{
+                title:"Medidas de conciliación",
+                conciliationMeasureMadrid:"Madrid",
+                conciliationMeasureCuenca:"Cuenca",
+            },
+            calendar:{
+                title:'Calendarios',
+                MadridCalendar: 'Madrid',
+                CuencaCalendar: 'Cuenca'
+            }
+        },
+        rrhh:{
+            title:'Recursos Humanos',
+            team:'Conoce nuestro equipo',
+            corporateBenefits:'Corporate Benefits',
+            comeWithFriend:'Trae a un amigo',
+            blog:'Blog',
+            advisory:'Asesoría Madrid'
+        },
+        system:{
+            title:'Sistemas',
+            incidents:'Incidencias',
+            vpn:'Acceso VPN',
+            securityCertificate: 'Certificado de seguridad',
+            certificateFuture:'Certificados Future'
+        },
+        dividers:{
+            communityFuture: 'COMUNIDAD FUTURE',
+            teamBuilding: 'Teambuilding',
+            rsc:'RSC',
+            innovation: 'Innovación',
+            communication:{
+                title:'Comunicación',
+                liveOnAir:"Live ons Air",
+                templates:"Plantillas Corporativas",
+                icons:" Iconos",
+                journalist:"Mamá, quiero ser redactor"
+            },
+            event:'Eventos',
+            training:{
+                title:'Formación',
+                check:'Cheque de formación',
+                request:'Solicitud de formación',
+                courses: 'Cursos online/charlas',
+                ourKnolege:' Nuestro conocimiento'
+            },
+            video:"Videos",
+            documents:"Documentos"
+        },
+        others:{
+            title: 'OTROS',
+            questions: 'FAQs',
+            projectLeader:{
+                title: 'Project Leader',
+                IaValidation:'Validación IA',
+                projects:"Proyectos",
+                holidaysValidator:"Validación de Vacaciones",
+                consults:{
+                    title:"Consultas",
+                    holidays:"Vacaciones",
+                    IAs:"IAs",
+                    projects:"Rentabilidad"
+                }
+            } ,
+            validatorsSpace:{
+                title:'Espacio de Validadores',
+                IAs:"IAs",
+                holidays:"Vacaciones"
+            },
+            comercialResponsable:{
+                title:'Responsable Comercial',
+                consults:{
+                    title:"Consultas",
+                    IAs:"IAs",
+                    costEffectiveness:"Rentabilidad"
+                }
+            },
+            managers:{
+                title:'Managers',
+                consults:{
+                    title:"Consultas",
+                    IAs:"IAS",
+                    holidays:"Vacaciones"
+                },
+                validation: "Validacion Vacaciones",
+                IAs: "IAs",
+                overexertion:"Sobreesfuerzo"
+            },
+            directors:{
+                title:'Directores',
+                consults:{
+                    title:"Consultas",
+                    holidays:"Vacaciones",
+                    costEffectiveness:"Rentabilidad"
+                },
+
+            },
+            administrationRrhh: {
+                title:'RRHH & Administración',
+                menuIAs:{
+                    title:'IAs',
+                    week:'Semanal',
+                    longTerm:'Largo Plazo',
+                },
+                signing:{
+                    title:'Fichaje',
+                    signing: "Fichajes",
+                    totalHours: "Horas Totales",
+                    mensual:"Desglose Mensual",
+                    tarjets:"Tarjetas"
+                },
+                validationHollidays:'Validación de Vacaciones',
+                holidays:'Vacaciones',
+                calendar:{
+                    title:'Calendarios',
+                },
+                employees:'Empleados',
+                consults:{
+                    title:'Consultas',
+                    IAs:'IAs',
+                    IAsState: 'Estado IA',
+                    yieldDocument:'Informe de productividad',
+                    ValidationStatement: 'Estado de validación',
+                    employeeManager:'Empleado por Manager',
+                    holidays:'Vacaciones',
+                    projects:"Rentabilidad"
+                }
+            },
+            maintenance:{
+                title:'Mantenimiento Intranet',
+                communication:{
+                    title:'Comunicación',
+                    videos:'Videos',
+                    documents:'Documentos',
+                },
+                alerts:'Alarmas',
+                commitments:'Compormisos',
+                contact:'Contacto',
+                clients:'Clientes',
+                offertStatus:'Estados Ofertas',
+                projectsStatus:'Estados projectos',
+                probability:'Probabilidad',
+                stalls:'Puestos',
+                roles:'Roles',
+                sections:'Secotres',
+                activityTypes:'Tipos de actividad',
+                clientsType: 'Tipos de cliente',
+                developmentType:'Tipos de desarrollo',
+                units:'Unidades de Ejecución',
+                values:'Valores'
+            },
+        },
+    },
+    //login
+    login:{
+        report:'¿Tiene algún incidente?',
+        title:'¡Bienvenido a la intranet!',
+        subtitle:'Inicia sesión con tu correo personal de Future Space para acceder'
+    },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)

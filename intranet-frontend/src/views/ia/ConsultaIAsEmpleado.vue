@@ -9,11 +9,14 @@
       <h2>{{ this.pageTitle }}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col
+              cols="12"
+              sm="6"
+              md="2">
               <v-menu
                 class="px-4 ma-4"
                 v-model="modalInit"
@@ -25,13 +28,15 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaInicio"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month"
+                      :label="$t('lInitialDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -46,7 +51,10 @@
               </v-menu>
             </v-col>
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col
+                cols="12"
+                sm="6"
+                md="2">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -57,14 +65,16 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaFin"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -79,8 +89,14 @@
               </v-menu>
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
-            <v-col cols="6" md="3">
+            <v-col
+
+                cols="12"
+                sm="6"
+                md="3">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                 :value="projectSelectedIds"
                 type="text"
                 clearable
@@ -106,8 +122,14 @@
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="6" md="2">
+            <v-col
+
+                cols="12"
+                sm="6"
+                md="4">
               <v-text-field
+                  class="text-field-class"
+                  outlined
                 :value="executionUnitSelectedIds"
                 type="text"
                 clearable
@@ -136,19 +158,20 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
           <v-btn
-            class="px-3 ma-3"
-            right
-            @click="searchIAs"
-            color="primary"
-            :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-          >
+              class=" mb-5"
+              right
+              @click="searchIAs"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                class="px-3 ma-3"
+                class="ml-3 mb-5"
                 right
                 :loading="dialogLoadSpinner"
                 @click="exportConsulta"
@@ -280,6 +303,7 @@
   </div>
 </template>
 <script>
+
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
@@ -289,6 +313,7 @@ import { imputacionesActividadService } from "../../services/ia/imputacionesActi
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
+
 
 export default {
   name: "ConsultaEmpleado",
@@ -310,6 +335,7 @@ export default {
 
       //id del empleado
       idCiaEmpleado: null,
+
 
       // Variables para el selector de proyecto`
       dialogProyectoSelector: false,
@@ -333,6 +359,9 @@ export default {
       //horas de cada jornada
       horasJornada: [],
 
+      // String para filtro de búsqueda
+      search: '',
+
       // imputaciones del empleado
       dateSelected: false,
       empleadoImputaciones: [],
@@ -341,7 +370,7 @@ export default {
       rules: {
         val: validations,
       },
-
+    
       // Propiedades para el pie de tabla
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),

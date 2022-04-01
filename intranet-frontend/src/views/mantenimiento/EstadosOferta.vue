@@ -4,12 +4,13 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="4" color="background2">
         <!-- Card con el filtro de búsqueda, el botón de alta, y checkbox -->
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -59,6 +60,8 @@
                             md="12"
                         >
                           <v-text-field
+                              outlined
+                              class="text-field-class"
                               v-model.trim="editedItem.nombre"
                               :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
                               :placeholder="$t('lRequiredPlaceholder')"

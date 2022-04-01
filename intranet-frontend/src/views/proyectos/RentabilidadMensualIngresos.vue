@@ -13,7 +13,7 @@
       <v-card class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="2">
+          <v-col cols="6" sm="3">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -24,6 +24,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -44,7 +46,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="2">
+          <v-col cols="6" sm="3">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -55,6 +57,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -78,8 +82,10 @@
         </v-row>
         <v-row class="mx-2">
           <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col>
+          <v-col cols="12" sm="4">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedUEId.join(', ')"
                 :label="$t('lEU')"
                 type="text"
@@ -101,8 +107,10 @@
             </UnidadesEjecucionSelector>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
-          <v-col>
+          <v-col cols="12" sm="4">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -120,9 +128,12 @@
             />
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col>
+          <v-col cols="12" sm="4">
             <v-text-field
                 :value="selectedClienteId.join(', ')"
+                class="text-field-class"
+                outlined
+                :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
                 clearable
@@ -142,7 +153,7 @@
         </v-row>
         <v-card-actions>
           <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
+          <v-col>
             <v-btn
                 color="primary"
                 :loading="dialogLoadSpinner"
@@ -401,7 +412,7 @@ export default {
       this.selectedCliente = clientes
       for (let cl of clientes) {
         if(cl.idCliente !== undefined) this.selectedClienteId.push(cl.idCliente)
-        
+
       }
       this.dialogClienteSelector = false
     },

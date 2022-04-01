@@ -23,14 +23,16 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomHabitual" lazy-validation>
-              <v-card flat>
+              <v-card flat >
                 <v-card-text>
                   <v-container>
 
                     <v-row >
                       <!-- Direccion -->
-                      <v-col cols="9">
+                      <v-col cols="12" sm="9">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedHabitual.direccion"
                             :rules="[rules.validations.required, rules.length100ValidationMax]"
                             :label="$t('lAddress')"
@@ -42,8 +44,10 @@
                       </v-col>
 
                       <!-- Codigo Postal -->
-                      <v-col cols="3">
+                      <v-col cols="12" sm="3">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedHabitual.codigoPostal"
                             :rules="[rules.validations.required]"
                             :label="$t('lPostalCode')"
@@ -57,8 +61,10 @@
 
                     <v-row>
                       <!-- Pais -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
+                            outlined
+                            class="text-field-class"
                             item-text="nombre"
                             item-value="idPais"
                             v-model="editedHabitual.idPais"
@@ -70,8 +76,10 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Provincia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
+                            outlined
+                            class="text-field-class"
                             item-text="nombre"
                             item-value="idProvincia"
                             v-model="editedHabitual.idProvincia"
@@ -83,8 +91,10 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Localidad -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedHabitual.localidad"
                             :rules="[rules.validations.required, rules.length20ValidationMax]"
                             :label="$t('lCity')"
@@ -105,14 +115,15 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomProvisional" lazy-validation>
-              <v-card flat>
+              <v-card flat >
                 <v-card-text>
                   <v-container>
-
                     <v-row >
                       <!-- Direccion -->
                       <v-col cols="12">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedProvisonal.direccion"
                             :rules="[rules.validations.required, rules.length100ValidationMax]"
                             :label="$t('lAddress')"
@@ -126,8 +137,10 @@
 
                     <v-row>
                       <!-- Codigo Postal -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedProvisonal.codigoPostal"
                             :rules="[rules.validations.required]"
                             :label="$t('lPostalCode')"
@@ -138,7 +151,7 @@
                         ></v-text-field>
                       </v-col>
                       <!-- Fecha Inicio Estancia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-menu
                             class="px-4 ma-4"
                             ref="menuFechaInicio"
@@ -152,6 +165,8 @@
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
+                                outlined
+                                class="text-field-class"
                                 v-model="editedProvisonal.fechaInicio"
                                 :rules="[rules.validations.required]"
                                 append-icon="mdi-calendar-month"
@@ -175,7 +190,7 @@
                         </v-menu>
                       </v-col>
                       <!-- Fecha Fin Estancia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-menu
                             class="px-4 ma-4"
                             ref="menuFechaFin"
@@ -189,6 +204,8 @@
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
+                                outlined
+                                class="text-field-class"
                                 v-model="editedProvisonal.fechaFin"
                                 append-icon="mdi-calendar-month"
                                 :label="$t('lEndDate')"
@@ -215,8 +232,10 @@
 
                     <v-row>
                       <!-- Pais -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
+                            outlined
+                            class="text-field-class "
                             item-text="nombre"
                             item-value="idPais"
                             v-model="editedProvisonal.idPais"
@@ -228,8 +247,10 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Provincia -->
-                      <v-col cols="4">
+                      <v-col cols="6" sm="4">
                         <v-autocomplete
+                            outlined
+                            class="text-field-class"
                             item-text="nombre"
                             item-value="idProvincia"
                             v-model="editedProvisonal.idProvincia"
@@ -241,8 +262,10 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Localidad -->
-                      <v-col cols="4">
+                      <v-col cols="12" sm="4">
                         <v-text-field
+                            outlined
+                            class="text-field-class"
                             v-model.trim="editedProvisonal.localidad"
                             :rules="[rules.validations.required, rules.length20ValidationMax]"
                             :label="$t('lCity')"

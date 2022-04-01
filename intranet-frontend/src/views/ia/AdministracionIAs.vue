@@ -20,10 +20,13 @@
     >
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
+            outlined
+            class="text-field-class"
             v-model="dateSelected"
-            label="Día"
-            prepend-icon="mdi-calendar"
-            readonly
+            :rules="[rules.val.required]"
+            :label="$t('lInitialDate')"
+            append-icon="mdi-calendar"
+
             v-bind="attrs"
             v-on="on"
         ></v-text-field>
@@ -47,7 +50,7 @@
 
       <v-col cols ="2">
         <v-btn
-            class="px-3 ma-3"
+
             right
             hide-details
             color="primary"
@@ -67,7 +70,8 @@
        <!-- Barra de buscador-->
        <v-col cols="3">
          <v-text-field
-             class="px-3 ma-3"
+             outlined
+             class="text-field-class ml-3"
              v-model="search"
              append-icon="mdi-magnify"
              label="Buscar"
@@ -78,7 +82,8 @@
        <!-- Text-field para buscar Estado de las IAs-->
        <v-col cols="2">
          <v-select
-             class="px-3 ma-7"
+             outlined
+             class="  v-selector-class "
              dense hide-details
              v-model="selectedEstadoIAs"
              :items="estadosNecesarios"

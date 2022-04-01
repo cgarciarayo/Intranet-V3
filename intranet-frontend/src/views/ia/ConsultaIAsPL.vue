@@ -9,13 +9,14 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
             <v-col
                 cols="6"
-                md="2">
+                sm="3"
+                md="3">
               <v-menu
                   v-model="modalInit"
                   :close-on-content-click="false"
@@ -26,6 +27,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -50,7 +53,8 @@
             <!-- Fecha fin -->
             <v-col
                 cols="6"
-                md="2">
+                sm="3"
+                md="3">
               <v-menu
                   v-model="modalFin"
                   :close-on-content-click="false"
@@ -61,6 +65,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -85,10 +91,13 @@
 
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
-                md="3">
+                cols="12"
+                sm="6"
+                lg="4">
               <v-text-field
                   :value="empleadosIdsYNombres.join(', ')"
+                  outlined
+                  class="text-field-class"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
                   type="text" clearable
@@ -111,9 +120,13 @@
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
             <v-col
-                cols="6"
-                md="3">
+                cols="12"
+                sm="6"
+                md="3"
+                lg="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -135,9 +148,13 @@
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12"
+                sm="6"
+                md="3"
+                lg="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -158,15 +175,16 @@
               >
               </unidades-ejecucion-selector>
             </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar -->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchIAs"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
+
+            <!-- Botones de buscar y exportar -->
+            <v-col cols="12" >
+              <v-btn
+                  class="px-3 ma-3"
+                  right
+                  @click="searchIAs"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bSearch')}}</v-btn>
 
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
@@ -183,6 +201,8 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
+            </v-col>
+          </v-row>
         </v-card-title>
       </v-card>
     </v-form>
@@ -221,7 +241,8 @@
             v-if="dateSelected"
             :headers=headersFinal
             :items="value"
-            class="fluid-table"
+            class="fluid-table scrollBarHorizontal"
+            :class="{fluid_table_dark: isDark, fluid_table_light: !isDark}"
         >
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
@@ -307,7 +328,6 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
-      empleadosIdsYNombres: [],
       empDisabled: false,
 
       // Variables para el selector de proyecto
@@ -324,10 +344,13 @@ export default {
       executionUnitList: [],
       executionUnitDisabled: false,
 
-      estadoImputaciones: ["white","blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
+      estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
+
+      // String para filtro de búsqueda
+      search: '',
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
@@ -335,6 +358,63 @@ export default {
       // Reglas de validación
       rules: {
         val: validations
+      },
+
+
+
+      // Valores posibles de estado de imputación
+      /*       estadosImputaciones:{
+              pendiente:{
+                id: 1,
+                descripcion: "Pendiente",
+                estado: ESTADO_PENDIENTE,
+                color: '#FFFFFF'
+              },
+              completada:{
+                id: 2,
+                descripcion: "Completada",
+                estado: ESTADO_COMPLETADA,
+                color: '#2874A6'
+              },
+              validada:{
+                id: 3,
+                descripcion: "Validada",
+                estado: ESTADO_VALIDADA,
+                color: '#7DCEA0'
+              },
+              rechazada:{
+                id: 4,
+                descripcion: "Rechazada",
+                estado: ESTADO_RECHAZADA,
+                color: '#F5B7B1'
+              },
+              modificada:{
+                id: 5,
+                descripcion: "Modificada",
+                estado: ESTADO_MODIFICADA,
+                color: '#AED6F1'
+              },
+              desconocido:{
+                id: 6,
+                descripcion: "Desconocido",
+                estado: ESTADO_DESCONOCIDO,
+                color: '#FFFFFF'
+              },
+            }, */
+
+      // Array de estados
+      /*       estadosArray: [
+                ESTADO_PENDIENTE, ESTADO_COMPLETADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_MODIFICADA, ESTADO_DESCONOCIDO
+            ], */
+
+
+
+
+
+      // Propiedades para el pie de tabla
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
 
       // Modal para la carga de datos
@@ -354,11 +434,9 @@ export default {
      */
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
-      this.empleadosIdsYNombres = [];
       this.selectedEmpleados = empleados
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
-        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false
     },
@@ -512,6 +590,9 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
 
     headersFinal() {
       let header = []
@@ -520,13 +601,15 @@ export default {
         value: 'idProyecto',
         width: '100',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(p)
       let q = {
         text: 'Empleado',
         value: 'empleados',
         width: '220',
-        align: 'left'
+        align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(q)
       let r = {
@@ -534,6 +617,7 @@ export default {
         value: 'unidadEjecucion',
         width: '220',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(r)
       let a = {
@@ -541,6 +625,7 @@ export default {
         value: 'actividad',
         width: '220',
         align: 'left',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(a)
       let s = {
@@ -548,6 +633,7 @@ export default {
         value: 'total',
         width: '80',
         align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white'
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -578,64 +664,112 @@ export default {
 }
 </script>
 <style scoped>
-.fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
+
+.fluid-table table  thead tr th:nth-of-type(1) {
+
   position: sticky;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
   position: sticky;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
   position: sticky;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
   position: sticky;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
   position: sticky;
   left: 760px;
 }
-td.headcol:nth-of-type(1) {
+
+
+
+.fluid_table_dark td.headcol:nth-of-type(1) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 0;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(2) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 100px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(3) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 320px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(4) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 540px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(5) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 760px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(1) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 0px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(2) {
+  background-color: #3B6978;
+  position: sticky;
+  left: 760px;
+}
+
+
+
+
+ .fluid_table_light td.headcol:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0;
 }
-td.headcol:nth-of-type(2) {
+.fluid_table_light td.headcol:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 100px;
 }
-td.headcol:nth-of-type(3) {
+.fluid_table_light td.headcol:nth-of-type(3) {
   background-color: white;
   position: sticky;
   left: 320px;
 }
-td.headcol:nth-of-type(4) {
+.fluid_table_light td.headcol:nth-of-type(4) {
   background-color: white;
   position: sticky;
   left: 540px;
 }
-td.headcol:nth-of-type(5) {
+.fluid_table_light td.headcol:nth-of-type(5) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
-tr.totalcol td:nth-of-type(1) {
+.fluid_table_light tr.totalcol td:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0px;
 }
-tr.totalcol td:nth-of-type(2) {
+.fluid_table_light tr.totalcol td:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
+
+
+
 </style>

@@ -5,8 +5,9 @@ $primaryColor: #026FC1;
 $secondaryColor: #028CF5;
 $accent: #028CF5;
 $backgroundLight1: #001021;
-$backgroundLight2: #F3F7F8;
+$backgroundLight2: #F3F7FB;
 $backgroundLight3: #F6F6F6;
+$backgroundLight4: #FFFFFF;
 $textColorLight1: #1B1B1B;
 $textColorLight2: #363740;
 $textColorLight3: #C4C4C4;
@@ -15,6 +16,7 @@ $textColorLight3: #C4C4C4;
 $backgroundDark1: #132737;
 $backgroundDark2: #204051;
 $backgroundDark3: #3B6978;
+$backgroundDark4: #6998AB;
 $textColorDark1: #CAE8D5;
 $textColorDark2: #C4C4C4;
 $textColorDark3: #E4E3E3;
@@ -42,7 +44,8 @@ $error-button-normal:#dc3545;
 $success-button-mouse-over: #99ea9b;
 $warning-button-mouse-over: #f8bc72;
 
-$normal-font-size-button:15px;
+$normal-font-size-button:12px;
+
 
 /*Colours are defined as global variables*/
 // :root {
@@ -74,6 +77,10 @@ $normal-font-size-button:15px;
   font-size: 15px; // default size
 }
 
+.fullHeigth {
+  height: 100% !important;
+}
+
 h1 {
     font-size: 50px !important;
     font-weight: 600;
@@ -87,6 +94,10 @@ h2 {
 h3 {
     font-size: 20px !important;
     font-weight: 600;
+}
+h4{
+  font-size: 18px !important;
+  font-weight: 600;
 }
 
 p {
@@ -185,6 +196,71 @@ status*/
   color: $text-button-white !important;
   background-color: $blue-mouse-over !important;
   font-size: $normal-font-size-button;
+}
+
+.theme--dark.v-application {
+  background-color: $backgroundDark1;
+
+  .theme--dak.v-application .v-slide-group__wrapper {
+    background-color: $backgroundDark3;
+  }
+
+  .primary--text {
+  color: white !important;
+  }
+
+  .theme--dark.v-card {
+    background-color: $backgroundDark2;
+  }
+
+  .v-card__title{
+    background-color: $backgroundDark2;
+  }
+
+  .theme--dark.v-data-table {
+    background-color: $backgroundDark3;
+  }
+
+  .theme--dark.v-tabs>.v-tabs-bar {
+    background-color: $backgroundDark3;
+  }
+
+  .v-list{
+    background-color: $backgroundDark1;
+  }
+
+}
+
+
+
+.theme--light.v-application {
+  background: $backgroundLight2;
+
+  .theme--light.v-application .v-slide-group__wrapper {
+    background-color: $backgroundLight3;
+  }
+
+  .primary--text {
+    color: $blueGrad1 !important;
+  }
+
+  .theme--light.v-card {
+    background-color: $backgroundLight3;
+  }
+
+  .v-card__title{
+    background-color: $backgroundLight3;
+  }
+
+  .theme--light.v-tabs>.v-tabs-bar {
+    background-color: $backgroundLight4;
+  }
+
+
+  .theme--light.v-data-table {
+    background-color: $backgroundLight4;
+  }
+
 }
 
 /*Style for delete button*/
@@ -326,6 +402,99 @@ status*/
   box-shadow: none !important;
 }
 
+//Boton por defecto global
+.v-btn:not(.v-btn--round).v-size--default {
+  height: 32px;
+  min-width: 64px;
+  font-family: Montserrat-Medium,sans-serif !important;
+  font-size: $normal-font-size-button !important;;
+  border-radius: 6px;
+  padding: 5px 40px;
+}
+//Media query botones
+@media (max-width: 600px) {
+  .v-btn:not(.v-btn--round).v-size--default {
+    padding: 3px 15px;
+  }
+}
+
+//v-text-field
+
+.text-field-class .v-input__control .v-input__slot{
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+   .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+  label {
+    margin-top: -12px !important;
+  }
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+
+}
+
+//Select (v-select)
+.v-selector-class .v-input__control .v-input__slot{
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+  .v-select__selections{
+    padding: 0px 2px !important;
+  }
+
+  .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+  label {
+    margin-top: -12px !important;
+  }
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+}
+
+
+
+//Select ( v-autocomplete )
+//Mover el texto del select
+
+.selector-class .v-input__control .v-input__slot  .v-select__slot{
+
+  label {
+    margin-top: -4px !important;
+  }
+  label.v-label--active {
+    margin: 10px 0 0 5px !important;
+  }
+  .v-input__append-inner .v-input__icon {
+    margin-top:5px
+  }
+
+}
+
+
+
 .swal-text-area{
   font-family: Montserrat-Medium,sans-serif;
   font-size: 15px;
@@ -352,4 +521,123 @@ status*/
 }
 
 
+
 //// ESTILOS POR COMPONENTE
+
+
+.mainMenuScrollBar {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundLight1;
+    border-radius: 20px;
+    width: 12px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: $primaryColor;
+    border-radius: 30px;
+  }
+}
+.SigningScrollBar {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundLight2;
+    border-radius: 20px;
+    width: 12px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: $primaryColor;
+    border-radius: 30px;
+  }
+}
+
+.scrollBarHorizontal{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: $backgroundLight2;
+      border-radius: 20px;
+      width: 12px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: $primaryColor;
+      border-radius: 30px;
+    }
+  }
+}
+
+.rightShadow {
+  box-shadow: 3px 0 10px 8px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12)!important;
+}
+
+
+.menuMovil {
+  display: none;
+}
+.close_list{
+  .v-list{
+    display:none
+  }
+}
+.close_list{
+  display:none;
+
+}
+.menu-barraSuperior{
+  top: 80px !important;
+  right: 20px !important;
+  left: auto !important;
+}
+
+
+
+
+
+
+
+
+
+
+@media (max-width: 960px) {
+  .menuMovil {
+    display: block;
+  }
+  .signing{
+    display:none
+  }
+  .close_list{
+
+    display:block
+
+  }
+
+
+
+
+
+
+  .logOut{
+    display: none;
+  }
+  .notifications_btn{
+    display: none;
+  }
+  .messages_btn{
+    display:none;
+  }
+  .signing_btn{
+    display:none;
+  }
+  .avatar_icon{
+    display:none;
+  }
+
+}
+
+
+

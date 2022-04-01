@@ -1,54 +1,78 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0">
+  <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0" color="background2">
     <v-row>
-      <v-col>
-        <h1 class="pl-6 py-3">
-          <a style="text-decoration-line: initial;"
-             href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="t1">Future</span><span class="t2"> Comunica</span></a>
-        </h1>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col class="text-right" id="explore">
-        <h3 class="pa-6">
-          <a style="text-decoration-line: initial;"
-             href="http://comunicacionesprueba.futurespace.es/"
-             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
-        </h3>
+      <h2 class="pl-10 py-3 mx-5" ><span>Blog </span><span>Future</span><span> Comunica </span></h2></v-row>
+    <v-row>
+      <p class="pl-10 mx-5">No te pierdas las últimas noticias sobre Future</p>
+    </v-row>
+    <!--<v-row justify="center" class="pl-15 pr-15">
+      <v-tabs class="rounded-lg">
+        <v-tab v-for="item in menuComunications" :key="item.title" class="px-6 mx-26">
+          {{item.title}}
+        </v-tab>
+        <v-spacer></v-spacer>
+        <v-menu offset-y bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
+              <v-icon>mdi-dots-vertical</v-icon>
+            </v-btn>
+          </template>
+          <v-list>
+            <v-list-item link href="http://comunicacionesprueba.futurespace.es/" target="_blank">
+                <v-list-item-icon><v-icon color="iconColor">mdi-note-edit</v-icon></v-list-item-icon>
+                <v-list-item-title>Ir a Future Comunica</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </v-tabs>
+    </v-row> -->
+
+    <v-row justify="center" class="pl-15 pr-15 my-5">
+      <v-card  color="background3" max-width="auto" max-height="auto" class="rounded-lg">
+        <v-img :src="communications.img" :aspect-ratio="27/9"/>
+        <v-card class="my-0 py-0 pl-0" color="background3">
+          <v-breadcrumbs divider="." class="pl-0 py-2">
+            <v-breadcrumbs-item>
+              <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
+              <v-text class="pl-1">{{ communications.date.split('-').reverse().join('-') }}</v-text>
+            </v-breadcrumbs-item>
+            <v-breadcrumbs-item class="px-2" :href="communications.link" target="_blank">
+              <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
+              <v-text class="pl-1">{{ communications.author }}</v-text>
+              </v-breadcrumbs-item>
+          </v-breadcrumbs>
+          <h3 class="px-5 py-0">{{ communications.title }}</h3>
+          <v-card-subtitle class="py-2">{{ communications.desc.substring(0,200)+'...' }}</v-card-subtitle>
+        </v-card>
+      </v-card>
+    </v-row>
+
+    <v-row no-gutters justify="center" class="pl-10 pr-10 ma-0">
+      <v-col cols="12" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
+        <v-hover v-slot:default="{ hover }">
+          <v-col class="mb-6">
+            <v-card  color="background3"  :elevation="hover ? 9 : 3"
+              max-width="auto" max-height="auto"  class="rounded-lg">
+              <v-img :src="key.img" :aspect-ratio="16/9"/>
+              <v-card class="my-0 py-0 pl-0" color="background3">
+                <v-breadcrumbs class="pl-0 px-0 py-2">
+                  <v-breadcrumbs-item class="px-2">
+                    <v-icon>mdi-calendar-month-outline</v-icon>
+                    <v-card-subtitle class="pa-0 ma-0">{{ key.date.split('-').reverse().join('-') }}</v-card-subtitle>
+                  </v-breadcrumbs-item>
+                  <v-breadcrumbs-item class="px-2" target="_blank" :href="key.link">
+                    <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
+                    <v-text :class="{link__dark: isDark, link__light: !isDark}">{{ key.author }}</v-text>
+                  </v-breadcrumbs-item>
+                </v-breadcrumbs>
+                <h3 class="px-2 py-0">{{ key.title }}</h3>
+                <v-card-subtitle class="py-2 px-2">{{ key.desc.substring(0,200)+'...' }}</v-card-subtitle>
+              </v-card>
+            </v-card>
+          </v-col>
+        </v-hover>
       </v-col>
     </v-row>
-    <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
-    <div class="ma-3">
-      <v-row no-gutters>
-        <v-col class="col-lg-4 col-md-4" v-for="(key, index) in communications" :key="index">
-          <v-hover v-slot:default="{ hover }">
-            <v-col class="mb-6">
-              <v-card id="card"
-                :href="key.link"
-                :elevation="hover ? 9 : 3"
-                max-width="auto"
-                max-height="auto"
-                target="_blank"
-              >
-                <v-img :src="key.img" :aspect-ratio="16/9"/>
-                <v-divider></v-divider>
-                <div id="card-title" class="ml-3 mt-3">
-                  <h3>{{ key.title }}</h3>
-                </div>
-                <v-card-text class="cards-text-main-page">
-                  {{ key.desc.substring(0,200)+'...' }}
-                </v-card-text>
-                <v-divider class="mx-3"></v-divider>
-                <div class="pa-2 text-center">
-                  <a> {{ key.author }} &bull;</a>
-                  <a> {{ key.date.split('-').reverse().join('-') }}</a>
-                </div>
-              </v-card>
-            </v-col>
-          </v-hover>
-        </v-col>
-      </v-row>
-    </div>
   </v-card>
 </template>
 
@@ -59,27 +83,51 @@ export default {
   name: 'futureComunica',
   data () {
     return {
-      communications: []
+      communications: [],
+      communicationsSubmenu:[],
+      menuComunications:[
+        {title:'INICIO'},
+        {title:'RRHH'},
+        {title:'Sistemas'},
+        {title:'TeamBuilding'},
+        {title:'RSC'},
+        {title:'Innovación'},
+      ]
+    }
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   },
   mounted () {
     homeService.getFutureComunicaPosts()
         .then((response) => {
           console.log(response)
-          this.communications = response.data
+          this.communications = response.data[0]
+          this.communicationsSubmenu=response.data
         })
         .catch((error) => {
           console.log(error)
         })
+    .finally(()=>{
+      this.communicationsSubmenu.splice(0,1)
+    })
   }
 }
 </script>
-<style scoped>
-#card-title {
+<style lang="scss">
+.card-title {
   min-height: 56px;
 }
-#card {
+.card {
   border-radius:5px;
+}
+.link__dark{
+  color: white;
+}
+.link__light{
+  color: #024482;
 }
 
 </style>
