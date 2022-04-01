@@ -556,7 +556,7 @@ export default {
     headersFinal() {
       let header = [];
       let a = {
-        text: "Código",
+        text: "Cód. Proy",
         value: "codigoPro",
         width: "100",
         align: "center",
@@ -572,7 +572,7 @@ export default {
       header.push(b);
 
       let c = {
-        text: "Unidad Ejecución",
+        text: "Unidad de Ejecución",
         value: "unidad",
         width: "220",
         align: "center",
