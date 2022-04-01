@@ -631,7 +631,7 @@ export default {
         return
       }
       this.setRowsList(false)
-      imputacionesActividadService.saveIA(this.imputacionActividad).then(result => {
+      imputacionesActividadService.saveIA(this.imputacionActividad, false).then(result => {
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
         this.rowsBeginning = []
         this.rows.forEach(row => {
@@ -656,7 +656,7 @@ export default {
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.imputacionActividad).then(result => {
+          imputacionesActividadService.saveIA(this.imputacionActividad, false).then(result => {
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
           }).catch(error => {
