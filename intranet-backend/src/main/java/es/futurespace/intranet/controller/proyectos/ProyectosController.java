@@ -525,6 +525,37 @@ public class ProyectosController {
     }
 
     /**
+     * Método que devuelve un ResponseEntity con el resultado de la operación y la lista de proyectos
+     * de los empleados que se es manager
+     *
+     * @param idCiaManager identificador del Manager
+     * @return un lista de  proyectos
+     */
+    @GetMapping(value = "/proyecto/getAllProjectsByIdManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null || !empleadoLogeado.getIdCiaEmpleado().equals(idCiaManager))
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Controller trying to get projects by idCiaManager: {}", userLogged, idCiaManager);
+        try {
+            List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdManager(idCiaManager);
+            return new ResponseEntity<>(p, HttpStatus.OK);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
      * GET/AllEmployeesByProjects
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Lista de ids de los empleados asociados a unos proyectos determinados

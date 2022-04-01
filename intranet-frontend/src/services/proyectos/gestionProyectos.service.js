@@ -10,6 +10,7 @@ export const gestionProyectosService = {
     getProjectsByIdRC,
     getProjectsByIdsUE,
     getProjectsByIdValidador,
+    getProjectsByIdManager,
     getAllEmployeesIdsByProjects,
 }
 
@@ -170,6 +171,21 @@ function getProjectsByIdValidador (idValidador) {
     }
   })
 }
+
+function getProjectsByIdManager (idCiaManager) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/proyecto/getAllProjectsByIdManager',
+    params: {
+      idCiaManager : idCiaManager.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getAllEmployeesIdsByProjects (projectsIds) {
     return AXIOS({
         method: 'get',

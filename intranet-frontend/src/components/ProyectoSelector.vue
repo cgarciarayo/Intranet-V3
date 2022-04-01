@@ -108,6 +108,7 @@ export default {
       esRC: false,
       esDirector: false,
       esValidador: false,
+      esManager: false,
 
       elements: [],
       proyectos: [{}],
@@ -173,6 +174,16 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    retrieveProyectosByManager() {
+      gestionProyectosService.getProjectsByIdManager(this.usserLoggedIn.idCiaEmpleado)
+          .then(response => {
+            this.elements = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     cancel() {
       this.$emit('cancel')
       this.selectedProyecto = this.afterSelectionProyecto
@@ -206,7 +217,11 @@ export default {
         if (this.esRT) {
           this.retrieveProyectosByRT()
         }
-      } else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
+      } else if (this.$route.name === 'consultaManager') {
+        if (this.esManager) {
+          this.retrieveProyectosByManager()
+        }
+      }else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
         if (this.esDirector)
           this.elements = this.proyectosList
       }else{
@@ -235,6 +250,8 @@ export default {
           this.esRC = true
         } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
           this.esValidador = true
+        } else if (this.rolesEmployee[i].idRol === 6) { //rol de Manager
+          this.esManager = true
         }
       }
     },
