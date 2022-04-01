@@ -225,7 +225,7 @@
             outlined
             v-model="search"
             v-if="employeesSelected"
-            class="mr-6"
+           
             append-icon="mdi-magnify"
             :label="$t('lFilterCiaCode')"
             single-line
