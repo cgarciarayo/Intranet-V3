@@ -48,9 +48,6 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
               <v-chip
@@ -98,9 +95,6 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
               <v-chip v-if="this.mostrarFechaFin" class="text-wrap text-body-2">
@@ -117,14 +111,7 @@
               <v-text-field
                   class="text-field-class"
                   outlined
-                  :value="selectedEmpleadosIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
-                  :disabled="empDisabled"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados();managerSelected=[]; managerSelectedIds=[];rTSelected=[]; rTSelectedIds=[]"
-                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[];"
+
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('tSelectEmployee')"
                 :disabled="empDisabled"
@@ -166,13 +153,6 @@
                   class="text-field-class"
                   outlined
                   :value="managerSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager();rTSelected=[]; rTSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[];"
-                :value="managerSelectedIds"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -211,29 +191,16 @@
                   class="text-field-class"
                   outlined
                   :value="rTSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
                   :label="$t('tSelectRT')"
                   :disabled="rTDisabled"
                   @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
                   @click:clear="rTSelected=[]; rTSelectedIds=[];"
-                :value="rTSelectedIds"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectRT')"
-                :disabled="rTDisabled"
-                @click="
-                  openDialogResponsablesTecnicos();
-                  managerSelected = [];
-                  managerSelectedIds = [];
-                  selectedEmpleados = [];
-                  selectedEmpleadosIds = [];
-                "
-                @click:clear="
-                  rTSelected = [];
-                  rTSelectedIds = [];
-                "
+
+
+
               >
               </v-text-field>
               <empleado-selector
@@ -259,10 +226,8 @@
                   :disabled="manDisabled"
                   v-model="estadoSelected"
                   label="Estado"
-                :items="estadosImputaciones"
-                :disabled="manDisabled"
-                v-model="estadoSelected"
-                label="Estado"
+
+
               ></v-select>
             </v-col>
           </v-row>

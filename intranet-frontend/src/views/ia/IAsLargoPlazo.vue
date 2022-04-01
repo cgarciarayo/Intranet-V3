@@ -132,7 +132,7 @@
                 v-model="item.idProyecto"
                 @focus="setIdProyectoInput(item.idProyecto)"
                 @blur="setProjectTextField(item)"
-                class="input-number"
+              
                 hide-details
                 dense
                 value="0"

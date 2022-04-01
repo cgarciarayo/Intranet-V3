@@ -39,7 +39,6 @@
                           outlined
                           class="text-field-class"
                           v-model="search"
-                          class="mr-6"
                           append-icon="mdi-magnify"
                           :label="$t('lFilter')"
                           single-line

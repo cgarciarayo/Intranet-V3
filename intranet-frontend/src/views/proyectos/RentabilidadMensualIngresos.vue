@@ -133,7 +133,6 @@
                 :value="selectedClienteId.join(', ')"
                 class="text-field-class"
                 outlined
-                :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
                 clearable

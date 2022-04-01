@@ -191,31 +191,27 @@
                 @save="saveClienteSelector"
             />
           </v-col>
-          <v-col cols="12" sm="4" >
-          <v-card-actions>
-            <!-- Botones de buscar y exportar-->
-
-              <v-btn
-                  color="primary"
-
-                  @click="getRentabilidadProyectos"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bSearch') }}
-              </v-btn>
-              <v-btn
-                  color="primary"
-                  class=" ma-3"
-                  :loading="loadingExcel"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bExport') }}
-              </v-btn>
-
-          </v-card-actions>
-          </v-col>
         </v-row>
-
+        <v-card-actions>
+          <!-- Botones de buscar y exportar-->
+          <v-col  cols="12" sm="4" >
+            <v-btn
+                color="primary"
+                class="ma-4"
+                @click="getRentabilidadProyectos"
+                :disabled="!fechaInicio || !fechaFin"
+            >
+              {{ $t('bSearch') }}
+            </v-btn>
+            <v-btn
+                color="primary"
+                :loading="loadingExcel"
+                :disabled="!fechaInicio || !fechaFin"
+            >
+              {{ $t('bExport') }}
+            </v-btn>
+          </v-col>
+        </v-card-actions>
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
@@ -260,18 +256,10 @@
             :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
-              {{ item.rentabilidadMinimaObjetivo + '%'}}
-          </template>
-
           <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
             <v-chip :color="getColor(item.rentabilidad)" dark>
-              {{ item.rentabilidadActualFinal +'%'}}
+              {{ item.rentabilidadActualFinal }}
             </v-chip>
-          </template>
-
-          <template v-slot:[`item.rentabilidadInicial`]="{ item }">
-              {{ item.rentabilidadInicial + '%'}}
           </template>
 
           <template v-slot:[`item.actions`]="{item}">
@@ -465,7 +453,7 @@ export default {
       responsableTecnico: [],
 
       //Filtros proyectos activos
-      projectsFilterValueRentabilidad: true,
+      projectsFilterValueRentabilidad: false,
       projectsFilterValueSinRentabilidad: false,
 
       // Boolean para mostrar tablas

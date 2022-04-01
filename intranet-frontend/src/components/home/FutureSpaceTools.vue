@@ -134,9 +134,10 @@
                       v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
                       :src="require('@/assets/future_space_tools_icons/gitlab.png')">
                   </v-img>
+
                   <v-img v-else
                       v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
-                      :src="require('@/assets/future_space_tools_icons/gitlab_blanco.png')">
+                     :src="require('@/assets/future_space_tools_icons/gitlab_blanco.png')">
                   </v-img>
               </span>
               </template>

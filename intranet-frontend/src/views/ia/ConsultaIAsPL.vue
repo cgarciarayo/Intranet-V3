@@ -329,6 +329,7 @@ export default {
       selectedEmpleados: [],
       selectedIds: [],
       empDisabled: false,
+      empleadosIdsYNombres:[],
 
       // Variables para el selector de proyecto
       dialogProyectoSelector: false,
@@ -434,9 +435,11 @@ export default {
      */
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
+      this.empleadosIdsYNombres = [];
       this.selectedEmpleados = empleados
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
+        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false
     },
@@ -769,7 +772,4 @@ export default {
   position: sticky;
   left: 760px;
 }
-
-
-
 </style>
