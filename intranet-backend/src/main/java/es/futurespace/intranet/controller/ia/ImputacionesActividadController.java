@@ -862,7 +862,7 @@ public class ImputacionesActividadController {
     /**
      * Consulta IAs empleado con estado
      **/
-    @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/ia/allIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,

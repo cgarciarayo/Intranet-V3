@@ -250,14 +250,7 @@
                 <div v-else-if="header.value === 'total'">
                   {{ item.total }}
                 </div>
-                <div
-                  v-else
-                  :class="
-                    item[header.value] !== undefined
-                      ? item[header.value].color
-                      : 'Ninguno'
-                  "
-                >
+                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno' ">
                   {{ item[header.value] ? item[header.value].value : 0 }}
                 </div>
               </td>
@@ -266,17 +259,8 @@
               <td colspan="4">
                 <b>{{ $t("lTotalHoursCharged") }}</b>
               </td>
-              <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-                :key="i"
-                class="Diferencia "
-              >
-                {{
-                  totalImputado[header.value] ? totalImputado[header.value] : 0
-                }}
+              <td v-for="(header, i) in headersFinal.slice(4, headersFinal.length )" :key="i"  class="Diferencia ">
+                {{ totalImputado[header.value] ? totalImputado[header.value] : 0}}
               </td>
             </tr>
             <!-- Para horas calculadas-->
@@ -585,7 +569,7 @@ export default {
     headersFinal() {
       let header = [];
       let a = {
-        text: "Código",
+        text: "Cód. Proy",
         value: "codigoPro",
         width: "100",
         align: "center",
@@ -601,7 +585,7 @@ export default {
       header.push(b);
 
       let c = {
-        text: "Unidad Ejecución",
+        text: "Unidad de Ejecución",
         value: "unidad",
         width: "220",
         align: "center",

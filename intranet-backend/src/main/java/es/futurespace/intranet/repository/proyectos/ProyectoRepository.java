@@ -65,6 +65,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
+     * Método para obtener los proyectos de los empleados que se es Manager
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)")
+    List<PrProyectos> findProyectosByManager(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
      * Método para obtener los ids de proyectos de los que un empleado es validador
      *
      * @param idCiaEmpleado el código del empleado

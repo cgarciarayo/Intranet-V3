@@ -24,7 +24,6 @@
                   ref="menuMesInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
                   transition="scale-transition"
                   offset-y
               >
@@ -42,16 +41,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
+                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
                     width="300"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -64,7 +61,6 @@
                   ref="menuMesFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
                   :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
@@ -84,16 +80,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
+                    @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
                     width="300"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuMesFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
+
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -237,8 +231,8 @@
                   <div v-else-if="header.value==='manager'">
                     {{ item.manager }}
                   </div>
-                  <div v-else :class="item[header.value].color">
-                    {{ item[header.value].value }}
+                  <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
+                    {{ item[header.value] ? item[header.value].value : 0 }}
                   </div>
                 </td>
               </tr>
@@ -499,14 +493,22 @@ export default {
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio + '-01')
       let fin = new Date(this.fechaFin + '-31')
-      while(fin.getTime() > inicio.getTime()){
-        let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          width: '90',
-          align: 'center',
+      while (fin.getTime() >= inicio.getTime()) {
+        let currentMonth = inicio.getMonth() + 1;
+        if (currentMonth < 10) {
+          currentMonth = "0" + currentMonth;
         }
-        header.push(o)
+        let currenDate = inicio.getDate();
+        if (currenDate < 10) {
+          currenDate = "0" + currenDate;
+        }
+        let o = {
+          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: "90",
+          align: "center",
+        };
+        header.push(o);
         inicio.setDate(inicio.getDate() + 1);
       }
 

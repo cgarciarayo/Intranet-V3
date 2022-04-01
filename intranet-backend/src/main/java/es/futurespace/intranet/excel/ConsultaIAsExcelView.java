@@ -143,14 +143,14 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             Collection<List<ImputacionesProyectoDTO>> listaImputaciones = contenido.values();
 
             // Imputaciones
-            for (List<ImputacionesProyectoDTO> v : listaImputaciones) {
+            for (List<ImputacionesProyectoDTO> imp : listaImputaciones) {
                 // Bloques de proyectos
                 iRow = iRow + 3;
                 row = sheet.createRow(iRow);
                 iColumn = 0;
 
                 Cell cellCProyecto = row.createCell(iColumn);
-                cellCProyecto.setCellValue(v.get(0).getIdProyecto().toString() + " - " + v.get(0).getNombreProyecto() + " - Cliente: " + v.get(0).getCliente());
+                cellCProyecto.setCellValue(imp.get(0).getIdProyecto().toString() + " - " + imp.get(0).getNombreProyecto() + " - Cliente: " + imp.get(0).getCliente());
                 cellCProyecto.setCellStyle(headerCellStyle);
                 // Cabeceras de cada bloque de proyecto
                 iRow++;
@@ -193,11 +193,11 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     iColumn++;
                     ldFechaPuntero = ldFechaPuntero.plusDays(1);
                 }
-                for (int i = 0; i < v.size(); i++) {
+                for (int i = 0; i < imp.size(); i++) {
                     iRow++;
                     row = sheet.createRow(iRow);
                     iColumn = 0;
-                    ImputacionesProyectoDTO imputacion = v.get(i);
+                    ImputacionesProyectoDTO imputacion = imp.get(i);
                     // Cód. Proyecto
                     Cell cellProyecto = row.createCell(iColumn);
                     cellProyecto.setCellValue(imputacion.getIdProyecto().toString());

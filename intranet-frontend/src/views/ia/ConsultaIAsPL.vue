@@ -272,7 +272,7 @@
             </tr>
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <h3>Total Horas calculadas</h3>
+                {{ $t("lTotalTime") }}
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
                 <div v-if="header.value==='total'" >

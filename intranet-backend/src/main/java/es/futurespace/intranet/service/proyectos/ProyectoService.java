@@ -40,6 +40,8 @@ public interface ProyectoService {
 
     List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
 
+    List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
+
 //
 //    /**
 //     * //Lista los estados siguientes al estado actual del proyecto
