@@ -748,7 +748,8 @@ const messages = {
                     ValidationStatement: 'Estado de validación',
                     employeeManager:'Empleado por Manager',
                     holidays:'Vacaciones',
-                    projects:"Rentabilidad"
+                    projects:"Rentabilidad",
+                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos'
                 }
             },
             maintenance:{
