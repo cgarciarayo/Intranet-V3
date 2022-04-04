@@ -618,7 +618,7 @@ const currentYear = new Date().getFullYear();
           currentDate = today.getFullYear()+'-0'+(today.getMonth()+1);
         }
         return function (date) {
-          return (date < currentDate || this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT || !this.roles.includes("ROLE_ADMIN"))
+          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT && !this.roles.includes("ROLE_ADMIN")))
 
         };
 
@@ -634,7 +634,7 @@ const currentYear = new Date().getFullYear();
           currentDate = today.getFullYear()+'-0'+(today.getMonth());
         }
         return function (date) {
-            return (date < currentDate || this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT || !this.roles.includes("ROLE_ADMIN"))
+            return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT && !this.roles.includes("ROLE_ADMIN")))
 
         };
 
