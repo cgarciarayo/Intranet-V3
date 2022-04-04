@@ -246,7 +246,6 @@
             </v-row>
           </v-card-subtitle>
 
-
         </v-card-subtitle>
         <v-data-table
             class="tabla"
@@ -255,11 +254,18 @@
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
         >
+          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+              {{ item.rentabilidadMinimaObjetivo + '%'}}
+          </template>
 
           <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
             <v-chip :color="getColor(item.rentabilidad)" dark>
-              {{ item.rentabilidadActualFinal }}
+              {{ item.rentabilidadActualFinal + '%'}}
             </v-chip>
+          </template>
+
+          <template v-slot:[`item.rentabilidadInicial`]="{ item }">
+              {{ item.rentabilidadInicial + '%'}}
           </template>
 
           <template v-slot:[`item.actions`]="{item}">
