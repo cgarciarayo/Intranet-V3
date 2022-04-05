@@ -91,9 +91,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) {
 
         try {
-            if (idEstadoImputacion == null) {
-                ias = periodoImputacionesRepository.getAllIaPeriodoImputacionesFromAdmin(fechaInicio, fechaFin);
-            } else if (idEstadoImputacion.get(0) == 7) {
+            if (idEstadoImputacion == null || idEstadoImputacion.get(0) == 7) {
                 ias = periodoImputacionesRepository.getAllIaPeriodoImputacionesFromAdmin(fechaInicio, fechaFin);
             } else {
                 ias = periodoImputacionesRepository.getAllIaPeriodoImputacionesEstadosFromAdmin(fechaInicio, fechaFin, idEstadoImputacion.get(0));
