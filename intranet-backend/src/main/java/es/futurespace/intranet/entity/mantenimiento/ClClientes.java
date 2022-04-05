@@ -99,6 +99,15 @@ public class ClClientes {
 	@Column(name="idCiaUsuarioModi", length = 4)
 	private Integer idCiaUsuarioModi;
 
+	public ClClientes(Integer idCliente, String nombre) {
+		this.idCliente = idCliente;
+		this.nombre = nombre;
+	}
+
+    public ClClientes() {
+
+    }
+
 	public Integer getIdCliente() {
 		return idCliente;
 	}

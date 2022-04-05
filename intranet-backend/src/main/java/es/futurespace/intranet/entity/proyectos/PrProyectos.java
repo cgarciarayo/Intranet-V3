@@ -127,6 +127,20 @@ public class PrProyectos {
         this.nombre = nombre;
     }
 
+    public PrProyectos(Integer idProyecto, String nombre, java.util.Date fechaInicio, java.util.Date fechaFin, String estado) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.fechaInicio = new Date(fechaInicio.getTime());
+        if (fechaFin != null) {
+            this.fechaFin = new Date(fechaFin.getTime());
+        }
+        else {
+            this.fechaFin = null;
+        }
+        this.estadoProyecto = new CtEstadosProyecto();
+        this.estadoProyecto.setNombre(estado);
+    }
+
     public PrProyectos(Integer idProyecto, String nombre, Integer idProyectoPadre, CtUnidadesEjecucion unidadEjecucion,
                        ClClientes cliente) {
         this.idProyecto = idProyecto;
