@@ -24,6 +24,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaInicio"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
@@ -57,6 +59,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                      outlined
+                      class="text-field-class"
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
@@ -82,6 +86,8 @@
             <!-- Campo de texto para buscar empleados -->
             <v-col cols="12" sm="6" md="2">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="empleadosIdsYNombres.join(', ')"
                   :label="$t('lEmployees')"
                   :disabled="empDisabled"
@@ -106,6 +112,8 @@
             <!-- Campo de texto para buscar proyecto -->
             <v-col cols="12" sm="6" md="2">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -129,6 +137,8 @@
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col cols="12" sm="6" md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
@@ -151,6 +161,7 @@
             </v-col>
           </v-row>
           <!-- Botones de buscar y exportar -->
+          <div>
           <v-btn
               class="px-3 ma-3"
               right
@@ -176,6 +187,7 @@
             </template>
             <span>{{ $t('ttExcelExport') }}</span>
           </v-tooltip>
+          </div>
         </v-card-title>
       </v-card>
     </v-form>

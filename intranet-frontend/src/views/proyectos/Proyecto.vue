@@ -55,6 +55,8 @@
                     >
 
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
@@ -70,6 +72,8 @@
                         v-else
                     >
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
@@ -85,6 +89,8 @@
                         v-if="this.$route.params.id === undefined"
                     >
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                           :value="proyectoDTO.proyecto.cliente.nombre"
                           :rules="[rules.val.required]"
                           :label="$t('lClient')"
@@ -110,6 +116,8 @@
                         v-else
                     >
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                           :value="proyectoDTO.proyecto.cliente.nombre"
                           :rules="[rules.val.required]"
                           :label="$t('lClient')"
@@ -135,6 +143,8 @@
                         v-show="disableEstadoProyecto"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idEstadoProyecto"
                           :items="estadosProyecto"
                           :item-text="item => item.nombre"
@@ -153,6 +163,8 @@
                         md="2"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.lugar"
                           :items="lugar"
                           append-icon="mdi-map"
@@ -168,6 +180,8 @@
                     <!--tipo proyecto-->
                     <v-col>
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idTipoProyecto"
                           :items="tiposProyecto"
                           :item-text="item => item.nombre"
@@ -181,6 +195,8 @@
                     <!--tipo desarrollo-->
                     <v-col>
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idTipoDesarrollo"
                           :items="tiposDesarrollo"
                           :item-text="item=> item.nombre"
@@ -194,6 +210,8 @@
                     <!--unidad de ejecucion-->
                     <v-col>
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idUnidadEjecucion"
                           :items="unidadesEjecucion"
                           :item-text="item => item.nombre"
@@ -212,6 +230,8 @@
                         md="3"
                     >
                       <v-text-field
+                          outlined
+                          class="text-field-class"
                           :value="nombreProyectoPadreCompuesto"
                           :label="$t('lDadProyect')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -247,6 +267,8 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
+                              outlined
+                              class="text-field-class"
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               :label="$t('lInitialDate')"
                               persistent-hint
@@ -283,6 +305,8 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
+                              outlined
+                              class="text-field-class"
                               v-model="proyectoDTO.proyecto.fechaFin"
                               :label="$t('lEndDate')"
                               persistent-hint
@@ -319,6 +343,8 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
+                              outlined
+                              class="text-field-class"
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
@@ -345,6 +371,8 @@
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion"
                           :items="tiposGestionDocumental"
                           :item-text="item => item.descripcion"
@@ -361,6 +389,8 @@
                         md="9"
                     >
                       <v-textarea
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="300"
@@ -415,6 +445,8 @@
                         md="6"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idCiaRC"
                           :items="responsablesComerciales"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
@@ -433,6 +465,8 @@
                         md="6"
                     >
                       <v-autocomplete
+                          outlined
+                          class="text-field-class"
                           v-model="proyectoDTO.proyecto.idCiaRT"
                           :items="responsablesTecnicos"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
@@ -498,6 +532,8 @@
                               <h2 class="ml-5 pt-5">{{ $t('tValidators') }}</h2>
                               <v-card-title>
                                 <v-text-field
+                                    outlined
+                                    class="text-field-class"
                                     v-model="validatorSearch"
                                     append-icon="mdi-magnify"
                                     :label="$t('lFilterCiaCode')"
@@ -596,6 +632,8 @@
                               <h2 class="pt-5 ml-5">{{ $t('tWorkTeam') }}</h2>
                               <v-card-title>
                                 <v-text-field
+                                    outlined
+                                    class="text-field-class"
                                     v-model="workTeamSearch"
                                     append-icon="mdi-magnify"
                                     :label="$t('lFilterCiaCode')"
@@ -746,8 +784,9 @@
                                     <v-row>
                                       <v-col cols="12" md="4">
                                         <v-text-field
+                                            outlined
+                                            class="text-field-class mr-4"
                                             v-model="offerSelected.numeroVersion"
-                                            class="mr-4"
                                             :label="$t('lVersion')"
                                             :rules="[rules.val.required, rules.val.noNegativeValue]"
                                             type="number"
@@ -756,8 +795,9 @@
                                       </v-col>
                                       <v-col cols="12" md="4">
                                         <v-text-field
+                                            outlined
+                                            class="text-field-class mr-4"
                                             v-model="offerSelected.numeroRevision"
-                                            class="mr-4"
                                             :label="$t('lRevision')"
                                             :rules="[rules.val.required, rules.val.noNegativeValue]"
                                             type="number"
@@ -766,6 +806,9 @@
                                       </v-col>
                                       <v-col cols="12" md="4">
                                         <v-autocomplete
+                                            outlined
+                                            class="text-field-class"
+
                                             v-model="offerSelected.idEstadoOferta"
                                             :items="offersStatus"
                                             :item-text="item => item.nombre.toString()"
@@ -786,8 +829,9 @@
                                       </v-col>
                                       <v-col cols="12" md="6">
                                         <v-text-field
+                                            outlined
+                                            class="text-field-class mr-4"
                                             :value="nombreEmpleado"
-                                            class="mr-4"
                                             readonly
                                             :label="$t('lAuthor')"
                                             :rules="[rules.required]"

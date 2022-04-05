@@ -8,7 +8,7 @@
         <v-card-title>
 
 
-              <v-col cols="12" sm="6" lg="2">
+              <v-col cols="12" sm="6" md="3">
               <!--    Filtro por unidades de ejecución-->
               <v-text-field outlined
                             class="text-field-class mt-4" :value="unidadesEjecucionSelectedIds"
@@ -31,7 +31,7 @@
               >
               </UnidadesEjecucionSelector>
               </v-col>
-              <v-col cols="12" sm="6" lg="2" >
+              <v-col cols="12" sm="6" md="3" >
 
                 <!--          Filtro por responsables técnico-->
                 <v-text-field outlined
@@ -57,7 +57,7 @@
                 >
                 </empleado-selector>
               </v-col>
-              <v-col cols=12 xs="12" sm="6" lg="2">
+              <v-col cols=12 xs="12" sm="6" md="3">
 
                 <!--          Filtros por responsables comerciales-->
                 <v-text-field outlined

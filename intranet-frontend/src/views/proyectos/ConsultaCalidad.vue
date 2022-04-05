@@ -13,7 +13,7 @@
       <v-card class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="2">
+          <v-col cols="6" md="2">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -24,6 +24,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaInicio"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -44,7 +46,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="2">
+          <v-col cols="6" md="2">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -55,6 +57,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    class="text-field-class"
+                    outlined
                     v-model="fechaFin"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
@@ -76,10 +80,12 @@
             </v-menu>
           </v-col>
         </v-row>
-        <v-row class="mx-2">
+        <v-row class="mx-2" >
           <!-- Text-field para buscar Proyecto -->
-          <v-col>
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -97,8 +103,10 @@
             />
           </v-col>
            <!-- Text-field para buscar RT -->
-          <v-col>
+          <v-col  cols="12" sm="6" md="3">
             <v-text-field
+                class="text-field-class"
+                outlined
                 :value="selectedRTId.join(', ')"
                 type="text" clearable
                 append-icon="mdi-magnify"
@@ -147,6 +155,8 @@
        
          <v-card-title>
             <v-text-field
+                class="text-field-class"
+                outlined
                   v-model="search"
                   append-icon="mdi-magnify"
                   label="Buscar por nombre o código"

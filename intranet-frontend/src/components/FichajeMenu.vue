@@ -59,7 +59,7 @@
           <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="px-4" >
                   <v-list-item-title align="right" >
                     <v-data-table dense item-key="name"
-                                  class="mx-0"
+                                  class="class-table-fichajes mx-0"
                                   hide-default-footer
                                   :headers="headers"
                                   :items="intervalosPausa"  >
@@ -368,11 +368,6 @@ export default {
 
 <style lang="scss">
 
-.v-data-table  .v-data-table__wrapper table thead tr th:nth-of-type(1){
-    font-size: 14px !important;
-}
-.v-data-table  .v-data-table__wrapper table thead tr th:nth-of-type(2){
-  font-size: 14px !important;
-}
+
 
 </style>
