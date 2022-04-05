@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorProyectosDTO;
+import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -72,7 +72,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                                 GestionTarjetasRepository gestionTarjetasRepository,
                                 GestionTarjetasService gestionTarjetasService,
                                 RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService,
-                                ProyectoRepository proyectoRepository) throws Exception {
+                                ProyectoRepository proyectoRepository) {
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
@@ -511,22 +511,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      *                        managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmEmpleados> getAllManager(Boolean managersActive)  {
+    public List<SelectorManagersDTO> getAllManager(Boolean managersActive)  {
         try {
-            List<EmEmpleados> managers = new ArrayList<>();
-
-            if(Boolean.FALSE.equals(managersActive)){
-                managers.addAll(empleadosRepository.findAllManagers());
-            }else{
-                managers.addAll(empleadosRepository.findAllActiveManagers());
-            }
-
+            List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));
             }
+            return managers.stream().map(m -> new SelectorManagersDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles())).collect(Collectors.toList());
 
-            return managers;
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -541,7 +534,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException{
         try {
-            List<EmEmpleados> auxManagers = this.getAllManager(false);
+            List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
             List<Integer> countEmployees = new ArrayList<>();
 
             for (Integer idCia: empleados
@@ -573,7 +566,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
             throws IntranetException {
-        List<EmEmpleados> auxManagers = this.getAllManager(false);
+        List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
         List<EmEmpleados> empleadosList;
         EmEmpleados manager2Check;
 
@@ -651,13 +644,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<List<EmEmpleados>> mapEmpleados = new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
-            auxManagers=this.getAllManager(false);
+            auxManagers = empleadosRepository.findAllManagers() ;
 
             if(idCiaManagers == null){
                 throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_LIST_NULL);
             }
             if(idCiaManagers.isEmpty()){
-                auxManagers=this.getAllManager(false);
+                auxManagers = empleadosRepository.findAllManagers() ;
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
@@ -772,7 +765,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
        try{
            List<Integer> idMan;
            List<EmEmpleados> listaEmpleados;
-           List<EmEmpleados> auxManagers=this.getAllManager(false);
+           List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
 
            if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
                for (Integer idCia: idsEmpleadosManager
