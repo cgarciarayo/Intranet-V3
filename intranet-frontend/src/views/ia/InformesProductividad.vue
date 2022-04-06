@@ -7,47 +7,92 @@
       <v-form ref="form">
         <div class="mx-4 pt-4">
           <v-row>
-            <div style="outline-style: auto; color: #7f7f7f" class="row mx-3">
-              <v-col >
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                  label="Fecha Inicio"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  @change="toggleActiveFilters"
-                  :rules="[rules.required]"
+            <v-col cols="12" sm ="6" md="4">
+              <v-menu
+                class="px-4 ma-4"
+                v-model="modalInit"
+                :close-on-content-click="false"
+                :nude-right="40"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaInicio"
+                      append-icon="mdi-calendar-month"
+                      :rules="[rules.required]"
+                      :label="$t('lInitialDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                    @input="modalInit = false"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
+                    type="month"
+                    @change="toggleActiveFilters"
                 >
-                </v-text-field>
-              </v-col>
-              <v-col>
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                  label="Fecha Fin"
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col cols="12" sm ="6" md="4">
+              <v-menu
+                v-model="modalFin"
+                :close-on-content-click="false"
+                :disabled="!fechaInicio"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaFin"
+                      :rules="[rules.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                  @input="modalFin = false"
                   v-model="fechaFin"
                   :min="fechaInicio"
-                  :max="maxEndDate"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
                   type="month"
                   @change="toggleActiveFilters"
-                  :rules="[rules.required]"
                 >
-                </v-text-field>
-              </v-col>
-            </div>
-            <v-col>
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col cols="12" sm ="6" md="4">
               <v-checkbox
                 v-model="withActivity"
                 label="Con Actividad"
-                :disabled="!activeFilters">
+                :disabled="!activeFilters"
+                class="ma-0"
+              >
               </v-checkbox>
             </v-col>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
           </v-row>
-          <v-row class="mt-5">
+          <v-row>
             <v-col>
               <v-text-field
                   outlined
@@ -294,41 +339,61 @@
       </v-dialog>
 
       <v-card-actions>
-        <v-row>
-          <v-spacer></v-spacer>
-          <v-col style="margin-left: auto; margin-right: auto">
-            <div class="row">
-              <div class="col">
-                <v-btn color="primary"
-                  min-width="122.73"
-                  type="reset"
-                  class="px-2"
-                  @click="resetForm()"
-                >Resetear</v-btn>
-              </div>
-              <div class="col">
-                <v-btn
-                    color="primary"
-                  @click="getProductivityReport()"
-                >Consultar</v-btn>
-              </div>
-              <div class="col">
-                <v-btn
-                    color="primary"
-                  :min-width="122.73"
-                >Exportar</v-btn>
-              </div>
-            </div>
+        <v-row class="text-right">
+          <v-col>
+            <v-btn
+              color="primary"
+              min-width="122.73"
+              type="reset"
+              class="px-3 ma-3"
+              right
+              @click="resetForm()"
+            >
+              Resetear
+            </v-btn>
+            <v-btn
+              color="primary"
+              class="px-3 ma-3"
+              right
+              @click="getProductivityReport()"
+            >
+              Consultar
+            </v-btn>
+            <v-btn
+              color="primary"
+              right
+              class="px-3 ma-3"
+              :min-width="122.73"
+            >
+              Exportar
+            </v-btn>
           </v-col>
-          <v-spacer></v-spacer>
         </v-row>
       </v-card-actions>
 
       <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
       <div class="pa-5" v-if="this.productivityReports.length > 0">
         <v-card v-for="(report, nReport) in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
-          <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
+          <v-card-title class="pb-1">
+            {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}
+          </v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
+            <v-card-subtitle>
+              <v-row class="text-right" style="width: 100%">
+                <v-col cols="auto" class="ml-4 text-right">
+                  <span class="font-weight-bold">P</span> - Pendiente
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="green--text font-weight-bold">V</span> - Validado
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="blue--text font-weight-bold">C</span> - Completado
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="red--text font-weight-bold">R</span> - Rechazado
+                </v-col>
+              </v-row>
+            </v-card-subtitle>
             <v-card-text>
               <v-container class="noMargin" :id="nReport.toString()" :ref="nReport.toString()">
                 <v-simple-table>
@@ -429,6 +494,8 @@ export default {
       executionUnitsSearch: '',
       executionUnitsSelected: [],
       executionUnitsIdsSelected: [],
+      modalInit: false,
+      modalFin: false,
       projects: [],
       projectsSelected: [],
       projectsIdsSelected: [],
