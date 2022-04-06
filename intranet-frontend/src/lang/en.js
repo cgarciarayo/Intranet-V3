@@ -14,6 +14,7 @@ const messages = {
     LAllocationCompleted: 'Allocation completed',
     lAlarmType: 'Alarm Type',
     lAccountNumber: 'Account Number',
+    lDaysNumber: 'Number Days',
     lAll: 'All',
     lAlphaNumeric: 'Text or numeric value required',
     lArea: 'Area',
@@ -180,6 +181,7 @@ const messages = {
     lMaxLength4: 'Max 4 characters',
     lMaxLength10: 'Max 10 characters',
     lMaxLength20: 'Max 20 characters',
+    lOnlyNumbersBetween1And999: 'Only numbers between 1 and 999',
     lMaxLength32: 'Max 32 characters',
     lMaxLength100: 'Max 100 characters',
     lMeaning: 'Meaning',
@@ -532,6 +534,9 @@ const messages = {
     hTotal: 'Total',
     hProjectName: 'Project name',
     hProjectCode: 'Project Code',
+    hApplicant: 'Applicante',
+    hJustification: 'Justification',
+    hRequired: 'Required',
 
     // ====== BUTTONS ======
     bAccept: 'Accept',

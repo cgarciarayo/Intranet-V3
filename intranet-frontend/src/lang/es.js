@@ -23,6 +23,7 @@ const messages = {
     LAllocationCompleted: 'Imputación completada',
     lAlarmType: 'Tipo de Alarma',
     lAccountNumber: 'Nº Cuenta',
+    lDaysNumber: 'Nº Días',
     lAll: 'Todas',
     lAlphaNumeric: 'Valor Numérico o Texto Requerido',
     lArea: 'Area',
@@ -193,6 +194,7 @@ const messages = {
     lMaxLength4: 'Máximo 4 caracteres',
     lMaxLength10: 'Máximo 10 caracteres',
     lMaxLength20: 'Máximo 20 caracteres',
+    lOnlyNumbersBetween1And999: 'Solo numeros entre 1 y 999',
     lMaxLength32: 'Máximo 32 caracteres',
     lMaxLength100: 'Máximo 100 caracteres',
     lMeaning: 'Significado',
@@ -566,6 +568,9 @@ const messages = {
     hTotal: 'Total',
     hProjectName: 'Nombre proyecto',
     hProjectCode: 'Código Proyecto',
+    hApplicant: 'Solicitante',
+    hJustification: 'Justificación',
+    hRequired: 'Obligatorio',
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',

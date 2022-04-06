@@ -74,7 +74,6 @@
                             :rules="[numberRule]"
                             v-model.number="sobreesfuerzo.numeroDias"
                         ></v-text-field>
-
                   </v-col>
 
                 </v-row>
@@ -87,7 +86,7 @@
                       <template v-slot:label
                       >
                         <div>
-                          Justificación <small>(Obligatorio)</small>
+                          {{ $t('hJustification') }} <small>(  {{ $t('hRequired') }}  )</small>
                         </div>
                       </template>
                     </v-textarea>
@@ -104,10 +103,8 @@
               <v-btn color="primary" @click="saveSobreesfuerzo" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
             </v-row>
           </v-container>
+
         </v-card>
-
-
-
       </v-card>
 
     </div>
@@ -135,7 +132,7 @@ export default {
         validations: validations,
         numberRule:
             v => {
-              [(!isNaN(parseFloat(v)) && v >= 1 && v <= 999) || 'Solo numeros entre 1 y 999']
+              [(!isNaN(parseFloat(v)) && v >= 1 && v <= 999) || this.$t('lOnlyNumbersBetween1And999')]
             },
         length20ValidationMax: value => {
           return (!value || (value) && (value.length <= 20)) || this.$t('lMaxLength20')
