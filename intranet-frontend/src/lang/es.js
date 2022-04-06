@@ -1026,6 +1026,7 @@ const messages = {
     e1910:'El valor de oferta para este proyecto es nulo',
     e1911:'No tienes autorización para ver los estados de rentabilidad',
     e1913:'La rentabilidad actual-final es demasiado baja',
+    e1914:'El valor de la rentabilidad inicial no puede ser nulo',
 }
 
 export default messages

@@ -296,11 +296,19 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         EstadoRentabilidadDTO estadoRentabilidadDTO = new EstadoRentabilidadDTO();
 
-        estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
-        estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial().doubleValue());
-        estadoRentabilidadDTO.setIdProyecto(estadosRentabilidad.getIdProyecto());
-        estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
-        estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
+        if (estadosRentabilidad != null){
+
+            if (estadosRentabilidad.getRentabilidadActualFinal() != null){
+                estadoRentabilidadDTO.setRentabilidadActualFinal(estadosRentabilidad.getRentabilidadActualFinal().doubleValue());
+            }
+
+            estadoRentabilidadDTO.setRentabilidadInicial(estadosRentabilidad.getRentabilidadInicial().doubleValue());
+            estadoRentabilidadDTO.setIdProyecto(estadosRentabilidad.getIdProyecto());
+            estadoRentabilidadDTO.setRentabilidadMinimaObjetivo(estadosRentabilidad.getRentabilidadMinimaObjetivo().doubleValue());
+            estadoRentabilidadDTO.setValorOferta(estadosRentabilidad.getValorOferta().doubleValue());
+        }
+
+
 
         return estadoRentabilidadDTO;
     }
@@ -358,6 +366,16 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             log.error("[{}] - Employee is not allowed to edit offer state for project {}", userLoggedIn,
                     idProyecto);
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE);
+        }
+
+        if (valorOferta==null){
+            log.error("[{}] - Offer value for project {} is null",userLoggedIn,idProyecto);
+            throw new IntranetException(OFFER_VALUE_NOT_FOUND);
+        }
+
+        if (rentabilidadInicial==null){
+            log.error("[{}] - Inicial rentability value for project {} is null",userLoggedIn,idProyecto);
+            throw new IntranetException(INICIAL_RENTABILITY_CANNOT_BE_NULL);
         }
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);

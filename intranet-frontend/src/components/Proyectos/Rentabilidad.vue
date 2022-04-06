@@ -13,18 +13,7 @@
                 :rules="[rules.required]"
                 type="number"
                 append-icon="mdi-currency-eur"
-                :disabled=checkUserRoles()
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" md="4">
-            <v-text-field
-                v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
-                class="mr-4"
-                :label="$t('lCostEffectivenessMinimumTarget')"
-                :rules="[rules.required]"
-                type="number"
-                append-icon="mdi-percent-outline"
-                :disabled=checkUserRoles()
+                :disabled = disabledRentInicalyValorOferta()
             ></v-text-field>
           </v-col>
           <v-col cols="12" md="4">
@@ -35,7 +24,18 @@
                 :rules="[rules.required]"
                 type="number"
                 append-icon="mdi-percent-outline"
-                :disabled=checkUserRoles()
+                :disabled = disabledRentInicalyValorOferta()
+            ></v-text-field>
+          </v-col>
+          <v-col cols="12" md="4">
+            <v-text-field
+                v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
+                class="mr-4"
+                :label="$t('lCostEffectivenessMinimumTarget')"
+                :rules="[rules.required]"
+                type="number"
+                append-icon="mdi-percent-outline"
+                v-show = "showRentMinObj()"
             ></v-text-field>
           </v-col>
         </v-row>
@@ -55,7 +55,7 @@
 
         <v-spacer></v-spacer>
         <v-divider class="my-3"></v-divider>
-        <v-row>
+        <v-row v-show= "showEjecuciones()">
           <h3>{{ $t('tEjecutionData') }}</h3>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
@@ -67,8 +67,11 @@
               :items="filasEjecucion"
               disable-pagination
               hide-default-footer
+              v-show= "showEjecuciones()"
           >
-            <template v-slot:body="{ items, headers }">
+            <template
+                v-slot:body="{ items, headers }"
+            >
               <tbody>
                 <tr v-for="(item,idx) in items" :key="idx">
                   <td v-for="(header,key) in headers" :key="key" >
@@ -196,6 +199,7 @@
                         type="number"
                         v-model="rentabilidadProyecto.otrosCostes[fechas[key-1]]"
                         class="v-text-field-table"
+                        :disabled=otrosCostesDisabled()
                     ></v-text-field>
 
                     <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === 'Coste Total'" >{{costeTotalProyecto(costeTotal).toFixed(2).toString().replace(".", ",")}}</div>
@@ -237,7 +241,7 @@
         >
           {{ $t('bCancel') }}
         </v-btn>
-        <v-btn color="primary" @click="saveEjecuciones()">{{ $t('bSave') }}</v-btn>
+        <v-btn color="primary" @click="save()">{{ $t('bSave') }}</v-btn>
 
       </v-col>
     </v-card-actions>
@@ -290,6 +294,7 @@ const currentYear = new Date().getFullYear();
           rentabilidadInicial: null,
           valorOferta: null
         },
+        estadoProyecto: [],
         horasTotal: [],
         userLoggedInRoles: [],
         element: [],
@@ -326,12 +331,15 @@ const currentYear = new Date().getFullYear();
       }
     },
     methods: {
+
+      //////////////////// Métodos get \\\\\\\\\\\\\\\\\\\\
       getUserLoggedInRolesAndIdCia(){
         empleadosService.getUserLoggedIn().then((response) => {
           this.userLoggedInRoles = response.data.roles
           this.userLoggedInIdCia = response.data.idCiaEmpleado
           this.getUserRoles()
           this.checkUserRoles()
+          this.getEstadosProyecto()
 
         })
         .catch((error) => {
@@ -340,6 +348,70 @@ const currentYear = new Date().getFullYear();
         })
       },
 
+
+      getUserRoles(){
+        this.userLoggedInRoles.forEach((rol, index)=>{
+          this.roles[index] = this.userLoggedInRoles[index].nombre
+        });
+      },
+
+      getEstadosProyecto(){
+        consultasRentabilidadService.getEstadosProyecto().then((response) => {
+          var estadoProyecto = response.data.filter(obj => {
+            return obj.idEstadoProyecto === this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
+          })
+          this.estadoProyecto = estadoProyecto[0]
+
+          this.disabledRentInicalyValorOferta()
+
+        })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+      },
+
+      getEjecucionesByIdProyecto() {
+
+        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
+          this.rentabilidadProyecto = response.data
+        })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
+      },
+
+      getEstadosOfertaByIdProyecto() {
+
+        consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
+          if (response.data !== ""){
+            this.estadosOfertaProyecto = response.data
+            this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
+          }
+
+
+        })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
+      },
+
+      getPositions () {
+
+        consultasRentabilidadService.getCostePuestos(true)
+            .then((response) => {
+              this.puestos = response.data
+            })
+
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+      },
 
       retrieveEjecucionesRentabilidad(){
         let meses = 0
@@ -359,7 +431,7 @@ const currentYear = new Date().getFullYear();
             year += 1;
             monthAux = 0;
           }
-          let month = nombreMeses[monthAux+j];
+          let month = nombreMeses[monthAux+j].slice(0, 3);
           let mesAux = monthAux + j + 1
           let mes
           if(mesAux<10){
@@ -378,48 +450,7 @@ const currentYear = new Date().getFullYear();
 
       },
 
-      checkUserRoles(){
-          return !this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRT &&
-              this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC
-
-      },
-
-      getUserRoles(){
-        this.userLoggedInRoles.forEach((rol, index)=>{
-          this.roles[index] = this.userLoggedInRoles[index].nombre
-        });
-      },
-
-
-
-      getEjecucionesByIdProyecto() {
-
-        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
-          this.rentabilidadProyecto = response.data
-        })
-            .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
-
-      },
-
-      getEstadosOfertaByIdProyecto() {
-
-        consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
-          this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
-          if (response.data !== ""){
-            this.estadosOfertaProyecto = response.data
-          }
-
-
-        })
-            .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
-
-      },
+      //////////////////// Métodos save \\\\\\\\\\\\\\\\\\\\
 
       saveEstadosOferta() {
 
@@ -432,10 +463,9 @@ const currentYear = new Date().getFullYear();
         })
       },
 
-      saveEjecuciones() {
-
+      saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          this.saveEstadosOferta();
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
 
         }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -443,18 +473,55 @@ const currentYear = new Date().getFullYear();
         })
       },
 
-      getPositions () {
+      save() {
 
-        consultasRentabilidadService.getCostePuestos(true)
-            .then((response) => {
-              this.puestos = response.data
-            })
+        if (this.estadoProyecto.nombre === "PROPUESTA"){
+          this.saveEstadosOferta()
+        }
 
-            .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
+        if (this.estadoProyecto.nombre === "ACUERDO" || estadoProyecto[0].nombre === "PEDIDO"){
+          this.saveEjecuciones()
+        }
+
       },
+
+
+      //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
+      checkUserRoles(){
+          return !this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRT &&
+              this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC
+      },
+
+      disabledRentInicalyValorOferta(){
+        var propuesta = false;
+
+        if (this.estadoProyecto.nombre === "PROPUESTA"){
+          propuesta = true
+        }
+
+        if (!this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC){
+          propuesta = false
+        }
+
+        return (!propuesta)
+      },
+
+      otrosCostesDisabled(){
+          return !(this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO")
+
+      },
+
+      showRentMinObj(){
+        return this.roles.includes("ROLE_ADMIN")
+      },
+
+      showEjecuciones(){
+        return this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR") ||
+            this.userLoggedInIdCia === this.$attrs.estadoProyecto.proyecto.idCiaRT
+      },
+
+
+      //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
 
       calcularCosteTotal(key, value) {
         let year;
@@ -520,10 +587,11 @@ const currentYear = new Date().getFullYear();
 
 
       calculoTotal: function () {
+
         return function (array) {
           let sum = 0;
           this.headers.forEach((header, index) =>{
-            if (isFinite(array[this.fechas[index]])){
+            if (isFinite(array[this.fechas[index]]) && array[this.fechas[index]] !== ""){
               sum += parseFloat(array[this.fechas[index]]);
             }
           });
@@ -611,14 +679,24 @@ const currentYear = new Date().getFullYear();
       isDatePast: function() {
         let today = new Date();
         let currentDate;
+        var editable = false;
+
         if (today.getMonth()>8){
           currentDate = today.getFullYear()+'-'+(today.getMonth()+1);
         }
         else{
           currentDate = today.getFullYear()+'-0'+(today.getMonth()+1);
         }
+
+        // Compruebo que el proyecto está en esta acuerdo o pedido
+
+        if (this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO"){
+          editable = true
+        }
+
         return function (date) {
-          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT && !this.roles.includes("ROLE_ADMIN")))
+          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
+              && !this.roles.includes("ROLE_ADMIN")) || !editable)
 
         };
 
@@ -627,14 +705,21 @@ const currentYear = new Date().getFullYear();
       isDatePast2Months: function() {
         let today = new Date();
         let currentDate;
+        var editable = false;
         if (today.getMonth()>8){
           currentDate = today.getFullYear()+'-'+(today.getMonth());
         }
         else{
           currentDate = today.getFullYear()+'-0'+(today.getMonth());
         }
+
+        // Compruebo que el proyecto está en esta acuerdo o pedido
+        if (this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO"){
+          editable = true
+        }
         return function (date) {
-            return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT && !this.roles.includes("ROLE_ADMIN")))
+            return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
+                && !this.roles.includes("ROLE_ADMIN")) || !editable)
 
         };
 

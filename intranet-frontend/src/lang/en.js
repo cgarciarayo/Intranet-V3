@@ -775,6 +775,7 @@ const messages = {
     e1910:'Offer value for this project is null',
     e1911:'You do not have permission to view the project rentability estates',
     e1913: 'The current-final rentability is too low',
+    e1914: 'The inicial rentability value cannot be null',
 }
 
 export default messages

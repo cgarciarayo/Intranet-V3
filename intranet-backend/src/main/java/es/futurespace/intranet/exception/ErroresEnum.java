@@ -355,7 +355,8 @@ public enum ErroresEnum {
     OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability"),
     EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911","Employee has no permission to see rentability state for the project"),
     DUPLICATED_TOTAL_COST_REGISTERS("1912","The project has duplicated total cost registers in database"),
-    RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low");
+    RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
+    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914","Inicial Rentability value cannot be null");
 
     private final String code;
     private final String value;
