@@ -138,13 +138,13 @@
                     <td :colspan="headers.length">
                       <div class="row">
                         <div class="col">
-                          <h3>Periodos de Vacaciones</h3>
+                          <h3>{{this.$t('lVacationPeriod')}}</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                             {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                           </div>
                         </div>
                         <div class="col m1">
-                          <h3>Días totales</h3>
+                          <h3>{{this.$t('lVacationTotalDays')}}</h3>
                           <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                         </div>
                         <div class="col m1"></div>
@@ -196,7 +196,7 @@
                 </v-row>
                 <v-row>
                   <v-col class= "text-center pa-3 e red--text" >
-                    Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual
+                    {{this.$t('lMsgVacationRange')}}
                   </v-col>
                 </v-row>
               </v-card-subtitle>
