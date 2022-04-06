@@ -1,20 +1,20 @@
 package es.futurespace.intranet.dto.vacaciones;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 
 import java.util.List;
 import java.util.Objects;
 
 public class ValidacionesVacacionesGroupByEmpleadoDTO {
 
-    private SelectorEmpleadosDTO empleado;
+    private EmpleadosDTO empleado;
     private List<ValidacionesVacacionesDTO> validacionesVacacionesDTOList;
 
-    public SelectorEmpleadosDTO getEmpleado() {
+    public EmpleadosDTO getEmpleado() {
         return empleado;
     }
 
-    public void setEmpleado(SelectorEmpleadosDTO empleado) {
+    public void setEmpleado(EmpleadosDTO empleado) {
         this.empleado = empleado;
     }
 

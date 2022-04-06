@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorManagersDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -511,13 +510,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      *                        managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<SelectorManagersDTO> getAllManager(Boolean managersActive)  {
+    public List<EmpleadosDTO> getAllManager(Boolean managersActive)  {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));
             }
-            return managers.stream().map(m -> new SelectorManagersDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles())).collect(Collectors.toList());
+            return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -1154,13 +1153,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @return una lista con los empleados encontrados
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
-    public List<SelectorEmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidador) throws IntranetException{
+    public List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidador) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         this.checkValidatorPermissions();
         try {
             List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new SelectorEmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail())).collect(Collectors.toList());
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -1176,13 +1175,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
     @Override
-    public List<SelectorEmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
+    public List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         this.checkRCPermissions();
         try {
             List<Integer> idsProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new SelectorEmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail())).collect(Collectors.toList());
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

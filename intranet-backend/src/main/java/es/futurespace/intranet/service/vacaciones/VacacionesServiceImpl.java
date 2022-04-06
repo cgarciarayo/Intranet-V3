@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -593,7 +593,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             if (vacacionesPorEmpleadoDTOAux == null) {
                 vacacionesPorEmpleadoDTOAux = new ValidacionesVacacionesGroupByEmpleadoDTO();
                 EmEmpleados em = solicitud.getEmpleado();
-                vacacionesPorEmpleadoDTOAux.setEmpleado(new SelectorEmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail()));
+                vacacionesPorEmpleadoDTOAux.setEmpleado(new EmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail(), em.getRoles(), em.getOficina(), em.getPuesto()));
                 vacacionesPorEmpleadoDTOAux.setValidacionesVacacionesDTOList(new ArrayList<>());
                 validacionesAgrupadasPorEmpleado.add(vacacionesPorEmpleadoDTOAux);
             }
@@ -642,7 +642,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             if (vacacionesPorEmpleadoDTOAux == null) {
                 vacacionesPorEmpleadoDTOAux = new ValidacionesVacacionesGroupByEmpleadoDTO();
                 EmEmpleados em = solicitud.getEmpleado();
-                vacacionesPorEmpleadoDTOAux.setEmpleado(new SelectorEmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail()));
+                vacacionesPorEmpleadoDTOAux.setEmpleado(new EmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail(), em.getRoles(), em.getOficina(), em.getPuesto()));
                 vacacionesPorEmpleadoDTOAux.setValidacionesVacacionesDTOList(new ArrayList<>());
                 validacionesAgrupadasPorEmpleado.add(vacacionesPorEmpleadoDTOAux);
             }
@@ -809,7 +809,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 if (vacacionesPorEmpleadoDTOAux == null) {
                     vacacionesPorEmpleadoDTOAux = new ValidacionesVacacionesGroupByEmpleadoDTO();
                     EmEmpleados em = solicitud.getEmpleado();
-                    vacacionesPorEmpleadoDTOAux.setEmpleado(new SelectorEmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail()));
+                    vacacionesPorEmpleadoDTOAux.setEmpleado(new EmpleadosDTO(em.getIdCiaEmpleado(), em.getNombre(), em.getPrimerApellido(), em.getSegundoApellido(), em.getEmail(), em.getRoles(), em.getOficina(), em.getPuesto()));
                     vacacionesPorEmpleadoDTOAux.setValidacionesVacacionesDTOList(new ArrayList<>());
                     validacionesAgrupadasPorEmpleado.add(vacacionesPorEmpleadoDTOAux);
                 }
@@ -1738,7 +1738,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     fechaFin));
         }
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
-        SelectorEmpleadosDTO managerDTO = new SelectorEmpleadosDTO(emp.getManager().getIdCiaEmpleado(), emp.getManager().getNombre(), emp.getManager().getPrimerApellido(), emp.getManager().getSegundoApellido(), emp.getManager().getEmail());
+        EmpleadosDTO managerDTO = new EmpleadosDTO(emp.getManager().getIdCiaEmpleado(), emp.getManager().getNombre(), emp.getManager().getPrimerApellido(), emp.getManager().getSegundoApellido(), emp.getManager().getEmail(), emp.getManager().getRoles(), emp.getOficina(), emp.getPuesto());
         VacacionesEmpleadoDTO empleadoDTO = new VacacionesEmpleadoDTO(emp.getIdCiaEmpleado(), emp.getNombre(), emp.getPrimerApellido(), emp.getSegundoApellido(), emp.getEmail(), managerDTO);
         return new Pair<>(empleadoDTO, validacionesVacacionesDTOList);
     }
@@ -2028,7 +2028,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac){
-        SelectorEmpleadosDTO empleado = new SelectorEmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail());
+        EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto());
         return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), empleado, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
     }
 }

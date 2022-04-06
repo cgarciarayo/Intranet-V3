@@ -1,6 +1,6 @@
 package es.futurespace.intranet.dto.vacaciones;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 
 import java.util.Objects;
 
@@ -16,12 +16,12 @@ public class VacacionesEmpleadoDTO {
 
     private String email;
 
-    private SelectorEmpleadosDTO manager;
+    private EmpleadosDTO manager;
 
     public VacacionesEmpleadoDTO() {
     }
 
-    public VacacionesEmpleadoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, SelectorEmpleadosDTO manager) {
+    public VacacionesEmpleadoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, EmpleadosDTO manager) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -70,11 +70,11 @@ public class VacacionesEmpleadoDTO {
         this.email = email;
     }
 
-    public SelectorEmpleadosDTO getManager() {
+    public EmpleadosDTO getManager() {
         return manager;
     }
 
-    public void setManager(SelectorEmpleadosDTO manager) {
+    public void setManager(EmpleadosDTO manager) {
         this.manager = manager;
     }
 

@@ -1,6 +1,6 @@
 package es.futurespace.intranet.dto.vacaciones;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 
 import java.util.Date;
@@ -16,7 +16,7 @@ public class SolicitudesVacacionesDTO {
 
     private Integer idCiaEmpleado;
 
-    private SelectorEmpleadosDTO empleado;
+    private EmpleadosDTO empleado;
 
     private String descripcion;
 
@@ -28,7 +28,7 @@ public class SolicitudesVacacionesDTO {
 
     private java.util.Date fechaAlta;
 
-    public SolicitudesVacacionesDTO(Integer idSolicitudVacaciones, Integer idEstadoVacaciones, CtEstadosVacaciones estadoVacaciones, Integer idCiaEmpleado, SelectorEmpleadosDTO empleado, String descripcion, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasSobreEsfuerzoConsumidos, Date fechaAlta) {
+    public SolicitudesVacacionesDTO(Integer idSolicitudVacaciones, Integer idEstadoVacaciones, CtEstadosVacaciones estadoVacaciones, Integer idCiaEmpleado, EmpleadosDTO empleado, String descripcion, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasSobreEsfuerzoConsumidos, Date fechaAlta) {
         this.idSolicitudVacaciones = idSolicitudVacaciones;
         this.idEstadoVacaciones = idEstadoVacaciones;
         this.estadoVacaciones = estadoVacaciones;
@@ -73,11 +73,11 @@ public class SolicitudesVacacionesDTO {
         this.idCiaEmpleado = idCiaEmpleado;
     }
 
-    public SelectorEmpleadosDTO getEmpleado() {
+    public EmpleadosDTO getEmpleado() {
         return empleado;
     }
 
-    public void setEmpleado(SelectorEmpleadosDTO empleado) {
+    public void setEmpleado(EmpleadosDTO empleado) {
         this.empleado = empleado;
     }
 

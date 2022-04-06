@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -42,11 +42,11 @@ public class RolesController {
      */
     @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
+    public ResponseEntity<List<EmpleadosDTO>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<EmEmpleados> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
+            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);

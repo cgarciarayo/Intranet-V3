@@ -1,8 +1,13 @@
 package es.futurespace.intranet.dto;
 
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
+
+import java.util.List;
 import java.util.Objects;
 
-public class SelectorEmpleadosDTO {
+public class EmpleadosDTO {
 
     private Integer idCiaEmpleado;
 
@@ -14,12 +19,21 @@ public class SelectorEmpleadosDTO {
 
     private String email;
 
-    public SelectorEmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email) {
+    private List<CtRoles> roles;
+
+    private CtOficinas oficina;
+
+    private CtPuestos puesto;
+
+    public EmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, List<CtRoles> roles, CtOficinas oficina, CtPuestos puesto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
         this.segundoApellido = segundoApellido;
         this.email = email;
+        this.roles = roles;
+        this.oficina = oficina;
+        this.puesto = puesto;
     }
 
     public Integer getIdCiaEmpleado() {
@@ -62,17 +76,29 @@ public class SelectorEmpleadosDTO {
         this.email = email;
     }
 
+    public List<CtRoles> getRoles() { return roles; }
+
+    public void setRoles(List<CtRoles> roles) { this.roles = roles; }
+
+    public CtOficinas getOficina() { return oficina; }
+
+    public void setOficina(CtOficinas oficina) { this.oficina = oficina; }
+
+    public CtPuestos getPuesto() { return puesto; }
+
+    public void setPuesto(CtPuestos puesto) { this.puesto = puesto; }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        SelectorEmpleadosDTO that = (SelectorEmpleadosDTO) o;
-        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email);
+        EmpleadosDTO that = (EmpleadosDTO) o;
+        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email) && Objects.equals(roles, that.roles) && Objects.equals(oficina, that.oficina) && Objects.equals(puesto, that.puesto);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email);
+        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email, roles, oficina, puesto);
     }
 
     @Override
@@ -83,6 +109,9 @@ public class SelectorEmpleadosDTO {
                 ", primerApellido='" + primerApellido + '\'' +
                 ", segundoApellido='" + segundoApellido + '\'' +
                 ", email='" + email + '\'' +
+                ", roles=" + roles +
+                ", oficina=" + oficina +
+                ", puesto=" + puesto +
                 '}';
     }
 }

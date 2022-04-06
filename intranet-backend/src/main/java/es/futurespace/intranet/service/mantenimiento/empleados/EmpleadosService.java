@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorManagersDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
@@ -29,7 +28,7 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<SelectorManagersDTO> getAllManager(Boolean managersActive) throws IntranetException;
+    List<EmpleadosDTO> getAllManager(Boolean managersActive) throws IntranetException;
 
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
@@ -58,9 +57,9 @@ public interface EmpleadosService {
 
     EmEmpleados getManagerUser();
 
-    List<SelectorEmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidaor) throws IntranetException;
+    List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidaor) throws IntranetException;
 
-    List<SelectorEmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
+    List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException;
