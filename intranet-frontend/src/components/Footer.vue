@@ -1,134 +1,126 @@
 <template>
-  <div>
-    <v-footer padless color="barTool justify-center">
-        <v-col cols="12" sm="3" class="my-8">
-          <v-row justify="center">
-            <v-img v-if="!isDarkTheme" class="logo-future" :src="require('@/assets/logo_fs_sinfondo.png')"
-                   :aspect-ratio="27/9" max-width="250px" >
-            </v-img>
-            <v-img v-else class="logo-future" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
-                   :aspect-ratio="27/9" max-width="250px">
-            </v-img>
-          </v-row>
-            <v-row class=" my-3 mx-2" justify="center">
+    <v-footer padless color="barTool">
+      <v-col cols="12" sm="12">
+        <v-row>
+          <v-col cols="12" sm="4" class="my-8 ml-0 pl-0">
+            <v-row class="mx-5">
+              <v-img v-if="!isDarkTheme" class="logo-future" :src="require('@/assets/logo_fs_sinfondo.png')"
+                     :aspect-ratio="27/9" max-width="250px" >
+              </v-img>
+              <v-img v-else class="logo-future" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
+                     :aspect-ratio="27/9" max-width="250px">
+              </v-img>
+            </v-row>
+            <v-row class=" my-3 mx-7">
               <h5 class="text-cuida" v-if="!isDarkTheme" style="color: #026FC1">Cuidamos de ti, caminamos contigo</h5>
               <h5 class="text-cuida" v-else style="color: white">Cuidamos de ti, caminamos contigo</h5>
             </v-row>
-          <v-row class="mx-2" justify="center">
-                <v-col cols="auto" class="pa-3 pt-1">
-                  <v-icon color="#026FC1">mdi-facebook</v-icon>
-                </v-col>
+            <v-row class="mx-7">
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon color="#026FC1">mdi-facebook</v-icon>
+              </v-col>
 
-                <v-col cols="auto" class="pa-3 pt-1">
-                  <v-icon  color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
-                </v-col>
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
+              </v-col>
 
-                <v-col cols="auto" class="pa-3 pt-1">
-                  <v-icon  color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
-                </v-col>
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
+              </v-col>
 
-                <v-col cols="auto" class="pa-3 pt-1">
-                  <v-icon  color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
-                </v-col>
-          </v-row>
-        </v-col>
-        <v-col cols="12" sm="3" class="my-4">
-          <v-row justify="center">
-            <v-icon color="iconColor">mdi-domain</v-icon>
-            <h4 class="px-3">Madrid</h4>
-          </v-row>
-          <v-row cols="12" sm="5" class="mt-5" justify="center">
-            <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-0" justify="center">
-            <p class="address">San Sebastián de los Reyes - Madrid.</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-0" justify="center">
-            <p class="address">28703</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-2" justify="center">
-            <p class="address">+34 91 658 66 09</p>
-          </v-row>
-        </v-col>
-        <v-col cols="12" sm="3" class=" my-4">
-          <v-row  justify="center">
-            <v-icon color="iconColor">mdi-domain</v-icon>
-            <h4 class="px-3">Cuenca</h4>
-          </v-row>
-          <v-row cols="12" sm="5" class="mt-5" justify="center">
-            <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-0" justify="center">
-            <p class="address">Cuenca.</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-0" justify="center">
-            <p class="address">16004</p>
-          </v-row>
-          <v-row cols="12" sm="5" class="my-2" justify="center">
-            <p class="address">+34 91 658 66 09</p>
-          </v-row>
-        </v-col>
-        <v-col cols="12" sm="2"></v-col>
-    </v-footer>
-    <v-footer padless  color="barTool">
-      <v-row justify="right" class="justify-end mr-10">
-        <v-col cols="auto" align="right" >
-          <v-img class="iso-csq-icon mt-2"
-                 :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="iso-csq-icon mt-2"
-                 :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="iso-csq-icon mt-2"
-                 :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="ens-icon"
-                 :src="require('@/assets/iso_&_csq_icons/ens.png')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="ens-icon"
-                 :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="sello-pyme-icon"
-                 :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-          </v-img>
-        </v-col>
-        <v-col cols="auto" align="right">
-          <v-img class="sello-pyme-icon"
-                 :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-          </v-img>
-        </v-col>
-      </v-row>
-      </v-footer>
-    <v-footer padless  color="barTool">
-      <v-row class="mx-2">
-        <v-col cols="12" sm="3" align="center">
-          <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
-        </v-col>
-        <v-col cols="12" sm="6" align="center">
-          <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
-        </v-col>
-        <v-col cols="12" sm="2" align="center">
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
+              </v-col>
+            </v-row>
+          </v-col>
+          <v-col cols="12" sm="3" class="my-4">
+            <v-row>
+              <v-icon color="iconColor">mdi-domain</v-icon>
+              <h4 class="px-3">Madrid</h4>
+            </v-row>
+            <v-row class="mt-5">
+              <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
+            </v-row>
+            <v-row class="my-0">
+              <p class="address">San Sebastián de los Reyes - Madrid.</p>
+            </v-row>
+            <v-row class="my-0">
+              <p class="address">28703</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-2">
+              <p class="address">+34 91 658 66 09</p>
+            </v-row>
+          </v-col>
+          <v-col cols="12" sm="5" class=" my-4">
+            <v-row>
+              <v-icon color="iconColor">mdi-domain</v-icon>
+              <h4 class="px-3">Cuenca</h4>
+            </v-row>
+            <v-row cols="12" sm="5" class="mt-5">
+              <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-0">
+              <p class="address">Cuenca.</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-0">
+              <p class="address">16004</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-2">
+              <p class="address">+34 91 658 66 09</p>
+            </v-row>
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-col cols="12" sm="12">
+        <v-row>
+          <v-col cols="12" sm="3"></v-col>
+          <v-col cols="12" sm="3"></v-col>
+          <v-col cols="12" sm="3"></v-col>
+            <v-col cols="12" sm="3" align="right">
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
+              </v-img>
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
+              </v-img>
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
+              </v-img>
+              <v-img class="ens-icon"
+                     :src="require('@/assets/iso_&_csq_icons/ens.png')">
+              </v-img>
+              <v-img class="ens-icon"
+                     :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
+              </v-img>
+              <v-img class="sello-pyme-icon"
+                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+              </v-img>
+              <v-img class="sello-pyme-icon"
+                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+              </v-img>
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-col cols="12" sm="12">
+        <v-row>
+          <v-col cols="12" sm="3" align="left" class="pl-5">
+            <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+          </v-col>
+          <v-col cols="12" sm="6" align="center">
+            <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
+          </v-col>
+          <v-col cols="12" sm="2" align="right">
             <v-text class="incidencias">{{ new Date().getFullYear() }}{{ $t('tIntranet') }}-{{this.version}}</v-text>
+          </v-col>
+          <v-col cols="12" sm="1" align="right">
+            <v-btn
+                v-scroll="onScroll" x-small v-show="fab" fab bottom color="primary" @click="toTop">
+              <v-icon>keyboard_arrow_up</v-icon>
+            </v-btn>
+          </v-col>
+        </v-row>
         </v-col>
-        <v-col cols="12" sm="1"  align="right">
-          <v-btn
-              v-scroll="onScroll" x-small v-show="fab" fab bottom color="primary" @click="toTop">
-            <v-icon>keyboard_arrow_up</v-icon>
-          </v-btn>
-        </v-col>
-      </v-row>
     </v-footer>
-  </div>
 </template>
 
 <script>
