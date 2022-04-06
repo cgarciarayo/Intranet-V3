@@ -311,13 +311,11 @@
                 class="text-center headcol"
                 :key="header.index"
               >
-                <div v-if="header.value === 'idProyecto'">
-                  {{ item.idProyecto }}
+                <div v-if="header.value === 'idCiaEmpleado'">
+                  {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre }}
-                  {{ item.empleados.primerApellido }}
-                  {{ item.empleados.segundoApellido }}
+                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -376,7 +374,7 @@
                 </div>
               </td>
             </tr>
-            <!-- Para horas calculadas-->
+           
           </template>
         </v-data-table>
       </v-card-text>
@@ -764,38 +762,43 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: "Cód. Proy.",
-        value: "idProyecto",
+        text: this.$t('lCode'),
+        value: "idCiaEmpleado",
         width: "100",
         align: "left",
+        sortable: false
       };
       header.push(p);
       let q = {
-        text: "Empleado",
+        text: this.$t('lEmployee'),
         value: "empleados",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(q);
       let r = {
-        text: "Unidad de Ejecución",
+        text: this.$t('lEU'),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(r);
       let a = {
-        text: "Actividad",
+        text: this.$t('lActivity'),
         value: "actividad",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(a);
       let s = {
-        text: "Total",
+        text: this.$t('hTotal'),
         value: "total",
         width: "80",
         align: "center",
+        sortable: false
       };
       header.push(s);
       let inicio = new Date(this.fechaInicio);
@@ -812,6 +815,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

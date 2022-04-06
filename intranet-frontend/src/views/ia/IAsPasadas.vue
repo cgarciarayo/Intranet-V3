@@ -115,7 +115,6 @@
             <template>
 
               <v-data-table
-
                   :headers="headers"
                   :items="itemsIAs"
                   :loading-text="$t('lLoading')"

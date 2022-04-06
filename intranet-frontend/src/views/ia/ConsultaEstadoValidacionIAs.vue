@@ -186,7 +186,7 @@
         >
             <template v-slot:top>
              <v-toolbar flat>
-              <v-toolbar-title><b>Managers</b></v-toolbar-title>
+              <v-toolbar-title><b>{{ $t('lManager') }}</b></v-toolbar-title>
              </v-toolbar>
             </template>
           <template v-slot:body="{ items }" >
@@ -211,7 +211,7 @@
 
         <v-container fluid v-if="finalRTs">
         <!-- tabla con los datos de los estados de responsables tecnicos -->
-          <h2>Responsables Técnicos</h2>
+          <h2>{{ $t('lRoleFilter1') }}</h2>
         <!-- hacemos un bucle con un data-table para cada RT -->
           <v-card v-for="(item,i) in listaFinalRTs" :key="i">
 

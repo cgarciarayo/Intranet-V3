@@ -39,7 +39,7 @@
       ></v-date-picker>
 
     </v-menu>
-      <span class="font-weight-bold">Semana de imputación:</span>
+      <span class="font-weight-bold">{{$t('limputationWeek')}}:</span>
       <label>
         {{ (this.fechas[0]).split('-')[2] + " " +
       this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)-1] + " - " +
@@ -94,15 +94,12 @@
          ></v-select>
 
        </v-col>
-
      </v-row>
-
 
      <!-- Template de la tabla -->
      <template>
 
        <v-data-table
-
            :headers="headers"
            :items="objectDataTable"
            :search="search"
@@ -150,8 +147,8 @@ export default{
 
       buscar: false,
       headers: [
-        { text: this.$t('lCodeEmployee'), value: 'idCiaEmpleado', align: 'center', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: "nombre" , align: 'center', sortable: true, filterable: true, width: '35%'  },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'center', sortable: true, filterable: true, width: '15%'  },
+        { text: this.$t('lEmployee'), value: "nombre" , align: 'left', sortable: true, filterable: true, width: '35%'  },
         { text: this.$t('lHours'), value: 'horas', align: 'center', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lState'), value: 'nombreEstado', align: 'center', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '20%'}

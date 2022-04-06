@@ -236,7 +236,7 @@
                   {{ item.idProyecto }}
                 </div>
                 <div v-else-if="header.value==='empleados'">
-                  {{ item.empleados.nombre }} {{ item.empleados.primerApellido }} {{ item.empleados.segundoApellido }}
+                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value==='unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -258,7 +258,7 @@
             </tr>
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <h3>Total Horas calculadas</h3>
+                <h3>{{ $t('lTotalHoursCalculated') }}</h3>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
                 <div v-if="header.value==='total'">
@@ -271,7 +271,7 @@
                   0
                 </div>
               </td>
-            </tr> <!-- Para horas calculadas-->
+            </tr> 
           </template>
         </v-data-table>
 
@@ -479,38 +479,43 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Cód. Proy.',
+        text: this.$t('lCode'),
         value: 'idProyecto',
         width: '100',
         align: 'left',
+        sortable: false
       }
       header.push(p)
       let q = {
-        text: 'Empleado',
+        text: this.$t('lEmployee'),
         value: 'empleados',
         width: '220',
-        align: 'left'
+        align: 'left',
+        sortable: false
       }
       header.push(q)
       let r = {
-        text: 'Unidad de Ejecución',
+        text: this.$t('lEU'),
         value: 'unidadEjecucion',
         width: '220',
         align: 'left',
+        sortable: false
       }
       header.push(r)
       let a = {
-        text: 'Actividad',
+        text: this.$t('lActivity'),
         value: 'actividad',
         width: '220',
         align: 'left',
+        sortable: false
       }
       header.push(a)
       let s = {
-        text: 'Total',
+        text: this.$t('htotal'),
         value: 'total',
         width: '80',
         align: 'center',
+        sortable: false
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -530,6 +535,7 @@ export default {
           value: currenDate + '/' + currentMonth + '/' + inicio.getFullYear(),
           width: '100',
           align: 'center',
+          sortable: false
         }
         inicio.setDate(inicio.getDate() + 1);
         header.push(o)

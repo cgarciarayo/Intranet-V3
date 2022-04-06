@@ -226,8 +226,6 @@
                   :disabled="manDisabled"
                   v-model="estadoSelected"
                   label="Estado"
-
-
               ></v-select>
             </v-col>
           </v-row>
@@ -238,18 +236,18 @@
             >
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1"  class="red--text">
-                  Pendiente:
+                  {{ $t('lPending') }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  No existe IA o algún día con 0 horas.
+                  {{ $t('lPendingCeroDaysIAs') }}
                 </v-col>
               </v-row>
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
-                  Rechazado:
+                  {{ $t('lRejected') }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  IA rechazado por PL/Validador/Manager.
+                  {{ $t('lRejectedIAPL') }}
                 </v-col>
               </v-row>
             </v-col>
@@ -259,18 +257,18 @@
             >
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
-                  Completado:
+                  {{ $t('lCompletada')}}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
-                  IA a la espera de ser validado.
+                  {{ $t('lPendingValidated') }}
                 </v-col>
               </v-row>
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
-                  Modificado:
+                  {{ $t('lModificada')}}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  IA modificado después de un rechazo a la espera de ser validado.
+                  {{ $t('lModifiedIAPending') }}
                 </v-col>
               </v-row>
             </v-col>
@@ -280,10 +278,10 @@
             >
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
-                  Validado:
+                  {{ $t('lValidated') }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  IA validado por PL/Validador y Manager.
+                  {{ $t('lValidatedIAbyValidatorManagerPL')}}
                 </v-col>
               </v-row>
             </v-col>
@@ -343,8 +341,7 @@
                 {{ item.idCiaEmpleado }}
               </div>
               <div v-else-if="header.value === 'empleados'">
-                {{ item.nombre }} {{ item.primerApellido }}
-                {{ item.segundoApellido }}
+                {{ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido }}
               </div>
               <div
                 v-else-if="
@@ -785,17 +782,17 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: "Cód. Emp.",
+        text: this.$t('lCode'),
         value: "idCiaEmpleado",
         width: "100",
         align: "center",
       };
       header.push(p);
       let q = {
-        text: "Empleado",
+        text: this.$t('lEmployee'),
         value: "empleados",
         width: "220",
-        align: "center",
+        align: "center"
       };
       header.push(q);
       let inicio = new Date(this.fechaInicio);
@@ -806,21 +803,18 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() +
-            "/" +
-            (lunes.getMonth() + 1) +
-            "/" +
-            lunes.getFullYear() +
-            " - " +
-            domingo.getDate() +
-            "/" +
-            (domingo.getMonth() + 1) +
-            "/" +
+            lunes.getDate() + "/" +
+            (lunes.getMonth() + 1) + "/" +
+            lunes.getFullYear() +" - " +
+            domingo.getDate() +"/" +
+            (domingo.getMonth() + 1) + "/" +
             domingo.getFullYear(),
+
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
@@ -831,21 +825,17 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() +
-            "/" +
-            (lunes.getMonth() + 1) +
-            "/" +
-            lunes.getFullYear() +
-            " - " +
-            domingo.getDate() +
-            "/" +
-            (domingo.getMonth() + 1) +
-            "/" +
+            lunes.getDate() + "/" +
+            (lunes.getMonth() + 1) + "/" +
+            lunes.getFullYear() + " - " +
+            domingo.getDate() + "/" +
+            (domingo.getMonth() + 1) + "/" +
             domingo.getFullYear(),
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
+          sortable: false
         };
         header.push(o);
       }

@@ -569,41 +569,46 @@ export default {
     headersFinal() {
       let header = [];
       let a = {
-        text: "Cód. Proy",
+        text: this.$t('lCode'),
         value: "codigoPro",
         width: "100",
         align: "center",
+        sortable: false
       };
       header.push(a);
 
       let b = {
-        text: "Nombre Proyecto",
+        text: this.$t('hProjectName'),
         value: "nombrePro",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(b);
 
       let c = {
-        text: "Unidad de Ejecución",
+        text: this.$t('lEU'),
         value: "unidad",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(c);
 
       let d = {
-        text: "Actividad",
+        text: this.$t('lActivity'),
         value: "actividad",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(d);
       let e = {
-        text: "Total",
+        text: this.$t('hTotal'),
         value: "total",
         width: "80",
         align: "center",
+        sortable: false
       };
       header.push(e);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -624,6 +629,7 @@ export default {
           value: inicio.getFullYear() + "-" + currentMonth + "-" + currenDate,
           width: "90",
           align: "center",
+          sortable: false
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);

@@ -116,7 +116,7 @@
         <div>
           <v-card>
             <div class="mt-5 pl-5" v-if=this.pageTitle>
-              <h2>Seleccionar Empleados</h2>
+              <h2>{{ $t('tSelectEmployee')}}</h2>
             </div>
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
@@ -229,7 +229,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="secondary" @click="executionUnitsFilterDialog = false;">{{ $t('bCancel') }}</v-btn>
-            <v-btn color="primary" @click="assignIdsFromFilter(3)">Asignar</v-btn>
+            <v-btn color="primary" @click="assignIdsFromFilter(3)">{{ $t('tAssign') }}</v-btn>
             <v-spacer></v-spacer>
           </v-card-actions>
         </v-card>
@@ -238,7 +238,7 @@
       <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <h2>Seleccionar actividad</h2>
+            <h2>{{ $t('tSelectActivity') }}</h2>
           </v-card-title>
           <v-card-text>
             <v-container>
@@ -287,7 +287,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="secondary" @click="activitiesFilterDialog = false;">{{ $t('bCancel') }}</v-btn>
-            <v-btn color="primary" @click="assignIdsFromFilter(4)">Asignar</v-btn>
+            <v-btn color="primary" @click="assignIdsFromFilter(4)">{{ $t('tAssign') }}</v-btn>
             <v-spacer></v-spacer>
           </v-card-actions>
         </v-card>
@@ -304,19 +304,19 @@
                   type="reset"
                   class="px-2"
                   @click="resetForm()"
-                >Resetear</v-btn>
+                >{{ $t('bReset') }}</v-btn>
               </div>
               <div class="col">
                 <v-btn
                     color="primary"
                   @click="getProductivityReport()"
-                >Consultar</v-btn>
+                >{{ $t('bConsult') }}</v-btn>
               </div>
               <div class="col">
                 <v-btn
                     color="primary"
                   :min-width="122.73"
-                >Exportar</v-btn>
+                >{{ $t('bExport') }}</v-btn>
               </div>
             </div>
           </v-col>
@@ -334,13 +334,13 @@
                 <v-simple-table>
                 <thead>
                   <tr>
-                    <th rowspan="2">Unidad de Ejecución</th>
-                    <th rowspan="2">Proy. Padre</th>
-                    <th rowspan="2">Cód. Proyecto</th>
-                    <th rowspan="2">Proyecto</th>
-                    <th rowspan="2">Tipo Proyecto</th>
-                    <th rowspan="2">Cliente</th>
-                    <th rowspan="2" v-show="withActivity">Actividad</th>
+                    <th rowspan="2">{{ $t('lEU') }}</th>
+                    <th rowspan="2">{{ $t('lDadProyect') }}</th>
+                    <th rowspan="2">{{ $t('hProjectCode') }}</th>
+                    <th rowspan="2">{{ $t('lProject') }}</th>
+                    <th rowspan="2">{{ $t('lTypeProject') }}</th>
+                    <th rowspan="2">{{ $t('lClient') }}</th>
+                    <th rowspan="2" v-show="withActivity">{{ $t('lActivity') }}</th>
                     <th class="text-center" :colspan="mes.imputaciones.length" v-for="mes in report.imputacionesSemanales[0].imputacionesMes" :key="mes.month + mes.year">
                       {{ mes.month }} {{ mes.year }}
                     </th>
@@ -352,7 +352,7 @@
                         <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
                       </th>
                       <th :key="keyMes + estadosMes.month">
-                        Total
+                        {{ $t('hTotal') }}
                       </th>
                     </template>
                   </tr>
@@ -376,7 +376,7 @@
                     </template>
                   </tr>
                   <tr>
-                    <td class="text-right" :colspan="colspanTotal">Total</td>
+                    <td class="text-right" :colspan="colspanTotal">{{ $t('hTotal') }}</td>
                     <template v-for="(estadosMes, keyMes) in report.estados">
                       <td v-for="(imputacion,indexHE) in estadosMes.estados" :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE">
                         <v-chip color="primary"> {{ totalColumna[nReport][(keyMes)*estadosMes.estados.length+indexHE+keyMes] }} </v-chip>
@@ -464,7 +464,7 @@ export default {
       ],
       productivityReportsHeaders: [
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        { text: 'Proyecto', value: 'proyecto.nombre', align: 'start'},
+        { text: this.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         ]
