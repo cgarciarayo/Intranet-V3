@@ -33,7 +33,7 @@
               </v-col>
             </v-row>
           </v-col>
-          <v-col cols="12" sm="3" class="my-4">
+          <v-col cols="12" sm="3" class="my-4 pl-10">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
               <h4 class="px-3">Madrid</h4>
@@ -51,7 +51,7 @@
               <p class="address">+34 91 658 66 09</p>
             </v-row>
           </v-col>
-          <v-col cols="12" sm="5" class=" my-4">
+          <v-col cols="12" sm="5" class=" my-4 pl-10">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
               <h4 class="px-3">Cuenca</h4>
@@ -73,10 +73,10 @@
       </v-col>
       <v-col cols="12" sm="12">
         <v-row>
-          <v-col cols="12" sm="3"></v-col>
-          <v-col cols="12" sm="3"></v-col>
-          <v-col cols="12" sm="3"></v-col>
-            <v-col cols="12" sm="3" align="right">
+          <v-col cols="12" sm="3" class="my-n5"></v-col>
+          <v-col cols="12" sm="3" class="my-n5"></v-col>
+          <v-col cols="12" sm="3" class="my-n5"></v-col>
+            <v-col cols="12" sm="3" align="right" class="my-n5">
               <v-img class="iso-csq-icon"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
               </v-img>
