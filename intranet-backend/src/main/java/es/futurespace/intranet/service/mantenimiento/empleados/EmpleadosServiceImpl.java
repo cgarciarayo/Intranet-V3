@@ -98,7 +98,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         try{
             // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
             if(active && originView.equals("empleados")){
-                empleados = empleadosRepository.getAllActiveEmployees();
+                empleados = empleadosRepository.getAllActiveEmployeesLimitedViewEmpleados();
 
             // Obtiene los empleados activos con campos campados desde cualquier otra vista
             } else if(active) {
@@ -106,7 +106,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             // Obtiene todos los empleados, activos y no activos
             } else {
-                empleados = empleadosRepository.findAll();
+                empleados = empleadosRepository.getAllEmployeesLimited();
             }
         }catch (Exception e){
             log.error("Error getting list of employees", e);

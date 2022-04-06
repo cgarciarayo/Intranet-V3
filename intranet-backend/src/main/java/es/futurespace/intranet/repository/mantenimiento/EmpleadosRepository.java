@@ -41,6 +41,21 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployeesLimited();
 
+  /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta */
+  @Query(value = "SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
+          "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
+          "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
+          "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones)" +
+          "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+  List<EmEmpleados> getAllActiveEmployeesLimitedViewEmpleados();
+
+    /* Obtiene la lista de empleados activos e inactivos (capados) en el momento de la consulta */
+    @Query(value = "SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
+            "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
+            "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
+            "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones) FROM EmEmpleados e")
+    List<EmEmpleados> getAllEmployeesLimited();
+
   /* Obtiene una lista de empleados activos (capados*) en un rango de fechas
    (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
