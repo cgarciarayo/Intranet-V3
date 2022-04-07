@@ -555,13 +555,16 @@ const messages = {
     ttEdit: 'Editar',
     ttEditGuestCard:'Editar tarjeta de invitado',
     ttEditEmployeeCard: 'Editar tarjeta de empleado',
-    ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
+    ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto ' + 
+    'en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. ' +
+    'Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
     ttExcelExport: 'Exportar a Excel',
     ttLoadProjects: 'Cargar proyectos',
     ttModify: 'Modificar',
     ttModifyEmployee: 'Modificar empleado',
     ttSearch:'Buscar',
-    tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
+    tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado ' +
+    'y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
     tNote: '*NOTA',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre Completo',
@@ -571,6 +574,12 @@ const messages = {
     hApplicant: 'Solicitante',
     hJustification: 'Justificación',
     hRequired: 'Obligatorio',
+
+    // ====== ALERTS ======
+    mAccountNumberCopied: 'Número de cuenta copiado',
+    mFailCopyAccountNumber: 'Fallo al copiar el número de cuenta',
+    mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
+    ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',

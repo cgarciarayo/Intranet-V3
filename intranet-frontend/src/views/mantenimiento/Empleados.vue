@@ -522,10 +522,10 @@ export default {
       this.futureHolidaysDaysTitle = this.$t('lPendingDays')+ ' '+ nextYear
     },
     onCopy: function (e) {
-      alert('Número de cuenta copiado: ' + e.text)
+      alert(this.$t('mAccountNumberCopied')+': ' + e.text)
     },
     onError: function (e) {
-      alert('Fallo al copiar el número de cuenta '+e.text)
+      alert(this.$t('mFailCopyAccountNumber') +e.text)
     },
     splitAccountParts (accountBank) {
       let countryCode = accountBank.slice(0, 2)

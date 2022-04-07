@@ -527,7 +527,8 @@ const messages = {
     ttLoadProjects: 'Load projects',
     ttModify: 'Modify',
     ttModifyEmployee: 'Modify employee',
-    tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
+    tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will ' +
+    'have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
     tNote: '*NOTE',
     // ====== TABLE HEADERS ======
     hFullName: 'Full name',
@@ -537,6 +538,13 @@ const messages = {
     hApplicant: 'Applicante',
     hJustification: 'Justification',
     hRequired: 'Required',
+
+    // ====== ALERTS ======
+    mAccountNumberCopied: 'Copied account number',
+    mFailCopyAccountNumber: 'Failed to copy account number',
+    mEmployeeDischargeDate: 'This employee has not yet been terminated but has a Cia termination date assigned. ' +
+    'It is advisable to review your assigned employees in case their manager should be changed before this manager is discharged.',
+
 
     // ====== BUTTONS ======
     bAccept: 'Accept',
