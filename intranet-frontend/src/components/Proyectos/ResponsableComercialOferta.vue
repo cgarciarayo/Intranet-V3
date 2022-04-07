@@ -8,7 +8,7 @@
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h2>Añadir un responsable comercial</h2>
+          <h2>{{ $t('tAddRCoferta')}}</h2>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>

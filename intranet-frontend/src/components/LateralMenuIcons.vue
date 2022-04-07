@@ -416,13 +416,13 @@
         </v-list-item>
 
         <v-list-item link :to="{ name: 'consultasVacacionesPasadas' }">
-          <v-list-item-title style="color:white">Consulta Vacaciones Pasadas</v-list-item-title>
+          <v-list-item-title style="color:white">{{$t("menu.others.administrationRrhh.consults.PastHolidays") }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaRentabilidad' }">
-          <v-list-item-title style="color:white">{{$t("menu.others.administrationRrhh.consults.monthlyIncomeDistribution")}}}</v-list-item-title>
+          <v-list-item-title style="color:white">{{$t("menu.others.administrationRrhh.consults.monthlyIncomeDistribution")}}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
-          <v-list-item-title style="color:white">Consulta Calidad proyectos</v-list-item-title>
+          <v-list-item-title style="color:white">{{ $t("menu.others.administrationRrhh.consults.qualityProject") }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
     </v-list-group>

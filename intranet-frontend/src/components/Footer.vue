@@ -11,8 +11,8 @@
             </v-img>
           </v-row>
             <v-row class=" my-3 mx-2">
-              <h5 class="text-cuida" v-if="!isDarkTheme" style="color: #026FC1">Cuidamos de ti, caminamos contigo</h5>
-              <h5 class="text-cuida" v-else style="color: white">Cuidamos de ti, caminamos contigo</h5>
+              <h5 class="text-cuida" v-if="!isDarkTheme" style="color: #026FC1">{{ $t('tWalkWithYou') }}</h5>
+              <h5 class="text-cuida" v-else style="color: white">{{ $t('tWalkWithYou') }}</h5>
             </v-row>
           <v-row class="mx-2">
                 <v-col cols="auto" class="pa-3 pt-1">
@@ -51,10 +51,10 @@
         <v-col cols="12" sm="2" class="my-4">
           <v-row cols="12" sm="5" class="my-2">
             <v-icon color="iconColor">mdi-domain</v-icon>
-            <h4 class="px-3">Madrid</h4>
+            <h4 class="px-3">{{ $t('tMadrid') }}</h4>
           </v-row>
           <v-row cols="12" sm="5" class="mt-5">
-            <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
+            <p class="address">{{ $t('tMadridAdress')}}.</p>
           </v-row>
           <v-row cols="12" sm="5" class="my-0">
             <p class="address">San Sebastián de los Reyes - Madrid.</p>
@@ -69,13 +69,13 @@
         <v-col cols="12" sm="2" offset-sm="1" class=" my-4">
           <v-row cols="12" sm="5" class="my-2">
             <v-icon color="iconColor">mdi-domain</v-icon>
-            <h4 class="px-3">Cuenca</h4>
+            <h4 class="px-3">{{ $t('tCuenca') }}</h4>
           </v-row>
           <v-row cols="12" sm="5" class="mt-5">
             <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
           </v-row>
           <v-row cols="12" sm="5" class="my-0">
-            <p class="address">Cuenca.</p>
+            <p class="address">{{ $t('tCuenca') }}</p>
           </v-row>
           <v-row cols="12" sm="5" class="my-0">
             <p class="address">16004</p>
@@ -122,7 +122,7 @@
     <v-footer padless  color="barTool">
       <v-row class="mx-2">
         <v-col cols="12" sm="4">
-          <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+          <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">{{ $t('tReportIntranet') }}</v-text>
         </v-col>
         <v-col cols="12" sm="3" align="center">
           <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>

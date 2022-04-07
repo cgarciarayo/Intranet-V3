@@ -1,9 +1,9 @@
 <template>
   <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0" color="background2">
     <v-row>
-      <h2 class="pl-10 py-3 mx-5" ><span>Blog </span><span>Future</span><span> Comunica </span></h2></v-row>
+      <h2 class="pl-10 py-3 mx-5" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2></v-row>
     <v-row>
-      <p class="pl-10 mx-5">No te pierdas las últimas noticias sobre Future</p>
+      <p class="pl-10 mx-5"> {{ $t('tFutureBreakNews')}} </p>
     </v-row>
     <!--<v-row justify="center" class="pl-15 pr-15">
       <v-tabs class="rounded-lg">

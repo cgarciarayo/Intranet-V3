@@ -7,7 +7,7 @@
       color="background2"
       tile>
       <h2 class="px-6 py-3">
-        <span>Información</span><span> de interés</span>
+        <span> {{ $t('tInformation')}} </span>
       </h2>
 
 

@@ -27,8 +27,7 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaInicio"
-                      :rules="[rules.val.required, rules.val.notAfterCurrentDate,
-                        rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
+                      :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly

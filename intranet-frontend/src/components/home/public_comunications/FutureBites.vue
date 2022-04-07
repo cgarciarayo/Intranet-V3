@@ -3,7 +3,7 @@
     <v-row>
       <v-col>
         <h2 class="pl-6 py-3">
-          <span>Blog</span><span> Future Bites</span>
+          <span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureBites')}} </span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>
@@ -11,7 +11,7 @@
         <h3 class="pa-6">
           <a :class="{link__dark: isDark, link__light: !isDark}" style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span :class="{link__dark: isDark, link__light: !isDark}" class="text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span :class="{link__dark: isDark, link__light: !isDark}" class="text-explora-mas"> {{ $t('tExploreMore')}} </span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>

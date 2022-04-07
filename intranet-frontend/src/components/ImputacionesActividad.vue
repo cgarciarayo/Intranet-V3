@@ -3,8 +3,8 @@
     <template>
       <div class="ml-4 mt-5">
         <v-row>
-          <v-col cols="auto" v-if="this.iaRechazada"><h3>Imputación Actividad Rechazada</h3></v-col>
-          <v-col cols="auto" v-if="!this.iaRechazada"><h3>Imputación Actividad</h3></v-col>
+          <v-col cols="auto" v-if="this.iaRechazada"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
+          <v-col cols="auto" v-if="!this.iaRechazada"><h3>{{ $t('lActivityAllocation') }}</h3></v-col>
         </v-row>
         <v-row>
           <v-col cols="auto"><h3>Período: </h3></v-col>
@@ -14,7 +14,7 @@
           this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)-1]}}</label>
           </v-col>
           <div class="row">
-            <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
+            <v-col cols="auto" class="ml-4"><h3>{{ $t('lState')}}: </h3></v-col>
             <v-col cols="auto" class="pl-0 pr-5"><label width="87">{{ this.selectedIA.estadoImputacion.nombre }}</label></v-col>
           </div>
           <v-spacer></v-spacer>
@@ -115,13 +115,13 @@
             <template v-slot:activator="{ on, attrs }">
               <v-icon color="primary" v-bind="attrs" v-on="on" @click="addRow(item)">mdi-plus</v-icon>
             </template>
-            <span>Añadir Fila</span>
+            <span>{{ $t('bAddRow') }}</span>
           </v-tooltip>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"  v-show="deleteEnabled">mdi-delete-outline</v-icon>
             </template>
-            <span>Eliminar Fila</span>
+            <span>{{ $t('bDeleteRow') }}</span>
           </v-tooltip>
         </template>
 
@@ -175,15 +175,12 @@
       </v-data-table>
       <v-spacer></v-spacer>
       <v-row v-if="this.iaRechazada">
-        <v-col cols="auto" class="ml-4 green--text font-weight-bold">Imputación validada</v-col>
-        <v-col cols="auto" class="ml-4 red--text font-weight-bold">Imputación rechazada</v-col>
-        <v-col cols="auto" class="ml-4 font-weight-bold">Imputación completada</v-col>
+        <v-col cols="auto" class="ml-4 green--text font-weight-bold">{{ $t('lAllocationValidated') }}</v-col>
+        <v-col cols="auto" class="ml-4 red--text font-weight-bold">{{ $t('LAllocationRejected') }}</v-col>
+        <v-col cols="auto" class="ml-4 font-weight-bold">{{ $t('LAllocationCompleted') }}</v-col>
       </v-row>
       <v-row v-if="this.iaRechazada">
-        <v-col cols="auto" class="ml-4"><span class="font-weight-bold">*NOTA: </span>Las imputaciones validadas, completadas o
-          rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser
-          validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes
-          de validar.</v-col>
+        <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('tMessageIA') }}</v-col>
         <v-col cols="auto" class=""></v-col>
       </v-row>
       <v-card-title>
@@ -236,9 +233,9 @@ export default{
       name: 'ImputacionesActividad',
 
       headersSemanal: [
-        { text: 'Cod. Proyecto', value: 'idProyecto', sortable: false, align: 'Left', width: '10%' },
+        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'Left', width: '10%' },
         { text: '', value: 'nombre', sortable: false, filterable: false, width: '25%' },
-        { text: 'Actividad', value: 'actividad', align: 'left', sortable: false, width: '20%' },
+        { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '20%' },
         { text: 'L', value: 'L', sortable: false, width: '%', align: 'center' },
         { text: 'M', value: 'M', sortable: false, width: '%', align: 'center' },
         { text: 'X', value: 'X', sortable: false, width: '%', align: 'center' },
@@ -246,7 +243,7 @@ export default{
         { text: 'V', value: 'V', sortable: false, width: '%', align: 'center' },
         { text: 'S', value: 'S', sortable: false, width: '%', align: 'center' },
         { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
-        { text: 'Total', value: 'total', sortable: false, width: '2%', align: 'center' },
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
       rows: [],
@@ -415,12 +412,12 @@ export default{
         }
       }, (reason) => {
         console.log(reason)
-        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
+        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject ') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
         item.idProyecto = this.idProyectoInput
       })
     },
     errorProyectoNotFound(item) {
-      gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
+      gestionarAvisos('error',this.$t('tErrorAlert'), this.$t('tErrorProject ') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
       item.idProyecto = this.idProyectoInput
     },
     openProyectoSelector(item) {
