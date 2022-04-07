@@ -45,9 +45,6 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -85,9 +82,7 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
+                  
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -317,6 +312,7 @@
           :headers="headersFinal"
           :items="value"
           class="fluid-table"
+          :footer-props="footerProps"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">

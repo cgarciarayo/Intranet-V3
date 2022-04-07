@@ -303,6 +303,7 @@
           :headers="headersFinal"
           :items="value"
           class="fluid-table"
+          :footer-props="footerProps"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
