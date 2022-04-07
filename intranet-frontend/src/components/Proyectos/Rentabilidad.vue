@@ -254,12 +254,12 @@
                     </div>
 
                     <div class="center" v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto'" >
-                      {{isNaN(parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key])) ?
+                      {{!isFinite(parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key])) ?
                         null : ((parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
                     </div>
 
                     <div class="center" v-else-if="item.name === $t('lRentability')" >
-                      {{isNaN(parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key])) ?
+                      {{!isFinite(parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key])) ?
                         null : ((parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
                     </div>
 
