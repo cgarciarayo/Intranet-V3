@@ -1,48 +1,44 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" >
-      <h2>{{this.pageTitle}}</h2>
+    <div class="mt-5 ml-5">
+      <h2>{{ this.pageTitle }}</h2>
     </div>
-    <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="ma-5" title elevation="4">
-      <v-card-title class="pb-0" v-for="(user,i) in user" :key="i">
-        {{ user.idCiaEmpleado }} - {{ user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
+    <v-card
+      v-if="this.pageTitle === 'IAs Pasadas'"
+      class="ma-5"
+      title
+      elevation="4"
+    >
+      <v-card-title class="pb-0">
+        {{ selectedUser.idCiaEmpleado }} - {{ selectedUser.nombre }}
       </v-card-title>
-      <ImputacionesActividad :selectedIA = "this.selectedIA"></ImputacionesActividad>
+      <ImputacionesActividad
+        :selectedIA="this.selectedIA"
+      ></ImputacionesActividad>
     </v-card>
   </div>
 </template>
 <script>
 import ImputacionesActividad from "@/components/ImputacionesActividad";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
-export default{
+export default {
   components: {
-    ImputacionesActividad
+    ImputacionesActividad,
   },
-  data(){
-    return{
-      name: 'IAsPasadasEditar',
+  data() {
+    return {
+      name: "IAsPasadasEditar",
       iaDialog: false,
-      user:[],
-    }
-  },
-  methods:{
-    getUserLoggedIn(){
-      empleadosService.getUserLoggedIn().then((user)=>{
-        this.user.push(user.data)
-      }).catch((error) => {
-            console.log(error)
-          })
-    },
+    };
   },
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title;
-    }
+    },
+    selectedUser() {
+      return this.$route.params;
+    },
   },
   props: ["selectedIA"],
-  mounted() {
-    this.getUserLoggedIn()
-  }
-}
+};
 </script>

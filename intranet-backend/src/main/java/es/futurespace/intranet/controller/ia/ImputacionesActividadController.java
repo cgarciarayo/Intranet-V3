@@ -126,7 +126,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = "/ia/save-ia", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, Boolean iasPasadas) throws IntranetException {
+    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, Integer controlVista) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
@@ -139,7 +139,7 @@ public class ImputacionesActividadController {
         }
 
         try {
-            boolean saveIA = imputacionesActividadService.saveIA(imputaciones, iasPasadas);
+            boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
             return new ResponseEntity<>(saveIA, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -426,6 +426,10 @@ public class ImputacionesActividadController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info("[{}] {} - Get activity allocation excel request query admin", userLogged, RequestMethod.POST);
+
+            checkCurrentUser(userLogged);
+
             return imputacionesActividadService.getConsultaAdminExcel(idEmpleadosList,
                     fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList, managerAndRTNames, response, userLogged);
         } catch (IntranetException e) {
@@ -503,6 +507,10 @@ public class ImputacionesActividadController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info("[{}] {} - Get activity allocation excel request query manager", userLogged, RequestMethod.POST);
+
+            checkCurrentUser(userLogged);
+
             return imputacionesActividadService.getConsultaManagerExcel(idEmpleadoList,
                     fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response, userLogged);
         } catch (IntranetException e) {
@@ -580,6 +588,10 @@ public class ImputacionesActividadController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info("[{}] {} - Get activity allocation excel request query RT", userLogged, RequestMethod.POST);
+
+            checkCurrentUser(userLogged);
+
             return imputacionesActividadService.getConsultaRTExcel(idEmpleadoList,
                     fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response, userLogged);
         } catch (IntranetException e) {
@@ -657,6 +669,10 @@ public class ImputacionesActividadController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info("[{}] {} - Get activity allocation excel request query RC", userLogged, RequestMethod.POST);
+
+            checkCurrentUser(userLogged);
+
             return imputacionesActividadService.getConsultaRCExcel(idEmpleadoList,
                     fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response, userLogged);
         } catch (IntranetException e) {
@@ -855,6 +871,8 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
      * Consulta IAs empleado con estado

@@ -397,14 +397,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
-        // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
-        if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
-            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
-                    " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
-        }
+    public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
+        if (controlVista == 1) {
+            // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
+            if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
+                        " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
+            }
+            // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
+            // Get calendar set to current date and time
+            Calendar c = Calendar.getInstance();
+            c.setTime(imputacionActividadDTO.getFechaInicio());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+            Date lunesActual = new Date(c.getTime().getTime());
+            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+            Date domingoActual = new Date(c.getTime().getTime());
 
-        if (iasPasadas) {
+            log.info("Lunes semana: " + lunesActual + " Domingo semana: " + domingoActual);
+            log.info("Lunes imputado: " + imputacionActividadDTO.getFechaInicio() + " Domingo imputado: " + imputacionActividadDTO.getFechaFin());
+
+            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
+                        " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
+                        " fechaFin: " + imputacionActividadDTO.getFechaFin());
+            }
+        } else if (controlVista == 2) {
+            // Comprueba que el usuario sea administrador
+            this.checkAdminPermissions();
+
             // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
             // Get calendar set to current date and time
             Calendar c = Calendar.getInstance();
@@ -423,6 +443,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         " fechaFin: " + imputacionActividadDTO.getFechaFin());
             }
         } else {
+            // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
+            if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
+                        " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
+            }
             // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
             // Get calendar set to current date and time
             Calendar c = Calendar.getInstance();
@@ -486,10 +511,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, boolean iasPasadas) throws IntranetException {
+    public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
         try {
             // Valida los datos recibidos
-            this.validateImputacionActividadDTO(imputacionActividadDTO, iasPasadas);
+            this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
 
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodosImputaciones =
@@ -1673,7 +1698,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
 
-        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT( fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT(fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
@@ -1701,7 +1726,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
 
-        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC( fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
 
@@ -2093,9 +2118,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 try {
                     Integer usuarioAlta;
                     //Si el usuario de alta no tiene puesto el codigo de empleado, se pone revisando el codigo de la imputacion
-                    try{
+                    try {
                         usuarioAlta = Integer.parseInt(periodo.getUsuarioAlta());
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         usuarioAlta = periodo.getId().getIdEmpleado();
                     }
 
@@ -2195,9 +2220,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 try {
                     Integer usuarioAlta;
-                    try{
+                    try {
                         usuarioAlta = Integer.parseInt(proyectoImputado.getUsuarioAlta());
-                    }catch (Exception e){
+                    } catch (Exception e) {
                         usuarioAlta = periodo.getId().getIdEmpleado();
                     }
 
@@ -2269,9 +2294,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             try {
 
                 Integer usuarioAlta;
-                try{
+                try {
                     usuarioAlta = Integer.parseInt(imputacionHora.getUsuarioAlta());
-                }catch (Exception e){
+                } catch (Exception e) {
                     usuarioAlta = periodo.getId().getIdEmpleado();
                 }
 

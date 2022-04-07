@@ -19,9 +19,11 @@ public class ImputacionesProyectoDTO {
 
     private Integer idEstadoImputacion;
 
+    /** Contructor por defecto **/
     public ImputacionesProyectoDTO() {
     }
 
+    /** Contructor con parámetros **/
     public ImputacionesProyectoDTO(Integer idProyecto, String cliente, String nombreProyecto, String unidadEjecucion, EmpleadosIaDTO empleados, List<Float> horasJornada) {
         this.idProyecto = idProyecto;
         this.cliente = cliente;
