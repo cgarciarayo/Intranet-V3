@@ -1701,24 +1701,26 @@ export default {
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
-
               this.dialogLoadSpinner = false
-
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.dialogLoadSpinner = false
         })
       }else {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
+              this.dialogLoadSpinner = false
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.dialogLoadSpinner = false
         })
       }
+
     },
     cancel() {
       this.$router.go(-1)
