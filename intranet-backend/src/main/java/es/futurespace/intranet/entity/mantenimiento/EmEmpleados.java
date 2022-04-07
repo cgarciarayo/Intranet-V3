@@ -127,6 +127,15 @@ public class EmEmpleados implements Serializable {
 		this.email = email;
 	}
 
+  public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado,Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email) {
+      this.idEmpleado = idEmpleado;
+      this.idCiaEmpleado = idCiaEmpleado;
+      this.idCiaManager = idCiaManager;
+      this.nombre = nombre;
+      this.primerApellido = primerApellido;
+      this.segundoApellido = segundoApellido;
+      this.email = email;
+  }
 
 	public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, CtOficinas oficina, CtPuestos puesto) {
 		this.idCiaEmpleado = idCiaEmpleado;

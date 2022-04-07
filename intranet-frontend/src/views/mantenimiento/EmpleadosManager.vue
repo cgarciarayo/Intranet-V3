@@ -458,9 +458,9 @@ export default {
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '16%' },
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '16%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lCodeManager'), value: 'manager.idCiaEmpleado', align: 'start', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manager.nombre', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'start', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lNameManager'), value: 'manNombre', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
       //Headers of data table for select managers to search
       selectManagersHeaders: [
@@ -537,7 +537,7 @@ export default {
     async saveAssignEmployees(){
       for(let employee of this.selectedEmployees){
         employee.idCiaManager = this.idCiaSelectedManager
-        await empleadosService.updateEmployee(employee)
+        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.idCiaSelectedManager)
             .catch((error) => {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))})
@@ -592,7 +592,7 @@ export default {
       if (this.$refs.form[0].validate()) {
         this.dialogEditManager = false
         if (editedItem.idEmpleado != null) {
-          this.updateEmployee(editedItem)
+          this.updateEmployee(editedItem.idCiaEmpleado, editedItem.idCiaManager)
         }
       }
     },
@@ -629,9 +629,8 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditManager = true
     },
-    async updateEmployee (editedItem) {
-      let idCiaManager = this.idCiaSelectedManager
-      await empleadosService.updateEmployee(editedItem)
+    async updateEmployee (idCiaEmpleado, idCiaManager) {
+      await empleadosService.assignManagerToEmployee(idCiaEmpleado, idCiaManager)
           .then(() => {
             let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
             if (manager.countEmpleado === 1){

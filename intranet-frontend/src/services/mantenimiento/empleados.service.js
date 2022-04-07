@@ -9,6 +9,7 @@ export const empleadosService = {
   getEmployeesByIdRol,
   getUserLoggedIn,
   newEmployee,
+  assignManagerToEmployee,
   updateEmployee,
   exportEmpleadosManager,
   getEmployeesByIdCia,
@@ -170,6 +171,22 @@ function newEmployee (empleado) {
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
       idCiaManager: empleado.idCiaManager}),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
+function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/assignManager',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idCiaManager : idCiaManager,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

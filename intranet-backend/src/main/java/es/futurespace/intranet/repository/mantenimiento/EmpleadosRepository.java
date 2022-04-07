@@ -1,6 +1,5 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
-import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.List;
 
 @Repository
@@ -132,7 +132,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado")
   Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-  ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  // Actualiza el idCiaManager del empleado
+  @Modifying
+  @Query(value = "UPDATE EmEmpleados em SET em.idCiaManager = :idCiaManager, em.fechaModi = :fechaModi, " +
+          "em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado")
+  Integer updateIdCiaManagerEmpleado(@Param("idCiaManager") Integer idCiaManager, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+
+    ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   //Obtiene una lista con todos los empleados activos que son managers y los que están inactivos y siguen estando
   // asignados como manager de alguien, utilizando como criterio si tienen el rol de manager o si están asignados en
   // el idCiaManager de algún empleado activo. Aquellos empleados que se tengan a si mismos como managers se excluyen
@@ -295,6 +302,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
           "ORDER BY e.idCiaManager")
   List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
+
+
+  @Query("SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
+          "ORDER BY e.idCiaManager")
+  List<EmEmpleados> findEmpleadoByIdCiaManagerLimited(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   @Query(value="SELECT DISTINCT e.idCiaManager FROM EmEmpleados e WHERE e.idCiaManager IS NOT NULL " +
           "AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +

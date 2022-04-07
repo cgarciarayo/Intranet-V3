@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -29,6 +30,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -259,6 +261,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             return empleado;
         }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
+        try{
+            if(employeeExists(idCiaEmpleado, UPDATE) && employeeExists(idCiaManager, UPDATE)){
+                empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
+                log.info("Employee updated");
+            }
+            return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -563,7 +579,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @return empleadosDeManager listado con los empleados del manager
      * @throws IntranetException si el id de algún manager no existe
      */
-    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
+    public List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
             throws IntranetException {
         List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
         List<EmEmpleados> empleadosList;
@@ -601,7 +617,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
-        return empleadosList;
+        return empleadosList.stream().map(e -> new EmpleadoManagerSelectorDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager())).collect(Collectors.toList());
     }
 
     /**
@@ -662,7 +678,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
             }
-            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
+            empleados = empleadosRepository.findEmpleadoByIdCiaManagerLimited(idCiaMan);
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
             for (Integer id : idCiaMan) {
                 for (EmEmpleados emp : empleados) {
