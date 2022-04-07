@@ -564,7 +564,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 throw new IntranetException(FECHA_INICIO_NULL);
             }
 
-            //El mes fin el la fecha de garantia si hay y si no es la fecha fin
+            //El mes fin es la fecha de garantia si hay y si no es la fecha fin
             LocalDate mesFin;
             if (proyecto.getFechaGarantia()!=null){
                 mesFin = proyecto.getFechaGarantia().toLocalDate().withDayOfMonth(1);

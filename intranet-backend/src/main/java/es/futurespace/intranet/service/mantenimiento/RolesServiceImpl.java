@@ -15,7 +15,9 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -80,7 +82,11 @@ public class RolesServiceImpl implements RolesService{
      */
     @Override
     public List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException{
+
+        this.checkAdminPermissions();
+
         try{
+
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiasEmpleado);
             List<EmRolesEmpleado> rolesEmpleadosReturn = new ArrayList<>();
@@ -116,6 +122,9 @@ public class RolesServiceImpl implements RolesService{
      */
     @Override
     public List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
+
+        this.checkAdminPermissions();
+
         try{
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
@@ -149,7 +158,9 @@ public class RolesServiceImpl implements RolesService{
      */
     @Override
     public void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
+
         try {
+            this.checkAdminPermissions();
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
 
@@ -328,7 +339,7 @@ public class RolesServiceImpl implements RolesService{
     }
 
     /**
-     * Metodo para comprobar que un empleado tiene los roles asignados y generar un error ni alguno de ellos no existe
+     * Metodo para comprobar que un empleado tiene los roles asignados y generar un error si alguno de ellos no existe
      * @param idCiaEmpleado idCia del empleado
      * @param idRoles listado de id de roles de los que se quiere comprobar su existencia
      * @param userLoggedIn usuario persistido en seseion (usuario logeado)
@@ -338,6 +349,21 @@ public class RolesServiceImpl implements RolesService{
         log.debug("[{}] Validando existencia de idRoles en tablas [{}]",userLoggedIn, idRoles);
         for(Integer idRol: idRoles){
             validateRoleIsFound(idRol, idCiaEmpleado, userLoggedIn);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     *
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
 
