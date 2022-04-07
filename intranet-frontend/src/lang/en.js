@@ -599,11 +599,217 @@ const messages = {
     bYes: 'Yes',
     //menu
     menu: {
-        personalSpace:{
-            title:'My Space',
-            menuIA: 'IA',
-        }
-    },
+      signingMenu:{
+          status: 'Connected',
+          title:'Connection record',
+          connectionHour:'Connection hours',
+          connectionTime:'Connection time',
+          personalStatus: 'STATUS PERSONAL',
+          pauseConnectionHour:'break hour',
+          pauseConnectionTime:'break time',
+          lastConnectionDate:'Last connection',
+          listConnectionPaused:'Breaks Taken'
+      },
+      profile:{
+          activity:'Activity',
+          notifications:'Notifications',
+          dashboard:' Dashboard',
+          settings:'Settings',
+          profile:'profile',
+          theme:'Dark Theme',
+      },
+      tooltips:{
+        notifications:'Notifications',
+        messages:'Messages',
+        logOut:'Log out',
+        signing:'Signing',
+        darkLight:'Change theme'
+      },
+      search:'¿Where do you want to go?',
+      personalSpace:{
+          title:'My Space',
+          menuIA:{
+              title:'AI',
+              IA:'My AI',
+              IAPass:'AIs Past'
+          },
+          consults:{
+              title:'Consults',
+              director: 'State AIs',
+              comercialResponsable:'State AIs',
+              IAs:'State AIs',
+          },
+          holidays: 'Holidays request',
+          changeBankAccount: 'Bank account change',
+          changeAddress: 'Adress change',
+      },
+      tools:{
+          title:'Tools',
+          jenkins: 'Jenkins',
+          wekan:'Wekan',
+          nexus: 'Nexus',
+          sonarQube: 'SonarQube',
+          gitLab: 'gitLab',
+          mantis:'Mantis'
+      },
+      news:{
+          title:"Keep me informed",
+          conciliationMeasure:{
+              title:"Conciliation measures",
+              conciliationMeasureMadrid:"Madrid",
+              conciliationMeasureCuenca:"Cuenca",
+          },
+          calendar:{
+              title:'Calendarios',
+              MadridCalendar: 'Madrid',
+              CuencaCalendar: 'Cuenca'
+          }
+      },
+      rrhh:{
+          title:'Human Resources',
+          team:'Meet our team',
+          corporateBenefits:'Corporate Benefits',
+          comeWithFriend:'Bring a friend',
+          blog:'Blog',
+          advisory:'Advisory Madrid'
+      },
+      system:{
+          title:'Systems',
+          incidents:'Incidents',
+          vpn:'Access VPN',
+          securityCertificate: 'Security Certificate',
+          certificateFuture:'Certificates Future'
+      },
+      dividers:{
+          communityFuture: 'COMMUNITY FUTURE',
+          teamBuilding: 'Teambuilding',
+          rsc:'RSC',
+          innovation: 'Innovation',
+          communication:{
+              title:'Communication',
+              liveOnAir:"Live ons Air",
+              templates:"Templates corporate",
+              icons:" Icons",
+              journalist:"Mom, I want to be editor"
+          },
+          event:'Events',
+          training:{
+              title:'Training',
+              check:'Training check',
+              request:'Request training',
+              courses: 'Coursos online/meetings',
+              ourKnolege:' Our knowlege'
+          },
+          video:"Videos",
+          documents:"Documents"
+      },
+      others:{
+          title: 'OTHERS',
+          questions: 'FAQs',
+          projectLeader:{
+              title: 'Project Leader',
+              IaValidation:'Validaction AI',
+              projects:"Projects",
+              holidaysValidator:"VValidation holidays",
+              consults:{
+                  title:"Consults",
+                  holidays:"Holidays",
+                  IAs:"AIs",
+                  projects:"Cost effectiveness"
+              }
+          } ,
+          validatorsSpace:{
+              title:'Validators Space',
+              IAs:"AIs",
+              holidays:"Holidays"
+          },
+          comercialResponsable:{
+              title:'Sales Manager',
+              consults:{
+                  title:"Consults",
+                  IAs:"AIs",
+                  costEffectiveness:"Cost effectiveness"
+              }
+          },
+          managers:{
+              title:'Managers',
+              consults:{
+                  title:"Consults",
+                  IAs:"AIs",
+                  holidays:"Holidays"
+              },
+              validation: "Validation Holidays",
+              IAs: "AIs",
+              overexertion:"Overexertion"
+          },
+          directors:{
+              title:'Directors',
+              consults:{
+                  title:"Consults",
+                  holidays:"Holidays",
+                  costEffectiveness:"Cost effectiveness"
+              },
+
+          },
+          administrationRrhh: {
+              title:'HR & Management',
+              menuIAs:{
+                  title:'AIs',
+                  week:'Week',
+                  longTerm:'Long Term',
+              },
+              signing:{
+                  title:'Signing',
+                  signing: "Signing",
+                  totalHours: "Totals Hours",
+                  mensual:"Monthly breakdown",
+                  tarjets:"Tarjets"
+              },
+              validationHollidays:'Validation holidays',
+              holidays:'Holidays',
+              calendar:{
+                  title:'Calendars',
+              },
+              employees:'Employees',
+              consults:{
+                  title:'Consults',
+                  IAs:'AIs',
+                  IAsState: 'AI State',
+                  yieldDocument:'Productivity report',
+                  ValidationStatement: 'Validation State',
+                  employeeManager:'Employee by Manager',
+                  holidays:'Holidays',
+                  projects:"Cost effectiveness",
+                  PastHolidays: 'Past holidays',
+                  monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                  qualityProject: 'Quality Project'
+              }
+          },
+          maintenance:{
+              title:'Intranet maintenance',
+              communication:{
+                  title:'Comunication',
+                  videos:'Videos',
+                  documents:'Documents',
+              },
+              alerts:'Alarms',
+              commitments:'Commitments',
+              contact:'Contact',
+              clients:'Clients',
+              offertStatus:'Offers status',
+              projectsStatus:'Projects status',
+              probability:'Probability',
+              stalls:'Stalls',
+              roles:'Roles',
+              sections:'Sections',
+              activityTypes:'Activity type',
+              clientsType: 'Clients type',
+              developmentType:'Development type',
+              units:'Execution units',
+              values:'Values'
+          },
+      },
+  },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
