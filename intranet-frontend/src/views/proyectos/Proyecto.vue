@@ -1,5 +1,12 @@
 <template>
   <div>
+
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 ml-5">
       <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
     </div>
@@ -980,19 +987,19 @@
           </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-card-actions>
+        <v-card-actions class="justify-end">
 
           <v-col cols="5" md="2">
           </v-col>
           <v-btn
+              right
               color="secondary"
               @click="cancel"
           >
             {{ $t('bCancel') }}
           </v-btn>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
           <v-btn
+              right
               color="primary"
               @click="saveCreateProyect"
               :disabled="(proyectoDTO.proyecto.idEstadoProyecto===6 && orders.length===0) || (proyectoDTO.proyecto.idEstadoProyecto===5 && offers.length===0)"
@@ -1024,6 +1031,7 @@ import EmpleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
+import LoadSpinner from "@/components/LoadSpinner";
 
 const originView = 'Proyecto'
 export default {
@@ -1033,9 +1041,15 @@ export default {
     rentabilidad,
     ClientsSelector,
     proyectoSelector,
+    LoadSpinner,
   },
   data() {
     return {
+      // Variables spinner
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
+
       tabs: null,
       disabledTabs: [false, false, false, false, false],
       now: null,
@@ -1171,15 +1185,15 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%'},
       ],
       headersSons: [
-          {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%'},
-          {text: 'Nombre', value: 'nombre', sortable: false, align: 'left', width: '12%'},
-          {text: 'Estado', value: 'estadoProyecto.nombre', sortable: false, align: 'left', width: '15%'},
-          {text: 'Cliente', value: 'cliente.nombre', sortable: true, align: 'left', width: '15%'},
-          {text: 'Responsable Comercial', value: 'full_nameRC', sortable: false, align: 'left', width: '15%'},
-          {text: 'Responsable Técnico', value: 'full_nameRT', sortable: false, align: 'left', width: '15%'},
-          {text: 'Fecha inicio', value: 'fechaInicio', sortable: true, align: 'left', width: '15%'},
-          {text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%'},
-          {text: 'Fecha Garantía', value: 'fechaGarantia', sortable: false, align: 'left', width: '15%'},
+          {text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'left', width: '10%'},
+          {text: this.$t('lName'), value: 'nombre', sortable: false, align: 'left', width: '12%'},
+          {text: this.$t('lState'), value: 'estadoProyecto.nombre', sortable: false, align: 'left', width: '15%'},
+          {text: this.$t('lClient'), value: 'cliente.nombre', sortable: true, align: 'left', width: '15%'},
+          {text: this.$t('lRoleFilter2'), value: 'full_nameRC', sortable: false, align: 'left', width: '15%'},
+          {text: this.$t('lRoleFilter1'), value: 'full_nameRT', sortable: false, align: 'left', width: '15%'},
+          {text: this.$t('lStartDate'), value: 'fechaInicio', sortable: true, align: 'left', width: '15%'},
+          {text: this.$t('lEndDate'), value: 'fechaFin', sortable: true, align: 'left', width: '15%'},
+          {text: this.$t('lWarrantyDate'), value: 'fechaGarantia', sortable: false, align: 'left', width: '15%'},
 
       ],
       validatorsHeaders: [
@@ -1479,7 +1493,6 @@ export default {
     },
 
     saveWorkTeam() {
-
       this.workTeam = this.workTeamSelected
       this.proyectoDTO.equiposTrabajo = this.workTeam
       if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
@@ -1490,7 +1503,6 @@ export default {
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
         }
       }
-
       this.workTeamDialog = false
       this.workTeamSearch = ''
     },
@@ -1684,9 +1696,14 @@ export default {
     },
     save() {
       if(this.$route.params.id !== undefined){
+        this.dialogLoadSpinner = true
+        this.message = 'Procesando cambios en el proyecto'
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
+
+              this.dialogLoadSpinner = false
+
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
