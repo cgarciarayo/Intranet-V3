@@ -10,8 +10,7 @@
           elevation="4"
         >
           <v-card-title class="pb-0" v-for="(user, i) in user" :key="i">
-            {{ user.idCiaEmpleado }} - {{ user.nombre }}
-            {{ user.primerApellido }} {{ user.segundoApellido }}
+            {{ user.idCiaEmpleado }} - {{ user.nombre+' '+user.primerApellido+' '+user.segundoApellido }}
           </v-card-title>
           <v-card-title>
             <v-row class="mx-2">
@@ -30,14 +29,7 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaInicio"
-                      :rules="[
-                        rules.val.required,
-                        rules.val.notAfterCurrentDate,
-                        rules.val.notAfterOtherDate(
-                          fechaInicio + '-01',
-                          fechaFin + '-01'
-                        ),
-                      ]"
+                      :rules="[rules.val.required,rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly
@@ -50,6 +42,7 @@
                     v-model="fechaInicio"
                     type="month"
                     locale="es-ES"
+                    :max="nowDate"
                   >
                   </v-date-picker>
                 </v-menu>
@@ -69,10 +62,7 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaFin"
-                      :rules="[
-                        rules.val.required,
-                        rules.val.notAfterCurrentDate,
-                      ]"
+                      :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
                       :disabled="!fechaInicio"
@@ -127,7 +117,15 @@
               :loading-text="$t('lLoading')"
               :no-data-text="$t('tNoDataFound')"
               :footer-props="footerProps"
-            >
+            > 
+              <template v-slot:[`item.fechaInicio`]="{ item }">
+                {{ formatterDate(item.fechaInicio)}}
+              </template>
+
+              <template v-slot:[`item.fechaFin`]="{ item }">
+                {{ formatterDate(item.fechaFin)}}
+              </template>
+              
               <template v-slot:[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
@@ -160,6 +158,8 @@ export default {
     return {
       name: "IAsPasadas",
       //Rules of validation
+      nowDate: new Date().toISOString().slice(0,10),
+
       rules: {
         val: validations,
       },
@@ -182,7 +182,7 @@ export default {
         },
         {
           text: this.$t("lState"),
-          value: "estadoImputacion.nombre",
+          value: "estadoImputacion",
           align: "center",
           sortable: true,
           filterable: true,
@@ -251,7 +251,7 @@ export default {
         fechaInicio = this.fechaInicio + "-01";
       }
       if (this.fechaFin != "") {
-        fechaFin = this.fechaFin + "-01";
+        fechaFin = this.fechaFin + "-31";
       }
       let params = {
         fechaInicio: fechaInicio,
@@ -260,8 +260,7 @@ export default {
       };
 
       if (params.fechaInicio != "" && params.fechaFin != "") {
-        imputacionesActividadService
-          .getIAsEmpleadosEstados(params)
+        imputacionesActividadService.getIAsEmpleadosEstados(params)
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
@@ -310,6 +309,15 @@ export default {
         .catch((error) => {
           console.log(error);
         });
+    },
+
+    formatterDate(value){
+
+      let date = new Date(value)
+      let result = ( date.getDate() < 10 ? "0"+date.getDate() : date.getDate() ) + "/" +
+                   ( (date.getMonth()+1) < 10 ? "0"+(date.getMonth()+1) : (date.getMonth() + 1) ) + "/" + date.getFullYear()
+      return result
+
     },
     getUserLoggedIn() {
       empleadosService
