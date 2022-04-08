@@ -85,7 +85,7 @@
                 class="text-field-class"
                 outlined
               :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('tSelectEmployee')"
+              :label="$t('lEmployees')"
               :disabled="false"
               type="text"
               clearable
@@ -160,7 +160,7 @@
                 :items="item.activities"
                 item-text="nombre"
                 return-object
-                label="Selecciona la Actividad"
+                :label="$t('tSelectActivity')"
                 autowidth
                 :error="item.actividadNull"
                 @change="item.actividadNull = false"

@@ -77,7 +77,7 @@
                   md="4">
                 <v-text-field
                     :value="selectedIds.join(', ')"
-                    :label="$t('tSelectEmployee')"
+                    :label="$t('lEmployees')"
                     type="text"
 
                     readonly
@@ -103,7 +103,7 @@
                   >
                     <v-checkbox
                         v-model="desglose"
-                        :label="`Desglose de por días`"
+                        :label="$t('tDailyBreakdown')"
                     ></v-checkbox>
                   </v-container>
                 </template>

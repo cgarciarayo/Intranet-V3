@@ -100,7 +100,7 @@
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
+                  :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager()"
                   @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
@@ -126,7 +126,7 @@
                   :value="rTSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectRT')"
+                  :label="$t('lRoleFilter1')"
                   :disabled="rTDisabled"
                   @click="openDialogResponsablesTecnicos"
                   @click:clear="rTSelected=[]; rTSelectedIds=[]; empDisabled=false, manDisabled=false"
@@ -327,14 +327,14 @@ export default{
     headersManager() {
       let header = []
       let p = {
-        text: 'Cód. Emp.',
+        text: this.$t('lCode'),
         value: 'codEmp',
         width: '50',
         align: 'center',
       }
       header.push(p)
       let q = {
-        text: 'Empleado',
+        text: this.$t('lEmployee'),
         value: 'nombre',
         width: '100',
         align: 'center',
@@ -369,7 +369,7 @@ export default{
       let header = []
 
       let r = {
-        text: 'Proyecto',
+        text: this.$('lProject'),
         value: 'nombrePro',
         width: '100',
         align: 'center',
@@ -479,7 +479,7 @@ export default{
     searchStatusValidations(){
       if(this.$refs.form.validate()){
         this.loading = true
-        this.message = 'Realizando busqueda'
+        this.message = this.$t('lSearching')
 
         imputacionesActividadService.getStatusValidations(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {

@@ -12,12 +12,12 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                  label="Fecha Inicio"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  @change="toggleActiveFilters"
-                  :rules="[rules.required]"
+                    :label="$t('lStartDate')"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    type="month"
+                    @change="toggleActiveFilters"
+                    :rules="[rules.required]"
                 >
                 </v-text-field>
               </v-col>
@@ -25,13 +25,13 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                  label="Fecha Fin"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  :max="maxEndDate"
-                  type="month"
-                  @change="toggleActiveFilters"
-                  :rules="[rules.required]"
+                    :label="$t('lEndDate')"
+                    v-model="fechaFin"
+                    :min="fechaInicio"
+                    :max="maxEndDate"
+                    type="month"
+                    @change="toggleActiveFilters"
+                    :rules="[rules.required]"
                 >
                 </v-text-field>
               </v-col>
@@ -52,13 +52,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                label="Empleados"
-                v-model="employeesIdsCiaSelected"
-                :disabled="!activeFilters"
-                append-icon="mdi-magnify"
-                clearable
-                @click:append="assignIdsFromTextField(1)"
-                @click:clear="employeesIdsCiaSelected=[]"
+                  :label="$t('lEmployees')"
+                  v-model="employeesIdsCiaSelected"
+                  :disabled="!activeFilters"
+                  append-icon="mdi-magnify"
+                  clearable
+                  @click:append="assignIdsFromTextField(1)"
+                  @click:clear="employeesIdsCiaSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -66,13 +66,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                label="Proyectos"
-                v-model="projectsIdsSelected"
-                append-icon="mdi-magnify"
-                :disabled="!activeFilters"
-                @click:append="assignIdsFromTextField(2)"
-                clearable
-                @click:clear="projectsIdsSelected=[]"
+                  :label="$t('lProjects')"
+                  v-model="projectsIdsSelected"
+                  append-icon="mdi-magnify"
+                  :disabled="!activeFilters"
+                  @click:append="assignIdsFromTextField(2)"
+                  clearable
+                 @click:clear="projectsIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -80,12 +80,12 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                label="Unidades de Ejecución"
-                v-model="executionUnitsIdsSelected"
-                append-icon="mdi-magnify"
-                @click:append="assignIdsFromTextField(3)"
-                :disabled="!activeFilters"
-                clearable
+                  :label="$t('lEU')"
+                  v-model="executionUnitsIdsSelected"
+                  append-icon="mdi-magnify"
+                  @click:append="assignIdsFromTextField(3)"
+                  :disabled="!activeFilters"
+                  clearable
                 @click:clear="executionUnitsIdsSelected=[]"
               ></v-text-field>
             </v-col>
@@ -93,13 +93,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                label="Actividades"
-                v-model="activitiesIdsSelected"
-                append-icon="mdi-magnify"
-                @click:append="assignIdsFromTextField(4)"
-                :disabled="!withActivity"
-                clearable
-                @click:clear="activitiesIdsSelected=[]"
+                  :label="$t('lActivity')"
+                  v-model="activitiesIdsSelected"
+                  append-icon="mdi-magnify"
+                  @click:append="assignIdsFromTextField(4)"
+                  :disabled="!withActivity"
+                  clearable
+                  @click:clear="activitiesIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -123,11 +123,11 @@
               <v-text-field
                   outlined
                   class="text-field-class mr-6"
-                v-model="employeesSearch"
-                append-icon="mdi-magnify"
-                :label="$t('lFilter')"
-                single-line
-                hide-details
+                  v-model="employeesSearch"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilter')"
+                  single-line
+                  hide-details
               ></v-text-field>
               <v-spacer></v-spacer>
               <v-spacer></v-spacer>

@@ -261,6 +261,9 @@
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
         >
+          <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
 
           <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
               {{ item.rentabilidadMinimaObjetivo + '%'}}
@@ -614,6 +617,12 @@ export default {
       if (estado === 'Baja') return 'red'
       else if (estado === 'Media') return 'yellow'
       else return 'green'
+    },
+    
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
     },
   },
   computed: {

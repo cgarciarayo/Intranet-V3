@@ -13,7 +13,7 @@
             <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
           </v-row>
           <v-row>
-            <v-col cols="auto"><h3>Período: </h3></v-col>
+            <v-col cols="auto"><h3>{{ $t('lPeriod')}}: </h3></v-col>
             <v-col cols="auto" class="pl-0">
               <label class="pt-2">{{ (this.fechasAnterior[0]).split('-')[2] + " " +
             this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
@@ -78,7 +78,7 @@
                         :items="item.activities"
                         item-text="nombre"
                         return-object
-                        label="Selecciona la Actividad"
+                        :label="$t('lSelect')"
                         autowidth
                         :error="item.actividadNull"
                         @change="item.actividadNull = false"
@@ -280,7 +280,7 @@
                       :item-disabled="activitiesDisabled"
                       item-text="nombre"
                       return-object
-                      label="Selecciona la Actividad"
+                      :label="$t('lSelect')"
                       autowidth
                       :error="item.actividadNull"
                       @change="item.actividadNull = false"

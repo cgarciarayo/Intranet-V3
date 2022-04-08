@@ -93,7 +93,7 @@
               >
               <v-text-field
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   :rules="rules.maxlength10Inclusive"
                   type="text"
 

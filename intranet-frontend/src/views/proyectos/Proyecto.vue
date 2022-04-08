@@ -824,7 +824,7 @@
                                         <v-file-input
                                             @change="getFileName"
                                             multiple
-                                            label="Archivo"
+                                            :label="$t('lFile')"
                                         ></v-file-input>
                                       </v-col>
                                       <v-col cols="12" md="6">
@@ -946,7 +946,7 @@
                                     <v-file-input
                                         @change="getFileName"
                                         multiple
-                                        label="Archivo"
+                                        :label="$t('lFile')"
                                     ></v-file-input>
                                   </v-container>
                                 </v-card-text>

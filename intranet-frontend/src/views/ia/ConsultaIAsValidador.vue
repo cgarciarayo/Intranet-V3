@@ -511,7 +511,7 @@ export default {
       }
       header.push(a)
       let s = {
-        text: this.$t('htotal'),
+        text: this.$t('hTotal'),
         value: 'total',
         width: '80',
         align: 'center',

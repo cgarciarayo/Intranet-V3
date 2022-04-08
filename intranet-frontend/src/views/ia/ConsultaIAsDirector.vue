@@ -96,7 +96,7 @@
                   outlined
                   class="text-field-class"
                 :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('tSelectEmployee')"
+                :label="$t('lEmployees')"
                 :disabled="empDisabled"
                 type="text"
                 clearable
@@ -136,7 +136,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectManagers')"
+                :label="$t('lManagers')"
                 :disabled="manDisabled"
                 @click="openDialogManager()"
                 @click:clear="
@@ -172,7 +172,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectRT')"
+                :label="$t('lRoleFilter1')"
                 :disabled="rTDisabled"
                 @click="dialogRTSelector = true"
                 @click:clear="
@@ -204,7 +204,7 @@
                   outlined
                   class="text-field-class"
                 :value="unidadesEjecucionSelectedIds"
-                :label="$t('tSelectExecutionUnit')"
+                :label="$t('lEU')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"

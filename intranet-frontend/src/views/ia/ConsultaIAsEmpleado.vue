@@ -101,7 +101,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectProject')"
+                :label="$t('lProject')"
                 :disabled="projectDisabled"
                 @click="dialogProyectoSelector = true"
                 @click:clear="
@@ -134,7 +134,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectExecutionUnit')"
+                :label="$t('lEU')"
                 :disabled="executionUnitDisabled"
                 @click="dialogExecutionUnitSelector = true"
                 @click:clear="

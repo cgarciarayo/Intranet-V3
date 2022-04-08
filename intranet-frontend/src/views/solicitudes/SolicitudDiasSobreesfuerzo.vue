@@ -16,7 +16,7 @@
                       md="5">
                     <v-text-field
                         :value="selectedIds.join(', ')"
-                        :label="$t('tSelectEmployee')"
+                        :label="$t('lEmployee')"
                         type="text" clearable
                         readonly
                         append-icon="mdi-magnify"
@@ -42,7 +42,7 @@
                         type="text"
                         clearable
                         append-icon="mdi-magnify"
-                        :label="$t('tSelectProject')"
+                        :label="$t('lProject')"
                         :disabled="false"
                         @click="dialogProyectoSelector = true"
                         @click:clear="
@@ -67,7 +67,7 @@
                   >
                         <v-text-field
                             type="number"
-                            label="Número de dias"
+                            :label="$t('lNumberOfDays')"
                             step="any"
                             min="0"
                             ref="input"

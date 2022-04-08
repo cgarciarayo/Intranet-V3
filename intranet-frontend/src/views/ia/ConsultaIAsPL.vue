@@ -98,7 +98,7 @@
                   :value="empleadosIdsYNombres.join(', ')"
                   outlined
                   class="text-field-class"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
@@ -130,7 +130,7 @@
                   :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectProject')"
+                  :label="$t('lProjects')"
                   :disabled="projectDisabled"
                   @click="dialogProyectoSelector = true"
                   @click:clear="selectedProjects=[]; selectedProjectsIds=[]; projectDisabled=false"
@@ -158,7 +158,7 @@
                   :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectExecutionUnit')"
+                  :label="$t('lEU')"
                   :disabled="executionUnitDisabled"
                   @click="dialogUnidadEjecucionSelector = true"
                   @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"

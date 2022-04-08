@@ -226,7 +226,7 @@
                     :items="empleadosTW"
                     item-value="empleado.idCiaEmpleado"
                     :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
-                    label="Seleccionar empleado"
+                    :label="$t('lEmployee')"
                     persistent-hint
                     return-object
                     :clearable=true

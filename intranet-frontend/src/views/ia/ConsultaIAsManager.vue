@@ -92,7 +92,7 @@
                 outlined
                 class="text-field-class"
               :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('tSelectEmployee')"
+              :label="$t('lEmployees')"
               :disabled="false"
               type="text"
               clearable
@@ -128,7 +128,7 @@
               type="text"
               clearable
               append-icon="mdi-magnify"
-              :label="$t('tSelectProject')"
+              :label="$t('lProject')"
               :disabled="false"
               @click="dialogProyectoSelector = true"
               @click:clear="
@@ -159,7 +159,7 @@
               type="text"
               clearable
               append-icon="mdi-magnify"
-              :label="$t('tSelectExecutionUnit')"
+              :label="$t('lEU')"
               @click="dialogEUSelector = true"
               @click:clear="
                 unidadesEjecucionSelected = [];

@@ -74,7 +74,7 @@
              class="text-field-class ml-3"
              v-model="search"
              append-icon="mdi-magnify"
-             label="Buscar"
+             :label="$t('ttSearch')"
              single-line
              hide-details
          ></v-text-field>
@@ -89,7 +89,7 @@
              :items="estadosNecesarios"
              :item-text="item => item.nombre"
              return-object
-             label="Estados"
+             :label="$t('lState')"
              autowidth
          ></v-select>
 

@@ -113,7 +113,7 @@
                   outlined
 
                 :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('tSelectEmployee')"
+                :label="$t('lEmployees')"
                 :disabled="empDisabled"
                 type="text"
                 clearable
@@ -156,7 +156,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectManagers')"
+                :label="$t('lManagers')"
                 :disabled="manDisabled"
                 @click="
                   openDialogManager();
@@ -191,7 +191,7 @@
                   class="text-field-class"
                   outlined
                   :value="rTSelectedIds"
-                  :label="$t('tSelectRT')"
+                  :label="$t('lRoleFilter1')"
                   :disabled="rTDisabled"
                   @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
                   @click:clear="rTSelected=[]; rTSelectedIds=[];"
@@ -225,7 +225,7 @@
                   :items="estadosImputaciones"
                   :disabled="manDisabled"
                   v-model="estadoSelected"
-                  label="Estado"
+                  :label="$t('lState')"
               ></v-select>
             </v-col>
           </v-row>

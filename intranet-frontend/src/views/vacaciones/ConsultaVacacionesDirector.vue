@@ -101,7 +101,7 @@
                   outlined
                   class="text-field-class"
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"

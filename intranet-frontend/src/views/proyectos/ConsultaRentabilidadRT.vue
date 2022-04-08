@@ -185,7 +185,10 @@
             :footer-props="footerProps"
             mobile-breakpoint="1000"
         >
-
+          <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
+          
           <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
               {{ item.rentabilidadMinimaObjetivo + '%'}}
           </template>
@@ -463,6 +466,12 @@ export default {
       if (estado === 'Baja') return 'red'
       else if (estado === 'Media') return 'yellow'
       else return 'green'
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
     },
 
     getId(){

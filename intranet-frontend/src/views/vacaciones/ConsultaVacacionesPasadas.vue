@@ -21,7 +21,7 @@
                   outlined
                   class="text-field-class"
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
@@ -52,7 +52,7 @@
                   :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
+                  :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager"
                   @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"

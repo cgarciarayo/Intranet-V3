@@ -49,7 +49,7 @@
                     <v-col cols="5">
                       <v-text-field
                           :value="selectedId"
-                          :label="$t('tSelectEmployee')"
+                          :label="$t('lEmployees')"
                           type="text"
                           readonly
                           append-icon="mdi-magnify"

@@ -159,7 +159,7 @@
                 outlined
                   v-model="search"
                   append-icon="mdi-magnify"
-                  label="Buscar por nombre o código"
+                  :label="$t('ttSearchByNameOrCode')"
                   single-line
                   hide-details
                 ></v-text-field>
