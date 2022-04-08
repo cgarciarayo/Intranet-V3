@@ -27,6 +27,9 @@ const messages = {
     lDaysNumber: 'Nº Días',
     lAll: 'Todas',
     lFile: 'Archivo',
+    lGood: 'Buena',
+    lMedium: 'Media',
+    lLow: 'Baja',
     lAlphaNumeric: 'Valor Numérico o Texto Requerido',
     lArea: 'Area',
     lAssignAlert:'Asignación completada correctamente',
@@ -353,6 +356,11 @@ const messages = {
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleIntensive: 'Jornada Intensiva',
     lWorkingScheduleReduced: 'Jornada Reducida',
+    // ====== COST EFFICENTS LEYENDS ===
+    lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
+    lMediumRent: 'Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
+    lLowRent: 'Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20% ',
+
     // ====== TITLES ======
     tAccessCPDOnlyMadrid:'El acceso al CPD solo está disponible para la oficina de Madrid',
     tAccessAlmacenOnlyMadrid:'El acceso al almacen solo está disponible para la oficina de Madrid',
@@ -590,6 +598,7 @@ const messages = {
     ttSearchByNameOrCode: 'Buscar por nombre o código',
     tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado ' +
     'y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
+    tMessageCard: '*Esta tarjeta sólo dará acceso a la oficina durante el día de hoy',
     tNote: '*NOTA',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre Completo',

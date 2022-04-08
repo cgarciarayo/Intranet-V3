@@ -17,6 +17,9 @@ const messages = {
     lAccountNumber: 'Account Number',
     lDaysNumber: 'Number Days',
     lAll: 'All',
+    lGood: 'Good',
+    lMedium: 'Medium',
+    lLow: 'Low',
     lFile: 'File',
     lAlphaNumeric: 'Text or numeric value required',
     lArea: 'Area',
@@ -334,6 +337,10 @@ const messages = {
     lWorkingScheduleNormal: 'Normal Working Schedule',
     lWorkingScheduleIntensive: 'Intensive Working Schedule',
     lWorkingScheduleReduced: 'Reduced Working Schedule',
+    // ====== COST EFFICENTS LEYENDS ===
+    lGoodRent: 'Current - Final Yield >= %Initial Yield Offer - %Initial Yield Offer*10% ',
+    lMediumRent: 'Current - Final Yield < % Initial Yield Offer - % Initial Yield Offer*10% ',
+    lLowRent: 'Current - Final Yield <= %Initial Yield Offer - %Initial Yield Offer*20% ',
     // ====== TITLES ======
     tAccessCPDOnlyMadrid:'Access to the DPC is only available for the Madrid office',
     tAccessAlmacenOnlyMadrid:'Access to the warehouse is only available for the Madrid office',

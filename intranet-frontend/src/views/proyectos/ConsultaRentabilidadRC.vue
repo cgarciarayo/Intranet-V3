@@ -269,7 +269,7 @@
         <v-card>
           <v-card-title>
           <div class="mt-5 pl-5">
-            <h1>{{ $t('tLegendProfitabilityProject') }}</h1>
+            <h2>{{ $t('tLegendProfitabilityProject') }}</h2>
           </div>
           </v-card-title>
           <v-card-text>
@@ -348,9 +348,9 @@ export default {
         { text: this.$t('lName'), value: 'significado', align: 'left', width: '40%' },
       ],
       itemsLeyenda:[
-        {estado: 'Buena', significado: 'Rentabilidad Actual-Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Media', significado: 'Rentabilidad Actual-Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Baja', significado: 'Rentabilidad Actual-Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20%'},
+        {estado: this.$t('lGood'), significado: this.$t('lGoodRent')},
+        {estado: this.$t('lMedium'), significado: this.$t('lMediumRent')},
+        {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
       //Dialogs
       dialogInfoLeyendaEstado: false,
