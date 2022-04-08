@@ -473,7 +473,6 @@ export default {
     },
 
     openDialogManager(){
-      this.getResponsablesTecnicos()
       this.dialogManagerSelector=true
     },
 
@@ -635,6 +634,9 @@ export default {
       
       return lista;
     }
+  },
+  mounted() {
+    this.getResponsablesTecnicos()
   }
 }
 </script>
