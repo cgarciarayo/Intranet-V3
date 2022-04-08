@@ -153,6 +153,7 @@
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
+import {i18n} from "@/plugins/i18n";
 
 export default {
   data() {
@@ -282,6 +283,7 @@ export default {
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
+              item.pageTitle = i18n.t('tIAsPasadas')
               item.controlVista = 1;
               item.nombre =
                 this.user[0].nombre +

@@ -126,12 +126,12 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = "/ia/save-ia", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, Integer controlVista) throws IntranetException {
+    public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
-
+log.info(controlVista);
         log.info("[{}] {} - Save IA", userLogin, RequestMethod.POST);
 
         if (userLogin == null) {

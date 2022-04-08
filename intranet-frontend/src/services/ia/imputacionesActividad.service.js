@@ -78,12 +78,12 @@ function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado) {
   })
 }
 
-function saveIA(imputacionActividad, iasPasadas) {
+function saveIA(imputacionActividad, controlVista) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/save-ia',
     params: {
-      iasPasadas: iasPasadas
+      controlVista: controlVista
     },
     data: imputacionActividad,
     headers: {

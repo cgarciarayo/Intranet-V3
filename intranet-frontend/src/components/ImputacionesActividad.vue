@@ -588,7 +588,12 @@ export default {
                 this.$t("tSaveIA"),
                 this.$t("lSaveIA")
               );
-              this.$router.push("iasPasadas");
+              if (this.selectedIA.controlVista == 1) {
+                this.$router.push("iasPasadas")
+              }
+              else {
+                this.$router.push("administracion");
+              }
             })
             .catch((error) => {
               gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));

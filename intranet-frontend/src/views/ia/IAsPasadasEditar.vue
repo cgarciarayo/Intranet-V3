@@ -1,10 +1,10 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
+      <h2>{{ this.selectedUser.pageTitle }}</h2>
     </div>
     <v-card
-      v-if="this.pageTitle === 'IAs Pasadas'"
+      v-if="this.pageTitle === $t('tIAsPasadas')"
       class="ma-5"
       title
       elevation="4"
@@ -20,7 +20,6 @@
 </template>
 <script>
 import ImputacionesActividad from "@/components/ImputacionesActividad";
-
 export default {
   components: {
     ImputacionesActividad,

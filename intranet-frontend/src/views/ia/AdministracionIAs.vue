@@ -111,6 +111,7 @@
 <script>
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import {i18n} from "@/plugins/i18n";
 
 export default {
   data() {
@@ -224,6 +225,7 @@ export default {
 
       for (let i = 0; i < this.itemsIAs.length; i++) {
         let data = {
+          pageTitle: i18n.t('tIAsAdmin'),
           idCiaEmpleado: this.itemsIAs[i].empleados.idCiaEmpleado,
           nombre:
             this.itemsIAs[i].empleados.nombre +
