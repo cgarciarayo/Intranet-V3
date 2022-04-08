@@ -367,6 +367,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             IAPorSemanaDTO iaPorSemanaDTO = new IAPorSemanaDTO();
             IaPeriodoImputaciones periodoImputaciones =
                     periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
+            if (periodoImputaciones == null) {
+                return null;
+            }
             iaPorSemanaDTO.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
             iaPorSemanaDTO.setEstadoImputacion(periodoImputaciones.getEstadoImputacion());
 
