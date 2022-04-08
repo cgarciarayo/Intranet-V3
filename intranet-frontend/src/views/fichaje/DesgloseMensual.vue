@@ -98,7 +98,7 @@
             </v-row>
             <!-- Boton de buscar-->
             <v-btn
-                class="px-3 ma-3"
+                class="ma-3"
                 right
                 :loading="loading"
                 @click="searchHorasTotales"
@@ -109,7 +109,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
-                    class="px-3 ma-3"
+                    class=" ma-3"
                     right
                     :loading="loadingExcel"
                     @click="confirmExport"

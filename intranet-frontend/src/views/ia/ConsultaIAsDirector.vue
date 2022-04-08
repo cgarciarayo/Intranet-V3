@@ -203,8 +203,9 @@
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12"
+                sm="6"
+                md="4">
               <v-text-field
                   outlined
                   class="text-field-class"
@@ -234,32 +235,33 @@
               >
               </UnidadesEjecucionSelector>
             </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchIAs"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                class="ma-3"
-                right
-                :loading="dialogLoadSpinner"
-                @click="confirmExport"
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
-              >
-            </template>
-            <span>{{ $t("ttExcelExport") }}</span>
-          </v-tooltip>
+                <!-- Botones de buscar y exportar-->
+                <v-btn
+                    class=" ma-3"
+                    @click="searchIAs"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{$t('bSearch')}}</v-btn>
+
+                <v-tooltip top>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        class="ma-3"
+                        :loading="dialogLoadSpinner"
+                        @click="confirmExport"
+                        v-bind="attrs"
+                        v-on="on"
+                        color="primary"
+                        :disabled="!fechaFin || !fechaInicio"
+                    >{{ $t("bExport") }}</v-btn
+                    >
+                  </template>
+                  <span>{{ $t("ttExcelExport") }}</span>
+                </v-tooltip>
+
+          </v-row>
+
         </v-card-title>
       </v-card>
     </v-form>

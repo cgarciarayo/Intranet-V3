@@ -163,7 +163,7 @@
             <!-- Botones de buscar y exportar-->
             <v-col cols="12" >
               <v-btn
-                  class="px-3 ma-3"
+                  class=" ma-3"
                   right
                   @click="searchVacations"
                   color="primary"
@@ -172,7 +172,7 @@
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                      class="px-3 ma-3"
+                      class=" ma-3"
                       right
                       @click="confirmExport"
                       v-bind="attrs"

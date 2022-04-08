@@ -16,7 +16,6 @@
                             append-icon="mdi-magnify"
                             :label="$t('lRoleFilterByEU')"
                             @click="dialogEUSelector=true"
-
                             @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
               ></v-text-field>
               <UnidadesEjecucionSelector
@@ -83,49 +82,382 @@
                 >
                 </empleado-selector>
               </v-col>
-
-
-                <v-checkbox
-                    v-model="filterActive"
-                    class="mb-6"
-                    hide-details
-                    :label="$t('lSeeActives2')"
-                    @change="toggleFilterCheckbox"
-                ></v-checkbox>
+              <v-col cols=12 sm="6" md="3">
+                <v-text-field v-model="searchVariableByCode" outlined class="text-field-class mt-4" type="text" clearable
+                              :label="'Filtrar por '+headers[0].text " append-icon="mdi-magnify">
+                </v-text-field>
+              </v-col>
 
 
 
+          <v-col cols=12 sm="6" md="3">
+            <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text" clearable
+                          :label="'Filtrar por '+headers[1].text" append-icon="mdi-magnify">
+
+            </v-text-field>
+          </v-col>
+
+
+          <v-col cols=12 sm="6" md="3">
+            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class" type="text" clearable
+                          :label="'Filtrar por '+headers[2].text " append-icon="mdi-magnify">
+            </v-text-field>
+
+            <proyecto-selector
+                :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                :proyecto-selected.sync="proyectosPadreSelectedModal"
+                :proyectosList.sync="proyectosPadreList"
+                @cancel="dialogProyectoSelector=false"
+                @save="saveProyectoSelector"
+                :singleSelection="false"
+
+            />
+          </v-col>
+
+          <v-col cols=12 sm="6" md="3">
+            <v-autocomplete  outlined
+                             class="text-field-class v-selector-class"
+                v-model="estadosSelected" type="text" clearable
+                            :items="estadosProyecto"
+                            multiple
+                            item-text="nombre"
+                            item-value="idEstadoProyecto"
+                            :label="$t('lState')">
+
+            </v-autocomplete>
+          </v-col>
+
+          <v-col cols=12 sm="6" md="3">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                :value="clientesSelectedFilter"
+                @click="dialogListaClientes=true"
+                readonly
+                clearable
+                :label="'Filtrar por '+headers[7].text"
+                @click:clear="clientesSelectedFilter=[];clientesSelectedModal=[]"
+                append-icon="mdi-magnify"
+            >
+            </v-text-field>
+            <ClientesSelectorWithFrontPagination
+                :dialogListaClientes.sync="dialogListaClientes"
+                :clientSelected.sync="clientesSelectedModal"
+                :clientesList.sync="clientesAll"
+                :singleSelect="false"
+                :only-clients-of-active-projects="filterActive"
+                @cancel="dialogListaClientes = false"
+                @save="saveClienteSelector"
+                class="elevation-2"
+            />
+
+          </v-col>
+
+          <v-col cols="12" sm="12" md="7" xl="9">
+            <v-row>
+          <v-col cols="12" sm="4" md="4">
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarStartDateStartActive"
+                ref="menuStartDateStart"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                :return-value.sync="filterStartDateDesde"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterStartDateDesdeFormatted" readonly clearable
+                              :label="headers[3].text  + ' ' + $t('lFrom') "
+                              v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''"
+                              >
+
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarStartDateStartActive"
+                  v-model="filterStartDateDesde"
+                  :max="filterStartDateHasta"
+                  no-title
+                  width="300"
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
                 <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarStartDateStartActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuStartDateStart.save(filterStartDateDesde)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarStartDateEndActive"
+                ref="menuStartDateEnd"
+                :close-on-content-click="false"
+                :return-value.sync="filterStartDateHasta"
+                transition="scale-transition"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterStartDateHastaFormatted" readonly clearable
+                              :label="headers[3].text  + ' ' + $t('lTo') "
+                              v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarStartDateEndActive"
+                  v-model="filterStartDateHasta"
+                  :min="filterStartDateDesde"
+                  width="300"
+                  no-title
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarStartDateEndActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuStartDateEnd.save(filterStartDateHasta)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
 
 
-                <div class="mb-2">
-                  <v-spacer></v-spacer>
+
+
+          </v-col>
+
+          <v-col cols="12" sm="4" md="4">
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarEndDateStartActive"
+                ref="menuEndDateStart"
+                :close-on-content-click="false"
+                :return-value.sync="filterEndDateDesde"
+                transition="scale-transition"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterEndDateDesdeFormatted" readonly clearable
+                              :label="headers[4].text  + ' ' + $t('lFrom') "
+                              v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
+
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarEndDateStartActive"
+                  v-model="filterEndDateDesde"
+                  :max="filterEndDateHasta"
+                  no-title
+                  width="300"
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarEndDateStartActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuEndDateStart.save(filterEndDateDesde)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarEndDateEndActive"
+                ref="menuEndDateEnd"
+                :close-on-content-click="false"
+                :return-value.sync="filterEndDateHasta"
+                transition="scale-transition"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterEndDateHastaFormatted" readonly clearable
+                              :label="headers[4].text  + ' ' + $t('lTo') "
+                              v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
+
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarEndDateEndActive"
+                  v-model="filterEndDateHasta"
+                  :min="filterEndDateDesde"
+                  no-title
+                  width="300"
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarEndDateEndActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuEndDateEnd.save(filterEndDateHasta)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+
+          <v-col cols="12" sm="4" md="4">
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarWarrantyDateStartActive"
+                ref="menuWarrantyDateStart"
+                :close-on-content-click="false"
+                transition="scale-transition"
+                :return-value.sync="filterWarrantyDateDesde"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterWarrantyDateDesdeFormatted" readonly clearable
+                              :label="headers[5].text  + ' ' + $t('lFrom') "
+                              v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''">
+
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarWarrantyDateStartActive"
+                  v-model="filterWarrantyDateDesde"
+                  :max="filterWarrantyDateHasta"
+                  no-title
+                  width="300"
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarWarrantyDateStartActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuWarrantyDateStart.save(filterWarrantyDateDesde)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+
+            <v-menu
+                class="px-4 ma-4"
+                v-model="calendarWarrantyDateEndActive"
+                ref="menuWarrantyDateEnd"
+                :close-on-content-click="false"
+                :return-value.sync="filterWarrantyDateHasta"
+                transition="scale-transition"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class"
+                              append-icon="mdi-calendar-month-outline" :value="filterWarrantyDateHastaFormatted"
+                               clearable
+                              :label="headers[5].text  + ' ' + $t('lTo') "
+                              v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''">
+                </v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="calendarWarrantyDateEndActive"
+                  v-model="filterWarrantyDateHasta"
+                  :min="filterWarrantyDateDesde"
+                  width="300"
+                  no-title
+                  locale="es-ES"
+                  first-day-of-week="1"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="calendarWarrantyDateEndActive = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuWarrantyDateEnd.save(filterWarrantyDateHasta)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+
+          </v-col>
+          </v-row>
+          </v-col>
+
+
+
+
+
+
+
+          <v-col cols="12" sm="6" md="3" lg="3" xl="2">
+          <div >
+            <div class="ml-7">
+          <v-switch v-model="filterEquipoTrabajo"
+            hide-details
+            :label="$t('tWorkTeam')">
+          </v-switch>
+            </div>
+
+            <div class="ml-7">
+          <v-switch v-model="filterOferta"
+                    hide-details
+                    :label="$t('lOffer')">
+          </v-switch>
+            </div>
+
+            <div class="ml-7">
+            <v-switch v-model="filterPedido"
+                      hide-details
+                      :label="$t('lOrder')">
+            </v-switch>
+            </div>
+
+            <div class="ml-7">
+
+          <v-checkbox
+              v-model="filterActive"
+              hide-details
+              :label="$t('lSeeActives2')"
+              @change="toggleFilterCheckbox"
+          ></v-checkbox>
+            </div>
+           </div>
+          </v-col>
+
+
+
+
+
+          <v-col cols="2" md="2" lg="2" xl="1">
+            <v-col lg="8" class="justify-end" >
+            <div class="flex-column justify-end" >
+              <v-btn
+                  class="ma-3 class-button-equal"
+                  hide-details
+                  color="primary"
+                  @click="clickSearchButton"
+              >{{ $t('bSearch') }}
+              </v-btn>
+              <v-btn
+                  class="ma-3 class-button-equal"
+                  hide-details
+                  color="primary"
+                  @click="addItem()"
+              >{{ $t('bAdd') }}
+              </v-btn>
+
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+
                   <v-btn
 
-                      hide-details
+                      class="ma-3 class-button-equal"
+                      right
+                      :loading="loadingExcel"
+                      @click="confirmExport"
+                      v-bind="attrs"
+                      v-on="on"
                       color="primary"
-                      @click="addItem()"
-                  >{{ $t('bAdd') }}
+                  >{{ $t('bExport') }}
                   </v-btn>
 
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
+            </div>
+            </v-col>
+          </v-col>
 
-                      <v-btn
-                          class=" ma-3"
-                          right
-                          :loading="loadingExcel"
-                          @click="confirmExport"
-                          v-bind="attrs"
-                          v-on="on"
-                          color="primary"
-                      >{{ $t('bExport') }}
-                      </v-btn>
 
-                    </template>
-                    <span>{{$t('ttExcelExport')}}</span>
-                  </v-tooltip>
-                </div>
+
+
+
 
 
 
@@ -156,321 +488,6 @@
             @update:sort-by="this.getProjects"
             @update:sort-desc="this.getProjects">
 
-          <!--  Filtros      -->
-          <template v-slot:body.prepend v-if="filterMultiStatus">
-            <tr>
-<!--              Filtro por codigo-->
-              <td :width="headers[0].width" style="white-space: nowrap; overflow: hidden;">
-                <v-text-field v-model="searchVariableByCode" type="text" clearable
-                              :hint="'Filtrar por '+headers[0].text ">
-                  <template v-slot:label>
-                    <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
-                  </template>
-                </v-text-field>
-              </td>
-<!--              Filtro por nombre-->
-              <td :width="headers[1].width" style="white-space: nowrap; overflow: hidden;">
-                <v-text-field v-model="searchVariableByName" type="text" clearable
-                              :hint="'Filtrar por '+headers[1].text">
-                  <template v-slot:label>
-                    <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
-                  </template>
-                </v-text-field>
-              </td>
-<!--              Filtro por código padre-->
-              <td :width="headers[2].width" style="white-space: nowrap; overflow: hidden;">
-                <v-text-field v-model="proyectosPadreSelectedFilter" type="text" clearable
-                              :hint="'Filtrar por '+headers[2].text ">
-                  <template v-slot:label>
-                    <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
-                  </template>
-                </v-text-field>
-                <proyecto-selector
-                    :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                    :proyecto-selected.sync="proyectosPadreSelectedModal"
-                    :proyectosList.sync="proyectosPadreList"
-                    @cancel="dialogProyectoSelector=false"
-                    @save="saveProyectoSelector"
-                    :singleSelection="false"
-
-                />
-              </td>
-
-<!--              Filtro por fecha de inicio (va por rango)-->
-              <td :width="headers[3].width" style="white-space: nowrap; overflow: hidden;">
-
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarStartDateStartActive"
-                    ref="menuStartDateStart"
-                    :close-on-content-click="false"
-                    transition="scale-transition"
-                    :return-value.sync="filterStartDateDesde"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterStartDateDesdeFormatted" readonly clearable
-                                  :hint="headers[3].text  + ' ' + $t('lFrom') "
-                                  :placeholder="$t('lFrom')"
-                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarStartDateStartActive"
-                      v-model="filterStartDateDesde"
-                      :max="filterStartDateHasta"
-                      no-title
-                      width="300"
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarStartDateStartActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuStartDateStart.save(filterStartDateDesde)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarStartDateEndActive"
-                    ref="menuStartDateEnd"
-                    :close-on-content-click="false"
-                    :return-value.sync="filterStartDateHasta"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterStartDateHastaFormatted" readonly clearable
-                                  :hint="headers[3].text  + ' ' + $t('lTo') "
-                                  :placeholder="$t('lTo')"
-                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarStartDateEndActive"
-                      v-model="filterStartDateHasta"
-                      :min="filterStartDateDesde"
-                      width="300"
-                      no-title
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarStartDateEndActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuStartDateEnd.save(filterStartDateHasta)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-
-              </td>
-<!--              Filtro por fecha fin (va por rango)-->
-              <td :width="headers[4].width" style="white-space: nowrap; overflow: hidden;">
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarEndDateStartActive"
-                    ref="menuEndDateStart"
-                    :close-on-content-click="false"
-                    :return-value.sync="filterEndDateDesde"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterEndDateDesdeFormatted" readonly clearable
-                                  :hint="headers[4].text  + ' ' + $t('lFrom') "
-                                  :placeholder="$t('lFrom') "
-                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarEndDateStartActive"
-                      v-model="filterEndDateDesde"
-                      :max="filterEndDateHasta"
-                      no-title
-                      width="300"
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarEndDateStartActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuEndDateStart.save(filterEndDateDesde)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarEndDateEndActive"
-                    ref="menuEndDateEnd"
-                    :close-on-content-click="false"
-                    :return-value.sync="filterEndDateHasta"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterEndDateHastaFormatted" readonly clearable
-                                  :hint="headers[4].text  + ' ' + $t('lTo') "
-                                  :placeholder="$t('lTo')"
-                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarEndDateEndActive"
-                      v-model="filterEndDateHasta"
-                      :min="filterEndDateDesde"
-                      no-title
-                      width="300"
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarEndDateEndActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuEndDateEnd.save(filterEndDateHasta)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-              </td>
-              <!--Filtro por fecha de garantía por rango-->
-              <td :width="headers[5].width">
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarWarrantyDateStartActive"
-                    ref="menuWarrantyDateStart"
-                    :close-on-content-click="false"
-                    transition="scale-transition"
-                    :return-value.sync="filterWarrantyDateDesde"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterWarrantyDateDesdeFormatted" readonly clearable
-                                  :hint="headers[5].text  + ' ' + $t('lFrom') "
-                                  :placeholder="$t('lFrom')"
-                                  v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarWarrantyDateStartActive"
-                      v-model="filterWarrantyDateDesde"
-                      :max="filterWarrantyDateHasta"
-                      no-title
-                      width="300"
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarWarrantyDateStartActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuWarrantyDateStart.save(filterWarrantyDateDesde)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-
-                <v-menu
-                    class="px-4 ma-4"
-                    v-model="calendarWarrantyDateEndActive"
-                    ref="menuWarrantyDateEnd"
-                    :close-on-content-click="false"
-                    :return-value.sync="filterWarrantyDateHasta"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterWarrantyDateHastaFormatted" readonly clearable
-                                  :hint="headers[5].text  + ' ' + $t('lTo') "
-                                  :placeholder="$t('lTo')"
-                                  v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''">
-                      <template v-slot:label>
-                        <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
-                      </template>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker
-                      v-if="calendarWarrantyDateEndActive"
-                      v-model="filterWarrantyDateHasta"
-                      :min="filterWarrantyDateDesde"
-                      width="300"
-                      no-title
-                      locale="es-ES"
-                      first-day-of-week="1"
-                  >
-                    <v-spacer></v-spacer>
-                    <v-btn text color="primary" @click="calendarWarrantyDateEndActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuWarrantyDateEnd.save(filterWarrantyDateHasta)">{{ $t('bSave') }}</v-btn>
-                  </v-date-picker>
-                </v-menu>
-              </td>
-<!--              Filtro por estado de proyecto-->
-              <td :width="headers[6].width" style="white-space: nowrap; overflow: hidden;">
-                <v-autocomplete v-model="estadosSelected" type="text" clearable
-                                :items="estadosProyecto"
-                                multiple
-                                item-text="nombre"
-                                item-value="idEstadoProyecto">
-                  <template v-slot:label>
-                    <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
-                  </template>
-                </v-autocomplete>
-              </td>
-<!--          Filtro por clientes-->
-              <td :width="headers[7].width" style="white-space: nowrap; overflow: hidden;">
-                <v-text-field
-                    :value="clientesSelectedFilter"
-                    @click="dialogListaClientes=true"
-                    readonly
-                    clearable
-                    :hint="'Filtrar por '+headers[7].text"
-                    @click:clear="clientesSelectedFilter=[];clientesSelectedModal=[]"
-                >
-                  <template v-slot:label>
-                    <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
-                  </template>
-                </v-text-field>
-                <ClientesSelectorWithFrontPagination
-                    :dialogListaClientes.sync="dialogListaClientes"
-                    :clientSelected.sync="clientesSelectedModal"
-                    :clientesList.sync="clientesAll"
-                    :singleSelect="false"
-                    :only-clients-of-active-projects="filterActive"
-                    @cancel="dialogListaClientes = false"
-                    @save="saveClienteSelector"
-                    class="elevation-2"
-                />
-              </td>
-<!--              Filtro por equipo vacío -->
-              <td :width="headers[8].width">
-                <v-switch v-model="filterEquipoTrabajo">
-                </v-switch>
-              </td>
-              <!--Filtro por oferta vacío -->
-              <td :width="headers[9].width">
-                <v-switch v-model="filterOferta">
-                </v-switch>
-              </td>
-              <!--Filtro por pedido vacío -->
-              <td :width="headers[10].width">
-                <v-switch v-model="filterPedido">
-                </v-switch>
-              </td>
-              <!-- Columna de acciones con un boton para buscar -->
-              <td :width="headers[11].width" style="text-align: center; padding-right: 30px">
-                <v-btn
-                    hide-details
-                    color="primary"
-                    @click="clickSearchButton"
-                >{{ $t('bSearch') }}
-                </v-btn>
-              </td>
-            </tr>
-          </template>
 
           <!--  Formatos de fechas       -->
           <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
@@ -1045,3 +1062,12 @@ export default {
   },
 }
 </script>
+
+<style>
+.class-button-equal{
+  width: 100px;
+  right: 10px;
+
+}
+
+</style>

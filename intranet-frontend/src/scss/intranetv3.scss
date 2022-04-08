@@ -13,9 +13,9 @@ $textColorLight2: #363740;
 $textColorLight3: #C4C4C4;
 
 // theme dark especificos
-$backgroundDark1: #132737;
-$backgroundDark2: #204051;
-$backgroundDark3: #3B6978;
+$backgroundDark1: #0A1A26;
+$backgroundDark2: #132737;
+$backgroundDark3: #204051;
 $backgroundDark4: #6998AB;
 $textColorDark1: #CAE8D5;
 $textColorDark2: #C4C4C4;
@@ -226,7 +226,7 @@ status*/
   }
 
   .v-list{
-    background-color: $backgroundDark1;
+    background-color: $backgroundDark2;
   }
 
 }
@@ -409,12 +409,12 @@ status*/
   font-family: Montserrat-Medium,sans-serif !important;
   font-size: $normal-font-size-button !important;;
   border-radius: 6px;
-  padding: 5px 40px;
+  padding: 5px 60px;
 }
 //Media query botones
 @media (max-width: 600px) {
   .v-btn:not(.v-btn--round).v-size--default {
-    padding: 3px 15px;
+    padding: 3px 15px !important;
   }
 }
 

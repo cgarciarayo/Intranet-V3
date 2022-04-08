@@ -127,7 +127,7 @@
           <v-col>
             <v-btn
                 color="primary"
-                class="px-3 ma-3"
+                class=" ma-3"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
             >
@@ -135,7 +135,7 @@
             </v-btn>
             <v-btn
                 color="primary"
-                class="px-3 ma-3"
+                class=" ma-3"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
             >
