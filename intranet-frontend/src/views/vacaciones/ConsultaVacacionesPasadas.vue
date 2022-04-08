@@ -115,8 +115,8 @@
         ></v-text-field>
         <v-data-table
             v-if="employeesSelected"
-            :headers=headersFinal
-            :items=listaFinal
+            :headers=headers
+            :items=filteredEmpleados
             :search="search"
             sort-by=key
             dense
@@ -198,10 +198,19 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       progressColor: 'blue',
+
+      // Headers tabla
+      headers: [
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '150', align: 'left'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '220', align: 'left'},
+        {text: this.$t('lManager'), value: 'manager', width: '220', align: 'left'},
+        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '60', align: 'center'},
+        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '60', align: 'center'},
+      ]
     }
   },
-  methods: {
 
+  methods: {
     getUserLogged(){
       empleadosService.getUserLoggedIn().then((response) => {
         this.usserLoggedIn=response.data
@@ -256,7 +265,7 @@ export default {
       this.empDisabled = managers.length !== 0;
     },
 
-    getResponsablesTecnicos() {
+    getManagers() {
       this.managerList = []
       empleadosService.getAllManagers(true)
           .then((response) => {
@@ -269,7 +278,7 @@ export default {
     },
 
     openDialogManager(){
-      this.getResponsablesTecnicos()
+      this.getManagers()
       this.dialogManagerSelector=true
     },
 
@@ -303,7 +312,7 @@ export default {
 
     exportConsulta(){
       this.dialogLoadSpinner = true
-      this.message = 'Procesando excel'
+      this.message = this.$t('lProcessingExcel')
       vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
             this.dialogLoadSpinner = false
@@ -329,79 +338,11 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-
-    headersFinal() {
-      let header = []
-      let p = {
-        text: this.$t('lCode'),
-        value: 'idCiaEmpleado',
-        width: '150',
-        align: 'left',
-      }
-      header.push(p)
-      let q = {
-        text: this.$t('lEmployee'),
-        value: 'empleado',
-        width: '220',
-        align: 'left'
-      }
-      header.push(q)
-      let r = {
-        text: this.$t('lManager'),
-        value: 'manager',
-        width: '220',
-        align: 'left',
-      }
-      header.push(r)
-      let s = {
-        text: this.$t('lHolidayDaysPreviousYear'),
-        value: 'diasVacacionesPasado',
-        width: '60',
-        align: 'center',
-      }
-      header.push(s)
-      let t = {
-        text: this.$t('lHolidayDaysCurrentYear'),
-        value: 'diasVacacionesPresente',
-        width: '60',
-        align: 'center',
-      }
-      header.push(t)
-      return header;
+    filteredEmpleados(){
+      return this.empleadosVacaciones.filter((i) => {
+        return !this.checkboxValue || (i.diasVacacionesPasado !== 0);
+      })
     },
-
-    listaFinal(){
-      let lista = []
-      if(this.checkboxValue){
-        this.empleadosVacaciones.forEach(function (emp){
-          if(emp.length !== 0 && emp.diasVacacionesPasado !== 0){
-              let ob = {
-                idCiaEmpleado: emp.idCiaEmpleado,
-                empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
-                manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-                diasVacacionesPasado: emp.diasVacacionesPasado,
-                diasVacacionesPresente: emp.diasVacacionesPresente,
-              };
-              lista.push(ob)
-          }
-        })
-      }
-      else {
-        this.empleadosVacaciones.forEach(function (emp){
-          if(emp.length !== 0){
-            let ob = {
-              idCiaEmpleado: emp.idCiaEmpleado,
-              empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
-              manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-              diasVacacionesPasado: emp.diasVacacionesPasado,
-              diasVacacionesPresente: emp.diasVacacionesPresente,
-            };
-            lista.push(ob)
-          }
-        })
-      }
-      return lista;
-    }
   },
 }
 </script>

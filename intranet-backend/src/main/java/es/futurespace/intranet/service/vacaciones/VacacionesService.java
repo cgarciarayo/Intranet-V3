@@ -53,7 +53,7 @@ public interface VacacionesService {
 
     List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
-    List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
+    List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
 
     List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 

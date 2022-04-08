@@ -1570,20 +1570,23 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException {
+    public List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idManagerList) throws IntranetException {
         this.checkManagerPermissions();
-
-        if (!idRTsList.isEmpty()) {
-            idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+        List<EmEmpleados> emp;
+        if (!idManagerList.isEmpty()) {
+            idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagerList);
         } else if (idEmpleadosList.isEmpty()) {
             try {
                 this.checkAdminPermissions();
-                return empleadosRepository.getAllActiveEmployees();
+                emp = empleadosRepository.getAllActiveEmployees();
+                return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
             } catch (IntranetException e) {
                 idEmpleadosList = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
             }
         }
-        return empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleadosList);
+        emp = empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleadosList);
+        return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
+
     }
 
     @Override
@@ -1697,7 +1700,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             throws IntranetException {
         this.checkManagerPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<EmEmpleados> result = getPastVacationDays(idEmpleadosList, idRTsList);
+        List<VacacionesPasadasDTO> result = getPastVacationDays(idEmpleadosList, idRTsList);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
 
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaDiasVacacionesPasadas.xlsx\"");

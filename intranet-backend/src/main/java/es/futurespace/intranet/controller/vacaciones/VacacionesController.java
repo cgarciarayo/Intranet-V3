@@ -779,7 +779,7 @@ public class VacacionesController {
 
     @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+    public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
 
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -790,7 +790,7 @@ public class VacacionesController {
             checkCurrentUser(userLogin);
             checkUserCia(idCiaEmpleado);
 
-            List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
+            List<VacacionesPasadasDTO> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
 
 
             return ResponseEntity.ok()
