@@ -175,16 +175,25 @@
               >
               </unidades-ejecucion-selector>
             </v-col>
+          </v-row>
 
-            <!-- Botones de buscar y exportar -->
-            <v-col cols="12" >
-              <v-btn
-                  class=" ma-3"
-                  right
-                  @click="searchIAs"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bSearch')}}</v-btn>
+
+
+
+        </v-card-title>
+
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Botones de buscar y exportar -->
+
+          <v-btn
+              class=" ma-3"
+              right
+              @click="searchIAs"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
 
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
@@ -201,9 +210,8 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card-title>
+        </v-card-actions>
+
       </v-card>
     </v-form>
 

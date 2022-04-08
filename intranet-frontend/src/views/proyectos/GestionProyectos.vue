@@ -5,9 +5,9 @@
     </div>
     <div class="ma-5">
       <v-card tile elevation="4">
-        <v-card-title>
 
 
+          <v-row class="ml-3 mr-3">
               <v-col cols="12" sm="6" md="3">
               <!--    Filtro por unidades de ejecución-->
               <v-text-field outlined
@@ -91,7 +91,7 @@
 
 
           <v-col cols=12 sm="6" md="3">
-            <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text" clearable
+            <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-n6" type="text" clearable
                           :label="'Filtrar por '+headers[1].text" append-icon="mdi-magnify">
 
             </v-text-field>
@@ -99,7 +99,7 @@
 
 
           <v-col cols=12 sm="6" md="3">
-            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class" type="text" clearable
+            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class mt-n6" type="text" clearable
                           :label="'Filtrar por '+headers[2].text " append-icon="mdi-magnify">
             </v-text-field>
 
@@ -116,7 +116,7 @@
 
           <v-col cols=12 sm="6" md="3">
             <v-autocomplete  outlined
-                             class="text-field-class v-selector-class"
+                             class="text-field-class v-selector-class mt-n6"
                 v-model="estadosSelected" type="text" clearable
                             :items="estadosProyecto"
                             multiple
@@ -130,7 +130,7 @@
           <v-col cols=12 sm="6" md="3">
             <v-text-field
                 outlined
-                class="text-field-class"
+                class="text-field-class mt-n6 "
                 :value="clientesSelectedFilter"
                 @click="dialogListaClientes=true"
                 readonly
@@ -153,6 +153,9 @@
 
           </v-col>
 
+          </v-row>
+
+          <v-row class="mt-n5 mr-3 ml-3">
           <v-col cols="12" sm="12" md="7" xl="9">
             <v-row>
           <v-col cols="12" sm="4" md="4">
@@ -375,7 +378,7 @@
 
 
 
-          <v-col cols="12" sm="6" md="3" lg="3" xl="2">
+          <v-col cols="12" sm="6" md="3" lg="3" xl="2" class="mt-n2">
           <div >
             <div class="ml-7">
           <v-switch v-model="filterEquipoTrabajo"
@@ -414,7 +417,7 @@
 
 
 
-          <v-col cols="2" md="2" lg="2" xl="1">
+          <v-col cols="2" md="2" lg="2" xl="1" class="mt-n2">
             <v-col lg="8" class="justify-end" >
             <div class="flex-column justify-end" >
               <v-btn
@@ -453,6 +456,7 @@
             </div>
             </v-col>
           </v-col>
+          </v-row>
 
 
 
@@ -470,7 +474,7 @@
 
 
 
-        </v-card-title>
+
 
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
         <v-data-table

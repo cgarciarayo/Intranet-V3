@@ -12,7 +12,6 @@
 
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
 
           <v-row>
             <!-- Fecha inicio -->
@@ -124,7 +123,7 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="2">
+                md="3">
               <v-autocomplete
                   outlined
                   class="text-field-class"
@@ -137,32 +136,43 @@
               >
               </v-autocomplete>
             </v-col>
-            <!-- Botones de buscar y exportar-->
-            <v-btn
-                class=" ma-3"
-                right
-                @click="searchVacations"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{$t('bSearch')}}</v-btn>
 
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    class=" ma-3"
-                    right
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                >{{$t('bExport')}}</v-btn>
-              </template>
-              <span>{{$t('ttExcelExport')}}</span>
-            </v-tooltip>
+
+
           </v-row>
 
-        </v-card-title>
+
+
+
+        <v-spacer></v-spacer>
+        <!-- Botones de buscar y exportar-->
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <div class="mr-n1">
+          <v-btn
+              class=" ma-3"
+              @click="searchVacations"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class=" ma-3"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bExport')}}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+          </div>
+        </v-card-actions>
+
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>

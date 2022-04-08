@@ -123,8 +123,8 @@
           </v-col>
         </v-row>
         <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
-          <v-col>
             <v-btn
                 color="primary"
                 class=" ma-3"
@@ -141,7 +141,6 @@
             >
               {{ $t('bExport') }}
             </v-btn>
-          </v-col>
         </v-card-actions>
       </v-card>
       <!--TABLA PROYECTOS CON RENTABILIDAD-->

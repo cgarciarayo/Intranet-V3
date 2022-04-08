@@ -87,7 +87,7 @@
           <!-- Campo de texto para buscar empleados -->
           <v-col cols="12"
                  sm="6"
-                 md="3">
+                 md="2">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -150,8 +150,9 @@
           </v-col>
           <!-- Campo de texto para buscar unidad de ejecución -->
           <v-col cols="12"
-                 sm="6"
-                 lg="4">
+                 sm="12"
+                 md="3"
+                 lg="3">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -179,37 +180,41 @@
           </v-col>
 
 
-            <!-- Botones de buscar y exportar -->
-            <div>
 
-              <v-btn
-                  class=" ma-3"
-                  right
-                  @click="searchIAs"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bSearch") }}</v-btn
-              >
-
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-              class=" ma-3"
-              right
-              :loading="dialogLoadSpinner"
-              @click="confirmExport"
-              v-bind="attrs"
-              v-on="on"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bExport") }}</v-btn
-            >
-          </template>
-          <span>{{ $t("ttExcelExport") }}</span>
-        </v-tooltip>
-            </div>
 
         </v-row>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Botones de buscar y exportar -->
+          <div>
+
+            <v-btn
+                class=" ma-3"
+                right
+                @click="searchIAs"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{ $t("bSearch") }}</v-btn
+            >
+
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    class=" ma-3"
+                    right
+                    :loading="dialogLoadSpinner"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{ $t("bExport") }}</v-btn
+                >
+              </template>
+              <span>{{ $t("ttExcelExport") }}</span>
+            </v-tooltip>
+          </div>
+        </v-card-actions>
       </v-card>
     </v-form>
     <v-card

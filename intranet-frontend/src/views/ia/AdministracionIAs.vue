@@ -39,6 +39,9 @@
       ></v-date-picker>
 
     </v-menu>
+    </v-col>
+      <v-col cols="7" sm="7" md="4">
+      <div class="mb-10">
       <span class="font-weight-bold">Semana de imputación:</span>
       <label>
         {{ (this.fechas[0]).split('-')[2] + " " +
@@ -46,18 +49,22 @@
       (this.fechas[6]).split('-')[2] + " " +
       this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)-1]}}
       </label>
+      </div>
       </v-col>
 
-      <v-col cols ="2">
-        <v-btn
 
+      <v-spacer></v-spacer>
+      <v-card-actions >
+        <v-spacer></v-spacer>
+        <v-btn
+            class="mt-n8"
             right
             hide-details
             color="primary"
             @click="searchIAs"
         >{{ $t('bSearch') }}
         </v-btn>
-      </v-col>
+      </v-card-actions>
     </v-row>
     </v-card>
 

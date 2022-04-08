@@ -119,7 +119,7 @@
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col
-                cols="12" sm="6" md="4">
+                cols="12" sm="6" md="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -143,34 +143,36 @@
               >
               </empleado-selector>
             </v-col>
-            <v-col cols="12">
-              <!-- Botones de buscar y exportar-->
-              <v-btn
-                  class=""
-                  right
-                  @click="searchStatusValidations"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bSearch')}}</v-btn>
-
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                      class="ma-3"
-                      right
-                      :loading="dialogLoadSpinner"
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      :disabled="!fechaFin || !fechaInicio"
-                  >{{$t('bExport')}}</v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
           </v-row>
         </v-card-title>
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Botones de buscar y exportar-->
+          <v-btn
+              class=""
+              right
+              @click="searchStatusValidations"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class="ma-3"
+                  right
+                  :loading="dialogLoadSpinner"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bExport')}}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+        </v-card-actions>
 
 
         <v-container fluid v-if="finalManagers">

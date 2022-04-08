@@ -77,6 +77,12 @@
               >
               </v-checkbox>
 
+
+          </v-row>
+        </v-card-title>
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
           <v-btn
               class=" ma-3"
@@ -99,8 +105,7 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-          </v-row>
-        </v-card-title>
+        </v-card-actions>
 
         <v-text-field
             v-model="search"

@@ -29,8 +29,9 @@
                       v-model="fechaInicio"
                       :rules="[rules.val.required, rules.val.notAfterCurrentDate,
                         rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
-                      append-icon="mdi-calendar-month-outline"
+
                       :label="$t('lInitialMonth')"
+                      append-icon="mdi-calendar-month-outline"
                       readonly
                       v-bind="attrs"
                       v-on="on"
@@ -96,16 +97,18 @@
               >
               </v-autocomplete>
             </v-col>
+            <v-spacer></v-spacer>
             <!-- Boton -->
-            <v-col cols ="2" sm="6" md="2">
+            <div class="mt-3">
               <v-btn
+
                   hide-details
                   color="primary"
                   @click="searchIAs"
               >{{ $t('bSearch') }}
               </v-btn>
+            </div>
 
-            </v-col>
           </v-row>
           </v-card-title>
         </v-card>
