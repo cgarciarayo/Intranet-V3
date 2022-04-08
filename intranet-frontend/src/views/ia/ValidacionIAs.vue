@@ -39,6 +39,7 @@
                     @input="dateSelection(fechaInicio)"
                     :max="fechaFin"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 ></v-date-picker>
               </v-menu>
             </v-col>
