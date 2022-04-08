@@ -157,7 +157,6 @@
                             ref="menuFechaInicio"
                             v-model="modalInit"
                             :close-on-content-click="false"
-                            :return-value.sync="editedProvisonal.fechaInicio"
                             transition="scale-transition"
                             offset-y
                             full-width
@@ -177,15 +176,12 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                              v-if="modalInit"
+                              @input="modalInit = false"
                               v-model="editedProvisonal.fechaInicio"
                               :max="editedProvisonal.fechaFin"
                               full-width
                               locale="es-ES"
                           >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                            <v-btn text color="primary" @click="$refs.menuFechaInicio.save(editedProvisonal.fechaInicio)">{{ $t('bSave') }}</v-btn>
                           </v-date-picker>
                         </v-menu>
                       </v-col>
@@ -196,7 +192,6 @@
                             ref="menuFechaFin"
                             v-model="modalFin"
                             :close-on-content-click="false"
-                            :return-value.sync="editedProvisonal.fechaFin"
                             transition="scale-transition"
                             offset-y
                             full-width
@@ -216,15 +211,12 @@
                             ></v-text-field>
                           </template>
                           <v-date-picker
-                              v-if="modalFin"
+                              @input="modalFin = false"
                               v-model="editedProvisonal.fechaFin"
                               :min="editedProvisonal.fechaInicio"
                               full-width
                               locale="es-ES"
                           >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                            <v-btn text color="primary" @click="$refs.menuFechaFin.save(editedProvisonal.fechaFin)">{{ $t('bSave') }}</v-btn>
                           </v-date-picker>
                         </v-menu>
                       </v-col>
@@ -342,10 +334,6 @@ export default {
         fechaInicio: null,
         fechaFin: null,
         idTipoDomicilio: null,
-        fechaAlta: null,
-        idCiaUsuarioAlta: null,
-        fechaModi: null,
-        idCiaUsuarioModi: null,
       },
       domHabitual: {
         idDomicilio: null,
@@ -358,10 +346,6 @@ export default {
         fechaInicio: null,
         fechaFin: null,
         idTipoDomicilio: 1,
-        fechaAlta: null,
-        idCiaUsuarioAlta: null,
-        fechaModi: null,
-        idCiaUsuarioModi: null,
       },
 
       editedProvisonal: {
@@ -375,10 +359,6 @@ export default {
         fechaInicio: null,
         fechaFin: null,
         idTipoDomicilio: null,
-        fechaAlta: null,
-        idCiaUsuarioAlta: null,
-        fechaModi: null,
-        idCiaUsuarioModi: null,
       },
       domProvisional: {
         idDomicilio: null,
@@ -391,10 +371,6 @@ export default {
         fechaInicio: null,
         fechaFin: null,
         idTipoDomicilio: 2,
-        fechaAlta: null,
-        idCiaUsuarioAlta: null,
-        fechaModi: null,
-        idCiaUsuarioModi: null,
       },
     }
   },
