@@ -439,6 +439,7 @@ const messages = {
     tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
     tChangeAddressRequest: 'Solicitud de Cambio de Domicilio',
     tIAsPasadas: 'IAs Pasadas',
+    tIAsAdmin: 'IAs Administración',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tLargoPlazo: 'Administración IAs a Largo Plazo',

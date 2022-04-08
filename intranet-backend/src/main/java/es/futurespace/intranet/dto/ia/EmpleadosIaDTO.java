@@ -19,7 +19,7 @@ public class EmpleadosIaDTO {
 
     private String oficina;
 
-    private List<Pair<Float,Integer>> horasImputadas;
+    private List<Pair<Float, Integer>> horasImputadas;
 
     private String actividad;
 
@@ -27,8 +27,15 @@ public class EmpleadosIaDTO {
 
     private Float horasTotales;
 
-    public EmpleadosIaDTO() {    }
+    /**
+     * Contructor por defecto
+     **/
+    public EmpleadosIaDTO() {
+    }
 
+    /**
+     * Contructores con parámetros
+     **/
     public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Pair<Float, Integer>> horasImputadas, String actividad, List<String> fechaImputacion, Float horasTotales) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;

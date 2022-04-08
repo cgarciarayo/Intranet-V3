@@ -410,6 +410,8 @@ const messages = {
     tHolidaysReject: 'Holidays reject',
     tHolidaysValidationManager: 'Vacation Validation by Manager',
     tHolidaysValidationRRHH: 'Holidays Validation RRHH',
+    tIAsPasadas: 'Past AA',
+    tIAsAdmin: 'Admin AA',
     tImputationDate:  'Imputation date',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
