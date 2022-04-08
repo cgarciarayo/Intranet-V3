@@ -121,13 +121,13 @@
                     <td :colspan="headers.length">
                       <div class="row">
                         <div class="col">
-                          <h3>{{this.$t('lVacationPeriod')}}</h3>
+                          <h3>{{ $t('lVacationPeriod')}}</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                             {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                           </div>
                         </div>
                         <div class="col m1">
-                          <h3>{{this.$t('lVacationTotalDays')}}</h3>
+                          <h3>{{ $t('lVacationTotalDays')}}</h3>
                           <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                         </div>
                         <div class="col m1"></div>

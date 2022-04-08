@@ -10,6 +10,7 @@ const messages = {
     lActivityAllocation: 'Activity allocation',
     lActivityAllocationRejected: 'Allocation Activity Rejected',
     lAllocationValidated: 'Allocation validated',
+    lValidatorProject: 'Validator Projects',
     LAllocationRejected: 'Allocation rejected',
     LAllocationCompleted: 'Allocation completed',
     lAlarmType: 'Alarm Type',

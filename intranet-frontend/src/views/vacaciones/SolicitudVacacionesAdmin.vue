@@ -138,13 +138,13 @@
                     <td :colspan="headers.length">
                       <div class="row">
                         <div class="col">
-                          <h3>{{this.$t('lVacationPeriod')}}</h3>
+                          <h3>{{ $t('lHolidaysPeriod') }}</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                             {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                           </div>
                         </div>
                         <div class="col m1">
-                          <h3>{{this.$t('lVacationTotalDays')}}</h3>
+                          <h3>{{ $t('lVacationTotalDays') }}</h3>
                           <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                         </div>
                         <div class="col m1"></div>
@@ -196,7 +196,7 @@
                 </v-row>
                 <v-row>
                   <v-col class= "text-center pa-3 e red--text" >
-                    {{this.$t('lMsgVacationRange')}}
+                    {{ $t('lMsgVacationRange') }}
                   </v-col>
                 </v-row>
               </v-card-subtitle>
@@ -302,7 +302,7 @@
             </v-card>
             <v-card class="text-center" v-show="isVacationRequestListLoaded">
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
-                <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
+                <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear()) }}</span>
               </v-card-title>
               <v-card-text  v-show="diasVacacionesTotal>=0">
                 <span style="font-size:7ex">{{ diasVacacionesPresente }}</span>

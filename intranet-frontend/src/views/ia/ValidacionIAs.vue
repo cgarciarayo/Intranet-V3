@@ -56,7 +56,7 @@
         </v-card-title>
         <v-row>
           <div class="mb-5 mt-4 ml-4">
-            <h2>{{"Proyectos Validador"}}</h2>
+            <h2>{{ $t('lValidatorProject') }}</h2>
           </div>
         </v-row>
         <v-card
