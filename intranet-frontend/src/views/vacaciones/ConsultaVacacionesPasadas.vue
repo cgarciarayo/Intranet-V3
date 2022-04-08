@@ -269,7 +269,6 @@ export default {
     },
 
     openDialogManager(){
-      this.getResponsablesTecnicos()
       this.dialogManagerSelector=true
     },
 
@@ -323,6 +322,7 @@ export default {
 
   mounted() {
     this.getUserLogged()
+    this.getResponsablesTecnicos()
   },
 
   computed: {
