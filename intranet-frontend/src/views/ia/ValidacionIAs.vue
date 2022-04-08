@@ -112,6 +112,7 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
 import {
+  gestionarAvisos,
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionDeny
@@ -125,6 +126,10 @@ export default{
   },
   data() {
     return {
+      // Variables spinner
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
 
       iasItems: [],
       imputacionProyecto: [],
@@ -238,12 +243,16 @@ export default{
         this.iasItems=response.data
         this.mostrarIAs = true
         this.showLoading=false
+        if(Object.values(this.iasItems).length === 0){
+          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+        }
       }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
       this.loadDaysOnTable()
     },
+
     loadData(object){
       let data = []
       let idList = []

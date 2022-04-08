@@ -50,9 +50,39 @@
           >
             <v-card-text>
               <div>{{ $t('lCostEffectivenessActual') }}</div>
-              <p class="display-1 text--primary">
+              <p
+                  v-if="(estadosOfertaProyecto.rentabilidadActualFinal === null)"
+
+                  class="display-1 black--text"
+              >
                 {{estadosOfertaProyecto.rentabilidadActualFinal}}%
               </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal >= (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
+
+                  class="display-1 green--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal <= (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.2)))"
+
+                  class="display-1 red--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal < (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
+
+                  class="display-1 yellow--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+
+
             </v-card-text>
           </v-card>
 
@@ -570,6 +600,7 @@ const currentYear = new Date().getFullYear();
       },
 
 
+
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
 
       calcularCosteTotal(key, value) {
@@ -596,6 +627,7 @@ const currentYear = new Date().getFullYear();
       }
 
       },
+
 
 
     },
@@ -808,12 +840,17 @@ const currentYear = new Date().getFullYear();
           editable = true
         }
         return function (date) {
-            return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
-                && !this.roles.includes("ROLE_ADMIN")) || !editable)
+          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
+              && !this.roles.includes("ROLE_ADMIN")) || !editable)
 
         };
 
       },
+
+
+
+
+
 
 
     },
