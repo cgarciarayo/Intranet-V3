@@ -41,6 +41,7 @@
             :loading-text="$t('lLoading')"
             :no-reults="this.elements.length===0"
             :no-data-text="this.$t('tNoDataAvailable')"
+            @update:page="this.retrieveClientes"
 
 
         >
@@ -543,12 +544,6 @@ export default {
       },
     },
 
-    pageOptions: {
-      handler() {
-        this.retrieveClientes()
-      },
-      deep: true,
-    }
   },
 
   created () {
