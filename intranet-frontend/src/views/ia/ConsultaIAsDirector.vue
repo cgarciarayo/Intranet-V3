@@ -45,9 +45,6 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -85,9 +82,7 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
+                  
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -101,7 +96,7 @@
                   outlined
                   class="text-field-class"
                 :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('tSelectEmployee')"
+                :label="$t('lEmployees')"
                 :disabled="empDisabled"
                 type="text"
                 clearable
@@ -141,7 +136,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectManagers')"
+                :label="$t('lManagers')"
                 :disabled="manDisabled"
                 @click="openDialogManager()"
                 @click:clear="
@@ -177,7 +172,7 @@
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-                :label="$t('tSelectRT')"
+                :label="$t('lRoleFilter1')"
                 :disabled="rTDisabled"
                 @click="dialogRTSelector = true"
                 @click:clear="
@@ -209,7 +204,7 @@
                   outlined
                   class="text-field-class"
                 :value="unidadesEjecucionSelectedIds"
-                :label="$t('tSelectExecutionUnit')"
+                :label="$t('lEU')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -317,6 +312,7 @@
           :headers="headersFinal"
           :items="value"
           class="fluid-table"
+          :footer-props="footerProps"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
@@ -325,13 +321,11 @@
                 class="text-center headcol"
                 :key="header.index"
               >
-                <div v-if="header.value === 'idProyecto'">
-                  {{ item.idProyecto }}
+                <div v-if="header.value === 'idCiaEmpleado'">
+                  {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre }}
-                  {{ item.empleados.primerApellido }}
-                  {{ item.empleados.segundoApellido }}
+                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -367,7 +361,7 @@
             </tr>
             <tr class="text-center header totalcol">
               <td colspan="4">
-                {{ $t("lTotalTime") }}
+                <b>{{ $t("lTotalTime") }}</b>
               </td>
               <td
                 v-for="(header, i) in headersFinal.slice(
@@ -390,7 +384,7 @@
                 </div>
               </td>
             </tr>
-            <!-- Para horas calculadas-->
+            
           </template>
         </v-data-table>
       </v-card-text>
@@ -785,38 +779,43 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: "Cód. Proy.",
-        value: "idProyecto",
+        text: this.$t('lCode'),
+        value: "idCiaEmpleado",
         width: "100",
         align: "left",
+        sortable: false
       };
       header.push(p);
       let q = {
-        text: "Empleado",
+        text: this.$t('lEmployee'),
         value: "empleados",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(q);
       let r = {
-        text: "Unidad de Ejecución",
+        text: this.$t('lEU'),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(r);
       let a = {
-        text: "Actividad",
+        text: this.$t('lActivity'),
         value: "actividad",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(a);
       let s = {
-        text: "Total",
+        text: this.$t('hTotal'),
         value: "total",
         width: "80",
         align: "center",
+        sortable: false
       };
       header.push(s);
       let inicio = new Date(this.fechaInicio);
@@ -833,6 +832,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

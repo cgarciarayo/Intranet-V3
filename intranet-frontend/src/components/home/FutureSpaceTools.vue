@@ -1,9 +1,9 @@
 <template>
     <v-card elevation="4" tile color="background2" >
       <v-row>
-          <h2 class="pl-12 py-3 mx-5" ><span>Work</span><span> Space </span></h2></v-row>
+          <h2 class="pl-12 py-3 mx-5" ><span> {{ $t('tWorkSpace')}} </span></h2></v-row>
         <v-row>
-          <p class="pl-12 mx-5">Todas tus herramientas de trabajo en un solo clik</p>
+          <p class="pl-12 mx-5"> {{ $t('tAllToolsatOnlyClick')}} </p>
         </v-row>
       <v-row class="cardsStyle" justify="center">
         <v-card class="my-3 px-5 mx-6 py-1" color="background1">
@@ -26,7 +26,7 @@
               </v-img>
               </span>
               </template>
-              <span>Ir a Jenkins</span>
+              <span> {{ $t('lLinkJenkins')}} </span>
             </v-tooltip>
           </v-col>
         </v-card>
@@ -73,7 +73,7 @@
               </v-img>
               </span>
               </template>
-              <span>Ir a Wekan</span>
+              <span>{{ $t('lLinkWekan')}}</span>
             </v-tooltip>
           </v-col>
         </v-card>
@@ -97,7 +97,7 @@
             </v-img>
              </span>
               </template>
-              <span>Ir a Nexus</span>
+              <span>I{{ $t('lLinkNexus')}}</span>
             </v-tooltip>
           </v-col>
         </v-card>
@@ -121,7 +121,7 @@
               </v-img>
                       </span>
               </template>
-              <span>Ir a SonarQube</span>
+              <span>{{ $t('lLinkSonarQube')}}</span>
             </v-tooltip>
           </v-col>
         </v-card>
@@ -141,7 +141,7 @@
                   </v-img>
               </span>
               </template>
-              <span>Ir a Gitlab</span>
+              <span> {{ $t('lLinkGitLab')}} </span>
             </v-tooltip>
           </v-col>
         </v-card>

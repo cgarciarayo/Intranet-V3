@@ -59,7 +59,7 @@
                     @toggle-select-all="toggleSelectAllItemsInManagerTable"
                 >
                   <!--Show Code column-->
-                  <template v-slot:item.idCiaEmpleado="{ item }">
+                  <template v-slot:[`item.idCiaEmpleado`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -70,7 +70,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show name column-->
-                  <template v-slot:item.nombre="{ item }">
+                  <template v-slot:[`item.nombre`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -81,7 +81,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show surname column-->
-                  <template v-slot:item.primerApellido="{ item }">
+                  <template v-slot:[`item.primerApellido`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -92,7 +92,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show second surname column-->
-                  <template v-slot:item.segundoApellido="{ item }">
+                  <template v-slot:[`item.segundoApellido`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -103,7 +103,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show number of employees assigned column-->
-                  <template v-slot:item.countEmpleado="{ item }">
+                  <template v-slot:[`item.countEmpleado`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -114,7 +114,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show leaving date column-->
-                  <template v-slot:item.fechaBajaCia="{ item }">
+                  <template v-slot:[`item.fechaBajaCia`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -749,9 +749,7 @@ export default {
 
           text = text + this.$t('tManagerLeaveTooltip')
         }else{
-          text = text + 'Este empleado aun no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
-              ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado' +
-              ' de baja. '
+          text = text + this.$t('mEmployeeDischargeDate')
         }
       }
       return text

@@ -77,7 +77,7 @@
                   md="4">
                 <v-text-field
                     :value="selectedIds.join(', ')"
-                    :label="$t('tSelectEmployee')"
+                    :label="$t('lEmployees')"
                     type="text"
 
                     readonly

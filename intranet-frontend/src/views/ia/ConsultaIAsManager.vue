@@ -92,7 +92,7 @@
                 outlined
                 class="text-field-class"
               :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('tSelectEmployee')"
+              :label="$t('lEmployees')"
               :disabled="false"
               type="text"
               clearable
@@ -128,7 +128,7 @@
               type="text"
               clearable
               append-icon="mdi-magnify"
-              :label="$t('tSelectProject')"
+              :label="$t('lProject')"
               :disabled="false"
               @click="dialogProyectoSelector = true"
               @click:clear="
@@ -159,7 +159,7 @@
               type="text"
               clearable
               append-icon="mdi-magnify"
-              :label="$t('tSelectExecutionUnit')"
+              :label="$t('lEU')"
               @click="dialogEUSelector = true"
               @click:clear="
                 unidadesEjecucionSelected = [];
@@ -178,10 +178,8 @@
             </UnidadesEjecucionSelector>
           </v-col>
 
-
             <!-- Botones de buscar y exportar -->
             <div>
-
               <v-btn
                   class=" ma-3"
                   right
@@ -276,9 +274,7 @@
                   {{ item.idProyecto }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre }}
-                  {{ item.empleados.primerApellido }}
-                  {{ item.empleados.segundoApellido }}
+                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -337,7 +333,7 @@
                 </div>
               </td>
             </tr>
-            <!-- Para horas calculadas-->
+            
           </template>
         </v-data-table>
       </v-card-text>
@@ -615,34 +611,39 @@ export default {
         value: "idProyecto",
         width: "100",
         align: "center",
+        sortable: false
       };
       header.push(p);
       let q = {
-        text: "Empleado",
+        text: this.$t('lEmployee'),
         value: "empleados",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(q);
       let r = {
-        text: "Unidad de Ejecución",
+        text: this.$t('lEU'),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(r);
       let a = {
-        text: "Actividad",
+        text: this.$t('lActivity'),
         value: "actividad",
         width: "220",
         align: "center",
+        sortable: false
       };
       header.push(a);
       let s = {
-        text: "Total",
+        text: this.$t('hTotal'),
         value: "total",
         width: "80",
         align: "center",
+        sortable: false
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -662,6 +663,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

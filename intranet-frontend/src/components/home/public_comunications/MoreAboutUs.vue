@@ -3,7 +3,7 @@
     <v-row>
       <v-col cols="auto">
         <h2 class="pl-6 py-3">
-          <span>Descubre más</span><span> Sobre Nosotros</span>
+          <span> {{ $t('tDiscoverMore')}} </span>
         </h2>
       </v-col>
       <v-spacer></v-spacer>
@@ -14,7 +14,7 @@
               <span class="text-explora-mas"
                 v-bind="attrs"
                 v-on="on"
-              >EXPLORA MÁS
+              >{{ $t('tExploreMore')}}
                 <v-list-item-icon class="ma-0">
                   <v-icon
                       v-bind="attrs"

@@ -11,8 +11,8 @@
         <v-tabs v-model="tab" show-arrows>
 
           <v-tabs-slider></v-tabs-slider>
-          <v-tab>Empleados</v-tab>
-          <v-tab>Invitados</v-tab>
+          <v-tab>{{ $t('lEmployees') }}</v-tab>
+          <v-tab>{{ $t('lGuests') }}</v-tab>
 
           <!-- Carga de dialog para alta de usuario externo-->
 
@@ -237,7 +237,7 @@
                           md="6">
                         <v-text-field
                             :value="selectedId"
-                            :label="$t('tSelectEmployee')"
+                            :label="$t('lEmployee')"
                             type="text"
                             :rules="[rules.val.minLength1]"
                             readonly
@@ -316,7 +316,7 @@
 
                     <v-row>
                       <v-col class= "text-center pa-3 e red--text" >
-                        *Esta tarjeta sólo dará acceso a la oficina durante el día de hoy
+                        {{ $('tMessageCard') }}
                       </v-col>
                     </v-row>
 

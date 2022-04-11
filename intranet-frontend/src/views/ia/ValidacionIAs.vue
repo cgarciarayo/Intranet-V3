@@ -39,12 +39,13 @@
                     @input="dateSelection(fechaInicio)"
                     :max="fechaFin"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 ></v-date-picker>
               </v-menu>
             </v-col>
             <v-col>
 
-              <span>El periodo de imputación es: </span>
+              <span>{{ $t('lPeriodAllocationIs') }}: </span>
               <label>
                 {{ (this.fechas[0]).split('-')[2] + " " +
                 this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)-1] + " - " +
@@ -56,7 +57,7 @@
         </v-card-title>
         <v-row>
           <div class="mb-5 mt-4 ml-4">
-            <h2>{{"Proyectos Validador"}}</h2>
+            <h2>{{ $t('lValidatorProject') }}</h2>
           </div>
         </v-row>
         <v-card
@@ -201,7 +202,7 @@ export default{
         },
       ],
       imputacionHeaders: [
-        { text: 'Actividad', value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
         { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'center' },
         { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'center' },
         { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'center' },
@@ -209,7 +210,7 @@ export default{
         { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'center' },
         { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'center' },
         { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'center' },
-        { text: 'Total', value: 'total', sortable: false, width: '2%', align: 'center' },
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
     }

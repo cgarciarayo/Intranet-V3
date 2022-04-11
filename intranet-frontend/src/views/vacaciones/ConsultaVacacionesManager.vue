@@ -102,7 +102,7 @@
                   outlined
                   class="text-field-class"
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
@@ -463,31 +463,34 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
+        text: this.$t('hCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'left',
+        align: 'center',
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
+        text: this.$t('hFullName'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'left'
+        align: 'center',
+        sortable: false,
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('hManager'),
         value: 'manager',
         width: '220',
-        align: 'left',
+        align: 'center',
+        sortable: false,
       }
       header.push(r)
       let s = {
-        text: 'Total',
+        text: this.$t('hTotal'),
         value: 'total',
         width: '60',
         align: 'center',
+        sortable: false,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -507,6 +510,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
+          sortable: false,
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);

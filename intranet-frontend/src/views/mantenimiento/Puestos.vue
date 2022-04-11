@@ -43,7 +43,7 @@
           sort-by="nombre"
           :footer-props="footerProps"
         >
-          <template v-slot:item.conRentabilidad="{ item }">
+          <template v-slot:[`item.conRentabilidad`]="{ item }">
             <span>
                <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
             </span>

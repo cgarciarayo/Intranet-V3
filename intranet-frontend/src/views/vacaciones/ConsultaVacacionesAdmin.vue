@@ -98,7 +98,7 @@
                   class="text-field-class"
                   outlined
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   :disabled="empDisabled"
                   type="text"
                   clearable
@@ -130,7 +130,7 @@
                   type="text"
                   clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
+                  :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager()"
                   @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
@@ -496,7 +496,7 @@ export default {
 
     confirmExport(){
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolyDays'),this.$t('lExportHolidays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
@@ -535,31 +535,34 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
+        text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'left',
+        align: 'center',
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
+        text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'left'
+        align: 'left',
+        sortable: false,
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('lManager'),
         value: 'manager',
         width: '220',
         align: 'left',
+        sortable: false,
       }
       header.push(r)
       let s = {
-        text: 'Total',
+        text: this.$t('hTotal'),
         value: 'total',
         width: '60',
         align: 'center',
+        sortable: false,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -579,6 +582,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
+          sortable: false,
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);

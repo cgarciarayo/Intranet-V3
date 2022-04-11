@@ -98,7 +98,7 @@
                   :value="empleadosIdsYNombres.join(', ')"
                   outlined
                   class="text-field-class"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
@@ -130,7 +130,7 @@
                   :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectProject')"
+                  :label="$t('lProjects')"
                   :disabled="projectDisabled"
                   @click="dialogProyectoSelector = true"
                   @click:clear="selectedProjects=[]; selectedProjectsIds=[]; projectDisabled=false"
@@ -158,7 +158,7 @@
                   :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectExecutionUnit')"
+                  :label="$t('lEU')"
                   :disabled="executionUnitDisabled"
                   @click="dialogUnidadEjecucionSelector = true"
                   @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"
@@ -247,11 +247,11 @@
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
               <td  v-for="header in headersFinal" class="text-center headcol" :key="header.index" >
-                <div v-if="header.value==='idProyecto'">
-                  {{ item.idProyecto }}
+                <div v-if="header.value==='idCiaEmpleado'">
+                  {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value==='empleados'">
-                  {{ item.empleados.nombre }} {{ item.empleados.primerApellido }} {{ item.empleados.segundoApellido }}
+                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value==='unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -600,35 +600,39 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Cód. Proy.',
-        value: 'idProyecto',
+        text: this.$t('lCode'),
+        value: 'idCiaEmpleado',
         width: '100',
-        align: 'left',
-        class: this.$vuetify.theme.dark ? 'background3' : 'white'
+        align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white',
+        sortable: false
       }
       header.push(p)
       let q = {
-        text: 'Empleado',
+        text: this.$t('lEmployee'),
         value: 'empleados',
         width: '220',
-        align: 'left',
-        class: this.$vuetify.theme.dark ? 'background3' : 'white'
+        align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white',
+        sortable: false
       }
       header.push(q)
       let r = {
-        text: 'Unidad de Ejecución',
+        text: this.$t('lEU'),
         value: 'unidadEjecucion',
         width: '220',
-        align: 'left',
-        class: this.$vuetify.theme.dark ? 'background3' : 'white'
+        align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white',
+        sortable: false
       }
       header.push(r)
       let a = {
-        text: 'Actividad',
+        text: this.$t('lActivity'),
         value: 'actividad',
         width: '220',
-        align: 'left',
-        class: this.$vuetify.theme.dark ? 'background3' : 'white'
+        align: 'center',
+        class: this.$vuetify.theme.dark ? 'background3' : 'white',
+        sortable: false
       }
       header.push(a)
       let s = {
@@ -636,7 +640,8 @@ export default {
         value: 'total',
         width: '80',
         align: 'center',
-        class: this.$vuetify.theme.dark ? 'background3' : 'white'
+        class: this.$vuetify.theme.dark ? 'background3' : 'white',
+        sortable: false
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -652,6 +657,7 @@ export default {
           value:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
           width: '100',
           align: 'center',
+          sortable: false
         }
         inicio.setDate(inicio.getDate() + 1);
         header.push(o)

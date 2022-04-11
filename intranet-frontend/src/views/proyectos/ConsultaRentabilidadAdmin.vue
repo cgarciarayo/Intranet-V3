@@ -254,6 +254,11 @@
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
         >
+
+          <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
+
           <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
               {{ item.rentabilidadMinimaObjetivo + '%'}}
           </template>
@@ -337,7 +342,7 @@
         <v-card>
           <v-card-title>
           <div class="mt-5 pl-5">
-            <h1>{{ $t('tLegendProfitabilityProject') }}</h1>
+            <h2>{{ $t('tLegendProfitabilityProject') }}</h2>
           </div>
           </v-card-title>
           <v-card-text>
@@ -424,10 +429,9 @@ export default {
         { text: this.$t('lMeaning'), value: 'significado', align: 'left', width: '40%' },
       ],
       itemsLeyenda:[
-        {estado: 'Buena', significado: 'Rentabilidad Actual-Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Media', significado: 'Rentabilidad Actual-Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Baja', significado: 'Rentabilidad Actual-Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20%'},
-
+        {estado: this.$t('lGood'), significado: this.$t('lGoodRent')},
+        {estado: this.$t('lMedium'), significado: this.$t('lMediumRent')},
+        {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
 
       //Dialogs
@@ -459,7 +463,7 @@ export default {
       responsableTecnico: [],
 
       //Filtros proyectos activos
-      projectsFilterValueRentabilidad: false,
+      projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
 
       // Boolean para mostrar tablas
@@ -621,6 +625,12 @@ export default {
       if (estado === 'Baja') return 'red'
       else if (estado === 'Media') return 'yellow'
       else return 'green'
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
     },
   },
   computed: {

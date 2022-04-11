@@ -49,7 +49,7 @@
                     <v-col cols="5">
                       <v-text-field
                           :value="selectedId"
-                          :label="$t('tSelectEmployee')"
+                          :label="$t('lEmployees')"
                           type="text"
                           readonly
                           append-icon="mdi-magnify"
@@ -138,13 +138,13 @@
                     <td :colspan="headers.length">
                       <div class="row">
                         <div class="col">
-                          <h3>Periodos de Vacaciones</h3>
+                          <h3>{{ $t('lHolidaysPeriod') }}</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                             {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                           </div>
                         </div>
                         <div class="col m1">
-                          <h3>Días totales</h3>
+                          <h3>{{ $t('lVacationTotalDays') }}</h3>
                           <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                         </div>
                         <div class="col m1"></div>
@@ -196,7 +196,7 @@
                 </v-row>
                 <v-row>
                   <v-col class= "text-center pa-3 e red--text" >
-                    Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual
+                    {{ $t('lMsgVacationRange') }}
                   </v-col>
                 </v-row>
               </v-card-subtitle>
@@ -302,7 +302,7 @@
             </v-card>
             <v-card class="text-center" v-show="isVacationRequestListLoaded">
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
-                <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
+                <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear()) }}</span>
               </v-card-title>
               <v-card-text  v-show="diasVacacionesTotal>=0">
                 <span style="font-size:7ex">{{ diasVacacionesPresente }}</span>

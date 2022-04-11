@@ -91,7 +91,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Campo de texto para buscar empleados -->
             <v-col
                 cols="12"
@@ -102,7 +101,7 @@
                   outlined
                   class="text-field-class"
                   :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
@@ -163,9 +162,6 @@
 
             </div>
           </v-row>
-
-
-
 
         </v-card-title>
         <v-card-subtitle v-if="employeesSelected">
@@ -430,7 +426,7 @@ export default {
 
     confirmExport(){
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolyDays'),this.$t('lExportHolidays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
@@ -469,31 +465,34 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
+        text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'left',
+        align: 'center',
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
+        text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'left'
+        align: 'left',
+        sortable: false,
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('lManager'),
         value: 'manager',
         width: '220',
         align: 'left',
+        sortable: false,
       }
       header.push(r)
       let s = {
-        text: 'Total',
+        text: this.$t('hTotal'),
         value: 'total',
         width: '60',
         align: 'center',
+        sortable: false,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -513,6 +512,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
+          sortable: false,
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);

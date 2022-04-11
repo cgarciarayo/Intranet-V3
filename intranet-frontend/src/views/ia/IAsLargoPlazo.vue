@@ -85,7 +85,7 @@
                 class="text-field-class"
                 outlined
               :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('tSelectEmployee')"
+              :label="$t('lEmployees')"
               :disabled="false"
               type="text"
               clearable
@@ -160,7 +160,7 @@
                 :items="item.activities"
                 item-text="nombre"
                 return-object
-                label="Selecciona la Actividad"
+                :label="$t('tSelectActivity')"
                 autowidth
                 :error="item.actividadNull"
                 @change="item.actividadNull = false"
@@ -196,7 +196,7 @@
                     >mdi-plus</v-icon
                   >
                 </template>
-                <span>Añadir Fila</span>
+                <span>{{ $t('bAddRow') }}</span>
               </v-tooltip>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
@@ -209,7 +209,7 @@
                     >mdi-delete-outline</v-icon
                   >
                 </template>
-                <span>Eliminar Fila</span>
+                <span>{{ $t('bDeleteRow')}}</span>
               </v-tooltip>
             </template>
 
@@ -302,7 +302,7 @@ export default {
 
       headers: [
         {
-          text: "Cod. Proyecto",
+          text: this.$t('hProjectCode'),
           value: "idProyecto",
           sortable: false,
           align: "Left",
@@ -316,14 +316,14 @@ export default {
           width: "35%",
         },
         {
-          text: "Actividad",
+          text: this.$t('lActivity'),
           value: "actividad",
           align: "left",
           sortable: false,
           width: "45%",
         },
         {
-          text: "Horas",
+          text: this.$t('lHours'),
           value: "Horas",
           sortable: false,
           width: "%",
