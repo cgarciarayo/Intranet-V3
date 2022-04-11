@@ -1258,10 +1258,10 @@ export default {
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
-          this.proyectoDTO.proyecto.cliente = cliente[0] :
+          this.proyectoDTO.proyecto.cliente = cliente :
           this.proyectoDTO.proyecto.cliente = null
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
-      this.clienteSelected = cliente[0].nombre
+      this.clienteSelected = cliente.nombre
     },
 
     saveEmpleadoSelector(empleado) {
