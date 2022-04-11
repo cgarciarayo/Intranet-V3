@@ -142,10 +142,11 @@
                 @click:clear="selectedCliente=[], selectedClienteId=[]"
             >
             </v-text-field>
-            <cliente-selector
+            <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogClienteSelector"
                 :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
                 @save="saveClienteSelector"
             />
           </v-col>
@@ -229,17 +230,17 @@ import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
 import LoadSpinner from "@/components/LoadSpinner"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 
 export default {
   name: 'consultaRentabilidadMensualIngresos',
   components: {
     UnidadesEjecucionSelector,
     proyectoSelector,
-    clienteSelector,
+    ClientesSelectorWithFrontPagination,
     LoadSpinner
   },
   data() {

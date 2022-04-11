@@ -171,7 +171,7 @@ export default {
 
   mounted () {
     this.selectedClient = this.clientSelected
-    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos"){
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
       this.getClientes()
     }else {
       this.clientes = this.clientesList
