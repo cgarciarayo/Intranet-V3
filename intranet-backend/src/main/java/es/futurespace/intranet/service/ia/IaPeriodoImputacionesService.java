@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
+import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -12,8 +13,8 @@ import java.util.Map;
 
 public interface IaPeriodoImputacionesService {
 
-    List<IaPeriodoImputaciones> getData(Integer idCiaEmpleado, Date fechaInicio,
-                                        Date fechaFin, List<Integer> estadosIAs) throws IntranetException;
+    List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio,
+                                Date fechaFin, List<Integer> estadosIAs) throws IntranetException;
 
     List<IaPeriodoImputaciones> getAll();
 

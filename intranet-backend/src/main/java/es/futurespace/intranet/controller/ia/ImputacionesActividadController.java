@@ -763,7 +763,7 @@ log.info(controlVista);
      * /** Consulta IAs empleado con estado
      **/
     @GetMapping(value = "/ia/IAempleadosEstado", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaPeriodoImputaciones>> getIaEstados(@RequestParam java.sql.Date fechaInicio,
+    ResponseEntity<List<IAsPasadasDTO>> getIaEstados(@RequestParam java.sql.Date fechaInicio,
                                                              @RequestParam java.sql.Date fechaFin,
                                                              @RequestParam List<Integer> estadosIAs) throws IntranetException {
 
@@ -777,7 +777,7 @@ log.info(controlVista);
         }
 
         try {
-            List<IaPeriodoImputaciones> ias = iaPeriodoImputacionesService.getData(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
+            List<IAsPasadasDTO> ias = iaPeriodoImputacionesService.getData(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

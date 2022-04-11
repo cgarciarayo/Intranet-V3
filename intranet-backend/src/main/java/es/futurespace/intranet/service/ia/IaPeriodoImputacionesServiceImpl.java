@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
+import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -51,16 +53,20 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     private List<IaPeriodoImputaciones> ias;
 
     @Override
-    public List<IaPeriodoImputaciones> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) throws IntranetException {
+    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) throws IntranetException {
 
         try {
+            List<IAsPasadasDTO> list;
+
             if (estadosIAs.isEmpty()) {
                 ias = iaPeriodoImputacionesRepository.getIAsEmployeeBetween(idCiaEmpleado, fechaInicio, fechaFin);
+                list = this.builderIAPasadaDTO(ias);
             } else {
                 ias = iaPeriodoImputacionesRepository.getIAsEmployeeDateState(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
+                list = this.builderIAPasadaDTO(ias);
             }
 
-            return ias;
+            return list;
         } catch (Exception e) {
             throw e;
         }
@@ -234,6 +240,17 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             log.error("[{}] - User has not admin role", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
+    }
+
+    /** Método para construir del DTO IAs Pasadas
+     * @param ias un lista de los periodos de imputaciones
+     * @return una lista de DTOs
+     * **/
+    private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias){
+
+        return ias.stream().map(p -> new IAsPasadasDTO( p.getIdCiaEmpleado(),p.getFechaInicio(),
+                                                        p.getFechaFin(), p.getIdEstadoImputacion(),
+                                                        p.getEstadoImputacion().getNombre())).collect(Collectors.toList());
     }
 
     /**
