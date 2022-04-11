@@ -10,10 +10,8 @@
           elevation="4"
         >
           <v-card-title class="pb-0" v-for="(user, i) in user" :key="i">
-            {{ user.idCiaEmpleado }} - {{ user.nombre }}
-            {{ user.primerApellido }} {{ user.segundoApellido }}
+            {{ user.idCiaEmpleado }} - {{ user.nombre+' '+user.primerApellido+' '+user.segundoApellido }}
           </v-card-title>
-
           <v-card-title>
             <v-row class="mx-2">
               <!-- Poner fecha de inicio -->
@@ -31,7 +29,7 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaInicio"
-                      :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
+                      :rules="[rules.val.required,rules.val.notAfterCurrentDate]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly
@@ -102,7 +100,7 @@
               </v-col>
               <!-- Boton -->
               <v-col cols="2" sm="6" md="2">
-                <v-btn hide-details color="primary" @click="searchIAs"
+                <v-btn hide-details color="primary" @click="searchIAs" :disabled="!fechaFin"
                   >{{ $t("bSearch") }}
                 </v-btn>
               </v-col>
@@ -118,16 +116,20 @@
               :loading-text="$t('lLoading')"
               :no-data-text="$t('tNoDataFound')"
               :footer-props="footerProps"
-            >
+            > 
+              <template v-slot:[`item.fechaInicio`]="{ item }">
+                {{ formatterDate(item.fechaInicio)}}
+              </template>
+
+              <template v-slot:[`item.fechaFin`]="{ item }">
+                {{ formatterDate(item.fechaFin)}}
+              </template>
+              
               <template v-slot:[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
-                  :disabled="
-                    item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4
-                  "
-                  @click="
-                    $router.push({ name: 'iasPasadasEditar', params: item })
-                  "
+                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                  @click="$router.push({ name: 'iasPasadasEditar', params: item })"
                   class="mr-2"
                 >
                   mdi-pencil
@@ -175,7 +177,7 @@ export default {
         },
         {
           text: this.$t("lState"),
-          value: "estadoImputacion.nombre",
+          value: "estadoImputacion",
           align: "center",
           sortable: true,
           filterable: true,
@@ -240,12 +242,6 @@ export default {
       let fechaInicio = this.fechaInicio + "-01"
       let fechaFin = this.fechaFin + "-31"
 
-      if (this.fechaInicio != "") {
-        fechaInicio = this.fechaInicio + "-01";
-      }
-      if (this.fechaFin != "") {
-        fechaFin = this.fechaFin + "-01";
-      }
       let params = {
         fechaInicio: fechaInicio,
         fechaFin: fechaFin,
@@ -256,7 +252,6 @@ export default {
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
-              item.pageTitle = i18n.t('tIAsPasadas')
               item.controlVista = 1;
               item.nombre =
                 this.user[0].nombre +
@@ -269,7 +264,7 @@ export default {
           .catch((error) => {
             console.log(error);
           });
-
+      
     },
     getEstadosIAs() {
       imputacionesActividadService
@@ -316,9 +311,5 @@ export default {
 };
 </script>
 
-<style>
-
-
-</style>
 
 

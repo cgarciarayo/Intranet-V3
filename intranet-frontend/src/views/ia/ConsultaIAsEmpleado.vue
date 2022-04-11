@@ -374,7 +374,7 @@ export default {
       unidadesEjecucionService
         .getAllUnits()
         .then((response) => {
-          this.executionUnitList = response.data;
+          this.executionUnitList = response.data
         })
         .catch((error) => {
           gestionarErrores(
@@ -396,12 +396,12 @@ export default {
     },
 
     saveEUSelector(unidades) {
-      this.executionUnitSelectedIds = [];
-      this.executionUnitSelected = unidades;
+      this.executionUnitSelectedIds = []
+      this.executionUnitSelected = unidades
       for (let eu of unidades) {
-        this.executionUnitSelectedIds.push(eu.idUnidadEjecucion);
+        this.executionUnitSelectedIds.push(eu.idUnidadEjecucion)
       }
-      this.dialogExecutionUnitSelector = false;
+      this.dialogExecutionUnitSelector = false
     },
 
     getIdEmpleado(idCiaEmpleado) {
@@ -461,9 +461,9 @@ export default {
         .getHoursByJorney(this.fechaInicio, this.fechaFin)
         .then((response) => {
           //console.log(response.data)
-          this.horasJornada = [];
-          this.horasJornada = response.data;
-          this.contadorHorasEsperadas();
+          this.horasJornada = []
+          this.horasJornada = response.data
+          this.contadorHorasEsperadas()
         })
         .catch((error) => {
           console.log(error);
@@ -472,20 +472,20 @@ export default {
     //metodo para contador total
     contadorTotal() {
       let listas = this.listaFinal;
-      let suma = {};
+      let suma = {}
       let header = this.headersFinal;
-      header = header.slice(5, header.length - 1);
+      header = header.slice(5, header.length)
       suma["total"] = 0;
       header.forEach(function(head) {
-        suma[head.value] = 0;
+        suma[head.value] = 0
       });
       listas.forEach(function(lista) {
         //console.log(lista)
-        suma["total"] = suma["total"] + lista.total;
+        suma["total"] = suma["total"] + lista.total
 
         header.forEach(function(head) {
           if (lista[head.value] !== undefined) {
-            suma[head.value] = suma[head.value] + lista[head.value].value;
+            suma[head.value] = suma[head.value] + lista[head.value].value
           }
         });
       });
@@ -494,18 +494,18 @@ export default {
     },
     //contador para las horas totales esperadas
     contadorHorasEsperadas() {
-      let jornadas = this.horasJornada;
-      let suma = {};
-      let header = this.headersFinal;
+      let jornadas = this.horasJornada
+      let suma = {}
+      let header = this.headersFinal
       suma["total"] = 0;
-      header = header.slice(5, header.length);
+      header = header.slice(5, header.length)
 
       jornadas.forEach(function(jornada) {
         header.forEach(function(head) {
           if (head.value == jornada.fechaCalendario) {
             // console.log('las horas de la jornada '+head.text+' es '+jornada.tipoJornada.horas)
-            suma[head.value] = jornada.tipoJornada.horas;
-            suma["total"] = suma["total"] + jornada.tipoJornada.horas;
+            suma[head.value] = jornada.tipoJornada.horas
+            suma["total"] = suma["total"] + jornada.tipoJornada.horas
           }
         });
       });
@@ -557,10 +557,10 @@ export default {
   },
   computed: {
     pageTitle() {
-      return this.$route.meta.title;
+      return this.$route.meta.title
     },
     headersFinal() {
-      let header = [];
+      let header = []
       let a = {
         text: this.$t('lCode'),
         value: "codigoPro",
@@ -568,7 +568,7 @@ export default {
         align: "center",
         sortable: false
       };
-      header.push(a);
+      header.push(a)
 
       let b = {
         text: this.$t('hProjectName'),
@@ -577,7 +577,7 @@ export default {
         align: "center",
         sortable: false
       };
-      header.push(b);
+      header.push(b)
 
       let c = {
         text: this.$t('lEU'),
@@ -586,7 +586,7 @@ export default {
         align: "center",
         sortable: false
       };
-      header.push(c);
+      header.push(c)
 
       let d = {
         text: this.$t('lActivity'),
@@ -595,7 +595,7 @@ export default {
         align: "center",
         sortable: false
       };
-      header.push(d);
+      header.push(d)
       let e = {
         text: this.$t('hTotal'),
         value: "total",
@@ -603,19 +603,19 @@ export default {
         align: "center",
         sortable: false
       };
-      header.push(e);
+      header.push(e)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
-      let inicio = new Date(this.fechaInicio);
-      let fin = new Date(this.fechaFin);
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
 
       while (fin.getTime() >= inicio.getTime()) {
         let currentMonth = inicio.getMonth() + 1;
         if (currentMonth < 10) {
-          currentMonth = "0" + currentMonth;
+          currentMonth = "0" + currentMonth
         }
-        let currenDate = inicio.getDate();
+        let currenDate = inicio.getDate()
         if (currenDate < 10) {
-          currenDate = "0" + currenDate;
+          currenDate = "0" + currenDate
         }
         let o = {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
@@ -624,14 +624,14 @@ export default {
           align: "center",
           sortable: false
         };
-        header.push(o);
-        inicio.setDate(inicio.getDate() + 1);
+        header.push(o)
+        inicio.setDate(inicio.getDate() + 1)
       }
 
-      return header;
+      return header
     },
     listaFinal() {
-      let lista = [];
+      let lista = []
 
       this.empleadoImputaciones.forEach(function(impu) {
         if (impu.length !== 0) {
@@ -664,25 +664,25 @@ export default {
                 proyecto.codigo == ob["codigo"] &&
                 proyecto.actividad == ob["actividad"]
               ) {
-                let totalFinal = proyecto.total; //guardamos el total antes de fusionarlo para que no se pierda el valor
-                Object.assign(proyecto, ob); // los fusionamos
-                proyecto.total = totalFinal + contadorTotal; // sumamos el total de todos los periodos
+                let totalFinal = proyecto.total //guardamos el total antes de fusionarlo para que no se pierda el valor
+                Object.assign(proyecto, ob) // los fusionamos
+                proyecto.total = totalFinal + contadorTotal // sumamos el total de todos los periodos
               }
             });
           } else {
             // si no existe lo agregamos
-            lista.push(ob);
+            lista.push(ob)
           }
         }
       });
 
       //console.log(lista)
-      return lista;
+      return lista
     },
   },
   created() {
-    this.getIdEmpleado(-1);
-    this.getUnidadesEjecucion();
+    this.getIdEmpleado(-1)
+    this.getUnidadesEjecucion()
   },
 };
 </script>
