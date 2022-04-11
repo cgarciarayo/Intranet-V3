@@ -64,7 +64,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                     iaEmployee.setActividad(ia.getImputacionProyecto().getTipoActividad().getNombre());
                     iaEmployee.setFecha(ia.getFechaImputacion());
                     iaEmployee.setHorasImputadas(ia.getHorasImputadas());
-                    iaEmployee.setEstado(ia.getImputacionProyecto().getEstadoImputacion().getNombre());
+                    iaEmployee.setEstado(ia.getImputacionProyecto().getPeriodoImputacion().getEstadoImputacion().getNombre());
 
                     listIAsEmployee.add(iaEmployee);
                 }

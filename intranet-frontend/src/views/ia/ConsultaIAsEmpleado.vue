@@ -269,15 +269,8 @@
                 <b>{{ $t("lTotalexpectedHours") }}</b>
               </td>
               <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-                :key="i"
-              >
-                {{
-                  horasJornada[header.value] ? horasJornada[header.value] : 0
-                }}
+                v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i">
+                {{ horasJornada[header.value] ? horasJornada[header.value] : 0 }}
               </td>
             </tr>
           </template>
