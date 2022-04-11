@@ -75,6 +75,7 @@
                     @input="modalFechaFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
+                    :max="nowDate"
                     type="month"
                     locale="es-ES"
                   >
@@ -89,9 +90,7 @@
                   outlined
                   v-model="selectedEstadoIAs"
                   :items="estadosNecesarios"
-                  :item-text="
-                    (item) => item.idEstadoImputacion + ' - ' + item.nombre
-                  "
+                  :item-text="(item) => item.idEstadoImputacion + ' - ' + item.nombre"
                   item-value="idProyecto"
                   :label="$t('lEstadoIAs')"
                   :rules="[rules.val.required]"
@@ -101,7 +100,7 @@
               </v-col>
               <!-- Boton -->
               <v-col cols="2" sm="6" md="2">
-                <v-btn hide-details color="primary" @click="searchIAs"
+                <v-btn hide-details color="primary" @click="searchIAs" :disabled="!fechaFin"
                   >{{ $t("bSearch") }}
                 </v-btn>
               </v-col>
@@ -129,12 +128,8 @@
               <template v-slot:[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
-                  :disabled="
-                    item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4
-                  "
-                  @click="
-                    $router.push({ name: 'iasPasadasEditar', params: item })
-                  "
+                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                  @click="$router.push({ name: 'iasPasadasEditar', params: item })"
                   class="mr-2"
                 >
                   mdi-pencil
@@ -244,22 +239,15 @@ export default {
         return parseInt(item, 10);
       });
 
-      let fechaInicio = "";
-      let fechaFin = "";
+      let fechaInicio = this.fechaInicio + "-01"
+      let fechaFin = this.fechaFin + "-31"
 
-      if (this.fechaInicio != "") {
-        fechaInicio = this.fechaInicio + "-01";
-      }
-      if (this.fechaFin != "") {
-        fechaFin = this.fechaFin + "-31";
-      }
       let params = {
         fechaInicio: fechaInicio,
         fechaFin: fechaFin,
         estadosIAs: this.selectedEstadoIAsId,
       };
 
-      if (params.fechaInicio != "" && params.fechaFin != "") {
         imputacionesActividadService.getIAsEmpleadosEstados(params)
           .then((response) => {
             this.itemsIAs = response.data;
@@ -276,26 +264,7 @@ export default {
           .catch((error) => {
             console.log(error);
           });
-      } else {
-        imputacionesActividadService
-          .getAllIAsEmpleadosEstados(params)
-          .then((response) => {
-            this.itemsIAs = response.data;
-            this.itemsIAs.forEach((item) => {
-              item.pageTitle = i18n.t('tIAsPasadas')
-              item.controlVista = 1;
-              item.nombre =
-                this.user[0].nombre +
-                " " +
-                this.user[0].primerApellido +
-                " " +
-                this.user[0].segundoApellido;
-            });
-          })
-          .catch((error) => {
-            console.log(error);
-          });
-      }
+      
     },
     getEstadosIAs() {
       imputacionesActividadService
