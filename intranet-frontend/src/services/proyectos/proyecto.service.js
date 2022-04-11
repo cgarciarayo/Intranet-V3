@@ -8,6 +8,9 @@ export const proyectoService = {
     getAdminUser,
     getAllEmployeesByProjects,
     getSonProjects,
+    getRTsByIdProjects,
+    getRCsByIdProjects,
+    // getClientesByIdProjects,
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -83,6 +86,28 @@ function getAllEmployeesByProjects (projectsIds) {
         method: 'get',
         url: '/api/proyectos/getAllEmployeesByProjects',
         params: { projectsIds : projectsIds },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getRTsByIdProjects (idProjects){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getRTsByIdProjects',
+        params: { projectsIds : idProjects.toString() },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getRCsByIdProjects (idProjects){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getRCsByIdProjects',
+        params: { projectsIds : idProjects.toString() },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

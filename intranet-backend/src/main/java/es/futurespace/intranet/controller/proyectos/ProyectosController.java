@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
@@ -609,6 +610,78 @@ public class ProyectosController {
                 return new ResponseEntity<>(httpStatus);
             }
             List<EmEmpleados> empleados = proyectoService.getAllEmployeesByProjectsIds(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getRTsByIdProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRTsByIdProjects(@RequestParam List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+            List<EmEmpleados> empleados = proyectoService.getRTsByIdProjects(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getRCsByIdProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRCsByIdProjects(@RequestParam List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+            List<EmEmpleados> empleados = proyectoService.getRCsByIdProjects(projectsIds);
             httpStatus= HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
 

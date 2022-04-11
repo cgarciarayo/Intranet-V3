@@ -84,6 +84,26 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
             "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
     List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    /**
+     * Método para obtener los Responsables Técnicos de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables tecnicos
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableTecnico.idCiaEmpleado, p.responsableTecnico.nombre, " +
+            "p.responsableTecnico.primerApellido, p.responsableTecnico.segundoApellido, p.responsableTecnico.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRTsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
+
+    /**
+     * Método para obtener los Responsables Comerciales de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables comerciales
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableComercial.idCiaEmpleado, p.responsableComercial.nombre, " +
+            "p.responsableComercial.primerApellido, p.responsableComercial.segundoApellido, p.responsableComercial.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
+
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +

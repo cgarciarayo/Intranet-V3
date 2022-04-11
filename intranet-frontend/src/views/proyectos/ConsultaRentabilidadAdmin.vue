@@ -184,10 +184,11 @@
                 @click:clear="selectedCliente=[], selectedClienteId=[]"
             >
             </v-text-field>
-            <cliente-selector
+            <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogClienteSelector"
                 :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
                 @save="saveClienteSelector"
             />
           </v-col>
@@ -373,9 +374,9 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import empleadoSelector from "@/components/EmpleadoSelector"
 import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 
 export default {
   name: 'consultaRentabilidadAdmin',
@@ -383,7 +384,7 @@ export default {
     empleadoSelector,
     UnidadesEjecucionSelector,
     proyectoSelector,
-    clienteSelector,
+    ClientesSelectorWithFrontPagination,
   },
   data() {
     return {

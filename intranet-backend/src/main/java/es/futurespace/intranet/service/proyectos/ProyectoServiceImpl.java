@@ -427,6 +427,40 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
+     * Método para obtener los RTs de los proyectos identificados por su id.
+     * @return lista con los RTs.
+     */
+    public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of RTs assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkDirectorPermissions();
+        try{
+            return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener los RCs de los proyectos identificados por su id.
+     * @return lista con los RTs.
+     */
+    public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of RTs assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkDirectorPermissions();
+        try{
+            return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Método para obtener la lista de los proyectos asociados a un determinado RT
      * @param idCiaRT id del responsable técnico
      * @return lista con los proyectos
