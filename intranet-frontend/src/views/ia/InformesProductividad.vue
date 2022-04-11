@@ -7,17 +7,6 @@
       <v-form ref="form">
         <div class="mx-4 pt-4">
           <v-row>
-            <div style="outline-style: auto; color: #7f7f7f" class="row mx-3">
-              <v-col >
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :label="$t('lStartDate')"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    type="month"
-                    @change="toggleActiveFilters"
-                    :rules="[rules.required]"
             <v-col cols="12" sm ="6" md="4">
               <v-menu
                 class="px-4 ma-4"
@@ -108,13 +97,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                  :label="$t('lEmployees')"
-                  v-model="employeesIdsCiaSelected"
-                  :disabled="!activeFilters"
-                  append-icon="mdi-magnify"
-                  clearable
-                  @click:append="assignIdsFromTextField(1)"
-                  @click:clear="employeesIdsCiaSelected=[]"
+                label="Empleados"
+                v-model="employeesIdsCiaSelected"
+                :disabled="!activeFilters"
+                append-icon="mdi-magnify"
+                clearable
+                @click:append="assignIdsFromTextField(1)"
+                @click:clear="employeesIdsCiaSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -122,13 +111,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                  :label="$t('lProjects')"
-                  v-model="projectsIdsSelected"
-                  append-icon="mdi-magnify"
-                  :disabled="!activeFilters"
-                  @click:append="assignIdsFromTextField(2)"
-                  clearable
-                 @click:clear="projectsIdsSelected=[]"
+                label="Proyectos"
+                v-model="projectsIdsSelected"
+                append-icon="mdi-magnify"
+                :disabled="!activeFilters"
+                @click:append="assignIdsFromTextField(2)"
+                clearable
+                @click:clear="projectsIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -136,12 +125,12 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                  :label="$t('lEU')"
-                  v-model="executionUnitsIdsSelected"
-                  append-icon="mdi-magnify"
-                  @click:append="assignIdsFromTextField(3)"
-                  :disabled="!activeFilters"
-                  clearable
+                label="Unidades de Ejecución"
+                v-model="executionUnitsIdsSelected"
+                append-icon="mdi-magnify"
+                @click:append="assignIdsFromTextField(3)"
+                :disabled="!activeFilters"
+                clearable
                 @click:clear="executionUnitsIdsSelected=[]"
               ></v-text-field>
             </v-col>
@@ -149,13 +138,13 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                  :label="$t('lActivity')"
-                  v-model="activitiesIdsSelected"
-                  append-icon="mdi-magnify"
-                  @click:append="assignIdsFromTextField(4)"
-                  :disabled="!withActivity"
-                  clearable
-                  @click:clear="activitiesIdsSelected=[]"
+                label="Actividades"
+                v-model="activitiesIdsSelected"
+                append-icon="mdi-magnify"
+                @click:append="assignIdsFromTextField(4)"
+                :disabled="!withActivity"
+                clearable
+                @click:clear="activitiesIdsSelected=[]"
               >
               </v-text-field>
             </v-col>
@@ -172,18 +161,18 @@
         <div>
           <v-card>
             <div class="mt-5 pl-5" v-if=this.pageTitle>
-              <h2>{{ $t('tSelectEmployee')}}</h2>
+              <h2> {{ $t('tSelectEmployee')}}</h2>
             </div>
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
               <v-text-field
                   outlined
                   class="text-field-class mr-6"
-                  v-model="employeesSearch"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilter')"
-                  single-line
-                  hide-details
+                v-model="employeesSearch"
+                append-icon="mdi-magnify"
+                :label="$t('lFilter')"
+                single-line
+                hide-details
               ></v-text-field>
               <v-spacer></v-spacer>
               <v-spacer></v-spacer>
@@ -285,7 +274,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="secondary" @click="executionUnitsFilterDialog = false;">{{ $t('bCancel') }}</v-btn>
-            <v-btn color="primary" @click="assignIdsFromFilter(3)">{{ $t('tAssign') }}</v-btn>
+            <v-btn color="primary" @click="assignIdsFromFilter(3)"> {{ $t('tAssign') }}</v-btn>
             <v-spacer></v-spacer>
           </v-card-actions>
         </v-card>
@@ -294,7 +283,7 @@
       <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
-            <h2>{{ $t('tSelectActivity') }}</h2>
+            <h2> {{ $t('tSelectActivity') }}</h2>
           </v-card-title>
           <v-card-text>
             <v-container>
@@ -360,7 +349,7 @@
               right
               @click="resetForm()"
             >
-              {{ $t('bReset') }}
+              {{ $t('bReset')}}
             </v-btn>
             <v-btn
               color="primary"
@@ -368,7 +357,7 @@
               right
               @click="getProductivityReport()"
             >
-              {{ $t('bConsult') }}
+              {{ $t('bConsult')}}
             </v-btn>
             <v-btn
               color="primary"
@@ -379,7 +368,6 @@
               {{ $t('bExport') }}
             </v-btn>
           </v-col>
-          <v-spacer></v-spacer>
         </v-row>
       </v-card-actions>
 
@@ -393,16 +381,16 @@
             <v-card-subtitle>
               <v-row class="text-right" style="width: 100%">
                 <v-col cols="auto" class="ml-4 text-right">
-                  <span class="font-weight-bold">P</span> - {{ $t('lPending') }}
+                  <span class="font-weight-bold">P</span> - Pendiente
                 </v-col>
                 <v-col cols="auto" class="ml-4">
-                  <span class="green--text font-weight-bold">V</span> - {{ $t('lValidated') }}
+                  <span class="green--text font-weight-bold">V</span> - Validado
                 </v-col>
                 <v-col cols="auto" class="ml-4">
-                  <span class="blue--text font-weight-bold">C</span> - {{ $t('lCompletada')}}
+                  <span class="blue--text font-weight-bold">C</span> - Completado
                 </v-col>
                 <v-col cols="auto" class="ml-4">
-                  <span class="red--text font-weight-bold">R</span> - {{ $t('lRejected')} }
+                  <span class="red--text font-weight-bold">R</span> - Rechazado
                 </v-col>
               </v-row>
             </v-card-subtitle>
@@ -543,7 +531,7 @@ export default {
       ],
       productivityReportsHeaders: [
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        { text: this.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
+        { text: his.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         ]
@@ -901,3 +889,4 @@ export default {
   max-width: 100%;
 }
 </style>
+
