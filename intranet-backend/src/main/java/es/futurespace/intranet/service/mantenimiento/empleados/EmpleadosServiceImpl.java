@@ -273,7 +273,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
                 log.info("Employee updated");
             }
-            return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

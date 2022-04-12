@@ -176,7 +176,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             } else {
                 idEmpleados = periodoImputacionesRepository.getEmpleadosWhoImputedOnDateRangedNoEmpleados(fechaInicio, fechaFin);
             }
-            List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleados);
+            List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployeesByIdCiaLimited(idEmpleados);
             List<IaPeriodoImputaciones> periodoImputaciones =
                     periodoImputacionesRepository.getImputationsOnDateRangeByIdsCiaEmpleado(idEmpleados, fechaInicio, fechaFin);
 

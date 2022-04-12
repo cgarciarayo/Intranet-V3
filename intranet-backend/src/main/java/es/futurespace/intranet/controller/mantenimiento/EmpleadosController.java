@@ -287,13 +287,14 @@ public class EmpleadosController {
 
     /**
      * Método para actualizar los datos de un empleado
-     * @param empleado Objeto con los datos a actualizar
+     * @param idCiaEmpleado id cia del empleado a actualizar
+     * @param idCiaManager id cia del nuevo manager del empleado
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
     @PostMapping(value = "/empleado/assignManager",produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity <EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
+    public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();

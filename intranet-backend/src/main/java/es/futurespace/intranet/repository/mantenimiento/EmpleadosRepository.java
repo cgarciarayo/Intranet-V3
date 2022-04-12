@@ -30,6 +30,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployeesByIdCia(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
 
+    // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado limitada a unos campos
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+  List<EmEmpleados> getAllActiveEmployeesByIdCiaLimited(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
+
   // Obtiene la lista de empleados filtrando por idCiaEmpleado
   @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:empleadosIds)")
   List<EmEmpleados> getAllEmployeesByIdCia(@Param("empleadosIds") List<Integer> empleadosIds);
@@ -76,7 +81,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
   //Obtiene una lista de empleados por su idCiaManager
-  @Query(value = "Select e from EmEmpleados e where e.idCiaManager = :idCiaManager")
+  @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "from EmEmpleados e where e.idCiaManager = :idCiaManager")
   List<EmEmpleados> getEmployeeByIdCiaManager( @Param("idCiaManager") Integer idCiaManager);
 
   /* Obtiene un empleado (capado*) a través de su id Cia
@@ -364,21 +370,25 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   //////////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
 
   //Devuelve una lista con todos los responsables técnicos de los proyectos que hay activos
-  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p WHERE " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p WHERE " +
           "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
   List<EmEmpleados> getAllRtsFromActiveProjects();
 
   //Devuelve una lista con todos los responsables técnicos de todos los proyectos
-  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
   List<EmEmpleados> getAllRtsFromAllProjects();
 
   //Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
-  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +
           "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
   List<EmEmpleados> getAllRcsFromActiveProjects();
 
   //Devuelve una lista con todos los responsables comerciales de todos los proyectos
-  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p)")
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p)")
   List<EmEmpleados> getAllRcsFromAllProjects();
 
   /**
@@ -387,7 +397,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @param idCiaEmpleado el código del empleado en cuestión
    * @return una lista de RTs
    */
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
           "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
           "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
           "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
@@ -401,7 +412,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @param idCiaEmpleado el código del empleado en cuestión
    * @return una lista de RTs
    */
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
           "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
           "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
           "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
@@ -414,7 +426,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @param idCiaEmpleado el código del empleado en cuestión
    * @return una lista de RCs
    */
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
           "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
           "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
           "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
@@ -428,7 +441,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @param idCiaEmpleado el código del empleado en cuestión
    * @return una lista de RCs
    */
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
           "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
           "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
           "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
