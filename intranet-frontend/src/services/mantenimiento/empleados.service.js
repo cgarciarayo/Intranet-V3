@@ -21,6 +21,7 @@ export const empleadosService = {
   getManagerUser,
   getEmployeeByIdCiaManager,
   getEmployeeByIdManagerList,
+  getEmployeeByIdRTList,
   getEmployeesByIdsCia,
   getUltimoInicio,
   getEmployeesByIdCiaValidador,
@@ -337,6 +338,20 @@ function getEmployeeByIdManagerList(idManagersList) {
     }
   })
 }
+
+function getEmployeeByIdRTList(idRTList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeRT/RTList',
+    params:{
+      idRTList: idRTList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getEmployeesByIdsCia (empleadosIds) {
   return AXIOS({
     method: 'get',

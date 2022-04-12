@@ -194,6 +194,17 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    //método que será llamado por el componente padre
+    retrieveEmployeesByIdRTList(idRTList){
+      empleadosService.getEmployeeByIdRTList(idRTList.toString())
+      .then((response) => {
+        this.empleados = response.data
+      })
+      .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     retrieveEmpleadosByValidador() {
       empleadosService.getEmployeesByIdCiaValidador(this.idCiaUsserLoggedIn)
           .then((response) => {

@@ -348,6 +348,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
   List<EmEmpleados> getAllRtsFromAllProjects();
 
+  //Devuelve una lista de empleados de los proyectos que se es responsable técnico
+  @Query(value= "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT IN (:idRTList) )")
+  List<EmEmpleados> getEmployeesByRTList( @Param("idRTList") List<Integer> idRTList);
+
   //Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
   @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +
           "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")

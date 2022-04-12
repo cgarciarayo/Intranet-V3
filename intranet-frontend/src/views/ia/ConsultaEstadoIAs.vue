@@ -170,7 +170,7 @@
                 :empleadosList.sync="managerList"
                 :page-title="this.$t('tSelectManagers')"
                 :singleSelection="false"
-                @cancel="dialogManagerSelector = false"
+                @cancel="dialogManagerSelector = false; rTDisabled = false"
                 @save="saveManagerSelector"
               >
               </empleado-selector>
@@ -208,7 +208,7 @@
                 :empleadosList.sync="rTList"
                 :page-title="this.$t('tSelectRT')"
                 :singleSelection="false"
-                @cancel="dialogRTSelector = false"
+                @cancel="dialogRTSelector = false; manDisabled = false"
                 @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
@@ -542,15 +542,18 @@ export default {
      * @param responsablesTecnicos los RTs seleccionados
      */
     saveResponsableTecnicosSelector(responsablesTecnicos) {
+      
       this.rTSelectedIds = [];
       this.rTsIdsYNombres = [];
+      console.log('añadiendo RT')
       this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
         this.rTSelectedIds.push(rt.idCiaEmpleado);
         this.rTsIdsYNombres.push(rt.nombre + " " + rt.primerApellido);
       }
       this.dialogRTSelector = false;
-      this.manDisabled = responsablesTecnicos.length !== 0;
+      this.manDisabled = responsablesTecnicos.length !== 0
+      this.getEmployeesRTs(this.rTSelectedIds)
     },
 
     openDialogResponsablesTecnicos() {
@@ -778,6 +781,11 @@ export default {
     getEmployeesManagers(managerList){
     //accedemos al método del componente hijo
       this.$refs.employeesSelector.retrieveEmployeesByidManagersList(managerList)
+    },
+
+    getEmployeesRTs(RTList){
+      //accedemos al método del componente hijo.
+      this.$refs.employeesSelector.retrieveEmployeesByIdRTList(RTList)
     }
   },
   mounted: () => {
