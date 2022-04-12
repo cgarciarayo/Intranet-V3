@@ -127,6 +127,7 @@
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
               <empleado-selector
+                ref="employeesSelector"
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
                 :empleadoSelected.sync="selectedEmpleados"
                 :singleSelection="false"
@@ -180,7 +181,7 @@
                 class="text-field-class"
                 outlined
                 :value="rTsIdsYNombres.join(', ')"
-                :label="$t('tSelectRT')"
+                :label="$t('lRoleFilter1')"
                 :disabled="rTDisabled"
                 @click="
                   openDialogResponsablesTecnicos();
@@ -257,8 +258,7 @@
                   {{ $t("lModificada") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  IA modificado después de un rechazo a la espera de ser
-                  validado.
+                  {{ $t('lModifiedIAPending') }}
                 </v-col>
               </v-row>
             </v-col>
@@ -523,6 +523,7 @@ export default {
      * @param managers los empleados seleccionados
      */
     saveManagerSelector(managers) {
+      
       this.managerSelectedIds = [];
       this.managersIdsYNombres = [];
       this.managerSelected = managers;
@@ -532,6 +533,7 @@ export default {
       }
       this.dialogManagerSelector = false;
       this.rTDisabled = managers.length !== 0;
+      this.getEmployeesManagers(this.managerSelectedIds)
     },
 
     /**
@@ -772,6 +774,11 @@ export default {
         .substring(0, 10);
       return fechas;
     },
+
+    getEmployeesManagers(managerList){
+    //accedemos al método del componente hijo
+      this.$refs.employeesSelector.retrieveEmployeesByidManagersList(managerList)
+    }
   },
   mounted: () => {
     //imputacionesActividadService.getEstadoIas().then(result => {

@@ -156,6 +156,17 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    //método que será llamado por el componente padre
+    retrieveEmployeesByidManagersList(idManagersList){
+      empleadosService.getEmployeeByIdManagerList(idManagersList.toString())
+      .then((response) => {
+        this.empleados = response.data
+      })
+      .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     retrieveEmpleadosByRT () {
       gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
           .then((response) => {

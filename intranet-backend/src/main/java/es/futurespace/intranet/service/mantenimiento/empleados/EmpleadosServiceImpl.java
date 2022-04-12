@@ -728,6 +728,24 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
+
+    /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idManagersList una lista con los id de los managers
+     * @return Lista de empleados con el mismo idCiaManager
+     */
+    @Override
+    public List<EmEmpleados> getEmployeesByManagers(List<Integer> idManagersList) throws IntranetException {
+
+        try{
+            return empleadosRepository.getEmployeesByManagers(idManagersList);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
     /**
      * Método para saber si el usuario tiene el rol de MANAGER
      * @return un empleado
