@@ -13,10 +13,7 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-menu
                 class="px-4 ma-4"
                 ref="menuFechaInicio"
@@ -29,15 +26,15 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaInicio"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lInitialDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -60,10 +57,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -75,16 +69,16 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lEndDate')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaFin"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')"
+                    :disabled="!fechaInicio"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -104,14 +98,10 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-text-field
-                  class="text-field-class"
-                  outlined
-
+                class="text-field-class"
+                outlined
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('lEmployees')"
                 :disabled="empDisabled"
@@ -123,8 +113,10 @@
                   openDialogEmpleados();
                   managerSelected = [];
                   managerSelectedIds = [];
+                  managersIdsYNombres = [];
                   rTSelected = [];
                   rTSelectedIds = [];
+                  rTsIdsYNombres = [];
                 "
                 @click:clear="
                   selectedEmpleados = [];
@@ -145,14 +137,11 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="managerSelectedIds"
+                class="text-field-class"
+                outlined
+                :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -162,12 +151,15 @@
                   openDialogManager();
                   rTSelected = [];
                   rTSelectedIds = [];
+                  rTsIdsYNombres = [];
                   selectedEmpleados = [];
                   selectedEmpleadosIds = [];
                 "
                 @click:clear="
                   managerSelected = [];
                   managerSelectedIds = [];
+                  managersIdsYNombres = [];
+                  rTDisabled = false;
                 "
               >
               </v-text-field>
@@ -183,24 +175,30 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="rTSelectedIds"
-                  :label="$t('lRoleFilter1')"
-                  :disabled="rTDisabled"
-                  @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
-                  @click:clear="rTSelected=[]; rTSelectedIds=[];"
+                class="text-field-class"
+                outlined
+                :value="rTsIdsYNombres.join(', ')"
+                :label="$t('tSelectRT')"
+                :disabled="rTDisabled"
+                @click="
+                  openDialogResponsablesTecnicos();
+                  managerSelected = [];
+                  managerSelectedIds = [];
+                  managersIdsYNombres = [];
+                  selectedEmpleados = [];
+                  selectedEmpleadosIds = [];
+                "
+                @click:clear="
+                  rTSelected = [];
+                  rTSelectedIds = [];
+                  rTsIdsYNombres = [];
+                  manDisabled = false;
+                "
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
-
-
-
               >
               </v-text-field>
               <empleado-selector
@@ -215,73 +213,62 @@
               </empleado-selector>
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-select
-                  class="text-field-class v-selector-class"
-                  outlined
-                  :items="estadosImputaciones"
-                  :disabled="manDisabled"
-                  v-model="estadoSelected"
-                  :label="$t('lState')"
+                class="text-field-class v-selector-class"
+                outlined
+                :items="estadosImputaciones"
+                :disabled="manDisabled"
+                v-model="estadoSelected"
+                :label="$t('lState')"
               ></v-select>
             </v-col>
           </v-row>
           <v-row>
-            <v-col
-              cols="12"
-              class="text-body-2 justify-end"
-            >
+            <v-col cols="12" class="text-body-2 justify-end">
               <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1"  class="red--text">
-                  {{ $t('lPending') }}:
+                <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
+                  {{ $t("lPending") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lPendingCeroDaysIAs') }}
+                  {{ $t("lPendingCeroDaysIAs") }}
                 </v-col>
               </v-row>
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
-                  {{ $t('lRejected') }}:
+                  {{ $t("lRejected") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lRejectedIAPL') }}
+                  {{ $t("lRejectedIAPL") }}
                 </v-col>
               </v-row>
             </v-col>
-            <v-col
-                cols="12"
-                class="text-body-2"
-            >
+            <v-col cols="12" class="text-body-2">
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
-                  {{ $t('lCompletada')}}:
+                  {{ $t("lCompletada") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
-                  {{ $t('lPendingValidated') }}
+                  {{ $t("lPendingValidated") }}
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
-                  {{ $t('lModificada')}}:
+                <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
+                  {{ $t("lModificada") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lModifiedIAPending') }}
+                  IA modificado después de un rechazo a la espera de ser
+                  validado.
                 </v-col>
               </v-row>
             </v-col>
-            <v-col
-                cols="12"
-                class="text-body-2"
-            >
+            <v-col cols="12" class="text-body-2">
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
-                  {{ $t('lValidated') }}:
+                  {{ $t("lValidated") }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lValidatedIAbyValidatorManagerPL')}}
+                  {{ $t("lValidatedIAbyValidatorManagerPL") }}
                 </v-col>
               </v-row>
             </v-col>
@@ -341,7 +328,13 @@
                 {{ item.idCiaEmpleado }}
               </div>
               <div v-else-if="header.value === 'empleados'">
-                {{ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido }}
+                {{
+                  item.nombre +
+                    " " +
+                    item.primerApellido +
+                    " " +
+                    item.segundoApellido
+                }}
               </div>
               <div
                 v-else-if="
@@ -379,7 +372,10 @@ import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import {
+  gestionarAvisos,
+  gestionarErrores,
+} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -407,6 +403,7 @@ export default {
       dialogManagerSelector: false,
       managerSelected: [],
       managerSelectedIds: [],
+      managersIdsYNombres: [],
       managerList: [],
       manDisabled: true,
 
@@ -414,6 +411,7 @@ export default {
       dialogRTSelector: false,
       rTSelected: [],
       rTSelectedIds: [],
+      rTsIdsYNombres: [],
       rTList: [],
       rTDisabled: true,
 
@@ -526,11 +524,14 @@ export default {
      */
     saveManagerSelector(managers) {
       this.managerSelectedIds = [];
+      this.managersIdsYNombres = [];
       this.managerSelected = managers;
       for (let mng of managers) {
         this.managerSelectedIds.push(mng.idCiaEmpleado);
+        this.managersIdsYNombres.push(mng.nombre + " " + mng.primerApellido);
       }
       this.dialogManagerSelector = false;
+      this.rTDisabled = managers.length !== 0;
     },
 
     /**
@@ -540,11 +541,14 @@ export default {
      */
     saveResponsableTecnicosSelector(responsablesTecnicos) {
       this.rTSelectedIds = [];
+      this.rTsIdsYNombres = [];
       this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
         this.rTSelectedIds.push(rt.idCiaEmpleado);
+        this.rTsIdsYNombres.push(rt.nombre + " " + rt.primerApellido);
       }
       this.dialogRTSelector = false;
+      this.manDisabled = responsablesTecnicos.length !== 0;
     },
 
     openDialogResponsablesTecnicos() {
@@ -782,17 +786,17 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: this.$t('lCode'),
+        text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
         align: "center",
       };
       header.push(p);
       let q = {
-        text: this.$t('lEmployee'),
+        text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
-        align: "center"
+        align: "center",
       };
       header.push(q);
       let inicio = new Date(this.fechaInicio);
@@ -803,18 +807,23 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() + "/" +
-            (lunes.getMonth() + 1) + "/" +
-            lunes.getFullYear() +" - " +
-            domingo.getDate() +"/" +
-            (domingo.getMonth() + 1) + "/" +
+            lunes.getDate() +
+            "/" +
+            (lunes.getMonth() + 1) +
+            "/" +
+            lunes.getFullYear() +
+            " - " +
+            domingo.getDate() +
+            "/" +
+            (domingo.getMonth() + 1) +
+            "/" +
             domingo.getFullYear(),
 
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
         };
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
@@ -825,17 +834,22 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() + "/" +
-            (lunes.getMonth() + 1) + "/" +
-            lunes.getFullYear() + " - " +
-            domingo.getDate() + "/" +
-            (domingo.getMonth() + 1) + "/" +
+            lunes.getDate() +
+            "/" +
+            (lunes.getMonth() + 1) +
+            "/" +
+            lunes.getFullYear() +
+            " - " +
+            domingo.getDate() +
+            "/" +
+            (domingo.getMonth() + 1) +
+            "/" +
             domingo.getFullYear(),
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
         };
         header.push(o);
       }
@@ -924,19 +938,19 @@ export default {
 }
 
 .Cancelada {
-  background-color: #C44437;
+  background-color: #c44437;
 }
 
 .Validada {
-  background-color: #7DCEA0;
+  background-color: #7dcea0;
 }
 
 .Rechazada {
-  background-color: #F5B7B1;
+  background-color: #f5b7b1;
 }
 
 .Completada {
-  background-color: #2874A6;
+  background-color: #2874a6;
 }
 .Desconocido {
   background-color: #fff176;
