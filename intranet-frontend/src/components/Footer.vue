@@ -1,8 +1,11 @@
 <template>
     <v-footer padless color="barTool">
-      <v-col cols="12" sm="12">
+
+      <v-col cols="12" sm="12" class="mb-n3">
         <v-row>
-          <v-col cols="12" sm="4" class="my-8 ml-0 pl-0">
+
+          <!-- Columna logo future -->
+          <v-col cols="12" sm="4" class="my-3">
             <v-row class="mx-5">
               <v-img v-if="!isDarkTheme" class="logo-future" :src="require('@/assets/logo_fs_sinfondo.png')"
                      :aspect-ratio="27/9" max-width="250px" >
@@ -33,6 +36,8 @@
               </v-col>
             </v-row>
           </v-col>
+
+          <!-- Columna info Madrid -->
           <v-col cols="12" sm="3" class="my-4 pl-10">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
@@ -51,6 +56,8 @@
               <p class="address">+34 91 658 66 09</p>
             </v-row>
           </v-col>
+
+          <!-- Columna info Cuenca -->
           <v-col cols="12" sm="5" class=" my-4 pl-10">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
@@ -69,14 +76,15 @@
               <p class="address">+34 91 658 66 09</p>
             </v-row>
           </v-col>
+
+
         </v-row>
       </v-col>
-      <v-col cols="12" sm="12">
+
+      <v-col cols="12" class="mt-n14">
         <v-row>
-          <v-col cols="12" sm="3" class="my-n5"></v-col>
-          <v-col cols="12" sm="3" class="my-n5"></v-col>
-          <v-col cols="12" sm="3" class="my-n5"></v-col>
-            <v-col cols="12" sm="3" align="right" class="my-n5">
+            <v-col cols="12"   class=" class-justify-center__certifications" style="display: flex; flex-direction: row; justify-content: flex-end">
+              <div >
               <v-img class="iso-csq-icon"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
               </v-img>
@@ -98,18 +106,20 @@
               <v-img class="sello-pyme-icon"
                      :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
               </v-img>
+              </div>
           </v-col>
         </v-row>
       </v-col>
+
       <v-col cols="12" sm="12">
-        <v-row>
-          <v-col cols="12" sm="3" align="left" class="pl-5">
-            <v-text class="incidencias" @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+        <v-row style="display: flex; flex-direction: row; justify-content: space-between">
+          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: left ">
+            <v-text class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
           </v-col>
-          <v-col cols="12" sm="6" align="center">
+          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: center ">
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
-          <v-col cols="12" sm="2" align="right">
+          <v-col cols="12" sm="3" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
             <v-text class="incidencias">{{ new Date().getFullYear() }}{{ $t('tIntranet') }}-{{this.version}}</v-text>
           </v-col>
           <v-col cols="12" sm="1" align="right">
@@ -120,6 +130,8 @@
           </v-col>
         </v-row>
         </v-col>
+
+
     </v-footer>
 </template>
 

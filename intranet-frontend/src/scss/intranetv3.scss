@@ -418,6 +418,48 @@ status*/
   }
 }
 
+.class-button-equal {
+  width: 150px;
+  right: 10px;
+
+  @media (max-width: 600px) {
+    padding: 3px 15px !important;
+    width: 100px;
+  }
+}
+
+//Clases para reducir margenes al tratar la responsividad del formulario de gestion de proyectos
+.class-reduce-margin__top{
+  @media (max-width: 960px) {
+    margin-top: -40px !important;
+  }
+}
+.class-delete-margin__top{
+  @media (max-width: 600px) {
+    margin-top: -40px !important;
+  }
+}
+.class-delete-segundo-filtro-margin__top{
+  @media (max-width: 600px) {
+    margin-top: -25px !important;
+  }
+}
+
+//Clases del footer
+.class-justify-center__footer{
+  @media (max-width: 600px) {
+    justify-content: center !important;
+  }
+}
+.class-justify-center__certifications{
+  margin-top: -20px !important;
+  margin-bottom: -20px !important;
+  @media (max-width: 600px) {
+    justify-content: center !important;
+    margin-top: 20px !important;
+  }
+}
+
 //v-text-field
 
 .text-field-class .v-input__control .v-input__slot{

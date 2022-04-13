@@ -20,7 +20,7 @@
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <Footer id="ftr" class="ma-0 pa-0 pt-6"></Footer>
+        <Footer id="ftr" class="ma-0 pa-0"></Footer>
       </main>
     </v-container>
   </v-div>

@@ -8,10 +8,11 @@
 
 
           <v-row class="ml-3 mr-3">
+
               <v-col cols="12" sm="6" md="3">
               <!--    Filtro por unidades de ejecución-->
               <v-text-field outlined
-                            class="text-field-class mt-4" :value="unidadesEjecucionSelectedIds"
+                            class="text-field-class v-selector-class mt-4 " :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"
                             :label="$t('lRoleFilterByEU')"
@@ -29,12 +30,10 @@
                   @save="saveEUSelector"
               >
               </UnidadesEjecucionSelector>
-              </v-col>
-              <v-col cols="12" sm="6" md="3" >
 
                 <!--          Filtro por responsables técnico-->
                 <v-text-field outlined
-                              class="text-field-class mt-4"
+                              class="text-field-class"
                               v-if="rtFilterActive"
                               :value="rtsSelectedIds"
                               type="text" clearable
@@ -55,9 +54,10 @@
                     @save="saveRTsSelector"
                 >
                 </empleado-selector>
-              </v-col>
-              <v-col cols=12 xs="12" sm="6" md="3">
 
+              </v-col>
+
+              <v-col cols=12 sm="6" md="3" class="class-delete-margin__top">
                 <!--          Filtros por responsables comerciales-->
                 <v-text-field outlined
                               class="text-field-class mt-4"
@@ -81,25 +81,21 @@
                     @save="saveRCsSelector"
                 >
                 </empleado-selector>
-              </v-col>
-              <v-col cols=12 sm="6" md="3">
-                <v-text-field v-model="searchVariableByCode" outlined class="text-field-class mt-4" type="text" clearable
+
+                <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" clearable
                               :label="'Filtrar por '+headers[0].text " append-icon="mdi-magnify">
                 </v-text-field>
+
               </v-col>
 
 
+          <v-col cols=12 sm="6" md="3" class="class-reduce-margin__top" >
 
-          <v-col cols=12 sm="6" md="3">
-            <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-n6" type="text" clearable
+            <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-4 " type="text" clearable
                           :label="'Filtrar por '+headers[1].text" append-icon="mdi-magnify">
-
             </v-text-field>
-          </v-col>
 
-
-          <v-col cols=12 sm="6" md="3">
-            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class mt-n6" type="text" clearable
+            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" clearable
                           :label="'Filtrar por '+headers[2].text " append-icon="mdi-magnify">
             </v-text-field>
 
@@ -110,27 +106,26 @@
                 @cancel="dialogProyectoSelector=false"
                 @save="saveProyectoSelector"
                 :singleSelection="false"
-
             />
+
           </v-col>
 
-          <v-col cols=12 sm="6" md="3">
+
+          <v-col cols=12 sm="6" md="3" class="class-reduce-margin__top">
+
             <v-autocomplete  outlined
-                             class="text-field-class v-selector-class mt-n6"
+                             class="text-field-class v-selector-class mt-4 "
                 v-model="estadosSelected" type="text" clearable
                             :items="estadosProyecto"
                             multiple
                             item-text="nombre"
                             item-value="idEstadoProyecto"
                             :label="$t('lState')">
-
             </v-autocomplete>
-          </v-col>
 
-          <v-col cols=12 sm="6" md="3">
             <v-text-field
                 outlined
-                class="text-field-class mt-n6 "
+                class="text-field-class  "
                 :value="clientesSelectedFilter"
                 @click="dialogListaClientes=true"
                 readonly
@@ -140,6 +135,7 @@
                 append-icon="mdi-magnify"
             >
             </v-text-field>
+
             <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogListaClientes"
                 :clientSelected.sync="clientesSelectedModal"
@@ -153,11 +149,14 @@
 
           </v-col>
 
+
           </v-row>
 
-          <v-row class="mt-n5 mr-3 ml-3">
-          <v-col cols="12" sm="12" md="7" xl="9">
+
+          <v-row class="mt-n2 mr-3 ml-3">
+          <v-col cols="12" sm="12" md="7" lg="7" xl="9">
             <v-row>
+
           <v-col cols="12" sm="4" md="4">
 
             <v-menu
@@ -231,7 +230,7 @@
 
           </v-col>
 
-          <v-col cols="12" sm="4" md="4">
+          <v-col cols="12" sm="4" md="4" class="class-delete-segundo-filtro-margin__top">
 
             <v-menu
                 class="px-4 ma-4"
@@ -300,7 +299,7 @@
             </v-menu>
           </v-col>
 
-          <v-col cols="12" sm="4" md="4">
+          <v-col cols="12" sm="4" md="4" class="class-delete-segundo-filtro-margin__top">
 
             <v-menu
                 class="px-4 ma-4"
@@ -378,57 +377,60 @@
 
 
 
-          <v-col cols="12" sm="6" md="3" lg="3" xl="2" class="mt-n2">
-          <div >
-            <div class="ml-7">
-          <v-switch v-model="filterEquipoTrabajo"
+          <v-col cols="12" sm="12" md="5" lg="5" xl="3" class="mt-n2">
+            <v-row>
+              <v-col cols="6" sm="8" md="6" lg="8">
+          <div class="mt-n4" >
+            <div>
+          <v-switch inset
+                    v-model="filterEquipoTrabajo"
             hide-details
             :label="$t('tWorkTeam')">
           </v-switch>
             </div>
 
-            <div class="ml-7">
-          <v-switch v-model="filterOferta"
+            <div >
+          <v-switch inset
+                    v-model="filterOferta"
                     hide-details
                     :label="$t('lOffer')">
           </v-switch>
             </div>
 
-            <div class="ml-7">
-            <v-switch v-model="filterPedido"
+            <div >
+            <v-switch inset
+                      v-model="filterPedido"
                       hide-details
                       :label="$t('lOrder')">
             </v-switch>
             </div>
 
-            <div class="ml-7">
+            <div >
 
-          <v-checkbox
+          <v-switch
+              inset
               v-model="filterActive"
               hide-details
               :label="$t('lSeeActives2')"
               @change="toggleFilterCheckbox"
-          ></v-checkbox>
+          ></v-switch>
             </div>
            </div>
-          </v-col>
+              </v-col>
 
 
+          <v-col cols="6" sm="4" md="6" lg="4"  class="mt-n2 mr-n5" style="display: flex; flex-direction: column; align-items: flex-end">
 
 
-
-          <v-col cols="2" md="2" lg="2" xl="1" class="mt-n2">
-            <v-col lg="8" class="justify-end" >
-            <div class="flex-column justify-end" >
               <v-btn
-                  class="ma-3 class-button-equal"
+                  class="mr-n2 mt-3 class-button-equal"
                   hide-details
                   color="primary"
                   @click="clickSearchButton"
               >{{ $t('bSearch') }}
               </v-btn>
               <v-btn
-                  class="ma-3 class-button-equal"
+                  class="mr-n2 mt-3 class-button-equal"
                   hide-details
                   color="primary"
                   @click="addItem()"
@@ -440,7 +442,7 @@
 
                   <v-btn
 
-                      class="ma-3 class-button-equal"
+                      class="mr-n2 mt-3 class-button-equal"
                       right
                       :loading="loadingExcel"
                       @click="confirmExport"
@@ -453,9 +455,13 @@
                 </template>
                 <span>{{$t('ttExcelExport')}}</span>
               </v-tooltip>
-            </div>
+
             </v-col>
+            </v-row>
           </v-col>
+
+
+
           </v-row>
 
 
@@ -1068,10 +1074,8 @@ export default {
 </script>
 
 <style>
-.class-button-equal{
-  width: 100px;
-  right: 10px;
 
-}
+
+
 
 </style>
