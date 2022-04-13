@@ -273,11 +273,14 @@
               </v-row>
             </v-col>
           </v-row>
-          <v-row>
-            <v-col>
+          
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          
               <!-- Botones de buscar y exportar-->
               <v-btn
-                class="px-3 ma-3"
+                class="ma-3"
                 right
                 @click="searchIAs"
                 color="primary"
@@ -288,7 +291,7 @@
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                    class="px-3 ma-3"
+                    
                     right
                     :loading="dialogLoadSpinner"
                     @click="confirmExport"
@@ -301,9 +304,8 @@
                 </template>
                 <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card-title>
+           
+        </v-card-actions>
       </v-card>
     </v-form>
     <v-card
