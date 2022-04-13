@@ -16,6 +16,7 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -68,8 +69,8 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-
-            return clienteRepository.findClientesPageable(pageable.previousOrFirst(),userTextFilter);
+            Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(),userTextFilter);
+            return new PageImpl<>(clientes.getContent().stream().map(cl -> new ClClientes(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getDireccion(), cl.getLocalidad(), cl.getCodigoPostal(), cl.getProvincia(), cl.getPais(), cl.getTelefono1(), cl.getTelefono2(), cl.getFax(), cl.getWeb(), cl.getTipoCliente(), cl.getSector(), cl.getIdCiaEmpleadoTamSdm(), cl.getEmpleadoTAM(), cl.getExCliente())).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -220,8 +221,8 @@ public class ClientesServiceImpl implements ClientesService {
                     userLoggedIn,
                     RequestMethod.POST,
                     idCliente);
-
-            return clienteRepository.findByNombreLike(cliente.getNombre());
+            ClClientes cl = clienteRepository.findByNombreLike(cliente.getNombre());
+            return new ClClientes(cl.getIdCliente(),cl.getNombre(),cl.getCif(),cl.getDireccion(),cl.getLocalidad(),cl.getCodigoPostal(),cl.getProvincia(),cl.getPais(),cl.getTelefono1(),cl.getTelefono2(),cl.getFax(),cl.getWeb(),cl.getTipoCliente(),cl.getSector(),cl.getIdCiaEmpleadoTamSdm(),cl.getEmpleadoTAM(),cl.getExCliente());
 
         }
         catch (Exception e){
@@ -255,8 +256,8 @@ public class ClientesServiceImpl implements ClientesService {
             log.info(LOG_INFO + " - updated cliente ",
                     userLoggedIn,
                     RequestMethod.POST);
-
-            return clienteRepository.getOne(cliente.getIdCliente());
+            ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
+            return new ClClientes(cl.getIdCliente(),cl.getNombre(),cl.getCif(),cl.getDireccion(),cl.getLocalidad(),cl.getCodigoPostal(),cl.getProvincia(),cl.getPais(),cl.getTelefono1(),cl.getTelefono2(),cl.getFax(),cl.getWeb(),cl.getTipoCliente(),cl.getSector(),cl.getIdCiaEmpleadoTamSdm(),cl.getEmpleadoTAM(),cl.getExCliente());
         }
         catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
