@@ -5,12 +5,12 @@
         <v-row>
 
           <!-- Columna logo future -->
-          <v-col cols="12" sm="4" class="my-3">
-            <v-row class="mx-5">
-              <v-img v-if="!isDarkTheme" class="logo-future" :src="require('@/assets/logo_fs_sinfondo.png')"
+          <v-col cols="12" md="4" class="my-3 class-justify-center__data">
+            <v-row class="mx-5 imagen-logo__flex" >
+              <v-img v-if="!isDarkTheme" class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo.png')"
                      :aspect-ratio="27/9" max-width="250px" >
               </v-img>
-              <v-img v-else class="logo-future" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
+              <v-img v-else class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
                      :aspect-ratio="27/9" max-width="250px">
               </v-img>
             </v-row>
@@ -20,7 +20,7 @@
             </v-row>
             <v-row class="mx-7">
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon color="#026FC1">mdi-facebook</v-icon>
+                <v-icon color="socialMediaIconColor">mdi-facebook</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
@@ -38,7 +38,7 @@
           </v-col>
 
           <!-- Columna info Madrid -->
-          <v-col cols="12" sm="3" class="my-4 pl-10">
+          <v-col cols="12" md="3" class="my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
               <h4 class="px-3">Madrid</h4>
@@ -58,7 +58,7 @@
           </v-col>
 
           <!-- Columna info Cuenca -->
-          <v-col cols="12" sm="5" class=" my-4 pl-10">
+          <v-col cols="12" md="5" class=" my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
               <h4 class="px-3">Cuenca</h4>
@@ -88,22 +88,22 @@
               <v-img class="iso-csq-icon"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
               </v-img>
-              <v-img class="iso-csq-icon"
+              <v-img class="iso-csq-icon ml-2"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
               </v-img>
-              <v-img class="iso-csq-icon"
+              <v-img class="iso-csq-icon ml-2"
                      :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
               </v-img>
-              <v-img class="ens-icon"
+              <v-img class="ens-icon ml-2"
                      :src="require('@/assets/iso_&_csq_icons/ens.png')">
               </v-img>
-              <v-img class="ens-icon"
+              <v-img class="ens-icon ml-2"
                      :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
               </v-img>
-              <v-img class="sello-pyme-icon"
+              <v-img class="sello-pyme-icon ml-1"
                      :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
               </v-img>
-              <v-img class="sello-pyme-icon"
+              <v-img class="sello-pyme-icon ml-1"
                      :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
               </v-img>
               </div>
@@ -120,7 +120,7 @@
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
           <v-col cols="12" sm="3" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
-            <v-text class="incidencias">{{ new Date().getFullYear() }}{{ $t('tIntranet') }}-{{this.version}}</v-text>
+            <v-text class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text>
           </v-col>
           <v-col cols="12" sm="1" align="right">
             <v-btn
