@@ -109,15 +109,7 @@
                 clearable
                 readonly
                 append-icon="mdi-magnify"
-                @click="
-                  openDialogEmpleados();
-                  managerSelected = [];
-                  managerSelectedIds = [];
-                  managersIdsYNombres = [];
-                  rTSelected = [];
-                  rTSelectedIds = [];
-                  rTsIdsYNombres = [];
-                "
+                @click="dialogEmpleadoSelector = true"
                 @click:clear="
                   selectedEmpleados = [];
                   selectedEmpleadosIds = [];
@@ -145,6 +137,7 @@
                 :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
+                readonly
                 append-icon="mdi-magnify"
                 :label="$t('lManagers')"
                 :disabled="manDisabled"
@@ -199,6 +192,7 @@
                 "
                 type="text"
                 clearable
+                readonly
                 append-icon="mdi-magnify"
               >
               </v-text-field>
@@ -504,10 +498,6 @@ export default {
         this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false;
-    },
-
-    openDialogEmpleados() {
-      this.dialogEmpleadoSelector = true;
     },
 
     /**
