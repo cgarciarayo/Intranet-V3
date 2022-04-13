@@ -364,6 +364,7 @@
               right
               class="px-3 ma-3"
               :min-width="122.73"
+              @click="confirmExport()"
             >
               {{ $t('bExport') }}
             </v-btn>
@@ -468,7 +469,7 @@ import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.ser
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from '@/mixins/validations'
 import proyectoSelector from "@/components/ProyectoSelector";
-import {gestionarAvisos} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -531,7 +532,7 @@ export default {
       ],
       productivityReportsHeaders: [
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        { text: his.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
+        { text: this.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
         ]
@@ -742,6 +743,48 @@ export default {
         })
         .catch((error) => {
           console.log(error)
+        })
+    },
+    confirmExport(){
+      if(this.$refs.form.validate()){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAs'),this.$t('lExportIAs'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }
+    },
+    exportConsulta(){
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || []
+        this.projectsIdsSelected = this.projectsIdsSelected || []
+        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || []
+        this.activitiesIdsSelected = this.activitiesIdsSelected || []
+        let consulta = {
+          fechaInicio: this.fechaInicioAux,
+          fechaFin: this.fechaFinAux,
+          idsCiaEmpleados: (this.employeesIdsCiaSelected).toString(),
+          idsProyectos: (this.projectsIdsSelected).toString(),
+          idsUnidadesEjecucion: (this.executionUnitsIdsSelected).toString(),
+          conActividad: this.withActivity,
+          idsTiposActividad: (this.activitiesIdsSelected).toString()
+        }
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        imputacionesActividadService.exportIAsInformeProductividad(consulta)
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'IAsConsultaManager'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
         })
     },
     getProductivityReport(){
