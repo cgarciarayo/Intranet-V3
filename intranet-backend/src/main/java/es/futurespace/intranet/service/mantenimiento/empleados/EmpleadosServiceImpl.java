@@ -713,7 +713,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
+     * Método que devuelve una lista de empleados según el idCiaManager
      * @param idCiaManager id del manager
      * @return Lista de empleados con el mismo idCiaManager
      */
@@ -730,7 +730,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
+     * Método que devuelve una lista de empleados según los manager seleccionados
      * @param idManagersList una lista con los id de los managers
      * @return Lista de empleados con el mismo idCiaManager
      */
@@ -746,7 +746,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
+     * Método que devuelve una lista de empleados según los responsables técnicos seleccionados
      * @param idRTList una lista con los id de los responsable técnicos
      * @return Lista de empleados con el mismo idCiaManager
      */
