@@ -39,6 +39,10 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) throws IntranetException;
 
+    List<EmEmpleados> getEmployeesByManagers (List<Integer> idManagersList ) throws IntranetException;
+
+    List<EmEmpleados> getEmployeesByRTList (List<Integer> idRTList ) throws IntranetException;
+
     List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,

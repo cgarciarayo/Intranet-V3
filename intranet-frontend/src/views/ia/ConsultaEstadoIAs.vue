@@ -113,8 +113,10 @@
                   openDialogEmpleados();
                   managerSelected = [];
                   managerSelectedIds = [];
+                  managersIdsYNombres = [];
                   rTSelected = [];
                   rTSelectedIds = [];
+                  rTsIdsYNombres = [];
                 "
                 @click:clear="
                   selectedEmpleados = [];
@@ -125,6 +127,7 @@
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
               <empleado-selector
+                ref="employeesSelector"
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
                 :empleadoSelected.sync="selectedEmpleados"
                 :singleSelection="false"
@@ -139,7 +142,7 @@
               <v-text-field
                 class="text-field-class"
                 outlined
-                :value="managerSelectedIds"
+                :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -149,12 +152,15 @@
                   openDialogManager();
                   rTSelected = [];
                   rTSelectedIds = [];
+                  rTsIdsYNombres = [];
                   selectedEmpleados = [];
                   selectedEmpleadosIds = [];
                 "
                 @click:clear="
                   managerSelected = [];
                   managerSelectedIds = [];
+                  managersIdsYNombres = [];
+                  rTDisabled = false;
                 "
               >
               </v-text-field>
@@ -164,7 +170,7 @@
                 :empleadosList.sync="managerList"
                 :page-title="this.$t('tSelectManagers')"
                 :singleSelection="false"
-                @cancel="dialogManagerSelector = false"
+                @cancel="dialogManagerSelector = false; rTDisabled = false"
                 @save="saveManagerSelector"
               >
               </empleado-selector>
@@ -174,19 +180,22 @@
               <v-text-field
                 class="text-field-class"
                 outlined
-                :value="rTSelectedIds"
+                :value="rTsIdsYNombres.join(', ')"
                 :label="$t('lRoleFilter1')"
                 :disabled="rTDisabled"
                 @click="
                   openDialogResponsablesTecnicos();
                   managerSelected = [];
                   managerSelectedIds = [];
+                  managersIdsYNombres = [];
                   selectedEmpleados = [];
                   selectedEmpleadosIds = [];
                 "
                 @click:clear="
                   rTSelected = [];
                   rTSelectedIds = [];
+                  rTsIdsYNombres = [];
+                  manDisabled = false;
                 "
                 type="text"
                 clearable
@@ -199,7 +208,7 @@
                 :empleadosList.sync="rTList"
                 :page-title="this.$t('tSelectRT')"
                 :singleSelection="false"
-                @cancel="dialogRTSelector = false"
+                @cancel="dialogRTSelector = false; manDisabled = false"
                 @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
@@ -238,37 +247,40 @@
             <v-col cols="12" class="text-body-2">
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
-                  {{ $t("lCompletada") }}:
+                  {{ $t('lCompletada')}}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
-                  {{ $t("lPendingValidated") }}
+                  {{ $t('lPendingValidated') }}
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
-                  {{ $t("lModificada") }}:
+                <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
+                  {{ $t('lModificada')}}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t("lModifiedIAPending") }}
+                  {{ $t('lModifiedIAPending') }}
                 </v-col>
               </v-row>
             </v-col>
             <v-col cols="12" class="text-body-2">
               <v-row>
                 <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
-                  {{ $t("lValidated") }}:
+                  {{ $t('lValidated') }}:
                 </v-col>
                 <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t("lValidatedIAbyValidatorManagerPL") }}
+                  {{ $t('lValidatedIAbyValidatorManagerPL')}}
                 </v-col>
               </v-row>
             </v-col>
           </v-row>
-          <v-row>
-            <v-col>
+
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
               <!-- Botones de buscar y exportar-->
               <v-btn
-                class="px-3 ma-3"
+                class="ma-3"
                 right
                 @click="searchIAs"
                 color="primary"
@@ -279,7 +291,7 @@
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                    class="px-3 ma-3"
+
                     right
                     :loading="dialogLoadSpinner"
                     @click="confirmExport"
@@ -292,9 +304,8 @@
                 </template>
                 <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card-title>
+
+        </v-card-actions>
       </v-card>
     </v-form>
     <v-card
@@ -319,13 +330,7 @@
                 {{ item.idCiaEmpleado }}
               </div>
               <div v-else-if="header.value === 'empleados'">
-                {{
-                  item.nombre +
-                    " " +
-                    item.primerApellido +
-                    " " +
-                    item.segundoApellido
-                }}
+                {{ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido }}
               </div>
               <div
                 v-else-if="
@@ -391,6 +396,7 @@ export default {
       dialogManagerSelector: false,
       managerSelected: [],
       managerSelectedIds: [],
+      managersIdsYNombres: [],
       managerList: [],
       manDisabled: true,
 
@@ -398,6 +404,7 @@ export default {
       dialogRTSelector: false,
       rTSelected: [],
       rTSelectedIds: [],
+      rTsIdsYNombres: [],
       rTList: [],
       rTDisabled: true,
 
@@ -509,12 +516,17 @@ export default {
      * @param managers los empleados seleccionados
      */
     saveManagerSelector(managers) {
+
       this.managerSelectedIds = [];
+      this.managersIdsYNombres = [];
       this.managerSelected = managers;
       for (let mng of managers) {
         this.managerSelectedIds.push(mng.idCiaEmpleado);
+        this.managersIdsYNombres.push(mng.nombre + " " + mng.primerApellido);
       }
       this.dialogManagerSelector = false;
+      this.rTDisabled = managers.length !== 0;
+      this.getEmployeesManagers(this.managerSelectedIds)
     },
 
     /**
@@ -523,12 +535,17 @@ export default {
      * @param responsablesTecnicos los RTs seleccionados
      */
     saveResponsableTecnicosSelector(responsablesTecnicos) {
+
       this.rTSelectedIds = [];
+      this.rTsIdsYNombres = [];
       this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
         this.rTSelectedIds.push(rt.idCiaEmpleado);
+        this.rTsIdsYNombres.push(rt.nombre + " " + rt.primerApellido);
       }
       this.dialogRTSelector = false;
+      this.manDisabled = responsablesTecnicos.length !== 0
+      this.getEmployeesRTs(this.rTSelectedIds)
     },
 
     openDialogResponsablesTecnicos() {
@@ -752,6 +769,16 @@ export default {
         .substring(0, 10);
       return fechas;
     },
+
+    getEmployeesManagers(managerList){
+    //accedemos al método del componente hijo
+      this.$refs.employeesSelector.retrieveEmployeesByidManagersList(managerList)
+    },
+
+    getEmployeesRTs(RTList){
+      //accedemos al método del componente hijo.
+      this.$refs.employeesSelector.retrieveEmployeesByIdRTList(RTList)
+    }
   },
   mounted: () => {
     //imputacionesActividadService.getEstadoIas().then(result => {
@@ -766,17 +793,17 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: this.$t("lCode"),
+        text: this.$t('lCode'),
         value: "idCiaEmpleado",
         width: "100",
         align: "center",
       };
       header.push(p);
       let q = {
-        text: this.$t("lEmployee"),
+        text: this.$t('lEmployee'),
         value: "empleados",
         width: "220",
-        align: "center",
+        align: "center"
       };
       header.push(q);
       let inicio = new Date(this.fechaInicio);
@@ -787,23 +814,18 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() +
-            "/" +
-            (lunes.getMonth() + 1) +
-            "/" +
-            lunes.getFullYear() +
-            " - " +
-            domingo.getDate() +
-            "/" +
-            (domingo.getMonth() + 1) +
-            "/" +
+            lunes.getDate() + "/" +
+            (lunes.getMonth() + 1) + "/" +
+            lunes.getFullYear() +" - " +
+            domingo.getDate() +"/" +
+            (domingo.getMonth() + 1) + "/" +
             domingo.getFullYear(),
 
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false,
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
@@ -814,22 +836,17 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() +
-            "/" +
-            (lunes.getMonth() + 1) +
-            "/" +
-            lunes.getFullYear() +
-            " - " +
-            domingo.getDate() +
-            "/" +
-            (domingo.getMonth() + 1) +
-            "/" +
+            lunes.getDate() + "/" +
+            (lunes.getMonth() + 1) + "/" +
+            lunes.getFullYear() + " - " +
+            domingo.getDate() + "/" +
+            (domingo.getMonth() + 1) + "/" +
             domingo.getFullYear(),
           value: dates[0],
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false,
+          sortable: false
         };
         header.push(o);
       }
@@ -918,19 +935,19 @@ export default {
 }
 
 .Cancelada {
-  background-color: #c44437;
+  background-color: #C44437;
 }
 
 .Validada {
-  background-color: #7dcea0;
+  background-color: #7DCEA0;
 }
 
 .Rechazada {
-  background-color: #f5b7b1;
+  background-color: #F5B7B1;
 }
 
 .Completada {
-  background-color: #2874a6;
+  background-color: #2874A6;
 }
 .Desconocido {
   background-color: #fff176;

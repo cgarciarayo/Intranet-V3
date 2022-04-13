@@ -590,6 +590,86 @@ public class EmpleadosController {
     }
 
     /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idManagersList una lista con los id de los managers
+     * @return devuelve una lista de empleados de los managers en la lista
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleadosDeManager/managersList",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByManagerList(@RequestParam List<Integer> idManagersList) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees that managers with idCia´s={}", userLoggedIn, RequestMethod.GET, idManagersList);
+
+        try {
+            List<EmEmpleados> empleadosList = empleadosService.getEmployeesByManagers(idManagersList);
+            return  new ResponseEntity<>(empleadosList,httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idRTList una lista con los id de los responsable técnicos
+     * @return devuelve una lista de empleados de los managers en la lista
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleadosDeRT/RTList",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees that RT with idCia´s={}", userLoggedIn, RequestMethod.GET, idRTList);
+
+        try {
+            List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
+            return  new ResponseEntity<>(empleadosList,httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
      * Método para saber si el usuario tiene el rol de MANAGER
      * @return un empleado
      * */

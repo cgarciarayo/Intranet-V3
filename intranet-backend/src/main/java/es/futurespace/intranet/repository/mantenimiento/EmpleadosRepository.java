@@ -64,6 +64,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value = "Select e from EmEmpleados e where e.idCiaManager = :idCiaManager")
   List<EmEmpleados> getEmployeeByIdCiaManager( @Param("idCiaManager") Integer idCiaManager);
 
+  //Obtiene una lista de empleados desde una lista de Managers
+  @Query(value = "Select e from EmEmpleados e where e.idCiaManager in (:idManagersList)")
+  List<EmEmpleados> getEmployeesByManagers( @Param("idManagersList") List<Integer> idManagersList);
+
   /* Obtiene un empleado (capado*) a través de su id Cia
    (*)Los datos que contiene el empleado son: idCia, nombre, apellidos e email
    */
@@ -343,6 +347,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   //Devuelve una lista con todos los responsables técnicos de todos los proyectos
   @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
   List<EmEmpleados> getAllRtsFromAllProjects();
+
+  //Devuelve una lista de empleados de los proyectos que se es responsable técnico
+  @Query(value= "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT IN (:idRTList) )")
+  List<EmEmpleados> getEmployeesByRTList( @Param("idRTList") List<Integer> idRTList);
 
   //Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
   @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +

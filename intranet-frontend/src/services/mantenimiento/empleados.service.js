@@ -20,6 +20,8 @@ export const empleadosService = {
   getRtsFromProjectsByUser,
   getManagerUser,
   getEmployeeByIdCiaManager,
+  getEmployeeByIdManagerList,
+  getEmployeeByIdRTList,
   getEmployeesByIdsCia,
   getUltimoInicio,
   getEmployeesByIdCiaValidador,
@@ -324,6 +326,32 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     }
   })
 }
+function getEmployeeByIdManagerList(idManagersList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/managersList',
+    params:{
+      idManagersList: idManagersList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeeByIdRTList(idRTList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeRT/RTList',
+    params:{
+      idRTList: idRTList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getEmployeesByIdsCia (empleadosIds) {
   return AXIOS({
     method: 'get',
