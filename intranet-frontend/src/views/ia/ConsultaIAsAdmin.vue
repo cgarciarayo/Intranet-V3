@@ -13,7 +13,7 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-menu
                 class="px-4 ma-4"
                 v-model="modalInit"
@@ -25,15 +25,15 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaInicio"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lStartDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -49,7 +49,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -60,16 +60,16 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lEndDate')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaFin"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')"
+                    :disabled="!fechaInicio"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
@@ -85,11 +85,10 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-text-field
-                  class="text-field-class"
-                  outlined
+                class="text-field-class"
+                outlined
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('lEmployees')"
                 :disabled="empDisabled"
@@ -120,11 +119,10 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col
-                cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-text-field
-                  class="text-field-class"
-                  outlined
+                class="text-field-class"
+                outlined
                 :value="managersIdsYNombres.join(', ')"
                 type="text"
                 clearable
@@ -154,11 +152,10 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col
-                cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-text-field
-                  class="text-field-class"
-                  outlined
+                class="text-field-class"
+                outlined
                 :value="rTsIdsYNombres.join(', ')"
                 type="text"
                 clearable
@@ -188,11 +185,10 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col
-                cols="12" sm ="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-text-field
-                  class="text-field-class"
-                  outlined
+                class="text-field-class"
+                outlined
                 :value="unidadesEjecucionSelectedIds"
                 :label="$t('lEU')"
                 type="text"
@@ -316,7 +312,13 @@
                   {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
+                  {{
+                    item.empleados.nombre +
+                      " " +
+                      item.empleados.primerApellido +
+                      " " +
+                      item.empleados.segundoApellido
+                  }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -375,7 +377,6 @@
                 </div>
               </td>
             </tr>
-           
           </template>
         </v-data-table>
       </v-card-text>
@@ -554,7 +555,6 @@ export default {
           );
         });
     },
-
 
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
@@ -763,43 +763,43 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: this.$t('lCode'),
+        text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
         align: "left",
-        sortable: false
+        sortable: false,
       };
       header.push(p);
       let q = {
-        text: this.$t('lEmployee'),
+        text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(q);
       let r = {
-        text: this.$t('lEU'),
+        text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(r);
       let a = {
-        text: this.$t('lActivity'),
+        text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(a);
       let s = {
-        text: this.$t('hTotal'),
+        text: this.$t("hTotal"),
         value: "total",
         width: "80",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(s);
       let inicio = new Date(this.fechaInicio);
@@ -816,7 +816,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-          sortable: false
+          sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

@@ -24,12 +24,12 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    outlined
-                    class="text-field-class"
+                  outlined
+                  class="text-field-class"
                   v-model="fechaInicio"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month"
-                  :label="$t('lInitialDate')"
+                  :label="$t('lStartDate')"
                   readonly
                   v-bind="attrs"
                   v-on="on"
@@ -60,8 +60,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    outlined
-                    class="text-field-class"
+                  outlined
+                  class="text-field-class"
                   v-model="fechaFin"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month-outline"
@@ -85,12 +85,10 @@
           </v-col>
 
           <!-- Campo de texto para buscar empleados -->
-          <v-col cols="12"
-                 sm="6"
-                 md="3">
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
-                outlined
-                class="text-field-class"
+              outlined
+              class="text-field-class"
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('lEmployees')"
               :disabled="false"
@@ -118,12 +116,10 @@
             </empleado-selector>
           </v-col>
           <!-- Campo de texto para buscar proyecto -->
-          <v-col cols="12"
-                 sm="6"
-                 md="3">
+          <v-col cols="12" sm="6" md="3">
             <v-text-field
-                outlined
-                class="text-field-class"
+              outlined
+              class="text-field-class"
               :value="selectedProjectsIds"
               type="text"
               clearable
@@ -138,7 +134,6 @@
             >
             </v-text-field>
             <proyecto-selector
-
               :dialog-proyecto-selector.sync="dialogProyectoSelector"
               :proyecto-selected.sync="selectedProjects"
               :page-title="this.$t('tSelectProject')"
@@ -149,12 +144,10 @@
             </proyecto-selector>
           </v-col>
           <!-- Campo de texto para buscar unidad de ejecución -->
-          <v-col cols="12"
-                 sm="6"
-                 lg="4">
+          <v-col cols="12" sm="6" lg="4">
             <v-text-field
-                outlined
-                class="text-field-class"
+              outlined
+              class="text-field-class"
               :value="unidadesEjecucionSelectedIds"
               type="text"
               clearable
@@ -178,35 +171,34 @@
             </UnidadesEjecucionSelector>
           </v-col>
 
-            <!-- Botones de buscar y exportar -->
-            <div>
-              <v-btn
-                  class=" ma-3"
-                  right
-                  @click="searchIAs"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bSearch") }}</v-btn
-              >
-
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
+          <!-- Botones de buscar y exportar -->
+          <div>
             <v-btn
               class=" ma-3"
               right
-              :loading="dialogLoadSpinner"
-              @click="confirmExport"
-              v-bind="attrs"
-              v-on="on"
+              @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bExport") }}</v-btn
+              >{{ $t("bSearch") }}</v-btn
             >
-          </template>
-          <span>{{ $t("ttExcelExport") }}</span>
-        </v-tooltip>
-            </div>
 
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                  class=" ma-3"
+                  right
+                  :loading="dialogLoadSpinner"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+                  >{{ $t("bExport") }}</v-btn
+                >
+              </template>
+              <span>{{ $t("ttExcelExport") }}</span>
+            </v-tooltip>
+          </div>
         </v-row>
       </v-card>
     </v-form>
@@ -274,7 +266,13 @@
                   {{ item.idProyecto }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre+' '+item.empleados.primerApellido+' '+item.empleados.segundoApellido }}
+                  {{
+                    item.empleados.nombre +
+                      " " +
+                      item.empleados.primerApellido +
+                      " " +
+                      item.empleados.segundoApellido
+                  }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -333,7 +331,6 @@
                 </div>
               </td>
             </tr>
-            
           </template>
         </v-data-table>
       </v-card-text>
@@ -611,39 +608,39 @@ export default {
         value: "idProyecto",
         width: "100",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(p);
       let q = {
-        text: this.$t('lEmployee'),
+        text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(q);
       let r = {
-        text: this.$t('lEU'),
+        text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(r);
       let a = {
-        text: this.$t('lActivity'),
+        text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(a);
       let s = {
-        text: this.$t('hTotal'),
+        text: this.$t("hTotal"),
         value: "total",
         width: "80",
         align: "center",
-        sortable: false
+        sortable: false,
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -663,7 +660,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-          sortable: false
+          sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

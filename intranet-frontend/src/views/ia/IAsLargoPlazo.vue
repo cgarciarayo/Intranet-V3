@@ -18,12 +18,12 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    class="text-field-class"
-                    outlined
+                  class="text-field-class"
+                  outlined
                   v-model="fechaInicio"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month"
-                  :label="$t('lInitialDate')"
+                  :label="$t('lStartDate')"
                   readonly
                   v-bind="attrs"
                   v-on="on"
@@ -54,8 +54,8 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    class="text-field-class"
-                    outlined
+                  class="text-field-class"
+                  outlined
                   v-model="fechaFin"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month-outline"
@@ -82,8 +82,8 @@
           <!-- Campo de texto para buscar empleados -->
           <v-col cols="12" md="4">
             <v-text-field
-                class="text-field-class"
-                outlined
+              class="text-field-class"
+              outlined
               :value="empleadosIdsYNombres.join(', ')"
               :label="$t('lEmployees')"
               :disabled="false"
@@ -127,12 +127,11 @@
           >
             <template v-slot:[`item.idProyecto`]="{ item }">
               <v-text-field
-                  class="text-field-class input-number"
-                  outlined
+                class="text-field-class input-number"
+                outlined
                 v-model="item.idProyecto"
                 @focus="setIdProyectoInput(item.idProyecto)"
                 @blur="setProjectTextField(item)"
-              
                 hide-details
                 dense
                 value="0"
@@ -153,7 +152,8 @@
 
             <template v-slot:[`item.actividad`]="{ item }">
               <v-select
-                  outlined class="v-selector-class"
+                outlined
+                class="v-selector-class"
                 dense
                 hide-details
                 v-model="item.actividad"
@@ -169,8 +169,8 @@
 
             <template v-slot:[`item.Horas`]="{ item }">
               <v-text-field
-                  class="text-field-class"
-                  outlined
+                class="text-field-class"
+                outlined
                 @input="sumaFila(item)"
                 @keypress="onlyForCurrency($event, item.Horas)"
                 @blur="valueOr0(item)"
@@ -196,7 +196,7 @@
                     >mdi-plus</v-icon
                   >
                 </template>
-                <span>{{ $t('bAddRow') }}</span>
+                <span>{{ $t("bAddRow") }}</span>
               </v-tooltip>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
@@ -209,7 +209,7 @@
                     >mdi-delete-outline</v-icon
                   >
                 </template>
-                <span>{{ $t('bDeleteRow')}}</span>
+                <span>{{ $t("bDeleteRow") }}</span>
               </v-tooltip>
             </template>
 
@@ -302,7 +302,7 @@ export default {
 
       headers: [
         {
-          text: this.$t('hProjectCode'),
+          text: this.$t("hProjectCode"),
           value: "idProyecto",
           sortable: false,
           align: "Left",
@@ -316,14 +316,14 @@ export default {
           width: "35%",
         },
         {
-          text: this.$t('lActivity'),
+          text: this.$t("lActivity"),
           value: "actividad",
           align: "left",
           sortable: false,
           width: "45%",
         },
         {
-          text: this.$t('lHours'),
+          text: this.$t("lHours"),
           value: "Horas",
           sortable: false,
           width: "%",

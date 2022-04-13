@@ -10,7 +10,14 @@
           elevation="4"
         >
           <v-card-title class="pb-0" v-for="(user, i) in user" :key="i">
-            {{ user.idCiaEmpleado }} - {{ user.nombre+' '+user.primerApellido+' '+user.segundoApellido }}
+            {{ user.idCiaEmpleado }} -
+            {{
+              user.nombre +
+                " " +
+                user.primerApellido +
+                " " +
+                user.segundoApellido
+            }}
           </v-card-title>
           <v-card-title>
             <v-row class="mx-2">
@@ -29,7 +36,10 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaInicio"
-                      :rules="[rules.val.required,rules.val.notAfterCurrentDate]"
+                      :rules="[
+                        rules.val.required,
+                        rules.val.notAfterCurrentDate,
+                      ]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lInitialMonth')"
                       readonly
@@ -62,7 +72,10 @@
                       class="text-field-class"
                       outlined
                       v-model="fechaFin"
-                      :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
+                      :rules="[
+                        rules.val.required,
+                        rules.val.notAfterCurrentDate,
+                      ]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
                       :disabled="!fechaInicio"
@@ -90,7 +103,9 @@
                   outlined
                   v-model="selectedEstadoIAs"
                   :items="estadosNecesarios"
-                  :item-text="(item) => item.idEstadoImputacion + ' - ' + item.nombre"
+                  :item-text="
+                    (item) => item.idEstadoImputacion + ' - ' + item.nombre
+                  "
                   item-value="idProyecto"
                   :label="$t('lEstadoIAs')"
                   :rules="[rules.val.required]"
@@ -100,7 +115,11 @@
               </v-col>
               <!-- Boton -->
               <v-col cols="2" sm="6" md="2">
-                <v-btn hide-details color="primary" @click="searchIAs" :disabled="!fechaFin"
+                <v-btn
+                  hide-details
+                  color="primary"
+                  @click="searchIAs"
+                  :disabled="!fechaFin"
                   >{{ $t("bSearch") }}
                 </v-btn>
               </v-col>
@@ -116,20 +135,24 @@
               :loading-text="$t('lLoading')"
               :no-data-text="$t('tNoDataFound')"
               :footer-props="footerProps"
-            > 
+            >
               <template v-slot:[`item.fechaInicio`]="{ item }">
-                {{ formatterDate(item.fechaInicio)}}
+                {{ formatterDate(item.fechaInicio) }}
               </template>
 
               <template v-slot:[`item.fechaFin`]="{ item }">
-                {{ formatterDate(item.fechaFin)}}
+                {{ formatterDate(item.fechaFin) }}
               </template>
-              
+
               <template v-slot:[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
-                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
-                  @click="$router.push({ name: 'iasPasadasEditar', params: item })"
+                  :disabled="
+                    item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4
+                  "
+                  @click="
+                    $router.push({ name: 'iasPasadasEditar', params: item })
+                  "
                   class="mr-2"
                 >
                   mdi-pencil
@@ -146,14 +169,13 @@
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
-import {i18n} from "@/plugins/i18n";
 
 export default {
   data() {
     return {
       name: "IAsPasadas",
       //Rules of validation
-      nowDate: new Date().toISOString().slice(0,10),
+      nowDate: new Date().toISOString().slice(0, 10),
 
       rules: {
         val: validations,
@@ -239,8 +261,8 @@ export default {
         return parseInt(item, 10);
       });
 
-      let fechaInicio = this.fechaInicio + "-01"
-      let fechaFin = this.fechaFin + "-31"
+      let fechaInicio = this.fechaInicio + "-01";
+      let fechaFin = this.fechaFin + "-31";
 
       let params = {
         fechaInicio: fechaInicio,
@@ -248,23 +270,23 @@ export default {
         estadosIAs: this.selectedEstadoIAsId,
       };
 
-        imputacionesActividadService.getIAsEmpleadosEstados(params)
-          .then((response) => {
-            this.itemsIAs = response.data;
-            this.itemsIAs.forEach((item) => {
-              item.controlVista = 1;
-              item.nombre =
-                this.user[0].nombre +
-                " " +
-                this.user[0].primerApellido +
-                " " +
-                this.user[0].segundoApellido;
-            });
-          })
-          .catch((error) => {
-            console.log(error);
+      imputacionesActividadService
+        .getIAsEmpleadosEstados(params)
+        .then((response) => {
+          this.itemsIAs = response.data;
+          this.itemsIAs.forEach((item) => {
+            item.controlVista = 1;
+            item.nombre =
+              this.user[0].nombre +
+              " " +
+              this.user[0].primerApellido +
+              " " +
+              this.user[0].segundoApellido;
           });
-      
+        })
+        .catch((error) => {
+          console.log(error);
+        });
     },
     getEstadosIAs() {
       imputacionesActividadService
@@ -280,13 +302,17 @@ export default {
         });
     },
 
-    formatterDate(value){
-
-      let date = new Date(value)
-      let result = ( date.getDate() < 10 ? "0"+date.getDate() : date.getDate() ) + "/" +
-                   ( (date.getMonth()+1) < 10 ? "0"+(date.getMonth()+1) : (date.getMonth() + 1) ) + "/" + date.getFullYear()
-      return result
-
+    formatterDate(value) {
+      let date = new Date(value);
+      let result =
+        (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
+        "/" +
+        (date.getMonth() + 1 < 10
+          ? "0" + (date.getMonth() + 1)
+          : date.getMonth() + 1) +
+        "/" +
+        date.getFullYear();
+      return result;
     },
     getUserLoggedIn() {
       empleadosService
@@ -310,6 +336,3 @@ export default {
   },
 };
 </script>
-
-
-

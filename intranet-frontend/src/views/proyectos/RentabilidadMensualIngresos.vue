@@ -1,13 +1,12 @@
 <template>
-
   <div>
     <div class="mt-5 ml-5">
       <h2>{{ this.pageTitle }}</h2>
     </div>
     <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
+      :dialogLoadSpinner.sync="dialogLoadSpinner"
+      :message.sync="message"
+      :progressColor.sync="progressColor"
     />
     <div>
       <v-card class="ma-5" title elevation="4">
@@ -15,32 +14,34 @@
           <!-- Poner fecha de inicio -->
           <v-col cols="6" sm="3">
             <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
+              ref="menuMesInicio"
+              v-model="modalFechaIni"
+              :close-on-content-click="false"
+              :return-value.sync="fechaInicio"
+              transition="scale-transition"
+              offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    class="text-field-class"
-                    outlined
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                  class="text-field-class"
+                  outlined
+                  v-model="fechaInicio"
+                  :rules="[rules.val.required]"
+                  append-icon="mdi-calendar-month"
+                  :label="$t('lInitialMonth')"
+                  readonly
+                  v-bind="attrs"
+                  v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  locale="es-ES"
+                @input="
+                  $refs.menuMesInicio.save(fechaInicio), (modalFechaIni = false)
+                "
+                v-model="fechaInicio"
+                :max="fechaFin"
+                type="month"
+                locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -48,33 +49,35 @@
           <!-- Fecha final -->
           <v-col cols="6" sm="3">
             <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
+              ref="menuMesFin"
+              v-model="modalFechaFin"
+              :close-on-content-click="false"
+              :return-value.sync="fechaFin"
+              transition="scale-transition"
+              offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    class="text-field-class"
-                    outlined
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                  class="text-field-class"
+                  outlined
+                  v-model="fechaFin"
+                  :rules="[rules.val.required]"
+                  append-icon="mdi-calendar-month-outline"
+                  :label="$t('lFinalMonth')"
+                  :disabled="!fechaInicio"
+                  readonly
+                  v-bind="attrs"
+                  v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  type="month"
-                  locale="es-ES"
+                @input="
+                  $refs.menuMesFin.save(fechaFin), (modalFechaFin = false)
+                "
+                v-model="fechaFin"
+                :min="fechaInicio"
+                type="month"
+                locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -84,69 +87,69 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col cols="12" sm="4">
             <v-text-field
-                class="text-field-class"
-                outlined
-                :value="selectedUEId.join(', ')"
-                :label="$t('lEU')"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                @click="dialogUESelector = true"
-                @click:clear="selectedUEId=[], selectedUE=[]"
-
+              class="text-field-class"
+              outlined
+              :value="selectedUEId.join(', ')"
+              :label="$t('lEU')"
+              type="text"
+              clearable
+              append-icon="mdi-magnify"
+              @click="dialogUESelector = true"
+              @click:clear="(selectedUEId = []), (selectedUE = [])"
             >
             </v-text-field>
             <UnidadesEjecucionSelector
-                :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                :unidadesSelected.sync="selectedUE"
-                :unidadesEjecucionList.sync="unidadesEjecucion"
-                :singleSelection="false"
-                @cancel="dialogUESelector=false"
-                @save="saveUESelector"
+              :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
+              :unidadesSelected.sync="selectedUE"
+              :unidadesEjecucionList.sync="unidadesEjecucion"
+              :singleSelection="false"
+              @cancel="dialogUESelector = false"
+              @save="saveUESelector"
             >
             </UnidadesEjecucionSelector>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
           <v-col cols="12" sm="4">
             <v-text-field
-                class="text-field-class"
-                outlined
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="search"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
+              class="text-field-class"
+              outlined
+              :value="selectedProyectoId.join(', ')"
+              :label="$t('tGestionProyectosProyecto')"
+              type="text"
+              clearable
+              readonly
+              append-icon="search"
+              @click="dialogProyectoSelector = true"
+              @click:clear="(selectedProyectoId = []), (selectedProyecto = [])"
             >
             </v-text-field>
             <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
+              :dialog-proyecto-selector.sync="dialogProyectoSelector"
+              :proyecto-selected.sync="selectedProyecto"
+              @cancel="dialogProyectoSelector = false"
+              @save="saveProyectoSelector"
             />
           </v-col>
           <!-- Text-field para buscar Cliente -->
           <v-col cols="12" sm="4">
             <v-text-field
-                :value="selectedClienteId.join(', ')"
-                class="text-field-class"
-                outlined
-                :label="$t('lClient')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogClienteSelector = true"
-                @click:clear="selectedCliente=[], selectedClienteId=[]"
+              :value="selectedClienteId.join(', ')"
+              class="text-field-class"
+              outlined
+              :label="$t('lClient')"
+              type="text"
+              clearable
+              readonly
+              append-icon="mdi-magnify"
+              @click="dialogClienteSelector = true"
+              @click:clear="(selectedCliente = []), (selectedClienteId = [])"
             >
             </v-text-field>
             <cliente-selector
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
-                @save="saveClienteSelector"
+              :dialogListaClientes.sync="dialogClienteSelector"
+              :clientSelected.sync="selectedCliente"
+              @cancel="dialogClienteSelector = false"
+              @save="saveClienteSelector"
             />
           </v-col>
         </v-row>
@@ -154,104 +157,102 @@
           <!-- Botones de buscar y exportar-->
           <v-col>
             <v-btn
-                color="primary"
-                :loading="dialogLoadSpinner"
-                class="ma-4 btns-fichajes"
-                @click="getRentabilidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
+              color="primary"
+              :loading="dialogLoadSpinner"
+              class="ma-4 btns-fichajes"
+              @click="getRentabilidadProyectos"
+              :disabled="!fechaInicio || !fechaFin"
             >
-              {{ $t('bSearch') }}
+              {{ $t("bSearch") }}
             </v-btn>
             <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
+              color="primary"
+              class="btns-fichajes"
+              :loading="loadingExcel"
+              :disabled="!fechaInicio || !fechaFin"
             >
-              {{ $t('bExport') }}
+              {{ $t("bExport") }}
             </v-btn>
           </v-col>
         </v-card-actions>
       </v-card>
       <!--TABLA CON LA DISTRIBUCION MENSUAL DE INGRESOS-->
       <v-container fluid v-if="showDataTableProjects">
-       <v-card>
-         <v-card-title>
+        <v-card>
+          <v-card-title>
             <v-text-field
-                  v-model="search"
-                  append-icon="mdi-magnify"
-                  :label="$t('ttSearchByNameOrCode')"
-                  single-line
-                  hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
+              v-model="search"
+              append-icon="mdi-magnify"
+              :label="$t('ttSearchByNameOrCode')"
+              single-line
+              hide-details
+            ></v-text-field>
+            <v-spacer></v-spacer>
           </v-card-title>
-        <v-data-table
-                  :headers="headers"
-                  :items="itemsProjects"
-                  item-key="code"
-                  :footer-props="footerProps"
-                  :expanded="expanded"
-                  show-expand
-                  :search="search"
-                  class="elevation-1"
-                  @click:row="clicked"
-              >
-                <template v-slot:expanded-item="{ headers, item }" >
-                  <td :colspan="headers.length">
-                    <v-data-table
-                          :items="listFinal(item.months)"
-                          :headers="headersDatails"
-                          :footer-props="footerPropsDatails"
-                          class="elevation-1 mb-5 mt-5"
-                          :item-class="tableDatails"
-                          >
-
-                      <template v-slot:[`item.progress`]="{ item }">
-                          {{ item.progress +'%' }}
-                      </template>
-                      <template v-slot:[`item.earnings`]="{ item }">
-                          {{ item.earnings +'€'}}
-                      </template>
-                    </v-data-table>
-                  </td>
-                </template>
-              </v-data-table>
-          </v-card>
+          <v-data-table
+            :headers="headers"
+            :items="itemsProjects"
+            item-key="code"
+            :footer-props="footerProps"
+            :expanded="expanded"
+            show-expand
+            :search="search"
+            class="elevation-1"
+            @click:row="clicked"
+          >
+            <template v-slot:expanded-item="{ headers, item }">
+              <td :colspan="headers.length">
+                <v-data-table
+                  :items="listFinal(item.months)"
+                  :headers="headersDatails"
+                  :footer-props="footerPropsDatails"
+                  class="elevation-1 mb-5 mt-5"
+                  :item-class="tableDatails"
+                >
+                  <template v-slot:[`item.progress`]="{ item }">
+                    {{ item.progress + "%" }}
+                  </template>
+                  <template v-slot:[`item.earnings`]="{ item }">
+                    {{ item.earnings + "€" }}
+                  </template>
+                </v-data-table>
+              </td>
+            </template>
+          </v-data-table>
+        </v-card>
       </v-container>
     </div>
   </div>
-
 </template>
 
 <script>
-import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
-import LoadSpinner from "@/components/LoadSpinner"
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
-import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+import validations from "@/mixins/validations";
+import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
+import clienteSelector from "@/components/ClientsSelector";
+import LoadSpinner from "@/components/LoadSpinner";
+import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import { consultasRentabilidadService } from "../../services/proyectos/consultasRentabilidad.service";
 
 export default {
-  name: 'consultaRentabilidadMensualIngresos',
+  name: "consultaRentabilidadMensualIngresos",
   components: {
     UnidadesEjecucionSelector,
     proyectoSelector,
     clienteSelector,
-    LoadSpinner
+    LoadSpinner,
   },
   data() {
     return {
       // Rules of validation
       rules: {
-        val: validations
+        val: validations,
       },
 
       // Initial and final Month
-      fechaInicio: '',
-      fechaFin: '',
+      fechaInicio: "",
+      fechaFin: "",
 
       // Validation variable
       validFechas: false,
@@ -261,7 +262,7 @@ export default {
       modalFechaFin: false,
 
       //Modals of expanded data
-      expanded : [],
+      expanded: [],
 
       //Dialogs
       dialogUESelector: false,
@@ -286,158 +287,260 @@ export default {
       showDataTableProjects: false,
 
       // String for searching
-      search: '',
+      search: "",
       // Model of the excel loading
       loadingExcel: false,
       // Modal loading
       dialogLoadSpinner: false,
       message: null,
-      progressColor: 'blue',
+      progressColor: "blue",
 
       // Listas de proyectos
       itemsProjects: [],
 
       //headers
       headers: [
-        { text: this.$t('lCode'), value: 'code', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lName'), value: 'name', align: 'left', sortable: true, filterable: true, width: '15%'},
-        { text: this.$t('lEU'), value: 'unitExecution', align: 'left', sortable: true, filterable: true, width: '20%'},
-        { text: this.$t('DevelopmentType'), value: 'developmentType', align: 'left', sortable: true, filterable: true, width: '15%'},
-        { text: this.$t('lClient'), value: 'client', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
-
+        {
+          text: this.$t("lCode"),
+          value: "code",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "10%",
+        },
+        {
+          text: this.$t("lName"),
+          value: "name",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "15%",
+        },
+        {
+          text: this.$t("lEU"),
+          value: "unitExecution",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "20%",
+        },
+        {
+          text: this.$t("lDevelopmentType"),
+          value: "developmentType",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "15%",
+        },
+        {
+          text: this.$t("lClient"),
+          value: "client",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "10%",
+        },
+        {
+          text: this.$t("lStartDate"),
+          value: "fechaInicio",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "10%",
+        },
+        {
+          text: this.$t("lEndDate"),
+          value: "fechaFin",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "10%",
+        },
+        {
+          text: this.$t("lWarrantyDate"),
+          value: "fechaGarantia",
+          align: "left",
+          sortable: true,
+          filterable: true,
+          width: "10%",
+        },
+        {
+          text: "",
+          value: "data-table-expand",
+          align: "center",
+          sortable: false,
+          filterable: false,
+        },
       ],
 
       headersDatails: [
-        { text: this.$t('lMonth'), value: 'month', align: 'left', sortable: false, filterable: true, width: '8%'},
-        { text: this.$t('lAdvenceLevel'), value: 'progress', align: 'left', sortable: false, filterable: true, width: '8%'},
-        { text: this.$t('lEarnings'), value: 'earnings', align: 'left', sortable: false, filterable: true, width: '10%'},
+        {
+          text: this.$t("lMonth"),
+          value: "month",
+          align: "left",
+          sortable: false,
+          filterable: true,
+          width: "8%",
+        },
+        {
+          text: this.$t("lAdvenceLevel"),
+          value: "progress",
+          align: "left",
+          sortable: false,
+          filterable: true,
+          width: "8%",
+        },
+        {
+          text: this.$t("lEarnings"),
+          value: "earnings",
+          align: "left",
+          sortable: false,
+          filterable: true,
+          width: "10%",
+        },
       ],
 
       footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [
+          5,
+          10,
+          20,
+          { text: this.$t("lAll"), value: -1 },
+        ],
       },
       footerPropsDatails: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [12, { text: this.$t('lAll'), value: -1 }]
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [12, { text: this.$t("lAll"), value: -1 }],
       },
-    }
+    };
   },
   methods: {
-
-    getRentabilidadProyectos(){
-        this.dialogLoadSpinner = true
-        this.message = 'Realizando busqueda'
-      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedClienteId)
-        .then( response => {
-          this.itemsProjects = []
-          this.itemsProjects = response.data
-          if(this.itemsProjects.length !== 0){
-            this.dialogLoadSpinner = false
-            this.showDataTableProjects = true
-          }else{
-            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
-            this.dialogLoadSpinner = false
+    getRentabilidadProyectos() {
+      this.dialogLoadSpinner = true;
+      this.message = "Realizando busqueda";
+      consultasRentabilidadService
+        .getDistribucionMensualIngresos(
+          this.fechaInicio + "-01",
+          this.fechaFin + "-31",
+          this.selectedProyectoId,
+          this.selectedUEId,
+          this.selectedClienteId
+        )
+        .then((response) => {
+          this.itemsProjects = [];
+          this.itemsProjects = response.data;
+          if (this.itemsProjects.length !== 0) {
+            this.dialogLoadSpinner = false;
+            this.showDataTableProjects = true;
+          } else {
+            gestionarAvisos(
+              "warning",
+              this.$t("tInfoAlert"),
+              this.$t("lNoDataProfitability")
+            );
+            this.dialogLoadSpinner = false;
           }
-
         })
-        .catch(error => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
 
     clicked(value) {
-      this.expanded.push(value)
+      this.expanded.push(value);
     },
 
-    listFinal(listMoths){
+    listFinal(listMoths) {
+      let list = [];
 
-      let list = []
-
-      listMoths.forEach(function(mes){
-        let ob = {}
-        if(mes.progress != null){
-           ob = {
-             month: mes.month,
-             progress: mes.progress
-           }
-        }else if(mes.earnings != null){
+      listMoths.forEach(function(mes) {
+        let ob = {};
+        if (mes.progress != null) {
           ob = {
-             month: mes.month,
-             earnings: mes.earnings
-           }
+            month: mes.month,
+            progress: mes.progress,
+          };
+        } else if (mes.earnings != null) {
+          ob = {
+            month: mes.month,
+            earnings: mes.earnings,
+          };
         }
 
-        let nombreMes = ob['month']
+        let nombreMes = ob["month"];
         // buscamos el objeto mes en la lista, si esta lo fusinamos
-        if((list.findIndex((element) => element.month == nombreMes) != -1)){
-          list.map(function(element){
-            if(element.month == nombreMes){
-              Object.assign(element,ob)// los fusinamos
-              console.log(ob)
+        if (list.findIndex((element) => element.month == nombreMes) != -1) {
+          list.map(function(element) {
+            if (element.month == nombreMes) {
+              Object.assign(element, ob); // los fusinamos
+              console.log(ob);
             }
-          })
-         }else{ // si no existe lo agregamos
-            list.push(ob)
-         }
+          });
+        } else {
+          // si no existe lo agregamos
+          list.push(ob);
+        }
+      });
 
-      })
-
-      return list
+      return list;
     },
 
-    saveUESelector(unidadesEjecucion){
-      this.selectedUE = unidadesEjecucion
-      this.selectedUEId = unidadesEjecucion.map(x => x.idUnidadEjecucion)
-      this.dialogUESelector = false
+    saveUESelector(unidadesEjecucion) {
+      this.selectedUE = unidadesEjecucion;
+      this.selectedUEId = unidadesEjecucion.map((x) => x.idUnidadEjecucion);
+      this.dialogUESelector = false;
     },
 
-    saveProyectoSelector(proyectos){
-      this.selectedProyectoId = []
-      this.selectedProyecto = proyectos
+    saveProyectoSelector(proyectos) {
+      this.selectedProyectoId = [];
+      this.selectedProyecto = proyectos;
       for (let pr of proyectos) {
-        this.selectedProyectoId.push(pr.idProyecto)
+        this.selectedProyectoId.push(pr.idProyecto);
       }
-      this.dialogProyectoSelector = false
+      this.dialogProyectoSelector = false;
     },
 
-    saveClienteSelector(clientes){
-      this.selectedClienteId = []
-      this.selectedCliente = clientes
+    saveClienteSelector(clientes) {
+      this.selectedClienteId = [];
+      this.selectedCliente = clientes;
       for (let cl of clientes) {
-        if(cl.idCliente !== undefined) this.selectedClienteId.push(cl.idCliente)
-
+        if (cl.idCliente !== undefined)
+          this.selectedClienteId.push(cl.idCliente);
       }
-      this.dialogClienteSelector = false
+      this.dialogClienteSelector = false;
     },
 
     getEU() {
-      this.unidadesEjecucion = []
+      this.unidadesEjecucion = [];
       let filteredActive = true;
-      unidadesEjecucionService.getEU(filteredActive)
-          .then((response) => {
-            this.unidadesEjecucion = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      unidadesEjecucionService
+        .getEU(filteredActive)
+        .then((response) => {
+          this.unidadesEjecucion = response.data;
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
-
   },
   computed: {
-
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     },
   },
   mounted() {
-    this.getEU()
+    this.getEU();
   },
-}
+};
 </script>

@@ -1,276 +1,327 @@
 <template>
   <div>
     <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
+      :dialogLoadSpinner.sync="dialogLoadSpinner"
+      :message.sync="message"
+      :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
+    <div class="mt-5 ml-5" v-if="this.pageTitle">
+      <h2>{{ this.pageTitle }}</h2>
     </div>
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-                cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-menu
-                  class="px-4 ma-4"
-                  ref="menuFechaInicio"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
-                  transition="scale-transition"
-                  offset-y
+                class="px-4 ma-4"
+                ref="menuFechaInicio"
+                v-model="modalInit"
+                :close-on-content-click="false"
+                :return-value.sync="fechaInicio"
+                transition="scale-transition"
+                offset-y
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaInicio"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lStartDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
+                  v-if="modalInit"
+                  v-model="fechaInicio"
+                  :max="fechaFin"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+                  <v-btn text color="primary" @click="modalInit = false">{{
+                    $t("bCancel")
+                  }}</v-btn>
+                  <v-btn
+                    text
+                    color="primary"
+                    @click="$refs.menuFechaInicio.save(fechaInicio)"
+                    >{{ $t("bSave") }}</v-btn
+                  >
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Fecha fin -->
-            <v-col
-                cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2">
               <v-menu
-                  ref="menuFechaFin"
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  :disabled="!fechaInicio"
-                  transition="scale-transition"
-                  offset-y
+                ref="menuFechaFin"
+                v-model="modalFin"
+                :close-on-content-click="false"
+                :return-value.sync="fechaFin"
+                :disabled="!fechaInicio"
+                transition="scale-transition"
+                offset-y
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      class="text-field-class"
-                      outlined
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lEndDate')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
+                    class="text-field-class"
+                    outlined
+                    v-model="fechaFin"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')"
+                    :disabled="!fechaInicio"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
+                  v-if="modalFin"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+                  <v-btn text color="primary" @click="modalFin = false">{{
+                    $t("bCancel")
+                  }}</v-btn>
+                  <v-btn
+                    text
+                    color="primary"
+                    @click="$refs.menuFechaFin.save(fechaFin)"
+                    >{{ $t("bSave") }}</v-btn
+                  >
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col
-                cols="12" sm="6" md="3">
+            <v-col cols="12" sm="6" md="3">
               <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="managerSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('lManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager()"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                class="text-field-class"
+                outlined
+                :value="managerSelectedIds"
+                type="text"
+                clearable
+                append-icon="mdi-magnify"
+                :label="$t('lManagers')"
+                :disabled="manDisabled"
+                @click="openDialogManager()"
+                @click:clear="
+                  managerSelected = [];
+                  managerSelectedIds = [];
+                  empDisabled = false;
+                "
               >
               </v-text-field>
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
+                :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                :empleadoSelected.sync="managerSelected"
+                :empleadosList.sync="managerList"
+                :page-title="this.$t('tSelectManagers')"
+                :singleSelection="false"
+                @cancel="dialogManagerSelector = false"
+                @save="saveManagerSelector"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col
-                cols="12" sm="6" md="4">
+            <v-col cols="12" sm="6" md="4">
               <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="rTSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('lRoleFilter1')"
-                  :disabled="rTDisabled"
-                  @click="openDialogResponsablesTecnicos"
-                  @click:clear="rTSelected=[]; rTSelectedIds=[]; empDisabled=false, manDisabled=false"
+                class="text-field-class"
+                outlined
+                :value="rTSelectedIds"
+                type="text"
+                clearable
+                append-icon="mdi-magnify"
+                :label="$t('lRoleFilter1')"
+                :disabled="rTDisabled"
+                @click="openDialogResponsablesTecnicos"
+                @click:clear="
+                  rTSelected = [];
+                  rTSelectedIds = [];
+                  (empDisabled = false), (manDisabled = false);
+                "
               >
               </v-text-field>
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRTSelector"
-                  :empleadoSelected.sync="rTSelected"
-                  :empleadosList.sync="rTList"
-                  :page-title="this.$t('tSelectRT')"
-                  :singleSelection="false"
-                  @cancel="dialogRTSelector = false;"
-                  @save="saveResponsableTecnicosSelector"
+                :dialogEmpleadoSelector.sync="dialogRTSelector"
+                :empleadoSelected.sync="rTSelected"
+                :empleadosList.sync="rTList"
+                :page-title="this.$t('tSelectRT')"
+                :singleSelection="false"
+                @cancel="dialogRTSelector = false"
+                @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
             </v-col>
             <v-col cols="12">
               <!-- Botones de buscar y exportar-->
               <v-btn
-                  class=""
-                  right
-                  @click="searchStatusValidations"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bSearch')}}</v-btn>
+                class=""
+                right
+                @click="searchStatusValidations"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+                >{{ $t("bSearch") }}</v-btn
+              >
 
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
-                      class="ma-3"
-                      right
-                      :loading="dialogLoadSpinner"
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      :disabled="!fechaFin || !fechaInicio"
-                  >{{$t('bExport')}}</v-btn>
+                    class="ma-3"
+                    right
+                    :loading="dialogLoadSpinner"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                    >{{ $t("bExport") }}</v-btn
+                  >
                 </template>
-                <span>{{$t('ttExcelExport')}}</span>
+                <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
             </v-col>
           </v-row>
         </v-card-title>
 
-
         <v-container fluid v-if="finalManagers">
-        <!-- tabla con los datos de los estados de managers -->
-        <v-card>
-         <v-data-table
+          <!-- tabla con los datos de los estados de managers -->
+          <v-card>
+            <v-data-table
+              :headers="headersManager"
+              :items="listaFinalManagers"
+              sort-by="key"
+              :footer-props="footerProps"
+              class="fluid-table"
+            >
+              <template v-slot:top>
+                <v-toolbar flat>
+                  <v-toolbar-title
+                    ><b>{{ $t("lManager") }}</b></v-toolbar-title
+                  >
+                </v-toolbar>
+              </template>
+              <template v-slot:body="{ items }">
+                <tr v-for="(item, i) in items" :key="i">
+                  <td
+                    v-for="header in headersManager"
+                    :key="header.codEmp"
+                    class="text-center"
+                  >
+                    <div v-if="header.value === 'codEmp'">
+                      {{ item.codEmp }}
+                    </div>
+                    <div v-else-if="header.value === 'nombre'">
+                      {{ item.nombre }}
+                    </div>
 
-            :headers=headersManager
-            :items=listaFinalManagers
-            sort-by=key
-            :footer-props="footerProps"
-            class="fluid-table"
-        >
-            <template v-slot:top>
-             <v-toolbar flat>
-              <v-toolbar-title><b>{{ $t('lManager') }}</b></v-toolbar-title>
-             </v-toolbar>
-            </template>
-          <template v-slot:body="{ items }" >
-            <tr v-for="(item,i) in items" :key="i">
-              <td v-for="header in headersManager" :key="header.codEmp" class="text-center">
-                <div v-if="header.value==='codEmp'" >
-                  {{ item.codEmp }}
-                </div>
-                <div v-else-if="header.value==='nombre'">
-                  {{ item.nombre }}
-                </div>
-                
-                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] !== undefined ? item[header.value].value : ' '}}
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-        </v-card>
+                    <div
+                      v-else
+                      :class="
+                        item[header.value] !== undefined
+                          ? item[header.value].color
+                          : 'Ninguno'
+                      "
+                    >
+                      {{
+                        item[header.value] !== undefined
+                          ? item[header.value].value
+                          : " "
+                      }}
+                    </div>
+                  </td>
+                </tr>
+              </template>
+            </v-data-table>
+          </v-card>
         </v-container>
 
         <v-container fluid v-if="finalRTs">
-        <!-- tabla con los datos de los estados de responsables tecnicos -->
-          <h2>{{ $t('lRoleFilter1') }}</h2>
-        <!-- hacemos un bucle con un data-table para cada RT -->
-          <v-card v-for="(item,i) in listaFinalRTs" :key="i">
+          <!-- tabla con los datos de los estados de responsables tecnicos -->
+          <h2>{{ $t("lRoleFilter1") }}</h2>
+          <!-- hacemos un bucle con un data-table para cada RT -->
+          <v-card v-for="(item, i) in listaFinalRTs" :key="i">
+            <v-data-table
+              :headers="headersRT"
+              :items="item.projects"
+              sort-by="key"
+              :footer-props="footerProps"
+              class="fluid-table"
+            >
+              <template v-slot:top>
+                <v-toolbar flat>
+                  <v-toolbar-title
+                    ><b
+                      >{{ item.codEmp + " - " }} {{ item.nombre }}</b
+                    ></v-toolbar-title
+                  >
+                </v-toolbar>
+              </template>
 
-         <v-data-table
-            :headers=headersRT
-            :items="item.projects"
-            sort-by=key
-            :footer-props="footerProps"
-            class="fluid-table"
-        >
-            <template v-slot:top>
-             <v-toolbar flat>
-              <v-toolbar-title><b>{{item.codEmp+' - '}}  {{item.nombre}}</b></v-toolbar-title>
-             </v-toolbar>
-            </template>
-
-          <template v-slot:body="{ items }" >
-            <tr v-for="(item,x) in items" :key="x">
-              <td v-for="header in headersRT" :key="header.nombrePro" class="text-center">
-                <div v-if="header.value==='nombrePro'" >
-                  {{ item.nombrePro }}
-                </div>
-                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] !== undefined ? item[header.value].value : ''}}
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-        </v-card>
-      </v-container>
-
+              <template v-slot:body="{ items }">
+                <tr v-for="(item, x) in items" :key="x">
+                  <td
+                    v-for="header in headersRT"
+                    :key="header.nombrePro"
+                    class="text-center"
+                  >
+                    <div v-if="header.value === 'nombrePro'">
+                      {{ item.nombrePro }}
+                    </div>
+                    <div
+                      v-else
+                      :class="
+                        item[header.value] !== undefined
+                          ? item[header.value].color
+                          : 'Ninguno'
+                      "
+                    >
+                      {{
+                        item[header.value] !== undefined
+                          ? item[header.value].value
+                          : ""
+                      }}
+                    </div>
+                  </td>
+                </tr>
+              </template>
+            </v-data-table>
+          </v-card>
+        </v-container>
       </v-card>
     </v-form>
-
   </div>
 </template>
 <script>
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
+import { empleadosService } from "@/services/mantenimiento/empleados.service";
+import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
 import LoadSpinner from "@/components/LoadSpinner";
 import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
 
-
-export default{
-
-  name: 'consultaEstadoValidacion',
+export default {
+  name: "consultaEstadoValidacion",
 
   components: {
     LoadSpinner,
-    empleadoSelector
+    empleadoSelector,
   },
-  data (){
+  data() {
     return {
       // Fechas de inicio y fin
-      fechaInicio: '',
-      fechaFin: '',
+      fechaInicio: "",
+      fechaFin: "",
 
       // Modales de tiempo
       modalInit: false,
@@ -289,294 +340,335 @@ export default{
       rTSelectedIds: [],
       rTList: [],
       rTDisabled: false,
-      
+
       //Donde se guardan los estados de las validaciones
       statusValidations: [],
-      dateSelected : false,
-      finalManagers : false,
-      finalRTs : false,
+      dateSelected: false,
+      finalManagers: false,
+      finalRTs: false,
       // String para filtro de búsqueda
-      search: '',
-      
-       // Modal para la carga de datos
+      search: "",
+
+      // Modal para la carga de datos
       loading: false,
 
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
-      progressColor: 'blue',
+      progressColor: "blue",
 
       // Reglas de validación
       rules: {
-        val: validations
+        val: validations,
       },
 
       // Propiedades para el pie de tabla
       footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [
+          5,
+          10,
+          20,
+          { text: this.$t("lAll"), value: "-1" },
+        ],
       },
-
-    }
+    };
   },
   computed: {
-    
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title;
     },
     headersManager() {
-      let header = []
+      let header = [];
       let p = {
-        text: this.$t('lCode'),
-        value: 'codEmp',
-        width: '50',
-        align: 'center',
-      }
-      header.push(p)
+        text: this.$t("lCode"),
+        value: "codEmp",
+        width: "50",
+        align: "center",
+      };
+      header.push(p);
       let q = {
-        text: this.$t('lEmployee'),
-        value: 'nombre',
-        width: '100',
-        align: 'center',
-      }
-      header.push(q)
-      
-      this.statusValidations.forEach(function(validation){
+        text: this.$t("lEmployee"),
+        value: "nombre",
+        width: "100",
+        align: "center",
+      };
+      header.push(q);
+
+      this.statusValidations.forEach(function(validation) {
         validation.periodo.forEach(function(fecha) {
           //creamos las fechas a mostrar y las formateamos
-            let dateInicio = Date.parse(fecha.fechaInicio)
-            let inicio = new Date(dateInicio)
-            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
-            let dateFin = Date.parse(fecha.fechaFin)
-            let fin = new Date(dateFin)
-            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
-            //creamos la cabecera
+          let dateInicio = Date.parse(fecha.fechaInicio);
+          let inicio = new Date(dateInicio);
+          let periodoInicio =
+            inicio.getDate() +
+            "/" +
+            ("0" + (inicio.getMonth() + 1)).slice(-2) +
+            "/" +
+            inicio.getFullYear();
+          let dateFin = Date.parse(fecha.fechaFin);
+          let fin = new Date(dateFin);
+          let periodoFin =
+            fin.getDate() +
+            "/" +
+            ("0" + (fin.getMonth() + 1)).slice(-2) +
+            "/" +
+            fin.getFullYear();
+          //creamos la cabecera
           let ob = {
-            text: 'Del '+periodoInicio+' al '+ periodoFin,
-            value: 'Del '+fecha.fechaInicio+' al '+ fecha.fechaFin,
-            width: '90',
-            align: 'center',
-            }
+            text: "Del " + periodoInicio + " al " + periodoFin,
+            value: "Del " + fecha.fechaInicio + " al " + fecha.fechaFin,
+            width: "90",
+            align: "center",
+          };
 
-            header.push(ob)
-        })
+          header.push(ob);
+        });
         //console.log(header)
-      })
+      });
       return header;
     },
 
-    headersRT(){
-      let header = []
+    headersRT() {
+      let header = [];
 
       let r = {
-        text: this.$('lProject'),
-        value: 'nombrePro',
-        width: '100',
-        align: 'center',
-      }
-      header.push(r)
+        text: this.$("lProject"),
+        value: "nombrePro",
+        width: "100",
+        align: "center",
+      };
+      header.push(r);
 
-      this.statusValidations.forEach(function(validations){
+      this.statusValidations.forEach(function(validations) {
         validations.projectsStatus.forEach(function(projects) {
-          projects.periodos.forEach(function(periodo){
+          projects.periodos.forEach(function(periodo) {
             //creamos las fechas a mostrar y las formateamos
-            let dateInicio = Date.parse(periodo.fechaInicio)
-            let inicio = new Date(dateInicio)
-            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
-            let dateFin = Date.parse(periodo.fechaFin)
-            let fin = new Date(dateFin)
-            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
+            let dateInicio = Date.parse(periodo.fechaInicio);
+            let inicio = new Date(dateInicio);
+            let periodoInicio =
+              inicio.getDate() +
+              "/" +
+              ("0" + (inicio.getMonth() + 1)).slice(-2) +
+              "/" +
+              inicio.getFullYear();
+            let dateFin = Date.parse(periodo.fechaFin);
+            let fin = new Date(dateFin);
+            let periodoFin =
+              fin.getDate() +
+              "/" +
+              ("0" + (fin.getMonth() + 1)).slice(-2) +
+              "/" +
+              fin.getFullYear();
             //creamos la cabecera
             let ob = {
-              text: 'Del '+periodoInicio+' al '+ periodoFin,
-              value: 'Del '+periodo.fechaInicio+' al '+ periodo.fechaFin,
-              width: '90',
-              align: 'center',
+              text: "Del " + periodoInicio + " al " + periodoFin,
+              value: "Del " + periodo.fechaInicio + " al " + periodo.fechaFin,
+              width: "90",
+              align: "center",
+            };
+            let value = ob["value"];
+            if (header.findIndex((ob) => ob.value == value) == -1) {
+              header.push(ob);
             }
-            let value = ob['value']
-            if(header.findIndex((ob) => ob.value == value) == -1){
-              header.push(ob)
-            }
-
-          })
-        })
+          });
+        });
         //console.log(header)
-      })
+      });
       return header;
     },
 
+    listaFinalManagers() {
+      let lista = [];
+      this.statusValidations.forEach(function(validation) {
+        validation.rol.forEach(function(rol) {
+          if (rol.nombre == "ROLE_MANAGER") {
+            //si tiene rol de manager lo agrega a la vista
 
-    listaFinalManagers(){
-      let lista =  []
-      this.statusValidations.forEach(function(validation){
-        validation.rol.forEach(function(rol){
-          if(rol.nombre == "ROLE_MANAGER"){ //si tiene rol de manager lo agrega a la vista
+            let ob = {
+              codEmp: validation.codEmp,
+              nombre: validation.nombre,
+            };
 
-              let ob = {
-                codEmp: validation.codEmp,
-                nombre: validation.nombre
-                 }
+            validation.periodo.forEach(function(fecha) {
+              ob["Del " + fecha.fechaInicio + " al " + fecha.fechaFin] = {
+                value: fecha.estado !== "Validada" ? "Pendiente" : fecha.estado,
+                color: fecha.estado !== "Validada" ? "Pendiente" : fecha.estado,
+              };
+            });
 
-              validation.periodo.forEach(function(fecha){
-                ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
-                    value: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
-                    color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
-            }
-          })
-
-          lista.push(ob)
-
+            lista.push(ob);
           }
-        })
-       
-      })
+        });
+      });
 
-      return lista
+      return lista;
     },
-    listaFinalRTs(){
-      let listaRT =  []
-      this.statusValidations.forEach(function(validation){
-        validation.rol.forEach(function(rol){
-          if(rol.nombre == "ROLE_JEFE_PROYECTO"){ // si tiene rol de RT lo agrega a la lista
-              let ob = {
-                codEmp: validation.codEmp,
-                nombre: validation.nombre,
-                projects : []
-                 }
+    listaFinalRTs() {
+      let listaRT = [];
+      this.statusValidations.forEach(function(validation) {
+        validation.rol.forEach(function(rol) {
+          if (rol.nombre == "ROLE_JEFE_PROYECTO") {
+            // si tiene rol de RT lo agrega a la lista
+            let ob = {
+              codEmp: validation.codEmp,
+              nombre: validation.nombre,
+              projects: [],
+            };
 
-            validation.projectsStatus.forEach(function(projects){
-              console.log(projects)
+            validation.projectsStatus.forEach(function(projects) {
+              console.log(projects);
               let project = {
-                nombrePro: projects.codigo+' - '+projects.nombre
-              }
-              projects.periodos.forEach(function(periodo){
-
-              project[('Del '+periodo.fechaInicio+' al '+ periodo.fechaFin)] = {
-                value: periodo.estado !== 'Validada' ? 'Pendiente' : periodo.estado,
-                color: periodo.estado !== 'Validada' ? 'Pendiente' : periodo.estado,
-            }
-              })
-              ob['projects'].push(project)
-          })
+                nombrePro: projects.codigo + " - " + projects.nombre,
+              };
+              projects.periodos.forEach(function(periodo) {
+                project[
+                  "Del " + periodo.fechaInicio + " al " + periodo.fechaFin
+                ] = {
+                  value:
+                    periodo.estado !== "Validada"
+                      ? "Pendiente"
+                      : periodo.estado,
+                  color:
+                    periodo.estado !== "Validada"
+                      ? "Pendiente"
+                      : periodo.estado,
+                };
+              });
+              ob["projects"].push(project);
+            });
             //si el empleado con rol de RT tiene proyectos asigandos se agrega a la lista
-            if(ob.projects.length !== 0){
-              listaRT.push(ob)
+            if (ob.projects.length !== 0) {
+              listaRT.push(ob);
             }
-
           }
-        })
-       
-      })
-       console.log(listaRT)
-      return listaRT
+        });
+      });
+      console.log(listaRT);
+      return listaRT;
     },
   },
 
   methods: {
-     confirmExport(){
+    confirmExport() {},
+    searchStatusValidations() {
+      if (this.$refs.form.validate()) {
+        this.loading = true;
+        this.message = this.$t("lSearching");
 
-    },
-    searchStatusValidations(){
-      if(this.$refs.form.validate()){
-        this.loading = true
-        this.message = this.$t('lSearching')
-
-        imputacionesActividadService.getStatusValidations(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
+        imputacionesActividadService
+          .getStatusValidations(
+            this.fechaInicio,
+            this.fechaFin,
+            this.managerSelectedIds,
+            this.rTSelectedIds
+          )
           .then((response) => {
-            this.statusValidations = response.data
-            console.log(this.statusValidations)
-            if(this.statusValidations.length === 0){
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
-              } else {
-                this.dateSelected = true
-                if((this.listaFinalManagers).length !== 0){
-                  this.finalManagers = true
-                }
-                if((this.listaFinalRTs).length !== 0 ){
-                  this.finalRTs = true
-                }
+            this.statusValidations = response.data;
+            console.log(this.statusValidations);
+            if (this.statusValidations.length === 0) {
+              gestionarAvisos(
+                "warning",
+                this.$t("tInfoAlert"),
+                this.$t("lNoIAs")
+              );
+            } else {
+              this.dateSelected = true;
+              if (this.listaFinalManagers.length !== 0) {
+                this.finalManagers = true;
               }
-              this.loading = false
+              if (this.listaFinalRTs.length !== 0) {
+                this.finalRTs = true;
+              }
+            }
+            this.loading = false;
           })
           .catch((error) => {
-            console.log(error)
-          })
+            console.log(error);
+          });
       }
     },
     //Métodos para Managers
     getManagers() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      this.managerList = [];
+      empleadosService
+        .getAllManagers(true)
+        .then((response) => {
+          this.managerList = response.data;
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("lErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
 
     openDialogManager() {
-      this.dialogManagerSelector = true
+      this.dialogManagerSelector = true;
     },
 
     saveManagerSelector(managers) {
-      this.managerSelectedIds = []
-      this.managerSelected = managers
+      this.managerSelectedIds = [];
+      this.managerSelected = managers;
       for (let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
+        this.managerSelectedIds.push(mng.idCiaEmpleado);
       }
-      this.dialogManagerSelector = false
+      this.dialogManagerSelector = false;
       this.empDisabled = managers.length !== 0;
     },
     //Métodos para Responsables Técnicos
     saveResponsableTecnicosSelector(responsablesTecnicos) {
-      this.rTSelectedIds = []
-      this.rTSelected = responsablesTecnicos
+      this.rTSelectedIds = [];
+      this.rTSelected = responsablesTecnicos;
       for (let rt of responsablesTecnicos) {
-        this.rTSelectedIds.push(rt.idCiaEmpleado)
+        this.rTSelectedIds.push(rt.idCiaEmpleado);
       }
-      this.dialogRTSelector = false
+      this.dialogRTSelector = false;
       this.empDisabled = responsablesTecnicos.length !== 0;
       this.manDisabled = responsablesTecnicos.length !== 0;
       this.uEDisabled = responsablesTecnicos.length !== 0;
     },
 
     openDialogResponsablesTecnicos() {
-      this.dialogRTSelector = true
+      this.dialogRTSelector = true;
     },
 
     getResponsablesTecnicos() {
-      let idRolResponsableTecnico = 5
-      empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
-          .then((response) => {
-            this.rTList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      let idRolResponsableTecnico = 5;
+      empleadosService
+        .getEmployeesByIdRol(idRolResponsableTecnico)
+        .then((response) => {
+          this.rTList = response.data;
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+        });
     },
   },
-  created(){
-      this.getManagers()
-      this.getResponsablesTecnicos()
-  }
-    
-}
+  created() {
+    this.getManagers();
+    this.getResponsablesTecnicos();
+  },
+};
 </script>
 <style scoped>
-  .Pendiente {
-    background-color:  #AED6F1;
-  }
+.Pendiente {
+  background-color: #aed6f1;
+}
 
-  .Validada {
-    background-color: #7DCEA0;
-  }
+.Validada {
+  background-color: #7dcea0;
+}
 
-  .Ninguno {
-    background-color: #E0DBD7;
-  }
-
-
+.Ninguno {
+  background-color: #e0dbd7;
+}
 </style>
