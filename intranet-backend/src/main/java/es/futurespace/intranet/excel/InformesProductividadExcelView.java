@@ -1,9 +1,6 @@
 package es.futurespace.intranet.excel;
 
-import es.futurespace.intranet.dto.ia.EstadosMesDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
-import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
+import es.futurespace.intranet.dto.ia.*;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -13,10 +10,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Component
 public class InformesProductividadExcelView extends AbstractXlsxView {
@@ -109,31 +103,34 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             cellCEstados.setCellValue("Leyenda");
             cellCEstados.setCellStyle(headerCellStyle);
 
-            Cell cellDistintas = row.createCell(1);
-            cellDistintas.setCellValue(DISTINTAS_HORAS);
-            cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
-
-            Cell cellPendiente = row.createCell(2);
+            Cell cellPendiente = row.createCell(1);
             cellPendiente.setCellValue(PENDIENTE);
             cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
 
-            Cell cellCompletada = row.createCell(3);
+            Cell cellCompletada = row.createCell(2);
             cellCompletada.setCellValue(COMPLETADA);
             cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
-            Cell cellValidada = row.createCell(4);
+            Cell cellValidada = row.createCell(3);
             cellValidada.setCellValue(VALIDADA);
             cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
-            Cell cellRechazada = row.createCell(5);
+            Cell cellRechazada = row.createCell(4);
             cellRechazada.setCellValue(RECHAZADA);
             cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
-            Cell cellModificada = row.createCell(6);
+            Cell cellModificada = row.createCell(5);
             cellModificada.setCellValue(MODIFICADA);
-            cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
+            cellModificada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
             for (InformesProductividadDTO informe : imputaciones) {
+
+                float totalColumna = 0;
+                int longitud = informe.getImputacionesSemanales().get(0).getImputacionesMes().size() *
+                        informe.getImputacionesSemanales().get(0).getImputacionesMes().get(0).getImputaciones().size() +
+                        informe.getImputacionesSemanales().get(0).getImputacionesMes().size();
+                List<Float> totalFila = new ArrayList<>(Collections.nCopies(longitud, (float)0));
+
 
                 iRow = iRow + 2;
                 row = sheet.createRow(iRow);
@@ -266,7 +263,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                         iColumn++;
                         Cell cellEstado = row.createCell(iColumn);
                         cellEstado.setCellValue(estado);
-                        cellEstado.setCellStyle(headerCellStyle);
+                        cellEstado.setCellStyle(setBackgroundStyle(estado, workbook));
                     }
                     // Total
                     iColumn++;
@@ -342,6 +339,43 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                         cell.setCellValue("");
                     }
 
+                    int i = 0;
+                    for (ImputacionesMesDTO imputacionesMes : imputacion.getImputacionesMes()) {
+                        totalColumna = 0;
+                        for (ImputacionesEstadoYTotalDTO imputacionesEstadoYTotal : imputacionesMes.getImputaciones()) {
+                            iColumn += 1;
+                            cell = row.createCell(iColumn);
+                            if (imputacion.getActividad() != null) {
+                                cell.setCellValue(imputacionesEstadoYTotal.getTotalHoras());
+                                totalColumna += imputacionesEstadoYTotal.getTotalHoras();
+                                totalFila.set(i, totalFila.get(i) + imputacionesEstadoYTotal.getTotalHoras());
+                                i++;
+                            }
+                            else {
+                                cell.setCellValue("");
+                            }
+                        }
+                        iColumn += 1;
+                        cell = row.createCell(iColumn);
+                        cell.setCellValue(totalColumna);
+                        totalFila.set(i, totalFila.get(i) + totalColumna);
+                        i++;
+                    }
+
+                }
+
+                iRow += 1;
+                row = sheet.createRow(iRow);
+                iColumn = 5;
+
+                iColumn += 1;
+                Cell cell = row.createCell(iColumn);
+                cell.setCellValue("Total");
+
+                for (int i=0;i<longitud;i++) {
+                    iColumn += 1;
+                    cell = row.createCell(iColumn);
+                    cell.setCellValue(totalFila.get(i));
                 }
 
             }
@@ -471,20 +505,17 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
         // Colores de fondo
         switch (estadoImputacion) {
-            case DISTINTAS_HORAS:
-                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
-                break;
             case PENDIENTE:
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
             case COMPLETADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.TURQUOISE.getIndex());
                 break;
             case VALIDADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
                 break;
             case RECHAZADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.PINK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
                 break;
             case MODIFICADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());

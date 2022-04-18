@@ -393,6 +393,9 @@
                 <v-col cols="auto" class="ml-4">
                   <span class="red--text font-weight-bold">R</span> - Rechazado
                 </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="blue--text font-weight-bold">M</span> - Modificado
+                </v-col>
               </v-row>
             </v-card-subtitle>
             <v-card-text>
