@@ -66,11 +66,16 @@ export default {
   methods:{
     darkThemeOn(){
       !this.$vuetify.theme.dark ? this.$vuetify.theme.dark = true : this.$vuetify.theme.dark = false
+      if(this.$vuetify.theme.dark){
+        localStorage.setItem('theme', 'true')
+      }else{
+        localStorage.setItem('theme', 'false')
+      }
     },
     closeProfile(){
       this.$emit('closeMyAccount')
     }
-  }
+  },
 }
 </script>
 
