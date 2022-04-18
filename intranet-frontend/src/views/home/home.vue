@@ -1,5 +1,5 @@
 <template>
-  <div class="ma-10">
+  <div class="my-10">
     <!-- <div class="development" >
       <v-img :src="require('@/assets/development_ribbon.png')"></v-img>
     </div> -->
