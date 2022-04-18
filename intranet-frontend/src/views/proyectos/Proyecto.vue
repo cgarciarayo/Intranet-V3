@@ -378,9 +378,10 @@
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
+                          v-if="proyectoDTO.proyecto.tipoGestorDocumental !== null"
                           outlined
                           class="text-field-class"
-                          v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion"
+                          v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion "
                           :items="tiposGestionDocumental"
                           :item-text="item => item.descripcion"
                           item-value="idTipoGestorDocumental"
@@ -406,7 +407,7 @@
                       ></v-textarea>
                     </v-col>
                   </v-row>
-                  <v-col v-if="sonProject.length != 0">
+                  <v-col v-if="sonProject.length !== 0">
                     <v-row align="center" justify="center">
                        <!-- Tabla informativa de proyectos hijos -->
                       <v-card-title>

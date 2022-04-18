@@ -59,6 +59,7 @@ public class IaImputacionesHoras implements Serializable {
         return idImputacionProyecto;
     }
 
+
     public void setIdImputacionProyecto(Integer idImputacionProyecto) {
         this.idImputacionProyecto = idImputacionProyecto;
     }
@@ -122,6 +123,16 @@ public class IaImputacionesHoras implements Serializable {
     public IaImputacionesHoras(Integer idImputacion, Integer idImputacionProyecto, Float horasImputadas) {
         this.idImputacion = idImputacion;
         this.idImputacionProyecto = idImputacionProyecto;
+        this.horasImputadas = horasImputadas;
+    }
+
+
+    public IaImputacionesHoras(Integer idImputacion, IaImputacionesProyectos imputacionProyecto, Integer idImputacionProyecto,
+                   java.sql.Date fechaImputacion, Float horasImputadas, Integer idPeriodoImputacion) {
+        this.idImputacion = idImputacion;
+        this.imputacionProyecto = imputacionProyecto;
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.fechaImputacion = fechaImputacion;
         this.horasImputadas = horasImputadas;
     }
 

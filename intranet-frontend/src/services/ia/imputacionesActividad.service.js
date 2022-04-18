@@ -442,12 +442,13 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin) {
   })
 }
 
-function validateIA(ia, estado) {
+function validateIA(ia, estado, comentario) {
   return AXIOS({
     method: 'post',
     url: '/api/ia/validarImputacion',
     params: {
       estado: estado,
+      comentario: comentario,
     },
     data: ia,
     headers: {

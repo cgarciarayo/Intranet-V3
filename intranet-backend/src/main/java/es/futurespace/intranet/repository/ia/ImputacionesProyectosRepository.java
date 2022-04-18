@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.ia;
 
+import es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -337,8 +337,8 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * Query para periodo y estado de validacion de los proyectos de un responsable técnico
      *
      * @param idCiaValidador id del empleado validador
-     * @param fechaInicio
-     * @param fechaFin
+     * @param fechaInicio fecha de inicio del periodo
+     * @param fechaFin fecha de fin del periodo
      **/
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
             "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin")
@@ -388,15 +388,16 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputaciones) " +
-            "AND ia.idProyecto IN (:idProyectosRT)")
+            "AND ia.idProyecto IN (:idProyectosRT) AND ia.idEstadoImputacion = :idEstadoImputacion")
     List<Integer> getIdImputacionProyectoByProyectosAndIdImputacion(@Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones,
-                                                                    @Param("idProyectosRT") List<Integer> idProyectosRT);
+                                                                    @Param("idProyectosRT") List<Integer> idProyectosRT,
+                                                                    @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
     /**
      * Consultar los id de la imputacion a un proyecto por el id del periodo de imputación
      **/
-    @Query(value = "SELECT ia.idProyecto FROM IaImputacionesProyectos ia WHERE ia.idProyecto IN (:idProyectosRT) AND ia.idPeriodoImputacion IN (:idPeriodosImputaciones)")
-    List<Integer> getIdProyectosImputadosByIdProyecto(@Param("idProyectosRT") List<Integer> idProyectosRT, @Param("idPeriodosImputaciones") List<Integer> idPeriodosImputaciones);
+    @Query(value = "SELECT ia.idProyecto FROM IaImputacionesProyectos ia WHERE ia.idProyecto IN (:idProyectosRT) AND ia.idImputacionProyecto IN (:idImputacionesProyecto)")
+    List<Integer> getIdProyectosImputadosByIdProyecto(@Param("idProyectosRT") List<Integer> idProyectosRT, @Param("idImputacionesProyecto") List<Integer> idImputacionesProyecto);
 
     /**
      * Query para actualizar el estado de una imputación
@@ -405,10 +406,11 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @param idEstadoImputacion   id del estado de la imputación
      */
     @Modifying
-    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idImputacionProyecto IN (:idImputacionProyecto)")
+    @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion, " +
+            "ia.observaciones = :comentario WHERE ia.idImputacionProyecto IN (:idImputacionProyecto)")
     Integer validateImputacionProyectoById(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
-                                           @Param("idEstadoImputacion") Integer idEstadoImputacion);
+                                           @Param("idEstadoImputacion") Integer idEstadoImputacion,
+                                           @Param("comentario") String comentario);
 
     /**
      * Query para actualizar el estado de todas las imputaciones de un periodo excepto la rechazada
@@ -418,7 +420,8 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      */
     @Modifying
     @Query(value = "UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstadoImputacion WHERE" +
-            " ia.idPeriodoImputacion = :idPeriodoImputacion AND ia.idImputacionProyecto NOT IN (:idImputacionProyecto)")
+            " ia.idPeriodoImputacion = :idPeriodoImputacion AND ia.idImputacionProyecto NOT IN (:idImputacionProyecto)" +
+            " AND ia.idEstadoImputacion <> 4")
     Integer validateImputacionProyectoByIdPeriodo(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                                   @Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                                   @Param("idEstadoImputacion") Integer idEstadoImputacion);
@@ -430,10 +433,18 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     Integer getIdPeriodoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
 
     /**
-     * @param idPeriodoImputacion
+     * @param idPeriodoImputacion id del periodo de imputación
      * @return lista con los estados de las imputaciones
      */
     @Query(value = "SELECT ia.idEstadoImputacion FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion ")
     List<Integer> getEstadosImputacionesByIdPeriodo(@Param("idPeriodoImputacion") Integer idPeriodoImputacion);
+
+    /**
+     * Consultar todas las imputaciones de un empleado en un periodo determinado
+     **/
+    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO (ia.idProyecto, ia.idPeriodoImputacion, ia.proyecto.nombre" +
+            ", ia.idTipoActividad, ia.tipoActividad, ia.idEstadoImputacion, ia.estadoImputacion, ia.observaciones, ia.idCiaValidador)" +
+            " FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto ")
+    ValidacionIAsProyectosDTO getIaProjectByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
 }

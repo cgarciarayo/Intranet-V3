@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -21,7 +22,7 @@ public interface IaPeriodoImputacionesService {
 
     List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion);
 
-    Map<Integer, Map<Integer, List<IaImputacionesHoras>>> getImputacionesPendientesValidacion(Date fechaInicio, Date fechaFin) throws IntranetException;
+    Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesPendientesValidacion(Date fechaInicio, Date fechaFin) throws IntranetException;
 
-    void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, Boolean estado) throws IntranetException;
+    void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException;
 }
