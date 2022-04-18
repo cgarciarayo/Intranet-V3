@@ -28,7 +28,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaInicio"
+                    :value="formatearFecha(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -51,8 +51,8 @@
                 v-if="this.mostrarFechaInicio"
                 class="text-wrap text-body-2"
               >
-                {{ this.getPeriodoByDate(this.fechaInicio)[0] }} a
-                {{ this.getPeriodoByDate(this.fechaInicio)[6] }}
+                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaInicio)[0]) }} a
+                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaInicio)[6]) }}
               </v-chip>
             </v-col>
 
@@ -71,7 +71,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaFin"
+                    :value="formatearFecha(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -92,8 +92,8 @@
                 </v-date-picker>
               </v-menu>
               <v-chip v-if="this.mostrarFechaFin" class="text-wrap text-body-2">
-                {{ this.getPeriodoByDate(this.fechaFin)[0] }} a
-                {{ this.getPeriodoByDate(this.fechaFin)[6] }}
+                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaFin)[0]) }} a
+                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaFin)[6]) }}
               </v-chip>
             </v-col>
 
@@ -768,7 +768,18 @@ export default {
     getEmployeesRTs(RTList){
       //accedemos al método del componente hijo.
       this.$refs.employeesSelector.retrieveEmployeesByIdRTList(RTList)
-    }
+    },
+
+    formatearFecha(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
+
   },
   mounted: () => {
     //imputacionesActividadService.getEstadoIas().then(result => {
