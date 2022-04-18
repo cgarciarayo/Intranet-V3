@@ -87,6 +87,45 @@ public class ProyectosController {
         }
 
     }
+
+    /**
+     * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
+     * un DTO inicializado
+     * @param idProyecto id del proyecto del que se quiere obtener la información
+     * @return un DTO con la información del proyecto necesaria
+     * */
+    @GetMapping(value = "/proyecto/infoIA/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto,userLoggedIn), HttpStatus.OK);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
     /**
      * PUT /proyecto/{idProyecto} :
      * Metodo que se utiliza para guardar la información del panel de edicion de proyectos de la intranet

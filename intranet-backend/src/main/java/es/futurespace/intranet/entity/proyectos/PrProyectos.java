@@ -127,6 +127,12 @@ public class PrProyectos {
         this.nombre = nombre;
     }
 
+    public PrProyectos(Integer idProyecto, String nombre, Integer idCiaRT) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.idCiaRT = idCiaRT;
+    }
+
     public PrProyectos(Integer idProyecto, String nombre, java.util.Date fechaInicio, java.util.Date fechaFin, String estado) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;

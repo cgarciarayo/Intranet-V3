@@ -192,6 +192,22 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
+     * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser
+     * utilizado en el formulario de alta de proyecto
+     *
+     * @param idProyecto  id del proyecto
+     * @param usserLogged usuario que esta realizando la operación
+     * @return el objeto ProyectosDTO generado
+     */
+    public PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException {
+        if (idProyecto == null)
+            throw new IntranetException(PROJECT_ID_IS_NULL);
+        log.info("[{}] - Getting proyecto with code {}", usserLogged, idProyecto);
+        return proyectoRepository.findProyectoInfoIAById(idProyecto);
+    }
+
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
