@@ -11,6 +11,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
+import es.futurespace.intranet.excel.InformesProductividadExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -102,6 +103,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
     private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
+    private final InformesProductividadExcelView informesProductividadExcelView;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -115,6 +117,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             TipoProyectoRepository tipoProyectoRepository,
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
+                                            InformesProductividadExcelView informesProductividadExcelView,
                                             Environment env, ProyectoRepository proyectoRepository,
                                             CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
         this.entityManager = entityManager;
@@ -128,11 +131,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.proyectoService = proyectoService;
         this.consultaIAsExcelView = consultaIAsExcelView;
+        this.informesProductividadExcelView = informesProductividadExcelView;
         this.env = env;
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
         this.proyectoRepository = proyectoRepository;
     }
 
+    public ModelAndView exportInformesProductividad(List<InformesProductividadDTO> informes, Date fechaInicio, Date fechaFin, boolean conActividad, HttpServletResponse response
+    ) {
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put("conActividad", conActividad);
+        String strFInicio = fechaInicio.toString();
+        String strFFin = fechaFin.toString();
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad"+strFInicio+"-"+strFFin+".xlsx\"");
+
+        return new ModelAndView(this.informesProductividadExcelView, mapaAuxiliar);
+
+    }
 
     public List<InformesProductividadDTO> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin,
                                                                            List<Integer> idsCiaEmpleados,

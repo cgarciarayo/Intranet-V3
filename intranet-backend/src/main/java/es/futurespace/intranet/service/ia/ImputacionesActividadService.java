@@ -107,4 +107,5 @@ public interface ImputacionesActividadService {
                                     String userLogged)
             throws IntranetException;
 
+    ModelAndView exportInformesProductividad(List<InformesProductividadDTO> informes, Date fechaInicio, Date fechaFin, boolean conActividad, HttpServletResponse response);
 }

@@ -31,9 +31,45 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                  @input="modalInit = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
+                    @input="modalInit = false"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
+                    type="month"
+                    @change="toggleActiveFilters"
+                >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col cols="12" sm ="6" md="4">
+              <v-menu
+                v-model="modalFin"
+                :close-on-content-click="false"
+                :disabled="!fechaInicio"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaFin"
+                      :rules="[rules.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                  @input="modalFin = false"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
@@ -46,7 +82,7 @@
             <v-col cols="12" sm="6" md="4">
               <v-checkbox
                 v-model="withActivity"
-                label="Con Actividad"
+                label="$t('lWithActivity')"
                 :disabled="!activeFilters"
                 class="ma-0"
               >
@@ -316,8 +352,14 @@
             >
               {{ $t("bConsult") }}
             </v-btn>
-            <v-btn color="primary" right class="px-3 ma-3" :min-width="122.73">
-              {{ $t("bExport") }}
+            <v-btn
+              color="primary"
+              right
+              class="px-3 ma-3"
+              :min-width="122.73"
+              @click="confirmExport()"
+            >
+              {{ $t('bExport') }}
             </v-btn>
           </v-col>
         </v-row>
@@ -335,32 +377,28 @@
             {{ getSurnames(report.empleado) }}
           </v-card-title>
           <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
-          <v-card-subtitle>
-            <v-row class="text-right" style="width: 100%">
-              <v-col cols="auto" class="ml-4 text-right">
-                <span class="font-weight-bold">P</span> - {{ $t("lPending") }}
-              </v-col>
-              <v-col cols="auto" class="ml-4">
-                <span class="green--text font-weight-bold">V</span> -
-                {{ $t("lValidated") }}
-              </v-col>
-              <v-col cols="auto" class="ml-4">
-                <span class="blue--text font-weight-bold">C</span> -
-                {{ $t("lCompletada") }}
-              </v-col>
-              <v-col cols="auto" class="ml-4">
-                <span class="red--text font-weight-bold">R</span> - {{
-                $t('lRejected')} }
-              </v-col>
-            </v-row>
-          </v-card-subtitle>
-          <v-card-text>
-            <v-container
-              class="noMargin"
-              :id="nReport.toString()"
-              :ref="nReport.toString()"
-            >
-              <v-simple-table>
+            <v-card-subtitle>
+              <v-row class="text-right" style="width: 100%">
+                <v-col cols="auto" class="ml-4 text-right">
+                  <span class="font-weight-bold">P</span> - {{ $t("lPending") }}
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="green--text font-weight-bold">V</span> - {{ $t("lValidated") }}
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="blue--text font-weight-bold">C</span> - {{ $t("lCompletada") }}
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="red--text font-weight-bold">R</span> - {{ $t('lRejected')} }
+                </v-col>
+                <v-col cols="auto" class="ml-4">
+                  <span class="blue--text font-weight-bold">M</span> - {{ $t('lModificada')} }
+                </v-col>
+              </v-row>
+            </v-card-subtitle>
+            <v-card-text>
+              <v-container class="noMargin" :id="nReport.toString()" :ref="nReport.toString()">
+                <v-simple-table>
                 <thead>
                   <tr>
                     <th rowspan="2">{{ $t("lEU") }}</th>
@@ -499,7 +537,7 @@ import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.s
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
 import proyectoSelector from "@/components/ProyectoSelector";
-import { gestionarAvisos } from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -641,12 +679,12 @@ export default {
         },
       ],
       productivityReportsHeaders: [
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
-        { text: his.$t("lProject"), value: "proyecto.nombre", align: "start" },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
-      ],
-    };
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        { text: this.$t('lProject'), value: 'proyecto.nombre', align: 'start'},
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        ]
+    }
   },
   computed: {
     itemDialogTitle() {
@@ -868,12 +906,54 @@ export default {
           console.log(error);
         });
     },
-    getProductivityReport() {
-      if (this.$refs.form.validate()) {
-        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || [];
-        this.projectsIdsSelected = this.projectsIdsSelected || [];
-        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || [];
-        this.activitiesIdsSelected = this.activitiesIdsSelected || [];
+    confirmExport(){
+      if(this.$refs.form.validate()){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAs'),this.$t('lExportIAs'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }
+    },
+    exportConsulta(){
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || []
+        this.projectsIdsSelected = this.projectsIdsSelected || []
+        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || []
+        this.activitiesIdsSelected = this.activitiesIdsSelected || []
+        let consulta = {
+          fechaInicio: this.fechaInicioAux,
+          fechaFin: this.fechaFinAux,
+          idsCiaEmpleados: (this.employeesIdsCiaSelected).toString(),
+          idsProyectos: (this.projectsIdsSelected).toString(),
+          idsUnidadesEjecucion: (this.executionUnitsIdsSelected).toString(),
+          conActividad: this.withActivity,
+          idsTiposActividad: (this.activitiesIdsSelected).toString()
+        }
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        imputacionesActividadService.exportIAsInformeProductividad(consulta)
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'IAsInformeProductividad'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+        })
+    },
+    getProductivityReport(){
+      if(this.$refs.form.validate()){
+        this.employeesIdsCiaSelected = this.employeesIdsCiaSelected || []
+        this.projectsIdsSelected = this.projectsIdsSelected || []
+        this.executionUnitsIdsSelected = this.executionUnitsIdsSelected || []
+        this.activitiesIdsSelected = this.activitiesIdsSelected || []
         let consulta = {
           fechaInicio: this.fechaInicioAux,
           fechaFin: this.fechaFinAux,

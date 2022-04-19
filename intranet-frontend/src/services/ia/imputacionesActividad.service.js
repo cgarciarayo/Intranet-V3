@@ -8,6 +8,7 @@ export const imputacionesActividadService = {
   saveIALargoPlazo,
   getEmployeeIas,
   exportIAsConsultaEmpleado,
+  exportIAsInformeProductividad,
   getStatusValidations,
   getActivityAllocationRequestQueryAdmin,
   exportIAsConsultaAdmin,
@@ -314,6 +315,27 @@ function exportIAsConsultaEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idsProy
       idUnidadEjecucion: idsUnidadesEjecucion.toString()
     },
 
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function exportIAsInformeProductividad(consult) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/informes-productividad-exportar',
+    params: {
+      fechaInicio: consult.fechaInicio,
+      fechaFin: consult.fechaFin,
+      idsCiaEmpleados: consult.idsCiaEmpleados,
+      idsProyectos: consult.idsProyectos,
+      idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
+      conActividad: consult.conActividad,
+      idsTiposActividad: consult.idsTiposActividad
+    },
     responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',

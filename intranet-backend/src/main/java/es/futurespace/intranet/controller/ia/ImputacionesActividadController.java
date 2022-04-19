@@ -353,6 +353,44 @@ log.info(controlVista);
         }
     }
 
+    @GetMapping(value = "/ia/informes-productividad-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
+                                                                                  @RequestParam Date fechaFin,
+                                                                                  @RequestParam(required = false)
+                                                                                          List<Integer> idsCiaEmpleados,
+                                                                                  @RequestParam(required = false)
+                                                                                          List<Integer> idsProyectos,
+                                                                                  @RequestParam(required = false)
+                                                                                          List<Integer> idsUnidadesEjecucion,
+                                                                                  @RequestParam boolean conActividad,
+                                                                                  @RequestParam(required = false)
+                                                                                          List<Integer> idsTiposActividad,
+                                                                                    HttpServletResponse response)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
+
+        try {
+            List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
+                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
+                            idsTiposActividad);
+            return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
     /**
      * GET  /ia/consultas/admin
      * Devuelve las imputaciones de los empleados para que sean consultadas por un administrador

@@ -717,7 +717,7 @@ export default {
         return
       }
       this.setRowsList(false)
-      imputacionesActividadService.saveIA(this.imputacionActividad, false).then(result => {
+      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
         this.rowsBeginning = []
         this.rows.forEach(row => {
