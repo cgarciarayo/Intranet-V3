@@ -29,6 +29,7 @@
                     class="text-field-class"
                     outlined
                     v-model="fechaInicio"
+                    :value="formatearFecha(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -40,7 +41,7 @@
                 <v-date-picker
                   @input="modalInit = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
@@ -93,7 +94,7 @@
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('lManagers')"
-                :disabled="manDisabled"
+                :disabled="!fechaFin"
                 @click="openDialogManager()"
                 @click:clear="
                   managerSelected = [];
@@ -123,12 +124,12 @@
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter1')"
-                :disabled="rTDisabled"
+                :disabled="!fechaFin"
                 @click="openDialogResponsablesTecnicos"
                 @click:clear="
                   rTSelected = [];
                   rTSelectedIds = [];
-                  (empDisabled = false), (manDisabled = false);
+                  (empDisabled = false);
                 "
               >
               </v-text-field>
@@ -299,6 +300,8 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -312,14 +315,12 @@ export default {
       managerSelected: [],
       managerSelectedIds: [],
       managerList: [],
-      manDisabled: false,
 
       // Variables para el selector de Responsable Técnico
       dialogRTSelector: false,
       rTSelected: [],
       rTSelectedIds: [],
       rTList: [],
-      rTDisabled: false,
 
       //Donde se guardan los estados de las validaciones
       statusValidations: [],
@@ -505,14 +506,16 @@ export default {
   },
 
   methods: {
-    formatterDate(value) {
-      let date = new Date(value);
-      let result =
-        (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-        "/" +(date.getMonth() + 1 < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1) +
-        "/" + date.getFullYear();
-      return result;
+     formatearFecha(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
     },
+
     confirmExport() {
       if (this.$refs.form.validate()) {
         this.loading = true
@@ -602,7 +605,6 @@ export default {
       }
       this.dialogRTSelector = false;
       this.empDisabled = responsablesTecnicos.length !== 0;
-      this.manDisabled = responsablesTecnicos.length !== 0;
       this.uEDisabled = responsablesTecnicos.length !== 0;
     },
 
