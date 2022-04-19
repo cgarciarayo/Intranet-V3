@@ -5,10 +5,12 @@ import {
   AUTH_SUCCESS,
   CLEAR_ERRORS,
   CLEAR_TOKEN,
+  CLEAR_USER,
   REFRESH_TOKEN
 } from '@/store/actions/auth'
 import { authService } from '@/services/auth.service'
 import router from '@/router'
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 /**
  * States for auth
@@ -16,7 +18,8 @@ import router from '@/router'
 const state = {
   token: sessionStorage.getItem('token'),
   username: sessionStorage.getItem('token'),
-  loginError: null
+  loginError: null,
+  user: sessionStorage.getItem('user')
 }
 
 /**
@@ -24,7 +27,8 @@ const state = {
  */
 const getters = {
   token: state => state.token,
-  username: state => state.username
+  username: state => state.username,
+  user: state => state.user
 }
 
 /**
@@ -40,11 +44,14 @@ const actions = {
       authService.authenticate(data.username, data.password)
         .then(response => {
           sessionStorage.setItem('token', response.headers.authorization)
-          // commit the success auth
-          commit(AUTH_SUCCESS, response.data)
-          // and move to the home view
-          router.push('/intranet/inicio')
-          resolve(response)
+          empleadosService.getUserLoggedIn().then((user) => {
+            sessionStorage.setItem('user', JSON.stringify(user.data))
+            // commit the success auth
+            commit(AUTH_SUCCESS, response.data)
+            // and move to the home view
+            router.push('/intranet/inicio')
+            resolve(response)
+          })
         })
         .catch(error => {
           commit(AUTH_ERROR, error.response.data.error)
@@ -63,6 +70,8 @@ const actions = {
       .then(() => {
         // clear the tokens
         dispatch(CLEAR_TOKEN)
+        // Clear user
+        dispatch(CLEAR_USER)
         // and move to the login view, marking the expired or not (the double !! is to force to be a boolean)
         router.push({ name: 'login', params: { expired: expired } }).then()
       })
@@ -77,6 +86,15 @@ const actions = {
   [CLEAR_TOKEN] ({ commit }) {
     // remove the item from the sessionStorage
     sessionStorage.removeItem('token')
+    sessionStorage.removeItem('user')
+  },
+
+  /**
+   * Removes user
+   */
+  [CLEAR_USER] ({ commit }) {
+    // remove the item from the sessionStorage
+    sessionStorage.removeItem('user')
   },
 
   /**
@@ -107,10 +125,11 @@ const mutations = {
     tokenData.token = token
     sessionStorage.setItem('token', JSON.stringify(tokenData))
   },
-  // removes the token and the username states
+  // removes the token, user and username states
   [AUTH_LOGOUT]: (state) => {
     state.token = ''
     state.username = ''
+    state.user = ''
   }
 }
 

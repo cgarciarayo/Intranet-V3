@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -53,10 +54,13 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/loggedIn",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getLoggedInEmployee() {
+    public ResponseEntity<EmpleadosDTO> getLoggedInEmployee() {
         log.debug("REST request to get the logged in employee");
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        return Optional.ofNullable(empleado)
+        EmpleadosDTO empleadoDTO = new EmpleadosDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
+                empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
+                empleado.getRoles(), empleado.getOficina(), empleado.getPuesto());
+        return Optional.of(empleadoDTO)
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))

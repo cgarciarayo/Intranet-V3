@@ -70,16 +70,8 @@ export default {
   },
   created() {
     this.getMenu()
-    empleadosService.getUserLoggedIn()
-        .then((response) => {
-          this.user = response.data
-          this.lastSesion(this.user.idCiaEmpleado)
-
-        })
-        .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
+    this.user = JSON.parse(this.$store.getters.user)
+    this.lastSesion(this.user.idCiaEmpleado)
   },
   methods: {
     miniSwitch() {
