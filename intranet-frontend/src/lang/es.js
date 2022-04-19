@@ -783,6 +783,16 @@ const messages = {
         title:'¡Bienvenido a la intranet!',
         subtitle:'Inicia sesión con tu correo personal de Future Space para acceder'
     },
+
+    //MI ESPACIO
+    documents:{
+        title:'Documentos',
+        subtitle:'Consulta tus documentos',
+        options:{
+            conciliationMeasures:'M. Conciliación',
+            calendar:'Calendario FS'
+        }
+    },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
