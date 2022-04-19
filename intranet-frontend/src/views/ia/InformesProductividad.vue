@@ -781,7 +781,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'IAsConsultaManager'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
+              link.setAttribute('download', 'IAsInformeProductividad'+this.fechaInicio+"-"+this.fechaFin+'.xlsx');
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

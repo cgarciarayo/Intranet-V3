@@ -137,12 +137,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.proyectoRepository = proyectoRepository;
     }
 
-    public ModelAndView exportInformesProductividad(List<InformesProductividadDTO> informes, Date fechaInicio, Date fechaFin, HttpServletResponse response
+    public ModelAndView exportInformesProductividad(List<InformesProductividadDTO> informes, Date fechaInicio, Date fechaFin, boolean conActividad, HttpServletResponse response
     ) {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
         mapaAuxiliar.put("fechaInicio", fechaInicio);
         mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put("conActividad", conActividad);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad"+strFInicio+"-"+strFFin+".xlsx\"");

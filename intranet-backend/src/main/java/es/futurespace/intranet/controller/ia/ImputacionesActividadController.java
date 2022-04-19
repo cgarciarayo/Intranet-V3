@@ -381,7 +381,7 @@ log.info(controlVista);
             List<InformesProductividadDTO> informes = imputacionesActividadService.getProductivityReportOnDateRange
                     (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion, conActividad,
                             idsTiposActividad);
-            return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, response);
+            return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
