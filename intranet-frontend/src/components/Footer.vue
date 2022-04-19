@@ -119,14 +119,8 @@
           <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: center ">
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
-          <v-col cols="12" sm="3" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
+          <v-col cols="12" sm="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
             <v-text class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text>
-          </v-col>
-          <v-col cols="12" sm="1" align="right">
-            <v-btn
-                v-scroll="onScroll" x-small v-show="fab" fab bottom color="primary" @click="toTop">
-              <v-icon>keyboard_arrow_up</v-icon>
-            </v-btn>
           </v-col>
         </v-row>
         </v-col>
@@ -143,7 +137,6 @@ export default {
   data () {
     return {
       version: String,
-      fab: false
     }
   },
   created () {
@@ -163,14 +156,6 @@ export default {
     goTo (link) {
       window.open(link,'_blank')
     },
-    onScroll (e) {
-      if (typeof window === 'undefined') return
-      const top = window.pageYOffset || e.target.scrollTop || 0
-      this.fab = top > 20
-    },
-    toTop () {
-      this.$vuetify.goTo(0)
-    }
   }
 }
 </script>

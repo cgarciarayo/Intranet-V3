@@ -23,6 +23,10 @@
         <Footer id="ftr" class="ma-0 pa-0"></Footer>
       </main>
     </v-container>
+    <v-btn
+        v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
+      <v-icon>keyboard_arrow_up</v-icon>
+    </v-btn>
   </v-div>
 </template>
 
@@ -57,7 +61,8 @@ export default {
       hoverableMenu: false,
       user: [],
       menu:[],
-      documents:[]
+      documents:[],
+      fab: false
     }
   },
   computed: {
@@ -73,7 +78,6 @@ export default {
     empleadosService.getUserLoggedIn()
         .then((response) => {
           this.user = response.data
-          this.lastSesion(this.user.idCiaEmpleado)
 
         })
         .catch((error) => {
@@ -93,6 +97,14 @@ export default {
           .catch(() => {
           })
     },
+    onScroll (e) {
+      if (typeof window === 'undefined') return
+      const top = window.pageYOffset || e.target.scrollTop || 0
+      this.fab = top > 20
+    },
+    toTop () {
+      this.$vuetify.goTo(0)
+    }
   },
   mounted () {
     const originView = 'home'
