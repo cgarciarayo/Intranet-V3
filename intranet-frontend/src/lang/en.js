@@ -360,6 +360,7 @@ const messages = {
   lVersion: 'Version',
   lWarrantyDate: 'Warranty Date',
   lWeb: 'Web',
+  lWithActivity: 'With Activity',
   lWorkingScheduleNormal: 'Normal Working Schedule',
   lWorkingScheduleIntensive: 'Intensive Working Schedule',
   lWorkingScheduleReduced: 'Reduced Working Schedule',

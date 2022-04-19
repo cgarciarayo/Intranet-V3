@@ -377,6 +377,7 @@ const messages = {
   lVersion: 'Versión',
   lWarrantyDate: 'Fecha Garantía',
   lWeb: 'Web',
+  lWithActivity: 'Con Actividad',
   lWithProfitability: 'Se tiene en cuenta para Rentabilidad',
   lWithoutProfitability: 'Va a realizar un cambio en el puesto que afectará a los cálculos en rentabilidad. ¿Está seguro?',
   lWorkingScheduleNormal: 'Jornada Normal',
