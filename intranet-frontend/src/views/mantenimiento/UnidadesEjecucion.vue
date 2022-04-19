@@ -12,7 +12,6 @@
             v-model="search"
             append-icon="mdi-magnify"
             :label="$t('lFilter')"
-            single-line
             hide-details
           ></v-text-field>
           <v-checkbox
