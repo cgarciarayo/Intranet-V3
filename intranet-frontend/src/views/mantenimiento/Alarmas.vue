@@ -170,25 +170,14 @@
                                 v-on="on"
                             ></v-text-field>
                           </template>
-                            <v-date-picker v-model="editedAlarm.fechaInicio" scrollable show-current>
-                              <v-spacer></v-spacer>
-                              <v-btn text color="primary" @click="modalDate = false">{{ $t('bCancel') }}</v-btn>
-                              <v-btn text color="#026fc1" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
+                            <v-date-picker v-model="editedAlarm.fechaInicio" locale="es-ES"  @input="$refs.dialogFecha.save(editedAlarm.fechaInicio)">
                             </v-date-picker>
                           </v-dialog>
                         </v-col>
                         <!-- Campo de tiempo de inicio-->
-                        <v-col
-                            cols="12"
-                            md="4"
-                        >
-                        <v-dialog
-                            ref="dialogTiempo"
-                            v-model="modalTime"
-                            :return-value.sync="editedAlarm.tiempoInicio"
-                            persistent
-                            width="290px"
-                        >
+                        <v-col cols="12" md="4">
+                        <v-dialog ref="dialogTiempo" v-model="modalTime"
+                            :return-value.sync="editedAlarm.tiempoInicio" persistent width="290px">
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 class="text-field-class"
@@ -202,14 +191,7 @@
                                 v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-time-picker
-                              v-if="modalTime"
-                              v-model="editedAlarm.tiempoInicio"
-                              full-width
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn text color="primary" @click="modalTime = false">{{ $t('bCancel') }}</v-btn>
-                            <v-btn text color="#026fc1" @click="$refs.dialogTiempo.save(editedAlarm.tiempoInicio)">{{ $t('bSave') }}</v-btn>
+                          <v-time-picker v-if="modalTime" v-model="editedAlarm.tiempoInicio" full-width @input="$refs.dialogTiempo.save(editedAlarm.tiempoInicio)">
                           </v-time-picker>
                         </v-dialog>
                         </v-col>
