@@ -11,6 +11,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
+import es.futurespace.intranet.excel.ConsultaIAsEstadoValidacionesExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -102,6 +103,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
     private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
+    private final ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView;
 
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
@@ -116,7 +118,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
                                             Environment env, ProyectoRepository proyectoRepository,
-                                            CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
+                                            CtEstadosImputacionesRepository ctEstadosImputacionesRepository,
+                                            ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView) {
         this.entityManager = entityManager;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
@@ -131,6 +134,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.env = env;
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
         this.proyectoRepository = proyectoRepository;
+        this.consultaIAsEstadoValidacionesExcelView = consultaIAsEstadoValidacionesExcelView;
     }
 
 
@@ -1942,6 +1946,24 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
+    /** Exportacion excel de los estado de las validaciones **/
+    @Override
+    public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
+                                                  List<Integer> idManager, List<Integer> idRT,
+                                                  HttpServletResponse response, String userLogged) throws IntranetException {
+        //check de permisos de administrador
+        this.checkAdminPermissions();
+        List<ValidadorDTO> result = getValidations(fechaInicio, fechaFin, idManager, idRT);
+
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("fechaInicio", this.formatDate(fechaInicio));
+        mapaAuxiliar.put("fechaFin", this.formatDate(fechaFin));
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaInicio.toString() + "-" + fechaFin.toString() + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
+    }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -2032,6 +2054,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
+    }
+
+    /**Método para formatear las fechas **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        String result = formato.format(fecha);
+        return result;
     }
     /////////////////////////////////////////Migración////////////////////////////////////////////////////////
 

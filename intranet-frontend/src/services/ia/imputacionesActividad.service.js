@@ -20,6 +20,7 @@ export const imputacionesActividadService = {
   exportIAsConsultaRT,
   getActivityAllocationRequestQueryRC,
   exportIAsConsultaRC,
+  exportIAsConsultaEstadoValidaciones,
   getActivityAllocationRequestQueryValidador,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
@@ -199,7 +200,24 @@ function exportIAsConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProye
       idProyectoList: idProyectoList,
       idUnidadEjecucionList: idUnidadEjecucionList,
     },
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
+function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, idRT) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/consultas/estadoValidaciones/exportarInforme',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManagerList: idManager.toString(),
+      idRTList: idRT.toString(),
+    },
     responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',

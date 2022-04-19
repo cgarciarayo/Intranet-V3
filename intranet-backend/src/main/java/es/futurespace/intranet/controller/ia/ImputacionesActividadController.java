@@ -441,6 +441,41 @@ log.info(controlVista);
     }
 
     /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas los estado de las validaciones
+     *
+     * @param fechaInicio  fecha de inicio de la consulta
+     * @param fechaFin    fecha de fin de la consulta
+     * @param idManagerList   listado de ids de Managers
+     * @param idRTList  listado de ids de Responsables Técnicos
+     * @param response  El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/ia/consultas/estadoValidaciones/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaIAsEstadoValidacionesExcel( @RequestParam java.sql.Date fechaInicio,
+                                                               @RequestParam java.sql.Date fechaFin,
+                                                               @RequestParam(required = false) List<Integer> idManagerList,
+                                                               @RequestParam(required = false) List<Integer> idRTList,
+                                                               HttpServletResponse response) {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try {
+            log.info("[{}] {} - Get activity allocation excel request query admin", userLogged, RequestMethod.POST);
+
+           checkCurrentUser(userLogged);
+
+            return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
      * GET  /ia/consultas/manager
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
      *

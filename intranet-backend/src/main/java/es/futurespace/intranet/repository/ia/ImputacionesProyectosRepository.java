@@ -347,12 +347,10 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                               @Param("fechaFin") Date fechaFin);
 
     /**
-     * Consulta para obtener los idProyectos de las imputaciones proyectos cdentro de un rango de fechas
-     * agurpada por id de proyectos para que no se repitan
+     * Consulta para obtener los idProyectos de las imputaciones proyectos dentro de un rango de fechas
      **/
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
-            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
-            "GROUP BY ia.idProyecto")
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin ")
     List<IaImputacionesProyectos> getStatusValidationProyectsGroup(@Param("idCiaValidador") Integer idCiaValidador,
                                                                    @Param("fechaInicio") Date fechaInicio,
                                                                    @Param("fechaFin") Date fechaFin);

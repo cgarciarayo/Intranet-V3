@@ -19,9 +19,10 @@
                 ref="menuFechaInicio"
                 v-model="modalInit"
                 :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
+                :nude-right="40"
                 transition="scale-transition"
                 offset-y
+                min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -37,23 +38,13 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                  v-if="modalInit"
+                  @input="modalInit = false"
                   v-model="fechaInicio"
                   :max="fechaFin"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{
-                    $t("bCancel")
-                  }}</v-btn>
-                  <v-btn
-                    text
-                    color="primary"
-                    @click="$refs.menuFechaInicio.save(fechaInicio)"
-                    >{{ $t("bSave") }}</v-btn
-                  >
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -63,7 +54,6 @@
                 ref="menuFechaFin"
                 v-model="modalFin"
                 :close-on-content-click="false"
-                :return-value.sync="fechaFin"
                 :disabled="!fechaInicio"
                 transition="scale-transition"
                 offset-y
@@ -83,23 +73,13 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                  v-if="modalFin"
+                  @input="modalFin = false"
                   v-model="fechaFin"
                   :min="fechaInicio"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{
-                    $t("bCancel")
-                  }}</v-btn>
-                  <v-btn
-                    text
-                    color="primary"
-                    @click="$refs.menuFechaFin.save(fechaFin)"
-                    >{{ $t("bSave") }}</v-btn
-                  >
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -398,31 +378,22 @@ export default {
       this.statusValidations.forEach(function(validation) {
         validation.periodo.forEach(function(fecha) {
           //creamos las fechas a mostrar y las formateamos
-          let dateInicio = Date.parse(fecha.fechaInicio);
-          let inicio = new Date(dateInicio);
-          let periodoInicio =
-            inicio.getDate() +
-            "/" +
-            ("0" + (inicio.getMonth() + 1)).slice(-2) +
-            "/" +
-            inicio.getFullYear();
-          let dateFin = Date.parse(fecha.fechaFin);
-          let fin = new Date(dateFin);
-          let periodoFin =
-            fin.getDate() +
-            "/" +
-            ("0" + (fin.getMonth() + 1)).slice(-2) +
-            "/" +
-            fin.getFullYear();
+          let dateInicio = Date.parse(fecha.fechaInicio)
+          let inicio = new Date(dateInicio)
+          let periodoInicio = ((inicio.getDate() < 10) ? "0"+inicio.getDate() : inicio.getDate() ) + "/" + ((inicio.getMonth()+1) < 10 ? "0"+(inicio.getMonth() +1) : (inicio.getMonth() +1)) + "/" + inicio.getFullYear();
+          let dateFin = Date.parse(fecha.fechaFin)
+          let fin = new Date(dateFin)
+          let periodoFin = ((fin.getDate() < 10) ? "0"+fin.getDate() : fin.getDate() )+ "/" + ("0" + (fin.getMonth()+1)).slice(-2) + "/" + fin.getFullYear();
           //creamos la cabecera
           let ob = {
             text: "Del " + periodoInicio + " al " + periodoFin,
             value: "Del " + fecha.fechaInicio + " al " + fecha.fechaFin,
             width: "90",
             align: "center",
-          };
+            sortable: false
+          }
 
-          header.push(ob);
+          header.push(ob)
         });
         //console.log(header)
       });
@@ -433,7 +404,7 @@ export default {
       let header = [];
 
       let r = {
-        text: this.$("lProject"),
+        text: this.$t("lProject"),
         value: "nombrePro",
         width: "100",
         align: "center",
@@ -444,22 +415,13 @@ export default {
         validations.projectsStatus.forEach(function(projects) {
           projects.periodos.forEach(function(periodo) {
             //creamos las fechas a mostrar y las formateamos
-            let dateInicio = Date.parse(periodo.fechaInicio);
-            let inicio = new Date(dateInicio);
-            let periodoInicio =
-              inicio.getDate() +
-              "/" +
-              ("0" + (inicio.getMonth() + 1)).slice(-2) +
-              "/" +
-              inicio.getFullYear();
-            let dateFin = Date.parse(periodo.fechaFin);
-            let fin = new Date(dateFin);
-            let periodoFin =
-              fin.getDate() +
-              "/" +
-              ("0" + (fin.getMonth() + 1)).slice(-2) +
-              "/" +
-              fin.getFullYear();
+            let dateInicio = Date.parse(periodo.fechaInicio)
+          let inicio = new Date(dateInicio)
+          let periodoInicio = ((inicio.getDate() < 10) ? "0"+inicio.getDate() : inicio.getDate() ) + "/" + ((inicio.getMonth()+1) < 10 ? "0"+(inicio.getMonth() +1) : (inicio.getMonth() +1)) + "/" + inicio.getFullYear();
+          let dateFin = Date.parse(periodo.fechaFin)
+          let fin = new Date(dateFin)
+          let periodoFin = ((fin.getDate() < 10) ? "0"+fin.getDate() : fin.getDate() )+ "/" + ("0" + (fin.getMonth()+1)).slice(-2) + "/" + fin.getFullYear();
+         
             //creamos la cabecera
             let ob = {
               text: "Del " + periodoInicio + " al " + periodoFin,
@@ -501,12 +463,13 @@ export default {
           }
         });
       });
-
+      
       return lista;
     },
     listaFinalRTs() {
       let listaRT = [];
       this.statusValidations.forEach(function(validation) {
+        console.log(validation)
         validation.rol.forEach(function(rol) {
           if (rol.nombre == "ROLE_JEFE_PROYECTO") {
             // si tiene rol de RT lo agrega a la lista
@@ -522,21 +485,13 @@ export default {
                 nombrePro: projects.codigo + " - " + projects.nombre,
               };
               projects.periodos.forEach(function(periodo) {
-                project[
-                  "Del " + periodo.fechaInicio + " al " + periodo.fechaFin
-                ] = {
-                  value:
-                    periodo.estado !== "Validada"
-                      ? "Pendiente"
-                      : periodo.estado,
-                  color:
-                    periodo.estado !== "Validada"
-                      ? "Pendiente"
-                      : periodo.estado,
-                };
-              });
+                project["Del " + periodo.fechaInicio + " al " + periodo.fechaFin] = {
+                  value: periodo.estado !== "Validada" ? "Pendiente": periodo.estado,
+                  color: periodo.estado !== "Validada" ? "Pendiente" : periodo.estado,
+                }
+              })
               ob["projects"].push(project);
-            });
+            })
             //si el empleado con rol de RT tiene proyectos asigandos se agrega a la lista
             if (ob.projects.length !== 0) {
               listaRT.push(ob);
@@ -550,32 +505,51 @@ export default {
   },
 
   methods: {
-    confirmExport() {},
+    formatterDate(value) {
+      let date = new Date(value);
+      let result =
+        (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
+        "/" +(date.getMonth() + 1 < 10 ? "0" + (date.getMonth() + 1) : date.getMonth() + 1) +
+        "/" + date.getFullYear();
+      return result;
+    },
+    confirmExport() {
+      if (this.$refs.form.validate()) {
+        this.loading = true
+        this.message = this.$t("lSearching");
+
+        imputacionesActividadService.exportIAsConsultaEstadoValidaciones(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", "IAsConsultaEstadoValidaciones" + this.fechaInicio +"-" +this.fechaFin +".xlsx")
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+      }
+    },
     searchStatusValidations() {
       if (this.$refs.form.validate()) {
         this.loading = true;
         this.message = this.$t("lSearching");
 
-        imputacionesActividadService
-          .getStatusValidations(
-            this.fechaInicio,
-            this.fechaFin,
-            this.managerSelectedIds,
-            this.rTSelectedIds
-          )
+        imputacionesActividadService.getStatusValidations(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
             this.statusValidations = response.data;
             console.log(this.statusValidations);
             if (this.statusValidations.length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
+              this.finalManagers = false
+              this.finalRTs = false
+
             } else {
               this.dateSelected = true;
               if (this.listaFinalManagers.length !== 0) {
-                this.finalManagers = true;
+                this.finalManagers = true
               }
               if (this.listaFinalRTs.length !== 0) {
                 this.finalRTs = true;

@@ -31,30 +31,26 @@ public interface ImputacionesActividadService {
                                                                                         Date fechaInicio,
                                                                                         Date fechaFin,
                                                                                         List<Integer> idProyectoList,
-                                                                                        List<Integer> idUnidadEjecucionList)
-            throws IntranetException;
+                                                                                        List<Integer> idUnidadEjecucionList) throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRT(List<Integer> idEmpleadoList,
                                                                                    Date fechaInicio,
                                                                                    Date fechaFin,
                                                                                    List<Integer> idProyectoList,
-                                                                                   List<Integer> idUnidadEjecucionList)
-            throws IntranetException;
+                                                                                   List<Integer> idUnidadEjecucionList) throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList,
                                                                                    Date fechaInicio,
                                                                                    Date fechaFin,
                                                                                    List<Integer> idProyectoList,
-                                                                                   List<Integer> idUnidadEjecucionList)
-            throws IntranetException;
+                                                                                   List<Integer> idUnidadEjecucionList) throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                       Date fechaInicio,
                                                                                       Date fechaFin,
                                                                                       List<Integer> idManagerList,
                                                                                       List<Integer> idRTList,
-                                                                                      List<Integer> idUnidadEjecucionList)
-            throws IntranetException;
+                                                                                      List<Integer> idUnidadEjecucionList) throws IntranetException;
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryValidador(List<Integer> idEmpleadoList,
                                                                                           Date fechaInicio,
@@ -77,8 +73,7 @@ public interface ImputacionesActividadService {
                                        List<Integer> idUnidadEjecucionList,
                                        List<String> managerAndRTNames,
                                        HttpServletResponse response,
-                                       String userLogged)
-            throws IntranetException;
+                                       String userLogged) throws IntranetException;
 
     ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
                                          Date fechaInicio,
@@ -86,8 +81,7 @@ public interface ImputacionesActividadService {
                                          List<Integer> idProyectoList,
                                          List<Integer> idUnidadEjecucionList,
                                          HttpServletResponse response,
-                                         String userLogged)
-            throws IntranetException;
+                                         String userLogged) throws IntranetException;
 
     ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
                                     Date fechaInicio,
@@ -95,8 +89,7 @@ public interface ImputacionesActividadService {
                                     List<Integer> idProyectoList,
                                     List<Integer> idUnidadEjecucionList,
                                     HttpServletResponse response,
-                                    String userLogged)
-            throws IntranetException;
+                                    String userLogged) throws IntranetException;
 
     ModelAndView getConsultaRCExcel(List<Integer> idEmpleadoList,
                                     Date fechaInicio,
@@ -104,7 +97,10 @@ public interface ImputacionesActividadService {
                                     List<Integer> idProyectoList,
                                     List<Integer> idUnidadEjecucionList,
                                     HttpServletResponse response,
-                                    String userLogged)
-            throws IntranetException;
+                                    String userLogged) throws IntranetException;
+
+    ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
+                                           List<Integer> idManager, List<Integer> idRT,
+                                           HttpServletResponse response, String userLogged) throws IntranetException;
 
 }
