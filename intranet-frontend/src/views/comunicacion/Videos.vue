@@ -5,33 +5,29 @@
   </div>
   <v-card  class="ma-5" elevation="4" tile>
     <v-card-title>
-      <v-text-field v-model="search" append-icon="mdi-magnify" single-line :label="$t('lFilter')"></v-text-field>
+      <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
+                    outlined hide-details class="text-field-class mr-6">
+      </v-text-field>
       <v-spacer></v-spacer>
       <v-spacer></v-spacer>
-      <v-btn
-      right
-      color="primary"
-      @click="editItem(defaultCoverValue)">{{ $t('bAdd') }}</v-btn>
+      <v-btn right color="primary" @click="editItem(defaultCoverValue)">
+        {{ $t('bAdd') }}
+      </v-btn>
     </v-card-title>
-    <v-data-table
-    :headers="headers"
-    :items="videos"
-    :search="search"
-    :loading="this.videos.length === 0"
-    :footer-props="footerProps"
-    sort-by="fechaPublicacion"
-    sort-desc
-    >
+    <v-data-table :headers="headers"
+    :items="videos" :search="search"
+    :loading="this.videos.length === 0" :footer-props="footerProps"
+    sort-by="fechaPublicacion" sort-desc>
       <template v-slot:[`item.portada`]="{ item }">
         <span>
-           <v-icon color="green" v-if="item.portada === true">mdi-check-circle-outline</v-icon>
+           <v-icon color="green" v-if="item.portada === true">
+             mdi-check-circle-outline
+           </v-icon>
         </span>
       </template>
-
       <template v-slot:[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
       </template>
-
       <template v-slot:[`item.nombre`]="{ item }">
         <v-tooltip max-width="50%" top>
           <template v-slot:activator="{ on, attrs }">
@@ -41,7 +37,6 @@
           <span top v-else>{{ $t('lNoVideoDescription')}}</span>
         </v-tooltip>
       </template>
-
       <template v-slot:[`item.actions`]="{ item }">
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
@@ -49,7 +44,6 @@
           </template>
           <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
-
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
@@ -57,31 +51,33 @@
           <span>Eliminar</span>
         </v-tooltip>
       </template>
-
       <template v-slot:top>
         <v-dialog v-model="dialogEdit" persistent max-width="45%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                <span class="headline">{{ itemDialogTitle }}</span>
+              </v-card-title>
               <v-card-text>
                 <v-container>
                   <v-row>
                     <v-col cols="auto" class="ml-12">
-                      <v-text-field
-                      v-model="editedItem.fechaPublicacion"
-                      :rules="[rules.required]"
-                      :label="$t('lPublicationDate')"
-                      type="date"
-                      ></v-text-field>
+                      <v-dialog ref="dialogFecha" v-model="modalDate" :return-value.sync="editedItem.fechaPublicacion"
+                                persistent width="290px">
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-text-field outlined class="text-field-class mt-4" hide-details  append-icon="event"
+                                        readonly v-bind="attrs" v-on="on"
+                                        v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                          </v-text-field>
+                        </template>
+                        <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
+                        </v-date-picker>
+                      </v-dialog>
                     </v-col>
-
                     <v-col cols="auto" class="ml-10">
-                      <v-checkbox
+                      <v-checkbox class="mb-4"
                         v-model="editedItem.portada"
-                        :label="$t('lCoverVideo')"
-                        append-icon="mdi-film"
-                      >
+                        :label="$t('lCoverVideo')" append-icon="mdi-film">
                       </v-checkbox>
                     </v-col>
                   </v-row>
@@ -91,13 +87,33 @@
                         v-model="editedItem.nombre"
                         :rules="[rules.required,rules.notEmptyText]"
                         :label="$t('lName')"
+                        outlined
+                        class="text-field-class  "
+                        readonly
+                        clearable
                         :placeholder="$t('lRequiredPlaceholder')"
+                      ></v-text-field>
+                    </v-col>
+                  </v-row>
+                  <v-row>
+                    <v-col>
+                      <v-text-field
+                          outlined
+                          class="text-field-class  "
+                          readonly
+                          clearable
+                          v-model="editedItem.url"
+                          :rules="[rules.required,rules.notEmptyText]"
+                          :label="$t('lUrl')"
+                          :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
                   </v-row>
                   <v-row>
                       <v-col>
                         <v-textarea
+                            outlined
+                            class="text-field-class"
                           v-model="editedItem.descripcion"
                           :rules="[(editedItem.portada === false) || rules.required ]"
                           :label="$t('lDescription')"
@@ -106,20 +122,10 @@
                         ></v-textarea>
                       </v-col>
                   </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
-                        v-model="editedItem.url"
-                        :rules="[rules.required,rules.notEmptyText]"
-                        :label="$t('lUrl')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
                 </v-container>
               </v-card-text>
 
-              <v-card-actions>
+              <v-card-actions class="pb-4">
                 <v-spacer></v-spacer>
                   <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
@@ -149,6 +155,7 @@ export default {
     return {
       dialogEdit: false,
       defaultCoverValue: { portada: false },
+      modalDate:false,
       editedIndex: -1,
       editedItem: {},
       footerProps: {

@@ -50,7 +50,7 @@
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span>
                   </v-card-title>
-                  <v-card-text class="mb-0 pb-0">
+                  <v-card-text>
                     <v-container>
                       <v-row>
                         <v-col cols="auto">
