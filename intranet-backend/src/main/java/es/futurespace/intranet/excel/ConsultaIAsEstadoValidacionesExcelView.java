@@ -34,6 +34,11 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
+        //estilo para la negrita de los titulos
+        Font headersBold = workbook.createFont();
+        headersBold.setBold(true);
+        CellStyle headers = workbook.createCellStyle();
+        headers.setFont(headersBold);
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 
@@ -45,11 +50,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
         String fechaInicio = (String) map.get("fechaInicio");
         String fechaFin = (String) map.get("fechaFin");
-        /**
-        LocalDate ldFechaInicio = fechaInicio.toLocalDate();
-        LocalDate ldFechaFin = fechaFin.toLocalDate();
-        LocalDate ldFechaPuntero;
-         **/
+
         int iRow = 0; // nº de fila
         int iColumn = 0;  // nº de columna
 
@@ -79,11 +80,22 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellCEstados.setCellValue("Leyenda");
         cellCEstados.setCellStyle(headerCellStyle);
 
+        Cell cellPendiente = row.createCell(1);
+        cellPendiente.setCellValue(PENDIENTE);
+        cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
+
+        Cell cellValidada = row.createCell(2);
+        cellValidada.setCellValue(VALIDADA);
+        cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
+
+
+
         // título manager
         iRow = iRow + 2;
         row = sheet.createRow(iRow);
         Cell cellManagers = row.createCell(iColumn);
         cellManagers.setCellValue("MANAGERS");
+        cellManagers.setCellStyle(headers);
 
         ////////////////////////////// CABECERAS DE LA TABLA  DE MANAGERS /////////////////////
         iRow++;
@@ -127,7 +139,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             for(PeriodoDTO periodo : validador.getPeriodo()){
                 iColumn++;
                 Cell cellEstado = row.createCell(iColumn);
-                cellEstado.setCellValue(periodo.getEstado());
+                cellEstado.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
+                cellEstado.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
             }
         }
 
@@ -145,13 +158,23 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 row = sheet.createRow(iRow);
                 Cell cellRT = row.createCell(iColumn);
                 cellRT.setCellValue("RESPONSABLES TÉNICOS");
+                cellRT.setCellStyle(headers);
 
                 ////////////////////////////// CABECERAS DE LA TABLA  DE RESPONSABLES TÉCNICOS /////////////////////
+                //Periodos
+                iRow++;
+                row = sheet.createRow(iRow);
+                iColumn = 1;
+
+                Cell cellPeriodo = row.createCell(iColumn);
+                cellPeriodo.setCellValue("Periodos");
+                cellPeriodo.setCellStyle(headerCellStyle);
+
+                // Proyecto
                 iRow++;
                 row = sheet.createRow(iRow);
                 iColumn = 0;
 
-                // Proyecto
                 Cell cellProyecto = row.createCell(iColumn);
                 cellProyecto.setCellValue("Proyecto");
                 cellProyecto.setCellStyle(headerCellStyle);
@@ -182,7 +205,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     for (PeriodoDTO periodo : projectos.getPeriodos()) {
                         iColumn++;
                         Cell cellEstado = row.createCell(iColumn);
-                        cellEstado.setCellValue(periodo.getEstado());
+                        cellEstado.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
+                        cellEstado.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
                     }
 
                 }
@@ -195,19 +219,19 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
     }
 
-    private CellStyle setBackgroundStyle(int idEstadoImputacion, Workbook workbook) {
+    private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
         // Colores de fondo
-        switch (idEstadoImputacion) {
-            case 2:
+        switch (estadoImputacion) {
+            case PENDIENTE:
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
-            case 4:
+            case VALIDADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
                 break;
             default:
-                backgroundStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
         }
         return backgroundStyle;
