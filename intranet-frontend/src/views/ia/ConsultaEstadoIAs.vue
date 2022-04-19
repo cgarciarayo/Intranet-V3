@@ -815,11 +815,11 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() + "/" +
-            (lunes.getMonth() + 1) + "/" +
+            ("0" + lunes.getDate()).slice(-2) + "/" +
+            ("0" + (lunes.getMonth() + 1)).slice(-2) + "/" +
             lunes.getFullYear() +" - " +
-            domingo.getDate() +"/" +
-            (domingo.getMonth() + 1) + "/" +
+            ("0" + domingo.getDate()).slice(-2) + "/" +
+            ("0" + (domingo.getMonth() + 1)).slice(-2) + "/" +
             domingo.getFullYear(),
 
           value: dates[0],
@@ -837,11 +837,11 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            lunes.getDate() + "/" +
-            (lunes.getMonth() + 1) + "/" +
+            ("0" + lunes.getDate()).slice(-2) + "/" +
+            ("0" + (lunes.getMonth() + 1)).slice(-2) + "/" +
             lunes.getFullYear() + " - " +
-            domingo.getDate() + "/" +
-            (domingo.getMonth() + 1) + "/" +
+            ("0" + domingo.getDate()).slice(-2) + "/" +
+            ("0" + (domingo.getMonth() + 1)).slice(-2) + "/" +
             domingo.getFullYear(),
           value: dates[0],
           width: "100",
