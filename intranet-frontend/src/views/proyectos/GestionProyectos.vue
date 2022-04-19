@@ -370,50 +370,31 @@
           </v-col>
           </v-row>
           </v-col>
-
-
-
-
-
-
-
           <v-col cols="12" sm="12" md="5" lg="5" xl="3" class="mt-n2">
             <v-row>
               <v-col cols="6" sm="8" md="6" lg="8">
           <div class="mt-n4" >
             <div>
-          <v-switch inset
-                    v-model="filterEquipoTrabajo"
-            hide-details
-            :label="$t('tWorkTeam')">
-          </v-switch>
+              <v-checkbox class="mb-4" v-model="filterEquipoTrabajo"
+                hide-details :label="$t('tWorkTeam')">
+              </v-checkbox>
             </div>
-
             <div >
-          <v-switch inset
-                    v-model="filterOferta"
-                    hide-details
-                    :label="$t('lOffer')">
-          </v-switch>
+              <v-checkbox class="mb-4" v-model="filterOferta"
+                        hide-details :label="$t('lOffer')">
+              </v-checkbox>
             </div>
-
             <div >
-            <v-switch inset
-                      v-model="filterPedido"
-                      hide-details
-                      :label="$t('lOrder')">
-            </v-switch>
+              <v-checkbox class="mb-4" v-model="filterPedido"
+                        hide-details :label="$t('lOrder')">
+              </v-checkbox>
             </div>
-
             <div >
-
-          <v-switch
-              inset
-              v-model="filterActive"
-              hide-details
-              :label="$t('lSeeActives2')"
-              @change="toggleFilterCheckbox"
-          ></v-switch>
+              <v-checkbox
+                  class="mb-4" v-model="filterActive"
+                  hide-details :label="$t('lSeeActives2')"
+                  @change="toggleFilterCheckbox">
+              </v-checkbox>
             </div>
            </div>
               </v-col>

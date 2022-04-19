@@ -772,6 +772,9 @@
                 <span class="switch-estado">OFF</span>
               </v-col>
                 <v-switch
+                    color="primary"
+                    inset
+                    dense
                     :disabled="!!item.fechaBaja"
                     v-model="item.estado"
                     @change="changeEstado(item)"
