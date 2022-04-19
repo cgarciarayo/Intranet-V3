@@ -205,6 +205,8 @@
                             md="8"
                         >
                           <v-textarea
+                              outlined
+                              class="text-field-class"
                               :label="$t('lQuery')"
                               :counter="3000"
                               rows="1"
