@@ -18,6 +18,7 @@
           <v-checkbox
               v-model="filtroActivo"
               hide-details
+              class="mb-4"
               :label="$t('lSeeActive')"
               @change="getAllValues"
           ></v-checkbox>

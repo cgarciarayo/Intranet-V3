@@ -19,6 +19,7 @@
           <v-checkbox
               v-model="filterActive"
               hide-details
+              class="mb-4"
               :label="$t('lSeeActive')"
               @change="getAllTiposDesarrollo"
           ></v-checkbox>

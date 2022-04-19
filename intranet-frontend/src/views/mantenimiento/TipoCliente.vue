@@ -18,6 +18,7 @@
       ></v-text-field>
       <v-checkbox
             v-model="filtroActivo"
+            class="mb-4"
             hide-details
             :label="$t('lSeeActive')"
             @change="getAllTipoCliente"
