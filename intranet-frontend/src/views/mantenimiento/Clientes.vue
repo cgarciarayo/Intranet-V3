@@ -77,10 +77,7 @@
                           ></v-text-field>
                         </v-col>
                         <v-col cols="6" sm="2">
-                          <v-checkbox
-                              class="margin"
-                              v-model.trim="editedItem.exCliente"
-                              :label="$t('lExClient')"
+                          <v-checkbox v-model.trim="editedItem.exCliente" :label="$t('lExClient')" class="my-0"
                           ></v-checkbox>
                         </v-col>
                       </v-row>
