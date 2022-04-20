@@ -142,7 +142,7 @@
         <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-code-not-equal</v-icon></v-list-item-icon>
         <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.system.title") }}</v-list-item-title>
       </template>
-      <v-list-item link>
+      <v-list-item href="https://reporte.futurespace.es" target="_blank" >
         <v-list-item-title style="color:white">{{ $t("menu.system.incidents") }}</v-list-item-title>
       </v-list-item>
       <v-list-item :href="vpn" target="_blank">
@@ -448,12 +448,12 @@
       <v-list-item link :to="{ name: 'alarmas' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.alerts") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <!-- <v-list-item link>
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
       </v-list-item>
       <v-list-item link>
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item> -->
       <v-list-item link :to="{ name: 'clientes' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.clients") }}</v-list-item-title>
       </v-list-item>
@@ -463,9 +463,9 @@
       <v-list-item link :to="{ name: 'estadosProyecto' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.projectsStatus") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <!-- <v-list-item link>
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item> -->
       <v-list-item link :to="{ name: 'puestos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.stalls") }}</v-list-item-title>
       </v-list-item>
@@ -491,11 +491,6 @@
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.values") }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
-    <v-list-item>
-      <v-list-item-icon class="mx-0"><v-icon dense color="iconColor">mdi-logout</v-icon></v-list-item-icon>
-      <v-list-item-title class="pl-3" style="color:white">{{ $t("menu.tooltips.logOut") }}</v-list-item-title>
-    </v-list-item>
-    <v-divider style="color:white" inset dark></v-divider>
   </v-list>
 </template>
 
