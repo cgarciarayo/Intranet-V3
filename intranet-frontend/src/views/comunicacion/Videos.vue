@@ -66,7 +66,7 @@
                                 persistent width="290px">
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field outlined class="text-field-class mt-4" hide-details  append-icon="event"
-                                        readonly v-bind="attrs" v-on="on"
+                                        readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
                                         v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
                           </v-text-field>
                         </template>

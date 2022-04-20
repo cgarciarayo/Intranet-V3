@@ -57,7 +57,7 @@
                         <v-col cols="12" sm="8">
                           <v-text-field
                               class="text-field-class"
-                              outlined
+                              outlined :placeholder="$t('lRequiredPlaceholder')"
                               v-model.trim="editedItem.nombre"
                               :label="$t('lName')"
                               :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
