@@ -159,9 +159,9 @@
                           >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
-                                class="text-field-class"
+                                class="text-field-class" :placeholder="$t('lRequiredPlaceholder')"
                                 outlined
-                                v-model="editedAlarm.fechaInicio"
+                                v-model.trim="editedAlarm.fechaInicio"
                                 :rules="[rules.val.required, rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                 :label="$t('lInitialDate')"
                                 append-icon="event"
@@ -181,8 +181,8 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 class="text-field-class"
-                                outlined
-                                v-model="editedAlarm.tiempoInicio"
+                                outlined :placeholder="$t('lRequiredPlaceholder')"
+                                v-model.trim="editedAlarm.tiempoInicio"
                                 :rules="[rules.val.required, rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, true)]"
                                 append-icon="access_time"
                                 :label="$t('lInitialHour')"
@@ -205,12 +205,12 @@
                             md="8"
                         >
                           <v-textarea
-                              outlined
+                              outlined :placeholder="$t('lRequiredPlaceholder')"
                               class="text-field-class"
                               :label="$t('lQuery')"
                               :counter="3000"
                               rows="1"
-                              v-model="editedAlarm.consulta"
+                              v-model.trim="editedAlarm.consulta"
                               :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthConsulta]"
                           ></v-textarea>
                         </v-col>
@@ -220,13 +220,11 @@
                         >
                           <v-tooltip max-width="600px" top>
                             <template v-slot:activator="{ on, attrs}">
-                              <v-text-field
-                                  class="text-field-class"
-                                  outlined
+                              <v-text-field class="text-field-class" outlined :placeholder="$t('lRequiredPlaceholder')"
                                   v-on="on"
                                   v-bind="attrs"
                                   :label="$t('lEmailColumn')"
-                                  v-model="editedAlarm.columnasEmail"
+                                  v-model.trim="editedAlarm.columnasEmail"
                                   :rules="[rules.val.requiredNumeric,rules.val.numeric, rules.maxLengthNumero]"
                               ></v-text-field>
                             </template>
@@ -236,16 +234,12 @@
                       </v-row>
                       <v-divider></v-divider>
                       <v-row>
-                        <h3
-                            class="msg-divider">
+                        <h3 class="msg-divider">
                           {{$t('tNotificationEmail')}}
                         </h3>
                       </v-row>
                       <v-row>
-                        <v-col
-                            cols="12"
-                            md="12"
-                        >
+                        <v-col cols="12" md="12">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -320,7 +314,7 @@
                                 md="8"
                             >
                               <v-textarea
-                                  class="text-field-class"
+                                  class="text-field-class" :placeholder="$t('lRequiredPlaceholder')"
                                   outlined
                                   rows="1"
                                   :counter="150"
@@ -333,16 +327,12 @@
                           </v-row>
                           <v-divider></v-divider>
                           <v-row>
-                            <h3
-                                class="msg-divider">
+                            <h3 class="msg-divider">
                               {{$t('tNotificationEmail')}}
                             </h3>
                           </v-row>
                           <v-row>
-                            <v-col
-                                cols="12"
-                                md="12"
-                            >
+                            <v-col cols="12" md="12">
                               <v-text-field
                                   class="text-field-class"
                                   outlined
@@ -354,10 +344,7 @@
                             </v-col>
                           </v-row>
                           <v-row>
-                            <v-col
-                                cols="12"
-                                md="12"
-                            >
+                            <v-col cols="12" md="12">
                               {{$t('lEmailTemplate')}}
                               <div>
                               <quill-editor
@@ -401,10 +388,7 @@
                       <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre -->
-                        <v-col
-                            cols="12"
-                            md="4"
-                        >
+                        <v-col cols="12" md="4">
                           <v-autocomplete
                               class="text-field-class"
                               outlined
