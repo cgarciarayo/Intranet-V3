@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
 import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -54,12 +54,14 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/loggedIn",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmpleadosDTO> getLoggedInEmployee() {
+    public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
         log.debug("REST request to get the logged in employee");
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        EmpleadosDTO empleadoDTO = new EmpleadosDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
+        EmpleadosLoginDTO empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                 empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
-                empleado.getRoles(), empleado.getOficina(), empleado.getPuesto());
+                empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
+                empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesTotal(), empleado.getDiasSobreesfuerzo(),
+                empleado.isVacacionesPasadoNoCaducan());
         return Optional.of(empleadoDTO)
                 .map(result -> new ResponseEntity<>(
                         result,

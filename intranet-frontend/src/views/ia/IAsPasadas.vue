@@ -9,9 +9,9 @@
           title
           elevation="4"
         >
-          <v-card-title class="pb-0" v-for="(user, i) in user" :key="i">
-            {{ user.idCiaEmpleado }} - {{ user.nombre }}
-            {{ user.primerApellido }} {{ user.segundoApellido }}
+          <v-card-title class="pb-0">
+            {{ this.user.idCiaEmpleado }} - {{ this.user.nombre }}
+            {{ this.user.primerApellido }} {{ this.user.segundoApellido }}
           </v-card-title>
           <v-card-title>
             <v-row class="mx-2">
@@ -226,7 +226,7 @@ export default {
       selectedEstadoIAsId: [],
       estadoIAs: [],
       estadosNecesarios: [],
-      user: [],
+      user: {},
     };
   },
   methods: {
@@ -267,11 +267,11 @@ export default {
             this.itemsIAs.forEach((item) => {
               item.controlVista = 1;
               item.nombre =
-                this.user[0].nombre +
+                this.user.nombre +
                 " " +
-                this.user[0].primerApellido +
+                this.user.primerApellido +
                 " " +
-                this.user[0].segundoApellido;
+                this.user.segundoApellido;
             });
           })
           .catch((error) => {
@@ -286,11 +286,11 @@ export default {
               item.pageTitle = i18n.t('tIAsPasadas')
               item.controlVista = 1;
               item.nombre =
-                this.user[0].nombre +
+                this.user.nombre +
                 " " +
-                this.user[0].primerApellido +
+                this.user.primerApellido +
                 " " +
-                this.user[0].segundoApellido;
+                this.user.segundoApellido;
             });
           })
           .catch((error) => {
@@ -312,14 +312,7 @@ export default {
         });
     },
     getUserLoggedIn() {
-      empleadosService
-        .getUserLoggedIn()
-        .then((user) => {
-          this.user.push(user.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      this.user = JSON.parse(this.$store.getters.user)
     },
   },
   computed: {

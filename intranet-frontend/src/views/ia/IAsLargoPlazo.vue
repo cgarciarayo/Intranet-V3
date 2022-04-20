@@ -339,7 +339,7 @@ export default {
       ],
       rows: [],
       rowsBeginning: [],
-      user: [],
+      user: {},
       dialogProyectoSelector: false,
       proyectoSelected: null,
       deleteEnabled: false,
@@ -446,7 +446,7 @@ export default {
             result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
             result.data.proyecto.actividad = this.proyecto0.activities[2];
             result.data.proyecto.activities = [this.proyecto0.activities[2]];
-            if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+            if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
               result.data.proyecto.idEstado = 3;
             } else {
               result.data.proyecto.idEstado = 2;
@@ -513,7 +513,7 @@ export default {
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }
-          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+          if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
             item[0].idEstado = 3;
           } else {
             item[0].idEstado = 2;
@@ -711,28 +711,26 @@ export default {
     let fecha = new Date();
     this.fechas = fecha.GetDaysOfWeek();
     this.estadoIA = "Pendiente";
-    empleadosService.getUserLoggedIn().then((user) => {
-      this.user.push(user.data);
-      proyectoService.retrieveProjectInfo(0).then((result) => {
-        this.proyecto0 = result.data.proyecto;
-        this.proyecto0.idEstado = 2;
-        this.proyecto0.actividad = null;
-        tipoActividadService
-          .retrieveActivities(true)
-          .then((resultActivities) => {
-            this.proyecto0.activities = resultActivities.data;
-            calendarioService
-              .getCalendarByOfficeAndYear(
-                user.data.idOficina,
-                fecha.getFullYear()
-              )
-              .then((resultCalendario) => {
-                this.calendario = resultCalendario;
-                this.proyecto0 = this.addDefaultDayTime(this.proyecto0);
-                this.rows.push(this.proyecto0);
-              });
-          });
-      });
+    this.user = JSON.parse(this.$store.getters.user)
+    proyectoService.retrieveProjectInfo(0).then((result) => {
+      this.proyecto0 = result.data.proyecto;
+      this.proyecto0.idEstado = 2;
+      this.proyecto0.actividad = null;
+      tipoActividadService
+        .retrieveActivities(true)
+        .then((resultActivities) => {
+          this.proyecto0.activities = resultActivities.data;
+          calendarioService
+            .getCalendarByOfficeAndYear(
+              this.user.oficina.idOficina,
+              fecha.getFullYear()
+            )
+            .then((resultCalendario) => {
+              this.calendario = resultCalendario;
+              this.proyecto0 = this.addDefaultDayTime(this.proyecto0);
+              this.rows.push(this.proyecto0);
+            });
+        });
     });
   },
 };

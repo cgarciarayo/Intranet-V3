@@ -1226,17 +1226,11 @@ export default {
   methods: {
 
     getUserLoggedInRolesAndIdCia(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.userLoggedInRoles = response.data.roles
-        this.userLoggedInIdCia = response.data.idCiaEmpleado
-        this.getUserRoles()
-        this.checkUserRoles()
-
-      })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedInRoles = user.roles
+      this.userLoggedInIdCia = user.idCiaEmpleado
+      this.getUserRoles()
+      this.checkUserRoles()
     },
 
     getUserRoles(){

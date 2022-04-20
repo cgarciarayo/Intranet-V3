@@ -450,7 +450,7 @@ export default {
         "noviembre",
         "diciembre",
       ],
-      user: [],
+      user: {},
       selectedIA: {},
       alertSaveIA: false,
       alertHorasSaveIA: false,
@@ -465,14 +465,7 @@ export default {
       );
     },
     getUserLoggedIn() {
-      empleadosService
-        .getUserLoggedIn()
-        .then((user) => {
-          this.user.push(user.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      this.user = JSON.parse(this.$store.getters.user)
     },
     addRow(item) {
       this.rows.splice(
@@ -634,7 +627,7 @@ export default {
                     this.proyecto0.activities[2],
                   ];
                   if (
-                    result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado
+                    result.data.proyecto.idCiaRT === this.user.idCiaEmpleado
                   ) {
                     result.data.proyecto.idEstado = 3;
                     this.rows.splice(
@@ -645,7 +638,7 @@ export default {
                   } else if (
                     result.data.proyecto.equiposTrabajo.some((elem) => {
                       return (
-                        JSON.stringify(elem) === JSON.stringify(this.user[0])
+                        JSON.stringify(elem) === JSON.stringify(this.user)
                       );
                     })
                   ) {
@@ -715,7 +708,7 @@ export default {
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }
-          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+          if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
             item[0].idEstado = 3;
           } else {
             item[0].idEstado = 2;
@@ -1138,7 +1131,7 @@ export default {
               console.log("activities");
               calendarioService
                 .getCalendarByOfficeAndYear(
-                  this.user[0].idOficina,
+                  this.user.oficina.idOficina,
                   fecha.getFullYear()
                 )
                 .then((resultCalendario) => {
