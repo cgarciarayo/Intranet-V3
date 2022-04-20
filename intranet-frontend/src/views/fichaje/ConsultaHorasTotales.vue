@@ -5,137 +5,75 @@
         <h2>{{this.pageTitle}}</h2>
       </div>
       <v-form ref="form" lazy-validation>
-        <v-card class="ma-5 card-consultas" tile elevation="4">
-          <v-card-title>
+        <v-card class="ma-5 pb-0 card-consultas" tile elevation="4">
+          <v-card-title class="pb-0">
             <v-row>
               <!-- Fecha inicio -->
-              <v-col
-                  cols="6"
-                  md="2">
-                <v-menu
-                    v-model="modalInit"
-                    :close-on-content-click="false"
-                    :nudge-right="40"
-                    transition="scale-transition"
-                    offset-y
-                    min-width="auto"
-                >
+              <v-col cols="6" md="2">
+                <v-dialog ref="dialogFecha" v-model="modalInit"
+                          :return-value.sync="fechaInicio" persistent width="290px">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        v-model="fechaInicio"
-                        :label="$t('lStartDate')"
-                        append-icon="mdi-calendar"
-                        readonly
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
+                    <v-text-field v-model="fechaInicio" class="text-field-class"
+                                  outlined
+                                  :label="$t('lStartDate')"
+                                  append-icon="event" readonly
+                                  v-bind="attrs" v-on="on">
+                    </v-text-field>
                   </template>
-                  <v-date-picker
-                      v-model="fechaInicio"
-                      @input="modalInit = false"
-                      :max="fechaFin"
-                      locale="es-ES"
-                  ></v-date-picker>
-                </v-menu>
+                  <v-date-picker v-model="fechaInicio" @input="$refs.dialogFecha.save(fechaInicio)"
+                                 :max="fechaFin" locale="es-ES" >
+                  </v-date-picker>
+                </v-dialog>
               </v-col>
               <!-- Fecha final -->
-              <v-col
-                  cols="6"
-                  md="2">
-                <v-menu
-                    v-model="modalFin"
-                    :close-on-content-click="false"
-                    :nudge-right="40"
-                    :disabled="!fechaInicio"
-                    transition="scale-transition"
-                    offset-y
-                    min-width="auto"
-                >
+              <v-col cols="6" md="2">
+                <v-dialog v-model="modalFin" ref="dialogFechaFin" :disabled="!fechaInicio"
+                          :return-value.sync="fechaFin" persistent width="290px">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        v-model="fechaFin"
-                        :rules="[rules.val.required]"
-                        :label="$t('lEndDate')"
-                        :disabled="!fechaInicio"
-                        append-icon="mdi-calendar"
-                        readonly
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
+                    <v-text-field v-model="fechaFin"
+                        :rules="[rules.val.required]" :label="$t('lEndDate')"
+                        :disabled="!fechaInicio" append-icon="event" readonly
+                        v-bind="attrs" v-on="on" class="text-field-class" outlined>
+                    </v-text-field>
                   </template>
-                  <v-date-picker
-                      v-model="fechaFin"
-                      @input="modalFin = false"
-                      :min="fechaInicio"
-                      locale="es-ES"
-                  ></v-date-picker>
-                </v-menu>
+                  <v-date-picker v-model="fechaFin" @input="$refs.dialogFechaFin.save(fechaFin)"
+                      :min="fechaInicio" locale="es-ES">
+                  </v-date-picker>
+                </v-dialog>
               </v-col>
               <!-- Campo de texto para buscar empleados -->
-              <v-col
-                  cols="6"
-                  md="4">
-                <v-text-field
-                    :value="selectedIds.join(', ')"
-                    :label="$t('tSelectEmployee')"
-                    type="text"
-
-                    readonly
-                    append-icon="mdi-magnify"
-                    @click="openDialogEmpleados()"
-                >
+              <v-col cols="6" md="4">
+                <v-text-field class="text-field-class" outlined
+                    :value="selectedIds.join(', ')" :label="$t('tSelectEmployee')" readonly
+                    append-icon="mdi-magnify" @click="openDialogEmpleados()">
                 </v-text-field>
                 <!-- Dialog de seleccion de empleado-->
                 <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                    :empleadoSelected.sync="selectedEmpleados"
-                    :singleSelection="false"
-                    @cancel="dialogEmpleadoSelector = false;"
-                    @save="saveEmpleadoSelector"
-                    class="elevation-2"
-                />
+                    :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
+                    :singleSelection="false" @cancel="dialogEmpleadoSelector = false;"
+                    @save="saveEmpleadoSelector" class="elevation-2"/>
               </v-col>
               <v-col>
-                <template>
-                  <v-container
-                      class="px-0"
-                      fluid
-                  >
-                    <v-checkbox
-                        v-model="desglose"
-                        :label="`Desglose de por días`"
-                    ></v-checkbox>
-                  </v-container>
-                </template>
+                    <v-checkbox v-model="desglose" :label="`Desglose por días`" class="mb-4 mt-0" hide-details></v-checkbox>
               </v-col>
             </v-row>
             <!-- Botones de buscar y exportar-->
-            <v-btn
-                class=" ma-3"
-                right
-                :loading="loading"
-                @click="searchHorasTotales"
-                color="primary"
-                :disabled="selectedIds.length === 0 || selectedIds.length > 10 || !fechaFin || !fechaInicio"
-            >{{$t('bSearch')}}</v-btn>
-
+            <v-btn class=" mb-4" right :loading="loading"
+                @click="searchHorasTotales" color="primary"
+                :disabled="selectedIds.length === 0 || selectedIds.length > 10 || !fechaFin || !fechaInicio">
+              {{$t('bSearch')}}
+            </v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    class=" ma-3"
-                    right
-                    :loading="loadingExcel"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="selectedIds.length >= 250 || !fechaFin || !fechaInicio"
-                >{{$t('bExport')}}</v-btn>
+                <v-btn class=" mb-4 ml-3" right :loading="loadingExcel" @click="confirmExport" v-bind="attrs" v-on="on"
+                    color="primary" :disabled="selectedIds.length >= 250 || !fechaFin || !fechaInicio">
+                  {{$t('bExport')}}
+                </v-btn>
               </template>
               <span>{{$t('ttExcelExport')}}</span>
             </v-tooltip>
-
           </v-card-title>
+
           <!--          termina el encabezado con los calendarios y los botones-->
 
           <v-card v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
