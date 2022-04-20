@@ -260,12 +260,13 @@
           </v-col>
         </v-row>
       </v-card-subtitle>
-      <v-card-text>
+
         <v-data-table
           v-if="dateSelected"
           :headers="headersFinal"
           :items="value"
           class="fluid-table"
+
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
@@ -341,8 +342,92 @@
             </tr>
           </template>
         </v-data-table>
-      </v-card-text>
+
     </v-card>
+
+    <v-data-table
+        :headers="headers"
+        :items="itemsTable"
+        :expanded="expanded"
+        item-key="empleados"
+        show-expand
+        class="elevation-1"
+        @click:row="clicked"
+
+
+    >
+      <template v-slot:[`item.idProyecto`] = "{item}">
+        {{ item.idProyecto }}
+      </template>
+      <template v-slot:[`item.empleados`] = "{item}">
+        {{ item.empleados }}
+      </template>
+      <template v-slot:[`item.unidadEjecucion`] = "{item}">
+        {{item.unidadEjecucion}}
+      </template>
+
+      <template v-slot:[`item.actividad`] = "{item}">
+        {{item.actividad}}
+      </template>
+      <template v-slot:[`item.total`] = "{headers, item}">
+        {{item.total}}
+      </template>
+
+
+      <template v-slot:expanded-item="{ headers }">
+
+
+        <td :colspan="headers.length">
+
+          <v-data-table
+              v-if="dateSelected"
+              :headers="headersFinal.slice(5)"
+              :items="value"
+              class="overflow-x-hidden"
+          >
+
+
+
+            <template v-slot:body="{ items }">
+              <tr v-for="item in items" :key="item.index">
+                <td
+                    v-for="header in headersFinal"
+                    class="text-center headcol"
+                    :key="header.index"
+                >
+
+                  <div
+                      v-if="
+                    item.empleados.fechaImputacion.includes(header.value)
+                  "
+                      :class="
+                    estadoImputaciones[
+                      item.empleados.horasImputadas[
+                        item.empleados.fechaImputacion.indexOf(header.value)
+                      ].value
+                    ]
+                  "
+                  >
+                    {{
+                      item.empleados.horasImputadas[
+                          item.empleados.fechaImputacion.indexOf(header.value)
+                          ].key
+                    }}
+                  </div>
+                  <div v-else>
+                    0
+                  </div>
+                </td>
+              </tr>
+
+            </template>
+          </v-data-table>
+
+        </td>
+
+      </template>
+    </v-data-table>
+
   </div>
 </template>
 <script>
@@ -370,6 +455,37 @@ export default {
   },
   data() {
     return {
+
+      headers: [
+        {
+          text: 'Codigo proyecto',
+          align: 'start',
+          sortable: false,
+          value: 'idProyecto',
+        },
+        { text: 'Empleado', value: 'empleados' },
+        { text: 'Unidad de ejecución', value: 'unidadEjecucion' },
+        { text: 'Actividad', value: 'actividad' },
+        { text: 'Total', value: 'total' },
+        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
+      ],
+
+      itemsTable: [],
+      expanded: [],
+
+
+
+
+
+
+
+
+
+
+
+
+
+      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -432,6 +548,12 @@ export default {
     };
   },
   methods: {
+    //Metodos de prueba
+
+
+
+
+    //_________________________XX___________________
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -509,6 +631,7 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = [];
+            this.createObject(response.data)
             this.empleadosImputaciones = response.data;
             if (Object.values(this.empleadosImputaciones).length === 0) {
               gestionarAvisos(
@@ -522,6 +645,9 @@ export default {
             }
             this.loading = false;
           });
+
+        console.log(Object.values(this.empleadosImputaciones).length)
+
       }
     },
 
@@ -605,6 +731,36 @@ export default {
           });
       }
     },
+    createObject(data){
+
+      let lengthObject = Object.keys(data).length
+      let array = Object.values(data)
+
+      for(let i = 0; i < Object.keys(array).length; i++){
+        for(let j =0; j< array[i].length; j++){
+
+
+        let object = {
+          idProyecto: array[i][j].idProyecto,
+          empleados: array[i][j].empleados.nombre + " " +
+              array[i][j].empleados.primerApellido + " " +
+              array[i][j].empleados.segundoApellido,
+          unidadEjecucion: array[i][j].unidadEjecucion,
+          actividad: array[i][j].empleados.actividad,
+          total: array[i][j].empleados.horasTotales
+        }
+
+        console.log(object)
+        this.itemsTable.push(object)
+
+        }
+      }
+      console.log(this.itemsTable)
+
+    },
+    clicked (value) {
+      this.expanded.push(value)
+    },
   },
 
   computed: {
@@ -613,6 +769,7 @@ export default {
     },
 
     headersFinal() {
+
       let header = [];
       let p = {
         text: "Cód. Proy.",
@@ -666,6 +823,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          sortable: false
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
