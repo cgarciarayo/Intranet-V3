@@ -9,7 +9,7 @@
         <v-card-title class="pb-0">
           <v-row>
             <!-- Poner fecha de inicio -->
-            <v-col cols="6" md="2">
+            <v-col cols="6" md="3">
               <v-dialog class="px-4 ma-4" ref="menuMesInicio" v-model="modalInit"
                         :return-value.sync="fechaInicio" persistent width="290px">
                 <template v-slot:activator="{ on, attrs }">
@@ -24,7 +24,7 @@
               </v-dialog>
             </v-col>
             <!-- Fecha final -->
-            <v-col cols="6" md="2">
+            <v-col cols="6" md="3">
               <v-dialog ref="menuMesFin" v-model="modalFin" :return-value.sync="fechaFin"
                         :disabled="!fechaInicio" persistent width="290px">
                 <template v-slot:activator="{ on, attrs }">

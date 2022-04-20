@@ -9,7 +9,7 @@
           <v-card-title class="pb-0">
             <v-row>
               <!-- Fecha inicio -->
-              <v-col cols="6" md="2">
+              <v-col cols="12" md="3">
                 <v-dialog ref="dialogFecha" v-model="modalInit"
                           :return-value.sync="fechaInicio" persistent width="290px">
                   <template v-slot:activator="{ on, attrs }">
@@ -26,7 +26,7 @@
                 </v-dialog>
               </v-col>
               <!-- Fecha final -->
-              <v-col cols="6" md="2">
+              <v-col cols="12" md="2">
                 <v-dialog v-model="modalFin" ref="dialogFechaFin" :disabled="!fechaInicio"
                           :return-value.sync="fechaFin" persistent width="290px">
                   <template v-slot:activator="{ on, attrs }">
@@ -42,7 +42,7 @@
                 </v-dialog>
               </v-col>
               <!-- Campo de texto para buscar empleados -->
-              <v-col cols="6" md="4">
+              <v-col cols="12" md="4">
                 <v-text-field class="text-field-class" outlined
                     :value="selectedIds.join(', ')" :label="$t('tSelectEmployee')" readonly
                     append-icon="mdi-magnify" @click="openDialogEmpleados()">
@@ -53,7 +53,7 @@
                     :singleSelection="false" @cancel="dialogEmpleadoSelector = false;"
                     @save="saveEmpleadoSelector" class="elevation-2"/>
               </v-col>
-              <v-col>
+              <v-col cols="12" md="2">
                     <v-checkbox v-model="desglose" :label="`Desglose por días`" class="mb-4 mt-0" hide-details></v-checkbox>
               </v-col>
             </v-row>
