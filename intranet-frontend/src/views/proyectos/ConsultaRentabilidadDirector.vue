@@ -387,6 +387,8 @@ import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWi
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service";
+import {proyectoService} from "@/services/proyectos/proyecto.service";
+import {clientesService} from "@/services/mantenimiento/clientes.service";
 
 export default {
   name: 'consultaRentabilidadDirector',
@@ -581,19 +583,36 @@ export default {
 
     getProyectos(idsUE){
       gestionProyectosService.getProjectsByIdsUE(idsUE)
-          .then((response) => {
-            this.proyectos = response.data
-            if(this.proyectos.length != 0){
-              this.proyectos.forEach(element => {
-                if(this.responsableComercial.findIndex(x => x.idCiaEmpleado === element.idCiaRC) === -1)
-                  this.responsableComercial.push(element.responsableComercial)
-                if(this.responsableTecnico.findIndex(x => x.idCiaEmpleado === element.idCiaRT) === -1)
-                  this.responsableTecnico.push(element.responsableTecnico)
-                if(this.clientes.findIndex(x => x.idCliente === element.idCliente) === -1)
-                  this.clientes.push(element.cliente)
-              })
-            }
-          })
+        .then((response) => {
+          this.proyectos = response.data
+          if(this.proyectos.length != 0){
+            let idProyectos = this.proyectos.map(element => element.idProyecto)
+            this.getRTs(idProyectos)
+            this.getRCs(idProyectos)
+            this.getClientes(idProyectos)
+          }
+        })
+    },
+
+    getRTs(idProyectos){
+      proyectoService.getRTsByIdProjects(idProyectos)
+        .then(response => {
+          this.responsableTecnico = response.data
+        })
+    },
+
+    getRCs(idProyectos){
+      proyectoService.getRCsByIdProjects(idProyectos)
+        .then(response => {
+          this.responsableComercial = response.data
+        })
+    },
+
+    getClientes(idProyectos){
+      clientesService.getClientesByIdProjects(idProyectos)
+        .then(response => {
+          this.clientes = response.data
+        })
     },
 
     getRentabilidadProyectos() {

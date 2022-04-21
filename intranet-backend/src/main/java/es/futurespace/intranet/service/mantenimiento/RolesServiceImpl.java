@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -21,6 +22,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
@@ -55,17 +57,19 @@ public class RolesServiceImpl implements RolesService{
      * @throws IntranetException excepcion por validacion del campo idRol
      */
     @Override
-    public List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) throws IntranetException{
+    public List<EmpleadosDTO> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) throws IntranetException{
         try{
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
 
             validateIdRol(idRol, userLoggedIn);
-
+            List<EmEmpleados> emList;
             if(idRol == 8){
-                return empleadosRepository.findEmpleadosWithMoreThanUserRole();
+                emList = empleadosRepository.findEmpleadosWithMoreThanUserRole();
             }else{
-                return empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
+                emList = empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
             }
+            return emList.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

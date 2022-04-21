@@ -422,8 +422,7 @@ export default {
         return;
       }
       this.setRowsList();
-      imputacionesActividadService
-        .saveIALargoPlazo(this.imputacionLargoPlazo)
+      imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo)
         .then((result) => {
           gestionarAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"));
           this.rowsBeginning = [];
@@ -440,7 +439,7 @@ export default {
       this.idProyectoInput = id;
     },
     setProjectTextField(item) {
-      proyectoService.retrieveProjectInfo(item.idProyecto).then(
+      proyectoService.retrieveProjectInfoIA(item.idProyecto).then(
         (result) => {
           if (result.data) {
             result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
@@ -502,18 +501,16 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector = false;
-      proyectoService
-        .retrieveProjectInfo(item[0].idProyecto)
+      proyectoService.retrieveProjectInfoIA(item[0].idProyecto)
         .then((result) => {
-          item[0].equiposTrabajo = result.data.equiposTrabajo;
-          if (result.data.proyecto.idProyecto === 0) {
+          if (result.data.idProyecto === 0) {
             item[0].actividad = null;
             item[0].activities = this.proyecto0.activities;
           } else {
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }
-          if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
+          if (result.data.idCiaRT === this.user[0].idCiaEmpleado) {
             item[0].idEstado = 3;
           } else {
             item[0].idEstado = 2;
@@ -713,8 +710,8 @@ export default {
     this.estadoIA = "Pendiente";
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data);
-      proyectoService.retrieveProjectInfo(0).then((result) => {
-        this.proyecto0 = result.data.proyecto;
+      proyectoService.retrieveProjectInfoIA(0).then((result) => {
+        this.proyecto0 = result.data;
         this.proyecto0.idEstado = 2;
         this.proyecto0.actividad = null;
         tipoActividadService

@@ -1,4 +1,5 @@
 <template>
+
   <div>
     <div class="mt-5 ml-5">
       <h2>{{ this.pageTitle }}</h2>
@@ -145,11 +146,12 @@
               @click:clear="(selectedCliente = []), (selectedClienteId = [])"
             >
             </v-text-field>
-            <cliente-selector
-              :dialogListaClientes.sync="dialogClienteSelector"
-              :clientSelected.sync="selectedCliente"
-              @cancel="dialogClienteSelector = false"
-              @save="saveClienteSelector"
+            <ClientesSelectorWithFrontPagination
+                :dialogListaClientes.sync="dialogClienteSelector"
+                :clientSelected.sync="selectedCliente"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
+                @save="saveClienteSelector"
             />
           </v-col>
         </v-row>
@@ -157,91 +159,93 @@
           <!-- Botones de buscar y exportar-->
           <v-col>
             <v-btn
-              color="primary"
-              :loading="dialogLoadSpinner"
-              class="ma-4 btns-fichajes"
-              @click="getRentabilidadProyectos"
-              :disabled="!fechaInicio || !fechaFin"
+                color="primary"
+                :loading="dialogLoadSpinner"
+                class="ma-4 btns-fichajes"
+                @click="getRentabilidadProyectos"
+                :disabled="!fechaInicio || !fechaFin"
             >
-              {{ $t("bSearch") }}
+              {{ $t('bSearch') }}
             </v-btn>
             <v-btn
-              color="primary"
-              class="btns-fichajes"
-              :loading="loadingExcel"
-              :disabled="!fechaInicio || !fechaFin"
+                color="primary"
+                class="btns-fichajes"
+                :loading="loadingExcel"
+                :disabled="!fechaInicio || !fechaFin"
             >
-              {{ $t("bExport") }}
+              {{ $t('bExport') }}
             </v-btn>
           </v-col>
         </v-card-actions>
       </v-card>
       <!--TABLA CON LA DISTRIBUCION MENSUAL DE INGRESOS-->
       <v-container fluid v-if="showDataTableProjects">
-        <v-card>
-          <v-card-title>
+       <v-card>
+         <v-card-title>
             <v-text-field
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('ttSearchByNameOrCode')"
-              single-line
-              hide-details
-            ></v-text-field>
-            <v-spacer></v-spacer>
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  label="Buscar por nombre o código"
+                  single-line
+                  hide-details
+                ></v-text-field>
+                <v-spacer></v-spacer>
           </v-card-title>
-          <v-data-table
-            :headers="headers"
-            :items="itemsProjects"
-            item-key="code"
-            :footer-props="footerProps"
-            :expanded="expanded"
-            show-expand
-            :search="search"
-            class="elevation-1"
-            @click:row="clicked"
-          >
-            <template v-slot:expanded-item="{ headers, item }">
-              <td :colspan="headers.length">
-                <v-data-table
-                  :items="listFinal(item.months)"
-                  :headers="headersDatails"
-                  :footer-props="footerPropsDatails"
-                  class="elevation-1 mb-5 mt-5"
-                  :item-class="tableDatails"
-                >
-                  <template v-slot:[`item.progress`]="{ item }">
-                    {{ item.progress + "%" }}
-                  </template>
-                  <template v-slot:[`item.earnings`]="{ item }">
-                    {{ item.earnings + "€" }}
-                  </template>
-                </v-data-table>
-              </td>
-            </template>
-          </v-data-table>
-        </v-card>
+        <v-data-table
+                  :headers="headers"
+                  :items="itemsProjects"
+                  item-key="code"
+                  :footer-props="footerProps"
+                  :expanded="expanded"
+                  show-expand
+                  :search="search"
+                  class="elevation-1"
+                  @click:row="clicked"
+              >
+                <template v-slot:expanded-item="{ headers, item }" >
+                  <td :colspan="headers.length">
+                    <v-data-table
+                          :items="listFinal(item.months)"
+                          :headers="headersDatails"
+                          :footer-props="footerPropsDatails"
+                          class="elevation-1 mb-5 mt-5"
+                          :item-class="tableDatails"
+                          >
+
+                      <template v-slot:[`item.progress`]="{ item }">
+                          {{ item.progress +'%' }}
+                      </template>
+                      <template v-slot:[`item.earnings`]="{ item }">
+                          {{ item.earnings +'€'}}
+                      </template>
+                    </v-data-table>
+                  </td>
+                </template>
+              </v-data-table>
+          </v-card>
       </v-container>
     </div>
   </div>
+
 </template>
 
 <script>
-import validations from "@/mixins/validations";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
-import proyectoSelector from "@/components/ProyectoSelector";
-import clienteSelector from "@/components/ClientsSelector";
-import LoadSpinner from "@/components/LoadSpinner";
-import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
-import { consultasRentabilidadService } from "../../services/proyectos/consultasRentabilidad.service";
+import validations from '@/mixins/validations'
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
+import proyectoSelector from "@/components/ProyectoSelector"
+import LoadSpinner from "@/components/LoadSpinner"
+import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
+import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
   components: {
     UnidadesEjecucionSelector,
     proyectoSelector,
-    clienteSelector,
-    LoadSpinner,
+    ClientesSelectorWithFrontPagination,
+    LoadSpinner
   },
   data() {
     return {

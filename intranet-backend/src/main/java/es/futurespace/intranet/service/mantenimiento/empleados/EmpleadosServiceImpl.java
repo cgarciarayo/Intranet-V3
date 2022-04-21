@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorManagersDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -30,6 +30,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -99,7 +100,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         try{
             // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
             if(active && originView.equals("empleados")){
-                empleados = empleadosRepository.getAllActiveEmployees();
+                empleados = empleadosRepository.getAllActiveEmployeesLimitedViewEmpleados();
 
             // Obtiene los empleados activos con campos campados desde cualquier otra vista
             } else if(active) {
@@ -107,7 +108,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             // Obtiene todos los empleados, activos y no activos
             } else {
-                empleados = empleadosRepository.findAll();
+                empleados = empleadosRepository.getAllEmployeesLimited();
             }
         }catch (Exception e){
             log.error("Error getting list of employees", e);
@@ -260,6 +261,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             return empleado;
         }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
+        try{
+            if(employeeExists(idCiaEmpleado, UPDATE) && employeeExists(idCiaManager, UPDATE)){
+                empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
+                log.info("Employee updated");
+            }
+            return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -511,13 +526,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      *                        managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<SelectorManagersDTO> getAllManager(Boolean managersActive)  {
+    public List<EmpleadosDTO> getAllManager(Boolean managersActive)  {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));
             }
-            return managers.stream().map(m -> new SelectorManagersDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles())).collect(Collectors.toList());
+            return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -564,7 +579,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @return empleadosDeManager listado con los empleados del manager
      * @throws IntranetException si el id de algún manager no existe
      */
-    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
+    public List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
             throws IntranetException {
         List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
         List<EmEmpleados> empleadosList;
@@ -602,7 +617,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
-        return empleadosList;
+        return empleadosList.stream().map(e -> new EmpleadoManagerSelectorDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager())).collect(Collectors.toList());
     }
 
     /**
@@ -663,7 +678,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
             }
-            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
+            empleados = empleadosRepository.findEmpleadoByIdCiaManagerLimited(idCiaMan);
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
             for (Integer id : idCiaMan) {
                 for (EmEmpleados emp : empleados) {
@@ -1189,13 +1204,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @return una lista con los empleados encontrados
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
-    public List<SelectorEmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidador) throws IntranetException{
+    public List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidador) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         this.checkValidatorPermissions();
         try {
             List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new SelectorEmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail())).collect(Collectors.toList());
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -1211,13 +1226,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
     @Override
-    public List<SelectorEmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
+    public List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         this.checkRCPermissions();
         try {
             List<Integer> idsProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
             List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new SelectorEmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail())).collect(Collectors.toList());
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

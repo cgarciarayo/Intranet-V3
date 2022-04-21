@@ -84,6 +84,10 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
             "cl.pais.nombre) FROM ClClientes cl")
     List<ClienteLimitedDTO> getAllClientesLimited();
 
+    //Devuelve una lista con los clientes de los proyectos identificados por su id.
+    @Query("SELECT DISTINCT pr.cliente FROM PrProyectos pr WHERE pr.idProyecto IN :idProyectos")
+    List<ClClientes> getClientesByIdProjects(@Param("idProyectos") List<Integer> idProyectos);
+
     //Devuelve una lista con todos los clientes de los proyectos que hay activos en objetos ClienteLimitedDTO
     @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
             "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +

@@ -127,6 +127,16 @@ public class EmEmpleados implements Serializable {
 		this.email = email;
 	}
 
+  public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado,Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email) {
+      this.idEmpleado = idEmpleado;
+      this.idCiaEmpleado = idCiaEmpleado;
+      this.idCiaManager = idCiaManager;
+      this.nombre = nombre;
+      this.primerApellido = primerApellido;
+      this.segundoApellido = segundoApellido;
+      this.email = email;
+  }
+
 	public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, CtOficinas oficina, CtPuestos puesto) {
 		this.idCiaEmpleado = idCiaEmpleado;
 		this.nombre = nombre;
@@ -136,6 +146,30 @@ public class EmEmpleados implements Serializable {
 		this.oficina = oficina;
 		this.puesto = puesto;
 	}
+
+    public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email, Integer idPuesto, BigDecimal horasSemanales, java.util.Date fechaAltaCia, java.util.Date fechaBajaCia, Integer diasVacacionesPasado, boolean vacacionesPasadoNoCaducan, Integer diasVacacionesPresente, Integer diasVacacionesFuturo, Integer idOficina, String tarjeta, boolean accesoCPD, boolean accesoAlmacen, boolean excluidoNotificaciones) {
+        this.idEmpleado = idEmpleado;
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.idCiaManager = idCiaManager;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+        this.idPuesto = idPuesto;
+        this.horasSemanales = horasSemanales;
+        this.fechaAltaCia = fechaAltaCia != null ? new Date(fechaAltaCia.getTime()) : null;
+        this.fechaBajaCia = fechaBajaCia != null ? new Date(fechaBajaCia.getTime()) : null;
+        this.diasVacacionesPasado = diasVacacionesPasado;
+        this.vacacionesPasadoNoCaducan = vacacionesPasadoNoCaducan;
+        this.diasVacacionesPresente = diasVacacionesPresente;
+        this.diasVacacionesFuturo = diasVacacionesFuturo;
+        this.idOficina = idOficina;
+        this.tarjeta = tarjeta;
+        this.accesoCPD = accesoCPD;
+        this.accesoAlmacen = accesoAlmacen;
+        this.excluidoNotificaciones = excluidoNotificaciones;
+
+    }
 
 	public EmEmpleados(String nombre, String primerApellido, String segundoApellido) {
 		this.nombre = nombre;

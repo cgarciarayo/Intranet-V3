@@ -1,8 +1,10 @@
-package es.futurespace.intranet.dto;
+package es.futurespace.intranet.dto.vacaciones;
+
+import es.futurespace.intranet.dto.EmpleadosDTO;
 
 import java.util.Objects;
 
-public class SelectorEmpleadosDTO {
+public class VacacionesEmpleadoDTO {
 
     private Integer idCiaEmpleado;
 
@@ -14,12 +16,18 @@ public class SelectorEmpleadosDTO {
 
     private String email;
 
-    public SelectorEmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email) {
+    private EmpleadosDTO manager;
+
+    public VacacionesEmpleadoDTO() {
+    }
+
+    public VacacionesEmpleadoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, EmpleadosDTO manager) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
         this.segundoApellido = segundoApellido;
         this.email = email;
+        this.manager = manager;
     }
 
     public Integer getIdCiaEmpleado() {
@@ -62,27 +70,36 @@ public class SelectorEmpleadosDTO {
         this.email = email;
     }
 
+    public EmpleadosDTO getManager() {
+        return manager;
+    }
+
+    public void setManager(EmpleadosDTO manager) {
+        this.manager = manager;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        SelectorEmpleadosDTO that = (SelectorEmpleadosDTO) o;
-        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email);
+        VacacionesEmpleadoDTO that = (VacacionesEmpleadoDTO) o;
+        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email) && Objects.equals(manager, that.manager);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email);
+        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email, manager);
     }
 
     @Override
     public String toString() {
-        return "SelectorEmpleadosDTO{" +
+        return "VacacionesEmpleadoDTO{" +
                 "idCiaEmpleado=" + idCiaEmpleado +
                 ", nombre='" + nombre + '\'' +
                 ", primerApellido='" + primerApellido + '\'' +
                 ", segundoApellido='" + segundoApellido + '\'' +
                 ", email='" + email + '\'' +
+                ", manager=" + manager +
                 '}';
     }
 }

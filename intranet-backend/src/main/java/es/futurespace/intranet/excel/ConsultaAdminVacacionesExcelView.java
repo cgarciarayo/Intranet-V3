@@ -1,9 +1,9 @@
 package es.futurespace.intranet.excel;
 
+import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
+import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
@@ -41,7 +41,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
+        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
 
         sheet = workbook.createSheet("Consulta de vacaciones");
         if (listaSolicitudes.isEmpty()) {
@@ -51,7 +51,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         } else {
             crearCabeceras(sheet, headerCellStyle, listaSolicitudes);
 
-            for (Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
+            for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
                 iHeader = 5;
                 Date dateFechaPuntero = par.getValue().get(0).getFechaInicio();
                 Date dateFechaFin = par.getValue().get(0).getFechaFin();
@@ -99,7 +99,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         }
     }
 
-    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> listaSolicitudes) {
+    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes) {
         iRow = 0;
         iHeader = 0;
         // Filas de la cabecera
@@ -151,7 +151,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         cellT.setCellStyle(headerCellStyle);
     }
 
-    private CellStyle getBackgroundStyle(VcSolicitudesVacaciones solicitud, Workbook workbook) {
+    private CellStyle getBackgroundStyle(SolicitudesVacacionesDTO solicitud, Workbook workbook) {
         Font imputFont;
         CellStyle backgroundStyle = workbook.createCellStyle();
         imputFont = workbook.createFont();

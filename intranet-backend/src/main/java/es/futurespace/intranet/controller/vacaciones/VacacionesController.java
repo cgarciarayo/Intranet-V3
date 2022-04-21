@@ -1,9 +1,6 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
+import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -26,7 +23,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.persistence.criteria.CriteriaBuilder;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.net.URI;
@@ -353,7 +349,6 @@ public class VacacionesController {
     }
 
     /**
-     * ESTE MÉTODO YA NO TIENE UTILIDAD
      * GET  /vacaciones/solicitudesTeamWork
      * Devuelve las solicitudes de vacaciones de los empleados relacionados con la solicitud de vacaciones dada
      * @return
@@ -361,7 +356,6 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @Deprecated
     @GetMapping(value = "/vacaciones/solicitudesTeamWork",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork(){
@@ -744,11 +738,11 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/consultaVacacionesAdmin",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
-                                                                          @RequestParam List<Integer> idRTsList,
-                                                                          @RequestParam java.sql.Date fechaInicio,
-                                                                          @RequestParam java.sql.Date fechaFin,
-                                                                          @RequestParam String estado){
+    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
+                                                                                                                          @RequestParam List<Integer> idRTsList,
+                                                                                                                          @RequestParam java.sql.Date fechaInicio,
+                                                                                                                          @RequestParam java.sql.Date fechaFin,
+                                                                                                                          @RequestParam String estado){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -757,7 +751,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
 
 
             return ResponseEntity.ok()
@@ -785,7 +779,7 @@ public class VacacionesController {
 
     @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+    public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
 
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -796,7 +790,7 @@ public class VacacionesController {
             checkCurrentUser(userLogin);
             checkUserCia(idCiaEmpleado);
 
-            List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
+            List<VacacionesPasadasDTO> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
 
 
             return ResponseEntity.ok()
@@ -835,7 +829,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/consultaVacacionesDirector",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(@RequestParam List<Integer> idEmpleadosList,
+    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(@RequestParam List<Integer> idEmpleadosList,
                                                                                                                  @RequestParam java.sql.Date fechaInicio,
                                                                                                                  @RequestParam java.sql.Date fechaFin,
                                                                                                                  @RequestParam String estado){
@@ -847,7 +841,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado);
+            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
         }
@@ -881,7 +875,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/consultaVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
+    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
                                                                                                                    @RequestParam java.sql.Date fechaInicio,
                                                                                                                    @RequestParam java.sql.Date fechaFin,
                                                                                                                    @RequestParam String estado){
@@ -893,7 +887,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado);
+            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
         }
@@ -928,7 +922,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/consultaVacacionesRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(@RequestParam List<Integer> idEmpleadosList,
+    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(@RequestParam List<Integer> idEmpleadosList,
                                                                                                                    @RequestParam java.sql.Date fechaInicio,
                                                                                                                    @RequestParam java.sql.Date fechaFin,
                                                                                                                    @RequestParam List<Integer> idProyectos,
@@ -941,7 +935,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado);
+            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
         }

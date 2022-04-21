@@ -192,6 +192,22 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
+     * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser
+     * utilizado en el formulario de alta de proyecto
+     *
+     * @param idProyecto  id del proyecto
+     * @param usserLogged usuario que esta realizando la operación
+     * @return el objeto ProyectosDTO generado
+     */
+    public PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException {
+        if (idProyecto == null)
+            throw new IntranetException(PROJECT_ID_IS_NULL);
+        log.info("[{}] - Getting proyecto with code {}", usserLogged, idProyecto);
+        return proyectoRepository.findProyectoInfoIAById(idProyecto);
+    }
+
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
@@ -419,6 +435,40 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.checkRTPermissions();
         try{
             return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener los RTs de los proyectos identificados por su id.
+     * @return lista con los RTs.
+     */
+    public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of RTs assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkDirectorPermissions();
+        try{
+            return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener los RCs de los proyectos identificados por su id.
+     * @return lista con los RTs.
+     */
+    public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of RTs assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkDirectorPermissions();
+        try{
+            return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

@@ -114,10 +114,12 @@
                 @click:clear="selectedCliente=[], selectedClienteId=[]"
             >
             </v-text-field>
-            <cliente-selector
+            <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogClienteSelector"
                 :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
+                :clientesList.sync="clientes"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
                 @save="saveClienteSelector"
             />
           </v-col>
@@ -299,8 +301,9 @@ import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {clientesService} from "@/services/mantenimiento/clientes.service";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 
 export default {
 
@@ -308,7 +311,7 @@ export default {
 
   components: {
     proyectoSelector,
-    clienteSelector,
+    ClientesSelectorWithFrontPagination,
   },
   data() {
     return {
@@ -369,6 +372,9 @@ export default {
 
       // Model of the excel loading
       loadingExcel: false,
+
+      // Array of customers
+      clientes: [],
 
       headersProyectoRentabilidad: [
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
@@ -483,6 +489,13 @@ export default {
             console.log(error)
           })
       
+    },
+
+    getClientes() {
+      clientesService.getClientesByRT()
+          .then(response => {
+            this.clientes = response.data
+          })
     }
   },
   computed: {
@@ -504,11 +517,8 @@ export default {
   },
   mounted() {
     this.getId()
-    
+    this.getClientes()
   },
-  created() {
-   
-  }
 }
 </script>
 <style>
