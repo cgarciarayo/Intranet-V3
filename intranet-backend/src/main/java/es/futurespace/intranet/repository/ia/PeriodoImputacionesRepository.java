@@ -1,5 +1,7 @@
 package es.futurespace.intranet.repository.ia;
 
+import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
+import es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -229,10 +231,26 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
     /**
      * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado
      **/
-    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion = :idEstadoImputacion")
+    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
+            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto IN (:idProyectosRT)")
     List<Integer> getIdPeriodoImputacionByDatesAndState(@Param("fechaInicio") Date fechaInicio,
                                                         @Param("fechaFin") Date fechaFin,
-                                                        @Param("idEstadoImputacion") Integer idEstadoImputacion);
+                                                        @Param("idEstadoImputacion") Integer idEstadoImputacion,
+                                                        @Param("idProyectosRT") List<Integer> idProyectosRT);
+
+    /**
+     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado para el proyecto 0 y un mager determinado
+     **/
+    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
+            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
+            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    List<Integer> getIdPeriodoImputacionByDatesAndStateAndEmpleado(@Param("fechaInicio") Date fechaInicio,
+                                                        @Param("fechaFin") Date fechaFin,
+                                                        @Param("idEstadoImputacion") Integer idEstadoImputacion,
+                                                        @Param("idProyecto") Integer idProyecto,
+                                                        @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
     /**
      * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado
@@ -251,5 +269,14 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " ia.idPeriodoImputacion = :idPeriodoImputacion")
     Integer validatePeriodoById(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
                                 @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+    /**
+     * Consultar todas las imputaciones de un empleado en un periodo determinado
+     **/
+    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO (ia.idPeriodoImputacion, " +
+            "ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin, ia.estadoImputacion, ia.idEstadoImputacion, ia.observaciones, " +
+            "ia.idCiaValidador, ia.empleado.nombre, ia.empleado.primerApellido, ia.empleado.segundoApellido)" +
+            " FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion ")
+    ValidacionIAsPeriodosDTO getIaPeriodByIdPeriodoImputacion(@Param("idPeriodoImputacion") Integer idPeriodoImputacion);
 
 }

@@ -50,9 +50,39 @@
           >
             <v-card-text>
               <div>{{ $t('lCostEffectivenessActual') }}</div>
-              <p class="display-1 text--primary">
+              <p
+                  v-if="(estadosOfertaProyecto.rentabilidadActualFinal === null)"
+
+                  class="display-1 black--text"
+              >
                 {{estadosOfertaProyecto.rentabilidadActualFinal}}%
               </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal >= (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
+
+                  class="display-1 green--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal <= (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.2)))"
+
+                  class="display-1 red--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+              <p
+                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal < (estadosOfertaProyecto.rentabilidadInicial
+                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
+
+                  class="display-1 yellow--text"
+              >
+                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
+              </p>
+
+
             </v-card-text>
           </v-card>
 
@@ -238,19 +268,22 @@
                     ></v-text-field>
 
                     <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lTotalCosts')" >
-                      {{costeTotalProyecto(costeTotal).toFixed(2).toString().replace(".", ",") + "€"}}
+                      {{costeTotalProyecto(costeTotal) === 0 ? null:
+                        costeTotalProyecto(costeTotal).toFixed(2).toString().replace(".", ",") + "€"}}
                     </div>
 
                     <div class="center" v-else-if="item.name === $t('lTotalCosts')" >
-                      {{costeTotal[key-1].toFixed(2).toString().replace(".", ",") + "€"}}
+                      {{costeTotal[key-1] === 0 ? null:
+                        costeTotal[key-1].toFixed(2).toString().replace(".", ",") + "€"}}
                     </div>
 
                     <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin')">
-                      {{costeTotalProyecto(margenBruto.slice(0,-1)).toFixed(2).toString().replace(".", ",") + "€"}}
+                      {{costeTotalProyecto(margenBruto.slice(0,-1)) === 0 ? null:
+                        costeTotalProyecto(margenBruto.slice(0,-1)).toFixed(2).toString().replace(".", ",") + "€"}}
                     </div>
 
                     <div class="center" v-else-if="item.name === $t('lGrossMargin')" >
-                      {{margenBruto[key].toFixed(2).toString().replace(".", ",") + "€"}}
+                      {{margenBruto[key] === 0 ? null: margenBruto[key].toFixed(2).toString().replace(".", ",") + "€"}}
                     </div>
 
                     <div class="center" v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto'" >
@@ -570,6 +603,7 @@ const currentYear = new Date().getFullYear();
       },
 
 
+
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
 
       calcularCosteTotal(key, value) {
@@ -596,6 +630,7 @@ const currentYear = new Date().getFullYear();
       }
 
       },
+
 
 
     },
@@ -808,12 +843,17 @@ const currentYear = new Date().getFullYear();
           editable = true
         }
         return function (date) {
-            return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
-                && !this.roles.includes("ROLE_ADMIN")) || !editable)
+          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
+              && !this.roles.includes("ROLE_ADMIN")) || !editable)
 
         };
 
       },
+
+
+
+
+
 
 
     },

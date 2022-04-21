@@ -601,7 +601,7 @@ export default {
       })
     },
     rechazarSolicitud(comentario){
-      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false,comentario).
+      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario).
       then(() => {
         this.dialogLoadSpinner=false
         gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))

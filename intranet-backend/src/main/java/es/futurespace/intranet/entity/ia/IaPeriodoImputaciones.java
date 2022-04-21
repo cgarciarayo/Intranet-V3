@@ -46,10 +46,6 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "idCiaValidador")
     private Integer idCiaValidador;
 
-    @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados usuarioAlta;
-
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
@@ -68,6 +64,22 @@ public class IaPeriodoImputaciones implements Serializable {
     public IaPeriodoImputaciones(Integer idPeriodoImputacion, CtEstadosImputaciones estadoImputacion) {
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.estadoImputacion = estadoImputacion;
+    }
+
+    public IaPeriodoImputaciones(Integer idPeriodoImputacion, EmEmpleados empleado, Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, CtEstadosImputaciones estadoImputacion, Integer idEstadoImputacion, String observaciones, Integer idCiaValidador, Integer idCiaUsuarioAlta, java.util.Date fechaAlta, Integer idCiaUsuarioModi, java.util.Date fechaModi) {
+        this.idPeriodoImputacion = idPeriodoImputacion;
+        this.empleado = empleado;
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.estadoImputacion = estadoImputacion;
+        this.idEstadoImputacion = idEstadoImputacion;
+        this.observaciones = observaciones;
+        this.idCiaValidador = idCiaValidador;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.fechaAlta = fechaAlta;
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
+        this.fechaModi = fechaModi;
     }
 
     public Integer getIdPeriodoImputacion() {
@@ -150,14 +162,6 @@ public class IaPeriodoImputaciones implements Serializable {
         this.idCiaValidador = idCiaValidador;
     }
 
-    public EmEmpleados getUsuarioAlta() {
-        return usuarioAlta;
-    }
-
-    public void setUsuarioAlta(EmEmpleados usuarioAlta) {
-        this.usuarioAlta = usuarioAlta;
-    }
-
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
     }
@@ -205,7 +209,6 @@ public class IaPeriodoImputaciones implements Serializable {
                 && Objects.equals(observaciones, that.observaciones)
                 && Objects.equals(validador, that.validador)
                 && Objects.equals(idCiaValidador, that.idCiaValidador)
-                && Objects.equals(usuarioAlta, that.usuarioAlta)
                 && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta)
                 && Objects.equals(fechaAlta, that.fechaAlta)
                 && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi)
@@ -215,7 +218,7 @@ public class IaPeriodoImputaciones implements Serializable {
     @Override
     public int hashCode() {
         return Objects.hash(idPeriodoImputacion, empleado, idCiaEmpleado, fechaInicio, fechaFin, estadoImputacion,
-                idEstadoImputacion, observaciones, validador, idCiaValidador, usuarioAlta, idCiaUsuarioAlta, fechaAlta,
+                idEstadoImputacion, observaciones, validador, idCiaValidador, idCiaUsuarioAlta, fechaAlta,
                 idCiaUsuarioModi, fechaModi);
     }
 
@@ -232,7 +235,6 @@ public class IaPeriodoImputaciones implements Serializable {
                 ", observaciones='" + observaciones + '\'' +
                 ", validador=" + validador +
                 ", idCiaValidador=" + idCiaValidador +
-                ", usuarioAlta=" + usuarioAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +

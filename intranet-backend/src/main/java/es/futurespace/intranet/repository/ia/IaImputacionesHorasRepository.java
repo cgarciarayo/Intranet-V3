@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.ia;
 
+import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -168,9 +169,10 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     /**
      * Consultar todas las imputaciones de un empleado en unas imputaciones a proyectos determinados
      **/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
+    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO (ia.idImputacion, ia.idImputacionProyecto, ia.fechaImputacion, ia.horasImputadas)" +
+            " FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.idImputacionProyecto IN (:idImputacionProyecto) AND ia.imputacionProyecto.idProyecto = :idProyecto")
-    List<IaImputacionesHoras> getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
-                                                                                   @Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
-                                                                                   @Param("idProyecto") Integer idProyecto);
+    List<ValidacionIAsHorasDTO> getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                                     @Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
+                                                                                     @Param("idProyecto") Integer idProyecto);
 }
