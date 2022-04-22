@@ -271,6 +271,7 @@ public class ProyectosController {
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);

@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
@@ -224,10 +225,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getPageable().getPageSize());
             query.setMaxResults(solicitudListaProyectosDTO.getPageable().getPageSize());
 
-            List<?> data = query.getResultList();
+            List<PrProyectos> data = query.getResultList();
 
-            for (Object object : data){
-                proyectosList.add((PrProyectos)object);
+            for (PrProyectos proyecto : data){
+                proyecto.setProyectoPadre(null);
+                proyecto.setCliente(new ClClientes(proyecto.getCliente().getIdCliente(),proyecto.getCliente().getNombre()));
+                proyecto.setIdUnidadEjecucion(null);
+                proyecto.setUnidadEjecucion(null);
+                proyecto.setResponsableComercial(null);
+                proyecto.setResponsableTecnico(null);
+                proyecto.setTipoProyecto(null);
+                proyecto.setTipoDesarrollo(null);
+                proyecto.setLugar(null);
+                proyecto.setTipoGestorDocumental(null);
+                proyecto.setObservaciones(null);
+                proyectosList.add(proyecto);
             }
 
             if (!proyectosList.isEmpty()) {

@@ -5,9 +5,10 @@ import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.math.BigDecimal;
 import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
-import java.util.Map;
 
 public interface EjecucionesService {
 
@@ -15,14 +16,21 @@ public interface EjecucionesService {
 
     CostePuestosDTO getCostePuestos();
 
+    List<BigDecimal> getCostePuestosMedio(Integer idProyecto);
+
     void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
 
     void updateDistribucionIngresos(Integer idProyecto) throws IntranetException;
 
-    public void updateCostesTotales(Integer idProyecto) throws IntranetException;
+    void updateCostesTotales(Integer idProyecto) throws IntranetException;
 
     List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin,
                                                               List<Integer> idsProjects, List<Integer> idsUnit,
                                                               List<Integer> idsCostumers);
+
+    void integrarIAsRentabilidad(String fechaInicioRango,
+                                 String fechaFinRango,
+                                 List<Integer> idsProyecto) throws ParseException;
+
 
 }

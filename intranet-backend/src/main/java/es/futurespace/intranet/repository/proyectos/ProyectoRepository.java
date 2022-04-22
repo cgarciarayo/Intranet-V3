@@ -292,5 +292,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
     PrProyectos findByIdNoRecursive(Integer idProyecto);
+
+
 }
 

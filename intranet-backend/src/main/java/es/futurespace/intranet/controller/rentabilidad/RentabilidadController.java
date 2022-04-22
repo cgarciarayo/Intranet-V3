@@ -1,7 +1,5 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.*;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -16,11 +14,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -34,7 +34,6 @@ public class RentabilidadController {
 
     private final EjecucionesService ejecucionesService;
 
-    private final Logger logError = FsLogManager.getErrorLog();
     private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
 
     public RentabilidadController(RentabilidadService rentabilidadService,
@@ -47,7 +46,7 @@ public class RentabilidadController {
 
     /** Consulta Rentabilidad Administracion**/
     @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
                                                                                                          @RequestParam Date fechaFin,
                                                                                                          @RequestParam(required = false) List<Integer> idsProjects,
                                                                                                          @RequestParam(required = false) List<Integer> idsUnits,
@@ -76,7 +75,7 @@ public class RentabilidadController {
 
     /** Consulta Rentabilidad Director**/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
                                                                                                          @RequestParam Date fechaFin,
                                                                                                          @RequestParam(required = false) List<Integer> idsProjects,
                                                                                                          @RequestParam(required = false) List<Integer> idsUnits,
@@ -105,7 +104,7 @@ public class RentabilidadController {
 
     /** Consulta Rentabilidad Responsable Comercial**/
     @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
                                                                                                  @RequestParam Date fechaFin,
                                                                                                  @RequestParam Integer idCiaEmpleado,
                                                                                                  @RequestParam(required = false) List<Integer> idsProjects,
@@ -129,7 +128,7 @@ public class RentabilidadController {
 
     /** Consulta Rentabilidad Responsable Técnico**/
     @GetMapping(value = "/rentabilidad/proyectos/rt", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
                                                                                                 @RequestParam Date fechaFin,
                                                                                                 @RequestParam Integer idCiaEmpleado,
                                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
@@ -152,6 +151,7 @@ public class RentabilidadController {
     }
 
     ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
+    @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
@@ -361,7 +361,37 @@ public class RentabilidadController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
+
     }
+
+    //////////////////////////////////// REST RENTABILIDAD ///////////////////////////////////////////////////////////////////
+
+    /**
+     * Rest que se lanza para volcar los datos de las IA's en las horas correspondientes del contenedor de rentabilidad.
+     * Ejemplo de petición sin idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01
+     * Ejemplo de petición con idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=21,34,56
+     */
+    //@Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
+    @GetMapping(value = "/batchIntegracionIAsRentabilidad")
+    public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
+                                           @RequestParam String fechaFinRango,
+                                           @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - integrarIAsRentabilidad", userLoggedIn, RequestMethod.GET);
+        ejecucionesService.integrarIAsRentabilidad(fechaInicioRango,fechaFinRango,idsProyecto);
+    }
+
+    /**
+     * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
+     */
+    @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
+    public void getProyectosHijosToUpdateProyectoPadre(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - getProyectosHijosToUpdateProyectoPadre", userLoggedIn, RequestMethod.GET);
+        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
+    }
+
+
 
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
 //    @GetMapping(value = "/rentabilidad/getValorOferta",
