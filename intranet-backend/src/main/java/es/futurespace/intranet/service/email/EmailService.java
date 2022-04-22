@@ -301,7 +301,7 @@ public class EmailService {
             log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazadaByManager(manager, periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
 
             // Correo a los PL
@@ -321,7 +321,7 @@ public class EmailService {
             log.debug(LOG_MAIL_VACATION_REJECTED, trId, to.get(2));
             MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesRechazada(periodos.toString(), rechazo));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(1, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to.subList(2, 3), null, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
             // Correo a los PL
             for (PrProyectos pro : proyectos) {
