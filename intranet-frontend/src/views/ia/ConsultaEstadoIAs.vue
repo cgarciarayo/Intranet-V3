@@ -362,7 +362,7 @@ import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -484,6 +484,22 @@ export default {
     };
   },
   methods: {
+    confirmExport() {
+      if (this.$refs.form.validate()) {
+        mostrarSolicitudConfirmarOperacion(
+            "question",
+            this.$t("tExportIAs"),
+            this.$t("lExportIAs"),
+            this.$t("bCancel").toUpperCase(),
+            this.$t("bExport").toUpperCase()
+        ).then((result) => {
+          if (result.isConfirmed) {
+            this.exportIAs();
+          }
+        });
+      }
+    },
+
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
@@ -581,7 +597,67 @@ export default {
       this.getManagers();
       this.dialogManagerSelector = true;
     },
-
+    exportIAs () {
+      if (this.$refs.form.validate()) {
+        this.loading = true;
+        this.message = this.$t("lProcessingExcel");
+        let idEmpleados = [];
+        let source = 0;
+        if (this.selectedEmpleados.length > 0) {
+          this.selectedEmpleados.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+            source = 0;
+          });
+        } else if (this.managerSelected.length > 0) {
+          this.managerSelected.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+            source = 1;
+          });
+        }
+        else if (this.rTSelected.length > 0) {
+          this.rTSelected.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado);
+            source = 2;
+          });
+        }
+        else {
+          idEmpleados = []
+        }
+        imputacionesActividadService
+          .exportIAsConsultaEstado(
+            idEmpleados.toString(),
+            this.getPeriodoByDate(this.fechaInicio)[0],
+            this.getPeriodoByDate(this.fechaFin)[6],
+            this.estadosImputaciones.indexOf(this.estadoSelected),
+            source
+          )
+          .then((response) => {
+            this.dialogLoadSpinner = false;
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute(
+                "download",
+                "IAsConsultaEstado" +
+                this.fechaInicio +
+                "-" +
+                this.fechaFin +
+                ".xlsx"
+            );
+            document.body.appendChild(link);
+            link.click();
+          })
+            .catch((error) => {
+              gestionarErrores(
+                  error,
+                  "error",
+                  this.$t("tErrorAlert"),
+                  this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+              );
+              this.dialogLoadSpinner = false;
+            });
+      }
+    },
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true;
