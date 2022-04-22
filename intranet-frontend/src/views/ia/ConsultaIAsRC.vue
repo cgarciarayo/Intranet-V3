@@ -267,6 +267,7 @@
           :items="value"
           class="fluid-table"
 
+
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
@@ -344,89 +345,54 @@
         </v-data-table>
 
     </v-card>
+    <v-container fluid>
+      <v-data-table
+          :headers="headers"
+          :items="itemsTable"
+          :expanded="expanded"
+          item-key="empleados"
+          show-expand
+          class="elevation-1"
+          @click:row="clicked"
+          mobile-breakpoint="600"
+      >
 
-    <v-data-table
-        :headers="headers"
-        :items="itemsTable"
-        :expanded="expanded"
-        item-key="empleados"
-        show-expand
-        class="elevation-1"
-        @click:row="clicked"
+        <template v-slot:expanded-item="{headers,items}" >
 
+          <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6">
 
-    >
-      <template v-slot:[`item.idProyecto`] = "{item}">
-        {{ item.idProyecto }}
-      </template>
-      <template v-slot:[`item.empleados`] = "{item}">
-        {{ item.empleados }}
-      </template>
-      <template v-slot:[`item.unidadEjecucion`] = "{item}">
-        {{item.unidadEjecucion}}
-      </template>
-
-      <template v-slot:[`item.actividad`] = "{item}">
-        {{item.actividad}}
-      </template>
-      <template v-slot:[`item.total`] = "{headers, item}">
-        {{item.total}}
-      </template>
-
-
-      <template v-slot:expanded-item="{ headers }">
+              <v-data-table
+                  :headers="headersFinal.slice(5)"
+                  :items="items"
+                  hide-default-footer
+                  mobile-breakpoint="0"
+                  class="mt-3 mb-3 pl-n6 pr-n6"
+              >
+                <template v-slot:body="{ items, headers }">
+                    <td
+                        v-for="header in headers"
+                        :key="header.index"
+                        class="text-center"
+                    >
 
 
-        <td :colspan="headers.length">
-
-          <v-data-table
-              v-if="dateSelected"
-              :headers="headersFinal.slice(5)"
-              :items="value"
-              class="overflow-x-hidden"
-          >
+                   0
 
 
 
-            <template v-slot:body="{ items }">
-              <tr v-for="item in items" :key="item.index">
-                <td
-                    v-for="header in headersFinal"
-                    class="text-center headcol"
-                    :key="header.index"
-                >
+                    </td>
 
-                  <div
-                      v-if="
-                    item.empleados.fechaImputacion.includes(header.value)
-                  "
-                      :class="
-                    estadoImputaciones[
-                      item.empleados.horasImputadas[
-                        item.empleados.fechaImputacion.indexOf(header.value)
-                      ].value
-                    ]
-                  "
-                  >
-                    {{
-                      item.empleados.horasImputadas[
-                          item.empleados.fechaImputacion.indexOf(header.value)
-                          ].key
-                    }}
-                  </div>
-                  <div v-else>
-                    0
-                  </div>
-                </td>
-              </tr>
 
-            </template>
-          </v-data-table>
+                </template>
 
-        </td>
 
-      </template>
-    </v-data-table>
+              </v-data-table>
+
+          </td>
+        </template>
+
+      </v-data-table>
+    </v-container>
 
   </div>
 </template>
@@ -472,6 +438,8 @@ export default {
 
       itemsTable: [],
       expanded: [],
+      dataImputaciones:[],
+
 
 
 
@@ -549,8 +517,6 @@ export default {
   },
   methods: {
     //Metodos de prueba
-
-
 
 
     //_________________________XX___________________
@@ -739,6 +705,7 @@ export default {
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
 
+          let horas = []
 
         let object = {
           idProyecto: array[i][j].idProyecto,
@@ -747,16 +714,67 @@ export default {
               array[i][j].empleados.segundoApellido,
           unidadEjecucion: array[i][j].unidadEjecucion,
           actividad: array[i][j].empleados.actividad,
-          total: array[i][j].empleados.horasTotales
+          total: array[i][j].empleados.horasTotales,
+          fechaImputacion: array[i][j].empleados.fechaImputacion,
+          horasImputadas: array[i][j].empleados.horasImputadas
         }
+
+
 
         console.log(object)
         this.itemsTable.push(object)
 
+          let objectHoras = {
+            fechaImputacion: array[i][j].empleados.fechaImputacion,
+            horasImputadas: array[i][j].empleados.horasImputadas
+          }
+          this.dataImputaciones.push(objectHoras)
         }
       }
       console.log(this.itemsTable)
 
+    },
+    objectoDeplegable(array){
+
+      let listDesplegable = []
+
+      Object.values(array).forEach(function(imputacionProject){
+        console.log(imputacionProject)
+        imputacionProject.forEach(function(imputacion){
+
+          let ob = {
+
+            idProyecto: imputacion.idProyecto,
+            nombrePro: imputacion.nombreProyecto,
+            unidadEjecucion: imputacion.unidadEjecucion,
+            actividad: imputacion.empleados.actividad,
+            idCiaEmpleado: imputacion.empleados.idCiaEmpleado,
+            nombreEmple : imputacion.empleados.nombre+" "+imputacion.empleados.primerApellido+" "+imputacion.empleados.segundoApellido,
+            total: imputacion.empleados.horasTotales
+          }
+
+          let fechasAplanadas = imputacion.empleados.fechaImputacion.flat()
+          let horasMapeadas = imputacion.empleados.horasImputadas.map(n => n.value)
+
+          for(let i = 0; i < fechasAplanadas.length; i++){
+
+            ob[fechasAplanadas[i]] = {
+              text: fechasAplanadas[i],
+              value: fechasAplanadas[i],
+              horas: horasMapeadas[i]
+            }
+          }
+          listDesplegable.push(ob)
+        })
+
+
+      })
+      console.log(listDesplegable)
+      return listDesplegable
+
+    },
+    createItems(){
+      //Crear aquí el objeto items
     },
     clicked (value) {
       this.expanded.push(value)
@@ -839,6 +857,11 @@ export default {
 };
 </script>
 <style scoped>
+
+.set-scrollbar .v-data-table__wrapper{
+  overflow-x: auto !important;
+}
+
 .fluid-table table thead tr th:nth-of-type(1) {
   background-color: white;
   position: sticky;
