@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
+import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.proyectos.*;
@@ -154,16 +155,16 @@ public class ProyectoServiceImpl implements ProyectoService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
         //Datos del proyecto
-        PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+        PrProyectos pr = proyectoRepository.findProyectoLimitedById(idProyecto);
 
         List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
 
         if(rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol())
-            || empleadoLogged.getIdCiaEmpleado().equals(proyecto.getIdCiaRT()) || empleadoLogged.getIdCiaEmpleado().equals(proyecto.getIdCiaRC()) ||
-                empleadoLogged.getIdCiaEmpleado().equals(proyecto.getUnidadEjecucion().getIdCiaPM())) {
+            || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRT()) || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRC()) ||
+                empleadoLogged.getIdCiaEmpleado().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
 
 
-            proyectosDTO.setProyecto(proyecto);
+            proyectosDTO.setProyecto(new FichaProyectoDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(), pr.getFechaGarantia(), pr.getLugar(), pr.getObservaciones(), pr.getIdTipoProyecto(), pr.getIdProyectoPadre(), pr.getProyectoPadre().getNombre(), pr.getIdCliente(), pr.getCliente().getNombre(), pr.getIdUnidadEjecucion(), pr.getIdCiaRT(), pr.getIdCiaRC(), pr.getIdEstadoProyecto(), pr.getIdTipoDesarrollo(), pr.getIdTipoGestorDocumental()));
 
             //Responsables y validadores
             List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
@@ -176,13 +177,13 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             //Equipo de trabajo
-            proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(proyecto.getIdProyecto()));
+            proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(pr.getIdProyecto()));
 
             //Rentabilidad
 
             //Documentación
-            proyectosDTO.setOfertas(ofertasRepository.findByProyecto(proyecto.getIdProyecto()));
-            proyectosDTO.setPedidos(pedidoRepository.findActiveByIdPro(proyecto.getIdProyecto()));
+            proyectosDTO.setOfertas(ofertasRepository.findByProyectoLimited(pr.getIdProyecto()));
+            proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
 
             return proyectosDTO;
         }
@@ -220,21 +221,15 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Datos del proyecto
             validateProject(proyectosDTO);
-            if (proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")) {
-                proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
-                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
-            } else {
-                proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
-                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
-            }
-
-            proyectosDTO.getProyecto().setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            FichaProyectoDTO fpro = proyectosDTO.getProyecto();
+            PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
+            proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
 
             //Validar responsables y validadores
-            this.validateResponsableComercial(proyectosDTO.getProyecto());
+            this.validateResponsableComercial(proyecto);
             if (proyectosDTO.getValidadores() != null) {
-                this.validateResponsableTecnico(proyectosDTO.getProyecto());
+                this.validateResponsableTecnico(proyecto);
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
                 //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
@@ -244,7 +239,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             // Guardar proyecto
-            PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyectosDTO.getProyecto());
+            PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
             //Guardar Responsables y validadores
@@ -287,40 +282,33 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (idProyecto == null) {
                 throw new IntranetException(PROJECT_ID_IS_NULL);
             }
-           //Datos del proyecto
-           if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
-                proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
-                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
-           }
-           else{
-               proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
-               proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
-           }
 
+            FichaProyectoDTO fpro = proyectosDTO.getProyecto();
+            PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
+            proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
            //Validar responsables y validadores
 
            Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
            Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
 
-           this.validateResponsableComercial(proyectosDTO.getProyecto());
+           this.validateResponsableComercial(proyecto);
            if (proyectosDTO.getValidadores()!=null){
-               this.validateResponsableTecnico(proyectosDTO.getProyecto());
+               this.validateResponsableTecnico(proyecto);
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
-               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
+               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
            }
 
            //Guardar Proyecto
-           proyectoRepository.updateProject(proyectosDTO.getProyecto().getIdProyecto(), proyectosDTO.getProyecto().getNombre(),
-                   proyectosDTO.getProyecto().getIdCliente(), proyectosDTO.getProyecto().getIdEstadoProyecto(), proyectosDTO.getProyecto().getLugar(),
-                   proyectosDTO.getProyecto().getIdTipoProyecto(), proyectosDTO.getProyecto().getIdTipoDesarrollo(), proyectosDTO.getProyecto().getIdUnidadEjecucion(),
-                   proyectosDTO.getProyecto().getIdProyectoPadre(), proyectosDTO.getProyecto().getFechaInicio(), proyectosDTO.getProyecto().getFechaFin(),
-                   proyectosDTO.getProyecto().getFechaGarantia(), proyectosDTO.getProyecto().getIdTipoGestorDocumental(), proyectosDTO.getProyecto().getObservaciones(),
-                   proyectosDTO.getProyecto().getIdCiaRT(),
-                   proyectosDTO.getProyecto().getIdCiaRC());
+           proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
+                   proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
+                   proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
+                   proyecto.getIdProyectoPadre(), proyecto.getFechaInicio(), proyecto.getFechaFin(),
+                   proyecto.getFechaGarantia(), proyecto.getIdTipoGestorDocumental(), proyecto.getObservaciones(),
+                   proyecto.getIdCiaRT(), proyecto.getIdCiaRC());
 
            //Guardar Responsables y validadores
            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
@@ -332,7 +320,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Enviar correos a los responsables si corresponde
-            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
                 EmEmpleados rt = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
                 emailService.avisoRT(userLoggedIn, rt, proyecto);
@@ -341,7 +328,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
                 emailService.avisoRC(userLoggedIn, rc, proyecto);
             }
-
            return proyectosDTO;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -701,7 +687,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT);
         }
-            if(proyectosDTO.getProyecto().getTipoGestorDocumental()==null){
+        if(proyectosDTO.getProyecto().getIdTipoGestorDocumental()==null){
             log.error("[{}] Documentation null. Throwing {}",
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.DOCUMENTAL_GESTOR_TYPE_NULL);

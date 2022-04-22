@@ -230,17 +230,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             for (PrProyectos proyecto : data){
                 proyecto.setProyectoPadre(null);
                 proyecto.setCliente(new ClClientes(proyecto.getCliente().getIdCliente(),proyecto.getCliente().getNombre()));
-                proyecto.setIdUnidadEjecucion(null);
                 proyecto.setUnidadEjecucion(null);
                 proyecto.setResponsableComercial(null);
                 proyecto.setResponsableTecnico(null);
                 proyecto.setTipoProyecto(null);
                 proyecto.setTipoDesarrollo(null);
-                proyecto.setLugar(null);
                 proyecto.setTipoGestorDocumental(null);
-                proyecto.setObservaciones(null);
                 proyectosList.add(proyecto);
             }
+
 
             if (!proyectosList.isEmpty()) {
                 resultsNumber = getResultsNumber(queryBuilder.toString());

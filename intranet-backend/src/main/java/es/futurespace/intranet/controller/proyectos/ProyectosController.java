@@ -163,7 +163,7 @@ public class ProyectosController {
 
     }
     /**
-     * POST /proyecto/{idProyecto} :
+     * POST /proyecto :
      * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity

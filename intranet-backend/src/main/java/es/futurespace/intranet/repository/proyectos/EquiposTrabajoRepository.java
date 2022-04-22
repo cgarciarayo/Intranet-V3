@@ -25,7 +25,9 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto in :idProyecto")
     List<PrEquiposTrabajo> findById(@Param("idProyecto") List<Integer> idProyecto);
 
-    @Query(value = "SELECT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
+    @Query(value = "SELECT new EmEmpleados(pe.empleado.idCiaEmpleado, pe.empleado.nombre, pe.empleado.primerApellido, " +
+            "pe.empleado.segundoApellido, pe.empleado.email, pe.empleado.oficina, pe.empleado.puesto) " +
+            "FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
     List<EmEmpleados> getEmpleadosDelProyectoById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT pe.proyecto.idProyecto FROM PrEquiposTrabajo pe " +

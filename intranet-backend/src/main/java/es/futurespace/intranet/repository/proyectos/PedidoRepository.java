@@ -18,6 +18,10 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta) " +
+            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
+    List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
+
     @Transactional
     @Modifying
     @Query("UPDATE PrPedidos o SET o.uri=:uri WHERE o.id=:idPedido")
