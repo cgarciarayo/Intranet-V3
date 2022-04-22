@@ -98,12 +98,12 @@
                 outlined
                 class="text-field-class"
                 :label="$t('lEmployees')"
-                v-model="employeesIdsCiaSelected"
+                :value="employeesNombresSelected.join(', ')"
                 :disabled="!activeFilters"
                 append-icon="mdi-magnify"
                 clearable
                 @click:append="assignIdsFromTextField(1)"
-                @click:clear="employeesIdsCiaSelected = []"
+                @click:clear="employeesSelected = []; employeesNombresSelected = []; employeesIdsCiaSelected = []"
               >
               </v-text-field>
             </v-col>
@@ -200,7 +200,7 @@
                 {{ $t("bCancel") }}
               </v-btn>
               <v-btn color="primary" @click="assignIdsFromFilter(1)">
-                asignar
+                {{ $t("bSave") }}
               </v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
@@ -392,11 +392,11 @@
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="red--text font-weight-bold">R</span> - {{
-                $t('lRejected')} }
+                $t('lRejected')}}
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="blue--text font-weight-bold">M</span> - {{
-                $t('lModificada')} }
+                $t('lModificada')}}
               </v-col>
             </v-row>
           </v-card-subtitle>
@@ -568,6 +568,7 @@ export default {
       employees: [],
       employeesSearch: "",
       employeesSelected: [],
+      employeesNombresSelected: [],
       employeesIdsCiaSelected: [],
       employeesFilterDialog: false,
       executionUnits: [],
@@ -768,8 +769,10 @@ export default {
         case 1:
           this.employeesFilterDialog = false;
           this.employeesIdsCiaSelected = [];
+          this.employeesNombresSelected = [];
           for (let employee of this.employeesSelected) {
             this.employeesIdsCiaSelected.push(employee.idCiaEmpleado);
+            this.employeesNombresSelected.push(employee.nombre + " " + employee.primerApellido)
           }
           break;
         case 2:
@@ -809,6 +812,7 @@ export default {
           idsSelected = this.employeesIdsCiaSelected;
           filtersData = this.employees;
           this.employeesSelected = [];
+          this.employeesNombresSelected = [];
           this.employeesFilterDialog = true;
           break;
         case 2:
@@ -853,6 +857,7 @@ export default {
               });
               if (result !== undefined) {
                 this.employeesSelected.push(result);
+                this.employeesNombresSelected.push(result.nombre + " " + result.primerApellido)
               }
               break;
             case 2:
