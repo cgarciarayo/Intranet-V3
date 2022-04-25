@@ -74,6 +74,15 @@ public class PrPedidos {
         this.fechaAlta = fechaAlta;
     }
 
+    public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta, EmEmpleados empAlta) {
+        this.id = id;
+        this.uri = uri;
+        this.idProyecto = idProyecto;
+        this.fechaAlta = fechaAlta;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
+    }
+
     public Integer getId() {
         return id;
     }

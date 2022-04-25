@@ -43,14 +43,6 @@
               show-select
               class="elevation-1"
           >
-            <template v-slot:[`item.pais`]="{item}">
-              <div v-if="typeof item.pais === 'object'">
-                {{ item.pais.nombre }}
-              </div>
-              <div v-else>
-                {{ item.pais }}
-              </div>
-            </template>
 
             <!-- footer de la tabla-->
             <template v-slot:[`footer.page-text`]="props">
@@ -179,7 +171,7 @@ export default {
 
   mounted () {
     this.selectedClient = this.clientSelected
-    if (this.clientesList.length===0){
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
       this.getClientes()
     }else {
       this.clientes = this.clientesList

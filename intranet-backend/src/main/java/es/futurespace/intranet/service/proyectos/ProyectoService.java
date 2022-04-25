@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -16,6 +17,8 @@ public interface ProyectoService {
 
     ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
 
+    PrProyectos getProyectoInfoIA (Integer idProyecto, String usserLogged) throws IntranetException;
+
     ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
@@ -27,6 +30,10 @@ public interface ProyectoService {
     List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
+
+    List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException;
+
+    List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException;
 
     EmEmpleados getAdminUser();
 

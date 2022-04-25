@@ -108,6 +108,19 @@ public class PrOfertas {
         this.fechaBaja = fechaBaja;
     }
 
+    public PrOfertas(Integer idOferta, Integer idResponsableComercial, EmEmpleados rc, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta, CtEstadosOferta estadoOferta, BigDecimal importe) {
+        this.idOferta = idOferta;
+        this.idResponsableComercial = idResponsableComercial;
+        this.empleadoResponsableComercial = new EmEmpleados(rc.getIdCiaEmpleado(), rc.getNombre(), rc.getPrimerApellido(), rc.getSegundoApellido(), rc.getEmail()   );
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
+        this.url = url;
+        this.idEstadoOferta = idEstadoOferta;
+        this.estadoOferta = estadoOferta;
+        this.importe = importe;
+    }
+
     /**
      * Constructor mínimo. La oferta con la información que no puede ser null en la BD
      *

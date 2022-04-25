@@ -7,23 +7,25 @@
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{ this.pageTitleFinal }}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+          <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
+            <h1>{{ this.pageTitleFinal }}</h1>
+          </div>
         </v-card-title>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-text-field
+                outlined
+                class="text-field-class mr-6"
+                v-model="search"
+                append-icon="mdi-magnify"
+                :label="$t('lFilter')"
+                single-line
+                hide-details
+            ></v-text-field>
+            <v-spacer></v-spacer>
+            <v-spacer></v-spacer>
+        </v-card-text>
         <!-- Tabla -->
         <v-container>
           <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->

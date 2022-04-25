@@ -1,0 +1,67 @@
+package es.futurespace.intranet.controller.mantenimiento;
+
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposGestorDocumentacion;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
+import es.futurespace.intranet.service.mantenimiento.TipoGestorDocumentacionService;
+import es.futurespace.intranet.utils.HeaderUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.Date;
+import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+
+
+@RestController
+@RequestMapping("/api")
+public class TipoGestorDocumentacionController {
+    private static final Logger log = LogManager.getLogger(TipoGestorDocumentacionController.class);
+    private static final String ENTITY_NAME = "CtTiposGestorDocumentacion";
+
+    private final TipoGestorDocumentacionService tipoGestorDocumentacionService;
+
+    @Autowired
+    TipoGestorDocumentacionController(TipoGestorDocumentacionService tipoGestorDocumentacionService) {
+        this.tipoGestorDocumentacionService = tipoGestorDocumentacionService;
+    }
+
+    /**
+     * GET  /tipoGestorDocumentacion : Devuelve todos los tipos de gestores de documentacion.
+     *
+     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de gestores de documentacion,
+     * - ResponseEntity con status 400 (Bad Request) si tipoGestorDocumentacion no es valido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
+     */
+    @GetMapping(value = "/tipoGestorDocumentacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() {
+        try {
+            log.info(LOG_INFO + " getAll tipoGestorDocumentacion", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+
+            /* Check current user */
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            List<CtTiposGestorDocumentacion> tiposGestorDocumentacionList = tipoGestorDocumentacionService.getAllTipoGestorDocumentacion();
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME)).body(tiposGestorDocumentacionList);
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
+        }
+    }
+}

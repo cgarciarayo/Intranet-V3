@@ -36,6 +36,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT NEW PrProyectos(p.idProyecto, p.nombre, p.fechaInicio, p.fechaFin, p.fechaGarantia, " +
+            "p.lugar, p.observaciones, p.idTipoProyecto, p.idProyectoPadre, p.idCliente, p.idUnidadEjecucion, " +
+            "p.idCiaRT, p.idCiaRC, p.idEstadoProyecto, p.idTipoDesarrollo, p.idTipoGestorDocumental, p.cliente, " +
+            "p.proyectoPadre) " +
+            "FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findProyectoLimitedById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT NEW PrProyectos(p.idProyecto, p.nombre, p.idCiaRT) FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findProyectoInfoIAById(@Param("idProyecto") Integer idProyecto);
+
     @Query(value="SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
     List<PrProyectos> findProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
 
@@ -83,6 +93,26 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
             "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
     List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los Responsables Técnicos de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables tecnicos
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableTecnico.idCiaEmpleado, p.responsableTecnico.nombre, " +
+            "p.responsableTecnico.primerApellido, p.responsableTecnico.segundoApellido, p.responsableTecnico.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRTsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
+
+    /**
+     * Método para obtener los Responsables Comerciales de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables comerciales
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableComercial.idCiaEmpleado, p.responsableComercial.nombre, " +
+            "p.responsableComercial.primerApellido, p.responsableComercial.segundoApellido, p.responsableComercial.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
@@ -178,7 +208,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
      * Método para obtener todos los proyectos activos
      * @return lista con los proyectos activos
      */
-    @Query("SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query("SELECT new PrProyectos(p.idProyecto, p.nombre, p.fechaInicio, p.fechaFin, p.estadoProyecto.nombre) FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
     List<PrProyectos> getAllActiveProjects();
 
     /**

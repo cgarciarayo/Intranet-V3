@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
@@ -242,7 +243,7 @@ public class ProyectosServiceImplTest {
 
         //Given
         ProyectosDTO proyectosDTO = new ProyectosDTO();
-        proyectosDTO.setProyecto(proyectoTest);
+        proyectosDTO.setProyecto(new FichaProyectoDTO(proyectoTest));
 
         when(proyectoRepository.save(any())).thenReturn(null);
         when(proyectoRepository.getOne(any())).thenReturn(null);
@@ -263,7 +264,7 @@ public class ProyectosServiceImplTest {
         //Given
         ProyectosDTO proyectosDTO = new ProyectosDTO();
         proyectoTest.setNombre(PROJECT_NAME);
-        proyectosDTO.setProyecto(proyectoTest);
+        proyectosDTO.setProyecto(new FichaProyectoDTO(proyectoTest));
 
         PrProyectos proyectoAux = new PrProyectos();
         proyectoAux.setIdProyecto(proyectoTest.getIdProyecto()+1);
@@ -271,7 +272,7 @@ public class ProyectosServiceImplTest {
 
         when(proyectoRepository.save(any())).thenReturn(proyectosDTO);
         when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectoAux);
-        when(proyectoRepository.getOne(any())).thenReturn(proyectosDTO.getProyecto());
+        when(proyectoRepository.getOne(any())).thenReturn(proyectoTest);
 
         //When
         Exception exception = null;
@@ -291,7 +292,7 @@ public class ProyectosServiceImplTest {
 
         //Given
         ProyectosDTO proyectosDTO = new ProyectosDTO();
-        proyectosDTO.setProyecto(proyectoTest);
+        proyectosDTO.setProyecto(new FichaProyectoDTO(proyectoTest));
 
         when(proyectoRepository.save(any())).thenReturn(null);
         when(proyectoRepository.getOne(any())).thenReturn(null);
@@ -312,7 +313,7 @@ public class ProyectosServiceImplTest {
         //Given
         ProyectosDTO proyectosDTO = new ProyectosDTO();
         proyectoTest.setNombre(PROJECT_NAME);
-        proyectosDTO.setProyecto(proyectoTest);
+        proyectosDTO.setProyecto(new FichaProyectoDTO(proyectoTest));
 
         PrProyectos proyectoAux = new PrProyectos();
         proyectoAux.setIdProyecto(proyectoTest.getIdProyecto()+1);
@@ -320,7 +321,7 @@ public class ProyectosServiceImplTest {
 
         when(proyectoRepository.save(any())).thenReturn(proyectosDTO);
         when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectoAux);
-        when(proyectoRepository.getOne(any())).thenReturn(proyectosDTO.getProyecto());
+        when(proyectoRepository.getOne(any())).thenReturn(proyectoTest);
 
         //When
         Exception exception = null;
