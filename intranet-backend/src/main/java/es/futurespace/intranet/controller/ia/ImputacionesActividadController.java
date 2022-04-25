@@ -27,6 +27,7 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -449,7 +450,7 @@ log.info(controlVista);
      * @param idRTList  listado de ids de Responsables Técnicos
      * @param response  El response entity
      * @return The modelAndView of the Excel
-     */
+
     @PostMapping(value = "/ia/consultas/estadoValidaciones/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel( @RequestParam java.sql.Date fechaInicio,
@@ -474,7 +475,7 @@ log.info(controlVista);
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-
+**/
     /**
      * GET  /ia/consultas/manager
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
@@ -851,27 +852,85 @@ log.info(controlVista);
     }
 
     /**
-     * Método para devolver los estados de las ias en un rango de fechas
+     * Método para devolver los estados de las validaciones por Managers
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda
+     * @param idsManagers una lista con los ids de los managers
      **/
-    @GetMapping(value = "/ia/status/validations", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<ValidadorDTO>> getSatus(@RequestParam Date fechaInicio,
-                                                @RequestParam Date fechaFin,
-                                                @RequestParam(required = false) List<Integer> idManager,
-                                                @RequestParam(required = false) List<Integer> idRT) throws IntranetException {
+    @GetMapping(value = "/ia/status/validationsManagers", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity <List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
+                                                               @RequestParam Date fechaFin,
+                                                               @RequestParam List<Integer> idsManagers) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
+        if (empleadoLogeado == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
         try {
-            List<ValidadorDTO> ias = imputacionesActividadService.getValidations(fechaInicio, fechaFin, idManager, idRT);
+            List<EstadoValidacionManagerDTO> ias = imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/ia/periodos/managers", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity <Set<String>> getFechassManagers(@RequestParam Date fechaInicio,
+                                                    @RequestParam Date fechaFin) throws IntranetException {
+
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (empleadoLogeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try {
+            Set<String> fechas = imputacionesActividadService.getPeriodosManagers(fechaInicio, fechaFin);
+            return new ResponseEntity<>(fechas, httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+    }
+
+    /**
+     * Método para devolver los estados de las validaciones por Responsables Técnicos
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda
+     * @param idsRT una lista con los ids de los responsables técnicos
+     **/
+    @GetMapping(value = "/ia/status/validationsRT", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity <List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
+                                                               @RequestParam Date fechaFin,
+                                                               @RequestParam List<Integer> idsRT) throws IntranetException {
+
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (empleadoLogeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try {
+            List<EstadoValidacionRTDTO> ias = imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT);
+            return new ResponseEntity<>(ias, httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
     }
 

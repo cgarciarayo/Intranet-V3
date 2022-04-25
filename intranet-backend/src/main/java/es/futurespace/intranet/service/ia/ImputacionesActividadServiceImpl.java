@@ -32,6 +32,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
@@ -1514,117 +1515,129 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     //// CONSULTA DE ESTADOS DE VALIDACIONES ///////
     public List<ValidadorDTO> builderListValidators(List<IaPeriodoImputaciones> ias, Date fechaInicio, Date fechaFin) {
-        List<ValidadorDTO> listaValidadores = new ArrayList<>();
-        for (IaPeriodoImputaciones periodo : ias) {
-            ValidadorDTO validador = new ValidadorDTO();
-            List<PeriodoDTO> listaFechas = new ArrayList<>();
-            validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-            validador.setNombre(periodo.getValidador().getNombre() + ' ' + periodo.getValidador().getPrimerApellido() + ' ' + periodo.getValidador().getSegundoApellido());
-            validador.setRol(periodo.getValidador().getRoles());
-            for (IaPeriodoImputaciones fecha : ias) {
-                //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                if (Objects.equals(fecha.getValidador().getIdCiaEmpleado(), periodo.getValidador().getIdCiaEmpleado())) {
-                    PeriodoDTO fechaDto = new PeriodoDTO();
-                    fechaDto.setFechaInicio(fecha.getFechaInicio());
-                    fechaDto.setFechaFin(fecha.getFechaFin());
-                    fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                    listaFechas.add(fechaDto);
-                }
-                validador.setPeriodo(listaFechas);
-            }
-            // creamos el rol de RT para luego compararlo con los roles de validador y saber que es RT
-            CtRoles rt = new CtRoles();
-            rt.setIdRol(5);
-            rt.setNombre("ROLE_JEFE_PROYECTO");
-            if (validador.getRol().contains(rt)) {
-                List<ProjectValidationStatusDTO> listProjectsDTO = new ArrayList<>();
-                //agrupamos las imputaciones por id de proyecto los cuales luego usaremos para obtener las fechas de sus periodos
-                List<IaImputacionesProyectos> imputacionGroup = imputacionesProyectosRepository.getStatusValidationProyectsGroup(validador.getCodEmp(), fechaInicio, fechaFin);
-                //recorremos cada id de proyecto
-                for (IaImputacionesProyectos impuPro : imputacionGroup) {
-                    ProjectValidationStatusDTO projectDTO = new ProjectValidationStatusDTO();
-                    projectDTO.setCodigo(impuPro.getIdProyecto());
-                    projectDTO.setNombre(impuPro.getProyecto().getNombre());
-                    ///hacemos una consulta por cada id de proyecto para obetener los periodos
-                    List<IaImputacionesProyectos> periodosDeProyecto = imputacionesProyectosRepository.getStatusValidationPeriodos(impuPro.getIdCiaValidador(), fechaInicio, fechaFin, impuPro.getIdProyecto());
-                    List<PeriodoDTO> listaPeriodos = new ArrayList<>();
-                    //recorremos todas las fechas recibidas de la consulta
-                    for (IaImputacionesProyectos periodos : periodosDeProyecto) {
 
-                        PeriodoDTO periodoDTO = new PeriodoDTO();
-                        periodoDTO.setFechaInicio(periodos.getPeriodoImputacion().getFechaInicio());
-                        periodoDTO.setFechaFin(periodos.getPeriodoImputacion().getFechaFin());
-                        periodoDTO.setEstado(periodos.getEstadoImputacion().getNombre());
-
-                        if (listaPeriodos.contains(periodoDTO) == false) {
-                            listaPeriodos.add(periodoDTO);
-                        }
-                    }
-                    projectDTO.setPeriodos(listaPeriodos);
-                    listProjectsDTO.add(projectDTO);
-                }
-                validador.setProjectsStatus(listProjectsDTO);
-            }
-            //comprobamos si no existe el validador en la lista para no repetirlo
-            if (listaValidadores.contains(validador) == false) {
-                listaValidadores.add(validador);
-            }
-        }
-
-        return listaValidadores;
+        return null;
     }
 
     /**
-     * Consulta el estado de las validaciones de las IAs
-     * dependiendo de los parámetros que se le pasen realizará una consulta u otra
+     * Consulta el estado de las validaciones de las IAs por managers
      *
      * @Param fechaInicio desde donde empezamos a buscar
      * @Param fechaFin donde terminamos de buscar
      * @Param idManager una lista con los id del empleado para buscar donde es manager
-     * @Param idRT una lista con los id del empleado para buscar donde es RT
+     * @return una lista de managers con sus empleados y sus periodos de imputaciones y sus repectivos estados.
      **/
     @Override
-    public List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT) {
+    public List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException {
 
+        //Se comprueba que se tienen los roles necesarios
+        this.checkAdminPermissions();
 
-        if (idManager.isEmpty() && idRT.isEmpty()) {
-            try {
-                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationsStatus(fechaInicio, fechaFin);
-                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
-                return listaValidadores;
-            } catch (Exception e) {
-                throw e;
-            }
-        } else if (idRT.isEmpty()) {
+                Set<EmEmpleados> ManagersList = periodoImputacionesRepository.getManagersStatusValidations(fechaInicio, fechaFin, idManager);
+                List<EstadoValidacionManagerDTO> listaManager = new ArrayList<>();
+                //creamos el manager
+                for(EmEmpleados manager: ManagersList){
+                    EstadoValidacionManagerDTO managerValidador = new EstadoValidacionManagerDTO();
+                    managerValidador.setIdCiaEmpleado(manager.getIdCiaEmpleado());
+                    managerValidador.setNombre(manager.getNombre()+" "+manager.getPrimerApellido()+" "+manager.getSegundoApellido());
+                    //creamos la lista de empleados con sus periodos
+                    List<EmpleadoPeriodoDTO> empleadosPeriodosList = new ArrayList<>();
+                    //seleccionamos los los empleados del manager
+                    Set<EmEmpleados> empleadosList = periodoImputacionesRepository.getIdCiaEmpleadoPeriodoImputacion(fechaInicio, fechaFin, manager.getIdCiaEmpleado());
 
-            try {
-                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithManager(fechaInicio, fechaFin, idManager);
-                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
-                return listaValidadores;
-            } catch (Exception e) {
-                throw e;
-            }
+                    for(EmEmpleados empleado : empleadosList){
+                        //consultamos los periodo del empleado
+                        List<IaPeriodoImputaciones> periodos = periodoImputacionesRepository.getPeriodoByEmpleado(fechaInicio, fechaFin, empleado.getIdCiaEmpleado());
+                        EmpleadoPeriodoDTO emp = new EmpleadoPeriodoDTO();
+                        emp.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                        emp.setNombre(empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido());
+                        //creamos la lista de periodo y sus estados
+                        List<PeriodoDTO> periodosList = new ArrayList<>();
+                        for (IaPeriodoImputaciones periodo : periodos){
+                            PeriodoDTO periodoEmpleado = new PeriodoDTO();
+                            periodoEmpleado.setPeriodo(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
+                            periodoEmpleado.setEstado(periodo.getEstadoImputacion().getNombre());
+                            periodosList.add(periodoEmpleado);
+                        }
+                        //seteamos la lista de periodos del empleado
+                        emp.setPeriodos(periodosList);
+                        //agregamos al empleado a la lista de empleados
+                        empleadosPeriodosList.add(emp);
+                    }
+                    //seteamos la lista de empleados al manager
+                    managerValidador.setEmpleados(empleadosPeriodosList);
+                    //agregamos al manager en la lista de managers
+                   listaManager.add(managerValidador);
+                }
+                return listaManager;
 
-        } else if (idManager.isEmpty()) {
+    }
+    /** Método para devolver una lista de periodos en un rango determinado
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde termina la búsqueda
+     * @return una lista de string con los periodos**/
+    @Override
+    public Set<String> getPeriodosManagers(Date fechaInicio, Date fechaFin) {
 
-            try {
-                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRT(fechaInicio, fechaFin, idRT);
-                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
-                return listaValidadores;
-            } catch (Exception e) {
-                throw e;
-            }
-        } else {
+        Set<String> list = new HashSet<>();
 
-            try {
-                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRTAndManager(fechaInicio, fechaFin, idManager, idRT);
-                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
-                return listaValidadores;
-            } catch (Exception e) {
-                throw e;
-            }
+        List<IaPeriodoImputaciones> listaFechas = periodoImputacionesRepository.findByFechaInicioBetweenOrderByFechaInicioDesc(fechaInicio, fechaFin);
+        for(IaPeriodoImputaciones fecha: listaFechas){
+            String periodo = this.formatDate(fecha.getFechaInicio())+" - "+this.formatDate(fecha.getFechaFin());
+            list.add(periodo);
         }
 
+        return list;
+    }
+
+    /**
+     * Consulta el estado de las validaciones de las IAs por responsable técnicos
+     *
+     * @Param fechaInicio desde donde empezamos a buscar
+     * @Param fechaFin donde terminamos de buscar
+     * @Param idRT una lista con los ids de los RT
+     * @return una lista de RT con sus proyectos y sus periodos de imputaciones con su respectivo estado.
+     **/
+    @Override
+    public List<EstadoValidacionRTDTO> getValidationsRT(Date fechaInicio, Date fechaFin, List<Integer> idRT) throws IntranetException {
+
+        List<EstadoValidacionRTDTO> listaRT = new ArrayList<>();
+        Set<EmEmpleados> rtList = imputacionesProyectosRepository.getRTs(fechaInicio, fechaFin, idRT);
+
+        //creamos al responsable técnico
+        for(EmEmpleados rt : rtList){
+            EstadoValidacionRTDTO responsableT = new EstadoValidacionRTDTO();
+            responsableT.setIdCiaEmpleado(rt.getIdCiaEmpleado());
+            responsableT.setNombre(rt.getNombre()+" "+rt.getPrimerApellido()+" "+rt.getSegundoApellido());
+            List<ProyectoPeriodoDTO> proyectos = new ArrayList<>();
+
+            //obtenemos la lista de proyectos del RT
+            Set<PrProyectos> listProyectos = imputacionesProyectosRepository.getProyectos(fechaInicio, fechaFin, responsableT.getIdCiaEmpleado());
+            for(PrProyectos project : listProyectos){
+                ProyectoPeriodoDTO proyecto = new ProyectoPeriodoDTO();
+                proyecto.setCodigo(project.getIdProyecto());
+                proyecto.setNombre(project.getNombre());
+                Set<PeriodoDTO> periodos = new HashSet<>();
+                //obtenemos la lista de imputaciones del proyecto
+                List<IaImputacionesProyectos> imputacionList = imputacionesProyectosRepository.getImputacionesProyecto(fechaInicio, fechaFin, proyecto.getCodigo());
+                for(IaImputacionesProyectos imputacion : imputacionList){
+                    PeriodoDTO periodo = new PeriodoDTO();
+                    periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio())+" - "+this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre());
+                    periodos.add(periodo);
+                }
+                //seteamos la lista de periodos al proyecto
+                proyecto.setPeriodos(periodos);
+
+                proyectos.add(proyecto);
+                //seteamos la lista de proyectos al RT
+                responsableT.setProyectos(proyectos);
+            }
+           //agregamos el RT a la lista de RT
+            listaRT.add(responsableT);
+
+        }
+        return listaRT;
     }
 
     /**
@@ -1946,7 +1959,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
-    /** Exportacion excel de los estado de las validaciones **/
+    /** Exportacion excel de los estado de las validaciones
     @Override
     public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
                                                   List<Integer> idManager, List<Integer> idRT,
@@ -1964,7 +1977,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
     }
-
+     **/
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**

@@ -118,7 +118,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         for(ValidadorDTO validador : validadoresList){
             for(PeriodoDTO periodo : validador.getPeriodo()){
                 Cell cellF = row.createCell(iColumn);
-                cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
+                //cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
                 cellF.setCellStyle(headerCellStyle);
                 iColumn++;
             }
@@ -185,7 +185,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
                     for(PeriodoDTO periodo : projectos.getPeriodos()){
                         Cell cellF = row.createCell(iColumn);
-                        cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
+                        //cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
                         cellF.setCellStyle(headerCellStyle);
                         iColumn++;
                     }

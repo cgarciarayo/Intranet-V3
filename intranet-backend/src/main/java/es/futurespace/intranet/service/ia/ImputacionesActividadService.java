@@ -9,6 +9,7 @@ import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public interface ImputacionesActividadService {
 
@@ -59,7 +60,11 @@ public interface ImputacionesActividadService {
                                                                                           List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
 
 
-    List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT);
+    List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException;
+
+    Set<String> getPeriodosManagers(Date fechaInicio, Date fechaFin);
+
+    List<EstadoValidacionRTDTO> getValidationsRT(Date fechaInicio, Date fechaFin, List<Integer> idRT) throws IntranetException;
 
     Integer migrarDatosV2() throws IntranetException;
 
@@ -98,9 +103,9 @@ public interface ImputacionesActividadService {
                                     List<Integer> idUnidadEjecucionList,
                                     HttpServletResponse response,
                                     String userLogged) throws IntranetException;
-
+/**
     ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
                                            List<Integer> idManager, List<Integer> idRT,
                                            HttpServletResponse response, String userLogged) throws IntranetException;
-
+**/
 }
