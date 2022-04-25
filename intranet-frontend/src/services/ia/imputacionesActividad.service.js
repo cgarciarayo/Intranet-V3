@@ -9,6 +9,7 @@ export const imputacionesActividadService = {
   getEmployeeIas,
   exportIAsConsultaEmpleado,
   exportIAsInformeProductividad,
+  exportIAsConsultaEstado,
   getStatusValidations,
   getActivityAllocationRequestQueryAdmin,
   exportIAsConsultaAdmin,
@@ -335,6 +336,27 @@ function exportIAsInformeProductividad(consult) {
       idsUnidadesEjecucion: consult.idsUnidadesEjecucion,
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
+    },
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fechaFin, estadosImputaciones, estado, source) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/consulta-estado-exportar',
+    params: {
+      idsCiaEmpleados: idEmpleados,
+      nombreEmpleados: nombreEmpleados,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idEstado: estadosImputaciones,
+      estado: estado,
+      source: source
     },
     responseType: 'blob',
     headers: {

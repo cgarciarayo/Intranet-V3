@@ -399,6 +399,60 @@ public class ImputacionesActividadController {
         }
     }
 
+    @GetMapping(value = "/ia/consulta-estado-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView exportConsultaEstado(@RequestParam(required = false) List<Integer> idsCiaEmpleados,
+                                             @RequestParam(required = false) List<String> nombreEmpleados,
+                                              @RequestParam Date fechaInicio,
+                                              @RequestParam Date fechaFin,
+                                              @RequestParam(required = false) Integer idEstado,
+                                              @RequestParam(required = false) String estado,
+                                              @RequestParam Integer source,
+                                              HttpServletResponse response)
+                                            throws IntranetException {
+        log.debug(idsCiaEmpleados);
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - export Consulta Estado: {}/{}. ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
+
+        try {
+            List<Integer> idsEmpleados = new ArrayList<>();
+            switch (source) {
+                case 1:
+                    List<List<EmEmpleados>> empleadosPorManager = empleadosService.getAllEmpleadoPorManager(idsCiaEmpleados);
+                    for (List<EmEmpleados> empleados : empleadosPorManager) {
+                        for (EmEmpleados empleado : empleados) {
+                            idsEmpleados.add(empleado.getIdCiaEmpleado());
+                        }
+                    }
+                    break;
+                case 2:
+                    List<EmEmpleados> empleadosPorRt = empleadosService.getAllEmpleadoPorRt(idsCiaEmpleados);
+                    for (EmEmpleados empleado : empleadosPorRt) {
+                        idsEmpleados.add(empleado.getIdCiaEmpleado());
+                    }
+                    break;
+                default:
+                    idsEmpleados = idsCiaEmpleados;
+            }
+            log.debug(idsEmpleados);
+            List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
+                    (fechaInicio, fechaFin, idEstado, idsEmpleados);
+            return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, source, idsCiaEmpleados, nombreEmpleados, estado, response);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
     /**
      * GET  /ia/consultas/admin
      * Devuelve las imputaciones de los empleados para que sean consultadas por un administrador
