@@ -142,12 +142,13 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      * **/
 
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.proyecto.idCiaRT = :idCiaEmpleado " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
+            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
+            "AND ia.proyecto.idCiaRT = :idCiaEmpleado " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
             "AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))" )
-    List<IaImputacionesProyectos> getActivityAllocationRequestByIdRT(   @Param("fechaInicio") Date fechaInicio,
+    List<IaImputacionesProyectos> getActivityAllocationRequestByIdRT( @Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin,
                                                 @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                 @Param("idsProjects") List<Integer> idsProjects,
@@ -164,8 +165,8 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      * **/
 
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
+            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
             "AND ia.idProyecto IN (SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)" +
             "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
@@ -319,8 +320,9 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @return devuelve un mapa con las imputaciones resultantes de los filtros aplicados.
      * **/
 
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio >= :fechaInicio " +
-            "AND ia.periodoImputacion.fechaFin <= :fechaFin AND ia.proyecto.idCiaRC = :idCiaEmpleado " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto " +
+            "from IaImputacionesHoras ih where ih.fechaImputacion BETWEEN :fechaInicio AND :fechaFin) " +
+            "AND ia.proyecto.idCiaRC = :idCiaEmpleado " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR ia.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsEmployees.isEmpty()} = true OR ia.periodoImputacion.idCiaEmpleado IN (:idsEmployees)) " +
             "AND ( :#{#idsUnits.isEmpty()} = true OR ia.proyecto.idUnidadEjecucion IN (:idsUnits))" )
