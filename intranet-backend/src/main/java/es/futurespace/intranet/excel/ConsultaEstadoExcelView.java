@@ -38,7 +38,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
         Sheet sheet = workbook.createSheet("Consulta Estado"); // hoja de Excel
         Row row; // fila
 
-        Date dateFechaInicio = (Date)mapAuxiliar.get("fechaFin");
+        Date dateFechaInicio = (Date)mapAuxiliar.get("fechaInicio");
         Date dateFechaFin = (Date)mapAuxiliar.get("fechaFin");
 
         if (imputaciones.isEmpty()) {
