@@ -93,10 +93,43 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(dateFechaFin.toString());
 
+            // Filtro seleccionado
+            String cellValue = "";
+            switch ((Integer) mapAuxiliar.get("source")) {
+                case 1:
+                    cellValue = "Mánagers seleccionados";
+                    break;
+                case 2:
+                    cellValue = "RTs seleccionados";
+                    break;
+                default:
+                    cellValue = "Empleados seleccionados";
+            }
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellFilter = row.createCell(iColumn);
+            cellFilter.setCellValue(cellValue);
+            cellFilter.setCellStyle(headerCellStyle);
+
+            for (String empleado : (List<String>) mapAuxiliar.get("nombreEmpleado")) {
+                iColumn += 1;
+                Cell cellFiltro = row.createCell(iColumn);
+                cellFiltro.setCellValue(empleado);
+            }
+
+            // estado
+            iRow++;
+            row = sheet.createRow(iRow);
+            Cell cellEstados = row.createCell(0);
+            cellEstados.setCellValue("Estado");
+            cellEstados.setCellStyle(headerCellStyle);
+            Cell cellEstadosString = row.createCell(1);
+            cellEstadosString.setCellValue((String)mapAuxiliar.get("estado"));
+
             // Leyenda
             iRow++;
             row = sheet.createRow(iRow);
-            Cell cellCEstados = row.createCell(iColumn);
+            Cell cellCEstados = row.createCell(0);
             cellCEstados.setCellValue("Leyenda");
             cellCEstados.setCellStyle(headerCellStyle);
 
@@ -207,6 +240,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                             default:
                                 stringEstado = "";
                         }
+
                         cellEstado.setCellValue(stringEstado);
                         cellEstado.setCellStyle(setBackgroundStyle(stringEstado, workbook));
                     }

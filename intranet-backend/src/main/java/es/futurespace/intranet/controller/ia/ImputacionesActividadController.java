@@ -401,9 +401,11 @@ public class ImputacionesActividadController {
 
     @GetMapping(value = "/ia/consulta-estado-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportConsultaEstado(@RequestParam(required = false) List<Integer> idsCiaEmpleados,
+                                             @RequestParam(required = false) List<String> nombreEmpleados,
                                               @RequestParam Date fechaInicio,
                                               @RequestParam Date fechaFin,
                                               @RequestParam(required = false) Integer idEstado,
+                                              @RequestParam(required = false) String estado,
                                               @RequestParam Integer source,
                                               HttpServletResponse response)
                                             throws IntranetException {
@@ -441,7 +443,7 @@ public class ImputacionesActividadController {
             log.debug(idsEmpleados);
             List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
                     (fechaInicio, fechaFin, idEstado, idsEmpleados);
-            return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, response);
+            return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, source, idsCiaEmpleados, nombreEmpleados, estado, response);
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

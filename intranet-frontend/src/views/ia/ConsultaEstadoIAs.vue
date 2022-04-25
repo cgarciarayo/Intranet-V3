@@ -603,20 +603,24 @@ export default {
         this.message = this.$t("lProcessingExcel");
         let idEmpleados = [];
         let source = 0;
+        let nombreEmpleados = [];
         if (this.selectedEmpleados.length > 0) {
           this.selectedEmpleados.forEach((empleado) => {
             idEmpleados.push(empleado.idCiaEmpleado);
+            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
             source = 0;
           });
         } else if (this.managerSelected.length > 0) {
           this.managerSelected.forEach((empleado) => {
             idEmpleados.push(empleado.idCiaEmpleado);
+            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
             source = 1;
           });
         }
         else if (this.rTSelected.length > 0) {
           this.rTSelected.forEach((empleado) => {
             idEmpleados.push(empleado.idCiaEmpleado);
+            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
             source = 2;
           });
         }
@@ -626,9 +630,11 @@ export default {
         imputacionesActividadService
           .exportIAsConsultaEstado(
             idEmpleados.toString(),
+            nombreEmpleados.toString(),
             this.getPeriodoByDate(this.fechaInicio)[0],
             this.getPeriodoByDate(this.fechaFin)[6],
             this.estadosImputaciones.indexOf(this.estadoSelected),
+            this.estadoSelected,
             source
           )
           .then((response) => {

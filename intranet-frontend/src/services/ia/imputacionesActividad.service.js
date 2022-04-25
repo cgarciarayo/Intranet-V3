@@ -345,15 +345,17 @@ function exportIAsInformeProductividad(consult) {
   })
 }
 
-function exportIAsConsultaEstado(idEmpleados, fechaInicio, fechaFin, estadosImputaciones, source) {
+function exportIAsConsultaEstado(idEmpleados, nombreEmpleados, fechaInicio, fechaFin, estadosImputaciones, estado, source) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/consulta-estado-exportar',
     params: {
       idsCiaEmpleados: idEmpleados,
+      nombreEmpleados: nombreEmpleados,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idEstado: estadosImputaciones,
+      estado: estado,
       source: source
     },
     responseType: 'blob',
