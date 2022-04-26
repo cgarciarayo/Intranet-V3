@@ -191,21 +191,30 @@
                 :footer-props="footerProps"
                 :hide-default-footer="(manager.empleados.length > 10 ? false : true)"
                 >
-          <!--
-                <template v-slot:body="{items}">
-                  <tr v-for="(item,e) in items" :key="e">
-                    <td v-for="header in headersManager" :key="headersManager.indexOf(header)">
-                      <div v-if="header.value == item">
-                        coincide
-                      </div>
-                      <div v-else>
-                        0
-                      </div>
 
-                    </td>
-                  </tr>
-                </template>
-  -->
+               <template v-slot:body="{ items }">
+                <tr v-for="(item, i) in items" :key="i">
+                  <td v-for="header in headersManager"
+                      class="text-center "
+                      :key="header.idCiaEmpleado"
+                  >
+                    <div v-if="header.value === 'idCiaEmpleado'">
+                      {{ item.idCiaEmpleado }}
+                    </div>
+                    <div v-else-if="header.value === 'nombre'">
+                      {{ item.nombre }}
+                    </div>
+                    <div v-else  >
+                      <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
+                        
+                        {{ item[header.value] ? item[header.value].estado : "" }}
+                      </v-chip>
+                      
+                    </div>
+                  </td>
+                </tr>
+               </template>
+                
               </v-data-table>
 
             </v-card>
@@ -230,6 +239,29 @@
                 :footer-props="footerProps"
                 :hide-default-footer="(rt.projects.length > 10 ? false : true)"
             >
+
+            <template v-slot:body="{ items }">
+                <tr v-for="(item, i) in items" :key="i">
+                  <td v-for="header in headersRT"
+                      class="text-center "
+                      :key="header.idCiaEmpleado"
+                  >
+                    <div v-if="header.value === 'codigo'">
+                      {{ item.codigo }}
+                    </div>
+                    <div v-else-if="header.value === 'nombre'">
+                      {{ item.nombre }}
+                    </div>
+                    <div v-else  >
+                      <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
+                        
+                        {{ item[header.value] ? item[header.value].estado : "" }}
+                      </v-chip>
+                      
+                    </div>
+                  </td>
+                </tr>
+               </template>
             </v-data-table>
           </v-container>
           
@@ -360,19 +392,31 @@ export default {
   },
 
   methods: {
+
+    getColor(estado){
+      if(estado == 'Validada'){
+        return '#7dcea0'
+      }else if(estado == 'Ninguno'){
+        return 'white'
+      }else if(estado == 'Pendiente'){
+        return '#aed6f1' 
+      }else{
+        return 'default'
+      }
+    },
      formatearFecha(date) {
       if (date) {
         let fecha = date.toString().split("-")
         return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
-      }
-      else {
+
+      } else {
         return ""
       }
     },
     listaEmpleadosManager() {
 
       let lista = [];
-      
+      //creamos la lista a mostrar en la tabla de managers
       this.statusValidationsManagers.forEach(function(manager) {
         
         let ob = {
@@ -389,8 +433,10 @@ export default {
             }
 
             empleado.periodos.forEach(function(fecha){
-
-              emp[fecha.periodo] = fecha.estado != 'Validada' ? 'Pendiente' : fecha.estado
+              
+              emp[fecha.periodo] = {
+                estado: fecha.estado == 'Validada' ? fecha.estado : 'Pendiente'
+              }
            })
 
            ob.empleados.push(emp)
@@ -405,7 +451,7 @@ export default {
     listaProyectosRTs() {
 
       let listaRT = [];
-      
+      //creamos la lista a mostrar en la tabla de RT
       this.statusValidationsRTs.forEach(function(validation) {
 
           let rt = {
@@ -423,7 +469,9 @@ export default {
 
             proyecto.periodos.forEach(function(fecha){
 
-              pro[fecha.periodo] =  fecha.estado == 'Validada' ? fecha.estado : 'Pendiente'
+              pro[fecha.periodo] =  {
+                      estado: fecha.estado == 'Validada' ? fecha.estado : 'Pendiente'
+              }
               
 
             })
@@ -437,8 +485,8 @@ export default {
     this.listaFinalRTs = listaRT
     },
 
-    getPeriodoManager(){
-      imputacionesActividadService.getPeriodosManagers(this.fechaInicio,this.fechaFin)
+    getPeriodos(){
+      imputacionesActividadService.getPeriodosValidations(this.fechaInicio,this.fechaFin)
       .then((response) =>{
         this.periodosManagers = response.data
       })
@@ -473,66 +521,20 @@ export default {
         this.finalRTs = false
         this.message = this.$t("lSearching")
 
-        if(this.rTSelectedIds.length == 0 && this.managerSelectedIds.length == 0){
+         if(this.rTSelectedIds.length != 0 && this.managerSelectedIds.length == 0){
+          // consultamos RT
+          this.getRTStatusValidations()
+        }else if(this.rTSelectedIds.length == 0 && this.managerSelectedIds.length != 0){
+          //consultamos manager
+          this.getManagerStatusValidations()
+        }else {
           // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
           //consultamos manager
-          imputacionesActividadService.getStatusValidationsManagers(this.fechaInicio, this.fechaFin, this.managerSelectedIds)
-              .then((response) => {
-                this.statusValidationsManagers = response.data
-                
-                  if (this.statusValidationsManagers.length == 0) {
-                    this.loading = false
-                    gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-                    
-                  }else{
-                    this.finalManagers = true
-                    this.getPeriodoManager()
-                    this.listaEmpleadosManager()
-                  }
-
-              })
-              .catch((error) => {
-                console.log(error);
-          })
-          // ahora consultamos RT
-          imputacionesActividadService.getStatusValidationsRT(this.fechaInicio, this.fechaFin, this.rTSelectedIds)
-            .then((response) => {
-                this.statusValidationsRTs = response.data
-
-                if(this.statusValidationsRTs.length > 0){
-                      this.listaProyectosRTs()
-                      this.finalRTs = true
-                } 
-            })
-            .catch((error) =>{
-              console.log(error)
-            })
+          this.getManagerStatusValidations()
+          //  consultamos RT
+          this.getRTStatusValidations()
         }
-        /*
-        imputacionesActividadService.getStatusValidations(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
-          .then((response) => {
-            this.statusValidations = response.data;
-            console.log(this.statusValidations);
-            if (this.statusValidations.length === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-              this.finalManagers = false
-              this.finalRTs = false
-
-            } else {
-              this.dateSelected = true;
-              if (this.listaFinalManagers.length !== 0) {
-                this.finalManagers = true
-              }
-              if (this.listaFinalRTs.length !== 0) {
-                this.finalRTs = true;
-              }
-            }
-            this.loading = false;
-          })
-          .catch((error) => {
-            console.log(error);
-          });
-          */
+        
       }
       
     },
@@ -567,6 +569,27 @@ export default {
       this.dialogManagerSelector = false;
       this.empDisabled = managers.length !== 0;
     },
+
+    getManagerStatusValidations(){
+        imputacionesActividadService.getStatusValidationsManagers(this.fechaInicio, this.fechaFin, this.managerSelectedIds)
+              .then((response) => {
+                this.statusValidationsManagers = response.data
+                
+                  if (this.statusValidationsManagers.length == 0) {
+                    this.loading = false
+                    gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
+                    
+                  }else{
+                    this.finalManagers = true
+                    this.getPeriodos()
+                    this.listaEmpleadosManager()
+                  }
+
+              })
+              .catch((error) => {
+                console.log(error);
+          })
+    },
     //Métodos para Responsables Técnicos
     saveResponsableTecnicosSelector(responsablesTecnicos) {
       this.rTSelectedIds = [];
@@ -593,6 +616,25 @@ export default {
           gestionarErrores(error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]) )
         })
     },
+
+    getRTStatusValidations(){
+        imputacionesActividadService.getStatusValidationsRT(this.fechaInicio, this.fechaFin, this.rTSelectedIds)
+            .then((response) => {
+                this.statusValidationsRTs = response.data
+
+                if(this.statusValidationsRTs.length == 0){
+                    this.loading = false
+                    gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
+                }else {
+                      this.listaProyectosRTs()
+                      this.finalRTs = true
+                      this.getPeriodos()
+                } 
+            })
+            .catch((error) =>{
+              console.log(error)
+            })
+    }
   },
   created() {
     this.getManagers();
@@ -605,8 +647,8 @@ export default {
   background-color: #aed6f1;
 }
 
-.Validada .td{
-  background-color: #5d1f97;
+.Validada {
+  background-color: #7dcea0;
 }
 
 .Ninguno {

@@ -24,10 +24,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -882,8 +879,8 @@ log.info(controlVista);
     }
 
     @GetMapping(value = "/ia/periodos/managers", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity <Set<String>> getFechassManagers(@RequestParam Date fechaInicio,
-                                                    @RequestParam Date fechaFin) throws IntranetException {
+    ResponseEntity <LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
+                                                              @RequestParam Date fechaFin) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
@@ -894,7 +891,7 @@ log.info(controlVista);
         }
 
         try {
-            Set<String> fechas = imputacionesActividadService.getPeriodosManagers(fechaInicio, fechaFin);
+            LinkedHashSet<String> fechas = imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin);
             return new ResponseEntity<>(fechas, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

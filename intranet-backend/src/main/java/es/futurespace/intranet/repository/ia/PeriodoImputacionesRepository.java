@@ -266,12 +266,14 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                      @Param("fechaFin") Date fechaFin,
                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /**Consulta de todos los periodos dentro de un rango de fechas **/
+    /**Consulta de todos los periodos dentro de un rango de fechas y
+     * las devuelve ordenadas de menor a mayor
+     * @param fechaInicio fecha donde comienza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda**/
     @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio " +
             "AND ia.fechaFin <= :fechaFin ORDER BY ia.fechaInicio ")
     List<IaPeriodoImputaciones> getPeridoFechas(@Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin);
 
-    List<IaPeriodoImputaciones> findByFechaInicioBetweenOrderByFechaInicioDesc(Date fechaInicio, Date fechaFin);
 
 }

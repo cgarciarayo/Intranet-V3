@@ -1513,12 +1513,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    //// CONSULTA DE ESTADOS DE VALIDACIONES ///////
-    public List<ValidadorDTO> builderListValidators(List<IaPeriodoImputaciones> ias, Date fechaInicio, Date fechaFin) {
-
-        return null;
-    }
-
     /**
      * Consulta el estado de las validaciones de las IAs por managers
      *
@@ -1572,16 +1566,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 return listaManager;
 
     }
-    /** Método para devolver una lista de periodos en un rango determinado
+    /** Método para devolver una lista de periodos de validaciones en un rango determinado
      * @param fechaInicio fecha donde comienza la búsqueda
      * @param fechaFin fecha donde termina la búsqueda
      * @return una lista de string con los periodos**/
     @Override
-    public Set<String> getPeriodosManagers(Date fechaInicio, Date fechaFin) {
+    public LinkedHashSet<String> getPeriodosValidaciones(Date fechaInicio, Date fechaFin) {
 
-        Set<String> list = new HashSet<>();
+        LinkedHashSet<String> list = new LinkedHashSet<>();
 
-        List<IaPeriodoImputaciones> listaFechas = periodoImputacionesRepository.findByFechaInicioBetweenOrderByFechaInicioDesc(fechaInicio, fechaFin);
+        List<IaPeriodoImputaciones> listaFechas = periodoImputacionesRepository.getPeridoFechas(fechaInicio, fechaFin);
+
         for(IaPeriodoImputaciones fecha: listaFechas){
             String periodo = this.formatDate(fecha.getFechaInicio())+" - "+this.formatDate(fecha.getFechaFin());
             list.add(periodo);

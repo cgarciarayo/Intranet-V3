@@ -10,7 +10,7 @@ export const imputacionesActividadService = {
   exportIAsConsultaEmpleado,
   getStatusValidationsManagers,
   getStatusValidationsRT,
-  getPeriodosManagers,
+  getPeriodosValidations,
   getActivityAllocationRequestQueryAdmin,
   exportIAsConsultaAdmin,
   getActivityAllocationRequestQueryManager,
@@ -64,7 +64,7 @@ function getStatusValidationsRT(fechaInicio, fechaFin, idsRT) {
   })
 }
 
-function getPeriodosManagers(fechaInicio, fechaFin) {
+function getPeriodosValidations(fechaInicio, fechaFin) {
   return AXIOS({
     method: 'get',
     url: 'api/ia/periodos/managers',

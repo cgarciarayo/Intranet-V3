@@ -28,7 +28,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-
+    /**
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
@@ -43,7 +43,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
 
         //Map<String, List<ValidadorDTO>> contenido = (Map<String, List<ValidadorDTO>>) map.get("contenido");
-        List<ValidadorDTO> validadoresList = (List<ValidadorDTO>) map.get("contenido");
+
+        //List<ValidadorDTO> validadoresList = (List<ValidadorDTO>) map.get("contenido");
 
         Sheet sheet = workbook.createSheet("Consulta estado de validaciones"); // hoja de Excel
         Row row; // fila
@@ -123,8 +124,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 iColumn++;
             }
         }
-        /** ahora rellenamos las filas de managers **/
-        for(ValidadorDTO validador : validadoresList){
+        // ahora rellenamos las filas de managers
+         for(ValidadorDTO validador : validadoresList){
             iRow++;
             row = sheet.createRow(iRow);
             iColumn = 0;
@@ -144,7 +145,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             }
         }
 
-        for(ValidadorDTO validador : validadoresList){
+       // for(ValidadorDTO validador : validadoresList){
             //rol de RT
             CtRoles rt = new CtRoles();
             rt.setIdRol(5);
@@ -191,7 +192,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     }
 
                 }
-                    /** ahora rellenamos las filas de Responsable Técnico **/
+                    // ahora rellenamos las filas de Responsable Técnico
                 for(ProjectValidationStatusDTO projectos : validador.getProjectsStatus()) {
                     iRow++;
                     row = sheet.createRow(iRow);
@@ -237,10 +238,11 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         return backgroundStyle;
     }
 
-    /**Método para formatear las fechas **/
+    //Método para formatear las fechas
     private String formatDate(Date fecha){
         SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
         String result = formato.format(fecha);
         return result;
     }
+     **/}
 }
