@@ -315,6 +315,7 @@ const messages = {
   lRoles: 'Roles',
   lRoleValidador: 'VALIDADOR',
   lRoleFilter1: 'Responsable Técnico',
+  lRoleFilter1s: 'Responsables Técnicos',
   lRoleFilter2: 'Responsable Comercial',
   lRoleFilter3: 'Unidad de ejecución',
   lRoleFilter4: 'Todos',

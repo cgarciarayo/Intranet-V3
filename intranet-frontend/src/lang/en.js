@@ -300,6 +300,7 @@ const messages = {
   lRoles: 'Roles',
   lRoleValidador: 'VALIDATOR',
   lRoleFilter1: 'Technical Manager',
+  lRoleFilter1s: 'Technicals Managers',
   lRoleFilter2: 'Sales Manager',
   lRoleFilter3: 'Execution Unit',
   lRoleFilter4: 'All',

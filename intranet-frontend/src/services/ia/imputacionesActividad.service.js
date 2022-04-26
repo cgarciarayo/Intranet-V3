@@ -11,6 +11,9 @@ export const imputacionesActividadService = {
   exportIAsInformeProductividad,
   exportIAsConsultaEstado,
   getStatusValidations,
+  getStatusValidationsManagers,
+  getStatusValidationsRT,
+  getPeriodosValidations,
   getActivityAllocationRequestQueryAdmin,
   exportIAsConsultaAdmin,
   getActivityAllocationRequestQueryManager,
@@ -22,6 +25,7 @@ export const imputacionesActividadService = {
   exportIAsConsultaRT,
   getActivityAllocationRequestQueryRC,
   exportIAsConsultaRC,
+  exportIAsConsultaEstadoValidaciones,
   getActivityAllocationRequestQueryValidador,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
@@ -31,15 +35,45 @@ export const imputacionesActividadService = {
   validateIA
 }
 
-function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList) {
+function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
   return AXIOS({
     method: 'get',
-    url: '/api/ia/status/validations',
+    url: 'api/ia/status/validationsManagers',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idManager: idManagerList.toString(),
-      idRT: idRTList.toString()
+      idsManagers: idManagerList.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getStatusValidationsRT(fechaInicio, fechaFin, idsRT) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/ia/status/validationsRT',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsRT: idsRT.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getPeriodosValidations(fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/ia/periodos/managers',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
     },
     headers: {
       'Content-Type': 'application/json',
@@ -201,7 +235,24 @@ function exportIAsConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProye
       idProyectoList: idProyectoList,
       idUnidadEjecucionList: idUnidadEjecucionList,
     },
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
+function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, idRT) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/ia/consultas/estadoValidaciones/exportarInforme',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManagerList: idManager.toString(),
+      idRTList: idRT.toString(),
+    },
     responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',

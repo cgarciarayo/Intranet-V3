@@ -5,8 +5,7 @@ import java.util.Objects;
 
 public class PeriodoDTO {
 
-    private Date fechaInicio;
-    private Date fechaFin;
+    private String periodo;
     private String estado;
 
     /**contructor por defecto **/
@@ -14,27 +13,17 @@ public class PeriodoDTO {
 
     }
     /**contructor con parámetros **/
-    public PeriodoDTO(Date fechaInicio, Date fechaFin, String estado) {
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
+    public PeriodoDTO(String periodo, String estado) {
+        this.periodo = periodo;
         this.estado = estado;
     }
-
     /** getters y setters **/
-    public Date getFechaInicio() {
-        return fechaInicio;
+    public String getPeriodo() {
+        return periodo;
     }
 
-    public void setFechaInicio(Date fechaInicio) {
-        this.fechaInicio = fechaInicio;
-    }
-
-    public Date getFechaFin() {
-        return fechaFin;
-    }
-
-    public void setFechaFin(Date fechaFin) {
-        this.fechaFin = fechaFin;
+    public void setPeriodo(String periodo) {
+        this.periodo = periodo;
     }
 
     public String getEstado() {
@@ -44,27 +33,24 @@ public class PeriodoDTO {
     public void setEstado(String estado) {
         this.estado = estado;
     }
-
     /** equals and hashCode **/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PeriodoDTO that = (PeriodoDTO) o;
-        return Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(estado, that.estado);
+        return Objects.equals(periodo, that.periodo) && Objects.equals(estado, that.estado);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fechaInicio, fechaFin, estado);
+        return Objects.hash(periodo, estado);
     }
-
     /** toString**/
     @Override
     public String toString() {
         return "PeriodoDTO{" +
-                "fechaInicio=" + fechaInicio +
-                ", fechaFin=" + fechaFin +
+                "periodo='" + periodo + '\'' +
                 ", estado='" + estado + '\'' +
                 '}';
     }

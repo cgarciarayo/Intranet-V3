@@ -2,18 +2,19 @@ package es.futurespace.intranet.dto.ia;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
-public class ProjectValidationStatusDTO {
+public class ProyectoPeriodoDTO {
 
     private Integer codigo;
     private String nombre;
-    private List<PeriodoDTO> periodos;
+    Set<PeriodoDTO> periodos;
 
-    /**contructor por defecto **/
-    public ProjectValidationStatusDTO() {
+    /**Contructor por defecto **/
+    public ProyectoPeriodoDTO() {
     }
-    /**contructor con parámetros **/
-    public ProjectValidationStatusDTO(Integer codigo, String nombre, List<PeriodoDTO> periodos) {
+    /**Contructor con parámetros **/
+    public ProyectoPeriodoDTO(Integer codigo, String nombre, Set<PeriodoDTO> periodos) {
         this.codigo = codigo;
         this.nombre = nombre;
         this.periodos = periodos;
@@ -35,19 +36,19 @@ public class ProjectValidationStatusDTO {
         this.nombre = nombre;
     }
 
-    public List<PeriodoDTO> getPeriodos() {
+    public Set<PeriodoDTO> getPeriodos() {
         return periodos;
     }
 
-    public void setPeriodos(List<PeriodoDTO> periodos) {
+    public void setPeriodos(Set<PeriodoDTO> periodos) {
         this.periodos = periodos;
     }
-    /** equals and HashCode**/
+    /** Equals and HashCode**/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        ProjectValidationStatusDTO that = (ProjectValidationStatusDTO) o;
+        ProyectoPeriodoDTO that = (ProyectoPeriodoDTO) o;
         return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(periodos, that.periodos);
     }
 
@@ -55,10 +56,10 @@ public class ProjectValidationStatusDTO {
     public int hashCode() {
         return Objects.hash(codigo, nombre, periodos);
     }
-    /**toString **/
+    /** toString **/
     @Override
     public String toString() {
-        return "ProyectValidationStatusDTO{" +
+        return "ProyectoPeriodoDTO{" +
                 "codigo=" + codigo +
                 ", nombre='" + nombre + '\'' +
                 ", periodos=" + periodos +
