@@ -28,7 +28,6 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaInicio"
                     :value="formatearFecha(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
@@ -63,7 +62,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaFin"
+                    :value="formatearFecha(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -175,12 +174,12 @@
           </v-row>
         </v-card-title>
         <!-- tabla con los datos de los estados de managers -->
-        <v-container fluid v-if="finalManagers">
+        <v-container fluid v-if="finalManagers" >
           
           <h2>{{ $t("lManagers") }}</h2>
 
           <v-container fluid v-for="(manager,i) in this.listaFinalManagers" :key="i">
-            <v-card>
+            <v-card >
               <v-card-title>
                     <b>{{ manager.idCiaEmpleado+' - '+manager.nombre }}</b>
               </v-card-title>
@@ -206,8 +205,8 @@
                     </div>
                     <div v-else  >
                       <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
-                        
-                        {{ item[header.value] ? item[header.value].estado : "" }}
+                  
+                         {{ item[header.value] ? item[header.value].estado : "" }}
                       </v-chip>
                       
                     </div>
@@ -216,9 +215,10 @@
                </template>
                 
               </v-data-table>
-
             </v-card>
+            
           </v-container>
+
         </v-container>
 
         <!-- tabla con los datos de los estados de responsables tecnicos -->
@@ -408,8 +408,8 @@ export default {
       if (date) {
         let fecha = date.toString().split("-")
         return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
-
-      } else {
+      }
+      else {
         return ""
       }
     },
