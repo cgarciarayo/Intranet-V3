@@ -175,28 +175,6 @@ public class PrProyectos {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, java.util.Date fechaInicio, java.util.Date fechaFin, java.util.Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, ClClientes cliente, PrProyectos proPadre) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio != null ? new Date(fechaInicio.getTime()) : null;
-        this.fechaFin = fechaFin != null ? new Date(fechaFin.getTime()) : null;
-        this.fechaGarantia = fechaGarantia != null ? new Date(fechaGarantia.getTime()) : null;
-        this.lugar = lugar != null ? lugar : null;
-        this.observaciones = observaciones != null ? observaciones : null;
-        this.idTipoProyecto = idTipoProyecto;
-        this.idProyectoPadre = idProyectoPadre != null ? idProyectoPadre : null;
-        this.idCliente = idCliente;
-        this.idUnidadEjecucion = idUnidadEjecucion != null ? idUnidadEjecucion : null;
-        this.idCiaRT = idCiaRT;
-        this.idCiaRC = idCiaRC;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental != null ? idTipoGestorDocumental : null;
-        this.cliente = new ClClientes(cliente.getIdCliente(), cliente.getNombre());
-        this.proyectoPadre = proPadre != null ? new PrProyectos(proPadre.getIdProyecto(), proPadre.nombre) : null;
-
-    }
-
     public static PrProyectos getProjectLimited(PrProyectos proyecto) {
         Integer idProyectoAux = proyecto.getIdProyecto();
         String nombreAux = proyecto.getNombre();

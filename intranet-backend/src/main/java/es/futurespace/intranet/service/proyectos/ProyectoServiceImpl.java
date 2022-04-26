@@ -155,7 +155,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
         //Datos del proyecto
-        PrProyectos pr = proyectoRepository.findProyectoLimitedById(idProyecto);
+        PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
 
         List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
 
@@ -164,7 +164,9 @@ public class ProyectoServiceImpl implements ProyectoService {
                 empleadoLogged.getIdCiaEmpleado().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
 
 
-            proyectosDTO.setProyecto(new FichaProyectoDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(), pr.getFechaGarantia(), pr.getLugar(), pr.getObservaciones(), pr.getIdTipoProyecto(), pr.getIdProyectoPadre(), pr.getProyectoPadre().getNombre(), pr.getIdCliente(), pr.getCliente().getNombre(), pr.getIdUnidadEjecucion(), pr.getIdCiaRT(), pr.getIdCiaRC(), pr.getIdEstadoProyecto(), pr.getIdTipoDesarrollo(), pr.getIdTipoGestorDocumental()));
+            String nombreCliente = pr.getCliente() != null ? pr.getCliente().getNombre() : null;
+            String nombreProPadre = pr.getIdProyectoPadre() != null ? pr.getProyectoPadre().getNombre() : null;
+            proyectosDTO.setProyecto(new FichaProyectoDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(), pr.getFechaGarantia(), pr.getLugar(), pr.getObservaciones(), pr.getIdTipoProyecto(), pr.getIdProyectoPadre(), nombreProPadre, pr.getIdCliente(), nombreCliente, pr.getIdUnidadEjecucion(), pr.getIdCiaRT(), pr.getIdCiaRC(), pr.getIdEstadoProyecto(), pr.getIdTipoDesarrollo(), pr.getIdTipoGestorDocumental()));
 
             //Responsables y validadores
             List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto, usserLogged);
