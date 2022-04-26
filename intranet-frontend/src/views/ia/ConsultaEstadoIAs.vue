@@ -808,6 +808,7 @@ export default {
       };
       header.push(q);
       let inicio = new Date(this.fechaInicio);
+      inicio.setHours(8)
       let fin = new Date(this.fechaFin);
       while (fin.getTime() >= inicio.getTime()) {
         let dates = this.getPeriodoByDate(inicio);
