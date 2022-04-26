@@ -10,7 +10,6 @@ export const imputacionesActividadService = {
   exportIAsConsultaEmpleado,
   exportIAsInformeProductividad,
   exportIAsConsultaEstado,
-  getStatusValidations,
   getStatusValidationsManagers,
   getStatusValidationsRT,
   getPeriodosValidations,

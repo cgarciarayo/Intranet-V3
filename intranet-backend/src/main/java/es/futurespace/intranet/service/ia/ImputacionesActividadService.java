@@ -108,8 +108,9 @@ public interface ImputacionesActividadService {
 
     ModelAndView exportInformesProductividad(List<InformesProductividadDTO> informes, Date fechaInicio, Date fechaFin, boolean conActividad, HttpServletResponse response);
 
-    ModelAndView exportConsultaEstado(List<ConsultaEstadoDTO> consultaEstado, Date fechaInicio, Date fechaFin, Integer source, List<Integer> idsCiaEmpleados, List<String> nombreEmpleados, String estado, HttpServletResponse response);
-                                    String userLogged) throws IntranetException;
+    ModelAndView exportConsultaEstado(List<ConsultaEstadoDTO> consultaEstado, Date fechaInicio, Date fechaFin, Integer source,
+                                      List<Integer> idsCiaEmpleados, List<String> nombreEmpleados, String estado,
+                                      HttpServletResponse response) throws IntranetException;
 /**
     ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
                                            List<Integer> idManager, List<Integer> idRT,
