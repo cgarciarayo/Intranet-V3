@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
-import es.futurespace.intranet.dto.SelectorEmpleadosDTO;
-import es.futurespace.intranet.dto.SelectorManagersDTO;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;

@@ -838,13 +838,10 @@ export default {
             this.dialogProyectoSelector = false;
           } else {
             result.data.proyecto.idEstado = 2
+            item.idProyecto = this.idProyectoInput
           }
           this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
-        }
-        else {
-          item.idProyecto = this.idProyectoInput
-        }
       }, (reason) => {
         console.log(reason)
         gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
@@ -871,13 +868,10 @@ export default {
             this.dialogProyectoSelector = false;
           } else {
             result.data.proyecto.idEstado = 2
+            item.idProyecto = this.idProyectoInput
           }
           this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
-        }
-        else {
-          item.idProyecto = this.idProyectoInput
-        }
       }, (reason) => {
         console.log(reason)
         gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
