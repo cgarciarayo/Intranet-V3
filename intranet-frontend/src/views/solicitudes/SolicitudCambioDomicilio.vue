@@ -371,12 +371,8 @@ export default {
 
   methods: {
     getUserLogged() {
-      empleadosService.getUserLoggedIn()
-          .then((response) => {
-            this.idCiaEmpleado = response.data.idCiaEmpleado
-            this.getDomicilios()
-
-          })
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+      this.getDomicilios()
     },
 
     retrieveUbicaciones() {

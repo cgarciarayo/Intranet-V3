@@ -190,7 +190,7 @@
           <template v-slot:[`item.valorOferta`]="{ item}">
             {{ formatterEuro(item.valorOferta) }}
           </template>
-          
+
           <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
               {{ item.rentabilidadMinimaObjetivo + '%'}}
           </template>
@@ -481,21 +481,7 @@ export default {
     },
 
     getId(){
-      empleadosService.getUserLoggedIn()
-          .then((response) => {
-            this.idCiaEmpleado = response.data.idCiaEmpleado
-
-          }).catch((error) => {
-            console.log(error)
-          })
-      
-    },
-
-    getClientes() {
-      clientesService.getClientesByRT()
-        .then(response => {
-          this.clientes = response.data
-        })
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     }
   },
   computed: {

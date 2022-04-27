@@ -418,15 +418,7 @@ export default {
 
     getIdEmpleado(idCiaEmpleado) {
       if (idCiaEmpleado === -1) {
-        empleadosService
-          .getUserLoggedIn()
-          .then((response) => {
-            //console.log(this.idCiaEmpleado)
-            this.idCiaEmpleado = response.data.idCiaEmpleado;
-          })
-          .catch((error) => {
-            console.log(error);
-          });
+        this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       }
     },
 

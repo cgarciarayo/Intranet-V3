@@ -46,6 +46,7 @@
                   show-select
                   class="elevation-1"
                   return-object
+                  @update:page="this.getClientes"
               >
                 <!-- footer de la tabla-->
                 <template v-slot:[`footer.page-text`]="props">
@@ -173,15 +174,8 @@ export default {
       },
     },
 
-    pageOptions: {
-      handler() {
-        this.getClientes()
-      },
-      deep: true,
-    }
   },
-
-  mounted () {
+  mounted() {
     this.getClientes()
   }
 }

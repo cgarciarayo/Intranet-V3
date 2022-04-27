@@ -9,15 +9,9 @@
           title
           elevation="4"
         >
-          <v-card-title class="pb-0" v-for="(user, i) in user" :key="i">
-            {{ user.idCiaEmpleado }} -
-            {{
-              user.nombre +
-                " " +
-                user.primerApellido +
-                " " +
-                user.segundoApellido
-            }}
+          <v-card-title class="pb-0">
+            {{ this.user.idCiaEmpleado }} - {{ this.user.nombre }}
+            {{ this.user.primerApellido }} {{ this.user.segundoApellido }}
           </v-card-title>
           <v-card-title>
             <v-row class="mx-2">
@@ -243,7 +237,7 @@ export default {
       selectedEstadoIAsId: [],
       estadoIAs: [],
       estadosNecesarios: [],
-      user: [],
+      user: {},
     };
   },
   methods: {
@@ -270,23 +264,44 @@ export default {
         estadosIAs: this.selectedEstadoIAsId,
       };
 
-      imputacionesActividadService
-        .getIAsEmpleadosEstados(params)
-        .then((response) => {
-          this.itemsIAs = response.data;
-          this.itemsIAs.forEach((item) => {
-            item.controlVista = 1;
-            item.nombre =
-              this.user[0].nombre +
-              " " +
-              this.user[0].primerApellido +
-              " " +
-              this.user[0].segundoApellido;
+      if (params.fechaInicio != "" && params.fechaFin != "") {
+        imputacionesActividadService
+          .getIAsEmpleadosEstados(params)
+          .then((response) => {
+            this.itemsIAs = response.data;
+            this.itemsIAs.forEach((item) => {
+              item.controlVista = 1;
+              item.nombre =
+                this.user.nombre +
+                " " +
+                this.user.primerApellido +
+                " " +
+                this.user.segundoApellido;
+            });
+          })
+          .catch((error) => {
+            console.log(error);
           });
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      } else {
+        imputacionesActividadService
+          .getAllIAsEmpleadosEstados(params)
+          .then((response) => {
+            this.itemsIAs = response.data;
+            this.itemsIAs.forEach((item) => {
+              item.pageTitle = i18n.t('tIAsPasadas')
+              item.controlVista = 1;
+              item.nombre =
+                this.user.nombre +
+                " " +
+                this.user.primerApellido +
+                " " +
+                this.user.segundoApellido;
+            });
+          })
+          .catch((error) => {
+            console.log(error);
+          });
+      }
     },
     getEstadosIAs() {
       imputacionesActividadService
@@ -315,14 +330,7 @@ export default {
       return result;
     },
     getUserLoggedIn() {
-      empleadosService
-        .getUserLoggedIn()
-        .then((user) => {
-          this.user.push(user.data);
-        })
-        .catch((error) => {
-          console.log(error);
-        });
+      this.user = JSON.parse(this.$store.getters.user)
     },
   },
   computed: {

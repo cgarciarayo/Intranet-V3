@@ -212,13 +212,12 @@ export default {
 
   methods: {
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
-        this.checkRolUser()
-      })
+    let user = JSON.parse(this.$store.getters.user)
+    this.usserLoggedIn = user
+    this.rolesEmployee = user.roles
+    this.idCiaUsserLoggedIn = user.idCiaEmpleado
+    console.log(this.idCiaUsserLoggedIn)
+    this.checkRolUser()
     },
 
     checkRolUser() {

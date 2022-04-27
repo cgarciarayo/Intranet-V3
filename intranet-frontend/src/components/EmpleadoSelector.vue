@@ -259,13 +259,12 @@ export default {
           })
     },
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        this.checkRolUser()
-        this.getDataView()
-      })
+      let user = JSON.parse(this.$store.getters.user)
+      this.usserLoggedIn=user
+      this.rolesEmployee=user.roles
+      this.idCiaUsserLoggedIn=user.idCiaEmpleado
+      this.checkRolUser()
+      this.getDataView()
     },
     checkRolUser() {
       for (let i = 0; i < this.rolesEmployee.length; i++) {

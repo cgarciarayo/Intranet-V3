@@ -503,12 +503,11 @@ export default {
       }
     },
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.userLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idUserLoggedIn=response.data.idCiaEmpleado
-        this.checkRolUsser()
-      })
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedIn = user
+      this.rolesEmployee = user.roles
+      this.idUserLoggedIn = user.idCiaEmpleado
+      this.checkRolUsser()
     },
     checkRolUsser(){
       for (let i =0; i<this.rolesEmployee.length; i++){

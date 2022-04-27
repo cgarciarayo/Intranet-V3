@@ -715,28 +715,21 @@ export default {
 
     fetchUserVacationData(idCiaEmpleado) {
       if (idCiaEmpleado === -1){
-        empleadosService.getUserLoggedIn()
-            .then((response) => {
-              this.diasVacacionesPasado = response.data.diasVacacionesPasado
-              this.diasVacacionesPresente = response.data.diasVacacionesPresente
-              this.diasVacacionesSobreEsfuerzo = response.data.diasSobreesfuerzo
-              this.diasVacacionesTotal = response.data.diasVacacionesTotal
-              this.diasVacacionesPasadoTotal = response.data.diasVacacionesPasado
-              this.diasVacacionesPresenteTotal = response.data.diasVacacionesPresente
-              this.diasVacacionesSobreEsfuerzoTotal = response.data.diasSobreesfuerzo
-              this.diasVacacionesPasadoCaducan = !response.data.vacacionesPasadoNoCaducan
+        let user = JSON.parse(this.$store.getters.user)
+        this.diasVacacionesPasado = user.diasVacacionesPasado
+        this.diasVacacionesPresente = user.diasVacacionesPresente
+        this.diasVacacionesSobreEsfuerzo = user.diasSobreesfuerzo
+        this.diasVacacionesTotal = user.diasVacacionesTotal
+        this.diasVacacionesPasadoTotal = user.diasVacacionesPasado
+        this.diasVacacionesPresenteTotal = user.diasVacacionesPresente
+        this.diasVacacionesSobreEsfuerzoTotal = user.diasSobreesfuerzo
+        this.diasVacacionesPasadoCaducan = !user.vacacionesPasadoNoCaducan
 
-              if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
-                  this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
-                  || this.diasVacacionesTotal < 0 ){
-                gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
-              }
-
-            })
-            .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
+        if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
+            this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
+            || this.diasVacacionesTotal < 0 ){
+          gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+        }
       }
 
       else{

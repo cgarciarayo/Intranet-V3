@@ -1215,16 +1215,11 @@ export default {
   methods: {
 
     getUserLoggedInRolesAndIdCia(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.userLoggedInRoles = response.data.roles
-        this.userLoggedInIdCia = response.data.idCiaEmpleado
-        this.getUserRoles()
-        this.checkUserRoles()
-      })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedInRoles = user.roles
+      this.userLoggedInIdCia = user.idCiaEmpleado
+      this.getUserRoles()
+      this.checkUserRoles()
     },
 
     getUserRoles() {
@@ -1242,8 +1237,10 @@ export default {
 
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
-      this.proyectoDTO.proyecto.idCliente = cliente != null ? cliente.idCliente : null
-      this.proyectoDTO.proyecto.nombreCliente = cliente != null ? cliente.nombre : null
+      cliente != null ?
+          this.proyectoDTO.proyecto.cliente = cliente :
+          this.proyectoDTO.proyecto.cliente = null
+      this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
 
