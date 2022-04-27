@@ -147,7 +147,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     void updateEjecucionesByidProyectoAndidTipoCal(@Param("idProyecto") int idProyecto,
                                                    @Param("idTipocal") int idTipocal,
                                                    @Param("fMes") Date fMes,
-                                                   @Param("valor") BigDecimal valor,
+                                                   @Param("valor") Double valor,
                                                    @Param("idCiaUsuarioModi") int idUsumodi);
 
     @Query(value = "SELECT r.valor  " +

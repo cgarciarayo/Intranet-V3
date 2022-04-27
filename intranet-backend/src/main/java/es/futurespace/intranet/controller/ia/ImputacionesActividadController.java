@@ -944,9 +944,15 @@ public class ImputacionesActividadController {
         }
     }
 
+
     /**
-     * /** Consulta IAs empleado con estado
-     **/
+     * GET /api/ia/validacionDeImputaciones
+     * método para consultar las IAs pendientes de validar en un período
+     *
+     * @return - ResponseEntity con status 201 (Created),
+     * - ResponseEntity con status 400 (Bad Request),
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
     @GetMapping(value = "/ia/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                        @RequestParam java.sql.Date fechaFin) throws IntranetException {
@@ -973,7 +979,7 @@ public class ImputacionesActividadController {
 
     /**
      * POST /api/ia/validarImputacion
-     * metodo para actualizar el estado de una imputacion a proyecto a validada
+     * método para actualizar el estado de una imputacion a proyecto a validada o rechazada
      *
      * @return - ResponseEntity con status 201 (Created),
      * - ResponseEntity con status 400 (Bad Request),

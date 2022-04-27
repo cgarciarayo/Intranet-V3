@@ -1085,7 +1085,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         // Reiniciamos los valores de la tabla por defecto
         for(Integer idTipoCal: idsTipoCalToReset) {
             if (ejecucionesRepository.ejecucionesCount(idProyecto, idTipoCal, mes) > 0) {
-                ejecucionesRepository.updateEjecucionesByidProyectoAndidTipoCal(idProyecto, idTipoCal, mes, new BigDecimal(0), 0);
+                ejecucionesRepository.updateEjecucionesByidProyectoAndidTipoCal(idProyecto, idTipoCal, mes, (double) 0, 0);
             }
             else{
                 ejecucion.setIdProyecto(idProyecto);
@@ -1474,7 +1474,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     else {
                         idTipocal = 4;
                     }
-                    if (ejecucionesRepository.ejecucionesCount(idProyectoImputacion, idTipocal, mes) <= 0) {
+                    boolean ejecucionesCount = ejecucionesRepository.ejecucionesCount(idProyectoImputacion, idTipocal, mes) <= 0;
+                    if (ejecucionesCount) {
                         try{
                             RtEjecuciones ejecucion = new RtEjecuciones();
                             ejecucion.setIdProyecto(idProyectoImputacion);
@@ -1482,6 +1483,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             ejecucion.setMes(mes);
                             ejecucion.setValor(valorIA);
                             ejecucion.setIdCiaUsuarioAlta(idCiaSistema);
+
+                            log.info(ejecucion);
 
                             ejecucionesRepository.save(ejecucion);
                         } catch(Exception e){
@@ -1492,8 +1495,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     } else {
                         BigDecimal valorAux = ejecucionesRepository.findValorByidProyectoAndidTipoCal(idProyectoImputacion, idTipocal, mes);
                         valorAux = valorAux.add(BigDecimal.valueOf(valorIA));
+                        Double valorAuxDouble = Double.parseDouble(valorAux.toString());
                         try{
-                            ejecucionesRepository.updateEjecucionesByidProyectoAndidTipoCal(idProyectoImputacion, idTipocal, mes, valorAux, idCiaSistema);
+                            ejecucionesRepository.updateEjecucionesByidProyectoAndidTipoCal(idProyectoImputacion, idTipocal, mes, valorAuxDouble, idCiaSistema);
                         } catch(Exception e){
                             log.error("[{}] Error al hacer update de la IA [{}]", IA_CRON, ias.indexOf(ia));
                             logError.error("[{}] [{}]", IA_CRON, Utilities.printStackTrace(e));
