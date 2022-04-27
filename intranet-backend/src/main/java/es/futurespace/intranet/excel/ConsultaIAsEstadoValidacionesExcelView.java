@@ -12,10 +12,7 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
@@ -28,7 +25,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-    /**
+
+        /** creamos los estilos **/
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
@@ -40,17 +38,14 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         CellStyle headers = workbook.createCellStyle();
         headers.setFont(headersBold);
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-
-        //Map<String, List<ValidadorDTO>> contenido = (Map<String, List<ValidadorDTO>>) map.get("contenido");
-
-        //List<ValidadorDTO> validadoresList = (List<ValidadorDTO>) map.get("contenido");
-
-        Sheet sheet = workbook.createSheet("Consulta estado de validaciones"); // hoja de Excel
-        Row row; // fila
+        List<EstadoValidacionManagerDTO> managerList = (List<EstadoValidacionManagerDTO>) map.get("listaManagers");
+        List<EstadoValidacionRTDTO> rtList = (List<EstadoValidacionRTDTO>) map.get("listaRTs");
 
         String fechaInicio = (String) map.get("fechaInicio");
         String fechaFin = (String) map.get("fechaFin");
+
+        Sheet sheet = workbook.createSheet("Consulta estado de validaciones"); // hoja de Excel
+        Row row; // fila
 
         int iRow = 0; // nº de fila
         int iColumn = 0;  // nº de columna
@@ -75,7 +70,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellFFin.setCellValue(fechaFin);
 
         // Leyenda
-        iRow = iRow + 2;
+        iRow++;
         row = sheet.createRow(iRow);
         Cell cellCEstados = row.createCell(iColumn);
         cellCEstados.setCellValue("Leyenda");
@@ -90,7 +85,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
 
-
+                ////////////////////// TABLA MANAGERS  /////////////////////////
         // título manager
         iRow = iRow + 2;
         row = sheet.createRow(iRow);
@@ -98,128 +93,147 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellManagers.setCellValue("MANAGERS");
         cellManagers.setCellStyle(headers);
 
-        ////////////////////////////// CABECERAS DE LA TABLA  DE MANAGERS /////////////////////
+        iRow++;
+        /** comprobamos que la lista tenga datos antes de imprimirlos **/
+        if(managerList.size() > 0){
+            //cabeceras
+            for(EstadoValidacionManagerDTO manager : managerList){
+                iRow++;
+                row = sheet.createRow(iRow);
+                iColumn = 0;
+                // Código y nombre de manager
+                Cell cellManager = row.createCell(iColumn);
+                cellManager.setCellValue(manager.getIdCiaEmpleado()+" - "+manager.getNombre());
+                cellManager.setCellStyle(headerCellStyle);
+                //cabecera de la tabla empleados de manager
+                iRow++;
+                row = sheet.createRow(iRow);
+                iColumn = 0;
+                Cell cellCodigoEmp = row.createCell(iColumn);
+                cellCodigoEmp.setCellValue("Empleado(s)");
+                cellCodigoEmp.setCellStyle(headers);
+                /**
+                iColumn++;
+                Cell cellNombreEmp = row.createCell(iColumn);
+                cellNombreEmp.setCellValue("Nombre");
+                cellNombreEmp.setCellStyle(headers);
+                **/
+                List<EmpleadoPeriodoDTO> empleados = manager.getEmpleados();
+                for(EmpleadoPeriodoDTO empleado : empleados){
+                    iRow++;
+                    row = sheet.createRow(iRow);
+                    iColumn = 0;
+                    //Código y nombre empleado
+                    Cell cellEmpleado = row.createCell(iColumn);
+                    cellEmpleado.setCellValue(empleado.getIdCiaEmpleado()+" - "+empleado.getNombre());
+                    //rellenamos las  fechas
+                    List<PeriodoDTO> periodos = empleado.getPeriodos();
+
+                    for (PeriodoDTO periodo : periodos){
+                        iColumn++;
+                        Cell cellPeriodo = row.createCell(iColumn);
+                        cellPeriodo.setCellValue(periodo.getPeriodo());
+                        cellPeriodo.setCellStyle(headers);
+                    }
+                    //rellenamos los estados de los periodos
+                    iRow++;
+                    row = sheet.createRow(iRow);
+                    iColumn = 1;
+                    for (PeriodoDTO periodo : periodos){
+                        Cell cellEstadoPeriodo = row.createCell(iColumn++);
+                        cellEstadoPeriodo.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
+                        cellEstadoPeriodo.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
+                    }
+                }
+
+
+            }
+
+        }else{
+            /**Si está vacia la lista imprimimos un msj indicandolo **/
+            iRow++;
+            row = sheet.createRow(iRow);
+            iColumn = 0;
+
+            Cell cellListaVacia = row.createCell(iColumn);
+            cellListaVacia.setCellValue("NO HAY DATOS PARA MANAGERS EN EL PERIODO SELECCIONADO");
+            cellListaVacia.setCellStyle(headers);
+        }
+
+        iRow = iRow+2;
+                ////////////////////// TABLA RESPONSABLES TÉCNICOS  /////////////////////////
         iRow++;
         row = sheet.createRow(iRow);
         iColumn = 0;
 
-        // Código empleado
-        Cell cellCIdProyecto = row.createCell(iColumn);
-        cellCIdProyecto.setCellValue("Código");
-        cellCIdProyecto.setCellStyle(headerCellStyle);
+        Cell cellRTs = row.createCell(iColumn);
+        cellRTs.setCellValue("RESPONSABLES TÉCNICOS");
+        cellRTs.setCellStyle(headers);
 
-        // Nombre empleado
-        iColumn++;
-        Cell cellCProyecto = row.createCell(iColumn);
-        cellCProyecto.setCellValue("Empleado");
-        cellCProyecto.setCellStyle(headerCellStyle);
+        iRow++;
 
-        //Fechas
-        iColumn++;
-        for(ValidadorDTO validador : validadoresList){
-            for(PeriodoDTO periodo : validador.getPeriodo()){
-                Cell cellF = row.createCell(iColumn);
-                //cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
-                cellF.setCellStyle(headerCellStyle);
-                iColumn++;
-            }
-        }
-        // ahora rellenamos las filas de managers
-         for(ValidadorDTO validador : validadoresList){
-            iRow++;
-            row = sheet.createRow(iRow);
-            iColumn = 0;
-            //Código
-            Cell cellCodigo = row.createCell(iColumn);
-            cellCodigo.setCellValue(validador.getCodEmp());
-            //Empleado
-            iColumn++;
-            Cell cellEmpleado = row.createCell(iColumn);
-            cellEmpleado.setCellValue(validador.getNombre());
+        if(rtList.size() > 0){
 
-            for(PeriodoDTO periodo : validador.getPeriodo()){
-                iColumn++;
-                Cell cellEstado = row.createCell(iColumn);
-                cellEstado.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
-                cellEstado.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
-            }
-        }
-
-       // for(ValidadorDTO validador : validadoresList){
-            //rol de RT
-            CtRoles rt = new CtRoles();
-            rt.setIdRol(5);
-            rt.setNombre("ROLE_JEFE_PROYECTO");
-
-            if(validador.getRol().contains(rt)){
-
-                // título Responsables Técnicos
-                iRow = iRow + 3;
-                iColumn = 0;
+            for(EstadoValidacionRTDTO rt : rtList){
+                iRow++;
                 row = sheet.createRow(iRow);
+                iColumn = 0;
+
                 Cell cellRT = row.createCell(iColumn);
-                cellRT.setCellValue("RESPONSABLES TÉNICOS");
-                cellRT.setCellStyle(headers);
+                cellRT.setCellValue(rt.getIdCiaEmpleado()+" - "+rt.getNombre());
+                cellRT.setCellStyle(headerCellStyle);
 
-                ////////////////////////////// CABECERAS DE LA TABLA  DE RESPONSABLES TÉCNICOS /////////////////////
-                //Periodos
-                iRow++;
-                row = sheet.createRow(iRow);
-                iColumn = 1;
-
-                Cell cellPeriodo = row.createCell(iColumn);
-                cellPeriodo.setCellValue("Periodos");
-                cellPeriodo.setCellStyle(headerCellStyle);
-
-                // Proyecto
                 iRow++;
                 row = sheet.createRow(iRow);
                 iColumn = 0;
+                Cell cellCodigoEmp = row.createCell(iColumn);
+                cellCodigoEmp.setCellValue("Proyecto(s)");
+                cellCodigoEmp.setCellStyle(headers);
 
-                Cell cellProyecto = row.createCell(iColumn);
-                cellProyecto.setCellValue("Proyecto");
-                cellProyecto.setCellStyle(headerCellStyle);
-
-                // Fechas
-                iColumn++;
-                for(ProjectValidationStatusDTO projectos : validador.getProjectsStatus()){
-
-                    for(PeriodoDTO periodo : projectos.getPeriodos()){
-                        Cell cellF = row.createCell(iColumn);
-                        //cellF.setCellValue(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
-                        cellF.setCellStyle(headerCellStyle);
-                        iColumn++;
-                    }
-
-                }
-                    // ahora rellenamos las filas de Responsable Técnico
-                for(ProjectValidationStatusDTO projectos : validador.getProjectsStatus()) {
+                List<ProyectoPeriodoDTO> proyectos = rt.getProyectos();
+                for(ProyectoPeriodoDTO proyecto : proyectos ){
                     iRow++;
                     row = sheet.createRow(iRow);
                     iColumn = 0;
 
-                    //Proyecto
-                    Cell cellProject = row.createCell(iColumn);
-                    cellProject.setCellValue(projectos.getCodigo() + " - " + projectos.getNombre());
+                    Cell cellPro = row.createCell(iColumn);
+                    cellPro.setCellValue(proyecto.getCodigo()+" - "+proyecto.getNombre());
 
-                    //Estados de periodos
-                    for (PeriodoDTO periodo : projectos.getPeriodos()) {
+                    Set<PeriodoDTO> periodos = proyecto.getPeriodos();
+                    for(PeriodoDTO periodo : periodos){
                         iColumn++;
-                        Cell cellEstado = row.createCell(iColumn);
-                        cellEstado.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
-                        cellEstado.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
+                        Cell cellFechasPro = row.createCell(iColumn);
+                        cellFechasPro.setCellValue(periodo.getPeriodo());
+                        cellFechasPro.setCellStyle(headers);
+                    }
+                    iRow++;
+                    row = sheet.createRow(iRow);
+                    iColumn = 1;
+
+                    for(PeriodoDTO periodo : periodos){
+                        Cell cellEstadoPro = row.createCell(iColumn++);
+                        cellEstadoPro.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente");
+                        cellEstadoPro.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : "Pendiente", workbook));
+
                     }
 
                 }
-
+                iRow++;
             }
+        }else{
+            /**Si está vacia la lista imprimimos un msj indicandolo **/
+            iRow++;
+            row = sheet.createRow(iRow);
+            iColumn = 0;
+
+            Cell cellListaVacia = row.createCell(iColumn);
+            cellListaVacia.setCellValue("NO HAY DATOS PARA RESPONSABLES TÉNCICOS EN EL PERIODO SELECCIONADO");
+            cellListaVacia.setCellStyle(headers);
+
         }
 
 
-
-
     }
-
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
@@ -236,13 +250,5 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 break;
         }
         return backgroundStyle;
+        }
     }
-
-    //Método para formatear las fechas
-    private String formatDate(Date fecha){
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
-        String result = formato.format(fecha);
-        return result;
-    }
-     **/}
-}

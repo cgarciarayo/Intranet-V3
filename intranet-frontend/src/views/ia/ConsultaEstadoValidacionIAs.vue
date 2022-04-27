@@ -203,12 +203,9 @@
                     <div v-else-if="header.value === 'nombre'">
                       {{ item.nombre }}
                     </div>
-                    <div v-else  >
-                      <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
-                  
-                         {{ item[header.value] ? item[header.value].estado : "" }}
-                      </v-chip>
-                      
+                    <div v-else  :class="item[header.value]  ? item[header.value].estado : 'Ninguno'">
+                    
+                         {{ item[header.value] ? item[header.value].estado : "" }} 
                     </div>
                   </td>
                 </tr>

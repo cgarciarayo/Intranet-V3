@@ -1993,11 +1993,29 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
-    /** Exportacion excel de los estado de las validaciones
+    /** Exportacion excel de los estado de las validaciones de RT y managers**/
     @Override
     public ModelAndView getStatusValidationsExcel(Date fechaInicio, Date fechaFin,
                                                   List<Integer> idManager, List<Integer> idRT,
                                                   HttpServletResponse response, String userLogged) throws IntranetException {
+
+        //check de permisos de administrador
+        this.checkAdminPermissions();
+        List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin,idManager);
+        List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
+
+        String fechaIni = this.formatDate(fechaInicio);
+        String fechaF = this.formatDate(fechaFin);
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put("listaManagers", managerList);
+        mapaAuxiliar.put("listaRTs", rtList);
+        mapaAuxiliar.put("fechaInicio",fechaIni);
+        mapaAuxiliar.put("fechaFin", fechaF);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + ".xlsx\"");
+
+        return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
+    /**
         //check de permisos de administrador
         this.checkAdminPermissions();
         List<ValidadorDTO> result = getValidations(fechaInicio, fechaFin, idManager, idRT);
@@ -2010,8 +2028,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaInicio.toString() + "-" + fechaFin.toString() + ".xlsx\"");
 
         return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
+    **/
+
+
     }
-     **/
+
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
