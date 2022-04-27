@@ -810,7 +810,7 @@ export default {
       let inicio = new Date(this.fechaInicio);
       inicio.setHours(8)
       let fin = new Date(this.fechaFin);
-      while (fin.getTime() >= inicio.getTime()) {
+      while ((fin.getTime() >= inicio.getTime())) {
         let dates = this.getPeriodoByDate(inicio);
         let lunes = new Date(dates[0]);
         let domingo = new Date(dates[6]);
@@ -832,7 +832,11 @@ export default {
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
       }
-      if (inicio.getDay() > fin.getDay()) {
+      let dayFin = fin.getDay()
+      if (dayFin === 0) {
+        dayFin = 7
+      }
+      if (inicio.getDay() >= dayFin || inicio.getDay() === 0) {
         let dates = this.getPeriodoByDate(inicio);
         let lunes = new Date(dates[0]);
         let domingo = new Date(dates[6]);
