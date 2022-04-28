@@ -1,5 +1,5 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0" color="background2">
+  <v-card class="my-6 rounded-xl mr-4" elevation="4" tile :loading="this.futureBites.length === 0" color="background2">
     <v-row>
       <v-col>
         <h2 class="pl-6 py-3">

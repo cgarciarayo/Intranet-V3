@@ -1,6 +1,6 @@
 <template>
   <v-card
-      class="my-6"
+      class="my-6 rounded-xl mr-4"
       max-width="auto"
       max-height="auto"
       elevation="4"

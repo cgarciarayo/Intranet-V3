@@ -1,5 +1,5 @@
 <template>
-  <div class="mx-6">
+  <div class="mx-6 rounded-xl mr-4">
     <v-row>
       <v-col cols="auto">
         <h2 class="pl-6 py-3">
