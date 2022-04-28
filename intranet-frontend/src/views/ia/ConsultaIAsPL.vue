@@ -9,7 +9,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
+      <v-card class="ma-5 card-consultas" tile elevation="4" >
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
@@ -677,7 +677,6 @@ export default {
 <style scoped>
 
 .fluid-table table  thead tr th:nth-of-type(1) {
-
   position: sticky;
   left: 0;
 }
@@ -701,43 +700,43 @@ export default {
 
 
 .fluid_table_dark td.headcol:nth-of-type(1) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 0;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(2) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 100px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(3) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 320px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(4) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 540px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(5) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 760px;
 }
 
 .fluid_table_dark tr.totalcol td:nth-of-type(1) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 0px;
 }
 
 .fluid_table_dark tr.totalcol td:nth-of-type(2) {
-  background-color: #3B6978;
+  background-color: #204051;
   position: sticky;
   left: 760px;
 }
@@ -780,4 +779,6 @@ export default {
   position: sticky;
   left: 760px;
 }
+
+
 </style>

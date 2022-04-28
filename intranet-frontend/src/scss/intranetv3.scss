@@ -402,6 +402,47 @@ status*/
   box-shadow: none !important;
 }
 
+//Clase para tablas consulta IAS
+
+.class-tables__cell{
+  text-align: center;
+  margin-top: 7px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  th {
+    padding: 0 8px !important;
+  }
+  font-size: 14px !important;
+
+}
+.header-size{
+  span{
+    font-size: 14px !important;
+  }
+}
+.headerDark{
+  background-color: $backgroundDark2 !important;
+}
+.headerLight{
+  background-color: $backgroundLight2 !important;
+}
+
+//Tabla web de consulta IAS
+.class-tables{
+  @media (max-width: 1300px) {
+    display: none;
+  }
+}
+
+//Tabla responsiva de consulta IAS
+.class-tables-responsive{
+  display: none;
+  @media (max-width: 1300px) {
+    display: block;
+  }
+}
+
+
 //Boton por defecto global
 .v-btn:not(.v-btn--round).v-size--default {
   height: 32px;
@@ -602,10 +643,10 @@ status*/
   &::-webkit-scrollbar {
     background-color: $backgroundLight1;
     border-radius: 20px;
-    width: 12px;
+    width: 8px;
   }
   &::-webkit-scrollbar-thumb {
-    background-color: $primaryColor;
+    background-color: #026FC1;
     border-radius: 30px;
   }
 }
@@ -614,29 +655,84 @@ status*/
   overflow-x: hidden;
   height: 100%;
   &::-webkit-scrollbar {
-    background-color: $backgroundLight2;
+    background-color: $backgroundDark2;
     border-radius: 20px;
-    width: 12px;
+    width: 8px;
   }
   &::-webkit-scrollbar-thumb {
-    background-color: $primaryColor;
+    background-color: #FFFFFFB3;
     border-radius: 30px;
   }
 }
 
-.scrollBarHorizontal{
+//ScrollBarHorizontal1 es el scroll de la tabla formato web
+.scrollBarHorizontal1_dark{
   .v-data-table__wrapper{
     overflow-y: hidden;
     overflow-x: scroll;
     height: 100%;
     &::-webkit-scrollbar {
-      background-color: $backgroundLight2;
-      border-radius: 20px;
+      background-color: $backgroundDark3;
+      border-radius: 0px;
       width: 12px;
+      height: 8px;
     }
     &::-webkit-scrollbar-thumb {
-      background-color: $primaryColor;
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+.scrollBarHorizontal1_light{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      width: 12px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+
+//Scroll bar clases para las tablas responsivas de consulta IAS
+.scrollBarHorizontal2_dark{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: $backgroundDark3;
+      border-radius: 0px;
+      height: 7px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
       border-radius: 30px;
+    }
+  }
+}
+
+.scrollBarHorizontal2_light{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      height: 7px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 30px;
+
     }
   }
 }
@@ -644,7 +740,6 @@ status*/
 .rightShadow {
   box-shadow: 3px 0 10px 8px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12)!important;
 }
-
 
 .menuMovil {
   display: none;
@@ -665,14 +760,7 @@ status*/
 }
 
 
-
-
-
-
-
-
-
-
+// Media Query para los elementos que tienen que ocultarse o mostrarse para el formato responsivo
 @media (max-width: 960px) {
   .menuMovil {
     display: block;
@@ -685,12 +773,6 @@ status*/
     display:block
 
   }
-
-
-
-
-
-
   .logOut{
     display: none;
   }
@@ -708,6 +790,8 @@ status*/
   }
 
 }
+
+
 
 
 

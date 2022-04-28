@@ -679,27 +679,26 @@ export default {
 </script>
 <style scoped>
 .fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
   position: sticky;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }

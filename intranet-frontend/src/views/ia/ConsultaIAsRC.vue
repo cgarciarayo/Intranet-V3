@@ -215,7 +215,8 @@
     </v-form>
 
     <v-card
-      class="ma-5 card-consultas"
+      class="ma-5 card-consultas class-tables"
+      style="padding-bottom: 12px !important;"
       tile
       elevation="4"
       v-for="(value, key, index) in this.empleadosImputaciones"
@@ -265,7 +266,8 @@
           v-if="dateSelected"
           :headers="headersFinal"
           :items="value"
-          class="fluid-table"
+           class="fluid-table"
+          :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
 
 
         >
@@ -273,27 +275,27 @@
             <tr v-for="item in items" :key="item.index">
               <td
                 v-for="header in headersFinal"
-                class="text-center headcol"
+                class=" headcol centrar_texto pt-7"
                 :key="header.index"
               >
-                <div v-if="header.value === 'idProyecto'">
+                <div v-if="header.value === 'idProyecto'" class="pl-4">
                   {{ item.idProyecto }}
                 </div>
-                <div v-else-if="header.value === 'empleados'">
+                <div v-else-if="header.value === 'empleados'" class="pl-4">
                   {{ item.empleados.nombre }}
                   {{ item.empleados.primerApellido }}
                   {{ item.empleados.segundoApellido }}
                 </div>
-                <div v-else-if="header.value === 'unidadEjecucion'">
+                <div v-else-if="header.value === 'unidadEjecucion'" class="pl-4">
                   {{ item.unidadEjecucion }}
                 </div>
-                <div v-else-if="header.value === 'actividad'">
+                <div v-else-if="header.value === 'actividad'" class="pl-4">
                   {{ item.empleados.actividad }}
                 </div>
-                <div v-else-if="header.value === 'total'">
+                <div v-else-if="header.value === 'total'" class="pl-4">
                   {{ item.empleados.horasTotales }}
                 </div>
-                <div
+                <div style="text-align: center"
                   v-else-if="
                     item.empleados.fechaImputacion.includes(header.value)
                   "
@@ -311,14 +313,14 @@
                     ].key
                   }}
                 </div>
-                <div v-else>
+                <div style="text-align: center" v-else>
                   0
                 </div>
               </td>
             </tr>
-            <tr class="text-center header totalcol">
-              <td colspan="4">
-               <b>{{ $t('lTotalHoursCalculated')}}</b>
+            <tr class="header totalcol ">
+              <td colspan="4" class="text-center pt-7">
+               <b class="pl-4">{{ $t('lTotalHoursCalculated')}}</b>
               </td>
               <td
                 v-for="(header, i) in headersFinal.slice(
@@ -326,17 +328,17 @@
                   headersFinal.length
                 )"
                 :key="i"
-                class="Diferencia"
+                class="Diferencia pt-7"
               >
-                <div v-if="header.value === 'total'">
+                <div v-if="header.value === 'total'" class="pl-4">
                   {{ total[index]["total"] }}
                 </div>
-                <div
+                <div style="text-align: center"
                   v-else-if="Object.keys(total[index]).includes(header.value)"
                 >
                   {{ total[index][header.value] }}
                 </div>
-                <div v-else>
+                <div style="text-align: center" v-else>
                   0
                 </div>
               </td>
@@ -345,54 +347,97 @@
         </v-data-table>
 
     </v-card>
+
+    <v-card
+        class="ma-5 class-tables-responsive"
+        tile
+        elevation="4"
+        v-for="(value, key) in this.empleadosImputaciones"
+        :key="value.index">
+
+      <v-card-title>
+        {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
+        {{ value[0].cliente }}
+      </v-card-title>
+      <v-card-subtitle>
+        <!-- Leyendas de tipos de estado de imputaciones -->
+        <v-row>
+          <v-col align="end">
+            {{ $t("lDifferentCalculatedHours") }}
+            <span
+                style="background-color:#C44437; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col align="end">
+            {{ $t("lModificada") }}
+            <span
+                style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col align="end">
+            {{ $t("lCompletada") }}
+            <span
+                style="background-color:#2874A6; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col align="end">
+            {{ $t("lRejected") }}
+            <span
+                style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col align="end">
+            {{ $t("lValidated") }}
+            <span
+                style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+        </v-row>
+      </v-card-subtitle>
+
+
     <v-container fluid>
       <v-data-table
+
           :headers="headers"
           :items="itemsTable"
           :expanded="expanded"
+
           item-key="empleados"
           show-expand
           class="elevation-1"
           @click:row="clicked"
-          mobile-breakpoint="600"
+          mobile-breakpoint="830"
+          @item-expanded="onExpand"
       >
 
-        <template v-slot:expanded-item="{headers,items}" >
+        <template v-slot:expanded-item="{headers, item}" >
 
-          <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6">
+          <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
 
-              <v-data-table
-                  :headers="headersFinal.slice(5)"
-                  :items="items"
-                  hide-default-footer
-                  mobile-breakpoint="0"
-                  class="mt-3 mb-3 pl-n6 pr-n6"
-              >
-                <template v-slot:body="{ items, headers }">
-                    <td
-                        v-for="header in headers"
-                        :key="header.index"
-                        class="text-center"
-                    >
+            <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
+              <v-data-table-header
+                  class="header-size"
+                  :class="{headerDark: isDark ,headerLight: !isDark}"
+              :headers="headersFinal.slice(5)">
+              </v-data-table-header>
 
-
-                   0
+              <td v-for="(i) in Object.values(item).slice(5)" :key="i.index" class="class-tables__cell"
+                  :class="[estadoImputaciones[i.state], isDark? {row_dark} : {row_light}]">{{i.horas}}</td>
+            </v-simple-table>
 
 
 
-                    </td>
 
 
-                </template>
-
-
-              </v-data-table>
 
           </td>
+
         </template>
 
       </v-data-table>
     </v-container>
+    </v-card>
 
   </div>
 </template>
@@ -429,16 +474,18 @@ export default {
           sortable: false,
           value: 'idProyecto',
         },
-        { text: 'Empleado', value: 'empleados' },
-        { text: 'Unidad de ejecución', value: 'unidadEjecucion' },
-        { text: 'Actividad', value: 'actividad' },
-        { text: 'Total', value: 'total' },
-        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
+        { text: 'Empleado', value: 'empleados' , sortable: false},
+        { text: 'Unidad de ejecución', value: 'unidadEjecucion', sortable: false },
+        { text: 'Actividad', value: 'actividad', sortable: false },
+        { text: 'Total', value: 'total',sortable: false },
+        { text: '', value: 'data-table-expand', sortable: false, filterable: false }
       ],
 
       itemsTable: [],
       expanded: [],
       dataImputaciones:[],
+      dataImputacionesAuxiliar:[],
+      selected: false,
 
 
 
@@ -486,7 +533,7 @@ export default {
       executionUnitDisabled: false,
 
       estadoImputaciones: [
-        "white",
+        "background2",
         "blue-grey lighten-4",
         "blue darken-4",
         "green accent-2",
@@ -631,15 +678,17 @@ export default {
                 : suma[fecha] + imp.empleados.horasImputadas[indexFecha].key;
             });
             suma["total"] = isNaN(suma["total"])
-              ? imp.empleados.horasTotales
+              ? imp.empleados.horasTotales.toFixed(2)
               : suma["total"] + imp.empleados.horasTotales;
           });
           pro[index] = suma;
         }
       });
+
+
+      this.total = this.total["total"]
       this.total = pro;
-      console.log(pro);
-      console.log(this.total);
+
     },
 
     confirmExport() {
@@ -702,10 +751,12 @@ export default {
       let lengthObject = Object.keys(data).length
       let array = Object.values(data)
 
+
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
 
-          let horas = []
+          const imputaciones=[]
+          const imputacionesAuxiliar=[]
 
         let object = {
           idProyecto: array[i][j].idProyecto,
@@ -715,23 +766,61 @@ export default {
           unidadEjecucion: array[i][j].unidadEjecucion,
           actividad: array[i][j].empleados.actividad,
           total: array[i][j].empleados.horasTotales,
-          fechaImputacion: array[i][j].empleados.fechaImputacion,
-          horasImputadas: array[i][j].empleados.horasImputadas
         }
 
+        let headerFechas = this.headersFinal.slice(5)
 
 
-        console.log(object)
-        this.itemsTable.push(object)
+        headerFechas.forEach( function (fecha){
 
-          let objectHoras = {
-            fechaImputacion: array[i][j].empleados.fechaImputacion,
-            horasImputadas: array[i][j].empleados.horasImputadas
+
+
+          //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
+
+
+          if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
+
+            const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
+
+            const hora = array[i][j].empleados.horasImputadas[index].key
+            const estado = array[i][j].empleados.horasImputadas[index].value
+            const day = fecha.value
+
+            const imputacion = {[day]: hora}
+            const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
+
+            object[[day]] = {horas: hora, state: estado}
+
+            console.log(imputacionAuxiliar)
+            imputacionesAuxiliar.push(imputacionAuxiliar)
+            imputaciones.push(imputacion)
+
+
+          }else{
+
+            const day = fecha.value
+
+            const imputacion = {[day]: 0}
+
+            const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
+            imputacionesAuxiliar.push(imputacionAuxiliar)
+            object[[day]] = {horas: 0, state: 0}
+            imputaciones.push(imputacion)
+
+
           }
-          this.dataImputaciones.push(objectHoras)
+
+
+
+
+
+        })
+          this.dataImputaciones.push(imputaciones)
+        this.itemsTable.push(object)
+          this.dataImputacionesAuxiliar.push(imputacionesAuxiliar)
         }
       }
-      console.log(this.itemsTable)
+
 
     },
     objectoDeplegable(array){
@@ -773,8 +862,8 @@ export default {
       return listDesplegable
 
     },
-    createItems(){
-      //Crear aquí el objeto items
+    onExpand({ item, value }) {
+      console.log(item, value);
     },
     clicked (value) {
       this.expanded.push(value)
@@ -785,6 +874,9 @@ export default {
     pageTitle() {
       return this.$route.meta.title;
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
 
     headersFinal() {
 
@@ -794,6 +886,7 @@ export default {
         value: "idProyecto",
         width: "100",
         align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(p);
       let q = {
@@ -801,6 +894,7 @@ export default {
         value: "empleados",
         width: "220",
         align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(q);
       let r = {
@@ -808,6 +902,7 @@ export default {
         value: "unidadEjecucion",
         width: "220",
         align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(r);
       let a = {
@@ -815,13 +910,14 @@ export default {
         value: "actividad",
         width: "220",
         align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(a);
       let s = {
         text: "Total",
         value: "total",
         width: "80",
-        align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -840,7 +936,6 @@ export default {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
-          align: "center",
           sortable: false
         };
         inicio.setDate(inicio.getDate() + 1);
@@ -858,68 +953,122 @@ export default {
 </script>
 <style scoped>
 
-.set-scrollbar .v-data-table__wrapper{
-  overflow-x: auto !important;
-}
 
-.fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
-  position: sticky;
+.fluid-table table  thead tr th:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
-  position: sticky;
+  position: sticky !important;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
-  position: sticky;
+  position: sticky !important;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
-  position: sticky;
+  position: sticky !important;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
+  position: sticky !important;
+  background-color: white !important;
+  left: 760px;
+}
+
+.centrar_texto td.headcol{
+  text-align: center !important;
+}
+
+
+.fluid_table_dark td.headcol:nth-of-type(1) {
+
+  background-color: #204051;
+  position: sticky;
+  left: 0;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(2) {
+  background-color: #204051;
+  position: sticky;
+  left: 100px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(3) {
+  background-color: #204051;
+  position: sticky;
+  left: 320px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(4) {
+  background-color: #204051;
+  position: sticky;
+  left: 540px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(5) {
+  background-color: #204051;
   position: sticky;
   left: 760px;
 }
-td.headcol:nth-of-type(1) {
+
+.fluid_table_dark tr.totalcol td:nth-of-type(1) {
+  background-color: #204051;
+  position: sticky;
+  left: 0px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(2) {
+  background-color: #204051;
+  position: sticky;
+  left: 760px;
+}
+
+
+
+
+.fluid_table_light td.headcol:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0;
 }
-td.headcol:nth-of-type(2) {
+.fluid_table_light td.headcol:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 100px;
 }
-td.headcol:nth-of-type(3) {
+.fluid_table_light td.headcol:nth-of-type(3) {
   background-color: white;
   position: sticky;
   left: 320px;
 }
-td.headcol:nth-of-type(4) {
+.fluid_table_light td.headcol:nth-of-type(4) {
   background-color: white;
   position: sticky;
   left: 540px;
 }
-td.headcol:nth-of-type(5) {
+.fluid_table_light td.headcol:nth-of-type(5) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
-tr.totalcol td:nth-of-type(1) {
+.fluid_table_light tr.totalcol td:nth-of-type(1) {
   background-color: white;
   position: sticky;
   left: 0px;
 }
-tr.totalcol td:nth-of-type(2) {
+.fluid_table_light tr.totalcol td:nth-of-type(2) {
   background-color: white;
   position: sticky;
   left: 760px;
 }
+
+
+
+.set-scrollbar .v-data-table__wrapper{
+  overflow-x: auto !important;
+}
+
+
 </style>
