@@ -665,7 +665,7 @@ status*/
   }
 }
 
-.SigningScrollBar {
+.SigningScrollBarDark {
   overflow-y: scroll;
   overflow-x: hidden;
   height: 100%;
@@ -676,6 +676,21 @@ status*/
   }
   &::-webkit-scrollbar-thumb {
     background-color: #FFFFFFB3;
+    border-radius: 30px;
+  }
+}
+
+.SigningScrollBarLight {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundLight1;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #026FC1;
     border-radius: 30px;
   }
 }

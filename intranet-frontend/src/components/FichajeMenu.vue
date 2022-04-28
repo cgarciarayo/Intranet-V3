@@ -1,5 +1,5 @@
 <template>
-    <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto SigningScrollBar" max-height="400px" max-width="350px">
+    <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto" max-height="400px" max-width="350px" :class="{SigningScrollBarDark: isDark, SigningScrollBarLight: !isDark}">
 
         <v-list dense color="barTool">
           <v-list-item>
@@ -100,6 +100,9 @@ export default {
     open:{type:Boolean}
   },
   computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     normalHours(){
       return this.getExtraHours
     }
