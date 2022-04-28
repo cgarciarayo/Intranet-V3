@@ -299,7 +299,6 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
-import { empleadosService } from "../../services/mantenimiento/empleados.service";
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
