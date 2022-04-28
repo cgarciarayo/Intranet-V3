@@ -1,34 +1,62 @@
 <template>
-  <v-card class="mt-6 pt-2 pb-0 px-0"  elevation="1" color="background2">
+  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
     <v-row>
-      <h2 class="pl-10 py-3 mx-5" ><span>Mi </span><span> Espacio </span></h2></v-row>
+      <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
     <v-row>
-      <p class="pl-10 mx-5">Empieza de manera rápida y sencilla</p>
+      <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
     </v-row>
     <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
       <v-col cols="12" sm="3" class="my-5">
         <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-row class="justify-center">
-            <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3" stroke-linecap="round" :gradient="['#026FC1']"
-                         class="px-5"></v-sparkline>
+            <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
+                         stroke-linecap="round" :gradient="['#026FC1']"
+                         class="px-5">
+            </v-sparkline>
           </v-row>
           <v-row class="justify-center mt-n4" >
-            <h3 class="pb-0 px-3" align="center">IA</h3>
+            <h3 class="pb-0 px-3" align="center">{{ $t("menu.personalSpace.menuIA.title")}}</h3>
           </v-row>
           <v-row class="justify-center">
-            <p class="pt-0 mt-0 mb-2 px-3" align="center">Status sobre mi IA</p>
+            <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.IA.subtitle")}}</p>
           </v-row>
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
             <v-row class="ma-0 pa-0 group">
-              <v-col cols="12" sm="6" class="columnasIAs rounded-bl-lg px-2" @click="openIAMenu" align="center">
-                <v-icon x-small class="px-2 pb-0" color="iconColor"> mdi-square</v-icon>
-                <v-text>Mi IA</v-text>
-                <v-icon class="px-2" small color="iconColor">mdi-chevron-down</v-icon>
+              <v-col cols="12" sm="6" class="columnasIAs rounded-bl-lg pa-0" align="center">
+                <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y>
+                  <template v-slot:activator="{ on:menu, attrs }">
+                    <v-list-item @click="openIAMenu"  v-bind="attrs" v-on={...menu}>
+                      <v-list-item-title>
+                        <v-icon x-small class="px-2 pb-0" color="iconColor"> mdi-square</v-icon>
+                        <v-text>{{ $t("menu.personalSpace.menuIA.IA")}}</v-text>
+                        <v-icon class="px-2" small color="iconColor">mdi-chevron-down</v-icon>
+                      </v-list-item-title>
+                    </v-list-item>
+                  </template>
+                  <v-card v-if="iAMenu" class="pa-0">
+                    <v-card-actions class="pa-0 justify-center ma-0">
+                      <v-list align="center" class="justify-center">
+                        <v-list-item link :to="{ name: 'semanalIA' }">
+                          <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-text-box-plus-outline</v-icon></v-list-item-icon>
+                          <v-list-item-title>{{ $t("home.mySpace.IA.goToIA")}}</v-list-item-title>
+                        </v-list-item>
+                        <v-list-item link :to="{ name: 'iasPasadas' }">
+                          <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-book-plus</v-icon></v-list-item-icon>
+                          <v-list-item-title>{{ $t("menu.personalSpace.menuIA.IAPass")}}</v-list-item-title>
+                        </v-list-item>
+                      </v-list>
+                    </v-card-actions>
+                  </v-card>
+                </v-menu>
               </v-col>
-              <v-col cols="12" sm="6" class=" pb-0 px-0 rounded-br-lg columnasIAs" align="center">
-                <v-icon x-small class="px-2" color="iconColor"> mdi-square</v-icon>
-                <v-text>Pendiente</v-text>
+              <v-col cols="12" sm="6" class=" py-0 px-0 rounded-br-lg columnasIAs" align="center">
+                <v-list-item link :to="{ name: 'semanalIA' }">
+                  <v-list-item-title>
+                    <v-icon x-small class="px-2" color="iconColor"> mdi-square</v-icon>
+                    <v-text>{{ $t("home.mySpace.IA.pending")}}</v-text>
+                  </v-list-item-title>
+                </v-list-item>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -42,13 +70,17 @@
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
           <v-row class="ma-0 pa-0 group">
-            <v-col cols="12" sm="6" class="px-0 rounded-bl-lg columnasIAs" align="center" @click="goTo(conciliationMeasures)">
-              <v-icon x-small class="px-2 pb-0" color="iconColor" > mdi-square</v-icon>
-              <v-text>{{$t("documents.options.conciliationMeasures") }}</v-text>
+            <v-col cols="12" sm="6" class="pa-0 rounded-bl-lg columnasIAs" align="center">
+              <v-list-item link href="conciliationMeasures" target="_blank">
+                <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                <v-text>{{$t("documents.options.conciliationMeasures") }}</v-text>
+              </v-list-item>
             </v-col>
-            <v-col cols="12" sm="6" class=" px-0 pb-0 rounded-br-lg columnasIAs"  align="center" @click="goTo(calendar)">
-              <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-              <v-text>{{$t("documents.options.calendar") }}</v-text>
+            <v-col cols="12" sm="6" class="pa-0 rounded-br-lg columnasIAs"  align="center">
+              <v-list-item link href="calendar" target="_blank">
+                <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                <v-text>{{$t("documents.options.calendar") }}</v-text>
+              </v-list-item>
             </v-col>
           </v-row>
           </v-card-actions>
@@ -57,41 +89,82 @@
       <v-col cols="12" sm="3" class="my-5">
         <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
-            <h3 class="py-2" align="center">Vacaciones</h3>
-            <p class="pt-0 mt-0 mb-2" align="center">Solicita tus días libres</p>
+          <v-row class="justify-center">
+            <v-div style="position: relative; left: 0; top: 0;">
+              <v-img  :src="require('../../../assets/VectorVacacionesTop.svg')" class="worldStyle"></v-img>
+            </v-div>
+          </v-row>
+          <v-row class="justify-center">
+            <h3 class="py-2" align="center">{{ $t("home.mySpace.Holidays.title")}}</h3>
+          </v-row>
+          <v-row class="justify-center">
+            <p class="pt-0 mt-0 mb-2" align="center">{{ $t("home.mySpace.Holidays.subtitle")}}</p>
+          </v-row>
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
           <v-row class="ma-0 pa-0 group">
-            <v-col cols="12" sm="6" class="pb-0 px-2 rounded-bl-lg columnasIAs"  align="center">
-              <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-              <v-text>Pendientes</v-text>
+            <v-col cols="12" sm="6" class="py-0 px-0 rounded-bl-lg columnasIAs"  align="center">
+              <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+                <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                <v-text>{{ $t("home.mySpace.Holidays.pending")}}</v-text>
+              </v-list-item>
             </v-col>
-            <v-col cols="12" sm="6" class=" px-2 rounded-br-lg columnasIAs"  align="center">
-              <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-              <v-text>Próximos días</v-text>
+            <v-col cols="12" sm="6" class=" px-0 rounded-br-lg columnasIAs py-0"  align="center">
+              <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+                <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                <v-text>{{ $t("home.mySpace.Holidays.nextDay")}}</v-text>
+              </v-list-item>
             </v-col>
           </v-row>
           </v-card-actions>
         </v-card>
       </v-col>
       <v-col cols="12" sm="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
+        <v-card class=" px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
-          <v-container class="justify-end">
-            <h3 class="py-2 justify-end" align="center">Solicitudes</h3>
-            <p class="pt-0 mt-0 mb-2 justify-end" align="center">Personaliza tu área</p>
-          </v-container>
+          <v-row class="justify-center pt-5">
+            <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="100px">
+            </v-img>
+          </v-row>
+          <v-row class="justify-center">
+            <h3 class="py-2 justify-end" align="center">{{ $t("home.mySpace.Request.title")}}</h3>
+          </v-row>
+          <v-row class="justify-center">
+            <p class="pt-0 mt-0 mb-2 justify-end" align="center">{{ $t("home.mySpace.Request.subtitle")}}</p>
+          </v-row>
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
             <v-row class="ma-0 pa-0 group">
-              <v-col cols="12" sm="6" class="pb-0 px-2 rounded-bl-lg columnasIAs"  align="center">
-                <v-icon x-small class="px-1" color="iconColor" > mdi-square</v-icon>
-                <v-text>Personales</v-text>
-                <v-icon class="px-0" small color="iconColor">mdi-chevron-down</v-icon>
+              <v-col cols="12" sm="6" class="py-0 px-0 rounded-bl-lg columnasIAs"  align="center">
+                <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y>
+                  <template v-slot:activator="{ on:menu, attrs }">
+                    <v-list-item @click="getPersonalRequest"  v-bind="attrs" v-on={...menu}>
+                        <v-icon x-small class="px-1 pb-0" color="iconColor"> mdi-square</v-icon>
+                        <v-text>{{ $t("home.mySpace.Request.personal")}}</v-text>
+                        <v-icon class="px-2" small color="iconColor">mdi-chevron-down</v-icon>
+                    </v-list-item>
+                  </template>
+                  <v-card v-if="personalRequest" class="py-0">
+                    <v-card-actions class="pa-0">
+                      <v-list>
+                        <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
+                          <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-home</v-icon></v-list-item-icon>
+                          <v-list-item-title>{{ $t("menu.personalSpace.changeAddress")}}</v-list-item-title>
+                        </v-list-item>
+                        <v-list-item link :to="{ name: 'modificacionDomicilio' }">
+                          <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-bank-outline</v-icon></v-list-item-icon>
+                          <v-list-item-title>{{ $t("menu.personalSpace.changeBankAccount")}}</v-list-item-title>
+                        </v-list-item>
+                      </v-list>
+                    </v-card-actions>
+                  </v-card>
+                </v-menu>
               </v-col>
-              <v-col cols="12" sm="6" class=" px-2 rounded-br-lg columnasIAs"  align="center">
-                <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-                <v-text>Permisos FS</v-text>
+              <v-col cols="12" sm="6" class=" pa-0 rounded-br-lg columnasIAs"  align="center">
+                <v-list-item link href="https://drive.google.com/drive/u/0/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA" target="_blank">
+                  <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                  <v-text>{{ $t("home.mySpace.Request.permissions")}}</v-text>
+                </v-list-item>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -113,6 +186,7 @@ export default {
     return {
       value: [0,10,5,3, 10, 15, 5, 0, 9, 0],
       iAMenu:false,
+      personalRequest:false,
       user:[],
       calendar:'',
       conciliationMeasures:'',
@@ -125,6 +199,9 @@ export default {
     }
   },
   methods:{
+    getPersonalRequest(){
+      this.personalRequest=true
+    },
     openIAMenu(){
       this.iAMenu =true
     },
@@ -161,5 +238,10 @@ export default {
 .columnasIAs{
   background-color: rgba(2, 111, 193, 0.1);
   border: solid 1px #C0BCBCBA !important;
+}
+.worldStyle
+{
+  position:absolute;
+  background-image: url("../../../assets/VectorVacacionesBottom.svg");
 }
 </style>

@@ -793,6 +793,30 @@ const messages = {
             calendar:'Calendario FS'
         }
     },
+    home:{
+      mySpace:{
+          title:'Mi Espacio',
+          subtitle:'Empieza de manera rápida y sencilla',
+          IA:{
+              title:'IA',
+              subtitle:'Status sobre mi IA',
+              goToIA:'Ir a mi IA',
+              pending:'Pendiente',
+          },
+          Holidays:{
+            title:'Vacaciones',
+            subtitle:'Solicita tus días libres',
+            pending:'Pendientes',
+            nextDay:'Proximos días',
+          },
+          Request:{
+            title:'Solicitudes',
+            subtitle:'Perosnaliza tu área',
+            personal:'Personales',
+            permissions:'Permisos FS'
+          }
+      }
+    },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
