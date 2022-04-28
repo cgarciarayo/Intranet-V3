@@ -16,7 +16,8 @@
         :mini-variant.sync="mini" 
         mini-variant-width="70"
       >
-        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"></LateralMenuIcon>
+        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"
+        :class="{mainMenuScrollBarDark: isDark, mainMenuScrollBarLight: !isDark}"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
@@ -71,6 +72,9 @@ export default {
     },
     elevatedMenuBar() {
       return !this.mini && window.innerWidth < 1264
+    },
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   },
   created() {

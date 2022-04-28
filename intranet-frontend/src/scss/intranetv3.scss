@@ -636,7 +636,7 @@ status*/
 //// ESTILOS POR COMPONENTE
 
 
-.mainMenuScrollBar {
+.mainMenuScrollBarLight {
   overflow-y: scroll;
   overflow-x: hidden;
   height: 100%;
@@ -650,6 +650,21 @@ status*/
     border-radius: 30px;
   }
 }
+.mainMenuScrollBarDark {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundDark2;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #C4C4C4;
+    border-radius: 30px;
+  }
+}
+
 .SigningScrollBar {
   overflow-y: scroll;
   overflow-x: hidden;
