@@ -547,13 +547,13 @@ public class ImputacionesActividadController {
      * @param idRTList  listado de ids de Responsables Técnicos
      * @param response  El response entity
      * @return The modelAndView of the Excel
-
+     **/
     @PostMapping(value = "/ia/consultas/estadoValidaciones/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel( @RequestParam java.sql.Date fechaInicio,
                                                                @RequestParam java.sql.Date fechaFin,
-                                                               @RequestParam(required = false) List<Integer> idManagerList,
-                                                               @RequestParam(required = false) List<Integer> idRTList,
+                                                               @RequestParam List<Integer> idManagerList,
+                                                               @RequestParam List<Integer> idRTList,
                                                                HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -561,10 +561,9 @@ public class ImputacionesActividadController {
 
         try {
             log.info("[{}] {} - Get activity allocation excel request query admin", userLogged, RequestMethod.POST);
-
            checkCurrentUser(userLogged);
-
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
+
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
@@ -572,7 +571,7 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-**/
+
     /**
      * GET  /ia/consultas/manager
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
