@@ -299,7 +299,6 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
-import { empleadosService } from "../../services/mantenimiento/empleados.service";
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
@@ -440,7 +439,7 @@ export default {
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
             this.contadorTotal();
-            this.getHoursJorney();
+            this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
               gestionarAvisos(
                 "warning",
@@ -456,13 +455,13 @@ export default {
             console.log(error);
           });
       }
-      //método contador total
+      //metodo contador total
       this.totalImputado = 0;
     },
     //metodo para horas de la jornada
-    getHoursJorney() {
+    getCalendarsByEmployeeAndDates() {
       calendarioService
-        .getHoursByJorney(this.fechaInicio, this.fechaFin)
+        .getCalendarsByEmployeeAndDates(this.idCiaEmpleado, this.fechaInicio, this.fechaFin)
         .then((response) => {
           //console.log(response.data)
           this.horasJornada = [];
