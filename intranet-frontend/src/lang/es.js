@@ -866,9 +866,11 @@ const messages = {
                     yieldDocument:'Informe de productividad',
                     ValidationStatement: 'Estado de validación',
                     employeeManager:'Empleado por Manager',
-                    holidays:'Vacaciones',
+                    holidays: 'Vacaciones',
+                    PastHolidays:'Vacaciones pasadas',
                     projects:"Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos'
+                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                    qualityProject: 'Calidad proyecto'
                 }
             },
             maintenance:{
