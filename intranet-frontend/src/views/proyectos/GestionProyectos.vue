@@ -15,7 +15,7 @@
                             class="text-field-class v-selector-class mt-4 " :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
                             append-icon="mdi-magnify"
-                            :label="$t('lRoleFilterByEU')"
+                            :label="$t('lEU')"
                             @click="dialogEUSelector=true"
                             @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
               ></v-text-field>
@@ -38,7 +38,7 @@
                               :value="rtsSelectedIds"
                               type="text" clearable
                               append-icon="mdi-magnify"
-                              :label="$t('lFilterByRt')"
+                              :label="$t('lRoleFilter1')"
 
                               @click="dialogRTsSelector=true"
                               @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
@@ -65,7 +65,7 @@
                               :value="rcsSelectedIds"
                               type="text" clearable
                               append-icon="mdi-magnify"
-                              :label="$t('lFilterByRc')"
+                              :label="$t('lRoleFilter2')"
 
                               @click="dialogRCsSelector=true"
                               @click:clear="rcsSelected=[]; rcsSelectedIds=[]"
@@ -83,7 +83,7 @@
                 </empleado-selector>
 
                 <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" clearable
-                              :label="'Filtrar por '+headers[0].text " append-icon="mdi-magnify">
+                              :label="headers[0].text " append-icon="mdi-magnify">
                 </v-text-field>
 
               </v-col>
@@ -92,11 +92,11 @@
           <v-col cols=12 sm="6" md="3" class="class-reduce-margin__top" >
 
             <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-4 " type="text" clearable
-                          :label="'Filtrar por '+headers[1].text" append-icon="mdi-magnify">
+                          :label="headers[1].text" append-icon="mdi-magnify">
             </v-text-field>
 
             <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" clearable
-                          :label="'Filtrar por '+headers[2].text " append-icon="mdi-magnify">
+                          :label="headers[2].text " append-icon="mdi-magnify">
             </v-text-field>
 
             <proyecto-selector
@@ -130,7 +130,7 @@
                 @click="dialogListaClientes=true"
                 readonly
                 clearable
-                :label="'Filtrar por '+headers[7].text"
+                :label="headers[7].text"
                 @click:clear="clientesSelectedFilter=[];clientesSelectedModal=[]"
                 append-icon="mdi-magnify"
             >
