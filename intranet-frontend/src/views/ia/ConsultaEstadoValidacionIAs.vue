@@ -488,7 +488,7 @@ export default {
     },
 
     getPeriodos(){
-      imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin)
+      imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]),(this.getPeriodoByDate(this.fechaFin)[6]))
       .then((response) =>{
         this.periodosManagers = response.data
       })
