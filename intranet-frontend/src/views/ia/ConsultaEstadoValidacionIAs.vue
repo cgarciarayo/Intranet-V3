@@ -387,6 +387,24 @@ export default {
   },
 
   methods: {
+    getPeriodoByDate(date) {
+      let fecha;
+      if (date !== "") {
+        fecha = new Date(date)
+      } else {
+        fecha = new Date()
+      }
+      let fechas = []
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1))).toISOString().substring(0, 10);
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10);
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10);
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 3)).toISOString().substring(0, 10);
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 4)).toISOString().substring(0, 10);
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10);
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10);
+      return fechas;
+    },
 
      formatearFecha(date) {
       if (date) {
@@ -470,7 +488,7 @@ export default {
     },
 
     getPeriodos(){
-      imputacionesActividadService.getPeriodosValidations(this.fechaInicio,this.fechaFin)
+      imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin)
       .then((response) =>{
         this.periodosManagers = response.data
       })
@@ -484,7 +502,7 @@ export default {
         this.loading = true
         this.message = this.$t("lSearching");
 
-        imputacionesActividadService.exportIAsConsultaEstadoValidaciones(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
+        imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
@@ -504,7 +522,7 @@ export default {
         this.finalManagers = false
         this.finalRTs = false
         this.message = this.$t("lSearching")
-
+        
          if(this.rTSelectedIds.length != 0 && this.managerSelectedIds.length == 0){
           // consultamos RT
           this.getRTStatusValidations()
@@ -555,7 +573,7 @@ export default {
     },
 
     getManagerStatusValidations(){
-        imputacionesActividadService.getStatusValidationsManagers(this.fechaInicio, this.fechaFin, this.managerSelectedIds)
+        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
               .then((response) => {
                 this.statusValidationsManagers = response.data
                 
@@ -602,7 +620,7 @@ export default {
     },
 
     getRTStatusValidations(){
-        imputacionesActividadService.getStatusValidationsRT(this.fechaInicio, this.fechaFin, this.rTSelectedIds)
+        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
             .then((response) => {
                 this.statusValidationsRTs = response.data
 
