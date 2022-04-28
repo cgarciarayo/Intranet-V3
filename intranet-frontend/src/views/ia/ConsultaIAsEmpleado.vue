@@ -440,7 +440,7 @@ export default {
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
             this.contadorTotal();
-            this.getHoursJorney();
+            this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
               gestionarAvisos(
                 "warning",
@@ -456,13 +456,13 @@ export default {
             console.log(error);
           });
       }
-      //método contador total
+      //metodo contador total
       this.totalImputado = 0;
     },
     //metodo para horas de la jornada
-    getHoursJorney() {
+    getCalendarsByEmployeeAndDates() {
       calendarioService
-        .getHoursByJorney(this.fechaInicio, this.fechaFin)
+        .getCalendarsByEmployeeAndDates(this.idCiaEmpleado, this.fechaInicio, this.fechaFin)
         .then((response) => {
           //console.log(response.data)
           this.horasJornada = [];
