@@ -160,32 +160,39 @@
             </v-col>
 
 
-            <!-- Botones de buscar y exportar-->
-            <v-col cols="12" >
-              <v-btn
-                  class="px-3 ma-3"
-                  right
-                  @click="searchVacations"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bSearch')}}</v-btn>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                      class="px-3 ma-3"
-                      right
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      :disabled="!fechaFin || !fechaInicio"
-                  >{{$t('bExport')}}</v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
+
+
+
           </v-row>
         </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Botones de buscar y exportar-->
+
+          <v-btn
+              class=" ma-3"
+              right
+              @click="searchVacations"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class=" ma-3"
+                  right
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bExport')}}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+
+        </v-card-actions>
+
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>

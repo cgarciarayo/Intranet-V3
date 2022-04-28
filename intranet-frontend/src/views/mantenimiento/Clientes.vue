@@ -58,7 +58,7 @@
                         <v-col cols="12" sm="8">
                           <v-text-field
                               class="text-field-class"
-                              outlined
+                              outlined :placeholder="$t('lRequiredPlaceholder')"
                               v-model.trim="editedItem.nombre"
                               :label="$t('lName')"
                               :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
@@ -78,10 +78,7 @@
                           ></v-text-field>
                         </v-col>
                         <v-col cols="6" sm="2">
-                          <v-checkbox
-                              class="margin"
-                              v-model.trim="editedItem.exCliente"
-                              :label="$t('lExClient')"
+                          <v-checkbox v-model.trim="editedItem.exCliente" :label="$t('lExClient')" class="my-0"
                           ></v-checkbox>
                         </v-col>
                       </v-row>

@@ -8,10 +8,10 @@
     <div class="mt-5 ml-5" v-if="this.pageTitle">
       <h2>{{ this.pageTitle }}</h2>
     </div>
-    <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
+
+        <div >
+          <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
             <v-col cols="12" sm="6" md="2">
               <v-menu
@@ -116,7 +116,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -146,7 +146,7 @@
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="12" sm="6" md="3">
+            <v-col cols="12" sm="6" md="3" lg="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -177,38 +177,41 @@
               >
               </unidades-ejecucion-selector>
             </v-col>
+
+            <!-- Botones de buscar y exportar -->
+
+
           </v-row>
-          <!-- Botones de buscar y exportar -->
-          <div>
+        </div>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
             <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchIAs"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bSearch") }}
+                class=" ma-3"
+                @click="searchIAs"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{ $t('bSearch') }}
             </v-btn>
 
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
-                  class="px-3 ma-3"
-                  right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-                  >{{ $t("bExport") }}
+                    class=" ma-3"
+                    :loading="dialogLoadSpinner"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{ $t('bExport') }}
                 </v-btn>
               </template>
-              <span>{{ $t("ttExcelExport") }}</span>
+              <span>{{ $t('ttExcelExport') }}</span>
             </v-tooltip>
-          </div>
-        </v-card-title>
+          </v-card-actions>
+
       </v-card>
-    </v-form>
 
     <v-card
       class="ma-5 card-consultas"
@@ -650,73 +653,72 @@ export default {
 </script>
 <style scoped>
 .fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
   position: sticky;
   left: 0;
 }
 
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 
 td.headcol:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0;
 }
 
 td.headcol:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 
 td.headcol:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 
 td.headcol:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 
 td.headcol:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 
 tr.totalcol td:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0px;
 }
 
 tr.totalcol td:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }

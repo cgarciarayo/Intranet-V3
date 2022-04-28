@@ -16,13 +16,18 @@
         :mini-variant.sync="mini" 
         mini-variant-width="70"
       >
-        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"></LateralMenuIcon>
+        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"
+        :class="{mainMenuScrollBarDark: isDark, mainMenuScrollBarLight: !isDark}"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <Footer id="ftr" class="ma-0 pa-0 pt-6"></Footer>
+        <Footer id="ftr" class="ma-0 pa-0"></Footer>
       </main>
     </v-container>
+    <v-btn
+        v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
+      <v-icon>keyboard_arrow_up</v-icon>
+    </v-btn>
   </v-div>
 </template>
 
@@ -57,7 +62,8 @@ export default {
       hoverableMenu: false,
       user: [],
       menu:[],
-      documents:[]
+      documents:[],
+      fab: false
     }
   },
   computed: {
@@ -66,12 +72,14 @@ export default {
     },
     elevatedMenuBar() {
       return !this.mini && window.innerWidth < 1264
+    },
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   },
   created() {
     this.getMenu()
     this.user = JSON.parse(this.$store.getters.user)
-    this.lastSesion(this.user.idCiaEmpleado)
   },
   methods: {
     miniSwitch() {
@@ -85,6 +93,14 @@ export default {
           .catch(() => {
           })
     },
+    onScroll (e) {
+      if (typeof window === 'undefined') return
+      const top = window.pageYOffset || e.target.scrollTop || 0
+      this.fab = top > 20
+    },
+    toTop () {
+      this.$vuetify.goTo(0)
+    }
   },
   mounted () {
     const originView = 'home'

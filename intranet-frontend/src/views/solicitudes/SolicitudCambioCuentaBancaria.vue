@@ -142,12 +142,13 @@
                 </v-card-text>
                 <!-- Boton solicitud cambio-->
 
-                <v-row >
-                  <v-col justify="right" class="ml-4">
-                    <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
-                  </v-col>
 
-                </v-row>
+                <v-card-actions>
+                <v-spacer></v-spacer>
+                  <v-btn class="mr-3" right color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+                </v-card-actions>
+
+
 
               </v-card>
             </v-form>

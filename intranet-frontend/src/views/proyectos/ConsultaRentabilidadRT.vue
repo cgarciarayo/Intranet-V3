@@ -125,11 +125,11 @@
           </v-col>
         </v-row>
         <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
-          <v-col>
             <v-btn
                 color="primary"
-                class="px-3 ma-3"
+                class=" ma-3"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
             >
@@ -137,13 +137,12 @@
             </v-btn>
             <v-btn
                 color="primary"
-                class="px-3 ma-3"
+                class=" ma-3"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
             >
               {{ $t('bExport') }}
             </v-btn>
-          </v-col>
         </v-card-actions>
       </v-card>
       <!--TABLA PROYECTOS CON RENTABILIDAD-->

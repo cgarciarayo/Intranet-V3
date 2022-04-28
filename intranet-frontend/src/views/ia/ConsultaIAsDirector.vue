@@ -80,6 +80,9 @@
                   locale="es-ES"
                   :first-day-of-week="1"
                 >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -215,11 +218,17 @@
               >
               </UnidadesEjecucionSelector>
             </v-col>
+
+
           </v-row>
+
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
           <!-- Botones de buscar y exportar-->
           <v-btn
-            class="px-3 ma-3"
-            right
+            class=" ma-3"
             @click="searchIAs"
             color="primary"
             :disabled="!fechaFin || !fechaInicio"
@@ -229,20 +238,19 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                class="ma-3"
-                right
-                :loading="dialogLoadSpinner"
-                @click="confirmExport"
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
+                  class="ma-3"
+                  :loading="dialogLoadSpinner"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{ $t("bExport") }}</v-btn
               >
             </template>
             <span>{{ $t("ttExcelExport") }}</span>
           </v-tooltip>
-        </v-card-title>
+        </v-card-actions>
       </v-card>
     </v-form>
 
@@ -633,6 +641,7 @@ export default {
         });
     },
 
+
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.dialogLoadSpinner = true;
@@ -844,62 +853,59 @@ export default {
 </script>
 <style>
 .fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
   position: sticky;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
   position: sticky;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
   position: sticky;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 td.headcol:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0;
 }
 td.headcol:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 td.headcol:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 td.headcol:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 td.headcol:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 tr.totalcol td:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0px;
 }
 tr.totalcol td:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }

@@ -101,7 +101,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-5 mx-6" color="background1">
+        <v-card class="my-3 mx-6 " color="background1">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">

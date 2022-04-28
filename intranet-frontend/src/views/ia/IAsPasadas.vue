@@ -104,20 +104,23 @@
                   :label="$t('lEstadoIAs')"
                   :rules="[rules.val.required]"
                   multiple
-                >
-                </v-autocomplete>
-              </v-col>
-              <!-- Boton -->
-              <v-col cols="2" sm="6" md="2">
-                <v-btn
+              >
+              </v-autocomplete>
+            </v-col>
+            <v-spacer></v-spacer>
+            <!-- Boton -->
+            <div class="mt-3">
+              <v-btn
+
                   hide-details
                   color="primary"
                   @click="searchIAs"
                   :disabled="!fechaFin"
-                  >{{ $t("bSearch") }}
-                </v-btn>
-              </v-col>
-            </v-row>
+              >{{ $t('bSearch') }}
+              </v-btn>
+            </div>
+
+          </v-row>
           </v-card-title>
         </v-card>
         <!-- Template de la tabla -->

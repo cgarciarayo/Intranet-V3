@@ -144,7 +144,10 @@
             </proyecto-selector>
           </v-col>
           <!-- Campo de texto para buscar unidad de ejecución -->
-          <v-col cols="12" sm="6" lg="4">
+          <v-col cols="12"
+                 sm="12"
+                 md="3"
+                 lg="3">
             <v-text-field
               outlined
               class="text-field-class"
@@ -171,35 +174,42 @@
             </UnidadesEjecucionSelector>
           </v-col>
 
+
+
+
+        </v-row>
+        <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar -->
           <div>
+
             <v-btn
-              class=" ma-3"
-              right
-              @click="searchIAs"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bSearch") }}</v-btn
+                class=" ma-3"
+                right
+                @click="searchIAs"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{ $t("bSearch") }}</v-btn
             >
 
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn
-                  class=" ma-3"
-                  right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-                  >{{ $t("bExport") }}</v-btn
+                    class=" ma-3"
+                    right
+                    :loading="dialogLoadSpinner"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{ $t("bExport") }}</v-btn
                 >
               </template>
               <span>{{ $t("ttExcelExport") }}</span>
             </v-tooltip>
           </div>
-        </v-row>
+        </v-card-actions>
       </v-card>
     </v-form>
     <v-card
@@ -266,13 +276,9 @@
                   {{ item.idProyecto }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{
-                    item.empleados.nombre +
-                      " " +
-                      item.empleados.primerApellido +
-                      " " +
-                      item.empleados.segundoApellido
-                  }}
+                  {{ item.empleados.nombre }}
+                  {{ item.empleados.primerApellido }}
+                  {{ item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -331,6 +337,7 @@
                 </div>
               </td>
             </tr>
+            <!-- Para horas calculadas-->
           </template>
         </v-data-table>
       </v-card-text>
@@ -608,39 +615,34 @@ export default {
         value: "idProyecto",
         width: "100",
         align: "center",
-        sortable: false,
       };
       header.push(p);
       let q = {
-        text: this.$t("lEmployee"),
+        text: "Empleado",
         value: "empleados",
         width: "220",
         align: "center",
-        sortable: false,
       };
       header.push(q);
       let r = {
-        text: this.$t("lEU"),
+        text: "Unidad de Ejecución",
         value: "unidadEjecucion",
         width: "220",
         align: "center",
-        sortable: false,
       };
       header.push(r);
       let a = {
-        text: this.$t("lActivity"),
+        text: "Actividad",
         value: "actividad",
         width: "220",
         align: "center",
-        sortable: false,
       };
       header.push(a);
       let s = {
-        text: this.$t("hTotal"),
+        text: "Total",
         value: "total",
         width: "80",
         align: "center",
-        sortable: false,
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -660,7 +662,6 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-          sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
@@ -673,62 +674,61 @@ export default {
 </script>
 <style scoped>
 .fluid-table table thead tr th:nth-of-type(1) {
-  background-color: white;
   position: sticky;
   left: 0;
 }
 .fluid-table table thead tr th:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 td.headcol:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0;
 }
 td.headcol:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 100px;
 }
 td.headcol:nth-of-type(3) {
-  background-color: white;
+
   position: sticky;
   left: 320px;
 }
 td.headcol:nth-of-type(4) {
-  background-color: white;
+
   position: sticky;
   left: 540px;
 }
 td.headcol:nth-of-type(5) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }
 tr.totalcol td:nth-of-type(1) {
-  background-color: white;
+
   position: sticky;
   left: 0px;
 }
 tr.totalcol td:nth-of-type(2) {
-  background-color: white;
+
   position: sticky;
   left: 760px;
 }

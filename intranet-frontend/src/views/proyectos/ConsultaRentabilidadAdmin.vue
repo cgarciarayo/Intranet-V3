@@ -195,7 +195,7 @@
         </v-row>
         <v-card-actions>
           <!-- Botones de buscar y exportar-->
-          <v-col  cols="12" sm="4" >
+          <v-spacer></v-spacer>
             <v-btn
                 color="primary"
                 class="ma-4"
@@ -211,7 +211,6 @@
             >
               {{ $t('bExport') }}
             </v-btn>
-          </v-col>
         </v-card-actions>
       </v-card>
 

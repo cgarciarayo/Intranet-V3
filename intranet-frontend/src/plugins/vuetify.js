@@ -25,6 +25,7 @@ export default new Vuetify({
                 other: '#09CBE3',
 
                 iconColor: '#026FC1',
+                socialMediaIconColor:'#1B1B1B',
                 barTool: '#FFFFFF',
                 barColor: '#001021',
                 background1:'#F3F7FB',
@@ -46,11 +47,12 @@ export default new Vuetify({
                 other: '#028CF5',
 
                 iconColor:'#FFFFFF',
+                socialMediaIconColor:'#FFFFFF',
                 barTool:'#132737',
                 barColor: '#132737',
-                background1: '#132737',
-                background2:'#204051',
-                background3:'#3B6978',
+                background1: '#0A1A26',
+                background2:'#132737',
+                background3:'#204051',
                 background4: '#6998AB',
                 textColor1: '#CAE8D5',
                 textColor2: '#C4C4C4',

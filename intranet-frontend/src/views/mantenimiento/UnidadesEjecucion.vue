@@ -12,13 +12,12 @@
             v-model="search"
             append-icon="mdi-magnify"
             :label="$t('lFilter')"
-            single-line
             hide-details
           ></v-text-field>
           <v-checkbox
+              class="mb-4"
             v-model="filterActive"
             hide-details
-            color="#026fc1"
             :label="$t('lSeeActive')"
             @change="toggleFilterCheckbox"
           ></v-checkbox>

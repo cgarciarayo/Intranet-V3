@@ -838,73 +838,105 @@ const messages = {
           costEffectiveness: "Rentabilidad"
         },
 
-      },
-      administrationRrhh: {
-        title: 'RRHH & Administración',
-        menuIAs: {
-          title: 'IAs',
-          week: 'Semanal',
-          longTerm: 'Largo Plazo',
+            },
+            administrationRrhh: {
+                title:'RRHH & Administración',
+                menuIAs:{
+                    title:'IAs',
+                    week:'Semanal',
+                    longTerm:'Largo Plazo',
+                },
+                signing:{
+                    title:'Fichaje',
+                    signing: "Fichajes",
+                    totalHours: "Horas Totales",
+                    mensual:"Desglose Mensual",
+                    tarjets:"Tarjetas"
+                },
+                validationHollidays:'Validación de Vacaciones',
+                holidays:'Vacaciones',
+                calendar:{
+                    title:'Calendarios',
+                },
+                employees:'Empleados',
+                consults:{
+                    title:'Consultas',
+                    IAs:'IAs',
+                    IAsState: 'Estado IA',
+                    yieldDocument:'Informe de productividad',
+                    ValidationStatement: 'Estado de validación',
+                    employeeManager:'Empleado por Manager',
+                    holidays:'Vacaciones',
+                    projects:"Rentabilidad",
+                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos'
+                }
+            },
+            maintenance:{
+                title:'Mantenimiento Intranet',
+                communication:{
+                    title:'Comunicación',
+                    videos:'Videos',
+                    documents:'Documentos',
+                },
+                alerts:'Alarmas',
+                commitments:'Compormisos',
+                contact:'Contacto',
+                clients:'Clientes',
+                offertStatus:'Estados Ofertas',
+                projectsStatus:'Estados projectos',
+                probability:'Probabilidad',
+                stalls:'Puestos',
+                roles:'Roles',
+                sections:'Secotres',
+                activityTypes:'Tipos de actividad',
+                clientsType: 'Tipos de cliente',
+                developmentType:'Tipos de desarrollo',
+                units:'Unidades de Ejecución',
+                values:'Valores'
+            },
         },
-        signing: {
-          title: 'Fichaje',
-          signing: "Fichajes",
-          totalHours: "Horas Totales",
-          mensual: "Desglose Mensual",
-          tarjets: "Tarjetas"
-        },
-        validationHollidays: 'Validación de Vacaciones',
-        holidays: 'Vacaciones',
-        calendar: {
-          title: 'Calendarios',
-        },
-        employees: 'Empleados',
-        consults: {
-          title: 'Consultas',
-          IAs: 'IAs',
-          IAsState: 'Estado IA',
-          yieldDocument: 'Informe de productividad',
-          ValidationStatement: 'Estado de validación',
-          employeeManager: 'Empleado por Mánager',
-          holidays: 'Vacaciones',
-          projects: "Rentabilidad",
-          PastHolidays: 'Vacaciones Pasadas',
-          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Calidad Proyecto'
-        }
-      },
-      maintenance: {
-        title: 'Mantenimiento Intranet',
-        communication: {
-          title: 'Comunicación',
-          videos: 'Videos',
-          documents: 'Documentos',
-        },
-        alerts: 'Alarmas',
-        commitments: 'Compromisos',
-        contact: 'Contacto',
-        clients: 'Clientes',
-        offertStatus: 'Estados Ofertas',
-        projectsStatus: 'Estados projectos',
-        probability: 'Probabilidad',
-        stalls: 'Puestos',
-        roles: 'Roles',
-        sections: 'Sectores',
-        activityTypes: 'Tipos de actividad',
-        clientsType: 'Tipos de cliente',
-        developmentType: 'Tipos de desarrollo',
-        units: 'Unidades de Ejecución',
-        values: 'Valores'
-      },
     },
-  },
-  //login
-  login: {
-    report: '¿Tiene algún incidente?',
-    title: '¡Bienvenido a la intranet!',
-    subtitle: 'Inicia sesión con tu correo personal de Future Space para acceder'
-  },
-  // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
+    //login
+    login:{
+        report:'¿Tiene algún incidente?',
+        title:'¡Bienvenido a la intranet!',
+        subtitle:'Inicia sesión con tu correo personal de Future Space para acceder'
+    },
+
+    //MI ESPACIO
+    documents:{
+        title:'Documentos',
+        subtitle:'Consulta tus documentos',
+        options:{
+            conciliationMeasures:'M. Conciliación',
+            calendar:'Calendario FS'
+        }
+    },
+    home:{
+      mySpace:{
+          title:'Mi Espacio',
+          subtitle:'Empieza de manera rápida y sencilla',
+          IA:{
+              title:'IA',
+              subtitle:'Status sobre mi IA',
+              goToIA:'Ir a mi IA',
+              pending:'Pendiente',
+          },
+          Holidays:{
+            title:'Vacaciones',
+            subtitle:'Solicita tus días libres',
+            pending:'Pendientes',
+            nextDay:'Proximos días',
+          },
+          Request:{
+            title:'Solicitudes',
+            subtitle:'Perosnaliza tu área',
+            personal:'Personales',
+            permissions:'Permisos FS'
+          }
+      }
+    },
+    // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
   //Errores generales (1000 - 1099)
   e1000: 'Fechas incorrectas',
@@ -1034,7 +1066,7 @@ const messages = {
   e1647: 'No se ha podido leer la lista con los managers seleccionados',
   e1648: 'El manager seleccionado no se ha podido encontrar en la base de datos',
   e1649: 'La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados',
-  // ====== Estados Oferta (1670 - 1679) ====== 
+  // ====== Estados Oferta (1670 - 1679) ======
   e1670: 'Offer status not found',
   e1671: 'Offer status already exist',
   e1672: 'Id of offer status cannot be null',

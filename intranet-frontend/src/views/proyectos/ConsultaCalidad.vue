@@ -79,8 +79,6 @@
               </v-date-picker>
             </v-menu>
           </v-col>
-        </v-row>
-        <v-row class="mx-2" >
           <!-- Text-field para buscar Proyecto -->
           <v-col cols="12" sm="6" md="3">
             <v-text-field

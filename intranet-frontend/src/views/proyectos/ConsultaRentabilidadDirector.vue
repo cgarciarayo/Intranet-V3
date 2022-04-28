@@ -8,7 +8,7 @@
       <v-card class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="2">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -41,7 +41,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="2">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -75,7 +75,7 @@
             </v-menu>
           </v-col>
           <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="4" lg="2">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -100,7 +100,7 @@
             </UnidadesEjecucionSelector>
           </v-col >
           <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="2" lg="2">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -121,11 +121,9 @@
                 @save="saveProyectoSelector"
             />
           </v-col>
-        </v-row>
-        <v-row class="mx-2">
 
           <!-- Text-field para buscar RT -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="4" lg="2">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -149,7 +147,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar RC -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="4" lg="2">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -173,7 +171,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="4" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class"
@@ -196,9 +194,13 @@
                 @save="saveClienteSelector"
             />
           </v-col>
-          <v-col >
-          <v-card-actions>
+
+        </v-row>
+
+          <v-card-actions class="mr-3">
+
             <!-- Botones de buscar y exportar-->
+            <v-spacer></v-spacer>
 
               <v-btn
                   color="primary"
@@ -218,8 +220,8 @@
               </v-btn>
 
           </v-card-actions>
-          </v-col>
-        </v-row>
+
+
 
       </v-card>
 

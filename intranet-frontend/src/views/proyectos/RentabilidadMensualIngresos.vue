@@ -157,7 +157,7 @@
         </v-row>
         <v-card-actions>
           <!-- Botones de buscar y exportar-->
-          <v-col>
+          <v-spacer></v-spacer>
             <v-btn
                 color="primary"
                 :loading="dialogLoadSpinner"
@@ -175,7 +175,7 @@
             >
               {{ $t('bExport') }}
             </v-btn>
-          </v-col>
+
         </v-card-actions>
       </v-card>
       <!--TABLA CON LA DISTRIBUCION MENSUAL DE INGRESOS-->

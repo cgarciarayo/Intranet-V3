@@ -77,9 +77,15 @@
               >
               </v-checkbox>
 
+
+          </v-row>
+        </v-card-title>
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
           <v-btn
-              class="px-3 ma-3"
+              class=" ma-3"
               right
               @click="searchVacations"
               color="primary"
@@ -88,7 +94,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class="px-3 ma-3"
+                  class=" ma-3"
                   right
                   :loading="dialogLoadSpinner"
                   @click="confirmExport"
@@ -99,8 +105,7 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-          </v-row>
-        </v-card-title>
+        </v-card-actions>
 
         <v-text-field
             v-model="search"

@@ -181,37 +181,43 @@
               >
               </unidades-ejecucion-selector>
             </v-col>
-
-            <!-- Botones de buscar y exportar -->
-            <v-col cols="12">
-              <v-btn
-                class="px-3 ma-3"
-                right
-                @click="searchIAs"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bSearch") }}</v-btn
-              >
-
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                    class="px-3 ma-3"
-                    right
-                    :loading="dialogLoadSpinner"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                    >{{ $t("bExport") }}</v-btn
-                  >
-                </template>
-                <span>{{ $t("ttExcelExport") }}</span>
-              </v-tooltip>
-            </v-col>
           </v-row>
+
+
+
+
         </v-card-title>
+
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Botones de buscar y exportar -->
+
+          <v-btn
+              class=" ma-3"
+              right
+              @click="searchIAs"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class=" ma-3"
+                  right
+                  :loading="dialogLoadSpinner"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bExport')}}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+        </v-card-actions>
+
       </v-card>
     </v-form>
 
@@ -348,6 +354,7 @@
             <!-- Para horas calculadas-->
           </template>
         </v-data-table>
+
       </v-card-text>
     </v-card>
   </div>
@@ -760,7 +767,8 @@ export default {
 };
 </script>
 <style scoped>
-.fluid-table table thead tr th:nth-of-type(1) {
+
+.fluid-table table  thead tr th:nth-of-type(1) {
   position: sticky;
   left: 0;
 }
@@ -782,43 +790,46 @@ export default {
 }
 
 .fluid_table_dark td.headcol:nth-of-type(1) {
-  background-color: #3b6978;
+
+  background-color: #204051;
   position: sticky;
   left: 0;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(2) {
-  background-color: #3b6978;
+
+  background-color: #204051;
   position: sticky;
   left: 100px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(3) {
-  background-color: #3b6978;
+
+  background-color: #204051;
   position: sticky;
   left: 320px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(4) {
-  background-color: #3b6978;
+  background-color: #204051;
   position: sticky;
   left: 540px;
 }
 
 .fluid_table_dark td.headcol:nth-of-type(5) {
-  background-color: #3b6978;
+  background-color: #204051;
   position: sticky;
   left: 760px;
 }
 
 .fluid_table_dark tr.totalcol td:nth-of-type(1) {
-  background-color: #3b6978;
+  background-color: #204051;
   position: sticky;
   left: 0px;
 }
 
 .fluid_table_dark tr.totalcol td:nth-of-type(2) {
-  background-color: #3b6978;
+  background-color: #204051;
   position: sticky;
   left: 760px;
 }
@@ -858,4 +869,6 @@ export default {
   position: sticky;
   left: 760px;
 }
+
+
 </style>

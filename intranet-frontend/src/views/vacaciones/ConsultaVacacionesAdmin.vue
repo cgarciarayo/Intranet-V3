@@ -122,7 +122,7 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="2">
+                md="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -164,9 +164,13 @@
               </v-autocomplete>
             </v-col>
           </v-row>
+
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
           <v-btn
-              class="px-3 ma-3"
+              class=" ma-3"
               right
               @click="searchVacations"
               color="primary"
@@ -176,7 +180,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class="px-3 ma-3"
+                  class=" ma-3"
                   right
                   :loading="dialogLoadSpinner"
                   @click="confirmExport"
@@ -188,7 +192,7 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-        </v-card-title>
+        </v-card-actions>
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>

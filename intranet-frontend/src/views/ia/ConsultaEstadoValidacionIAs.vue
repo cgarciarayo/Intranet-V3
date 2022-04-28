@@ -175,7 +175,7 @@
         </v-card-title>
         <!-- tabla con los datos de los estados de managers -->
         <v-container fluid v-if="finalManagers" >
-          
+
           <h2>{{ $t("lManagers") }}</h2>
 
           <v-container fluid v-for="(manager,i) in this.listaFinalManagers" :key="i">
@@ -183,7 +183,7 @@
               <v-card-title>
                     <b>{{ manager.idCiaEmpleado+' - '+manager.nombre }}</b>
               </v-card-title>
-          
+
               <v-data-table
                 :headers="headersManager"
                 :items="manager.empleados"
@@ -205,25 +205,25 @@
                     </div>
                     <div v-else  >
                       <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
-                  
+
                          {{ item[header.value] ? item[header.value].estado : "" }}
                       </v-chip>
-                      
+
                     </div>
                   </td>
                 </tr>
                </template>
-                
+
               </v-data-table>
             </v-card>
-            
+
           </v-container>
 
         </v-container>
 
         <!-- tabla con los datos de los estados de responsables tecnicos -->
         <v-container fluid v-if="finalRTs">
-          
+
           <h2>{{ $t("lRoleFilter1s") }}</h2>
 
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
@@ -254,17 +254,17 @@
                     </div>
                     <div v-else  >
                       <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
-                        
+
                         {{ item[header.value] ? item[header.value].estado : "" }}
                       </v-chip>
-                      
+
                     </div>
                   </td>
                 </tr>
                </template>
             </v-data-table>
           </v-container>
-          
+
         </v-container>
       </v-card>
     </v-form>
@@ -365,13 +365,13 @@ export default {
         header.push(ob)
 
       })
-  
+
       return header;
     },
 
     headersRT() {
       let header = [];
-      
+
       let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "center", sortable: false}
       header.push(o)
 
@@ -399,7 +399,7 @@ export default {
       }else if(estado == 'Ninguno'){
         return 'white'
       }else if(estado == 'Pendiente'){
-        return '#aed6f1' 
+        return '#aed6f1'
       }else{
         return 'default'
       }
@@ -418,7 +418,7 @@ export default {
       let lista = [];
       //creamos la lista a mostrar en la tabla de managers
       this.statusValidationsManagers.forEach(function(manager) {
-        
+
         let ob = {
               idCiaEmpleado: manager.idCiaEmpleado,
               nombre: manager.nombre,
@@ -433,7 +433,7 @@ export default {
             }
 
             empleado.periodos.forEach(function(fecha){
-              
+
               emp[fecha.periodo] = {
                 estado: fecha.estado == 'Validada' ? fecha.estado : 'Pendiente'
               }
@@ -441,7 +441,7 @@ export default {
 
            ob.empleados.push(emp)
           })
-          
+
           lista.push(ob)
       })
       //console.log(lista)
@@ -472,11 +472,11 @@ export default {
               pro[fecha.periodo] =  {
                       estado: fecha.estado == 'Validada' ? fecha.estado : 'Pendiente'
               }
-              
+
 
             })
 
-            rt.projects.push(pro)    
+            rt.projects.push(pro)
 
           })
           listaRT.push(rt)
@@ -534,9 +534,9 @@ export default {
           //  consultamos RT
           this.getRTStatusValidations()
         }
-        
+
       }
-      
+
     },
     //Métodos para Managers
     getManagers() {
@@ -574,11 +574,11 @@ export default {
         imputacionesActividadService.getStatusValidationsManagers(this.fechaInicio, this.fechaFin, this.managerSelectedIds)
               .then((response) => {
                 this.statusValidationsManagers = response.data
-                
+
                   if (this.statusValidationsManagers.length == 0) {
                     this.loading = false
                     gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-                    
+
                   }else{
                     this.finalManagers = true
                     this.getPeriodos()
@@ -629,7 +629,7 @@ export default {
                       this.listaProyectosRTs()
                       this.finalRTs = true
                       this.getPeriodos()
-                } 
+                }
             })
             .catch((error) =>{
               console.log(error)
