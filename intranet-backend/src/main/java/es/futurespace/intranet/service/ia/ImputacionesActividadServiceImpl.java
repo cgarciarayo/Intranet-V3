@@ -51,6 +51,7 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1585,7 +1586,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         emp.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                         emp.setNombre(empleado.getNombre()+" "+empleado.getPrimerApellido()+" "+empleado.getSegundoApellido());
                         //creamos la lista de periodo y sus estados
-                        List<PeriodoDTO> periodosList = new ArrayList<>();
+                        LinkedHashSet<PeriodoDTO> periodosList = new LinkedHashSet<>();
                         for (IaPeriodoImputaciones periodo : periodos){
                             PeriodoDTO periodoEmpleado = new PeriodoDTO();
                             periodoEmpleado.setPeriodo(this.formatDate(periodo.getFechaInicio())+" - "+this.formatDate(periodo.getFechaFin()));
@@ -1593,7 +1594,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             periodosList.add(periodoEmpleado);
                         }
                         //seteamos la lista de periodos del empleado
-                        emp.setPeriodos(periodosList);
+                        List<PeriodoDTO> listPeriodos = new ArrayList<PeriodoDTO>(periodosList);
+                        emp.setPeriodos(listPeriodos);
                         //agregamos al empleado a la lista de empleados
                         empleadosPeriodosList.add(emp);
                     }
@@ -1651,17 +1653,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 ProyectoPeriodoDTO proyecto = new ProyectoPeriodoDTO();
                 proyecto.setCodigo(project.getIdProyecto());
                 proyecto.setNombre(project.getNombre());
-                Set<PeriodoDTO> periodos = new HashSet<>();
+                List<PeriodoDTO> periodos = new ArrayList<>();
                 //obtenemos la lista de imputaciones del proyecto
                 List<IaImputacionesProyectos> imputacionList = imputacionesProyectosRepository.getImputacionesProyecto(fechaInicio, fechaFin, proyecto.getCodigo());
                 for(IaImputacionesProyectos imputacion : imputacionList){
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio())+" - "+this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre());
-                    periodos.add(periodo);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals("Validada") ? "Validada" : "Pendiente");
+                    //periodos.add(periodo);
+                    //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
+                    if(!periodos.isEmpty()){
+                        for(int i = 0; i < periodos.size(); i++){
+                            if(periodos.get(i).getPeriodo().equals(periodo.getPeriodo())){
+                                if(!periodos.get(i).getEstado().equals("Validada")){
+                                    periodo.setEstado("Pendiente");
+                                    if(!periodos.contains(periodo)) periodos.add(periodo);
+                                }
+                            }else if(!periodos.contains(periodo)){
+                                periodos.add(periodo);
+                            }
+                        }
+                    }else{
+                        periodos.add(periodo);
+                    }
+
                 }
                 //seteamos la lista de periodos al proyecto
-                proyecto.setPeriodos(periodos);
+                LinkedHashSet<PeriodoDTO> listaFinalPeriodos = new LinkedHashSet<>(periodos);
+                proyecto.setPeriodos(listaFinalPeriodos);
 
                 proyectos.add(proyecto);
                 //seteamos la lista de proyectos al RT
@@ -2001,16 +2020,29 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         //check de permisos de administrador
         this.checkAdminPermissions();
-        List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin,idManager);
-        List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
 
         String fechaIni = this.formatDate(fechaInicio);
         String fechaF = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put("listaManagers", managerList);
-        mapaAuxiliar.put("listaRTs", rtList);
+
         mapaAuxiliar.put("fechaInicio",fechaIni);
         mapaAuxiliar.put("fechaFin", fechaF);
+
+        if(idManager.isEmpty() && !idRT.isEmpty()){
+            List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
+            mapaAuxiliar.put("listaRTs", rtList);
+
+        }else if(idRT.isEmpty() && !idManager.isEmpty()){
+            List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin,idManager);
+            mapaAuxiliar.put("listaManagers", managerList);
+
+        }else if(idManager.isEmpty() && idRT.isEmpty()){
+            List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
+            List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin,idManager);
+            mapaAuxiliar.put("listaRTs", rtList);
+            mapaAuxiliar.put("listaManagers", managerList);
+        }
+
 
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + ".xlsx\"");
 

@@ -249,11 +249,9 @@
                     <div v-else-if="header.value === 'nombre'">
                       {{ item.nombre }}
                     </div>
-                    <div v-else  >
-                      <v-chip :color="getColor(item[header.value]  ? item[header.value].estado : 'Ninguno')" >
+                    <div v-else  :class="item[header.value]  ? item[header.value].estado : 'Ninguno'">
                         
                         {{ item[header.value] ? item[header.value].estado : "" }}
-                      </v-chip>
                       
                     </div>
                   </td>
@@ -390,17 +388,6 @@ export default {
 
   methods: {
 
-    getColor(estado){
-      if(estado == 'Validada'){
-        return '#7dcea0'
-      }else if(estado == 'Ninguno'){
-        return 'white'
-      }else if(estado == 'Pendiente'){
-        return '#aed6f1' 
-      }else{
-        return 'default'
-      }
-    },
      formatearFecha(date) {
       if (date) {
         let fecha = date.toString().split("-")

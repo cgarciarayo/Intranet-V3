@@ -38,8 +38,16 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         CellStyle headers = workbook.createCellStyle();
         headers.setFont(headersBold);
 
-        List<EstadoValidacionManagerDTO> managerList = (List<EstadoValidacionManagerDTO>) map.get("listaManagers");
-        List<EstadoValidacionRTDTO> rtList = (List<EstadoValidacionRTDTO>) map.get("listaRTs");
+        List<EstadoValidacionManagerDTO> managerList = new ArrayList<>();
+        if(map.containsKey("listaManagers")){
+            managerList = (List<EstadoValidacionManagerDTO>) map.get("listaManagers");
+        }
+
+        List<EstadoValidacionRTDTO> rtList = new ArrayList<>();
+        if(map.containsKey("listaRTs")){
+            rtList = (List<EstadoValidacionRTDTO>) map.get("listaRTs");
+        }
+
 
         String fechaInicio = (String) map.get("fechaInicio");
         String fechaFin = (String) map.get("fechaFin");
@@ -112,12 +120,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                 Cell cellCodigoEmp = row.createCell(iColumn);
                 cellCodigoEmp.setCellValue("Empleado(s)");
                 cellCodigoEmp.setCellStyle(headers);
-                /**
-                iColumn++;
-                Cell cellNombreEmp = row.createCell(iColumn);
-                cellNombreEmp.setCellValue("Nombre");
-                cellNombreEmp.setCellStyle(headers);
-                **/
+
                 List<EmpleadoPeriodoDTO> empleados = manager.getEmpleados();
                 for(EmpleadoPeriodoDTO empleado : empleados){
                     iRow++;
@@ -146,7 +149,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     }
                 }
 
-
+                iRow++;
             }
 
         }else{
@@ -156,7 +159,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
-            cellListaVacia.setCellValue("NO HAY DATOS PARA MANAGERS EN EL PERIODO SELECCIONADO");
+            cellListaVacia.setCellValue("NO HA SELECCIONADO MANAGERS O NO HAY DATOS PARA MANAGERS EN EL PERIODO SELECCIONADO");
             cellListaVacia.setCellStyle(headers);
         }
 
@@ -227,7 +230,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
             iColumn = 0;
 
             Cell cellListaVacia = row.createCell(iColumn);
-            cellListaVacia.setCellValue("NO HAY DATOS PARA RESPONSABLES TÉNCICOS EN EL PERIODO SELECCIONADO");
+            cellListaVacia.setCellValue("NO HA SELECCIONADO RESPONSABLES TÉCNICOS 0 NO HAY DATOS EN EL PERIODO SELECCIONADO");
             cellListaVacia.setCellStyle(headers);
 
         }
