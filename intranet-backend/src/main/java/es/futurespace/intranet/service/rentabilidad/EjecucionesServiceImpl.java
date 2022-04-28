@@ -870,7 +870,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             project.setCode(element.getIdProyecto());
             project.setName(element.getProyecto().getNombre());
-            project.setUnitExecution(element.getProyecto().getUnidadEjecucion().getNombre());
+            project.setUnitExecution(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : "");
             project.setDevelopmentType(element.getProyecto().getTipoDesarrollo().getNombre());
             project.setClient(element.getProyecto().getCliente().getNombre());
             project.setFechaInicio(this.formatFullDate(element.getProyecto().getFechaInicio()));
