@@ -275,7 +275,7 @@
             <tr v-for="item in items" :key="item.index">
               <td
                 v-for="header in headersFinal"
-                class=" headcol centrar_texto pt-7"
+                class=" headcol centrar_texto pt-3 pb-3"
                 :key="header.index"
               >
                 <div v-if="header.value === 'idProyecto'" class="pl-4">
@@ -319,7 +319,7 @@
               </td>
             </tr>
             <tr class="header totalcol ">
-              <td colspan="4" class="text-center pt-7">
+              <td colspan="4" class="text-center pt-3 pb-3">
                <b class="pl-4">{{ $t('lTotalHoursCalculated')}}</b>
               </td>
               <td
@@ -328,9 +328,9 @@
                   headersFinal.length
                 )"
                 :key="i"
-                class="Diferencia pt-7"
+                class="Diferencia pt-3 pb-3"
               >
-                <div v-if="header.value === 'total'" class="pl-4">
+                <div v-if="header.value === 'total'" class="pl-4 pt-3 pb-3">
                   {{ total[index]["total"] }}
                 </div>
                 <div style="text-align: center"
@@ -402,7 +402,6 @@
           :headers="headers"
           :items="itemsTable"
           :expanded="expanded"
-
           item-key="empleados"
           show-expand
           class="elevation-1"
@@ -917,7 +916,7 @@ export default {
         text: "Total",
         value: "total",
         width: "80",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -977,6 +976,7 @@ export default {
   left: 760px;
 }
 
+
 .centrar_texto td.headcol{
   text-align: center !important;
 }
@@ -999,6 +999,7 @@ export default {
   background-color: #204051;
   position: sticky;
   left: 320px;
+
 }
 
 .fluid_table_dark td.headcol:nth-of-type(4) {
@@ -1011,6 +1012,13 @@ export default {
   background-color: #204051;
   position: sticky;
   left: 760px;
+}
+
+.fluid_table_dark tr:nth-of-type(odd) td {
+  background-color: rgba(0, 0, 0, .03) ;
+}
+.fluid_table_light tr:nth-of-type(odd) td{
+  background-color: rgba(0, 0, 0, .03) ;
 }
 
 .fluid_table_dark tr.totalcol td:nth-of-type(1) {
@@ -1063,6 +1071,8 @@ export default {
   position: sticky;
   left: 760px;
 }
+
+
 
 
 

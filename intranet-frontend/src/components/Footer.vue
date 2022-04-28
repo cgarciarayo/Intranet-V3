@@ -85,27 +85,29 @@
         <v-row>
             <v-col cols="12"   class=" class-justify-center__certifications" style="display: flex; flex-direction: row; justify-content: flex-end">
               <div >
-              <v-img class="iso-csq-icon"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
-              </v-img>
-              <v-img class="iso-csq-icon ml-2"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
-              </v-img>
-              <v-img class="iso-csq-icon ml-2"
-                     :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
-              </v-img>
-              <v-img class="ens-icon ml-2"
-                     :src="require('@/assets/iso_&_csq_icons/ens.png')">
-              </v-img>
-              <v-img class="ens-icon ml-2"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
-              </v-img>
-              <v-img class="sello-pyme-icon ml-1"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-              </v-img>
-              <v-img class="sello-pyme-icon ml-1"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-              </v-img>
+
+                <v-img class="iso-csq-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
+                </v-img>
+
+                <v-img class="ens-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/ens.png')">
+                </v-img>
+
+                <v-img class="ens-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
+                </v-img>
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+                </v-img>
+
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
+                </v-img>
+
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+                </v-img>
               </div>
           </v-col>
         </v-row>

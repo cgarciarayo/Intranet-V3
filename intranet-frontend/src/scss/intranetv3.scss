@@ -685,7 +685,7 @@ status*/
   overflow-x: hidden;
   height: 100%;
   &::-webkit-scrollbar {
-    background-color: $backgroundLight1;
+    background-color: white;
     border-radius: 20px;
     width: 8px;
   }
@@ -694,7 +694,6 @@ status*/
     border-radius: 30px;
   }
 }
-
 //ScrollBarHorizontal1 es el scroll de la tabla formato web
 .scrollBarHorizontal1_dark{
   .v-data-table__wrapper{
