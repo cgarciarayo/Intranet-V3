@@ -32,7 +32,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaInicio"
+                    :value="formatearFecha(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -66,7 +66,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaFin"
+                    :value="formatearFecha(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -99,11 +99,7 @@
                 :label="$t('lProject')"
                 :disabled="projectDisabled"
                 @click="dialogProyectoSelector = true"
-                @click:clear="
-                  selectedProyecto = [];
-                  projectSelectedIds = [];
-                  projectDisabled = false;
-                "
+                @click:clear="selectedProyecto = [];projectSelectedIds = [];projectDisabled = false;"
               >
               </v-text-field>
               <proyecto-selector
@@ -128,17 +124,11 @@
                 :label="$t('lEU')"
                 :disabled="executionUnitDisabled"
                 @click="dialogExecutionUnitSelector = true"
-                @click:clear="
-                  executionUnitSelected = [];
-                  executionUnitSelectedIds = [];
-                  executionUnitDisabled = false;
-                "
+                @click:clear="executionUnitSelected = [];executionUnitSelectedIds = [];executionUnitDisabled = false;"
               >
               </v-text-field>
               <unidades-ejecucion-selector
-                :dialogUnidadesEjecucionSelector.sync="
-                  dialogExecutionUnitSelector
-                "
+                :dialogUnidadesEjecucionSelector.sync="dialogExecutionUnitSelector"
                 :unidadesSelected.sync="executionUnitSelected"
                 :unidadesEjecucionList.sync="executionUnitList"
                 :page-title="this.$t('tSelectExecutionUnit')"
@@ -242,14 +232,8 @@
                 <div v-else-if="header.value === 'total'">
                   {{ item.total }}
                 </div>
-                <div
-                  v-else
-                  :class="
-                    item[header.value] !== undefined
-                      ? item[header.value].color
-                      : 'Ninguno'
-                  "
-                >
+                <div v-else
+                    :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
                   {{ item[header.value] ? item[header.value].value : 0 }}
                 </div>
               </td>
@@ -258,17 +242,11 @@
               <td colspan="4">
                 <b>{{ $t("lTotalHoursCharged") }}</b>
               </td>
-              <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-                :key="i"
-                class="Diferencia "
+              <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)"
+                  :key="i"
+                  class="Diferencia "
               >
-                {{
-                  totalImputado[header.value] ? totalImputado[header.value] : 0
-                }}
+                {{ totalImputado[header.value] ? totalImputado[header.value] : 0 }}
               </td>
             </tr>
             <!-- Para horas calculadas-->
@@ -276,16 +254,10 @@
               <td colspan="4">
                 <b>{{ $t("lTotalexpectedHours") }}</b>
               </td>
-              <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-                :key="i"
+              <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)"
+                  :key="i"
               >
-                {{
-                  horasJornada[header.value] ? horasJornada[header.value] : 0
-                }}
+                {{ horasJornada[header.value] ? horasJornada[header.value] : 0 }}
               </td>
             </tr>
           </template>
@@ -381,6 +353,15 @@ export default {
     };
   },
   methods: {
+    formatearFecha(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
     getUnidadesEjecucion() {
       unidadesEjecucionService
         .getAllUnits()
