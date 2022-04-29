@@ -147,8 +147,6 @@ const messages = {
   lExportVacationsRT: 'Va a exportar las vacaciones de todos los empleados activos de los cuales usted es el RT en el período de tiempo seleccionado. ¿Está seguro?',
   lFaxNumber: 'Fax',
   lFilter: 'Para filtrar escriba el nombre',
-  lFilterByRc: 'Filtrar por responsable comercial',
-  lFilterByRt: 'Filtrar por responsable técnico',
   lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
   lFilterEUCode: 'Para filtrar escriba el Código o Nombre',
@@ -320,7 +318,6 @@ const messages = {
   lRoleFilter3: 'Unidad de ejecución',
   lRoleFilter4: 'Todos',
   lRoleFilter5: 'Responsable Técnico o Comercial',
-  lRoleFilterByEU: 'Filtrar por Unidad de Ejecución',
   lRowsPerPage: 'Filas por página',
   lSaveChanges: '¿Desea guardar los cambios?',
   lSaveChangesBeforeModifyTypeOfDay: 'Guarde o cancele el calendario antes de cambiar el tipo de dia',
@@ -866,9 +863,11 @@ const messages = {
                     yieldDocument:'Informe de productividad',
                     ValidationStatement: 'Estado de validación',
                     employeeManager:'Empleado por Manager',
-                    holidays:'Vacaciones',
+                    holidays: 'Vacaciones',
+                    PastHolidays:'Vacaciones pasadas',
                     projects:"Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos'
+                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                    qualityProject: 'Calidad proyecto'
                 }
             },
             maintenance:{

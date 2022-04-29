@@ -1,11 +1,12 @@
 package es.futurespace.intranet.service.ia;
 
-
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.excel.ConsultaIAsEmpleadoExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
@@ -27,12 +28,15 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView;
+    private final CalendarioService calendarioService;
 
     @Autowired
     public IaImputacionesHorasServiceImpl(IaImputacionesHorasRepository imputacionesHorasRepository,
-                                          ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView) {
+                                          ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView,
+                                          CalendarioService calendarioService) {
         this.imputacionesHorasRepository = imputacionesHorasRepository;
         this.consultaIAsEmpleadoExcelView = consultaIAsEmpleadoExcelView;
+        this.calendarioService = calendarioService;
     }
 
     /**
@@ -93,6 +97,9 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
         mapaAuxiliar.put("fechaInicio", fechaInicio);
         mapaAuxiliar.put("fechaFin", fechaFin);
+
+        List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
+        mapaAuxiliar.put("calendarios", calendarios);
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();

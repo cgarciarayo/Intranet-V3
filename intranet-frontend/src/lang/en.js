@@ -134,8 +134,6 @@ const messages = {
   lExportProjects: 'You will export all active projects. Are you sure?',
   lFaxNumber: 'Fax',
   lFilter: 'Filter by name',
-  lFilterByRc: 'Filter by comercial manager',
-  lFilterByRt: 'Filter by technical manager',
   lFilterCiaCode: 'Filter by Code or Employee',
   lFilterClients: 'Filter by Code, Name, CIF or Country',
   lFilterEUCode: 'Filter by EU Code or Name',

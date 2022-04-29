@@ -15,34 +15,32 @@
           <!-- Poner fecha de inicio -->
           <v-col cols="6" sm="3">
             <v-menu
-              ref="menuMesInicio"
-              v-model="modalFechaIni"
-              :close-on-content-click="false"
-              :return-value.sync="fechaInicio"
-              transition="scale-transition"
-              offset-y
+                ref="menuMesInicio"
+                v-model="modalFechaIni"
+                :close-on-content-click="false"
+                :return-value.sync="fechaInicio"
+                transition="scale-transition"
+                offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaInicio"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month"
-                  :label="$t('lInitialMonth')"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
+                    outlined
+                    class="text-field-class mr-6"
+                    v-model="fechaInicio"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lInitialMonth')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                @input="
-                  $refs.menuMesInicio.save(fechaInicio), (modalFechaIni = false)
-                "
-                v-model="fechaInicio"
-                :max="fechaFin"
-                type="month"
-                locale="es-ES"
+                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
+                  v-model="fechaInicio"
+                  :max="nowDate"
+                  type="month"
+                  locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -50,35 +48,34 @@
           <!-- Fecha final -->
           <v-col cols="6" sm="3">
             <v-menu
-              ref="menuMesFin"
-              v-model="modalFechaFin"
-              :close-on-content-click="false"
-              :return-value.sync="fechaFin"
-              transition="scale-transition"
-              offset-y
+                ref="menuMesFin"
+                v-model="modalFechaFin"
+                :close-on-content-click="false"
+                :return-value.sync="fechaFin"
+                transition="scale-transition"
+                offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaFin"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month-outline"
-                  :label="$t('lFinalMonth')"
-                  :disabled="!fechaInicio"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
+                    outlined
+                    class="text-field-class mr-6"
+                    v-model="fechaFin"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lFinalMonth')"
+                    :disabled="!fechaInicio"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                @input="
-                  $refs.menuMesFin.save(fechaFin), (modalFechaFin = false)
-                "
-                v-model="fechaFin"
-                :min="fechaInicio"
-                type="month"
-                locale="es-ES"
+                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
+                  :max="nowDate"
+                  type="month"
+                  locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -249,6 +246,8 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations,
