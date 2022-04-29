@@ -89,7 +89,7 @@
       <v-col cols="12" sm="3" class="my-5">
         <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
-          <v-row class="justify-center">
+          <v-row class="justify-center pt-5">
             <v-div style="position: relative; left: 0; top: 0;">
               <v-img  :src="require('../../../assets/VectorVacacionesTop.svg')" class="worldStyle"></v-img>
             </v-div>
@@ -123,7 +123,7 @@
         <v-card class=" px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
-            <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="100px">
+            <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">
             </v-img>
           </v-row>
           <v-row class="justify-center">
