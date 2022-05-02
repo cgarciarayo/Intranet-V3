@@ -167,7 +167,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
      */
     @Query(value = "SELECT r FROM RtEjecuciones r " +
             "WHERE r.idTipoCalculoRentabilidad = :idTipoCal AND r.idProyecto = :idProyecto")
-    List<RtEjecuciones> getDatosEjecucionByIdProyectoAndIdTipoCal(@Param("idProyecto") long idProyecto,
+    List<RtEjecuciones> getDatosEjecucionByIdProyectoAndIdTipoCal(@Param("idProyecto") int idProyecto,
                                                                   @Param("idTipoCal") int idTipoCal);
 
     /**
@@ -179,10 +179,13 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Modifying
     @Query(value = "UPDATE RtEstadosRentabilidad r SET " +
             "r.rentabilidadActualFinal = :rentActualFinal, r.idCiaUsuarioModi = :idUsuModi WHERE r.idProyecto = :idProyecto")
-    void updateEstadosRentabilidadRentActualFinal(@Param("idProyecto") long idProyecto,
+    void updateEstadosRentabilidadRentActualFinal(@Param("idProyecto") int idProyecto,
                                                   @Param("rentActualFinal") BigDecimal rentActualFinal,
                                                   @Param("idUsuModi") int idUsuModi);
 
+    /**
+     * Método que devuelve los proyectos con grado de avance
+     */
     @Query(value = "SELECT DISTINCT r.idProyecto FROM RtEjecuciones r WHERE r.idTipoCalculoRentabilidad = 1")
     List<Integer> getProyectosUpdateRent();
 
