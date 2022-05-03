@@ -114,7 +114,7 @@
       </v-card>
       <v-card class="ma-5" elevation="4">
         <v-card-title class="pb-0">
-          {{ $t("tWeekTemplate") }} - {{ selectedEmpleados[0].nombre }}
+          {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }}
           {{ selectedEmpleados[0].primerApellido }}
           {{ selectedEmpleados[0].segundoApellido }}
         </v-card-title>
@@ -260,7 +260,6 @@
 import empleadoSelector from "@/components/EmpleadoSelector";
 import ProyectoSelector from "@/components/ProyectoSelector";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
