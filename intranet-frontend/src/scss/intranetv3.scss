@@ -459,6 +459,17 @@ status*/
   }
 }
 
+//Formacion Online
+//Botones
+.btn_formacionOnlione{
+
+  text-transform: none;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+
+  }
+}
+
 .class-button-equal {
   width: 150px;
   right: 10px;

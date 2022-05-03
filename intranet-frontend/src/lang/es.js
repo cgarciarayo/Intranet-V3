@@ -933,6 +933,30 @@ const messages = {
             personal:'Personales',
             permissions:'Permisos FS'
           }
+      },
+      OnlineLearning:{
+        title: 'Formación online',
+        subtitle: 'Sigue formándote cada año gracias a las Medidas de Conciliación FS',
+        TrainingCheck:{
+          title: 'Cheque Formación FS',
+          subtitle: 'Solicita tu cheque formación y aprovechate de los 600€ que future tiene destinados para ti.',
+          btn: 'Acceder al cheque',
+        },
+        RequestTraining:{
+          title: 'Solicitar Formaciones',
+          subtitle: '¿Aún no sabes cómo solicitar tu formación? Rellena la siguiente solicitud y aprovecha tus ventajas.',
+          btn: 'Acceder a la Solicitud',
+        },
+        OnlineCourses:{
+          title: 'Cursos Online',
+          subtitle: 'En Future queremos lo mejor para ti. Por ello, hemos abierto una nueva plataforma para que sigas aprendiendo',
+          btn: 'Acceder a la formación',
+        },
+        TechnologyNews:{
+          title: 'Noticias tecnológicas',
+          subtitle: 'Descubre todos nuestros post tecnológicos de la mano de nuestros expertos y desarrollares',
+          btn: 'Acceder a Future Bites',
+        }
       }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======

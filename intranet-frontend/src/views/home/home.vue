@@ -8,6 +8,8 @@
       </v-col>
     </v-row>
 
+    <formacion-online></formacion-online>
+
     <v-row>
       <v-col class="col-lg-3">
         <tweets></tweets>
@@ -32,6 +34,7 @@ import futureSpaceTools from '@/components/home/FutureSpaceTools.vue'
 import futureBites from '@/components/home/public_comunications/FutureBites.vue'
 import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
 import miEspacio from "@/components/home/internal_comunications/MiEspacio";
+import formacionOnline from "@/components/home/internal_comunications/FormacionOnline.vue";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
@@ -44,7 +47,8 @@ export default {
     futureSpaceTools,
     futureBites,
     moreAboutUs,
-    miEspacio
+    miEspacio,
+    formacionOnline
   },
 }
 </script>
