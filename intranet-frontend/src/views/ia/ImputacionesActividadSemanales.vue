@@ -762,6 +762,7 @@ export default {
     },
     pastWeekIA(actual) {
       this.rows = []
+      console.log(actual)
       if (actual) {
         var fechaInicio = this.fechas[0]
         var fechaFin = this.fechas[6]
@@ -769,6 +770,14 @@ export default {
         this.pastWeekButton = true
         this.currentWeekButton = false
         this.currentWeek = true
+      }
+      else {
+        var fechaInicio = this.fechasAnterior[0]
+        var fechaFin = this.fechasAnterior[6]
+        this.fechasActual = this.fechasAnterior
+        this.pastWeekButton = false
+        this.currentWeekButton = true
+        this.currentWeek = false
       }
       imputacionesActividadService
         .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
@@ -951,6 +960,7 @@ export default {
       item.sClass=colores[5] || "input-number rounded grey"
       item.dClass=colores[6] || "input-number rounded grey"
       this.sumaFila(item)
+      console.log(item)
       return item
     },
     addTextColor(item) {
@@ -1330,10 +1340,14 @@ export default {
                             }
                             proyecto.idImputacionProyecto =
                               ia.idImputacionProyecto;
-                            proyecto = this.addDefaultDayTime(
-                              proyecto,
-                              true,
-                              true
+                            proyecto.idEstado =
+                                ia.estadoImputacion.idEstadoImputacion;
+                            proyecto = this.addTextColor(
+                              this.addDefaultDayTime(
+                                proyecto,
+                                true,
+                                true
+                              )
                             );
                             proyecto.L = ia.horas[6]
                               .toString()
