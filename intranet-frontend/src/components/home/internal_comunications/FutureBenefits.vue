@@ -1,6 +1,6 @@
 <template>
   <v-card elevation="1" tile color="background2" class="rounded-xl mr-4" min-height="300px">
-    <div class=" fill-height corporate_bg" style="overflow: hidden">
+    <v-img :src="require('../../../assets/CorporateBenefits.png')" max-height="350px">
       <v-row justify="center"  v-show="show">
         <v-col cols="auto" align-self="center">
           <v-card max-width="800px" flat color="transparent">
@@ -17,11 +17,11 @@
         </v-col>
       </v-row>
       <v-row justify="center">
-        <v-text class="url_corporate "  @click="goTo('https://futurespace.benefitsatwork.es/login?wt_mc=news.2021.12.A.None')">
+        <a class="url_corporate "  @click="goTo('https://futurespace.benefitsatwork.es/login?wt_mc=news.2021.12.A.None')">
           {{ $t("home.CorporateBenefits.urlCB") }}
-        </v-text>
+        </a>
       </v-row>
-    </div>
+    </v-img>
 
   </v-card>
 </template>
@@ -43,23 +43,6 @@ export default {
 </script>
 
 <style scoped>
-.corporate_bg {
-  /* Location of the image */
-  background-image: url("../../../assets/CorporateBenefits.png");
-  /* Background image is centered vertically and horizontally at all times */
-  background-position: center center;
-
-  /* Background image doesn't tile */
-  background-repeat: no-repeat;
-
-  /* Background image is fixed in the viewport so that it doesn't move when
-     the content's height is greater than the image's height */
-  background-attachment: fixed;
-
-  /* This is what makes the background image rescale based
-     on the container's size */
-  background-size: cover;
-}
 .close_class{
   color: #026fc1 !important;
 }
