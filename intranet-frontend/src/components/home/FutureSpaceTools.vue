@@ -1,5 +1,5 @@
 <template>
-    <v-card elevation="4" tile color="background2" class="rounded-xl mr-4">
+  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
       <v-row>
           <h2 class="pl-12 py-3 mx-5" ><span> {{ $t('tWorkSpace')}} </span></h2></v-row>
         <v-row>

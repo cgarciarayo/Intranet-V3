@@ -1,5 +1,6 @@
 <template>
   <div class="my-10">
+    <future-benefits></future-benefits>
     <future-space-tools></future-space-tools>
     <mi-espacio></mi-espacio>
     <v-row class="py-0 my-0">
@@ -32,8 +33,7 @@ import futureSpaceTools from '@/components/home/FutureSpaceTools.vue'
 import futureBites from '@/components/home/public_comunications/FutureBites.vue'
 import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
 import miEspacio from "@/components/home/internal_comunications/MiEspacio";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import FutureBenefits from "@/components/home/internal_comunications/FutureBenefits";
 
 export default {
   name: 'homeView',
@@ -44,7 +44,8 @@ export default {
     futureSpaceTools,
     futureBites,
     moreAboutUs,
-    miEspacio
+    miEspacio,
+    FutureBenefits
   },
 }
 </script>

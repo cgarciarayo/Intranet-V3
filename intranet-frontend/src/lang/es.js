@@ -933,6 +933,15 @@ const messages = {
             personal:'Personales',
             permissions:'Permisos FS'
           }
+      },
+      CorporateBenefits:{
+        title:'Corporate Benefits',
+        subtitle:'Tu plataforma de empleado',
+        text:'Aprovechate de todos los descuentos y ofertas exclusivas gracias a nuestro convenio con la ' +
+            'plataforma Corporate Benefits.' +
+            'Viajes, deporte, gastronomía, hogar y un sin fin de oportunidades conlas mejores marcas. ¿A qué estás esperando?',
+        button:'¡Entrar ahora!',
+        urlCB:'futurespace.benefitsatwork.es'
       }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======

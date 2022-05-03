@@ -1,9 +1,31 @@
 <template>
   <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
-    <v-row>
-      <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
-    <v-row>
-      <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
+    <v-row no-gutters justify="center" class="pr-10 mt-2 pb-10">
+      <v-col cols="12" sm="6" class="justify-start">
+        <v-row>
+          <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
+        <v-row>
+          <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
+        </v-row>
+      </v-col>
+      <v-col cols="12" sm="6" class="justify-sm-end" align-self="center" align="right">
+          <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y style="max-width: 50px">
+            <template v-slot:activator="{ on:menu, attrs }">
+              <v-btn color="primary" large>
+                <v-list-item v-bind="attrs" v-on={...menu}>
+                      <v-list-item-title style="color: white">Descargar Informe IA</v-list-item-title>
+                      <v-list-item-icon class="px-0 mx-0"><v-icon>mdi-chevron-down</v-icon></v-list-item-icon>
+                </v-list-item>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="exportConsulta">
+                <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-microsoft-excel</v-icon></v-list-item-icon>
+                <v-list-item-title>Excel</v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+      </v-col>
     </v-row>
     <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
       <v-col cols="12" sm="3" class="my-5">
@@ -175,6 +197,7 @@
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {comunicacionService} from "@/services/comunicacion/comunicacion.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 
 export default {
   name: 'miEspacio',
@@ -182,6 +205,7 @@ export default {
     return {
       value: [0,10,5,3, 10, 15, 5, 0, 9, 0],
       user:[],
+      show:false,
       calendar:'',
       conciliationMeasures:'',
       documents:[],
@@ -206,6 +230,47 @@ export default {
     },
     goTo (link) {
       window.open(link,'_blank')
+    },
+    exportConsulta() {
+      if (this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true;
+        this.message = this.$t("lProcessingExcel");
+        imputacionesActividadService
+            .exportIAsConsultaEmpleado(
+                this.user.idCiaEmpleado,
+                this.fechaInicio,
+                this.fechaFin,
+                this.projectSelectedIds,
+                this.executionUnitSelectedIds
+            )
+            .then((response) => {
+              this.dialogLoadSpinner = false;
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement("a");
+              link.href = url;
+              link.setAttribute(
+                  "download",
+                  "IAsConsultaEmpleado" +
+                  this.fechaInicio +
+                  "-" +
+                  this.fechaFin +
+                  ".xlsx"
+              );
+              document.body.appendChild(link);
+              link.click();
+            })
+            .catch((error) => {
+              gestionarErrores(
+                  error,
+                  "error",
+                  this.$t("tErrorAlert"),
+                  this.$t(
+                      "e" + error.response.headers["x-intranetbaseapp-errorkey"]
+                  )
+              );
+              this.dialogLoadSpinner = false;
+            });
+      }
     },
   },
   created() {
