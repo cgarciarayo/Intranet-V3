@@ -26,7 +26,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaInicio"
+                    :value="formatearFechaMes(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -59,7 +59,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaFin"
+                    :value="formatearFechaMes(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -88,6 +88,7 @@
               class="text-field-class"
               outlined
               :value="selectedUEId.join(', ')"
+              :disabled="!fechaFin"
               :label="$t('lEU')"
               type="text"
               clearable
@@ -113,6 +114,7 @@
               outlined
               :value="selectedProyectoId.join(', ')"
               :label="$t('tGestionProyectosProyecto')"
+              :disabled="!fechaFin"
               type="text"
               clearable
               readonly
@@ -135,6 +137,7 @@
               class="text-field-class"
               outlined
               :label="$t('lClient')"
+              :disabled="!fechaFin"
               type="text"
               clearable
               readonly
@@ -205,6 +208,7 @@
                           :items="listFinal(item.months)"
                           :headers="headersDatails"
                           :footer-props="footerPropsDatails"
+                          :hide-default-footer="(item.months.length < 10 ? true : false)"
                           class="elevation-1 mb-5 mt-5"
                           :item-class="tableDatails"
                           >
@@ -213,7 +217,7 @@
                           {{ item.progress +'%' }}
                       </template>
                       <template v-slot:[`item.earnings`]="{ item }">
-                          {{ item.earnings +'€'}}
+                          {{ formatterEuro(item.earnings) }}
                       </template>
                     </v-data-table>
                   </td>
@@ -326,6 +330,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "20%",
+          sortable: false
         },
         {
           text: this.$t("lDevelopmentType"),
@@ -334,6 +339,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "15%",
+          sortable: false
         },
         {
           text: this.$t("lClient"),
@@ -342,6 +348,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
+          sortable: false
         },
         {
           text: this.$t("lStartDate"),
@@ -350,6 +357,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
+          sortable: false
         },
         {
           text: this.$t("lEndDate"),
@@ -358,6 +366,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
+          sortable: false
         },
         {
           text: this.$t("lWarrantyDate"),
@@ -366,6 +375,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
+          sortable: false
         },
         {
           text: "",
@@ -419,6 +429,23 @@ export default {
     };
   },
   methods: {
+
+    formatearFechaMes(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
+    },
+
     getRentabilidadProyectos() {
       this.dialogLoadSpinner = true;
       this.message = "Realizando busqueda";
