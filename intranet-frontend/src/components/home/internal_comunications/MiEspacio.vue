@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
+  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
     <v-row>
       <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
     <v-row>
@@ -7,7 +7,7 @@
     </v-row>
     <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
       <v-col cols="12" sm="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
           <v-row class="justify-center">
             <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
                          stroke-linecap="round" :gradient="['#026FC1']"
@@ -63,7 +63,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" sm="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
           <v-spacer></v-spacer>
             <h3 class="py-2" align="center">{{$t("documents.title") }}</h3>
             <p class="pt-0 mt-0 mb-2" align="center">{{$t("documents.subtitle") }}</p>
@@ -87,7 +87,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" sm="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-div style="position: relative; left: 0; top: 0;">
@@ -120,7 +120,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" sm="3" class="my-5">
-        <v-card class=" px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
+        <v-card class=" px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">

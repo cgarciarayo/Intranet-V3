@@ -1,12 +1,12 @@
 <template>
-    <v-card elevation="4" tile color="background2" class="rounded-xl mr-4">
+    <v-card elevation="4" tile color="background3" class="rounded-xl mr-4">
       <v-row>
           <h2 class="pl-12 py-3 mx-5" ><span> {{ $t('tWorkSpace')}} </span></h2></v-row>
         <v-row>
           <p class="pl-12 mx-5"> {{ $t('tAllToolsatOnlyClick')}} </p>
         </v-row>
       <v-row class="cardsStyle" justify="center">
-        <v-card class="my-3 px-5 mx-6 py-1" color="background1">
+        <v-card class="my-3 px-5 mx-6 py-1" color="background2">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -53,7 +53,7 @@
           </v-col>
         </v-card>
 -->
-        <v-card class="my-3 px-5 mx-6 py-1" color="background1">
+        <v-card class="my-3 px-5 mx-6 py-1" color="background2">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -77,7 +77,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 px-5 mx-6 py-3" color="background1">
+        <v-card class="my-3 px-5 mx-6 py-3" color="background2">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -101,7 +101,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 mx-6 " color="background1">
+        <v-card class="my-3 mx-6 " color="background2">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
@@ -125,7 +125,7 @@
             </v-tooltip>
           </v-col>
         </v-card>
-        <v-card class="my-3 py-2 px-5 mx-6" color="background1">
+        <v-card class="my-3 py-2 px-5 mx-6" color="background2">
           <v-col cols="auto" v-show="!sinTT">
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">

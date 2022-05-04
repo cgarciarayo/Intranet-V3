@@ -4,7 +4,7 @@
       max-width="auto"
       max-height="auto"
       elevation="4"
-      color="background2"
+      color="background3"
       tile>
       <h2 class="px-6 py-3">
         <span> {{ $t('tInformation')}} </span>

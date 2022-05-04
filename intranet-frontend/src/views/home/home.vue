@@ -10,6 +10,7 @@
 
     <formacion-online></formacion-online>
 
+
     <v-row>
       <v-col class="col-lg-3">
         <tweets></tweets>
