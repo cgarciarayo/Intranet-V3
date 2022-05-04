@@ -1,35 +1,31 @@
 <template>
-  <v-card elevation="1" class="my-6 mr-4 rounded-xl" tile color="background2">
-    <v-row no-gutters v-if="!isDark">
-      <a class="twitter-timeline" data-height="579.412px" data-theme="light" data-link-color="blue-primary"
-         href="https://twitter.com/FutureSpaceES" data-chrome="transparent"></a>
+  <v-card elevation="1" class="my-6 mr-4 rounded-xl" tile color="background2" >
+    <v-row no-gutters v-show="isDark">
+      <a class="twitter-timeline" data-height="579"  data-link-color="blue-primary" data-theme="dark"
+         href="https://twitter.com/FutureSpaceES" data-chrome="transparent noborders noscrollbar">
+        Tweets by FutureSpaceES
+      </a>
       <script type="application/javascript" async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     </v-row>
-    <v-row no-gutters v-else>
-      <a class="twitter-timeline" data-height="579.412px" data-theme="dark" data-link-color="blue-primary"
-         href="https://twitter.com/FutureSpaceES" data-chrome="transparent"></a>
+    <v-row no-gutters v-show="!isDark">
+      <a class="twitter-timeline" data-height="579"  data-link-color="blue-primary" data-theme="light"
+         href="https://twitter.com/FutureSpaceES" data-chrome="transparent noborders noscrollbar">
+        Tweets by FutureSpaceES
+      </a>
       <script type="application/javascript" async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
     </v-row>
   </v-card>
 </template>
-
 <script>
 export default {
   name: 'tweets',
-  data(){
-    return{
-      isDark:false,
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   },
-  watch:{
-    selectTheme(){
-     if(this.$vuetify.theme.dark){
-       this.isDark=true
-     }
-     else{
-       this.isDark=false
-     }
-    }
+  created() {
+    this.isDark()
   }
 }
 </script>
