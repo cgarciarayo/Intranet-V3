@@ -127,4 +127,11 @@ public interface ImputacionesActividadService {
                                            HttpServletResponse response,
                                            String userLogged) throws IntranetException;
 
+    ModelAndView exportConsultaValidador(List<Integer> idEmpleadoList,
+                                         Date fechaInicio,
+                                         Date fechaFin,
+                                         List<Integer> idProyectoList,
+                                         List<Integer> idUnidadEjecucionList,
+                                         HttpServletResponse response ) throws IntranetException;
+
 }

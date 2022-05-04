@@ -262,7 +262,7 @@
                 :key="header.index"
               >
                 <div v-if="header.value === 'idProyecto'">
-                  {{ item.idProyecto }}
+                  {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
                   {{ item.empleados.nombre +" "+item.empleados.primerApellido+" "+item.empleados.segundoApellido }}
@@ -534,21 +534,37 @@ export default {
       console.log(this.total);
     },
 
+    exportConsulta(){
+      this.loading = true
+        this.message = this.$t("lSearching");
+        
+        imputacionesActividadService.exportIAsConsultaValidador(this.selectedIds, this.fechaInicio, this.fechaFin, this.selectedProjectsIds, this.executionUnitSelectedIds)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", "IAsConsultaValidador" + this.fechaInicio +"-" +this.fechaFin +".xlsx")
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+
     confirmExport() {
+
       if (this.selectedIds.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
+        
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
           if (result.isConfirmed) {
             this.exportConsulta();
           }
-        });
+        })
       } else {
-        this.exportConsulta();
+        this.exportConsulta()
       }
     },
   },

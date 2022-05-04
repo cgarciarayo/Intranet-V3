@@ -2043,26 +2043,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             mapaAuxiliar.put("listaManagers", managerList);
         }
 
-
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + ".xlsx\"");
 
         return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
-    /**
-        //check de permisos de administrador
-        this.checkAdminPermissions();
-        List<ValidadorDTO> result = getValidations(fechaInicio, fechaFin, idManager, idRT);
 
+
+    }
+    /** Exportacion excel de la consulta de IAs validadores**/
+    @Override
+    public ModelAndView exportConsultaValidador(List<Integer> idEmpleadoList, Date fechaInicio,
+                                                Date fechaFin, List<Integer> idProyectoList,
+                                                List<Integer> idUnidadEjecucionList, HttpServletResponse response) throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios de validador
+        this.checkValidatorPermissions();
+
+        String fechaIni = this.formatDate(fechaInicio);
+        String fechaF = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        Map<String, List<ImputacionesProyectoDTO>> result = this.getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", this.formatDate(fechaInicio));
-        mapaAuxiliar.put("fechaFin", this.formatDate(fechaFin));
+        mapaAuxiliar.put("fechaInicio", fechaInicio);
+        mapaAuxiliar.put("fechaFin", fechaFin);
 
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaInicio.toString() + "-" + fechaFin.toString() + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaValidador" + fechaIni + "-" + fechaF + ".xlsx\"");
 
-        return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
-    **/
-
-
+        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
