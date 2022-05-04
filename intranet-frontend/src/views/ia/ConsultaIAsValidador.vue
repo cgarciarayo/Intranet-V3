@@ -295,7 +295,7 @@
                 class="Diferencia"
               >
                 <div v-if="header.value === 'total'">
-                  {{ total[index]["total"] }}
+                  {{ total[index]["total"].toFixed(2) }}
                 </div>
                 <div
                   v-else-if="Object.keys(total[index]).includes(header.value)"
@@ -450,19 +450,13 @@ export default {
      * Mét0do que devuelve todas las unidades de ejecución.
      */
     getUnidadesEjecucion() {
-      unidadesEjecucionService
-        .getAllUnits()
+      unidadesEjecucionService.getAllUnits()
         .then((response) => {
           this.executionUnitList = response.data;
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("lErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
+          gestionarErrores(error,"error", this.$t("lErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
     },
 
     /**
@@ -483,8 +477,7 @@ export default {
       if (this.$refs.form.validate()) {
         this.loading = true;
         this.message = this.$t('lPerformingSearch')
-        imputacionesActividadService
-          .getActivityAllocationRequestQueryValidador(
+        imputacionesActividadService.getActivityAllocationRequestQueryValidador(
             this.selectedIds.toString(),
             this.fechaInicio,
             this.fechaFin,
@@ -494,18 +487,15 @@ export default {
           .then((response) => {
             this.empleadosImputaciones = [];
             this.empleadosImputaciones = response.data;
+
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
             } else {
-              this.dateSelected = true;
-              this.horasTotales();
+              this.dateSelected = true
+              this.horasTotales()
             }
-            this.loading = false;
-          });
+            this.loading = false
+          })
       }
     },
 
