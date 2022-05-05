@@ -104,31 +104,31 @@ public class ClClientes {
 		this.nombre = nombre;
 	}
 
-  public ClClientes() {
+	public ClClientes() {
 
-  }
+	}
 
-  public ClClientes(Integer idCliente, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtTiposCliente tipoCliente, CtSectores sector, Integer idCiaEmpleadoTamSdm, EmEmpleados emTAM, Boolean exCliente) {
-      this.idCliente = idCliente;
-      this.nombre = nombre;
-      this.cif = cif;
-      this.direccion = direccion;
-      this.localidad = localidad;
-      this.codigoPostal = codigoPostal;
-      this.provincia = provincia;
-      this.pais = pais;
-      this.telefono1 = telefono1;
-      this.telefono2 = telefono2;
-      this.fax = fax;
-      this.web = web;
-      this.tipoCliente = tipoCliente;
-      this.sector = sector;
-      this.idCiaEmpleadoTamSdm = idCiaEmpleadoTamSdm;
-      this.empleadoTAM = emTAM != null ? new EmEmpleados(emTAM.getIdCiaEmpleado(), emTAM.getNombre(), emTAM.getPrimerApellido(), emTAM.getSegundoApellido(), emTAM.getEmail()) : null;
-      this.exCliente = exCliente;
-  }
+	public ClClientes(Integer idCliente, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtTiposCliente tipoCliente, CtSectores sector, Integer idCiaEmpleadoTamSdm, EmEmpleados emTAM, Boolean exCliente) {
+		this.idCliente = idCliente;
+		this.nombre = nombre;
+		this.cif = cif;
+		this.direccion = direccion;
+		this.localidad = localidad;
+		this.codigoPostal = codigoPostal;
+		this.provincia = provincia;
+		this.pais = pais;
+		this.telefono1 = telefono1;
+		this.telefono2 = telefono2;
+		this.fax = fax;
+		this.web = web;
+		this.tipoCliente = tipoCliente;
+		this.sector = sector;
+		this.idCiaEmpleadoTamSdm = idCiaEmpleadoTamSdm;
+		this.empleadoTAM = emTAM != null ? new EmEmpleados(emTAM.getIdCiaEmpleado(), emTAM.getNombre(), emTAM.getPrimerApellido(), emTAM.getSegundoApellido(), emTAM.getEmail()) : null;
+		this.exCliente = exCliente;
+	}
 
-    public Integer getIdCliente() {
+	public Integer getIdCliente() {
 		return idCliente;
 	}
 

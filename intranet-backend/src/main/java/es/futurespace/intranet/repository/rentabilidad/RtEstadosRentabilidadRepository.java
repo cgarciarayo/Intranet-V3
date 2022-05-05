@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -106,6 +107,13 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                             @Param("idCiaEmpleado") Integer idCiaEmpleado,
                                             @Param("idsProjects") List<Integer> idsProjects,
                                             @Param("idsClientes") List<Integer> idsClientes);
+
+    @Query(value = "SELECT r  " +
+            "FROM RtEjecuciones r " +
+            "WHERE r.idProyecto = :idProyecto " +
+            "AND r.idTipoCalculoRentabilidad IN :idsTipoCalculoRentabilidad ")
+    List<RtEjecuciones> findGastosByProyecto(@Param("idProyecto") int idProyecto,
+                                             @Param("idsTipoCalculoRentabilidad") List<Integer> idsTipoCalculoRentabilidad);
 
 
 /*
