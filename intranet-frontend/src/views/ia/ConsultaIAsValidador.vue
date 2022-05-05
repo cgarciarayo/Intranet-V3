@@ -8,7 +8,8 @@
     <div class="mt-5 ml-5" v-if="this.pageTitle">
       <h2>{{ this.pageTitle }}</h2>
     </div>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+
+      <v-card class="ma-5 card-consultas" tile elevation="4" >
 
         <div >
           <v-row class="mt-7 ml-3 mr-3 ">
@@ -24,10 +25,11 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
+                    ref="form"
                     outlined
                     class="text-field-class"
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
+                    :value="formatearFecha(fechaInicio)"
+                    :rules="required"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
                     readonly
@@ -38,7 +40,7 @@
                 <v-date-picker
                   @input="modalInit = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
@@ -61,7 +63,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
-                    v-model="fechaFin"
+                    :value="formatearFecha(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -75,6 +77,7 @@
                   @input="modalFin = false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  :max="nowDate"
                   width="300"
                   locale="es-ES"
                   :first-day-of-week="1"
@@ -90,18 +93,13 @@
                 class="text-field-class"
                 :value="empleadosIdsYNombres.join(', ')"
                 :label="$t('lEmployees')"
-                :disabled="empDisabled"
+                :disabled="!fechaFin"
                 type="text"
                 clearable
                 readonly
                 append-icon="mdi-magnify"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="
-                  selectedEmpleados = [];
-                  selectedIds = [];
-                  empleadosIdsYNombres = [];
-                  empDisabled = false;
-                "
+                @click:clear="selectedEmpleados = []; selectedIds = []; empleadosIdsYNombres = []"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado -->
@@ -125,13 +123,9 @@
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('tProjects')"
-                :disabled="projectDisabled"
+                :disabled="!fechaFin"
                 @click="dialogProyectoSelector = true"
-                @click:clear="
-                  selectedProjects = [];
-                  selectedProjectsIds = [];
-                  projectDisabled = false;
-                "
+                @click:clear="selectedProjects = [];selectedProjectsIds = []"
               >
               </v-text-field>
               <proyecto-selector
@@ -155,19 +149,13 @@
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('lEU')"
-                :disabled="executionUnitDisabled"
+                :disabled="!fechaFin"
                 @click="dialogUnidadEjecucionSelector = true"
-                @click:clear="
-                  executionUnitSelected = [];
-                  executionUnitSelectedIds = [];
-                  executionUnitDisabled = false;
-                "
+                @click:clear="executionUnitSelected = [];executionUnitSelectedIds = []"
               >
               </v-text-field>
               <unidades-ejecucion-selector
-                :dialogUnidadesEjecucionSelector.sync="
-                  dialogUnidadEjecucionSelector
-                "
+                :dialogUnidadesEjecucionSelector.sync="dialogUnidadEjecucionSelector"
                 :unidadesSelected.sync="executionUnitSelected"
                 :unidadesEjecucionList.sync="executionUnitList"
                 :page-title="this.$t('tSelectExecutionUnit')"
@@ -177,13 +165,10 @@
               >
               </unidades-ejecucion-selector>
             </v-col>
-
-            <!-- Botones de buscar y exportar -->
-
-
           </v-row>
-        </div>
 
+        </div>
+      <!-- Botones de buscar y exportar -->
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn
@@ -191,7 +176,8 @@
                 @click="searchIAs"
                 color="primary"
                 :disabled="!fechaFin || !fechaInicio"
-            >{{ $t('bSearch') }}
+            >
+              {{ $t('bSearch') }}
             </v-btn>
 
             <v-tooltip top>
@@ -221,7 +207,7 @@
       :key="value.index"
     >
       <v-card-title>
-        {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
+        {{ key }} - {{ value[0].nombreProyecto }} - {{ $t('lClient') }}:
         {{ value[0].cliente }}
       </v-card-title>
       <v-card-subtitle>
@@ -265,6 +251,8 @@
           :headers="headersFinal"
           :items="value"
           class="fluid-table"
+          :footer-props="footerProps"
+          :hide-default-footer="(value.length < 10 ? true : false)"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
@@ -274,16 +262,10 @@
                 :key="header.index"
               >
                 <div v-if="header.value === 'idProyecto'">
-                  {{ item.idProyecto }}
+                  {{ item.empleados.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value === 'empleados'">
-                  {{
-                    item.empleados.nombre +
-                      " " +
-                      item.empleados.primerApellido +
-                      " " +
-                      item.empleados.segundoApellido
-                  }}
+                  {{ item.empleados.nombre +" "+item.empleados.primerApellido+" "+item.empleados.segundoApellido }}
                 </div>
                 <div v-else-if="header.value === 'unidadEjecucion'">
                   {{ item.unidadEjecucion }}
@@ -294,23 +276,10 @@
                 <div v-else-if="header.value === 'total'">
                   {{ item.empleados.horasTotales }}
                 </div>
-                <div
-                  v-else-if="
-                    item.empleados.fechaImputacion.includes(header.value)
-                  "
-                  :class="
-                    estadoImputaciones[
-                      item.empleados.horasImputadas[
-                        item.empleados.fechaImputacion.indexOf(header.value)
-                      ].value
-                    ]
-                  "
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)"
+                  :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]"
                 >
-                  {{
-                    item.empleados.horasImputadas[
-                      item.empleados.fechaImputacion.indexOf(header.value)
-                    ].key
-                  }}
+                  {{ item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key }}
                 </div>
                 <div v-else>
                   0
@@ -321,16 +290,12 @@
               <td colspan="4">
                 <h3>{{ $t("lTotalHoursCalculated") }}</h3>
               </td>
-              <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
+              <td v-for="(header, i) in headersFinal.slice(4, headersFinal.length)"
                 :key="i"
                 class="Diferencia"
               >
                 <div v-if="header.value === 'total'">
-                  {{ total[index]["total"] }}
+                  {{ total[index]["total"].toFixed(2) }}
                 </div>
                 <div
                   v-else-if="Object.keys(total[index]).includes(header.value)"
@@ -373,9 +338,17 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
+      //footer
+      footerProps: {
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [5,10,20,{ text: this.$t("lAll"), value: "-1" },],
+        "page-text": "{0}-{1} " + this.$t("lFooterOf") + " {2}",
+      },
 
       total: {},
 
@@ -388,21 +361,18 @@ export default {
       selectedEmpleados: [],
       selectedIds: [],
       empleadosIdsYNombres: [],
-      empDisabled: false,
 
       // Variables para el selector de proyecto
       dialogProyectoSelector: false,
       selectedProjects: [],
       selectedProjectsIds: [],
       projectsList: [],
-      projectDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
       dialogUnidadEjecucionSelector: false,
       executionUnitSelected: [],
       executionUnitSelectedIds: [],
       executionUnitList: [],
-      executionUnitDisabled: false,
 
       estadoImputaciones: [
         "white",
@@ -421,6 +391,7 @@ export default {
       dateSelected: false,
 
       // Reglas de validación
+      required: [v => !!v || $t('lRequired')],
       rules: {
         val: validations,
       },
@@ -435,6 +406,16 @@ export default {
     };
   },
   methods: {
+
+    formatearFecha(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -469,19 +450,13 @@ export default {
      * Mét0do que devuelve todas las unidades de ejecución.
      */
     getUnidadesEjecucion() {
-      unidadesEjecucionService
-        .getAllUnits()
+      unidadesEjecucionService.getAllUnits()
         .then((response) => {
           this.executionUnitList = response.data;
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("lErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
+          gestionarErrores(error,"error", this.$t("lErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
     },
 
     /**
@@ -501,9 +476,8 @@ export default {
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true;
-        this.message = "Realizando busqueda";
-        imputacionesActividadService
-          .getActivityAllocationRequestQueryValidador(
+        this.message = this.$t('lPerformingSearch')
+        imputacionesActividadService.getActivityAllocationRequestQueryValidador(
             this.selectedIds.toString(),
             this.fechaInicio,
             this.fechaFin,
@@ -513,18 +487,15 @@ export default {
           .then((response) => {
             this.empleadosImputaciones = [];
             this.empleadosImputaciones = response.data;
+
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
             } else {
-              this.dateSelected = true;
-              this.horasTotales();
+              this.dateSelected = true
+              this.horasTotales()
             }
-            this.loading = false;
-          });
+            this.loading = false
+          })
       }
     },
 
@@ -553,21 +524,37 @@ export default {
       console.log(this.total);
     },
 
+    exportConsulta(){
+      this.loading = true
+        this.message = this.$t("lSearching");
+        
+        imputacionesActividadService.exportIAsConsultaValidador(this.selectedIds, this.fechaInicio, this.fechaFin, this.selectedProjectsIds, this.executionUnitSelectedIds)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", "IAsConsultaValidador" + this.fechaInicio +"-" +this.fechaFin +".xlsx")
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+
     confirmExport() {
+
       if (this.selectedIds.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
+        
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
           if (result.isConfirmed) {
             this.exportConsulta();
           }
-        });
+        })
       } else {
-        this.exportConsulta();
+        this.exportConsulta()
       }
     },
   },
@@ -578,66 +565,41 @@ export default {
     },
 
     headersFinal() {
-      let header = [];
-      let p = {
-        text: this.$t("lCode"),
-        value: "idProyecto",
-        width: "100",
-        align: "left",
-        sortable: false,
-      };
-      header.push(p);
-      let q = {
-        text: this.$t("lEmployee"),
-        value: "empleados",
-        width: "220",
-        align: "left",
-        sortable: false,
-      };
-      header.push(q);
-      let r = {
-        text: this.$t("lEU"),
-        value: "unidadEjecucion",
-        width: "220",
-        align: "left",
-        sortable: false,
-      };
-      header.push(r);
-      let a = {
-        text: this.$t("lActivity"),
-        value: "actividad",
-        width: "220",
-        align: "left",
-        sortable: false,
-      };
-      header.push(a);
-      let s = {
-        text: this.$t("hTotal"),
-        value: "total",
-        width: "80",
-        align: "center",
-        sortable: false,
-      };
+      let header = []
+
+      let p = { text: this.$t("lCode"), value: "idProyecto", width: "100", align: "left", sortable: false }
+      header.push(p)
+
+      let q = { text: this.$t("lEmployee"), value: "empleados", width: "220", align: "left", sortable: false }
+      header.push(q)
+
+      let r = { text: this.$t("lEU"), value: "unidadEjecucion", width: "220", align: "left", sortable: false }
+      header.push(r)
+
+      let a = { text: this.$t("lActivity"), value: "actividad", width: "220", align: "left", sortable: false }
+      header.push(a)
+
+      let s = { text: this.$t("hTotal"), value: "total", width: "80", align: "center", sortable: false }
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
-      let inicio = new Date(this.fechaInicio);
-      let fin = new Date(this.fechaFin);
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
+
       while (fin.getTime() >= inicio.getTime()) {
-        let currentMonth = inicio.getMonth() + 1;
-        if (currentMonth < 10) {
-          currentMonth = "0" + currentMonth;
-        }
+        let currentMonth = inicio.getMonth() + 1
+
+        if (currentMonth < 10)  currentMonth = "0" + currentMonth
+        
         let currenDate = inicio.getDate();
-        if (currenDate < 10) {
-          currenDate = "0" + currenDate;
-        }
+        if (currenDate < 10) currenDate = "0" + currenDate
+        
         let o = {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
           sortable: false,
-        };
+        }
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
       }

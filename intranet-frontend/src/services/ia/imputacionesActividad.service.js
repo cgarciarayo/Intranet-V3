@@ -25,6 +25,7 @@ export const imputacionesActividadService = {
   getActivityAllocationRequestQueryRC,
   exportIAsConsultaRC,
   exportIAsConsultaEstadoValidaciones,
+  exportIAsConsultaValidador,
   getActivityAllocationRequestQueryValidador,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
@@ -569,4 +570,23 @@ function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio,
       Authorization: sessionStorage.getItem('token')
     }
   })
+}
+
+function exportIAsConsultaValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
+    return AXIOS({
+      method: 'post',
+      url: '/api/ia/consultas/validador/exportarInforme',
+      params: {
+        idEmpleadoList: idEmpleadoList.toString(),
+        fechaInicio: fechaInicio,
+        fechaFin: fechaFin,
+        idProyectoList: idProyectoList.toString(),
+        idUnidadEjecucionList: idUnidadEjecucionList.toString()
+      },
+      responseType: 'blob',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
 }

@@ -189,8 +189,8 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                    @Param("fechaFin") Date fechaFin,
                                    @Param("observaciones") String observaciones);
 
-                        ////////////// CONSULTA DE ESTADO DE VALIDACIONES ////////////////
 
+                        ////////////// CONSULTA DE ESTADO DE VALIDACIONES RESPONSABLES TÉCNICOS ////////////////
 
     /**
      * Consulta para obtener el estado de las IAs dentro de un rango de fechas y con responsable técnico
