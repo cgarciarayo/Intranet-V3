@@ -17,7 +17,7 @@
               class="text-field-class mr-6"
               v-model="search"
               append-icon="mdi-magnify"
-              :label="$t('lFilter')"
+              :label="$t('lFilterProjects')"
               single-line
               hide-details
           ></v-text-field>
@@ -42,6 +42,12 @@
             return-object
             style="margin: 5px"
         >
+          <template slot="item.fechaInicio" slot-scope="{ item }">
+              {{ (item.fechaInicio).split('-').reverse().join('-') }}
+          </template>
+          <template v-if="item.fechaFin !== null" slot="item.fechaFin" slot-scope="{ item }">
+            {{ (item.fechaFin).split('-').reverse().join('-') }}
+          </template>
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -52,19 +58,12 @@
         </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-              color="secondary"
-              @click="cancel"
-          >
+          <v-btn color="secondary" @click="cancel">
             {{ $t('bCancel') }}
           </v-btn>
-          <v-btn
-              color="primary"
-              @click="save"
-          >
+          <v-btn color="primary" @click="save">
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
@@ -72,7 +71,6 @@
 </template>
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
@@ -124,12 +122,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '30%'},
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true},
         // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%'},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lState'), value: 'estadoProyecto', align: 'start', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'start', sortable: true, filterable: true},
       ],
     }
   },
