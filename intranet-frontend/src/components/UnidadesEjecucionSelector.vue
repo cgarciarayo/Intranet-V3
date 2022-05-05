@@ -17,7 +17,7 @@
               class="text-field-class mr-6"
               v-model="search"
               append-icon="mdi-magnify"
-              :label="$t('lFilter')"
+              :label="$t('lFilterEUCode')"
               single-line
               hide-details
           ></v-text-field>
@@ -52,19 +52,8 @@
         </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn
-              color="secondary"
-              @click="cancel"
-          >
-            {{ $t('bCancel') }}
-          </v-btn>
-          <v-btn
-              color="primary"
-              @click="save"
-          >
-            {{ $t('bSave') }}
-          </v-btn>
-          <v-spacer></v-spacer>
+          <v-btn color="secondary" @click="cancel">{{ $t('bCancel') }}</v-btn>
+          <v-btn color="primary" @click="save">{{ $t('bSave') }}</v-btn>
         </v-card-actions>
       </v-card>
     </div>
@@ -111,8 +100,8 @@ export default {
       defaultUnidad: [],
       afterSelectionUnidad: [],
       headers: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true},
       ],
       optionsTable: {
         sortBy: ['idUnidadEjecucion'],
