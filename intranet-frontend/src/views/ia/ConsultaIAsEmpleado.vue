@@ -244,7 +244,8 @@
               </td>
               <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)"
                   :key="i"
-                  class="Diferencia "
+                  :class="(checkDiferencia(totalImputado[header.value],horasJornada[header.value])) ? '' : 'Diferencia '"
+
               >
                 {{ totalImputado[header.value] ? totalImputado[header.value] : 0 }}
               </td>
@@ -353,6 +354,17 @@ export default {
     };
   },
   methods: {
+    checkDiferencia(total, horas) {
+      if (total == null) {
+        total = 0
+      }
+      if (horas == null) {
+        horas = 0
+      }
+      console.log(total)
+      console.log(horas)
+      return total === horas
+    },
     formatearFecha(date) {
       if (date) {
         let fecha = date.toString().split("-")
