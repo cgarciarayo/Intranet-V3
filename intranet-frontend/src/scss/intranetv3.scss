@@ -461,13 +461,42 @@ status*/
 
 //Formacion Online
 //Botones
-.btn_formacionOnlione{
-
+.btn_formacionOnlione_light{
+  background-color: $backgroundLight2 !important;
   text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
   @media (max-width: 1800px) {
     padding: 3px 15px !important;
-
   }
+}
+
+.btn_formacionOnlione_light:hover{
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
+}
+
+.btn_formacionOnlione_dark{
+  background-color: $backgroundDark3 !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+  }
+}
+
+.btn_formacionOnlione_dark:hover{
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
 }
 
 .class-button-equal {
