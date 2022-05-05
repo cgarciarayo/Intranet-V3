@@ -67,22 +67,32 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
       // configure the ldap authentication
-     /* auth
-        .ldapAuthentication()
-        .contextSource()
-        .url(ldapUrl + "/" + ldapBaseDN)
-        .managerDn(ldapManagerDN)
-        .managerPassword(ldapManagerPass)
-        .and()
-        .userSearchFilter(userSearchFilter)
-        .userDetailsContextMapper(intranetUserDetailsMapper);*/
+//      auth
+//        .ldapAuthentication()
+//        .contextSource()
+//        .url(ldapUrl + "/" + ldapBaseDN)
+//        .managerDn(ldapManagerDN)
+//        .managerPassword(ldapManagerPass)
+//        .and()
+//        .userSearchFilter(userSearchFilter)
+//        .userDetailsContextMapper(intranetUserDetailsMapper);
 
-      String encodedPassword = new BCryptPasswordEncoder().encode("arubiera");
-                auth
-                        .inMemoryAuthentication()
-                        .withUser("arubiera")
-                        .password(encodedPassword)
-                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+      String encodedPassword =
+              new BCryptPasswordEncoder().encode("root");
+
+      auth
+              .inMemoryAuthentication()
+              .withUser("root")
+              .password(encodedPassword )
+              .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+
+
+//
+//                auth
+//                        .inMemoryAuthentication()
+//                        .withUser("rheras")
+//                        .password("rheras")
+//                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
