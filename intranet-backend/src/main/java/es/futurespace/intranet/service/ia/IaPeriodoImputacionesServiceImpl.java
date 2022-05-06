@@ -198,7 +198,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesPendientesValidacion(Date fechaInicio, Date fechaFin) throws IntranetException {
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion)
+            throws IntranetException {
 
         this.checkRTPermissions();
 
@@ -212,15 +213,15 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 //      Definir constantes para los estados de las imputaciones
         List<Integer> idProyectosRT = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-        List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, 1, idProyectosRT);
-        List<Integer> idImputacionesProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectosRT, 1);
+        List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectosRT);
+        List<Integer> idImputacionesProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectosRT, idEstadoImputacion);
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
         if (nombreRoles.contains("ROLE_MANAGER")){
 
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, 1, 0, idEmpleadosManager);
-            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), 1);
+            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
+            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
 
             idImputacionesProyectos.addAll(idImputacionesProyectosManager);
             idProyectosRT.add(0);

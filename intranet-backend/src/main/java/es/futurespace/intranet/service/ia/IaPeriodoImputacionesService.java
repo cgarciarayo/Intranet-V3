@@ -23,7 +23,7 @@ public interface IaPeriodoImputacionesService {
 
     List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion);
 
-    Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesPendientesValidacion(Date fechaInicio, Date fechaFin) throws IntranetException;
+    Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion) throws IntranetException;
 
     void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException;
 }

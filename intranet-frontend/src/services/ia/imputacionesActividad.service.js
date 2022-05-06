@@ -31,7 +31,9 @@ export const imputacionesActividadService = {
   getEstadosImputacionesEmpleadosRT,
   allIAsEmployeesStateAdmin,
   getIAsByWeekForValidation,
-  validateIA
+  validateIA,
+  getEmployeesWithoutIA,
+  sendReminderEmail
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
@@ -521,13 +523,14 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
     }
   })
 }
-function getIAsByWeekForValidation(fechaInicio, fechaFin) {
+function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/validacionDeImputaciones',
     params: {
       fechaInicio: fechaInicio,
-      fechaFin: fechaFin
+      fechaFin: fechaFin,
+      idEstadoImputacion: idEstadoImputacion
     },
     headers: {
       'Content-Type': 'application/json',
@@ -564,6 +567,40 @@ function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio,
       idUnidadEjecucionList: idUnidadEjecucionList,
     },
 
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/empleadosSinImputacion',
+    params: {
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/enviarEmailRecordatorio',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
