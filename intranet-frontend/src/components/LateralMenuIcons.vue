@@ -737,12 +737,12 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
-      <!-- <v-list-item link>
+      <v-list-item link :to="{ name: 'compromisos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
+      <v-list-item link :to="{ name: 'contactos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item> -->
+      </v-list-item>
       <v-list-item link :to="{ name: 'clientes' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.clients")
@@ -758,9 +758,9 @@
           $t("menu.others.maintenance.projectsStatus")
         }}</v-list-item-title>
       </v-list-item>
-      <!-- <v-list-item link>
+      <v-list-item :to="{ name: 'probabilidadesVenta' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.probability") }}</v-list-item-title>
-      </v-list-item> -->
+      </v-list-item>
       <v-list-item link :to="{ name: 'puestos' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.stalls")

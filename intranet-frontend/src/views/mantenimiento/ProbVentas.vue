@@ -208,7 +208,7 @@ export default {
         allowOutsideClick: false
       }).then((result) => {
         if (result.isConfirmed) {
-          this.deleteItemConfirm()
+          this.deleteItemConfirm(item.idProbabilidadesVenta)
         } else if (result.isDismissed) {
           this.closeDelete()
         }
@@ -234,8 +234,8 @@ export default {
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
-    deleteItemConfirm () {
-      this.deleteProbVentas()
+    deleteItemConfirm (idProbabilidadesVenta) {
+      this.deleteProbVentas(idProbabilidadesVenta)
       this.closeDelete()
     },
     /**
@@ -267,8 +267,8 @@ export default {
     /**
      * Metodo que llama al servicio de eliminar las probabilidades de ventas, mostrando un mensaje si ha ido bien o mal
      */
-    deleteProbVentas () {
-      probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadesVentas)
+    deleteProbVentas (idProbabilidadesVenta) {
+      probVentasService.deleteProbVentas(idProbabilidadesVenta)
         .then((response) => {
           this.getProbVentas(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))

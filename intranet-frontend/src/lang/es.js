@@ -885,7 +885,7 @@ const messages = {
                     documents:'Documentos',
                 },
                 alerts:'Alarmas',
-                commitments:'Compormisos',
+                commitments:'Compromisos',
                 contact:'Contacto',
                 clients:'Clientes',
                 offertStatus:'Estados Ofertas',
