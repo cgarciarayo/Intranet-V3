@@ -2,7 +2,7 @@
 
   <v-row class="d-flex flex-row justify-center ">
     <v-col cols="12" class="py-0 my-0">
-      <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="0" color="background3">
+      <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
         <v-row>
           <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.OnlineLearning.title")}}</span></h2>
         </v-row>
@@ -25,8 +25,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TrainingCheck.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"
-                       v-on:click= "goTo(linkToCheque)">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToCheque">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
                 </v-btn>
               </v-row>
@@ -47,7 +46,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "goTo(linkToFolder)">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToFolder">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
               </v-row>
@@ -104,11 +103,6 @@
 <script>
 export default{
   name: 'formacionOnline',
-  methods:{
-    goTo(link){
-      window.open(link)
-    }
-  },
 
   computed:{
     isDark(){
@@ -119,15 +113,13 @@ export default{
       return user
     },
     linkToCheque(){
-
-      return this.user.oficina.idOficina === 1
-      ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
+      return this.user.idOficina === 1
+      ? "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ"
       : "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit "
     },
     linkToFolder(){
-
-      return this.user.oficina.idOficina === 1
-          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA"
+      return this.user.idOficina === 1
+          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
           : "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?ths=true"
     }
   }
