@@ -6,16 +6,15 @@
       <v-col class="col-lg-9">
         <future-comunica></future-comunica>
       </v-col>
+      <v-col class="col-lg-3">
+        <tweets></tweets>
+      </v-col>
     </v-row>
 
     <formacion-online></formacion-online>
 
 
-    <v-row>
-      <v-col class="col-lg-3">
-        <tweets></tweets>
-      </v-col>
-    </v-row>
+
     <v-row>
       <v-col>
         <more-about-us></more-about-us>
@@ -30,9 +29,9 @@ import tweets from '@/components/home/public_comunications/Tweets.vue'
 import futureComunica from '@/components/home/internal_comunications/FutureComunica.vue'
 import futureSpaceTools from '@/components/home/FutureSpaceTools.vue'
 import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
-import miEspacio from "@/components/home/internal_comunications/MiEspacio";
-import FutureBenefits from "@/components/home/internal_comunications/FutureBenefits";
-import formacionOnline from "@/components/home/internal_comunications/FormacionOnline.vue";
+import miEspacio from "@/components/home/internal_comunications/MiEspacio"
+import FutureBenefits from "@/components/home/internal_comunications/FutureBenefits"
+import formacionOnline from "@/components/home/internal_comunications/FormacionOnline.vue"
 
 
 export default {

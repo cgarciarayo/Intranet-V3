@@ -424,7 +424,7 @@ status*/
   background-color: $backgroundDark2 !important;
 }
 .headerLight{
-  background-color: $backgroundLight2 !important;
+  background-color: $backgroundLight4 !important;
 }
 
 //Tabla web de consulta IAS
@@ -458,7 +458,8 @@ status*/
     padding: 3px 15px !important;
   }
 }
-//Boton de descargar informe del home
+//Mi espacio
+//Boton de descargar informe de mi espacio
 .class_descarga_informe{
   text-transform: none !important;
 }
@@ -468,6 +469,14 @@ status*/
     padding: 3px 15px !important;
   }
 }
+//v-card mi espacio
+.background_vcard_miEspacio_light{
+  background-color: $backgroundLight2;
+}
+.background_vcard_miEspacio_dark{
+  background-color: $backgroundDark2;
+}
+
 
 //Formacion Online
 //Botones

@@ -1,10 +1,6 @@
 <template>
   <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
-    <v-row>
-      <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
-    <v-row>
-      <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
-  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
+
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
@@ -34,7 +30,7 @@
     </v-row>
     <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%">
           <v-row class="justify-center">
             <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
                          stroke-linecap="round" :gradient="['#026FC1']" class="px-6"></v-sparkline>
@@ -80,7 +76,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background2" height="100%" >
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" >
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
@@ -114,7 +110,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-div style="position: relative; left: 0; top: 0;">
@@ -147,7 +143,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background2" height="100%">
+        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">
@@ -199,10 +195,10 @@
 
 <script>
 
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
-import {comunicacionService} from "@/services/comunicacion/comunicacion.service";
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+import {empleadosService} from "@/services/mantenimiento/empleados.service"
+import {gestionarErrores} from "@/mixins/gestionAvisos"
+import {comunicacionService} from "@/services/comunicacion/comunicacion.service"
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 
 export default {
   name: 'miEspacio',
