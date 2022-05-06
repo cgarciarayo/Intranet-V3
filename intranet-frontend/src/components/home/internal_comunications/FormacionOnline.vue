@@ -25,7 +25,8 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TrainingCheck.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToCheque">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"
+                       v-on:click= "goTo(linkToCheque)">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
                 </v-btn>
               </v-row>
@@ -46,7 +47,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToFolder">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "goTo(linkToFolder)">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
               </v-row>
@@ -103,6 +104,11 @@
 <script>
 export default{
   name: 'formacionOnline',
+  methods:{
+    goTo(link){
+      window.open(link)
+    }
+  },
 
   computed:{
     isDark(){
