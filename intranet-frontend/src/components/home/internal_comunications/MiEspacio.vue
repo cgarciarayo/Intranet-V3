@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="0" color="background3">
+  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
 
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
