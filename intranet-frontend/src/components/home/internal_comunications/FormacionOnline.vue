@@ -25,7 +25,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TrainingCheck.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link href="https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToCheque">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
                 </v-btn>
               </v-row>
@@ -46,7 +46,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end pb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link href="https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" link :href="linkToFolder">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
               </v-row>
@@ -107,6 +107,20 @@ export default{
   computed:{
     isDark(){
       return this.$vuetify.theme.dark;
+    },
+    user(){
+      const user = JSON.parse(this.$store.getters.user);
+      return user
+    },
+    linkToCheque(){
+      return this.user.idOficina === 1
+      ? "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ"
+      : "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit "
+    },
+    linkToFolder(){
+      return this.user.idOficina === 1
+          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
+          : "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?ths=true"
     }
   }
 
