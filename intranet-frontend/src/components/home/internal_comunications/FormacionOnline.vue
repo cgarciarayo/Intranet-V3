@@ -114,12 +114,12 @@ export default{
     },
     linkToCheque(){
       return this.user.idOficina === 1
-      ? "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ"
+      ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
       : "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit "
     },
     linkToFolder(){
       return this.user.idOficina === 1
-          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
+          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA"
           : "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?ths=true"
     }
   }
