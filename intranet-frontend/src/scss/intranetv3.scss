@@ -458,6 +458,16 @@ status*/
     padding: 3px 15px !important;
   }
 }
+//Boton de descargar informe del home
+.class_descarga_informe{
+  text-transform: none !important;
+}
+@media (max-width: 900px) {
+
+  .class_descarga_informe {
+    padding: 3px 15px !important;
+  }
+}
 
 .class-button-equal {
   width: 150px;

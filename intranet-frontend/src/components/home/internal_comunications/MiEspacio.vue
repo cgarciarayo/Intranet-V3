@@ -1,6 +1,6 @@
 <template>
   <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background2">
-    <v-row no-gutters justify="center" class="pr-10 mt-2 pb-10">
+    <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
           <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.mySpace.title")}}</span></h2></v-row>
@@ -11,7 +11,7 @@
       <v-col cols="12" sm="6" class="justify-sm-end" align-self="center" align="right">
           <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y style="max-width: 50px">
             <template v-slot:activator="{ on:menu, attrs }">
-              <v-btn color="primary" large>
+              <v-btn color="primary"  class="class_descarga_informe pt-5 pb-5 pr-3 pl-3" >
                 <v-list-item v-bind="attrs" v-on={...menu}>
                       <v-list-item-title style="color: white">Descargar Informe IA</v-list-item-title>
                       <v-list-item-icon class="px-0 mx-0"><v-icon>mdi-chevron-down</v-icon></v-list-item-icon>
@@ -28,7 +28,7 @@
       </v-col>
     </v-row>
     <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
-      <v-col cols="12" sm="3" class="my-5">
+      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
         <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-row class="justify-center">
             <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
@@ -74,7 +74,7 @@
           </v-card-actions>
         </v-card>
       </v-col>
-      <v-col cols="12" sm="3" class="my-5">
+      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
         <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background1" height="100%" >
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
@@ -108,7 +108,7 @@
           </v-card-actions>
         </v-card>
       </v-col>
-      <v-col cols="12" sm="3" class="my-5">
+      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
         <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
@@ -141,7 +141,7 @@
           </v-card-actions>
         </v-card>
       </v-col>
-      <v-col cols="12" sm="3" class="my-5">
+      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
         <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="background1" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
