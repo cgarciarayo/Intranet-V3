@@ -190,8 +190,8 @@
           <v-spacer></v-spacer>
           <v-row>
             <v-col cols="auto" class="ml-4 green--text font-weight-bold">{{ $t('lAllocationValidated') }}</v-col>
-            <v-col cols="auto" class="ml-4 red--text font-weight-bold">{{ $t('LAllocationRejected') }}</v-col>
-            <v-col cols="auto" class="ml-4 font-weight-bold">{{ $t('LAllocationCompleted') }}</v-col>
+            <v-col cols="auto" class="ml-4 red--text font-weight-bold">{{ $t('lAllocationRejected') }}</v-col>
+            <v-col cols="auto" class="ml-4 font-weight-bold">{{ $t('lAllocationCompleted') }}</v-col>
           </v-row>
           <v-row>
             <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
@@ -537,7 +537,6 @@ import {
   mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionDeny
 } from "@/mixins/gestionAvisos";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
 import {calendarioService} from "@/services/mantenimiento/calendario.service";

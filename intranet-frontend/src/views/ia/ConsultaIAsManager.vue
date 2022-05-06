@@ -492,7 +492,7 @@ export default {
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true;
-        this.message = "Realizando busqueda";
+        this.message = this.$t("lPerformingSearch");
         imputacionesActividadService
           .getActivityAllocationRequestQueryManager(
             this.selectedIds.toString(),

@@ -317,10 +317,10 @@
           $t("lAllocationValidated")
         }}</v-col>
         <v-col cols="auto" class="ml-4 red--text font-weight-bold">{{
-          $t("LAllocationRejected")
+          $t("lAllocationRejected")
         }}</v-col>
         <v-col cols="auto" class="ml-4 font-weight-bold">{{
-          $t("LAllocationCompleted")
+          $t("lAllocationCompleted")
         }}</v-col>
       </v-row>
       <v-row v-if="this.iaRechazada">
@@ -355,7 +355,6 @@
 </template>
 <script>
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import {
   gestionarAvisos,

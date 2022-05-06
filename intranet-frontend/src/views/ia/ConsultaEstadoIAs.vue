@@ -667,7 +667,7 @@ export default {
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true;
-        this.message = "Realizando busqueda";
+        this.message = this.$t("lPerformingSearch");
         let idEmpleados = [];
         if (this.selectedEmpleados.length > 0) {
           this.selectedEmpleados.forEach((empleado) => {
@@ -979,7 +979,6 @@ export default {
               fechaPuntero.setDate(fechaPuntero.getDate() + 1);
             }
 
-            let contadorTotal = 0;
             imp.empleados.fechaImputacion.forEach(function(fecha) {
               let fechaPuntero2 = new Date(fecha.substring(0, 10));
               if (fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)

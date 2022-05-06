@@ -178,8 +178,8 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
+        title: this.$t('tDeactivateItem'),
+        text: this.$t('lDeactivateItem'),
         icon: 'question',
         showCancelButton: true,
         cancelButtonText: this.$t('bCancel').toUpperCase(),

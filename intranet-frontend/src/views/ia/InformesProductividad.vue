@@ -384,19 +384,19 @@
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="green--text font-weight-bold">V</span> -
-                {{ $t("lValidated") }}
+                {{ $t("lValidado") }}
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="blue--text font-weight-bold">C</span> -
-                {{ $t("lCompletada") }}
+                {{ $t("lCompletado") }}
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="red--text font-weight-bold">R</span> - {{
-                $t('lRejected')}}
+                $t('lRechazado')}}
               </v-col>
               <v-col cols="auto" class="ml-4">
                 <span class="blue--text font-weight-bold">M</span> - {{
-                $t('lModificada')}}
+                $t('lModificado')}}
               </v-col>
             </v-row>
           </v-card-subtitle>

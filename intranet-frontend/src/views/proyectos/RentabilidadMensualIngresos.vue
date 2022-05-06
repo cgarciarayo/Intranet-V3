@@ -448,7 +448,7 @@ export default {
 
     getRentabilidadProyectos() {
       this.dialogLoadSpinner = true;
-      this.message = "Realizando busqueda";
+      this.message = this.$t("lPerformingSearch");
       consultasRentabilidadService
         .getDistribucionMensualIngresos(
           this.fechaInicio + "-01",

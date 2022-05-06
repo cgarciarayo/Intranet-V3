@@ -632,7 +632,7 @@ export default {
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true;
-        this.message = "Realizando busqueda";
+        this.message = this.$t("lPerformingSearch");
         imputacionesActividadService
           .getActivityAllocationRequestQueryRC(
             this.selectedIds.toString(),
@@ -741,7 +741,6 @@ export default {
     },
     createObject(data){
 
-      let lengthObject = Object.keys(data).length
       let array = Object.values(data)
 
 
