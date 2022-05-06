@@ -147,9 +147,10 @@ const messages = {
   lExportVacationsRT: 'Va a exportar las vacaciones de todos los empleados activos de los cuales usted es el RT en el período de tiempo seleccionado. ¿Está seguro?',
   lFaxNumber: 'Fax',
   lFilter: 'Para filtrar escriba el nombre',
+  lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
   lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
-  lFilterEUCode: 'Para filtrar escriba el Código o Nombre',
+  lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
   lFilterHour: 'Para filtrar escriba hora',
   lFilterOptions: 'Opciones de filtrado',
   lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
@@ -268,7 +269,6 @@ const messages = {
   lPeriodAllocationIs: 'El periodo de imputación es',
   lProject: 'Proyecto',
   lProjects: 'Proyectos',
-  lPerformingSearch: 'Realizando búsqueda',
   lTypeProject: 'Tipo de proyecto',
   lNumPeriod: 'Nº de Periodos',
   lPeriodicAlarm: 'Periódica',
@@ -594,7 +594,6 @@ const messages = {
   tSelectExecutionUnit: 'Seleccionar unidad de ejecución',
   tSendIA: '¿Estás seguro de que quieres enviar los cambios?',
   tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
-  tTemplate: 'Plantilla',
   tTweets: 'Tweets',
   tVacations: 'Vacaciones',
   tValidacion: 'Validación',
@@ -959,6 +958,15 @@ const messages = {
           subtitle: 'Descubre todos nuestros post tecnológicos de la mano de nuestros expertos y desarrollares',
           btn: 'Acceder a Future Bites',
         }
+      },
+      CorporateBenefits:{
+        title:'Corporate Benefits',
+        subtitle:'Tu plataforma de empleado',
+        text:'Aprovechate de todos los descuentos y ofertas exclusivas gracias a nuestro convenio con la ' +
+            'plataforma Corporate Benefits.' +
+            'Viajes, deporte, gastronomía, hogar y un sin fin de oportunidades conlas mejores marcas. ¿A qué estás esperando?',
+        button:'¡Entrar ahora!',
+        urlCB:'futurespace.benefitsatwork.es'
       }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
