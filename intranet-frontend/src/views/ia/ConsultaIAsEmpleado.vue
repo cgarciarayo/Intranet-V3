@@ -361,8 +361,6 @@ export default {
       if (horas == null) {
         horas = 0
       }
-      console.log(total)
-      console.log(horas)
       return total === horas
     },
     formatearFecha(date) {
