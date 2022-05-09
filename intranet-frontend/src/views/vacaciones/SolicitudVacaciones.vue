@@ -24,17 +24,10 @@
                   <v-row>
                     <span>{{ $t('tListRequests') }}</span>
                     <v-icon large>event</v-icon>
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        right
-                        color="primary"
-                        @click="loadVacationCalendar"
-                    >
-                      <span>{{ $t('bRequest') }}</span>
-                    </v-btn>
+
                   </v-row>
                   <v-row>
-                    <v-col cols="12">
+                    <v-col cols="12" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -45,6 +38,16 @@
                           hide-details
                       ></v-text-field>
                     </v-col>
+
+                    <v-spacer></v-spacer>
+                    <v-btn
+                        class="mt-3"
+                        right
+                        color="primary"
+                        @click="loadVacationCalendar"
+                    >
+                      <span>{{ $t('bRequest') }}</span>
+                    </v-btn>
 
 
 
@@ -199,23 +202,23 @@
                     </Calendar>
                   </v-col>
                 </v-row>
-                <v-row>
-                  <v-col class="col-12 text-right">
+                <v-row style="display: flex; flex-direction: row; justify-content: end">
+
                     <v-btn
-                        class="ma-5"
+                        class="mr-3"
                         color="secondary"
                         @click="cancelCalendarSelection"
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
                     <v-btn
-                        class="ma-5"
+                        class="mr-3"
                         color="primary"
                         @click="saveVacationRequests(idCiaEmpleado)"
                     >
                       {{ $t('bSave') }}
                     </v-btn>
-                  </v-col>
+
                 </v-row>
               </v-card-text>
             </v-card>
