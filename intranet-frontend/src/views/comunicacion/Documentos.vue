@@ -44,7 +44,7 @@
           </template>
 
           <template v-slot:top>
-            <v-dialog v-model="dialogEdit" persistent max-width="75%">
+            <v-dialog v-model="dialogEdit" persistent max-width="40%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -108,9 +108,13 @@
                     </v-container>
                   </v-card-text>
                   <v-card-actions class="pb-4">
-                    <v-row class="d-flex flex-row justify-end mr-3">
-                      <v-btn class="mr-3" color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-                      <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+                    <v-row class="mr-2 mb-3 justify-end">
+                      <v-col cols="auto">
+                        <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                      </v-col>
+                      <v-col cols="auto">
+                        <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+                      </v-col>
                     </v-row>
                   </v-card-actions>
                 </v-card>
