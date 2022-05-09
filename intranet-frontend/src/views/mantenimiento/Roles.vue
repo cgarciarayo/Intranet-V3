@@ -6,23 +6,14 @@
     <div class="ma-5" >
       <v-card tile elevation="4" color="background2">
         <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterEUCode')"
-            single-line
-            hide-details
-          ></v-text-field>
+          <v-text-field outlined class="text-field-class mr-6"
+            v-model="search" append-icon="mdi-magnify"
+            :label="$t('lFilterCiaCode')" single-line hide-details>
+          </v-text-field>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="dialogAssignRoles = true"
-          >{{ $t('bAdd') }}
+          <v-btn right hide-details color="primary" @click="dialogAssignRoles = true">
+            {{ $t('bAdd') }}
           </v-btn>
         </v-card-title>
         <v-data-table
@@ -34,7 +25,6 @@
           sort-by="idCiaEmpleado"
           :footer-props="footerProps"
         >
-
           <template v-slot:[`item.roles`]="{ item }">
             <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
               {{ ctRoles }}
@@ -46,13 +36,8 @@
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="'primary'"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
+                <v-icon :color="'primary'" class="mr-2"
+                  v-bind="attrs" v-on="on" @click="editItem(item)">
                   mdi-pencil
                 </v-icon>
               </template>
@@ -65,37 +50,21 @@
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
-
         <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles"
-                  persistent
-                  max-width="55%">
-
+        <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
           <v-card tile>
             <v-card-title>
-              <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
+              <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
             <v-card-text>
-
               <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                      :items="rolesEmpleados"
-                      v-model="selectedRole"
-                      item-text="label"
-                      item-value="idRol"
-                      :label="$t('lSelectRol')"
-                      v-on:change="returnEmpleadosForSelected"
-                    ></v-autocomplete>
+                  <v-col cols="12" md="6">
+                    <v-autocomplete outlined class="text-field-class"
+                      :items="rolesEmpleados" v-model="selectedRole"
+                      item-text="label" item-value="idRol"
+                      :label="$t('lSelectRol')" v-on:change="returnEmpleadosForSelected">
+                    </v-autocomplete>
                   </v-col>
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
+                  <v-col cols="12" md="6">
                   <span v-if="this.selectedRole">
                     <v-text-field
                         outlined
@@ -110,10 +79,7 @@
                   </v-col>
               </v-row>
               <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="12"
-                >
+                <v-col cols="12" md="12">
                   <span v-if="this.selectedRole">
                     <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
                       <v-flex style="overflow: auto">
@@ -139,14 +105,16 @@
                   </span>
                  </v-col>
               </v-row>
-
             </v-card-text>
-
             <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+                </v-col>
+              </v-row>
             </v-card-actions>
           </v-card>
         </v-dialog>
@@ -154,40 +122,29 @@
         <!-- Dialog de editar los roles de un empleado-->
         <v-dialog v-model="dialogEditRoles"
                   persistent
-                  max-width="40%">
+                  max-width="30%">
           <v-card tile>
             <v-card-title>
-              <span class="headline">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</span>
+              <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
             </v-card-title>
-              <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
-                <v-flex style="overflow: auto">
-
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
+            <v-card-text>
+              <v-col cols="12" md="12">
                       <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
-
-                      <v-checkbox
-                        v-model="selectedCheckRoles"
-                        :label="rol.label"
-                        :value="rol.idRol"
-                        :key="rol.idRol"
-                      >
-
-                      </v-checkbox>
-
+                        <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
+                            :value="rol.idRol" :key="rol.idRol">
+                        </v-checkbox>
                       </span>
-                    </v-col>
-
-                </v-flex>
-              </v-layout>
-
+              </v-col>
+            </v-card-text>
             <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+                </v-col>
+              </v-row>
             </v-card-actions>
           </v-card>
 

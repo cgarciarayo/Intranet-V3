@@ -5,7 +5,7 @@
   </div>
   <v-card  class="ma-5" elevation="4" tile>
     <v-card-title>
-      <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
+      <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lVideoFilter')"
                     outlined hide-details class="text-field-class mr-6">
       </v-text-field>
       <v-spacer></v-spacer>
@@ -26,7 +26,7 @@
         </span>
       </template>
       <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
+          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('-') }}</span>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
         <v-tooltip max-width="50%" top>
@@ -48,7 +48,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
           </template>
-          <span>Eliminar</span>
+          <span>{{ $t('ttDelete') }}</span>
         </v-tooltip>
       </template>
       <template v-slot:top>
@@ -56,43 +56,46 @@
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span>
+                <h2>{{ itemDialogTitle }}</h2>
               </v-card-title>
               <v-card-text>
                 <v-container>
                   <v-row>
-                    <v-col cols="auto" class="ml-12">
-                      <v-dialog ref="dialogFecha" v-model="modalDate" :return-value.sync="editedItem.fechaPublicacion"
-                                persistent width="290px">
+                    <v-col cols="12" sm="4">
+                      <v-menu class="px-4 ma-4" v-model="modalDate"
+                              ref="dialogFecha" :close-on-content-click="false"
+                              transition="scale-transition" offset-y max-width="290px" min-width="auto">
                         <template v-slot:activator="{ on, attrs }">
-                          <v-text-field outlined class="text-field-class mt-4" hide-details  append-icon="event"
-                                        readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                        v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                          <v-text-field outlined
+                                        class="text-field-class mt-2" append-icon="mdi-calendar"
+                                        v-model="editedItem.fechaPublicacion"  :placeholder="$t('lRequiredPlaceholder')"
+                                        readonly :label="$t('lPublicationDate')"
+                                        v-bind="attrs" v-on="on" :rules="[rules.required]">
                           </v-text-field>
                         </template>
-                        <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
+                        <v-date-picker v-model="editedItem.fechaPublicacion"
+                                       locale="es-ES" :first-day-of-week="1" class="mt-4"
+                                       show-current @input="modalDate = false">
                         </v-date-picker>
-                      </v-dialog>
+                      </v-menu>
                     </v-col>
-                    <v-col cols="auto" class="ml-10">
-                      <v-checkbox class="mb-4"
+                    <v-col cols="12" sm="5" align-self="center">
+                      <v-text-field
+                          v-model="editedItem.nombre"
+                          :rules="[rules.required,rules.notEmptyText]"
+                          :label="$t('lName')"
+                          outlined
+                          class="text-field-class"
+                          readonly
+                          clearable
+                          :placeholder="$t('lRequiredPlaceholder')"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" sm="3">
+                      <v-checkbox class="mb-4 mt-0"
                         v-model="editedItem.portada"
                         :label="$t('lCoverVideo')" append-icon="mdi-film">
                       </v-checkbox>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
-                        v-model="editedItem.nombre"
-                        :rules="[rules.required,rules.notEmptyText]"
-                        :label="$t('lName')"
-                        outlined
-                        class="text-field-class  "
-                        readonly
-                        clearable
-                        :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -125,11 +128,9 @@
                 </v-container>
               </v-card-text>
 
-              <v-card-actions class="pb-4">
-                <v-spacer></v-spacer>
+              <v-card-actions class="pb-4 justify-end" >
                   <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
           </v-form>
@@ -163,11 +164,11 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       headers: [
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: true, align: 'center', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'center', width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'center', sortable: false, filterable: true, width: '30%' },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'center', width: '30%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
       rules: validations,
       search: '',
