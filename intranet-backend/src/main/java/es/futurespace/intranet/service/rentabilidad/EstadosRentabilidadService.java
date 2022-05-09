@@ -50,6 +50,16 @@ public interface EstadosRentabilidadService {
                                                   List<Integer> idsRT, List<Integer> idsRC,
                                                   List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
 
+    ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin,
+                                  Integer idCiaEmpleado,
+                                  List<Integer> idsProjects, List<Integer> idsCliente,
+                                  HttpServletResponse response) throws IntranetException;
+
+    ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin,
+                                  Integer idCiaEmpleado,
+                                  List<Integer> idsProjects, List<Integer> idsCliente,
+                                  HttpServletResponse response) throws IntranetException;
+
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo
      * @param idProyecto - Id del proyecto

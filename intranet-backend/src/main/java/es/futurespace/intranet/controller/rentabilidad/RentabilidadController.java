@@ -10,7 +10,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
-import org.apache.maven.model.Model;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -108,6 +107,63 @@ public class RentabilidadController {
 
     }
 
+    /**Consulta para exportar a excel la consulta de rentabilidad por RT **/
+    @PostMapping(value = "/rentabilidad/proyectos/Rt/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExcelRentabilidadRt(@RequestParam Date fechaInicio,
+                                                           @RequestParam Date fechaFin,
+                                                           @RequestParam List<Integer> idsProjects,
+                                                           @RequestParam Integer idCiaEmpleado,
+                                                           @RequestParam List<Integer> idsCliente,
+                                                           HttpServletResponse response ){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get rent projects excel request query RT", userLogged, RequestMethod.POST);
+
+
+            ModelAndView result = estadosRentabilidadService.exportConsultaRt(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
+            return result;
+
+        }catch (IntranetException e){
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        }finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+
+    }
+
+    /**Consulta para exportar a excel la consulta de rentabilidad por RT **/
+    @PostMapping(value = "/rentabilidad/proyectos/Rc/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExcelRentabilidadRc(@RequestParam Date fechaInicio,
+                                               @RequestParam Date fechaFin,
+                                               @RequestParam List<Integer> idsProjects,
+                                               @RequestParam Integer idCiaEmpleado,
+                                               @RequestParam List<Integer> idsCliente,
+                                               HttpServletResponse response ){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get rent projects excel request query RC", userLogged, RequestMethod.POST);
+
+
+            ModelAndView result = estadosRentabilidadService.exportConsultaRc(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
+            return result;
+
+        }catch (IntranetException e){
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        }finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+
+    }
     /** Consulta Rentabilidad Director**/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,

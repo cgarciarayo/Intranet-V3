@@ -119,7 +119,57 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         mapaAuxiliar.put("fechaInicio", fechaIn);
         mapaAuxiliar.put("fechaFin", fechaFi);
 
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaAdmin" + fechaIn + "-" + fechaFi + ".xlsx\"");
+        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaAdminYDirector" + fechaIn + "-" + fechaFi + ".xlsx\"");
+
+        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+    }
+
+    /** exportar a excel consulta de Responsable Técnico **/
+    @Override
+    public ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
+                                         List<Integer> idsProjects, List<Integer> idsCliente,
+                                         HttpServletResponse response) throws IntranetException {
+
+        //comprobamos si tiene el rol de RT
+        this.checkRTPermissions();
+
+        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+
+        String fechaIn = this.formatDate(fechaInicio);
+        String fechaFi = this.formatDate(fechaFin);
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put("contenido", finalList);
+        mapaAuxiliar.put("fechaInicio", fechaIn);
+        mapaAuxiliar.put("fechaFin", fechaFi);
+
+        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRT" + fechaIn + "-" + fechaFi + ".xlsx\"");
+
+        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+    }
+
+    /** exportar a excel consulta de Responsable Comercial **/
+    @Override
+    public ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
+                                         List<Integer> idsProjects, List<Integer> idsCliente,
+                                         HttpServletResponse response) throws IntranetException {
+
+        //comprobamos si tiene rol de RC
+        this.checkRCPermissions();
+
+        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+
+        String fechaIn = this.formatDate(fechaInicio);
+        String fechaFi = this.formatDate(fechaFin);
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put("contenido", finalList);
+        mapaAuxiliar.put("fechaInicio", fechaIn);
+        mapaAuxiliar.put("fechaFin", fechaFi);
+
+        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRC" + fechaIn + "-" + fechaFi + ".xlsx\"");
 
         return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
     }

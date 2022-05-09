@@ -672,7 +672,7 @@ export default {
       this.loading = true
         this.message = this.$t("lSearching");
         
-        consultasRentabilidadService.exportRentabilidadExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
