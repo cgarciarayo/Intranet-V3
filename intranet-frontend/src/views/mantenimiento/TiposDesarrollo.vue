@@ -39,7 +39,7 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
@@ -50,14 +50,11 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                    <h3>{{ itemDialogTitle }}</h3></v-card-title>
                   <v-card-text>
                     <v-container>
                       <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="12"
-                        >
+                        <v-col cols="12" md="12">
                           <v-text-field
                               outlined
                               class="text-field-class"
@@ -72,10 +69,14 @@
                   </v-card-text>
 
                   <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
+                    <v-row class="mr-2 mb-3 justify-end">
+                      <v-col cols="auto">
+                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                      </v-col>
+                      <v-col cols="auto">
+                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      </v-col>
+                    </v-row>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -88,7 +89,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -103,7 +104,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -141,7 +142,7 @@ export default {
       rules: {
         validations: validations,
         maxLengthName: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
       },
       footerProps: {
