@@ -160,10 +160,10 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-row class="d-flex flex-row justify-end mr-6 mb-3">
+                  <v-btn color="secondary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
+                </v-row>
               </v-card-actions>
             </v-card>
           </v-form>
