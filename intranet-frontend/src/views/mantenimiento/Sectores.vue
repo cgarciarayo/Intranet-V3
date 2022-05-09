@@ -39,7 +39,7 @@
           :headers="headers"
           :items="elements"
           :search="search"
-          :loading="this.elements.length === 0?true:false"
+          :loading="this.elements.length === 0"
           :loading-text="$t('lLoading')"
           sort-by="nombre"
           :footer-props="footerProps"
@@ -50,7 +50,7 @@
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
-                        <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                        <h3>{{ itemDialogTitle }}</h3></v-card-title>
                     <v-card-text>
                       <v-container>
                         <v-row justify="space-between">
@@ -67,10 +67,14 @@
                     </v-card-text>
 
                     <v-card-actions>
-                        <v-spacer></v-spacer>
+                      <v-row class="mr-2 mb-3 justify-end">
+                        <v-col cols="auto">
                           <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                        </v-col>
+                        <v-col cols="auto">
                           <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-spacer></v-spacer>
+                        </v-col>
+                      </v-row>
                     </v-card-actions>
                   </v-card>
                 </v-form>
@@ -83,7 +87,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -98,7 +102,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -219,7 +223,7 @@ export default {
     },
     deleteSector () {
       sectoresService.deleteSector(this.editedItem.idSector)
-        .then((response) => {
+        .then(() => {
           this.getSector()
           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
@@ -231,7 +235,7 @@ export default {
     sendSector () {
       if (this.editedItem.idSector === -1) {
         sectoresService.addSector(this.editedItem)
-          .then((response) => {
+          .then(() => {
             this.getSector()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
@@ -241,7 +245,7 @@ export default {
           })
       } else {
         sectoresService.updateSector(this.editedItem)
-          .then((response) => {
+          .then(() => {
             this.getSector()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
