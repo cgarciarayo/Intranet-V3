@@ -44,7 +44,7 @@
           sort-by="nombre"
           :footer-props="footerProps"
         >
-          <template v-slot:[`item.conRentabilidad`]="{ item }">
+          <template v-slot:item.conRentabilidad="{ item }">
             <span>
                <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
             </span>
@@ -56,13 +56,13 @@
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
-                      <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                      <h3>{{ itemDialogTitle }}</h3></v-card-title>
                     <v-card-text>
                       <v-container>
                       <v-row justify="space-between">
                           <v-col
                             cols="12"
-                            md="12"
+                            md="6"
                           >
                             <v-text-field
                                 outlined
@@ -76,19 +76,19 @@
 
                           <v-col
                               cols="12"
-                              md="12"
+                              md="6"
                           >
                             <v-text-field
                                 outlined
                                 class="text-field-class"
                                 v-model.number="editedItem.costeHora"
                                 :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
-                                :label="$t('lCostpHour')"
+                                :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
                             ></v-text-field>
                           </v-col>
 
-                          <v-col cols="auto">
-                            <v-checkbox
+                          <v-col cols="auto" class="pt-0">
+                            <v-checkbox class="mt-0"
                                 v-model="editedItem.conRentabilidad"
                                 :label="$t('lWithProfitability')"
                                 append-icon="mdi-clipboard-text-outline"
@@ -100,11 +100,9 @@
                       </v-container>
                     </v-card-text>
 
-                    <v-card-actions>
-                      <v-spacer></v-spacer>
+                    <v-card-actions class="justify-end">
                         <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
                         <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-spacer></v-spacer>
                     </v-card-actions>
                   </v-card>
                 </v-form>
@@ -192,8 +190,8 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'center', width: '30%', type: 'checkbox'},
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'center', sortable: false, filterable: false, width: '30%' },
+        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'center', width: '30%', type: 'checkbox'},
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {
