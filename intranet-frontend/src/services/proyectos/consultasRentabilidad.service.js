@@ -1,7 +1,7 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const consultasRentabilidadService = {
-  getRentabilidadProyectos,
+  getRentabilidadAdmin,
   getRentabilidadDirector,
   getRentabilidadRC,
   getRentabilidadRT,
@@ -13,6 +13,7 @@ export const consultasRentabilidadService = {
   saveEjecuciones,
   getCostePuestos,
   getEstadosProyecto,
+  exportRentabilidadExcel
 }
 
 function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
@@ -50,7 +51,7 @@ function getDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsU
   })
 }
 
-function getRentabilidadProyectos(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
+function getRentabilidadAdmin(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
   return AXIOS({
     method: 'get',
     url: '/api/rentabilidad/proyectos/admin',
@@ -197,6 +198,27 @@ function getEstadosProyecto(){
   return AXIOS({
     method: 'get',
     url: '/api/estadosProyecto',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function exportRentabilidadExcel(fechaInicio, fechaFin, idsProjects, idsUnits, idsRT, idsRC, idsCliente) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/rentabilidad/proyectos/adminYDirector/exportarInforme',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsProjects: idsProjects.toString(),
+      idsUnits: idsUnits.toString(),
+      idsRT: idsRT.toString(),
+      idsRC: idsRC.toString(),
+      idsCliente: idsCliente.toString()
+    },
+    responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

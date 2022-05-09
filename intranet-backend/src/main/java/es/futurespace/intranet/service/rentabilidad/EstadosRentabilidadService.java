@@ -8,7 +8,9 @@ import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
 import javafx.util.Pair;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
 
@@ -40,6 +42,13 @@ public interface EstadosRentabilidadService {
 
                                 ///////////////////////////////// Calidad ////////////////////////////////////
     List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT);
+
+    //////////////////////////     EXPORTACIONES A EXCEL    /////////////////////////////////
+
+    ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+                                                  List<Integer> idsProjects, List<Integer> idsUnits,
+                                                  List<Integer> idsRT, List<Integer> idsRC,
+                                                  List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

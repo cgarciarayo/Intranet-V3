@@ -10,6 +10,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
+import org.apache.maven.model.Model;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,7 +18,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
@@ -69,6 +72,38 @@ public class RentabilidadController {
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        }
+
+    }
+
+    /**Consulta para exportar a excel la consulta de rentabilidad admin y director **/
+    @PostMapping(value = "/rentabilidad/proyectos/adminYDirector/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExcelRentabilidadAdminYDirector(@RequestParam Date fechaInicio,
+                                                           @RequestParam Date fechaFin,
+                                                           @RequestParam List<Integer> idsProjects,
+                                                           @RequestParam List<Integer> idsUnits,
+                                                           @RequestParam List<Integer> idsRT,
+                                                           @RequestParam List<Integer> idsRC,
+                                                           @RequestParam List<Integer> idsCliente,
+                                                           HttpServletResponse response ){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get rent projects excel request query AdminAndDirector", userLogged, RequestMethod.POST);
+
+
+            ModelAndView result = estadosRentabilidadService.exportConsultaRentAdminYDirector(fechaInicio, fechaFin, idsProjects, idsUnits,
+                                                                                                idsRT, idsRC, idsCliente, response);
+            return result;
+
+        }catch (IntranetException e){
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        }finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }

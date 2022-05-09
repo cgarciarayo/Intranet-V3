@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.excel.ConsultasRentabilidadExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -21,12 +22,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -39,34 +44,41 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     private final Logger log = FsLogManager.getLogger(EstadosRentabilidadServiceImpl.class);
     private final Logger errorLog = FsLogManager.getErrorLog();
-
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
-
     private final ProyectoRepository proyectoRepository;
-
     private final EjecucionesRepository ejecucionesRepository;
-
-
     private final Environment env;
-
     private final UnidadEjecucionRepository unidadEjecucionRepository;
+    private final ConsultasRentabilidadExcelView consultasRentabilidadExcelView;
 
     @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,
-                                          Environment env, UnidadEjecucionRepository unidadEjecucionRepository) {
+                                          Environment env, UnidadEjecucionRepository unidadEjecucionRepository,
+                                          ConsultasRentabilidadExcelView consultasRentabilidadExcelView) {
+
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.proyectoRepository = proyectoRepository;
         this.ejecucionesRepository = ejecucionesRepository;
         this.env = env;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
+        this.consultasRentabilidadExcelView = consultasRentabilidadExcelView;
     }
 
 
-//////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
+                    //////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
 
-    /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
+    /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
+     * @param fechaInicio fecha donde comineza la búsqueda
+     * @param fechaFin fecha donde acaba la búsqueda
+     * @param idsProjects una lista de ids de los proyectos a consultar
+     * @param idsUnits una lista de ids de las unidades de ejecución
+     * @param idsRT una lista con los ids de los responsable técnicos
+     * @param idsRC una lista con los ids de los responsables comerciales
+     * @param idsCliente una lista con los ids de los clientes
+     * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
+     * **/
     @Override
     public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
                                                                                                   List<Integer> idsProjects,
@@ -83,6 +95,33 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }catch (Exception e){
             throw e;
         }
+    }
+
+    /** Método para exportar a excel la consulta de rentabilidad  Admin **/
+    @Override
+    public ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+                                                         List<Integer> idsProjects, List<Integer> idsUnits,
+                                                         List<Integer> idsRT, List<Integer> idsRC, List<Integer> idsCliente,
+                                                         HttpServletResponse response) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios de director o administrador
+        this.checkDirectorOrAdminPermissions();
+
+        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
+                                                                                                    idsUnits, idsRT, idsRC, idsCliente);
+
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+
+        String fechaIn = this.formatDate(fechaInicio);
+        String fechaFi = this.formatDate(fechaFin);
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put("contenido", finalList);
+        mapaAuxiliar.put("fechaInicio", fechaIn);
+        mapaAuxiliar.put("fechaFin", fechaFi);
+
+        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaAdmin" + fechaIn + "-" + fechaFi + ".xlsx\"");
+
+        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
     }
 
     /**Método de consulta Director **/
