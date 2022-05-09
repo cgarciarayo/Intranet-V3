@@ -149,6 +149,7 @@ const messages = {
   lExportVacationsRT: 'Va a exportar las vacaciones de todos los empleados activos de los cuales usted es el RT en el período de tiempo seleccionado. ¿Está seguro?',
   lFaxNumber: 'Fax',
   lFilter: 'Para filtrar escriba el nombre',
+  lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
   lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
   lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',

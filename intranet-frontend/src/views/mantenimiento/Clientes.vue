@@ -13,7 +13,7 @@
               v-model="userTextFilter"
 
               append-icon="mdi-magnify"
-              :label="$t('lFilter')"
+              :label="$t('lClientFilter')"
               single-line
               hide-details
           ></v-text-field>
@@ -83,7 +83,7 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="8">
+                        <v-col cols="12" sm="6">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -94,20 +94,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="4">
-                          <v-text-field
-                              class="text-field-class"
-                              outlined
-                              v-model.trim="editedItem.codigoPostal"
-                              :rules="[rules.validations.alphanumeric, rules.maxLength5]"
-                              :label="$t('lPostalCode')"
-                              append-icon="mdi-mailbox-up-outline"
-                              type="text"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col cols="3">
+                        <v-col cols="12" sm="3">
                           <v-autocomplete
                               class="text-field-class"
                               outlined
@@ -120,7 +107,7 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="3">
+                        <v-col cols="12" sm="3">
                           <v-autocomplete
                               class="text-field-class"
                               outlined
@@ -133,7 +120,20 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="6">
+                      </v-row>
+                      <v-row>
+                        <v-col cols="12" sm="3">
+                          <v-text-field
+                              class="text-field-class"
+                              outlined
+                              v-model.trim="editedItem.codigoPostal"
+                              :rules="[rules.validations.alphanumeric, rules.maxLength5]"
+                              :label="$t('lPostalCode')"
+                              append-icon="mdi-mailbox-up-outline"
+                              type="text"
+                          ></v-text-field>
+                        </v-col>
+                        <v-col cols="12" sm="3">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -144,9 +144,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col cols="6" sm="2">
+                        <v-col cols="12" sm="3">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -157,7 +155,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="6" sm="2">
+                        <v-col cols="12" sm="3">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -168,7 +166,9 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="6" sm="2">
+                      </v-row>
+                      <v-row>
+                        <v-col cols="12" sm="3">
                           <v-text-field
                               class="text-field-class"
                               outlined
@@ -179,20 +179,7 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="6">
-                          <v-text-field
-                              class="text-field-class"
-                              outlined
-                              v-model.trim="editedItem.web"
-                              :rules="[rules.validations.web]"
-                              :label="$t('lWeb')"
-                              append-icon="mdi-web"
-                              type="text"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col cols="6" sm="3">
+                        <v-col cols="12" sm="3">
                           <v-autocomplete
                               class="text-field-class"
                               outlined
@@ -203,7 +190,7 @@
                               return-object
                           ></v-autocomplete>
                         </v-col>
-                        <v-col cols="6" sm="3">
+                        <v-col cols="12" sm="3">
                           <v-autocomplete
                               class="text-field-class"
                               outlined
@@ -233,13 +220,30 @@
                           </v-text-field>
                         </v-col>
                       </v-row>
+                      <v-row>
+                        <v-col cols="12">
+                          <v-text-field
+                              class="text-field-class"
+                              outlined
+                              v-model.trim="editedItem.web"
+                              :rules="[rules.validations.web]"
+                              :label="$t('lWeb')"
+                              append-icon="mdi-web"
+                              type="text"
+                          ></v-text-field>
+                        </v-col>
+                      </v-row>
                     </v-container>
                   </v-card-text>
                   <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
+                    <v-row class="mr-2 mb-3 justify-end">
+                      <v-col cols="auto">
+                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                      </v-col>
+                      <v-col cols="auto">
+                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      </v-col>
+                    </v-row>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -395,7 +399,7 @@ export default {
         {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
         {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: false, width: '20%'},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: false, filterable: false, width: '20%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       empleados: [],
