@@ -7,30 +7,17 @@
       <v-card tile elevation="4" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-          ></v-text-field>
-          <v-checkbox
-            v-model="filterActive"
-            class="mb-4"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
+          <v-text-field outlined class="text-field-class mr-6"
+            v-model="search" append-icon="mdi-magnify"
+            :label="$t('lFilter')" single-line hide-details>
+          </v-text-field>
+          <v-checkbox v-model="filterActive" class="mb-4"
+            hide-details :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+          </v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-            <v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-            >{{ $t('bAdd') }}
+            <v-btn right hide-details color="primary" @click="addItem()">
+              {{ $t('bAdd') }}
             </v-btn>
         </v-card-title>
 
@@ -39,7 +26,7 @@
           :headers="headers"
           :items="elements"
           :search="search"
-          :loading="this.elements.length === 0?true:false"
+          :loading="elements.length === 0"
           :loading-text="$t('lLoading')"
           sort-by="nombre"
           :footer-props="footerProps"
@@ -60,39 +47,24 @@
                     <v-card-text>
                       <v-container>
                       <v-row justify="space-between">
-                          <v-col
-                            cols="12"
-                            md="6"
-                          >
-                            <v-text-field
-                                outlined
-                                class="text-field-class"
+                          <v-col cols="12" md="6">
+                            <v-text-field outlined class="text-field-class"
                               v-model.trim="editedItem.nombre"
                               :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lPosition')"
-                            ></v-text-field>
+                              :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
+                            </v-text-field>
                           </v-col>
-
-                          <v-col
-                              cols="12"
-                              md="6"
-                          >
-                            <v-text-field
-                                outlined
-                                class="text-field-class"
-                                v-model.number="editedItem.costeHora"
+                          <v-col cols="12" md="6">
+                            <v-text-field outlined
+                                class="text-field-class" v-model.number="editedItem.costeHora"
                                 :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
                                 :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
                             ></v-text-field>
                           </v-col>
 
                           <v-col cols="auto" class="pt-0">
-                            <v-checkbox class="mt-0"
-                                v-model="editedItem.conRentabilidad"
-                                :label="$t('lWithProfitability')"
-                                append-icon="mdi-clipboard-text-outline"
-                            >
+                            <v-checkbox class="mt-0" v-model="editedItem.conRentabilidad"
+                                :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
                             </v-checkbox>
                           </v-col>
                       </v-row>
@@ -115,7 +87,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -130,7 +102,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -300,8 +272,7 @@ export default {
     deletePosition () {
       this.editedItem.conRentabilidad=false
       puestosService.deletePosition(this.editedItem.idPuesto)
-        .then((response) => {
-
+        .then(() => {
           this.getPositions(this.filterActive)
           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
@@ -315,8 +286,7 @@ export default {
     sendPosition () {
       if (this.editedItem.idPuesto === -1) {
         puestosService.addPosition(this.editedItem)
-          .then((response) => {
-
+          .then(() => {
             this.getPositions(this.filterActive)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
@@ -326,8 +296,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))          })
       } else {
         puestosService.updatePosition(this.editedItem)
-          .then((response) => {
-
+          .then(() => {
             this.getPositions(this.filterActive)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
@@ -374,45 +343,6 @@ tbody tr:nth-of-type(odd) {
    font-size: 18px !important;
 }
 
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
-}
 
 :focus {
     outline: none;
