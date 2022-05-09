@@ -134,11 +134,14 @@
               </v-form>
             </v-card-text>
             <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}
-              </v-btn>
-              <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}
-              </v-btn>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+              </v-row>
             </v-card-actions>
           </v-card>
         </v-tab-item>
@@ -206,9 +209,14 @@
               </v-form>
             </v-card-text>
             <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-              <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+              </v-row>
             </v-card-actions>
           </v-card>
         </v-tab-item>

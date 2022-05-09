@@ -7,28 +7,17 @@
       <v-card tile elevation="4">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
-          <v-text-field
-            v-model="search"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-          ></v-text-field>
-          <v-checkbox
-            v-model="filterActive"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
+          <v-text-field v-model="search"  outlined
+                        class="text-field-class mr-6" append-icon="mdi-magnify"
+                        :label="$t('lFilter')" single-line hide-details>
+          </v-text-field>
+          <v-checkbox v-model="filterActive"
+            hide-details class="mb-4" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+          </v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-            <v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-            >{{ $t('bAdd') }}
+            <v-btn right color="primary" @click="addItem()">
+              {{ $t('bAdd') }}
             </v-btn>
         </v-card-title>
 
@@ -44,19 +33,16 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-              <v-dialog v-model="dialogSave" persistent max-width="500px">
+              <v-dialog v-model="dialogSave" persistent max-width="25%">
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
-                      <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                    <v-card-text>
+                      <h3>{{ itemDialogTitle }}</h3></v-card-title>
+                    <v-card-text class="py-0">
                       <v-container>
                         <v-row justify="space-between">
-                            <v-col
-                              cols="12"
-                              md="12"
-                            >
-                              <v-text-field
+                            <v-col cols="12" md="12">
+                              <v-text-field class="text-field-class" outlined
                                 v-model.trim="editedItem.nombre"
                                 :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                                 :placeholder="$t('lRequiredPlaceholder')"
@@ -67,10 +53,14 @@
                       </v-container>
                     </v-card-text>
                     <v-card-actions>
-                      <v-spacer></v-spacer>
-                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-spacer></v-spacer>
+                      <v-row class="mr-2 mb-3 justify-end">
+                        <v-col cols="auto">
+                          <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                        </v-col>
+                        <v-col cols="auto">
+                          <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                        </v-col>
+                      </v-row>
                     </v-card-actions>
                   </v-card>
                 </v-form>
