@@ -110,6 +110,7 @@ const messages = {
   lDirector: 'Director',
   lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
   lDisease: 'Enfermedad',
+  lDoc: 'Para filtrar escriba el nombre, oficina, fecha o url',
   lDeactivateAlert: 'Operación de baja realizada correctamente',
   lEditAlert: 'Operación de edición realizada correctamente',
   lEditEmployee: '',

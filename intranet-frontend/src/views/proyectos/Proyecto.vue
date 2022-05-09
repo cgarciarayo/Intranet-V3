@@ -548,7 +548,6 @@
                                 <v-btn color="primary" @click="saveValidators">
                                   {{ $t("bSave") }}
                                 </v-btn>
-                                <v-spacer></v-spacer>
                               </v-card-actions>
                             </v-card>
                           </v-dialog>
@@ -564,9 +563,8 @@
               <v-card flat>
                 <v-card-text>
                   <v-container>
-                    <v-row>
+                    <v-row class="ml-0 mr-0">
                       <h2>{{ $t("tWorkTeam") }}</h2>
-                      <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
                       <v-btn right color="primary" @click="showWorkTeamDialog"
                         >{{ $t("bAddWorkTeam") }}
@@ -642,7 +640,7 @@
                                   <v-btn color="primary" @click="saveWorkTeam">
                                     {{ $t("bSave") }}
                                   </v-btn>
-                                  <v-spacer></v-spacer>
+
                                 </v-card-actions>
                               </v-card>
                             </v-dialog>
@@ -666,7 +664,7 @@
               <v-card flat>
                 <v-card-text>
                   <v-container>
-                    <v-row>
+                    <v-row class="ml-0 mr-0">
                       <h3>{{ $t("tOffers") }}</h3>
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
@@ -807,14 +805,17 @@
                                       <v-col cols="12" md="6">
                                         <v-file-input
                                             @change="getFileName"
+                                            outlined
+                                            class="text-field-class adjuntar"
                                             multiple
-                                            label="Archivo"
+                                            :label="$t('lFile')"
                                         ></v-file-input>
                                       </v-col>
                                       <v-col cols="12" md="6">
                                         <v-text-field
                                             :value="nombreEmpleado"
-                                            class="mr-4"
+                                            class="mr-4 text-field-class"
+                                            outlined
                                             readonly
                                             :label="$t('lAuthor')"
                                             :rules="[rules.required]"
@@ -835,14 +836,13 @@
                                     </v-container>
                                   </v-card-text>
                                   <v-card-actions>
+                                    <v-spacer></v-spacer>
                                     <v-btn
                                       color="secondary"
                                       @click="offerDialog = false; $refs.form.reset();"
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
-                                    <v-spacer></v-spacer>
-                                    <v-spacer></v-spacer>
                                     <v-btn
                                       color="primary"
                                       @click="!setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
@@ -861,7 +861,7 @@
                     </v-row>
                     <v-spacer></v-spacer>
                     <v-divider class="my-3"></v-divider>
-                    <v-row>
+                    <v-row class="ml-0 mr-0">
                       <h3>{{ $t("tOrders") }}</h3>
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
@@ -938,6 +938,8 @@
                                   <v-card-text>
                                     <v-container>
                                       <v-file-input
+                                          outlined
+                                          class="text-field-class"
                                         @change="getFileName"
                                         multiple
                                         :label="$t('lFile')"
@@ -945,6 +947,7 @@
                                     </v-container>
                                   </v-card-text>
                                   <v-card-actions>
+                                    <v-spacer></v-spacer>
                                     <v-btn
                                       color="secondary"
                                       @click="
@@ -954,8 +957,6 @@
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
-                                    <v-spacer></v-spacer>
-                                    <v-spacer></v-spacer>
                                     <v-btn
                                       color="primary"
                                       @click="
@@ -980,9 +981,9 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-card-actions class="justify-end">
-          <v-col cols="5" md="2"> </v-col>
-          <v-btn right color="secondary" @click="cancel">
+        <v-card-actions>
+         <v-row class="d-flex flex-row justify-end mr-3">
+          <v-btn class="mr-3" right color="secondary" @click="cancel">
             {{ $t("bCancel") }}
           </v-btn>
           <v-btn
@@ -998,8 +999,9 @@
           >
             {{ $t("bSave") }}
           </v-btn>
-          <v-col cols="5" md="2"> </v-col>
+         </v-row>
         </v-card-actions>
+
       </v-card>
     </template>
   </div>

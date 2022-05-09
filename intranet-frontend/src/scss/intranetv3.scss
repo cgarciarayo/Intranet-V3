@@ -427,6 +427,11 @@ status*/
   background-color: $backgroundLight4 !important;
 }
 
+//Ajuste del icono de adjuntar del v-file-input de proyectos
+.adjuntar v-text-field--outlined .v-input__append-outer, .v-text-field--outlined .v-input__prepend-outer {
+  margin-top: 6px !important;
+}
+
 //Tabla web de consulta IAS
 .class-tables{
   @media (max-width: 1300px) {

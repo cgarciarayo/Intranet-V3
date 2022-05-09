@@ -5,8 +5,8 @@
     </div>
     <v-card class="ma-5" elevation="4" tile>
       <v-card-title>
-        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
-                      outlined hide-details class="text-field-class mr-6">
+        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lDoc')"
+                      outlined hide-details class="text-field-class mr-3">
         </v-text-field>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
@@ -44,7 +44,7 @@
           </template>
 
           <template v-slot:top>
-            <v-dialog v-model="dialogEdit" persistent max-width="45%">
+            <v-dialog v-model="dialogEdit" persistent max-width="75%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -61,17 +61,22 @@
                           </v-autocomplete>
                         </v-col>
                         <v-col cols="auto">
-                          <v-dialog ref="dialogFecha" v-model="modalDate" :return-value.sync="editedItem.fechaPublicacion"
-                              persistent width="290px">
+                          <v-menu  v-model="modalDate"
+                                   :close-on-content-click="true"
+                                   :nudge-right="40"
+                                   transition="scale-transition"
+                                   offset-y
+                                   min-width="auto" >
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field outlined class="text-field-class" hide-details  append-icon="event"
                                             readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
                                             v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
                               </v-text-field>
                             </template>
-                            <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
+                            <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)"
+                                           >
                             </v-date-picker>
-                          </v-dialog>
+                          </v-menu>
                         </v-col>
                         <v-col cols="auto">
                           <v-text-field
@@ -103,10 +108,10 @@
                     </v-container>
                   </v-card-text>
                   <v-card-actions class="pb-4">
-                    <v-spacer></v-spacer>
-                      <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                    <v-row class="d-flex flex-row justify-end mr-3">
+                      <v-btn class="mr-3" color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
                       <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
+                    </v-row>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -144,9 +149,9 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: false },
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: false },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: false },
+        { text: this.$t('lName'), value: 'nombre', sortable: true },
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: true },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: true },
         { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false },
         { text: this.$t('lUrl'), value: 'url', sortable: false },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}

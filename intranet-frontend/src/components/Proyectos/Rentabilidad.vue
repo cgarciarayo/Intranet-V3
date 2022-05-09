@@ -8,7 +8,8 @@
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.valorOferta"
-                class="mr-4"
+                class="text-field-class mr-4"
+                outlined
                 :label="$t('lOfferValue')"
                 :rules="[rules.required]"
                 type="number"
@@ -19,7 +20,8 @@
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.rentabilidadInicial"
-                class="mr-4"
+                class="text-field-class mr-4"
+                outlined
                 :label="$t('lCostEffectivenessInitial')"
                 :rules="[rules.required]"
                 type="number"
@@ -31,7 +33,8 @@
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
-                class="mr-4"
+                class="text-field-class mr-4"
+                outlined
                 :label="$t('lCostEffectivenessMinimumTarget')"
                 :rules="[rules.required]"
                 type="number"
@@ -303,18 +306,18 @@
             </template>
           </v-data-table>
         </v-row>
+        <v-row class="d-flex flex-row justify-end mt-3">
+          <v-btn
+              color="primary"
+              @click="save()"
+          >
+            {{ $t('bSaveRentability') }}</v-btn>
+        </v-row>
       </v-container>
+
     </v-card-text>
 
-    <v-card-actions class="text-center">
-      <v-col >
-        <v-btn
-            color="primary"
-            @click="save()"
-        >
-          {{ $t('bSaveRentability') }}</v-btn>
-      </v-col>
-    </v-card-actions>
+
   </v-card>
 </template>
 
