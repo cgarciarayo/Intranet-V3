@@ -100,6 +100,7 @@ const messages = {
   lDirector: 'Director',
   lDisabledTabNewProyect: 'This tab can be accessed after the project is created',
   lDisease: 'Disease',
+  lDoc: 'Write name, office, date or url to filter',
   lDeactivateAlert: 'Deactivate operation successful',
   lEditAlert: 'Edit operation successful',
   lEmail: 'Email',
