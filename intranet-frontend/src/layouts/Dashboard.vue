@@ -32,8 +32,6 @@
 </template>
 
 <script>
-import {empleadosService} from '@/services/mantenimiento/empleados.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {menuService} from "@/services/menu.service";
 import LateralMenuIcon from "@/components/LateralMenuIcons";
 import Footer from "@/components/Footer";
