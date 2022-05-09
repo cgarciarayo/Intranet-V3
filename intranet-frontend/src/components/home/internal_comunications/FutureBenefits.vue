@@ -1,7 +1,7 @@
 <template>
-  <v-card elevation="1" tile color="background2" class="rounded-xl mr-4" min-height="300px">
-    <v-img :src="require('../../../assets/CorporateBenefits.png')" max-height="350px">
-      <v-row justify="center"  v-show="show">
+  <v-card elevation="1" tile color="background2" class="rounded-xl mr-4" min-height="300px"  v-show="show">
+    <v-img :src="require('../../../assets/Banner-Corporate.png')">
+      <v-row justify="center">
         <v-col cols="auto" align-self="center">
           <v-card max-width="800px" flat color="transparent">
             <v-card-actions><v-icon class="close_class" large @click="show=!show">mdi-close</v-icon></v-card-actions>
