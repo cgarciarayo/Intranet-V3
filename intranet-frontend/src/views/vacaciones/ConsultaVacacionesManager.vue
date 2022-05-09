@@ -434,7 +434,7 @@ export default {
 
     confirmExport(){
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()

@@ -1,7 +1,7 @@
 /**
  * Sintaxis lowerCamelCase
  * Prefijos:
- * boton -> comienza con b: Ejemplo bGurdar
+ * boton -> comienza con b: Ejemplo bGuardar
  * titulo -> t tBusqueda
  * label -> l lNombre
  * formulario -> f fDni
@@ -31,7 +31,7 @@ const messages = {
   lMedium: 'Media',
   lLow: 'Baja',
   lAlphaNumeric: 'Valor Numérico o Texto Requerido',
-  lArea: 'Area',
+  lArea: 'Área',
   lAssignAlert: 'Asignación completada correctamente',
   lAuthor: 'Autor',
   lBadProbability: 'Un porcentaje válido es requerido',
@@ -112,7 +112,6 @@ const messages = {
   lDisease: 'Enfermedad',
   lDeactivateAlert: 'Operación de baja realizada correctamente',
   lEditAlert: 'Operación de edición realizada correctamente',
-  lEditEmployee: '',
   lEmail: 'Email',
   lEmailColumn: 'Columna del Email',
   lEmailRequired: 'Email Requerido',
@@ -465,10 +464,9 @@ const messages = {
   tErrorAlert: 'Error',
   tExportIAs: 'Exportar IAs',
   tExportSigning: 'Exportar Fichajes',
-  tExportHolyDays: 'Exportar Vacaciones',
+  tExportHolidays: 'Exportar Vacaciones',
   tExportProjects: 'Exportar proyectos',
   tExportPastVacationDays: 'Exportar Días de Vacaciones Pasadas',
-  tExportVacations: 'Exportar Consulta de Vacaciones',
   tFechaImputacion: 'Fecha de imputación',
   tFichajeOnline: 'Fichaje Online',
   tGestionProyectos: 'Gestión de Proyectos',
@@ -625,33 +623,31 @@ const messages = {
   ttEdit: 'Editar',
   ttEditGuestCard: 'Editar tarjeta de invitado',
   ttEditEmployeeCard: 'Editar tarjeta de empleado',
-  ttEmailColumn: 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto ' +
-    'en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. ' +
-    'Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
+  ttEmailColumn: 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
   ttExcelExport: 'Exportar a Excel',
   ttLoadProjects: 'Cargar proyectos',
   ttModify: 'Modificar',
   ttModifyEmployee: 'Modificar empleado',
   ttSearch: 'Buscar',
   ttSearchByNameOrCode: 'Buscar por nombre o código',
-  tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado ' +
-    'y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
+  tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
   tMessageCard: '*Esta tarjeta sólo dará acceso a la oficina durante el día de hoy',
   tNote: '*NOTA',
   // ====== TABLE HEADERS ======
-  hFullName: 'Nombre Completo',
+  hFullName: 'Nombre completo',
   hTotal: 'Total',
-  hProjectName: 'Nombre proyecto',
+  hProjectName: 'Nombre Proyecto',
   hProjectCode: 'Código Proyecto',
   hApplicant: 'Solicitante',
   hJustification: 'Justificación',
   hRequired: 'Obligatorio',
+  hCode: 'Código',
+  hManager: 'Mánager',
 
   // ====== ALERTS ======
   mAccountNumberCopied: 'Número de cuenta copiado',
   mFailCopyAccountNumber: 'Fallo al copiar el número de cuenta',
-  mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
-    ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
+  mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
 
   // ====== BUTTONS ======
   bAccept: 'Aceptar',
@@ -663,7 +659,7 @@ const messages = {
   bAddOffert: 'Añadir ofertas',
   bAddOrder: 'Añadir pedido',
   bAddWorkTeam: 'Añadir equipo de trabajo',
-  bAddValidators: 'Añadir',
+  bAddValidators: 'Añadir validadores',
   bAddRow: 'Añadir Fila',
   bDeleteRow: 'Eliminar Fila',
   bAssignNewEmployee2Manager: 'Asignar',
@@ -842,66 +838,66 @@ const messages = {
           costEffectiveness: "Rentabilidad"
         },
 
-            },
-            administrationRrhh: {
-                title:'RRHH & Administración',
-                menuIAs:{
-                    title:'IAs',
-                    week:'Semanal',
-                    longTerm:'Largo Plazo',
-                },
-                signing:{
-                    title:'Fichaje',
-                    signing: "Fichajes",
-                    totalHours: "Horas Totales",
-                    mensual:"Desglose Mensual",
-                    tarjets:"Tarjetas"
-                },
-                validationHollidays:'Validación de Vacaciones',
-                holidays:'Vacaciones',
-                calendar:{
-                    title:'Calendarios',
-                },
-                employees:'Empleados',
-                consults:{
-                    title:'Consultas',
-                    IAs:'IAs',
-                    IAsState: 'Estado IA',
-                    yieldDocument:'Informe de productividad',
-                    ValidationStatement: 'Estado de validación',
-                    employeeManager:'Empleado por Manager',
-                    holidays: 'Vacaciones',
-                    PastHolidays:'Vacaciones pasadas',
-                    projects:"Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-                    qualityProject: 'Calidad proyecto'
-                }
-            },
-            maintenance:{
-                title:'Mantenimiento Intranet',
-                communication:{
-                    title:'Comunicación',
-                    videos:'Videos',
-                    documents:'Documentos',
-                },
-                alerts:'Alarmas',
-                commitments:'Compromisos',
-                contact:'Contacto',
-                clients:'Clientes',
-                offertStatus:'Estados Ofertas',
-                projectsStatus:'Estados projectos',
-                probability:'Probabilidad',
-                stalls:'Puestos',
-                roles:'Roles',
-                sections:'Sectores',
-                activityTypes:'Tipos de actividad',
-                clientsType: 'Tipos de cliente',
-                developmentType:'Tipos de desarrollo',
-                units:'Unidades de Ejecución',
-                values:'Valores'
-            },
+      },
+      administrationRrhh: {
+        title:'RRHH & Administración',
+        menuIAs:{
+          title:'IAs',
+          week:'Semanal',
+          longTerm:'Largo Plazo',
         },
+        signing:{
+          title:'Fichaje',
+          signing: "Fichajes",
+          totalHours: "Horas Totales",
+          mensual:"Desglose Mensual",
+          tarjets:"Tarjetas"
+        },
+        validationHollidays:'Validación de Vacaciones',
+        holidays:'Vacaciones',
+        calendar:{
+          title:'Calendarios',
+        },
+        employees:'Empleados',
+        consults:{
+          title:'Consultas',
+          IAs:'IAs',
+          IAsState: 'Estado IA',
+          yieldDocument:'Informe de productividad',
+          ValidationStatement: 'Estado de validación',
+          employeeManager:'Empleado por Manager',
+          holidays: 'Vacaciones',
+          PastHolidays:'Vacaciones pasadas',
+          projects:"Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+          qualityProject: 'Calidad proyecto'
+        }
+      },
+      maintenance:{
+        title:'Mantenimiento Intranet',
+        communication:{
+          title:'Comunicación',
+          videos:'Videos',
+          documents:'Documentos',
+        },
+        alerts:'Alarmas',
+        commitments:'Compromisos',
+        contact:'Contacto',
+        clients:'Clientes',
+        offertStatus:'Estados Ofertas',
+        projectsStatus:'Estados projectos',
+        probability:'Probabilidad',
+        stalls:'Puestos',
+        roles:'Roles',
+        sections:'Sectores',
+        activityTypes:'Tipos de actividad',
+        clientsType: 'Tipos de cliente',
+        developmentType:'Tipos de desarrollo',
+        units:'Unidades de Ejecución',
+        values:'Valores'
+      },
     },
+  },
     //login
     login:{
         report:'¿Tiene algún incidente?',
@@ -1041,7 +1037,6 @@ const messages = {
   e1366: 'El proyecto debe tener un responsable comercial',
   e1367: 'Error inesperado al obtener la lista',
   e1368: 'Error al leer las fechas de los filtros',
-
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',
@@ -1081,7 +1076,6 @@ const messages = {
   e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
   e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
   e1619: 'El periodo para actualizar las horas de jornada ha expirado',
-
   // e1617: 'Debe seleccionar al menos un día en el calendario',
   // ====== Clientes (1620 - 1629) ======
   e1620: 'Client not found',

@@ -282,8 +282,6 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -472,7 +470,7 @@ export default {
     },
     confirmExport(){
       if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportVacations'),this.$t('lExportVacationsRT'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
