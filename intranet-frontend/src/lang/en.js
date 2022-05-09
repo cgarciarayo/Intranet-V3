@@ -319,6 +319,7 @@ const messages = {
   lSaveWorkdayBeforeUpdatingCalendar: 'Set workday hours before update calendar',
   lSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates?',
   lAlertSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates? If there are any requests for vacations on this day they will be canceled',
+  lSavingProject: 'Saving Project',
   lSearching: 'Searching',
   lSector: 'Sector',
   lSendIA: 'Once the imputation has been sent, you will not be able to modify it',

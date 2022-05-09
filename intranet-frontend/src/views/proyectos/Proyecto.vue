@@ -1,11 +1,10 @@
 <template>
   <div>
     <LoadSpinner
-      :dialogLoadSpinner.sync="dialogLoadSpinner"
-      :message.sync="message"
-      :progressColor.sync="progressColor"
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
     />
-
     <div class="mt-5 ml-5">
       <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
     </div>
@@ -91,7 +90,7 @@
                         <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="proyectoDTO.proyecto.nombreCliente"
+                          :value="clienteSelected"
                           :rules="[rules.val.required]"
                           :label="$t('lClient')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -114,7 +113,7 @@
                         <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="proyectoDTO.proyecto.nombreCliente"
+                          :value="clienteSelected"
                           :rules="[rules.val.required]"
                           :label="$t('lClient')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -1255,11 +1254,11 @@ export default {
     },
 
     saveProyectoSelector(proyectoPadre){
+      this.dialogProyectoSelector = false
       this.selectProyectoPadre = proyectoPadre != null ? proyectoPadre[0] : null
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
       this.proyectoDTO.proyecto.proyectoPadre.nombre = this.selectProyectoPadre.nombre
-      this.dialogProyectoSelector = false
     },
 
     getProjectInfo() {
@@ -1274,6 +1273,7 @@ export default {
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
             this.nombreProyectoPadreCompuesto=('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
+            this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
           })
           .catch((error) => {
             console.log(error)
@@ -1684,10 +1684,13 @@ export default {
       this.proyectoDTO.pedidos=this.orders
     },
     save() {
+      this.message = this.$t("lSavingProject");
+      this.dialogLoadSpinner = true;
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
+              this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1697,12 +1700,14 @@ export default {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
+              this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       }
+
     },
     cancel() {
       this.$router.go(-1)
