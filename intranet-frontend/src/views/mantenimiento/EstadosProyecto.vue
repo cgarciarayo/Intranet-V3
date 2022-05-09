@@ -67,10 +67,11 @@
                     </v-card-text>
 
                     <v-card-actions>
+                      <v-row class="mr-2 mb-3">
                       <v-spacer></v-spacer>
-                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                        <v-btn color="secondary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
                         <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-spacer></v-spacer>
+                      </v-row>
                     </v-card-actions>
                   </v-card>
                 </v-form>
