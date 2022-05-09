@@ -149,6 +149,7 @@ const messages = {
   lFaxNumber: 'Fax',
   lFilter: 'Para filtrar escriba el nombre',
   lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
+  lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
   lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
