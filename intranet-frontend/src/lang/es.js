@@ -964,7 +964,7 @@ const messages = {
         OnlineCourses:{
           title: 'Cursos Online',
           subtitle: 'En Future queremos lo mejor para ti. Por ello, hemos abierto una nueva plataforma para que sigas aprendiendo',
-          btn: 'Acceder a la formación',
+          btn: 'Próximamente',
         },
         TechnologyNews:{
           title: 'Noticias tecnológicas',
