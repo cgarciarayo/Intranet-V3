@@ -283,8 +283,8 @@ export default {
               this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
               this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
             }else{
-              this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
-              this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+              this.conciliationMeasures="https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view?usp=sharing"
+              this.calendar="https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view?usp=sharing"
             }
           })
     //this.searchIAs()
