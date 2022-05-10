@@ -61,6 +61,7 @@
                     >
 
                       <v-text-field
+                          class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
@@ -259,7 +260,7 @@
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               :label="$t('lStartDate')"
                               persistent-hint
-                              prepend-icon="mdi-calendar"
+                              append-icon="mdi-calendar-month-outline"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :rules="[rules.val.required]"
                               readonly
@@ -297,7 +298,7 @@
                               v-model="proyectoDTO.proyecto.fechaFin"
                               :label="$t('lEndDate')"
                               persistent-hint
-                              prepend-icon="mdi-calendar"
+                              append-icon="mdi-calendar-month-outline"
                               :placeholder="$t('lRequiredPlaceholder')"
                               readonly
                               :rules="[rules.val.required]"
@@ -334,7 +335,7 @@
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
-                              prepend-icon="mdi-calendar"
+                              append-icon="mdi-calendar-month-outline"
                               readonly
                               v-bind="attrs"
                               v-on="on"

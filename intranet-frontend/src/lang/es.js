@@ -667,7 +667,7 @@ const messages = {
   bAddTemporaryCard: 'Alta Tarjeta Temporal',
   bAddOffert: 'Añadir ofertas',
   bAddOrder: 'Añadir pedido',
-  bAddWorkTeam: 'Añadir equipo de trabajo',
+  bAddWorkTeam: 'Añadir',
   bAddValidators: 'Añadir',
   bAddRow: 'Añadir Fila',
   bDeleteRow: 'Eliminar Fila',
