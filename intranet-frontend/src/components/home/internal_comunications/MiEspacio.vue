@@ -69,6 +69,8 @@
                 <v-list-item link :to="{ name: 'semanalIA' }">
                   <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor"> mdi-square</v-icon></v-list-item-icon>
                   <v-list-item-title>{{ $t("home.mySpace.IA.pending")}}</v-list-item-title>
+                  <v-list-item-avatar v-if="totalImputations!==0" color="red" size="20" v-text="totalImputations">
+                  </v-list-item-avatar>
                 </v-list-item>
               </v-col>
             </v-row>
@@ -100,9 +102,9 @@
               </v-list-item>
             </v-col>
             <v-col cols="12" sm="6" class="pa-0 rounded-br-lg columnasIAs"  align="center">
-              <v-list-item link :href="calendar" target="_blank">
+              <v-list-item link @click="calendar" target="_blank">
                 <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-                <v-text>{{$t("documents.options.calendar") }}</v-text>
+                <v-list-item-title>{{$t("documents.options.calendar") }}</v-list-item-title>
               </v-list-item>
             </v-col>
           </v-row>
@@ -113,9 +115,9 @@
         <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
-            <v-div style="position: relative; left: 0; top: 0;">
+            <div style="position: relative; left: 0; top: 0;">
               <v-img  :src="require('../../../assets/mundo.png')" width="50px"></v-img>
-            </v-div>
+            </div>
           </v-row>
           <v-row class="justify-center">
             <h3 class="py-2" align="center">{{ $t("home.mySpace.Holidays.title")}}</h3>
@@ -179,7 +181,7 @@
                       </v-list>
                 </v-menu>
               </v-col>
-              <v-col cols="12" sm="6" class=" pa-0 rounded-br-lg columnasIAs"  align="center">
+              <v-col cols="12" sm="6" class=" pa-0 rounded-br-lg columnasIAs" align="center">
                 <v-list-item link href="https://drive.google.com/drive/u/0/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA" target="_blank">
                   <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                   <v-list-item-title>{{ $t("home.mySpace.Request.permissions")}}</v-list-item-title>
@@ -197,7 +199,6 @@
 
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import {gestionarErrores} from "@/mixins/gestionAvisos"
-import {comunicacionService} from "@/services/comunicacion/comunicacion.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 
 export default {
@@ -207,9 +208,15 @@ export default {
       value: [0,10,5,3, 10, 15, 5, 0, 9, 0],
       user:[],
       show:false,
-      calendar:'',
-      conciliationMeasures:'',
+      calendar:"",
+      conciliationMeasures:"",
       documents:[],
+      totalImputations:0,
+      empleadoImputaciones:[],
+      fechaInicio:'',
+      fechaFin:new Date(),
+      projectSelectedIds:[],
+      executionUnitSelectedIds:[]
     }
   },
   computed:{
@@ -218,60 +225,47 @@ export default {
     }
   },
   methods:{
-    getDocuments(){
-      const originView = 'home'
-      comunicacionService.getDocuments(originView)
+    searchIAs() {
+      imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
-            this.documents = response.data
+            this.empleadoImputaciones = [];
+            this.empleadoImputaciones = response.data;
           })
-      .finally(()=>{
-          this.calendar=this.documents[2].url
-          this.conciliationMeasures=this.documents[6].url
-      })
+          .catch((error) => {
+            console.log(error);
+          })
+          .finally(()=>{
+            for(let i of this.empleadoImputaciones){
+              if(i.estado === 'Rechazada'){
+                this.totalImputations =1;
+              }
+            }
+          })
     },
     goTo (link) {
       window.open(link,'_blank')
     },
     exportConsulta() {
-      if (this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true;
-        this.message = this.$t("lProcessingExcel");
-        imputacionesActividadService
-            .exportIAsConsultaEmpleado(
-                this.user.idCiaEmpleado,
-                this.fechaInicio,
-                this.fechaFin,
-                this.projectSelectedIds,
-                this.executionUnitSelectedIds
-            )
+      var d= new Date()
+      d.setDate(this.fechaFin.getDate() + -90)
+      this.fechaInicio= d
+      const inicio=this.fechaInicio.getFullYear()+'-'+this.fechaInicio.getMonth()+'-'+this.fechaInicio.getDay()
+      const fin=this.fechaFin.getFullYear()+'-'+this.fechaFin.getMonth()+'-'+this.fechaFin.getDay()
+      console.log("ENTRADA cia:" + this.user.idCiaEmpleado + " fecha Inicio: " + inicio + " Fecha Fin: " +fin + " idS: " + this.projectSelectedIds
+          + "ue: " +this.executionUnitSelectedIds)
+        imputacionesActividadService.exportIAsConsultaEmpleado(this.user.idCiaEmpleado, inicio, fin,
+                this.projectSelectedIds, this.executionUnitSelectedIds)
             .then((response) => {
-              this.dialogLoadSpinner = false;
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement("a");
               link.href = url;
-              link.setAttribute(
-                  "download",
-                  "IAsConsultaEmpleado" +
-                  this.fechaInicio +
-                  "-" +
-                  this.fechaFin +
-                  ".xlsx"
-              );
+              link.setAttribute("download", "IAsConsultaEmpleado" + this.fechaInicio + "-" + this.fechaFin + ".xlsx");
               document.body.appendChild(link);
-              link.click();
+              link.click()
             })
             .catch((error) => {
-              gestionarErrores(
-                  error,
-                  "error",
-                  this.$t("tErrorAlert"),
-                  this.$t(
-                      "e" + error.response.headers["x-intranetbaseapp-errorkey"]
-                  )
-              );
-              this.dialogLoadSpinner = false;
-            });
-      }
+              gestionarErrores(error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
     },
   },
   created() {
@@ -284,7 +278,16 @@ export default {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-    this.getDocuments()
+          .finally(()=>{
+            if(this.user.oficina.idOficina === 1){
+              this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+              this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+            }else{
+              this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+              this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+            }
+          })
+    //this.searchIAs()
   }
 }
 </script>
