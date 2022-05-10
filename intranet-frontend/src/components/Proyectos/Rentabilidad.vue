@@ -461,6 +461,10 @@ const currentYear = new Date().getFullYear();
             this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
           }
 
+          if (this.estadosOfertaProyecto.rentabilidadInicial !== null && this.estadosOfertaProyecto.rentabilidadMinimaObjetivo === null){
+            this.estadosOfertaProyecto.rentabilidadMinimaObjetivo = this.estadosOfertaProyecto.rentabilidadInicial - (this.estadosOfertaProyecto.rentabilidadInicial * 0.25)
+          }
+
 
         })
             .catch((error) => {
