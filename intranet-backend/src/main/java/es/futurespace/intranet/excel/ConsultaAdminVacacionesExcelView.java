@@ -49,7 +49,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             Cell cell = headerRow.createCell(0);
             cell.setCellValue(noHolidays);
         } else {
-            crearCabeceras(sheet, headerCellStyle, listaSolicitudes);
+            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"));
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
                 iHeader = 5;
@@ -99,7 +99,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         }
     }
 
-    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes) {
+    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado) {
         iRow = 0;
         iHeader = 0;
         // Filas de la cabecera
@@ -118,6 +118,16 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         cellFf.setCellValue(cFechas[1]);
         cellFf.setCellStyle(headerCellStyle);
         headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
+
+        // Fecha fin
+        iRow++;
+        headerRow = sheet.createRow(iRow);
+
+        Cell cellEstado = headerRow.createCell(iHeader);
+        cellEstado.setCellValue("Estado");
+        cellEstado.setCellStyle(headerCellStyle);
+        logger.debug(estado);
+        headerRow.createCell(1).setCellValue(estado);
 
         iRow++;
         headerRow = sheet.createRow(iRow);
