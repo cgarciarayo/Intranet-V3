@@ -20,27 +20,54 @@
     sort-by="fechaPublicacion" sort-desc>
       <template v-slot:[`item.portada`]="{ item }">
         <span>
-           <v-icon color="green" v-if="item.portada === true">
+           <v-icon
+               color="green"
+               v-if="item.portada === true"
+           >
              mdi-check-circle-outline
            </v-icon>
         </span>
       </template>
       <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
+          <span
+              v-if="item.fechaPublicacion != null"
+          >
+            {{ item.fechaPublicacion.split('-').reverse().join('/') }}
+          </span>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip max-width="50%" top>
+        <v-tooltip
+            max-width="50%"
+            top
+        >
           <template v-slot:activator="{ on, attrs }">
-          <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
+            <p
+                v-bind="attrs"
+                v-on="on"
+            >
+              {{ item.nombre }}
+            </p>
           </template>
-          <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
-          <span top v-else>{{ $t('lNoVideoDescription')}}</span>
+          <span
+              v-if="item.descripcion !=null"
+          >
+            {{ item.descripcion }}
+          </span>
+          <span v-else>{{ $t('lNoVideoDescription')}}</span>
         </v-tooltip>
       </template>
       <template v-slot:[`item.actions`]="{ item }">
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon color="primary" v-bind="attrs" class="mr-2" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
+            <v-icon
+                color="primary"
+                v-bind="attrs"
+                class="mr-2"
+                v-on="on"
+                @click="editItem(item)"
+            >
+              mdi-pencil
+            </v-icon>
           </template>
           <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
@@ -62,22 +89,46 @@
                 <v-container>
                   <v-row>
                     <v-col cols="auto" class="ml-12">
-                      <v-dialog ref="dialogFecha" v-model="modalDate" :return-value.sync="editedItem.fechaPublicacion"
-                                persistent width="290px">
+                      <v-menu
+                          v-model="modalInit"
+                          :close-on-content-click="false"
+                          :nudge-right="40"
+                          transition="scale-transition"
+                          offset-y
+                          min-width="auto"
+                      >
                         <template v-slot:activator="{ on, attrs }">
-                          <v-text-field outlined class="text-field-class mt-4" hide-details  append-icon="event"
-                                        readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                        v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                          <v-text-field
+                              outlined
+                              class="text-field-class"
+                              hide-details
+                              append-icon="mdi-calendar-month-outline"
+                              readonly
+                              v-bind="attrs"
+                              v-on="on"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              v-model="editedItem.fechaPublicacion"
+                              :rules="[rules.required]"
+                              :label="$t('lPublicationDate')">
                           </v-text-field>
                         </template>
-                        <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
+                        <v-date-picker
+                            v-model="fechaPublicacion"
+                            locale="es-ES"
+                            @input="dateSelection(fechaPublicacion)"
+                            :first-day-of-week="1"
+                        >
                         </v-date-picker>
-                      </v-dialog>
+                      </v-menu>
                     </v-col>
                     <v-col cols="auto" class="ml-10">
-                      <v-checkbox class="mb-4"
+                      <v-checkbox
+                        class="ml-3 mb-5"
+                        hide-details
                         v-model="editedItem.portada"
-                        :label="$t('lCoverVideo')" append-icon="mdi-film">
+                        :label="$t('lCoverVideo')"
+                        append-icon="mdi-film"
+                      >
                       </v-checkbox>
                     </v-col>
                   </v-row>
@@ -88,8 +139,7 @@
                         :rules="[rules.required,rules.notEmptyText]"
                         :label="$t('lName')"
                         outlined
-                        class="text-field-class  "
-                        readonly
+                        class="text-field-class"
                         clearable
                         :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
@@ -98,9 +148,7 @@
                   <v-row>
                     <v-col>
                       <v-text-field
-                          outlined
-                          class="text-field-class  "
-                          readonly
+
                           clearable
                           v-model="editedItem.url"
                           :rules="[rules.required,rules.notEmptyText]"
@@ -155,7 +203,8 @@ export default {
     return {
       dialogEdit: false,
       defaultCoverValue: { portada: false },
-      modalDate:false,
+      modalInit: false,
+      fechaPublicacion: null,
       editedIndex: -1,
       editedItem: {},
       footerProps: {
@@ -255,7 +304,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
-    }
+    },
+    dateSelection(fechaPublicacion){
+      this.modalInit = false
+      this.editedItem.fechaPublicacion = fechaPublicacion
+    },
+
   },
   mounted () {
     this.getVideos()

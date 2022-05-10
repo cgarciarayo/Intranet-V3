@@ -61,23 +61,42 @@
                           </v-autocomplete>
                         </v-col>
                         <v-col cols="auto">
-                          <v-dialog ref="dialogFecha" v-model="modalDate" :return-value.sync="editedItem.fechaPublicacion"
-                              persistent width="290px">
+                          <v-menu
+                              v-model="modalInit"
+                              :close-on-content-click="false"
+                              :nudge-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                          >
                             <template v-slot:activator="{ on, attrs }">
-                              <v-text-field outlined class="text-field-class" hide-details  append-icon="event"
-                                            readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                            v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  hide-details
+                                  append-icon="event"
+                                  readonly
+                                  v-bind="attrs"
+                                  v-on="on"
+                                  :placeholder="$t('lRequiredPlaceholder')"
+                                  v-model="editedItem.fechaPublicacion"
+                                  :rules="[rules.required]"
+                                  :label="$t('lPublicationDate')">
                               </v-text-field>
                             </template>
-                            <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
+                            <v-date-picker
+                                v-model="fechaPublicacion"
+                                locale="es-ES"
+                                @input="dateSelection(fechaPublicacion)"
+                                :first-day-of-week="1"
+                            >
                             </v-date-picker>
-                          </v-dialog>
+                          </v-menu>
                         </v-col>
                         <v-col cols="auto">
                           <v-text-field
                               outlined
                               class="text-field-class  "
-                              readonly
                               clearable
                               v-model="editedItem.nombre"
                               :rules="[rules.required,rules.notEmptyText]"
@@ -91,7 +110,6 @@
                         <v-text-field
                             outlined
                             class="text-field-class  "
-                            readonly
                             clearable
                           v-model="editedItem.url"
                           :rules="[rules.required,rules.notEmptyText]"
@@ -135,7 +153,8 @@ export default {
     return {
       defaultIdOffice: { idOficina: 0 },
       dialogEdit: false,
-      modalDate: false,
+      modalInit: false,
+      fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
       editedItem: {},
@@ -246,7 +265,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
-    }
+    },
+    dateSelection(fechaPublicacion){
+      this.modalInit = false
+      this.editedItem.fechaPublicacion = fechaPublicacion
+    },
+
   },
   mounted () {
     this.getDocuments()
