@@ -381,7 +381,7 @@
                         ></v-textarea>
                       </v-col>
                     </v-row>
-                    <v-col v-if="sonProject.length != 0">
+                    <v-col v-if="sonProject.length !== 0">
                       <v-row align="center" justify="center">
                         <!-- Tabla informativa de proyectos hijos -->
                         <v-card-title>
@@ -1693,6 +1693,7 @@ export default {
               this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
+          this.dialogLoadSpinner = false
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
@@ -1703,7 +1704,8 @@ export default {
               this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.dialogLoadSpinner = false
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       }

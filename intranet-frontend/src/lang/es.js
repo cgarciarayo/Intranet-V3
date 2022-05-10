@@ -1038,6 +1038,9 @@ const messages = {
   e1366: 'El proyecto debe tener un responsable comercial',
   e1367: 'Error inesperado al obtener la lista',
   e1368: 'Error al leer las fechas de los filtros',
+  e1369: 'Error obteniendo los datos de paginación del front end',
+  e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
+
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
   e1402: 'Error al mostrar la cuenta del emplead',

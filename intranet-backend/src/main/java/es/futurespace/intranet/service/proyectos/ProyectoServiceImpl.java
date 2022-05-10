@@ -3,31 +3,28 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.*;
-import es.futurespace.intranet.entity.proyectos.*;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
-import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
-import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
-import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,11 +33,14 @@ import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
@@ -56,12 +56,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Integer PERDIDA=5;
     private static final Integer CIERRE=7;
     private static final Integer FINALIZADA=351;
-    private static final String  CAMBIOS_PROYECTO_PADRE_HIJO="cambiosProyectoPadreHijo";
-    private static final String PADRE="Padre";
-    private static final String HIJO="Hijo";
 
-
-    private final Environment env;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -71,67 +66,40 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final EquiposTrabajoService equiposTrabajoService;
 
-    private final AlarmaEventoManager alarmaEventoManager;
-
     private final OfertasRepository ofertasRepository;
-
-    private final EjecucionesRepository ejecucionesRepository;
 
     private final ValidadoresService validadoresService;
 
     private final ClienteRepository clienteRepository;
 
-    private final ImputacionesActividadRepository imputacionesActividadRepository;
-
     private final PedidoRepository pedidoRepository;
-
-    private final UnidadEjecucionRepository unidadEjecucionRepository;
-
-    private final RentabilidadService rentabilidadService;
-
-    private final OfertasService ofertasService;
-
-    private final PedidosProyectoService pedidosProyectoService;
-
-    private final TiposGestorDocumentalService tiposGestorDocumentalService;
 
     private final EmailService emailService;
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
+    private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+
     @Autowired
-    public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
-                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
-                                EquiposTrabajoService equiposTrabajoService, AlarmaEventoManager alarmaEventoManager,
-                                OfertasRepository ofertasRepository, EjecucionesRepository ejecucionesRepository,
-                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
-                                ImputacionesActividadRepository imputacionesActividadRepository,
-                                PedidoRepository pedidoRepository,
-                                UnidadEjecucionRepository unidadEjecucionRepository,
-                                RentabilidadService rentabilidadService, OfertasService ofertasService,
-                                PedidosProyectoService pedidosProyectoService,
-                                TiposGestorDocumentalService tiposGestorDocumentalService,
-                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository){
-        this.env = env;
+    public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
+                               EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
+                               EquiposTrabajoService equiposTrabajoService,
+                               OfertasRepository ofertasRepository,
+                               ValidadoresService validadoresService, ClienteRepository clienteRepository,
+                               PedidoRepository pedidoRepository,
+                               EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository){
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.empleadosRepository = empleadosRepository;
         this.proyectoRepository = proyectoRepository;
-        this.alarmaEventoManager = alarmaEventoManager;
         this.ofertasRepository = ofertasRepository;
-        this.ejecucionesRepository = ejecucionesRepository;
         this.validadoresService = validadoresService;
         this.clienteRepository = clienteRepository;
-        this.imputacionesActividadRepository = imputacionesActividadRepository;
         this.pedidoRepository = pedidoRepository;
-        this.unidadEjecucionRepository = unidadEjecucionRepository;
-        this.rentabilidadService = rentabilidadService;
-        this.ofertasService = ofertasService;
-        this.pedidosProyectoService = pedidosProyectoService;
-        this.tiposGestorDocumentalService = tiposGestorDocumentalService;
         this.emailService = emailService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
 
+        this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
     }
 
 
@@ -303,6 +271,21 @@ public class ProyectoServiceImpl implements ProyectoService {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
            }
+
+           RtEstadosRentabilidad estadoRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyectosDTO.getProyecto().getIdProyecto());
+
+           // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
+            if (estadoRentabilidad == null){
+                if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)){
+                    log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                    throw new IntranetException(OFFER_VALUE_IS_NULL);
+                }
+            }
+            else if(proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null){
+                log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                throw new IntranetException(OFFER_VALUE_IS_NULL);
+            }
+
 
            //Guardar Proyecto
            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
