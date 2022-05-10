@@ -128,50 +128,60 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
             Cell cellOferta = row.createCell(iColumn);
             cellOferta.setCellValue("Oferta");
             cellOferta.setCellStyle(headerCellStyle);
-        }
 
-        for(CalidadDTO project : listaCalidad){
+            for(CalidadDTO project : listaCalidad){
 
-            iRow++;
+                iRow++;
+                iColumn = 0;
+                row = sheet.createRow(iRow);
+                row.createCell(iColumn);
+
+                Cell cellCod = row.createCell(iColumn);
+                cellCod.setCellValue(project.getCodigo());
+                iColumn++;
+
+                Cell cellNombre = row.createCell(iColumn);
+                cellNombre.setCellValue(project.getNombre());
+                iColumn++;
+
+                Cell cellFechaIni = row.createCell(iColumn);
+                cellFechaIni.setCellValue(project.getFechaInicio());
+                iColumn++;
+
+                Cell cellFechaFi = row.createCell(iColumn);
+                cellFechaFi.setCellValue(project.getFechaFin());
+                iColumn++;
+
+                Cell cellFechaGa = row.createCell(iColumn);
+                cellFechaGa.setCellValue(project.getFechaGarantia());
+                iColumn++;
+
+                Cell cellEstad = row.createCell(iColumn);
+                cellEstad.setCellValue(project.getEstado());
+                iColumn++;
+
+                Cell cellOfert = row.createCell(iColumn);
+                cellOfert.setCellValue(project.getOferta() == true ? "Si" : "No");
+                cellOfert.setCellStyle(setBackgroundStyle((project.getOferta() == true ? SI : NO),workbook));
+                iColumn++;
+
+                Cell cellPedi = row.createCell(iColumn);
+                cellPedi.setCellValue(project.getPedido() == true ? "Si" : "No");
+                cellPedi.setCellStyle(setBackgroundStyle((project.getPedido() == true ? SI : NO),workbook));
+
+            }
+
+        }else{
+            // Si la lista no contiene iformación imprimimos un msj
+            iRow+=2;
             iColumn = 0;
             row = sheet.createRow(iRow);
             row.createCell(iColumn);
 
-            Cell cellCod = row.createCell(iColumn);
-            cellCod.setCellValue(project.getCodigo());
-            iColumn++;
-
-            Cell cellNombre = row.createCell(iColumn);
-            cellNombre.setCellValue(project.getNombre());
-            iColumn++;
-
-            Cell cellFechaIni = row.createCell(iColumn);
-            cellFechaIni.setCellValue(project.getFechaInicio());
-            iColumn++;
-
-            Cell cellFechaFi = row.createCell(iColumn);
-            cellFechaFi.setCellValue(project.getFechaFin());
-            iColumn++;
-
-            Cell cellFechaGa = row.createCell(iColumn);
-            cellFechaGa.setCellValue(project.getFechaGarantia());
-            iColumn++;
-
-            Cell cellEstad = row.createCell(iColumn);
-            cellEstad.setCellValue(project.getEstado());
-            iColumn++;
-
-            Cell cellOfert = row.createCell(iColumn);
-            cellOfert.setCellValue(project.getOferta() == true ? "Si" : "No");
-            cellOfert.setCellStyle(setBackgroundStyle((project.getOferta() == true ? SI : NO),workbook));
-            iColumn++;
-
-            Cell cellPedi = row.createCell(iColumn);
-            cellPedi.setCellValue(project.getPedido() == true ? "Si" : "No");
-            cellPedi.setCellStyle(setBackgroundStyle((project.getPedido() == true ? SI : NO),workbook));
-
+            Cell cellMsj = row.createCell(iColumn);
+            cellMsj.setCellValue("NO EXISTEN DATOS DENTRO DEL RANGO DE FECHAS Y/O PARÁMETROS SELECCIONADOS");
+            cellMsj.setCellStyle(headers);
         }
-
 
 
     }
