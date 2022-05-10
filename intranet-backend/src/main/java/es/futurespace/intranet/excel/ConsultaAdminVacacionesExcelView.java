@@ -107,13 +107,14 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos) {
         iRow = 0;
         iHeader = 0;
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         // Filas de la cabecera
         headerRow = sheet.createRow(iRow);
         // Fecha inicio
         Cell cellFi = headerRow.createCell(iHeader);
         cellFi.setCellValue(cFechas[0]);
         cellFi.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaInicio().toString());
+        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getValue().get(0).getFechaInicio()));
 
         // Fecha fin
         iRow++;
@@ -122,7 +123,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         Cell cellFf = headerRow.createCell(iHeader);
         cellFf.setCellValue(cFechas[1]);
         cellFf.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
+        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getValue().get(0).getFechaFin()));
 
         // Estado
         iRow++;

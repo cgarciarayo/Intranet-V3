@@ -50,10 +50,10 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
 
             row.createCell(0).setCellValue(p.getIdProyecto());
             row.createCell(1).setCellValue(p.getNombre());
-            row.createCell(2).setCellValue(p.getIdProyectoPadre()== null ? "" : p.getFechaInicio().toString());
-            row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : p.getFechaInicio().toString());
-            row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : p.getFechaFin().toString());
-            row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : p.getFechaGarantia().toString());
+            row.createCell(2).setCellValue(p.getIdProyectoPadre()== null ? "" : formatter.format(p.getFechaInicio()));
+            row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : formatter.format(p.getFechaInicio()));
+            row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : formatter.format(p.getFechaFin()));
+            row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : formatter.format(p.getFechaGarantia()));
             row.createCell(6).setCellValue(p.getEstadoProyecto().getNombre().toString());
             row.createCell(7).setCellValue(p.getCliente().getNombre().toString());
         }

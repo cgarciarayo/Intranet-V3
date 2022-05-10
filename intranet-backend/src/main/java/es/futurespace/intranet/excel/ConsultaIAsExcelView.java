@@ -46,7 +46,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -56,7 +56,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Sin imputaciones en el rango de fechas
             iRow++;
@@ -81,7 +81,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -91,7 +91,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Managers
             iRow++;
