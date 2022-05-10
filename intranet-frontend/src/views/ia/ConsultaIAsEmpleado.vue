@@ -1,131 +1,72 @@
 <template>
   <div>
-    <LoadSpinner
-      :dialogLoadSpinner.sync="dialogLoadSpinner"
-      :message.sync="message"
-      :progressColor.sync="progressColor"
-    />
     <div class="mt-5 ml-5" v-if="this.pageTitle">
       <h2>{{ this.pageTitle }}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card
-        class="ma-5 card-consultas"
-        tile
-        elevation="4"
-        color="background2"
-      >
+      <v-card class="ma-5 card-consultas"
+        tile elevation="1" color="background2">
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
             <v-col cols="12" sm="6" md="2">
-              <v-menu
-                class="px-4 ma-4"
-                v-model="modalInit"
-                :close-on-content-click="false"
-                :nude-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
+              <v-menu class="px-4 ma-4"
+                v-model="modalInit" :close-on-content-click="false"
+                :nude-right="40" transition="scale-transition"
+                offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="formatearFecha(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lStartDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                  ></v-text-field>
+                  <v-text-field class="text-field-class" outlined :value="formatearFecha(fechaInicio)"
+                    :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                    append-icon="mdi-calendar-month" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
+                  </v-text-field>
                 </template>
-                <v-date-picker
-                  @input="modalInit = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-                >
+                <v-date-picker @input="modalInit = false" v-model="fechaInicio"
+                  :max="fechaFin" width="300" locale="es-ES" :first-day-of-week="1">
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Fecha fin -->
             <v-col cols="12" sm="6" md="2">
               <v-menu
-                v-model="modalFin"
-                :close-on-content-click="false"
-                :disabled="!fechaInicio"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
+                v-model="modalFin" :close-on-content-click="false" :disabled="!fechaInicio"
+                transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="formatearFecha(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                  ></v-text-field>
+                    class="text-field-class" outlined :value="formatearFecha(fechaFin)"
+                    :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
+                    :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
+                  </v-text-field>
                 </template>
-                <v-date-picker
-                  @input="modalFin = false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-                >
+                <v-date-picker @input="modalFin = false"
+                  v-model="fechaFin" :min="fechaInicio"
+                  width="300" locale="es-ES" :first-day-of-week="1">
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
             <v-col cols="12" sm="6" md="3">
-              <v-text-field
-                class="text-field-class"
-                outlined
+              <v-text-field class="text-field-class" outlined
                 :value="projectSelectedIds"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                :label="$t('lProject')"
-                :disabled="projectDisabled"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyecto = [];projectSelectedIds = [];projectDisabled = false;"
-              >
+                append-icon="mdi-magnify" :label="$t('lProject')"
+                :disabled="projectDisabled" @click="dialogProyectoSelector = true"
+                @click:clear="selectedProyecto = [];projectSelectedIds = [];projectDisabled = false;">
               </v-text-field>
               <proyecto-selector
                 :dialog-proyecto-selector.sync="dialogProyectoSelector"
                 :proyecto-selected.sync="selectedProyecto"
-                :page-title="this.$t('tSelectProject')"
-                @cancel="dialogProyectoSelector = false"
-                @save="saveProyectoSelector"
-                class="elevation-2"
-              >
+                :page-title="this.$t('tSelectProject')" @cancel="dialogProyectoSelector = false"
+                @save="saveProyectoSelector" class="elevation-2">
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col cols="12" sm="6" md="4">
-              <v-text-field
-                class="text-field-class"
+              <v-text-field class="text-field-class"
                 outlined
                 :value="executionUnitSelectedIds"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                :label="$t('lEU')"
-                :disabled="executionUnitDisabled"
-                @click="dialogExecutionUnitSelector = true"
-                @click:clear="executionUnitSelected = [];executionUnitSelectedIds = [];executionUnitDisabled = false;"
-              >
+                append-icon="mdi-magnify" :label="$t('lEU')"
+                :disabled="executionUnitDisabled" @click="dialogExecutionUnitSelector = true"
+                @click:clear="executionUnitSelected = [];executionUnitSelectedIds = [];executionUnitDisabled = false;">
               </v-text-field>
               <unidades-ejecucion-selector
                 :dialogUnidadesEjecucionSelector.sync="dialogExecutionUnitSelector"
@@ -134,35 +75,22 @@
                 :page-title="this.$t('tSelectExecutionUnit')"
                 :singleSelection="false"
                 @cancel="dialogExecutionUnitSelector = false"
-                @save="saveEUSelector"
-              >
-              </unidades-ejecucion-selector>
+                @save="saveEUSelector"/>
             </v-col>
           </v-row>
           <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
-          <v-btn
-            class=" mb-5"
-            right
-            @click="searchIAs"
-            color="primary"
-            :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-          >
-
+          <v-btn class=" mb-5" right @click="searchIAs"
+            color="primary" :disabled="!fechaFin || !fechaInicio">
+            {{ $t("bSearch") }}
+          </v-btn>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                class="ml-3 mb-5"
-                right
-                :loading="dialogLoadSpinner"
-                @click="exportConsulta"
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
-              >
+              <v-btn class="ml-3 mb-5" right
+                @click="exportConsulta" v-bind="attrs"
+                v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">
+                {{ $t("bExport") }}
+              </v-btn>
             </template>
             <span>{{ $t("ttExcelExport") }}</span>
           </v-tooltip>
@@ -269,7 +197,6 @@
 <script>
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
-import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
@@ -282,7 +209,6 @@ export default {
   components: {
     proyectoSelector,
     UnidadesEjecucionSelector,
-    LoadSpinner,
   },
   data() {
     return {
@@ -346,10 +272,6 @@ export default {
       // Modal para la carga de datos
       loading: false,
 
-      // Modal de la carga del excel
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: "blue",
     };
   },
   methods: {
@@ -499,8 +421,6 @@ export default {
 
     exportConsulta() {
       if (this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true;
-        this.message = this.$t("lProcessingExcel");
         imputacionesActividadService
           .exportIAsConsultaEmpleado(
             this.idCiaEmpleado,
@@ -510,7 +430,6 @@ export default {
             this.executionUnitSelectedIds
           )
           .then((response) => {
-            this.dialogLoadSpinner = false;
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
@@ -534,7 +453,6 @@ export default {
                 "e" + error.response.headers["x-intranetbaseapp-errorkey"]
               )
             );
-            this.dialogLoadSpinner = false;
           });
       }
     },
