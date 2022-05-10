@@ -183,6 +183,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                                               List<Integer> idsProjects, List<Integer> idsRT,
                                               HttpServletResponse response) throws IntranetException {
 
+        //Se comprueba que se tienen los roles necesarios de director o administrador
+        this.checkDirectorOrAdminPermissions();
+
         List<CalidadDTO> result = this.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
 
         String fechaIn = this.formatDate(fechaInicio);
@@ -231,7 +234,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         try{
             List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio,fechaFin, idCiaEmpleado,
                                                                                                 idsProjects, idsClientes);
-            lista.size();
+
             return this.builderRentList(lista);
 
         }catch (Exception e){
@@ -248,7 +251,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         try{
             List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio,fechaFin, idCiaEmpleado,
                     idsProjects, idsClientes);
-            lista.size();
+
             return this.builderRentList(lista);
 
         }catch (Exception e){
