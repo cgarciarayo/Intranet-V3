@@ -10,34 +10,35 @@
           <v-row>
             <!-- Poner fecha de inicio -->
             <v-col cols="6" md="3">
-              <v-dialog class="px-4 ma-4" ref="menuMesInicio" v-model="modalInit"
-                        :return-value.sync="fechaInicio" persistent width="290px">
+              <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
+                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field v-model="fechaInicio" :rules="[rules.val.required]"
-                      append-icon="event" :label="$t('lInitialMonth')" outlined
-                      readonly v-bind="attrs" v-on="on" class="text-field-class" >
+                  <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                append-icon="mdi-event" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
-                <v-date-picker v-model="fechaInicio" :max="fechaFin"
-                    type="month" locale="es-ES" @input="$refs.menuMesInicio.save(fechaInicio)">
-                  </v-date-picker>
-              </v-dialog>
+                <v-date-picker @input="modalInit = false" v-model="fechaInicio"
+                               :max="fechaFin" locale="es-ES" :first-day-of-week="1" type="month" width="375px"
+                               show-current>
+                </v-date-picker>
+              </v-menu>
             </v-col>
             <!-- Fecha final -->
             <v-col cols="6" md="3">
-              <v-dialog ref="menuMesFin" v-model="modalFin" :return-value.sync="fechaFin"
-                        :disabled="!fechaInicio" persistent width="290px">
+              <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
+                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field v-model="fechaFin" :rules="[rules.val.required]"
-                                append-icon="event" :label="$t('lFinalMonth')" outlined
-                                :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on"
-                                class="text-field-class">
+                  <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                append-icon="mdi-event" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
-                <v-date-picker v-model="fechaFin" :min="fechaInicio" type="month"
-                               locale="es-ES" @input="$refs.menuMesFin.save(fechaFin)">
+                <v-date-picker @input="modalFin = false" v-model="fechaFin"
+                               :min="fechaInicio" locale="es-ES" :first-day-of-week="1" type="month" width="375px"
+                               show-current>
                 </v-date-picker>
-              </v-dialog>
+              </v-menu>
             </v-col>
 
             <v-col cols="12" md="4">
@@ -52,21 +53,16 @@
                   :singleSelection="false"
                   @cancel="dialogEmpleadoSelector = false;"
                   @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+                  class="elevation-2"/>
             </v-col>
           </v-row>
           <!-- Botones de buscar y exportar-->
-          <v-btn class=" mb-4 mr-4" right @click="searchFichajes" color="primary"
-              :disabled="!selectedEmpleados || selectedEmpleados.length>10 || selectedEmpleados.length===0 || !fechaFin || !fechaInicio">
+          <v-btn class=" mb-4 mr-4" right @click="searchFichajes" color="primary">
             {{$t('bSearch')}}
           </v-btn>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class="mb-4" right :loading="loadingExcel"
-                  @click="confirmExport" v-bind="attrs"
-                  v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">
+              <v-btn class="mb-4" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
                 {{$t('bExport')}}
               </v-btn>
             </template>
@@ -78,49 +74,28 @@
     </div>
     <v-card v-model="employeesSelected" style="margin: 20px;">
       <v-tabs v-if="searched" v-model="tabDif">
-        <v-tab @click="typeChangeRightSignings()">
-          Fichajes Correctos
-        </v-tab>
-        <v-tab @click="typeChangeWrongSignings()">
-          Fichajes Erróneos
-        </v-tab>
-
+        <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
+        <v-tab @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tabDif">
         <v-tabs v-if="employeesSelected && isRight" v-model="tab">
-          <v-tab
-              v-for="emp in selectedEmpleadosTab"
-              :key="emp.idCiaEmpleado">
+          <v-tab v-for="emp in selectedEmpleadosTab" :key="emp.idCiaEmpleado">
             {{emp.idCiaEmpleado}} - {{emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
-            <v-btn
-                icon
-                small
-                plain
-                @click="removeEmpleado(emp)"
-            >
+            <v-btn icon small plain @click="removeEmpleado(emp)">
               <v-icon>mdi-close</v-icon>
             </v-btn>
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
-          <v-tab-item
-              v-for="item in empleadosFichajesMap"
-              :key="item.tab"
-          >
+          <v-tab-item v-for="item in empleadosFichajesMap" :key="item.tab">
             <v-card v-if="isRight" tile elevation="4">
               <v-card-title>
-                <v-text-field
-                    v-model="search"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterSigning')"
-                    single-line
-                    hide-details
-                ></v-text-field>
+                <v-text-field v-model="search" class="mr-6 text-field-class" append-icon="mdi-magnify"
+                    :label="$t('lFilterSigning')" outlined text-field-class>
+                </v-text-field>
               </v-card-title>
-
               <v-data-table
                   :headers="headers"
                   :items="item"
@@ -128,21 +103,11 @@
                   :footer-props="footerProps">
 
                 <template v-slot:[`item.horaFichaje`]="{item}">
-                  {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString()+ ' - '
-                    + new Date(Date.parse(item.horaFichaje)).getHours()
-                        .toLocaleString(
-                            undefined,
-                            {
-                              minimumIntegerDigits: 2,
-                              useGrouping:false
-                            })+ ':'
+                  {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
+                    + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
+                              useGrouping:false})+ ':'
                     + new Date(Date.parse(item.horaFichaje)).getMinutes()
-                        .toLocaleString(
-                            undefined,
-                            {
-                              minimumIntegerDigits: 2,
-                              useGrouping:false
-                            })
+                        .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping:false})
                   }}
                 </template>
                 <!-- Template of the footer-->
