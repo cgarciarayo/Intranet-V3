@@ -45,7 +45,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         String fechaFin = (String) map.get("fechaFin");
 
         // hoja de Excel
-        Sheet sheet = workbook.createSheet("Consulta estado de validaciones");
+        Sheet sheet = workbook.createSheet("Consulta Rentabilidad");
         // fila
         Row row;
 
@@ -349,7 +349,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         }
     }
 
-    /** mñetodo para establecer fondo de la celda según estado **/
+    /** metodo para establecer fondo de la celda según estado **/
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido

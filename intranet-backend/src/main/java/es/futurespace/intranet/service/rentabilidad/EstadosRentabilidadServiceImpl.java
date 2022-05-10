@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.excel.ConsultaCalidadExcelView;
 import es.futurespace.intranet.excel.ConsultasRentabilidadExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
@@ -50,13 +51,15 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final Environment env;
     private final UnidadEjecucionRepository unidadEjecucionRepository;
     private final ConsultasRentabilidadExcelView consultasRentabilidadExcelView;
+    private final ConsultaCalidadExcelView consultaCalidadExcelView;
 
     @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
                                           ProyectoRepository proyectoRepository,
                                           EjecucionesRepository ejecucionesRepository,
                                           Environment env, UnidadEjecucionRepository unidadEjecucionRepository,
-                                          ConsultasRentabilidadExcelView consultasRentabilidadExcelView) {
+                                          ConsultasRentabilidadExcelView consultasRentabilidadExcelView,
+                                          ConsultaCalidadExcelView consultaCalidadExcelView) {
 
         this.rtEstadosRentabilidadRepository = rtEstadosRentabilidadRepository;
         this.proyectoRepository = proyectoRepository;
@@ -64,6 +67,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         this.env = env;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.consultasRentabilidadExcelView = consultasRentabilidadExcelView;
+        this.consultaCalidadExcelView = consultaCalidadExcelView;
     }
 
 
@@ -172,6 +176,26 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRC" + fechaIn + "-" + fechaFi + ".xlsx\"");
 
         return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+    }
+    // EXPORTACIÓN A EXCEL DE CONSULTA CALIDAD PROYECTO
+    @Override
+    public ModelAndView exportConsultaCalidad(Date fechaInicio, Date fechaFin,
+                                              List<Integer> idsProjects, List<Integer> idsRT,
+                                              HttpServletResponse response) throws IntranetException {
+
+        List<CalidadDTO> result = this.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
+
+        String fechaIn = this.formatDate(fechaInicio);
+        String fechaFi = this.formatDate(fechaFin);
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+
+        mapaAuxiliar.put("contenido", result);
+        mapaAuxiliar.put("fechaInicio", fechaIn);
+        mapaAuxiliar.put("fechaFin", fechaFi);
+
+        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaCalidad" + fechaIn + "-" + fechaFi + ".xlsx\"");
+
+        return new ModelAndView(consultaCalidadExcelView, mapaAuxiliar);
     }
 
     /**Método de consulta Director **/

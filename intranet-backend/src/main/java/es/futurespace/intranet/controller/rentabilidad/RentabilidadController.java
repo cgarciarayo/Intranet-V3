@@ -164,6 +164,34 @@ public class RentabilidadController {
         }
 
     }
+
+    /**Consulta para exportar a excel la consulta de calidad proyecto **/
+    @PostMapping(value = "/rentabilidad/proyectos/calidad/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getExcelCalidadProyecto(@RequestParam Date fechaInicio,
+                                               @RequestParam Date fechaFin,
+                                               @RequestParam List<Integer> idsProjects,
+                                               @RequestParam List<Integer> idsRT,
+                                               HttpServletResponse response ){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get rent projects excel request query Quality", userLogged, RequestMethod.POST);
+
+
+            ModelAndView result = estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, response);
+            return result;
+
+        }catch (IntranetException e){
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        }finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+
+    }
     /** Consulta Rentabilidad Director**/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
