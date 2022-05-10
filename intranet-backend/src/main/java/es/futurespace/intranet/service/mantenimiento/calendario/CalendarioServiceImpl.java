@@ -593,6 +593,32 @@ public class CalendarioServiceImpl implements CalendarioService {
         }
     }
 
+    /**
+     * Devuelve los dias laborables de una oficina entre dos fechas
+     *
+     * @param fechaInicio fecha de inicio de búsqueda
+     * @param fechaFin    fecha de fin de búsqueda
+     * @param idOficina   id de la oficia en la que buscar los dias future
+     * @return List<java.sql.Date> lista de fechas que son dias future y están entre fechaInicio y fechaFin
+     * @throws IntranetException Si el id de oficina no existe o es erróneo
+     */
+    public Integer findWorkingDaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        validateIdOffice(idOficina, userLoggedIn);
+        validateDates(fechaInicio, fechaFin, userLoggedIn);
+
+        try {
+            Integer workingDays = calendarioRepository.findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina);
+
+            log.info("[{}] Obtained {} Festive or future days between {} and {}", userLoggedIn, workingDays, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
+            return workingDays;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
     //////////////////////////////////////////// MÉTODOS PRIVADOS //////////////////////////////////////////////////////
 
     /**

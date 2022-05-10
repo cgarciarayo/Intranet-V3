@@ -33,7 +33,8 @@ export const imputacionesActividadService = {
   getIAsByWeekForValidation,
   validateIA,
   getEmployeesWithoutIA,
-  sendReminderEmail
+  sendReminderEmail,
+  findWorkingDaysBetweenDates
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
@@ -600,6 +601,22 @@ function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
       idProyecto: idProyecto,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/calendario/laborablesEntreFechas',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idOficina: idOficina
     },
     headers: {
       'Content-Type': 'application/json',

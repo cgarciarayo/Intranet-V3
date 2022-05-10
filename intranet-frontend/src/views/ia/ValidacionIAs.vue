@@ -373,6 +373,12 @@ export default{
     dateSelection(date){
       let fecha = new Date(date)
       let fechas = []
+      let laborablesEntreFechas = 0
+      let fechaLimite = new Date();
+      let hoy = new Date();
+      hoy = hoy.toISOString().split('T')[0]
+      let idOficina = JSON.parse(this.$store.getters.user).oficina.idOficina;
+
       fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
       fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
       fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
@@ -381,7 +387,28 @@ export default{
       fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
       this.fechas = fechas
-      this.getIAs()
+
+      // if (fechas[6] < hoy) {
+      //   imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
+      //     laborablesEntreFechas = response.data
+      //
+      //
+      //   }).catch((error) => {
+      //     gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+      //         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      //   })
+      // }
+      // fechaLimite.setDate(fechaLimite.getDate()-laborablesEntreFechas);
+      // fechaLimite = fechaLimite.toISOString().split('T')[0]
+      // if (fechas[6] >= fechaLimite){
+        this.getIAs()
+      //}
+
+      //else{
+      //  gestionarAvisos('warning', this.$t('tInfoAlert'),"Han pasado más de 4 días laborables desde el final del período")
+      //}
+
+
     },
 
     getIAs(){

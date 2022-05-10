@@ -39,6 +39,9 @@ public interface CalendarioService {
     // Elimina los eventos de los dias del calendario según la lista de entrada
     List<CaCalendarios> deleteCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException;
 
+    //Devuelve los dias laborables de una oficina entre dos fechas
+    Integer findWorkingDaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException;
+
     // Devuelve la fecha de caducidad de dias de vacaciones que esta activa ahora
     java.sql.Date getActiveExpirationDate();
 
