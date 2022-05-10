@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -1061,12 +1062,13 @@ public class VacacionesController {
                                                           @RequestParam java.sql.Date fechaInicio,
                                                           @RequestParam java.sql.Date fechaFin,
                                                           @RequestParam String estado,
+                                                          @RequestParam List<String> proyectos,
                                                           HttpServletResponse response){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            return vacacionesService.getConsultaRTExcel(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado, response, userLogged);
+            return vacacionesService.getConsultaRTExcel(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado, proyectos, response, userLogged);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;

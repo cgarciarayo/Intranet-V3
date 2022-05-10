@@ -3,6 +3,7 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
@@ -14,6 +15,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -49,7 +51,10 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             Cell cell = headerRow.createCell(0);
             cell.setCellValue(noHolidays);
         } else {
-            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"));
+            if (!mapAuxiliar.containsKey("proyectos")) {
+                mapAuxiliar.put("proyectos", null);
+            }
+            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"), (List<String>) mapAuxiliar.get("proyectos"));
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
                 iHeader = 5;
@@ -99,7 +104,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         }
     }
 
-    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado) {
+    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos) {
         iRow = 0;
         iHeader = 0;
         // Filas de la cabecera
@@ -119,7 +124,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         cellFf.setCellStyle(headerCellStyle);
         headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
 
-        // Fecha fin
+        // Estado
         iRow++;
         headerRow = sheet.createRow(iRow);
 
@@ -128,6 +133,21 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         cellEstado.setCellStyle(headerCellStyle);
         logger.debug(estado);
         headerRow.createCell(1).setCellValue(estado);
+
+        // Proyectos
+        if (proyectos != null) {
+            iRow++;
+            headerRow = sheet.createRow(iRow);
+
+            Cell cellProyectos = headerRow.createCell(iHeader);
+            cellProyectos.setCellValue("Proyectos");
+            cellProyectos.setCellStyle(headerCellStyle);
+            int i = 1;
+            for (String proyecto : proyectos) {
+                headerRow.createCell(i).setCellValue(proyecto);
+                i++;
+            }
+        }
 
         iRow++;
         headerRow = sheet.createRow(iRow);

@@ -1670,13 +1670,14 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaInicio     fecha inicio del rango de fechas
      * @param fechaFin        fecha fin del rango de fechas
      * @param estado          Estado de la solicitud de vacaciones
+     * @param proyectos
      * @param response        El response entity
      * @return The modelAndView of the Excel
      * @throws IntranetException
      */
     @Override
     public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio,
-                                           Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException {
+                                           Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged) throws IntranetException {
         this.checkRTPermissions();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
@@ -1693,6 +1694,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 fechaFin,
                 estado);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put("proyectos", proyectos);
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaRT.xlsx\"");
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
 
