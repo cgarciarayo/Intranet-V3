@@ -10,21 +10,25 @@
         </v-row>
       </v-col>
       <v-col cols="12" sm="6" class="justify-sm-end" align-self="center" align="right">
-          <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y style="max-width: 50px">
+          <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y max-width="150px">
             <template v-slot:activator="{ on:menu, attrs }">
-              <v-btn color="primary"  class="class_descarga_informe pt-5 pb-5 pr-3 pl-3" >
-                <v-list-item v-bind="attrs" v-on={...menu}>
-                      <v-list-item-title style="color: white">Descargar Informe IA</v-list-item-title>
+              <v-btn color="primary"  class="class_descarga_informe pt-5 pb-5 pr-3 pl-3" v-bind="attrs" v-on={...menu}>
+                <v-list-item >
+                      <v-list-item-title style="color: white">{{ $t("home.mySpace.IA.DownloadIA")}}</v-list-item-title>
                       <v-list-item-icon class="px-0 mx-0"><v-icon>mdi-chevron-down</v-icon></v-list-item-icon>
                 </v-list-item>
               </v-btn>
             </template>
-            <v-list>
-              <v-list-item @click="exportConsulta">
-                <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-microsoft-excel</v-icon></v-list-item-icon>
-                <v-list-item-title>Excel</v-list-item-title>
-              </v-list-item>
-            </v-list>
+            <v-card class="pa-0 ma-0" max-width="150px">
+              <v-card-text class="pa-0 ma-0">
+                <v-list class="pa-0 ma-0">
+                  <v-list-item @click="exportConsulta" class="py-0 ma-0">
+                    <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-microsoft-excel</v-icon></v-list-item-icon>
+                    <v-list-item-title>{{ $t("home.mySpace.IA.Excel")}}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-card-text>
+            </v-card>
           </v-menu>
       </v-col>
     </v-row>
@@ -102,9 +106,9 @@
               </v-list-item>
             </v-col>
             <v-col cols="12" sm="6" class="pa-0 rounded-br-lg columnasIAs"  align="center">
-              <v-list-item link @click="calendar" target="_blank">
+              <v-list-item link :href="comunicacionInterna" target="_blank">
                 <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-                <v-list-item-title>{{$t("documents.options.calendar") }}</v-list-item-title>
+                <v-list-item-title>{{$t("documents.options.viewMore") }}</v-list-item-title>
               </v-list-item>
             </v-col>
           </v-row>
@@ -129,15 +133,15 @@
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
           <v-row class="ma-0 pa-0 group">
             <v-col cols="12" sm="6" class="py-0 px-0 rounded-bl-lg columnasIAs"  align="center">
-              <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+              <v-list-item link :href="calendar" target="_blank">
                 <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
-                <v-list-item-title>{{ $t("home.mySpace.Holidays.pending")}}</v-list-item-title>
+                <v-list-item-title>{{ $t("documents.options.calendar")}}</v-list-item-title>
               </v-list-item>
             </v-col>
             <v-col cols="12" sm="6" class=" px-0 rounded-br-lg columnasIAs py-0"  align="center">
               <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
                 <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
-                <v-list-item-title>{{ $t("home.mySpace.Holidays.nextDay")}}</v-list-item-title>
+                <v-list-item-title>{{ $t("home.mySpace.Holidays.request")}}</v-list-item-title>
               </v-list-item>
             </v-col>
           </v-row>
@@ -216,7 +220,8 @@ export default {
       fechaInicio:'',
       fechaFin:new Date(),
       projectSelectedIds:[],
-      executionUnitSelectedIds:[]
+      executionUnitSelectedIds:[],
+      comunicacionInterna:""
     }
   },
   computed:{
@@ -282,9 +287,11 @@ export default {
             if(this.user.oficina.idOficina === 1){
               this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
               this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
+              this.comunicacionInterna="https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w"
             }else{
               this.conciliationMeasures="https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view?usp=sharing"
               this.calendar="https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view?usp=sharing"
+              this.comunicacionInterna="https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w&usp=sharing"
             }
           })
     //this.searchIAs()

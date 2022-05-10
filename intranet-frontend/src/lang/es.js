@@ -920,7 +920,8 @@ const messages = {
         subtitle:'Consulta tus documentos',
         options:{
             conciliationMeasures:'M. Conciliación',
-            calendar:'Calendario FS'
+            calendar:'Calendario FS',
+            viewMore:'Ver más',
         }
     },
     home:{
@@ -932,12 +933,13 @@ const messages = {
               subtitle:'Status sobre mi IA',
               goToIA:'Ir a mi IA',
               pending:'Pendiente',
+              DownloadIA:'Descargar Informe IA',
+              Excel:'Excel'
           },
           Holidays:{
             title:'Vacaciones',
             subtitle:'Solicita tus días libres',
-            pending:'Pendientes',
-            nextDay:'Proximos días',
+            request:'Solicitudes',
           },
           Request:{
             title:'Solicitudes',
