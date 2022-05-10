@@ -1103,6 +1103,8 @@ const messages = {
   e1647: 'No se ha podido leer la lista con los managers seleccionados',
   e1648: 'El manager seleccionado no se ha podido encontrar en la base de datos',
   e1649: 'La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados',
+  e1650: 'Un empleado no puede ser su propio manager',
+  e1651: 'Un empleado no puede ser el manager de su manager',
   // ====== Estados Oferta (1670 - 1679) ======
   e1670: 'Offer status not found',
   e1671: 'Offer status already exist',

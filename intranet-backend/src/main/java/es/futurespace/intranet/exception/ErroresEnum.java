@@ -224,7 +224,8 @@ public enum ErroresEnum {
     ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
     MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
     MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
-    EMPLOYEE_EQUALS_MANAGER("1650","Employe can't be his own manager"),
+    EMPLOYEE_EQUALS_MANAGER("1650","Employee can't be his own manager"),
+    EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651","Employee can't be the manager of his manager"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
