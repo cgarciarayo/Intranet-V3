@@ -435,6 +435,11 @@ status*/
   background-color: $backgroundLight4 !important;
 }
 
+//Colores de listas desplegables
+.theme--dark.v-application .v-list{
+  background-color: $backgroundDark3;
+}
+
 //Ajuste del icono de adjuntar del v-file-input de proyectos
 .adjuntar v-text-field--outlined .v-input__append-outer, .v-text-field--outlined .v-input__prepend-outer {
   margin-top: 6px !important;
