@@ -373,7 +373,6 @@ export default {
         return `${pro.idProyecto} - ${pro.nombre}`
       })
 
-      console.log(this.selectedProName)
       for (let
        pr of proyectos) {
         this.selectedProyectoId.push(pr.idProyecto)
