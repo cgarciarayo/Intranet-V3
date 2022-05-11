@@ -155,6 +155,7 @@ const messages = {
   lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
   lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
+  lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
   lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
   lFilterHour: 'Para filtrar escriba hora',

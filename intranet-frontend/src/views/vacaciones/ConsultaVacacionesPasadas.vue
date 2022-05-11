@@ -1,136 +1,117 @@
 <template>
   <div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="1">
         <v-card-title>
           <v-row>
-            <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="3">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  :value="selectedIds.join(', ')"
-                  :label="$t('lEmployees')"
-                  :disabled="empDisabled"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+            <v-col cols="12" sm="8">
+              <v-row>
+                <v-col
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="selectedIds.join(', ')"
+                      :label="$t('lEmployees')"
+                      :disabled="empDisabled"
+                      type="text" clearable
+                      readonly
+                      append-icon="mdi-magnify"
+                      @click="openDialogEmpleados"
+                      @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
+                  >
+                  </v-text-field>
+                  <!-- Dialog de seleccion de empleado-->
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                      :empleadoSelected.sync="selectedEmpleados"
+                      :singleSelection="false"
+                      @cancel="dialogEmpleadoSelector = false;"
+                      @save="saveEmpleadoSelector"
+                      class="elevation-2"
+                  />
+                </v-col>
+                <!-- Campo de texto para buscar manager -->
+                <v-col
+                    v-show="isAdmin"
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="managerSelectedIds"
+                      type="text" clearable
+                      append-icon="mdi-magnify"
+                      :label="$t('lManagers')"
+                      :disabled="manDisabled"
+                      @click="openDialogManager"
+                      @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                  >
+                  </v-text-field>
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                      :empleadoSelected.sync="managerSelected"
+                      :empleadosList.sync="managerList"
+                      :page-title="this.$t('tSelectManagers')"
+                      :singleSelection="false"
+                      :disabled="!selectedIds"
+                      @cancel="dialogManagerSelector = false;"
+                      @save="saveManagerSelector"
+                  >
+                  </empleado-selector>
+                </v-col>
+                <v-col class="pt-0">
+                  <v-checkbox v-model="checkboxValue" :label="$t('lEmployeesPastDaysVacation')"></v-checkbox>
+                </v-col>
+              </v-row>
             </v-col>
-            <!-- Campo de texto para buscar manager -->
-            <v-col
-                v-show="isAdmin"
-                cols="12"
-                sm="6"
-                md="3">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  :value="managerSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('lManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  :disabled="!selectedIds"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
-              >
-              </empleado-selector>
+            <v-col>
+              <v-btn class=" ma-3" right @click="searchVacations" color="primary">{{$t('bSearch')}}</v-btn>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                      class=" ma-3"
+                      right
+                      @click="confirmExport"
+                      v-bind="attrs"
+                      v-on="on"
+                      color="primary"
+                  >{{$t('bExport')}}</v-btn>
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
             </v-col>
-
-              <v-checkbox
-                  v-model="checkboxValue"
-                  :label="$t('lEmployeesPastDaysVacation')"
-              >
-              </v-checkbox>
-
-
           </v-row>
         </v-card-title>
-
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class=" ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-          >{{$t('bSearch')}}</v-btn>
-
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class=" ma-3"
-                  right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-        </v-card-actions>
-
-        <v-text-field
-            v-model="search"
-            v-if="employeesSelected"
-            :loading="loading"
-            :loading-text="$t('lLoading')"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
-            single-line
-            hide-details
-        ></v-text-field>
-        <v-data-table
-            v-if="employeesSelected"
-            :headers=headers
-            :items=filteredEmpleados
-            :search="search"
-            sort-by=key
-            dense
-        >
-        </v-data-table>
-        <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-        </template>
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  v-model="search"
+                  v-if="employeesSelected"
+                  :loading="loading"
+                  :loading-text="$t('lLoading')"
+                  outlined
+                  class="mr-6 text-field-class"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterCiaManagerCode')"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+            <v-data-table v-if="employeesSelected" :headers=headers :items=filteredEmpleados
+                :search="search" sort-by=key>
+              <!-- footer de la tabla-->
+              <template v-slot:[`footer.page-text`]="props">
+                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+              </template>
+            </v-data-table>
+        </v-card-text>
       </v-card>
     </v-form>
   </div>
@@ -139,8 +120,6 @@
 
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
-import LoadSpinner from "@/components/LoadSpinner"
-import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
@@ -150,7 +129,6 @@ export default {
 
   components: {
     empleadoSelector,
-    LoadSpinner,
   },
 
   data() {
@@ -199,10 +177,6 @@ export default {
       // Modal para la carga de datos
       loading: false,
 
-      // Modal de la carga del excel
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
 
       // Headers tabla
       headers: [
@@ -315,11 +289,8 @@ export default {
     },
 
     exportConsulta(){
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lProcessingExcel')
       vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
-            this.dialogLoadSpinner = false
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -329,7 +300,6 @@ export default {
           }).catch((error) => {
         gestionarErrores(error, 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        this.dialogLoadSpinner = false
       })
     },
   },
