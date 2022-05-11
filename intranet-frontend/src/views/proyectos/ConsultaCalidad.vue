@@ -1,198 +1,98 @@
 <template>
 
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
+    <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
     <div>
       <v-card class="ma-5" title elevation="4">
-        <v-row class="mx-2">
-          <!-- Poner fecha de inicio -->
-          <v-col cols="6" md="2">
-            <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha final -->
-          <v-col cols="6" md="2">
-            <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="3">
-            <v-text-field
-                class="text-field-class"
-                outlined
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="search"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
-            >
-            </v-text-field>
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
-            />
-          </v-col>
-           <!-- Text-field para buscar RT -->
-          <v-col  cols="12" sm="6" md="3">
-            <v-text-field
-                class="text-field-class"
-                outlined
-                :value="selectedRTId.join(', ')"
-                type="text" clearable
-                append-icon="mdi-magnify"
-                :label="$t('lRoleFilter1')"
-                @click="dialogRTSelector = true"
-                @click:clear="selectedRTId=[], selectedRT=[]"
-            >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRTSelector"
-                :empleadoSelected.sync="selectedRT"
-                :empleadosList.sync="responsableTecnico"
-                :page-title="this.$t('tSelectRT')"
-                :singleSelection="false"
-                @cancel="dialogRTSelector = false;"
-                @save="saveRTSelector"
-            >
-            </empleado-selector>
-          </v-col>
-        </v-row>
-        <v-card-actions>
-          <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
+        <v-card-title>
+          <v-row class="mx-2">
+            <!-- Poner fecha de inicio -->
+            <v-col cols="6" md="2">
+              <v-menu class="px-4 ma-4" v-model="modalFechaIni" :close-on-content-click="false"
+                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                append-icon="mdi-calendar-month" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
+                  </v-text-field>
+                </template>
+                <v-date-picker @input="modalFechaIni = false" v-model="fechaInicio" :max="fechaFin" width="350" locale="es-ES" type="month">
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <!-- Fecha final -->
+            <v-col cols="6" md="2">
+              <v-menu class="px-4 ma-4" v-model="modalFechaFin" :close-on-content-click="false"
+                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                append-icon="mdi-calendar-month" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
+                  </v-text-field>
+                </template>
+                <v-date-picker @input="modalFechaFin = false" v-model="fechaFin" :max="fechaFin" width="350" locale="es-ES" type="month">
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <!-- Text-field para buscar Proyecto -->
+            <v-col cols="12" sm="4" md="2">
+              <v-text-field
+                  class="text-field-class" outlined
+                  :value="selectedProyectoId.join(', ')" :label="$t('tGestionProyectosProyecto')"
+                  type="text" clearable readonly append-icon="search"
+                  @click="dialogProyectoSelector = true" @click:clear="selectedProyectoId=[], selectedProyecto=[]">
+              </v-text-field>
+              <proyecto-selector
+                  :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
+                  @cancel="dialogProyectoSelector=false" @save="saveProyectoSelector"/>
+            </v-col>
+            <!-- Text-field para buscar RT -->
+            <v-col  cols="12" sm="4" md="2">
+              <v-text-field class="text-field-class" outlined :value="selectedRTId.join(', ')"
+                            type="text" append-icon="mdi-magnify" :label="$t('lRoleFilter1')" @click="dialogRTSelector = true"
+                            @click:clear="selectedRTId=[], selectedRT=[]">
+              </v-text-field>
+              <empleado-selector :dialogEmpleadoSelector.sync="dialogRTSelector" :empleadoSelected.sync="selectedRT"
+                                 :empleadosList.sync="responsableTecnico" :page-title="this.$t('tSelectRT')" :singleSelection="false"
+                                 @cancel="dialogRTSelector = false;" @save="saveRTSelector">
+              </empleado-selector>
+            </v-col>
+            <v-spacer></v-spacer>
+            <!-- Text-field para buscar RT -->
+            <v-btn color="primary" class="ma-4"
+                   @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
             <v-btn
-                color="primary"
-                :loading="dialogLoadSpinner"
-                class="ma-4 btns-fichajes"
-                @click="getCalidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
-          </v-col>
-        </v-card-actions>
-      </v-card>
-      <!--TABLA CON LOS DATOS DE CALIDAD-->
-      <v-container fluid v-if="showDataTableProjects">
-       
-         <v-card-title>
-            <v-text-field
-                class="text-field-class"
-                outlined
-                  v-model="search"
-                  append-icon="mdi-magnify"
-                  :label="$t('ttSearchByNameOrCode')"
-                  single-line
-                  hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-          </v-card-title>
-        <v-data-table
-                  :headers="headers"
-                  :items="itemsProjects"
-                  item-key="code"
-                  :footer-props="footerProps"
-                  :search="search"
-                  class="elevation-1"
-              >
-
-              <template v-slot:[`item.oferta`]="{ item }">
-                          <v-icon v-if="item.oferta" color="green">
-                            {{item.oferta}}
-                            mdi-checkbox-marked-circle
-                          </v-icon>
-                          <v-icon v-else color="orange">
-                            mdi-minus-circle
-                          </v-icon>
-              </template>
-              <template v-slot:[`item.pedido`]="{ item }">
-                          <v-icon v-if="item.pedido" color="green">
-                            {{item.pedido}}
-                            mdi-checkbox-marked-circle
-                          </v-icon>
-                          <v-icon v-else color="orange">
-                            mdi-minus-circle
-                          </v-icon>
-              </template>
+                color="primary" class="ma-4">{{ $t('bExport') }}</v-btn>
+          </v-row>
+        </v-card-title>
+        <v-card-text v-if="showDataTableProjects">
+          <v-card elevation="0">
+            <v-card-title>
+              <v-text-field class="text-field-class"
+                            outlined v-model="search" append-icon="mdi-magnify"
+                            :label="$t('ttSearchByNameOrCode')" single-line hide-details>
+              </v-text-field>
+            </v-card-title>
+            <v-card-text>
+              <v-data-table :headers="headers" :items="itemsProjects"
+                            item-key="code" :footer-props="footerProps" :search="search" class="elevation-1">
+                <template v-slot:[`item.oferta`]="{ item }">
+                  <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
+                  <v-icon v-else color="orange">mdi-minus-circle</v-icon>
+                </template>
+                <template v-slot:[`item.pedido`]="{ item }">
+                  <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
+                  <v-icon v-else color="orange">mdi-minus-circle</v-icon>
+                </template>
+                <!-- footer de la tabla-->
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
               </v-data-table>
-          
-      </v-container>
+            </v-card-text>
+          </v-card>
+        </v-card-text>
+      </v-card>
     </div>
   </div>
 
@@ -203,7 +103,6 @@ import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import proyectoSelector from "@/components/ProyectoSelector"
 import empleadoSelector from "@/components/EmpleadoSelector"
-import LoadSpinner from "@/components/LoadSpinner"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 
@@ -212,51 +111,33 @@ export default {
   name: 'consultasProyectosCalidad',
   components: {
     empleadoSelector,
-    proyectoSelector,
-    LoadSpinner
+    proyectoSelector
   },
   data() {
     return {
       // Rules of validation
-      rules: {
-        val: validations
-      },
-
+      rules: {val: validations},
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-
       // Validation variable
       validFechas: false,
-
       // Modals of time
       modalFechaIni: false,
       modalFechaFin: false,
-    
       //Dialogs
       dialogProyectoSelector: false,
       dialogRTSelector: false,
-
       //Selected Data in the dialogs
       selectedProyecto: null,
       selectedRT: null,
-
       //Selected data in form
       selectedRTId: [],
       selectedProyectoId: [],
-    
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
-
       // String for searching
       search: '',
-      // Model of the excel loading
-      loadingExcel: false,
-      // Modal loading
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
-
       // Listas de proyectos
       itemsProjects: [],
       //lista de responsables técnicos
