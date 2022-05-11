@@ -29,7 +29,7 @@
                     class="text-field-class"
                     outlined
                     :value="formatearFecha(fechaInicio)"
-                    :rules="[rules.val.required]"
+                    :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
                     readonly
@@ -72,7 +72,7 @@
                     class="text-field-class"
                     outlined
                     :value="formatearFecha(fechaFin)"
-                    :rules="[rules.val.required]"
+                    :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
                     :disabled="!fechaInicio"
