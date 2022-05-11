@@ -413,7 +413,7 @@ export default{
 
     getIAs(){
       this.showLoading=true
-      imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 1).then((response) => {
+      imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2).then((response) => {
         imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5).then((responseRejectedIAs) => {
           this.iasItems = response.data
           this.iasRechazadasItems = responseRejectedIAs.data
