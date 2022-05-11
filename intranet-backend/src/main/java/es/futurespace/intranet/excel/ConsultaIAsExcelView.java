@@ -93,25 +93,27 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
 
-            // Managers
-            iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCManagers = row.createCell(iColumn);
-            cellCManagers.setCellValue("Managers");
-            cellCManagers.setCellStyle(headerCellStyle);
+            if (mapAuxiliar.get("admin") != null) {
+                // Managers
+                iRow++;
+                row = sheet.createRow(iRow);
+                Cell cellCManagers = row.createCell(iColumn);
+                cellCManagers.setCellValue("Managers");
+                cellCManagers.setCellStyle(headerCellStyle);
 
-            Cell cellManagers = row.createCell(1);
-            cellManagers.setCellValue(managers);
+                Cell cellManagers = row.createCell(1);
+                cellManagers.setCellValue(managers);
 
-            // Responsables Técnicos
-            iRow++;
-            row = sheet.createRow(iRow);
-            Cell cellCRTs = row.createCell(iColumn);
-            cellCRTs.setCellValue("Responsables Técnicos");
-            cellCRTs.setCellStyle(headerCellStyle);
+                // Responsables Técnicos
+                iRow++;
+                row = sheet.createRow(iRow);
+                Cell cellCRTs = row.createCell(iColumn);
+                cellCRTs.setCellValue("Responsables Técnicos");
+                cellCRTs.setCellStyle(headerCellStyle);
 
-            Cell cellRTs = row.createCell(1);
-            cellRTs.setCellValue(rTs);
+                Cell cellRTs = row.createCell(1);
+                cellRTs.setCellValue(rTs);
+            }
 
             // Estados
             iRow++;

@@ -1912,6 +1912,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         mapaAuxiliar.put("fechaFin", fechaFin);
         mapaAuxiliar.put("managerNames", managerNames);
         mapaAuxiliar.put("rTNames", rTNames);
+        mapaAuxiliar.put("admin", true);
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
