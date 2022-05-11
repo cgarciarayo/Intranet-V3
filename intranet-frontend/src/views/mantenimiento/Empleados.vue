@@ -258,8 +258,7 @@
                     </v-row>
 
                     <v-row>
-
-                      <v-col cols="12" sm="6">
+                      <v-col cols="12" sm="2">
                         <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
                           <template v-slot:activator="{ on }">
                             <div v-on="on">
@@ -277,28 +276,31 @@
                           <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
                         </v-tooltip>
                       </v-col>
-                      <v-col cols="12" sm="6">
+                      <v-col cols="12" sm="2">
                         <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
                           <template v-slot:activator="{ on }">
-                            <div v-on="on">
+                            <div v-on="on" class="my-0">
                               <v-checkbox
                                   v-model="editedItem.accesoAlmacen"
                                   :label="$t('lAccessAlmacen')"
                                   append-icon="mdi-warehouse"
                                   :disabled="checksCPDAlmacenDisabled"
-                                  style="width: fit-content"
-                                  class="margenIzquierdo"
-                              >
+                                  style="width: fit-content">
                               </v-checkbox>
                             </div>
                           </template>
                           <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
                         </v-tooltip>
                       </v-col>
-                    </v-row>
-
-                    <v-row>
-                      <v-col cols="11" sm="5">
+                      <v-col cols="12" sm="3" class="mt-4">
+                        <v-checkbox
+                            v-model="editedItem.excluidoNotificaciones"
+                            :label="$t('lExcludeNotifications')"
+                            append-icon="mdi-bell-remove-outline"
+                            style="width: fit-content; margin-top: -1px">
+                        </v-checkbox>
+                      </v-col>
+                      <v-col cols="12" sm="4" class="mt-4">
                         <v-text-field
                             outlined
                             class="text-field-class"
@@ -308,7 +310,7 @@
                             disabled
                         ></v-text-field>
                       </v-col>
-                      <v-col cols="1" >
+                      <v-col cols="12" sm="1" class="mt-4" >
                         <v-tooltip top>
                           <template v-slot:activator="{ on, attrs }">
                             <v-icon
@@ -325,18 +327,6 @@
                           </template>
                           <span>{{ $t('ttCopyBankAccountNumber') }}</span>
                         </v-tooltip>
-                      </v-col>
-
-
-                      <v-col cols="12" sm="4">
-                          <v-checkbox
-                              v-model="editedItem.excluidoNotificaciones"
-                              :label="$t('lExcludeNotifications')"
-                              append-icon="mdi-bell-remove-outline"
-                              style="width: fit-content; margin-top: -1px"
-                              class="margenIzquierdo"
-                          >
-                          </v-checkbox>
                       </v-col>
                     </v-row>
                     <v-divider class="my-3"></v-divider>
@@ -424,14 +414,18 @@
                 </v-card-text>
 
                 <v-card-actions>
-                  <v-spacer></v-spacer>
-                  <v-btn color="secondary"
-                         @click="dialog = false;
+                  <v-row class="mr-2 mb-3 justify-end">
+                    <v-col cols="auto">
+                      <v-btn color="secondary"
+                             @click="dialog = false;
                          $refs.form.reset(); bankAccountNumberIsEmpty = true;
                          decryptedActualBankAccountSliced = ''"
-                  >{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-
+                      >{{ $t('bCancel') }}</v-btn>
+                    </v-col>
+                    <v-col cols="auto">
+                      <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+                    </v-col>
+                  </v-row>
                 </v-card-actions>
               </v-card>
             </v-form>
