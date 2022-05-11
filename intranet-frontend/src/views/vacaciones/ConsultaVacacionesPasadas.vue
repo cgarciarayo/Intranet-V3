@@ -200,7 +200,7 @@ export default {
     },
 
     checkRolUser() {
-      for (let i = 0; i < this.rolesEmployee.length; i++) {
+      for (let i in  this.rolesEmployee) {
         if (this.rolesEmployee[i].idRol === 1) { //rol de admin
           this.isAdmin = true
         }
