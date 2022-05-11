@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
@@ -32,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -149,6 +152,23 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Equipo de trabajo
             proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(pr.getIdProyecto()));
 
+            // Empleados equipo de trabajo
+            List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
+            List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
+            for(PrEquiposTrabajo et: result){
+                EmpleadoEquipoDTO empleado = new EmpleadoEquipoDTO();
+                empleado.setIdCiaEmpleado(et.getIdCiaEmpleado());
+                empleado.setNombre(et.getEmpleado().getNombre());
+                empleado.setPrimerApellido(et.getEmpleado().getPrimerApellido());
+                empleado.setSegundoApellido(et.getEmpleado().getSegundoApellido());
+                empleado.setOficina(et.getEmpleado().getOficina());
+                empleado.setPuesto(et.getEmpleado().getPuesto());
+                empleado.setFechaInicio(et.getFechaInicio()!=null ? this.formatDate(et.getFechaInicio()) : "");
+                empleado.setFechaFin(et.getFechaFin()!=null ? this.formatDate(et.getFechaFin()) : "");
+                empleadosEquipo.add(empleado);
+            }
+            proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
+
             //Rentabilidad
 
             //Documentación
@@ -217,7 +237,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoCreado.getIdProyecto());
 
             //Guardad equipo de trabajo
-            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
+            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
 
 
             proyectosDTO.setValidadores(new ArrayList<>());
@@ -299,7 +319,10 @@ public class ProyectoServiceImpl implements ProyectoService {
            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
            //Equipos de trabajo
-           equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
+           //equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
+
+            //Empleados equipo de trabajo
+            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
 
            //Gestionar Documentación
 
@@ -797,5 +820,12 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error("[{}] - User has not manager role or admin role ", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
+    }
+
+    /**Método para formatear las fechas **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        String result = formato.format(fecha);
+        return result;
     }
 }

@@ -1,9 +1,8 @@
 package es.futurespace.intranet.dto.proyectos;
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,6 +22,8 @@ public class ProyectosDTO {
 
     private List<EmEmpleados> equiposTrabajo;
 
+    private List <EmpleadoEquipoDTO> empleadosEquipo;
+
     private List<PrPedidos> pedidos;
 
     private List<PrOfertas> ofertas;
@@ -33,6 +34,15 @@ public class ProyectosDTO {
         this.proyecto = proyecto;
         this.validadores = validadores;
         this.equiposTrabajo = equiposTrabajo;
+        this.pedidos = pedidos;
+        this.ofertas = ofertas;
+    }
+
+    public ProyectosDTO(FichaProyectoDTO proyecto, List<EmEmpleados> validadores, List<EmEmpleados> equiposTrabajo, List<EmpleadoEquipoDTO> empleadosEquipo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
+        this.proyecto = proyecto;
+        this.validadores = validadores;
+        this.equiposTrabajo = equiposTrabajo;
+        this.empleadosEquipo = empleadosEquipo;
         this.pedidos = pedidos;
         this.ofertas = ofertas;
     }
@@ -81,17 +91,39 @@ public class ProyectosDTO {
         this.ofertas = ofertas;
     }
 
-    @Override
+    public List<EmpleadoEquipoDTO> getEmpleadosEquipo() {
+        return empleadosEquipo;
+    }
+
+    public void setEmpleadosEquipo(List<EmpleadoEquipoDTO> empleadosEquipo) {
+        this.empleadosEquipo = empleadosEquipo;
+    }
+
+   /* @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ProyectosDTO that = (ProyectosDTO) o;
         return Objects.equals(proyecto, that.proyecto) && Objects.equals(validadores, that.validadores) && Objects.equals(equiposTrabajo, that.equiposTrabajo) && Objects.equals(pedidos, that.pedidos) && Objects.equals(ofertas, that.ofertas);
+    } */
+
+
+  /*  @Override
+    public int hashCode() {
+        return Objects.hash(proyecto, validadores, equiposTrabajo, pedidos, ofertas);
+    } */
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ProyectosDTO that = (ProyectosDTO) o;
+        return Objects.equals(proyecto, that.proyecto) && Objects.equals(validadores, that.validadores) && Objects.equals(equiposTrabajo, that.equiposTrabajo) && Objects.equals(empleadosEquipo, that.empleadosEquipo) && Objects.equals(pedidos, that.pedidos) && Objects.equals(ofertas, that.ofertas);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(proyecto, validadores, equiposTrabajo, pedidos, ofertas);
+        return Objects.hash(proyecto, validadores, equiposTrabajo, empleadosEquipo, pedidos, ofertas);
     }
 
     @Override
