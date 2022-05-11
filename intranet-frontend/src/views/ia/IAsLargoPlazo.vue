@@ -4,246 +4,188 @@
       <h2>{{ this.pageTitle }}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-row>
-          <!-- Fecha inicio -->
-          <v-col cols="6" md="4">
-            <v-menu
-              v-model="modalInit"
-              :close-on-content-click="false"
-              :nudge-right="40"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaInicio"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month"
-                  :label="$t('lStartDate')"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                @input="modalInit = false"
-                v-model="fechaInicio"
-                :max="fechaFin"
-                :allowed-dates="maxFechaIni"
-                width="300"
-                locale="es-ES"
-                :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-
-          <!-- Fecha fin -->
-          <v-col cols="6" md="4">
-            <v-menu
-              v-model="modalFin"
-              :close-on-content-click="false"
-              :nudge-right="40"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaFin"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month-outline"
-                  :label="$t('lEndDate')"
-                  :disabled="!fechaInicio"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                @input="modalFin = false"
-                v-model="fechaFin"
-                :min="fechaInicio"
-                :allowed-dates="minFechaFin"
-                width="300"
-                locale="es-ES"
-                :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-
-          <!-- Campo de texto para buscar empleados -->
-          <v-col cols="12" md="4">
-            <v-text-field
-              class="text-field-class"
-              outlined
-              :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('lEmployees')"
-              :disabled="false"
-              type="text"
-              clearable
-              readonly
-              append-icon="mdi-magnify"
-              @click="dialogEmpleadoSelector = true"
-              @click:clear="
-                selectedEmpleados = [0];
-                selectedIds = [];
-                empleadosIdsYNombres = [];
-              "
-            >
-            </v-text-field>
-            <!-- Dialog de seleccion de empleado -->
-            <empleado-selector
-              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-              :empleadoSelected.sync="selectedEmpleados"
-              :singleSelection="true"
-              @cancel="dialogEmpleadoSelector = false"
-              @save="saveEmpleadoSelector"
-              class="elevation-2"
-            >
-            </empleado-selector>
-          </v-col>
-        </v-row>
-      </v-card>
-      <v-card class="ma-5" elevation="4">
-        <v-card-title class="pb-0">
-          {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }}
-          {{ selectedEmpleados[0].primerApellido }}
-          {{ selectedEmpleados[0].segundoApellido }}
-        </v-card-title>
-        <template>
-          <v-data-table
-            class="form"
-            :headers="headers"
-            :items="rows"
-            hide-default-footer
-          >
-            <template v-slot:[`item.idProyecto`]="{ item }">
-              <v-text-field
-                class="text-field-class input-number"
-                outlined
-                v-model="item.idProyecto"
-                @focus="setIdProyectoInput(item.idProyecto)"
-                @blur="setProjectTextField(item)"
-                hide-details
-                dense
-                value="0"
-              >
-                <template v-slot:append-outer>
-                  <v-icon color="primary" @click="openProyectoSelector(item)">
-                    mdi-magnify
-                  </v-icon>
-                </template>
-              </v-text-field>
-            </template>
-
-            <template v-slot:[`item.nombre`]="{ item }">
-              <div :class="item.textClass">
-                {{ item.nombre }}
-              </div>
-            </template>
-
-            <template v-slot:[`item.actividad`]="{ item }">
-              <v-select
-                outlined
-                class="v-selector-class"
-                dense
-                hide-details
-                v-model="item.actividad"
-                :items="item.activities"
-                item-text="nombre"
-                return-object
-                :label="$t('tSelectActivity')"
-                autowidth
-                :error="item.actividadNull"
-                @change="item.actividadNull = false"
-              ></v-select>
-            </template>
-
-            <template v-slot:[`item.Horas`]="{ item }">
-              <v-text-field
-                class="text-field-class"
-                outlined
-                @input="sumaFila(item)"
-                @keypress="onlyForCurrency($event, item.Horas)"
-                @blur="valueOr0(item)"
-                v-model="item.Horas"
-                :class="item.horasClass"
-                min="0"
-                hide-details
-                dense
-                value="0"
-                align="center"
-              >
-              </v-text-field>
-            </template>
-
-            <template v-slot:[`item.actions`]="{ item }">
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                    color="primary"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="addRow(item)"
-                    >mdi-plus</v-icon
-                  >
-                </template>
-                <span>{{ $t("bAddRow") }}</span>
-              </v-tooltip>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                    color="error"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="removeRow(item)"
-                    v-show="deleteEnabled"
-                    >mdi-delete-outline</v-icon
-                  >
-                </template>
-                <span>{{ $t("bDeleteRow") }}</span>
-              </v-tooltip>
-            </template>
-
-            <template v-slot:[`body.append`]="{ headers, items }">
-              <tr style="text-align: center">
-                <td v-for="(header, i) in headers" :key="i">
-                  <div v-if="header.value == 'Horas'">
-                    <v-chip :color="colorHoras(items)" dark>{{
-                      sumaColumnaHoras(items)
-                    }}</v-chip>
-                  </div>
-
-                  <div v-else>
-                    <!-- empty table cells for columns that don't need a sum -->
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </template>
-
-        <ProyectoSelector
-          :dialogProyectoSelector.sync="dialogProyectoSelector"
-          :proyectoSelected.sync="proyectoSelected"
-          :singleSelection="true"
-          @cancel="dialogProyectoSelector = false"
-          @save="saveProyectoSelector"
-          class="elevation-2"
-        />
-
+      <v-card class="ma-5 card-consultas" tile elevation="1">
         <v-card-title>
+          <v-row>
+            <!-- Fecha inicio -->
+            <v-col cols="6" md="4">
+              <v-menu
+                  v-model="modalInit"
+                  :close-on-content-click="false"
+                  :nudge-right="40"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaInicio"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month"
+                      :label="$t('lStartDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                    @input="modalInit = false"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    :allowed-dates="maxFechaIni"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
+                >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+
+            <!-- Fecha fin -->
+            <v-col cols="6" md="4">
+              <v-menu
+                  v-model="modalFin"
+                  :close-on-content-click="false"
+                  :nudge-right="40"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="auto"
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      v-model="fechaFin"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                    @input="modalFin = false"
+                    v-model="fechaFin"
+                    :min="fechaInicio"
+                    :allowed-dates="minFechaFin"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
+                >
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+
+            <!-- Campo de texto para buscar empleados -->
+            <v-col cols="12" md="4">
+              <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="empleadosIdsYNombres.join(', ')"
+                  :label="$t('lEmployees')"
+                  :disabled="false"
+                  type="text"
+                  readonly
+                  append-icon="mdi-magnify"
+                  @click="dialogEmpleadoSelector = true">
+              </v-text-field>
+              <!-- Dialog de seleccion de empleado -->
+              <empleado-selector
+                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                  :empleadoSelected.sync="selectedEmpleados"
+                  :singleSelection="true"
+                  @cancel="dialogEmpleadoSelector = false"
+                  @save="saveEmpleadoSelector"
+                  class="elevation-2"
+              >
+              </empleado-selector>
+            </v-col>
+          </v-row>
+        </v-card-title>
+        <v-card-text>
+          <v-card class="ma-5" elevation="0">
+            <v-card-title class="pb-0">
+              {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
+            </v-card-title>
+            <template>
+              <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer>
+                <template v-slot:[`item.idProyecto`]="{ item }">
+                  <v-text-field class="text-field-class input-number mt-5" outlined
+                      v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)"
+                      @blur="setProjectTextField(item)" append-icon="mdi-magnify" @click:append="openProyectoSelector(item)"
+                      value="0">
+                  </v-text-field>
+                </template>
+                <template v-slot:[`item.nombre`]="{ item }">
+                  <div :class="item.textClass">{{ item.nombre }}</div>
+                </template>
+                <template v-slot:[`item.actividad`]="{ item }">
+                  <v-autocomplete outlined class="text-field-class mt-5"
+                      v-model="item.actividad" :items="item.activities"
+                      item-text="nombre" return-object
+                      :label="$t('tSelectActivity')"
+                      :error="item.actividadNull" @change="item.actividadNull = false"
+                  ></v-autocomplete>
+                </template>
+
+                <template v-slot:[`item.Horas`]="{ item }">
+                  <v-text-field class="text-field-class" outlined
+                      @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.Horas)"
+                      @blur="valueOr0(item)" v-model="item.Horas"
+                      :class="item.horasClass" min="0" hide-details
+                      value="0" align="center">
+                  </v-text-field>
+                </template>
+
+                <template v-slot:[`item.actions`]="{ item }">
+                  <v-tooltip top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon
+                          color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
+                      >mdi-plus</v-icon
+                      >
+                    </template>
+                    <span>{{ $t("bAddRow") }}</span>
+                  </v-tooltip>
+                  <v-tooltip top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
+                          v-show="deleteEnabled">mdi-delete-outline
+                      </v-icon>
+                    </template>
+                    <span>{{ $t("bDeleteRow") }}</span>
+                  </v-tooltip>
+                </template>
+
+                <template v-slot:[`body.append`]="{ headers, items }">
+                  <tr style="text-align: center">
+                    <td v-for="(header, i) in headers" :key="i">
+                      <div v-if="header.value == 'Horas'">
+                        <v-chip :color="colorHoras(items)">{{sumaColumnaHoras(items) }}</v-chip>
+                      </div>
+                      <div v-else><!-- empty table cells for columns that don't need a sum --></div>
+                    </td>
+                  </tr>
+                </template>
+              </v-data-table>
+            </template>
+            <ProyectoSelector
+                :dialogProyectoSelector.sync="dialogProyectoSelector"
+                :proyectoSelected.sync="proyectoSelected"
+                :singleSelection="true"
+                @cancel="dialogProyectoSelector = false"
+                @save="saveProyectoSelector"
+                class="elevation-2"/>
+          </v-card>
+        </v-card-text>
+        <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn right color="primary" class="ml-4" @click="saveIALargoPlazo()"
-            >{{ this.$t("bSave") }}
+          >{{ this.$t("bSave") }}
           </v-btn>
           <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
             {{ $t("e1106") }}
@@ -251,7 +193,7 @@
           <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
             {{ $t("e1107") }}
           </v-snackbar>
-        </v-card-title>
+        </v-card-actions>
       </v-card>
     </v-form>
   </div>
@@ -301,38 +243,39 @@ export default {
 
       headers: [
         {
-          text: this.$t("hProjectCode"),
+          text: this.$t("lCode"),
           value: "idProyecto",
           sortable: false,
-          align: "Left",
+          align: "center",
           width: "10%",
         },
         {
-          text: "",
+          text: this.$t("lName"),
           value: "nombre",
           sortable: false,
           filterable: false,
+          align: "center",
           width: "35%",
         },
         {
           text: this.$t("lActivity"),
           value: "actividad",
-          align: "left",
+          align: "center",
           sortable: false,
-          width: "45%",
+          width: "35%",
         },
         {
           text: this.$t("lHours"),
           value: "Horas",
           sortable: false,
-          width: "%",
+          width: "6%",
           align: "center",
         },
         {
           text: "",
           value: "actions",
           sortable: false,
-          width: "6%",
+          width: "4%",
           align: "center",
         },
       ],
