@@ -167,20 +167,19 @@
                 <v-row justify="start">
                   <v-col md="auto">
                     <v-form ref="formDaySelector">
-                      <v-select
-
+                      <v-autocomplete
+                          class="text-field-class" outlined
                           v-model="selectedTypeOfDay.currentValue"
                           :items="Object.values(typesOfDay)"
                           :rules="[rules.validations.required]"
                           item-text="nombre"
                           :placeholder="$t('lType')"
                           :label="$t('lTypeOfDay')"
-                          return-object
                           required
-                          prepend-icon="mdi-calendar"
+                          append-icon="mdi-calendar"
                           @change="changeTypeOfDay"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-form>
                   </v-col>
                 </v-row>

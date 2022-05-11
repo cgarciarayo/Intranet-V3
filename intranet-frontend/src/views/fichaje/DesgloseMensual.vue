@@ -10,35 +10,33 @@
             <v-row>
               <!-- Fecha inicio -->
               <v-col cols="6" md="3">
-                <v-dialog v-model="modalInit" ref="dialogFecha"
-                          :return-value.sync="fechaInicio" persistent width="290px">
+                <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
+                        :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="fechaInicio" :label="$t('lStartDate')"
-                                  append-icon="event" readonly v-bind="attrs" v-on="on"
-                                  outlined class="text-field-class">
+                    <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                                  :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                  append-icon="mdi-event" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
                   </template>
-                  <v-date-picker v-model="fechaInicio"
-                                 @input="$refs.dialogFecha.save(fechaInicio)"
-                                 :max="fechaFin" locale="es-ES">
+                  <v-date-picker @input="modalInit = false" v-model="fechaInicio"
+                                 :max="fechaFin" width="300" locale="es-ES" :first-day-of-week="1">
                   </v-date-picker>
-                </v-dialog>
+                </v-menu>
               </v-col>
               <!-- Fecha final -->
               <v-col cols="6" md="3">
-                <v-dialog v-model="modalFin" ref="dialogFechaFin"
-                          :return-value.sync="fechaFin" persistent width="290px">
+                <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
+                        :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="fechaFin" :rules="[rules.val.required]"
-                                  :label="$t('lEndDate')" :disabled="!fechaInicio"
-                                  append-icon="event" readonly v-bind="attrs"
-                                  v-on="on" class="text-field-class" outlined>
+                    <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                                  :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                                  append-icon="mdi-event" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
                   </template>
-                  <v-date-picker v-model="fechaFin" @input="$refs.dialogFechaFin.save(fechaFin)"
-                                 :min="fechaInicio" locale="es-ES">
+                  <v-date-picker @input="modalFin = false" v-model="fechaFin"
+                                 :min="fechaInicio" width="300" locale="es-ES" :first-day-of-week="1">
                   </v-date-picker>
-                </v-dialog>
+                </v-menu>
               </v-col>
               <!-- Campo de texto para buscar empleados -->
               <v-col cols="6" md="4">
@@ -55,14 +53,12 @@
             </v-row>
             <!-- Boton de buscar-->
             <v-btn
-                class="mb-3 mr-4" right :loading="loading" @click="searchHorasTotales"
-                color="primary" :disabled="!fechaFin || !fechaInicio">
+                class="mb-3 mr-4" right  @click="searchHorasTotales" color="primary" >
               {{$t('bSearch')}}
             </v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn class=" mb-3" right :loading="loadingExcel" @click="confirmExport"
-                       v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">
+                <v-btn class=" mb-3" right  @click="confirmExport" v-bind="attrs" v-on="on" color="primary" >
                   {{$t('bExport')}}
                 </v-btn>
               </template>
@@ -70,25 +66,23 @@
             </v-tooltip>
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
-
-            <!-- data table con meses de cada empleado-->
+          <v-card-text>
+            <v-row>
+              <v-col cols="12" sm="7">
               <v-text-field v-model="search" v-if="employeesSelected"
-                  :loading="loading" :loading-text="$t('lLoading')"
-                  class="mr-6 text-field-class" append-icon="mdi-magnify"
-                  :label="$t('lFilterCiaCode')" outlined hide-details
-              ></v-text-field>
-              <v-data-table
-                  v-if="employeesSelected"
-                  :headers=headersFinal
-                  :items=listaFinal
-                  :search="search"
-                  sort-by=key
-              >
+                            :loading="loading" :loading-text="$t('lLoading')"
+                            class="mr-6 text-field-class" append-icon="mdi-magnify"
+                            :label="$t('lFilterCiaCode')" outlined>
+              </v-text-field>
+              </v-col>
+            </v-row>
+              <v-data-table v-if="employeesSelected" :headers=headersFinal :items=listaFinal :search="search" sort-by=key>
+                <!-- footer de la tabla-->
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
               </v-data-table>
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
+          </v-card-text>
         </v-card>
       </v-form>
     </div>

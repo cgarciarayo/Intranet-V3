@@ -846,22 +846,23 @@ const messages = {
           holidays: "Vacaciones",
           costEffectiveness: "Rentabilidad"
         },
-
-            },
-            administrationRrhh: {
-                title:'RRHH & Administración',
-                menuIAs:{
-                    title:'IAs',
-                    week:'Semanal',
-                    longTerm:'Largo Plazo',
-                },
-                signing:{
-                    title:'Fichaje',
-                    signing: "Fichajes",
-                    totalHours: "Horas Totales",
-                    mensual:"Desglose Mensual",
-                    tarjets:"Tarjetas"
-                },
+      },
+      administrationRrhh: {
+          title:'RRHH & Administración',
+          menuIAs:{
+              title:'IAs',
+              week:'Semanal',
+              longTerm:'Largo Plazo',
+          },
+          signing:{
+              title:'Fichaje',
+              signing: "Fichajes",
+              totalHours: "Horas Totales",
+              mensual:"Desglose Mensual",
+              tarjets:"Tarjetas",
+              correctsignig:"Fichajes Correctos",
+              errorSigning:"Fichajes Erróneos",
+          },
                 validationHollidays:'Validación de Vacaciones',
                 holidays:'Vacaciones',
                 calendar:{
