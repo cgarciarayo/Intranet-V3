@@ -72,7 +72,7 @@
       </v-card>
       </v-form>
     </div>
-    <v-card v-model="employeesSelected" style="margin: 20px;">
+    <v-card v-model="employeesSelected" style="margin: 20px;" v-if="employeesSelected && isRight">
       <v-tabs v-if="searched" v-model="tabDif">
         <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
         <v-tab @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
