@@ -139,6 +139,7 @@ const messages = {
   lExClient: 'Ex-Cliente',
   lExcludeNotifications: 'Excluir de Notificaciones',
   lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
+  lConsultsFilter: 'Filtre por código o nombre deel proyecto,unidad de ejecución, tipo de desarrollo o cliente',
   lExecutionUnitsPerPage: 'Unidades Ejecución por página',
   lExpiration: 'Caducidad',
   lExportIAs: 'Va a exportar las imputaciones de actividad de esta consulta. ¿Está seguro?',

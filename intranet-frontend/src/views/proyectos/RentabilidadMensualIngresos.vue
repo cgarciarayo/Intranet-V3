@@ -4,83 +4,87 @@
     <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
     <div>
       <v-card class="ma-5" title elevation="1">
-        <v-card-title>
+        <v-card-text class="py-0">
           <v-row class="mx-2">
-            <!-- Poner fecha de inicio -->
-            <v-col cols="12" sm="2">
-              <v-menu ref="menuMesInicio" v-model="modalFechaIni" :close-on-content-click="false"
-                      min-width="auto" transition="scale-transition" offset-y>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field outlined
-                                class="text-field-class mr-6" :value="formatearFechaMes(fechaInicio)"
-                                :rules="[rules.val.required]" append-icon="mdi-calendar-month" :placeholder="$t('lRequiredPlaceholder')"
-                                :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
+            <v-col cols="12" sm="8" class="pb-0">
+              <v-row class="mx-2">
+                <!-- Poner fecha de inicio -->
+                <v-col cols="12" sm="2">
+                  <v-menu ref="menuMesInicio" v-model="modalFechaIni" :close-on-content-click="false"
+                          min-width="auto" transition="scale-transition" offset-y>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field outlined
+                                    class="text-field-class" :value="formatearFechaMes(fechaInicio)"
+                                    :rules="[rules.val.required]" append-icon="mdi-calendar-month" :placeholder="$t('lRequiredPlaceholder')"
+                                    :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
+                      </v-text-field>
+                    </template>
+                    <v-date-picker @input=" modalFechaIni = false" v-model="fechaInicio"
+                                   :max="nowDate" type="month" width="350" locale="es-ES">
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+                <!-- Fecha final -->
+                <v-col cols="12" sm="2">
+                  <v-menu ref="menuMesFin" v-model="modalFechaFin" :close-on-content-click="false"
+                          transition="scale-transition" offset-y>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field outlined class="text-field-class" :value="formatearFechaMes(fechaFin)"
+                                    :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline" :placeholder="$t('lRequiredPlaceholder')"
+                                    :label="$t('lFinalMonth')" :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
+                      </v-text-field>
+                    </template>
+                    <v-date-picker @input="modalFechaFin=false" v-model="fechaFin" :min="fechaInicio" :max="nowDate"
+                                   type="month" locale="es-ES">
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+                <!-- Text-field para buscar Unidad de Ejecución -->
+                <v-col cols="12" sm="4">
+                  <v-text-field
+                      class="text-field-class"
+                      outlined :value="selectedUEId.join(', ')" :disabled="!fechaFin" :label="$t('lEU')"
+                      type="text" append-icon="mdi-magnify" @click="dialogUESelector = true">
                   </v-text-field>
-                </template>
-                <v-date-picker @input=" modalFechaIni = false" v-model="fechaInicio"
-                               :max="nowDate" type="month" width="350" locale="es-ES">
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha final -->
-            <v-col cols="12" sm="2">
-              <v-menu ref="menuMesFin" v-model="modalFechaFin" :close-on-content-click="false"
-                      transition="scale-transition" offset-y>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field outlined class="text-field-class mr-6" :value="formatearFechaMes(fechaFin)"
-                                :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline" :placeholder="$t('lRequiredPlaceholder')"
-                                :label="$t('lFinalMonth')" :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
+                  <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
+                                             :unidadesSelected.sync="selectedUE" :unidadesEjecucionList.sync="unidadesEjecucion"
+                                             :singleSelection="false" @cancel="dialogUESelector = false" @save="saveUESelector">
+                  </UnidadesEjecucionSelector>
+                </v-col>
+                <v-col cols="12" sm="2">
+                  <v-text-field class="text-field-class" outlined :value="selectedProyectoId.join(', ')"
+                                :label="$t('tGestionProyectosProyecto')" :disabled="!fechaFin" type="text" readonly
+                                append-icon="search" @click="dialogProyectoSelector = true">
                   </v-text-field>
-                </template>
-                <v-date-picker @input="modalFechaFin=false" v-model="fechaFin" :min="fechaInicio" :max="nowDate"
-                               type="month" locale="es-ES">
-                </v-date-picker>
-              </v-menu>
+                  <proyecto-selector :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
+                                     @cancel="dialogProyectoSelector = false" @save="saveProyectoSelector"
+                  />
+                </v-col>
+                <!-- Text-field para buscar Cliente -->
+                <v-col cols="12" sm="2">
+                  <v-text-field :value="selectedClienteId.join(', ')"
+                                class="text-field-class" outlined :label="$t('lClient')" :disabled="!fechaFin"
+                                type="text" readonly append-icon="mdi-magnify" @click="dialogClienteSelector = true">
+                  </v-text-field>
+                  <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogClienteSelector"
+                                                       :clientSelected.sync="selectedCliente" :singleSelect="false" @cancel="dialogClienteSelector = false"
+                                                       @save="saveClienteSelector"/>
+                </v-col>
+              </v-row>
             </v-col>
-            <!-- Text-field para buscar Unidad de Ejecución -->
-            <v-col cols="12" sm="4">
-              <v-text-field
-                  class="text-field-class"
-                  outlined :value="selectedUEId.join(', ')" :disabled="!fechaFin" :label="$t('lEU')"
-                  type="text" append-icon="mdi-magnify" @click="dialogUESelector = true">
-              </v-text-field>
-              <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                                         :unidadesSelected.sync="selectedUE" :unidadesEjecucionList.sync="unidadesEjecucion"
-                                         :singleSelection="false" @cancel="dialogUESelector = false" @save="saveUESelector">
-              </UnidadesEjecucionSelector>
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-btn color="primary" class="ma-4" @click="getRentabilidadProyectos">{{ $t('bSearch') }}</v-btn>
-            <v-btn color="primary" class="ma-4" >{{ $t('bExport') }}</v-btn>
-          </v-row>
-          <v-row class="mx-2">
-            <!-- Text-field para buscar Proyecto -->
-            <v-col cols="12" sm="4">
-              <v-text-field class="text-field-class" outlined :value="selectedProyectoId.join(', ')"
-                            :label="$t('tGestionProyectosProyecto')" :disabled="!fechaFin" type="text" readonly
-                            append-icon="search" @click="dialogProyectoSelector = true">
-              </v-text-field>
-              <proyecto-selector :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
-                                 @cancel="dialogProyectoSelector = false" @save="saveProyectoSelector"
-              />
-            </v-col>
-            <!-- Text-field para buscar Cliente -->
-            <v-col cols="12" sm="4">
-              <v-text-field :value="selectedClienteId.join(', ')"
-                            class="text-field-class" outlined :label="$t('lClient')" :disabled="!fechaFin"
-                            type="text" readonly append-icon="mdi-magnify" @click="dialogClienteSelector = true">
-              </v-text-field>
-              <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogClienteSelector"
-                                                   :clientSelected.sync="selectedCliente" :singleSelect="false" @cancel="dialogClienteSelector = false"
-                                                   @save="saveClienteSelector"/>
+            <v-col class="pb-0" >
+              <v-row class="d-flex flex-row justify-end mr-6 mt-4">
+                <v-btn color="primary" @click="getRentabilidadProyectos" class="mr-4">{{ $t('bSearch') }}</v-btn>
+                <v-btn color="primary">{{ $t('bExport') }}</v-btn>
+              </v-row>
             </v-col>
           </v-row>
-        </v-card-title>
+        </v-card-text>
         <v-card-text>
           <v-card fluid v-if="showDataTableProjects" elevation="0">
             <v-card-title>
               <v-text-field class="text-field-class" v-model="search" append-icon="mdi-magnify" outlined
-                            label="Buscar por nombre o código"
+                            :label="$t('lConsultsFilter')"
               ></v-text-field>
               <v-spacer></v-spacer>
             </v-card-title>
