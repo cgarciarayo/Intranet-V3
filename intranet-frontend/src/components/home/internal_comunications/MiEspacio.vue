@@ -186,7 +186,7 @@
                 </v-menu>
               </v-col>
               <v-col cols="12" sm="6" class=" pa-0 rounded-br-lg columnasIAs" align="center">
-                <v-list-item link href="https://drive.google.com/drive/u/0/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA" target="_blank">
+                <v-list-item link :href="permisos" target="_blank">
                   <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                   <v-list-item-title>{{ $t("home.mySpace.Request.permissions")}}</v-list-item-title>
                 </v-list-item>
@@ -217,6 +217,7 @@ export default {
       documents:[],
       totalImputations:0,
       empleadoImputaciones:[],
+      permisos:'',
       fechaInicio:'',
       fechaFin:new Date(),
       projectSelectedIds:[],
@@ -288,10 +289,12 @@ export default {
               this.conciliationMeasures="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
               this.calendar="https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
               this.comunicacionInterna="https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w"
+              this.permisos="https://drive.google.com/drive/u/0/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA"
             }else{
               this.conciliationMeasures="https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view?usp=sharing"
               this.calendar="https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view?usp=sharing"
               this.comunicacionInterna="https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w&usp=sharing"
+              this.permisos="https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?usp=sharing"
             }
           })
     //this.searchIAs()
