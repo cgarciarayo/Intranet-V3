@@ -2,6 +2,7 @@
   <v-card flat>
     <v-card-text>
       <v-container>
+
         <v-divider class="my-3"></v-divider>
         <h3>{{ $t('tCostEffectivenessState') }}</h3>
         <v-row>
@@ -97,6 +98,8 @@
           <v-spacer></v-spacer>
         </v-row>
         <v-row justify="center">
+
+          <v-container>
           <v-data-table
               class="elevation-1 mt-5 "
               :headers="headers"
@@ -305,8 +308,11 @@
               </tbody>
             </template>
           </v-data-table>
+          </v-container>
+
         </v-row>
-        <v-row class="d-flex flex-row justify-end mt-3">
+        <v-row class=" mr-1 mt-3">
+          <v-spacer></v-spacer>
           <v-btn
               color="primary"
               @click="save()"
