@@ -90,8 +90,9 @@
                 type="text" clearable
                 readonly
                 append-icon="search"
+                :disabled="!fechaFin"
                 @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
+                @click:clear="selectedProyectoId=[], selectedProyecto=[], selectedProName=[]"
             >
             </v-text-field>
             <proyecto-selector
@@ -110,8 +111,9 @@
                 type="text" clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter1')"
+                :disabled="!fechaFin"
                 @click="dialogRTSelector = true"
-                @click:clear="selectedRTId=[], selectedRT=[]"
+                @click:clear="selectedRTId=[], selectedRT=[], selectedRTname=[]"
             >
             </v-text-field>
             <empleado-selector
@@ -247,7 +249,9 @@ export default {
 
       //Selected data in form
       selectedRTId: [],
+      selectedRTname: [],
       selectedProyectoId: [],
+      selectedProName: [],
     
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
@@ -346,7 +350,7 @@ export default {
       this.loading = true
         this.message = this.$t("lSearching");
         
-        consultasRentabilidadService.exportCalidadExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId)
+        consultasRentabilidadService.exportCalidadExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
@@ -362,8 +366,16 @@ export default {
 
     saveProyectoSelector(proyectos){
       this.selectedProyectoId = []
+      this.selectedProName = []
       this.selectedProyecto = proyectos
-      for (let pr of proyectos) {
+
+      this.selectedProName = proyectos.map(function(pro) {
+        return `${pro.idProyecto} - ${pro.nombre}`
+      })
+
+      console.log(this.selectedProName)
+      for (let
+       pr of proyectos) {
         this.selectedProyectoId.push(pr.idProyecto)
       }
       this.dialogProyectoSelector = false
@@ -384,7 +396,11 @@ export default {
     
     saveRTSelector(responsablesTecnicos){
       this.selectedRTId = []
+      this.selectedRTname = []
       this.selectedRT = responsablesTecnicos
+      this.selectedRTname = responsablesTecnicos.map(function(rt) {
+        return rt.nombre+' '+rt.primerApellido+' '+rt.segundoApellido
+      } )
       for (let rt of responsablesTecnicos) {
         this.selectedRTId.push(rt.idCiaEmpleado)
       }

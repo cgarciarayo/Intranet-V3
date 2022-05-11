@@ -181,6 +181,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     @Override
     public ModelAndView exportConsultaCalidad(Date fechaInicio, Date fechaFin,
                                               List<Integer> idsProjects, List<Integer> idsRT,
+                                              List<String> rtNames, List<String> proNames,
                                               HttpServletResponse response) throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios de director o administrador
@@ -195,6 +196,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         mapaAuxiliar.put("contenido", result);
         mapaAuxiliar.put("fechaInicio", fechaIn);
         mapaAuxiliar.put("fechaFin", fechaFi);
+
+        if(!rtNames.isEmpty()) mapaAuxiliar.put("rTNames", rtNames);
+        if(!proNames.isEmpty()) mapaAuxiliar.put("proNames", proNames);
 
         response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaCalidad" + fechaIn + "-" + fechaFi + ".xlsx\"");
 

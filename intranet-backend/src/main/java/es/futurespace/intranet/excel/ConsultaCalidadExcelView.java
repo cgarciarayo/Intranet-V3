@@ -7,6 +7,7 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -63,7 +64,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         Cell cellFFin = row.createCell(1);
         cellFFin.setCellValue(fechaFin);
 
-        ////////////////////// LEYENDA  /////////////////////////
+                            ////////////////////// LEYENDA  /////////////////////////
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellCEstados = row.createCell(iColumn);
@@ -81,6 +82,57 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         Cell cellNoTienePuO = row.createCell(0);
         cellNoTienePuO.setCellValue("NO tiene Pedido/Oferta");
         cellNoTienePuO.setCellStyle(setBackgroundStyle(NO, workbook));
+
+                         ////////////////////// PARÁMETROS  /////////////////////////
+
+        // en caso de que se haya establecido más parámetros además de las fechas, los imprimimos.
+        if(map.containsKey("rTNames") || map.containsKey("proNames")){
+
+            iRow+= 2;
+            iColumn = 0;
+            row = sheet.createRow(iRow);
+            Cell cellParametros = row.createCell(iColumn);
+            cellParametros.setCellValue("PARÁMETROS DE LA BÚSQUEDA");
+            cellParametros.setCellStyle(headers);
+
+            if(map.containsKey("rTNames")) {
+
+                List<String> rts = (List<String>) map.get("rTNames");
+
+                iRow++;
+                iColumn = 0;
+                row = sheet.createRow(iRow);
+                Cell cellRts = row.createCell(iColumn);
+                cellRts.setCellValue("Responsables Técnicos");
+                cellRts.setCellStyle(headerCellStyle);
+                iColumn++;
+
+                for(String rt : rts){
+                    Cell cellNombreRt = row.createCell(iColumn);
+                    cellNombreRt.setCellValue(rt);
+                    iColumn++;
+                }
+            }
+
+            if(map.containsKey("proNames")){
+
+                List<String> projects = (List<String>) map.get("proNames");
+
+                iRow++;
+                iColumn = 0;
+                row = sheet.createRow(iRow);
+                Cell cellPros = row.createCell(iColumn);
+                cellPros.setCellValue("Proyectos");
+                cellPros.setCellStyle(headerCellStyle);
+
+                for(String pro : projects){
+
+                    iColumn++;
+                    Cell cellName = row.createCell(iColumn);
+                    cellName.setCellValue(pro);
+                }
+            }
+        }
 
         ////////////////////// HEADERS DE TABLA CALIDAD PROYECTOS  /////////////////////////
 

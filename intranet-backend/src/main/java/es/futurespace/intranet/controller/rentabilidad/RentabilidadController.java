@@ -169,9 +169,11 @@ public class RentabilidadController {
     @PostMapping(value = "/rentabilidad/proyectos/calidad/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelCalidadProyecto(@RequestParam Date fechaInicio,
-                                               @RequestParam Date fechaFin,
-                                               @RequestParam List<Integer> idsProjects,
-                                               @RequestParam List<Integer> idsRT,
+                                                @RequestParam Date fechaFin,
+                                                @RequestParam List<Integer> idsProjects,
+                                                @RequestParam List<Integer> idsRT,
+                                                @RequestParam List<String> rtNames,
+                                                @RequestParam List<String> proNames,
                                                HttpServletResponse response ){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -181,7 +183,7 @@ public class RentabilidadController {
             log.info("[{}] {} - Get rent projects excel request query Quality", userLogged, RequestMethod.POST);
 
 
-            ModelAndView result = estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, response);
+            ModelAndView result = estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
             return result;
 
         }catch (IntranetException e){

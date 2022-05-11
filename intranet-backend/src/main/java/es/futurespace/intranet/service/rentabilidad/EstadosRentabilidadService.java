@@ -62,6 +62,7 @@ public interface EstadosRentabilidadService {
 
     ModelAndView exportConsultaCalidad(Date fechaInicio, Date fechaFin,
                                        List<Integer> idsProjects, List<Integer> idsRT,
+                                       List<String> rtNames, List<String> proNames,
                                        HttpServletResponse response) throws IntranetException;
 
     /**

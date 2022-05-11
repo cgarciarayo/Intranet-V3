@@ -267,7 +267,7 @@ function exportRentabilidadRCExcel(fechaInicio, fechaFin, idCiaEmpleado, idsProj
   })
 }
 
-function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT){
+function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames){
   return AXIOS({
     method: 'post',
     url: '/api/rentabilidad/proyectos/calidad/exportarInforme',
@@ -275,7 +275,9 @@ function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT){
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       idsProjects: idsProjects.toString(),
-      idsRT: idsRT.toString()
+      idsRT: idsRT.toString(),
+      rtNames: rtNames.toString(),
+      proNames: proNames.toString(),
     },
     responseType: 'blob',
     headers: {
