@@ -42,7 +42,7 @@
             </v-col>
 
             <v-col cols="12" md="4">
-              <v-text-field :value="selectedIds.join(', ')" :label="$t('lEmployees')"
+              <v-text-field :value="selectedIds.join(', ')" :label="$t('lEmployees')" :placeholder="$t('lRequiredPlaceholder')"
                             :rules="rules.maxlength10Inclusive" readonly
                             append-icon="mdi-magnify" @click="dialogEmpleadoSelector = true"
                             class="text-field-class" outlined>
@@ -72,7 +72,7 @@
       </v-card>
       </v-form>
     </div>
-    <v-card v-model="employeesSelected" style="margin: 20px;" v-if="employeesSelected && isRight">
+    <v-card v-model="employeesSelected" style="margin: 20px;" v-if="employeesSelected">
       <v-tabs v-if="searched" v-model="tabDif">
         <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
         <v-tab @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
@@ -122,8 +122,8 @@
           <v-card-title>
             <v-text-field
                 v-model="search"
-                class="mr-6"
-                append-icon="mdi-magnify"
+                class="mr-6 text-field-class"
+                append-icon="mdi-magnify" outlined
                 :label="$t('lFilterSigning')"
                 single-line
                 hide-details
@@ -273,7 +273,9 @@ export default {
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
-
+        .finally(()=>{
+          this.searchWrongs()
+        })
       }
     },
 
@@ -360,16 +362,8 @@ export default {
 </script>
 
 <style scoped>
-.btns-fichajes{
-  margin-top: 16px;
-}
-
 .card-consultas{
   padding-right: 20px;
   padding-left: 20px;
-}
-
-.v-menu__content{
-  max-width: 30%;
 }
 </style>
