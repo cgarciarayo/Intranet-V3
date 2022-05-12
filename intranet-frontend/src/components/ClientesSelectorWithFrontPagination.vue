@@ -2,32 +2,28 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
+      max-width="60%"
       hide-overlay
       transition="dialog-bottom-transition">
-    <div>
-      <v-card>
-        <div class="pt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{this.pageTitleFinal}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
+      <v-card class="pa-5" v-if=this.pageTitleFinal>
         <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="userTextFilter"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterClients')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+          <h2>{{this.pageTitleFinal}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-data-table
               v-model="selectedClient"
               :headers="headers"
@@ -49,9 +45,7 @@
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
             </template>
           </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -66,10 +60,8 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>

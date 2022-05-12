@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
+      max-width="55%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>

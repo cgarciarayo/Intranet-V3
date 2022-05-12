@@ -2,61 +2,53 @@
   <v-dialog
       v-model="dialogUnidadesEjecucionSelector"
       persistent
-      max-width="1000px"
+      max-width="45%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
-    <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h2>{{this.pageTitleFinal}}</h2>
-        </div>
+        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-card-title>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterEUCode')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
-          <v-data-table
-              v-model="selectedUnidad"
-              :headers="headers"
-              :items="unidadesEjecucion"
-              :single-select="singleSelection"
-              show-select
-              class="elevation-1"
-              :search="search"
-              :footer-props="footerProps"
-              item-key="idUnidadEjecucion"
-              return-object
-              :options="optionsTable"
-              style="margin: 5px"
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
-        <v-card-actions>
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterEUCode')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <!-- Tabla -->
+                <v-data-table
+                    v-model="selectedUnidad"
+                    :headers="headers"
+                    :items="unidadesEjecucion"
+                    :single-select="singleSelection"
+                    show-select
+                    class="elevation-1"
+                    :search="search"
+                    :footer-props="footerProps"
+                    item-key="idUnidadEjecucion"
+                    return-object
+                    :options="optionsTable"
+                    style="margin: 5px"
+                >
+                  <!-- footer de la tabla-->
+                  <template v-slot:[`footer.page-text`]="props">
+                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                  </template>
+                </v-data-table>
+        </v-card-text>
+        <v-card-actions class="pb-5 pr-5">
           <v-spacer></v-spacer>
           <v-btn color="secondary" @click="cancel">{{ $t('bCancel') }}</v-btn>
           <v-btn color="primary" @click="save">{{ $t('bSave') }}</v-btn>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>
@@ -100,8 +92,8 @@ export default {
       defaultUnidad: [],
       afterSelectionUnidad: [],
       headers: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true},
+        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'center', sortable: true, filterable: true },
+        { text: this.$t('lName'), value: 'nombre', align: 'center', sortable: true, filterable: true},
       ],
       optionsTable: {
         sortBy: ['idUnidadEjecucion'],
