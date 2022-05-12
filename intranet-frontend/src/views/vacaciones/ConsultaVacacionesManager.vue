@@ -30,7 +30,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      v-model="fechaInicio"
+                      :value="parseDate(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -60,7 +60,6 @@
                   ref="menuMesFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
               >
@@ -68,11 +67,10 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      v-model="fechaFin"
+                      :value="parseDate(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
-                      :disabled="!fechaInicio"
                       readonly
                       v-bind="attrs"
                       v-on="on"
@@ -394,6 +392,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
