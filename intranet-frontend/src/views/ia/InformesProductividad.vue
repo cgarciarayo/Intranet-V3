@@ -21,10 +21,10 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaInicio"
+                    :value="parseDate(fechaInicio)"
                     append-icon="mdi-calendar-month"
                     :rules="[rules.required]"
-                    :label="$t('lStartDate')"
+                    :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
                     readonly
                     v-bind="attrs"
                     v-on="on"
@@ -47,7 +47,6 @@
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
-                :disabled="!fechaInicio"
                 transition="scale-transition"
                 offset-y
                 min-width="auto"
@@ -56,11 +55,10 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaFin"
+                    :value="parseDate(fechaFin)"
                     :rules="[rules.required]"
                     append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
+                    :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                     readonly
                     v-bind="attrs"
                     v-on="on"
@@ -101,9 +99,7 @@
                 :value="employeesNombresSelected.join(', ')"
                 :disabled="!activeFilters"
                 append-icon="mdi-magnify"
-                clearable
                 @click:append="assignIdsFromTextField(1)"
-                @click:clear="employeesSelected = []; employeesNombresSelected = []; employeesIdsCiaSelected = []"
               >
               </v-text-field>
             </v-col>
@@ -116,8 +112,6 @@
                 append-icon="mdi-magnify"
                 :disabled="!activeFilters"
                 @click:append="assignIdsFromTextField(2)"
-                clearable
-                @click:clear="projectsIdsSelected = []"
               >
               </v-text-field>
             </v-col>
@@ -130,8 +124,6 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(3)"
                 :disabled="!activeFilters"
-                clearable
-                @click:clear="executionUnitsIdsSelected = []"
               ></v-text-field>
             </v-col>
             <v-col>
@@ -143,8 +135,6 @@
                 append-icon="mdi-magnify"
                 @click:append="assignIdsFromTextField(4)"
                 :disabled="!withActivity"
-                clearable
-                @click:clear="activitiesIdsSelected = []"
               >
               </v-text-field>
             </v-col>
@@ -710,6 +700,11 @@ export default {
     },
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     getEstadoClass(estado) {
       let color;
       switch (estado) {

@@ -1,11 +1,5 @@
 <template>
   <div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
-
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
@@ -15,25 +9,23 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-              cols="6"
-              md="2">
+            <v-col cols="6" md="2">
               <v-menu
                   class="px-4 ma-4"
                   v-model="modalInit"
                   :close-on-content-click="false"
                   :nude-right="40"
                   transition="scale-transition"
-                  offset-y
+                  offset-y min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
                       class="text-field-class"
                       outlined
-                      v-model="fechaInicio"
+                      :value="parseDate(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')"
+                      :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
                       readonly
                       v-bind="attrs"
                       v-on="on"
@@ -50,7 +42,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Fecha fin -->
             <v-col
                 cols="6"
@@ -59,9 +50,8 @@
                   v-model="modalFin"
                   :close-on-content-click="false"
                   :nude-right="40"
-                  :disabled="!fechaInicio"
                   transition="scale-transition"
-                  offset-y
+                  offset-y min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -70,8 +60,7 @@
                       v-model="fechaFin"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')"
-                      :disabled="!fechaInicio"
+                      :label="$t('lFinalMonth')" :placeholder="$t('lRequiredPlaceholder')"
                       readonly
                       v-bind="attrs"
                       v-on="on"
@@ -101,11 +90,9 @@
                   :label="$t('lEmployees')"
                   :disabled="empDisabled"
                   type="text"
-                  clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -128,12 +115,10 @@
                   outlined
                   :value="managerSelectedIds"
                   type="text"
-                  clearable
                   append-icon="mdi-magnify"
                   :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager()"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
               >
               </v-text-field>
               <empleado-selector
@@ -157,9 +142,7 @@
                   v-model="selectEstado"
                   :items="estadosArray"
                   item-text="estado"
-                  clearable
                   :label="$t('lState')"
-                  append-icon="mdi-magnify"
               >
               </v-autocomplete>
             </v-col>
@@ -182,7 +165,6 @@
               <v-btn
                   class=" ma-3"
                   right
-                  :loading="dialogLoadSpinner"
                   @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
@@ -282,7 +264,6 @@
 
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
-import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -300,7 +281,6 @@ export default {
 
   components: {
     empleadoSelector,
-    LoadSpinner,
   },
   data() {
     return {
@@ -422,11 +402,6 @@ export default {
 
       // Modal para la carga de datos
       loading: false,
-
-      // Modal de la carga del excel
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
     }
   },
   methods: {
@@ -443,6 +418,11 @@ export default {
       }
       this.dialogEmpleadoSelector = false
       this.manDisabled = empleados.length !== 0;
+    },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
     },
 
     openDialogEmpleados(){
@@ -512,12 +492,9 @@ export default {
     },
     exportConsulta(){
       if(this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true
-        this.message = this.$t('lProcessingExcel')
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
-              this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
@@ -527,7 +504,6 @@ export default {
             }).catch((error) => {
           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.dialogLoadSpinner = false
         })
       }
     },

@@ -1,228 +1,202 @@
 <template>
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
+    <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
     <div>
-      <v-card class="ma-5" title elevation="4">
+      <v-card class="ma-5" title elevation="1">
         <v-row class="mx-2">
-          <!-- Poner fecha de inicio -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
+          <v-col cols="12" sm="8">
+            <v-row>
+              <!-- Poner fecha de inicio -->
+              <v-col cols="12" sm="2" >
+                <v-menu
+                    ref="menuMesInicio"
+                    v-model="modalFechaIni"
+                    :close-on-content-click="false"
+                    :return-value.sync="fechaInicio"
+                    transition="scale-transition"
+                    offset-y
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model="fechaInicio"
+                        :rules="[rules.val.required]"
+                        append-icon="mdi-calendar-month"
+                        :label="$t('lInitialMonth')"
+                        readonly :placeholder="$t('lRequiredPlaceholder')"
+                        v-bind="attrs"
+                        v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                      @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
+                      v-model="fechaInicio"
+                      :max="fechaFin"
+                      type="month"
+                      locale="es-ES"
+                  >
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+              <!-- Fecha final -->
+              <v-col cols="12" sm="2"  >
+                <v-menu
+                    ref="menuMesFin"
+                    v-model="modalFechaFin"
+                    :close-on-content-click="false"
+                    :return-value.sync="fechaFin"
+                    transition="scale-transition"
+                    offset-y
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                        outlined
+                        class="text-field-class"
+                        v-model="fechaFin"
+                        :rules="[rules.val.required]"
+                        append-icon="mdi-calendar-month-outline"
+                        :label="$t('lFinalMonth')"
+                        readonly :placeholder="$t('lRequiredPlaceholder')"
+                        v-bind="attrs"
+                        v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                      @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
+                      v-model="fechaFin"
+                      :min="fechaInicio"
+                      type="month"
+                      locale="es-ES"
+                  >
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+              <!-- Text-field para buscar Unidad de Ejecución -->
+              <v-col cols="12" sm="4" >
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha final -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
+                    :value="selectedUEId"
+                    :label="$t('lEU')"
+                    type="text"
+                    append-icon="mdi-magnify"
+                    @click="dialogUESelector = true">
+                </v-text-field>
+                <UnidadesEjecucionSelector
+                    :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
+                    :unidadesSelected.sync="selectedUE"
+                    :unidadesEjecucionList.sync="unidadesEjecucion"
+                    :singleSelection="false"
+                    @cancel="dialogUESelector=false"
+                    @save="saveUESelector"
+                >
+                </UnidadesEjecucionSelector>
+              </v-col >
+              <!-- Text-field para buscar Proyecto -->
+              <v-col cols="12" sm="4" >
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
+                    :value="selectedProyectoId.join(', ')"
+                    :label="$t('tGestionProyectosProyecto')"
+                    type="text"
                     readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
+                    append-icon="mdi-magnify"
+                    @click="dialogProyectoSelector = true">
+                </v-text-field>
+                <proyecto-selector
+                    :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                    :proyecto-selected.sync="selectedProyecto"
+                    :proyectos-list.sync="proyectos"
+                    @cancel="dialogProyectoSelector=false"
+                    @save="saveProyectoSelector"
+                />
+              </v-col>
+            </v-row>
+            <v-row>
+              <!-- Text-field para buscar RT -->
+              <v-col cols="12" sm="4">
+                <v-text-field
+                    outlined
+                    class="text-field-class"
+                    :value="selectedRTId"
+                    type="text"
+                    append-icon="mdi-magnify"
+                    :label="$t('lRoleFilter1')"
+                    @click="dialogRTSelector = true">
+                </v-text-field>
+                <empleado-selector
+                    :dialogEmpleadoSelector.sync="dialogRTSelector"
+                    :empleadoSelected.sync="selectedRT"
+                    :empleadosList.sync="responsableTecnico"
+                    :page-title="this.$t('tSelectRT')"
+                    :singleSelection="false"
+                    @cancel="dialogRTSelector = false;"
+                    @save="saveRTSelector"
+                >
+                </empleado-selector>
+              </v-col>
+              <!-- Text-field para buscar RC -->
+              <v-col cols="12" sm="4">
+                <v-text-field
+                    outlined
+                    class="text-field-class"
+                    :value="selectedRCId"
+                    type="text"
+                    append-icon="mdi-magnify"
+                    :label="$t('lRoleFilter2')"
+                    @click="dialogRCSelector = true">
+                </v-text-field>
+                <empleado-selector
+                    :dialogEmpleadoSelector.sync="dialogRCSelector"
+                    :empleadoSelected.sync="selectedRC"
+                    :empleadosList.sync="responsableComercial"
+                    :page-title="this.$t('tSelectRC')"
+                    :singleSelection="false"
+                    @cancel="dialogRCSelector = false;"
+                    @save="saveRCSelector"
+                >
+                </empleado-selector>
+              </v-col>
+              <!-- Text-field para buscar Cliente -->
+              <v-col cols="12" sm="4">
+                <v-text-field
+                    outlined
+                    class="text-field-class"
+                    :value="selectedClienteId"
+                    :label="$t('lClient')"
+                    type="text"
+                    readonly
+                    append-icon="mdi-magnify"
+                    @click="dialogClienteSelector = true">
+                </v-text-field>
+                <ClientesSelectorWithFrontPagination
+                    :dialogListaClientes.sync="dialogClienteSelector"
+                    :clientSelected.sync="selectedCliente"
+                    :clientesList.sync="clientes"
+                    :singleSelect="false"
+                    @cancel="dialogClienteSelector = false"
+                    @save="saveClienteSelector"
+                />
+              </v-col>
+            </v-row>
           </v-col>
-          <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedUEId"
-                :label="$t('lEU')"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                @click="dialogUESelector = true"
-                @click:clear="selectedUEId=[], selectedUE=[]"
-
-            >
-            </v-text-field>
-            <UnidadesEjecucionSelector
-                :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                :unidadesSelected.sync="selectedUE"
-                :unidadesEjecucionList.sync="unidadesEjecucion"
-                :singleSelection="false"
-                @cancel="dialogUESelector=false"
-                @save="saveUESelector"
-            >
-            </UnidadesEjecucionSelector>
-          </v-col >
-          <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="2" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
-            >
-            </v-text-field>
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                :proyectos-list.sync="proyectos"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
-            />
+          <v-col cols="12" sm="4" align="right">
+            <v-btn
+                color="primary"
+                class="ma-4 btns-fichajes"
+                @click="getRentabilidadProyectos">
+              {{ $t('bSearch') }}
+            </v-btn>
+            <v-btn
+                color="primary"
+                class="btns-fichajes"
+                :loading="loadingExcel">
+              {{ $t('bExport') }}
+            </v-btn>
           </v-col>
-
-          <!-- Text-field para buscar RT -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedRTId"
-                type="text" clearable
-                append-icon="mdi-magnify"
-                :label="$t('lRoleFilter1')"
-                @click="dialogRTSelector = true"
-                @click:clear="selectedRTId=[], selectedRT=[]"
-            >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRTSelector"
-                :empleadoSelected.sync="selectedRT"
-                :empleadosList.sync="responsableTecnico"
-                :page-title="this.$t('tSelectRT')"
-                :singleSelection="false"
-                @cancel="dialogRTSelector = false;"
-                @save="saveRTSelector"
-            >
-            </empleado-selector>
-          </v-col>
-          <!-- Text-field para buscar RC -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedRCId"
-                type="text" clearable
-                append-icon="mdi-magnify"
-                :label="$t('lRoleFilter2')"
-                @click="dialogRCSelector = true"
-                @click:clear="selectedRCId=[], selectedRC=[]"
-            >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRCSelector"
-                :empleadoSelected.sync="selectedRC"
-                :empleadosList.sync="responsableComercial"
-                :page-title="this.$t('tSelectRC')"
-                :singleSelection="false"
-                @cancel="dialogRCSelector = false;"
-                @save="saveRCSelector"
-            >
-            </empleado-selector>
-          </v-col>
-          <!-- Text-field para buscar Cliente -->
-          <v-col cols="12" sm="6" md="4" lg="3">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedClienteId"
-                :label="$t('lClient')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogClienteSelector = true"
-                @click:clear="selectedCliente=[], selectedClienteId=[]"
-            >
-            </v-text-field>
-            <ClientesSelectorWithFrontPagination
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                :clientesList.sync="clientes"
-                :singleSelect="false"
-                @cancel="dialogClienteSelector = false"
-                @save="saveClienteSelector"
-            />
-          </v-col>
-
         </v-row>
-
-          <v-card-actions class="mr-3">
-
-            <!-- Botones de buscar y exportar-->
-            <v-spacer></v-spacer>
-
-              <v-btn
-                  color="primary"
-                  class="ma-4 btns-fichajes"
-                  @click="getRentabilidadProyectos"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bSearch') }}
-              </v-btn>
-              <v-btn
-                  color="primary"
-                  class="btns-fichajes"
-                  :loading="loadingExcel"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bExport') }}
-              </v-btn>
-
-          </v-card-actions>
-
-
-
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->

@@ -13,15 +13,14 @@
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
                 :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
                 transition="scale-transition"
-                offset-y
-            >
+                offset-y min-width="auto">
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    :placeholder="$t('lRequiredPlaceholder')"
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaInicio"
+                    :value="parseDate(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -31,7 +30,7 @@
                 ></v-text-field>
               </template>
               <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
+                  @input="modalFechaIni = false"
                   v-model="fechaInicio"
                   :max="fechaFin"
                   type="month"
@@ -48,13 +47,14 @@
                 :close-on-content-click="false"
                 :return-value.sync="fechaFin"
                 transition="scale-transition"
-                offset-y
+                offset-y min-width="auto"
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
+                    :placeholder="$t('lRequiredPlaceholder')"
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaFin"
+                    :value="parseDate(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -515,6 +515,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
 
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();

@@ -144,10 +144,10 @@
             </v-col>
             <v-col cols="12" sm="4" align=right class="justify-end">
               <!-- Botones de buscar y exportar-->
-              <v-btn @click="searchStatusValidations" color="primary">{{ $t("bSearch") }}</v-btn>
+              <v-btn @click="searchStatusValidations" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
+                  <v-btn class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
                     {{ $t("bExport") }}
                   </v-btn>
                 </template>
@@ -362,6 +362,7 @@ export default {
   },
 
   methods: {
+
     getPeriodoByDate(date) {
       let fecha;
       if (date !== "") {

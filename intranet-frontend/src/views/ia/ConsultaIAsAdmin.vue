@@ -15,10 +15,10 @@
                       <v-text-field
                           class="text-field-class"
                           outlined
-                          v-model="fechaInicio"
+                          :value="parseDate(fechaInicio)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month"
-                          :label="$t('lStartDate')"
+                          :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
                           readonly
                           v-bind="attrs"
                           v-on="on"
@@ -48,10 +48,10 @@
                       <v-text-field
                           class="text-field-class"
                           outlined
-                          v-model="fechaFin"
+                          :value="parseDate(fechaFin)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
-                          :label="$t('lEndDate')"
+                          :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                           readonly
                           v-bind="attrs"
                           v-on="on"
@@ -163,11 +163,11 @@
             </v-col>
             <v-col class="pb-0" >
               <v-row class="d-flex flex-row justify-end mr-6 mt-4">
-                <v-btn  @click="searchIAs" color="primary" class="mr-4">{{ $t("bSearch") }}</v-btn>
+                <v-btn  @click="searchIAs" color="primary" class="mr-4" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
                 <!-- Botones de buscar y exportar-->
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
-                    <v-btn @click="confirmExport" v-bind="attrs" v-on="on" color="primary">{{ $t("bExport") }}</v-btn>
+                    <v-btn @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn>
                   </template>
                   <span>{{ $t("ttExcelExport") }}</span>
                 </v-tooltip>
@@ -318,6 +318,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
