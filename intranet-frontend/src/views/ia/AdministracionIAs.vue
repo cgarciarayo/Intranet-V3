@@ -11,7 +11,7 @@
                         transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field outlined class="text-field-class"
-                                  v-model="dateSelected" :rules="[rules.val.required]"
+                                  :value="parseDate(dateSelected)" :rules="[rules.val.required]"
                                   :label="$t('lStartDate')" append-icon="mdi-calendar"
                                   v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
                     ></v-text-field>
@@ -37,7 +37,7 @@
             </v-row>
           </v-col>
           <v-col cols="12" sm="4" md="2">
-            <v-btn color="primary" @click="searchIAs">{{ $t("bSearch") }}</v-btn>
+            <v-btn color="primary" @click="searchIAs" :disabled="!dateSelected">{{ $t("bSearch") }}</v-btn>
           </v-col>
         </v-row>
       </v-card-title>
@@ -126,6 +126,11 @@ export default {
     };
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     metodo() {
       $router.push({ name: "iasPasadasEditar", params: item });
     },
