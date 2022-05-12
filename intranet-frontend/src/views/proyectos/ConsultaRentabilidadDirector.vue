@@ -20,7 +20,7 @@
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        v-model="fechaInicio"
+                        :value="parseDate(fechaInicio)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month"
                         :label="$t('lInitialMonth')"
@@ -53,7 +53,7 @@
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        v-model="fechaFin"
+                        :value="parseDate(fechaFin)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month-outline"
                         :label="$t('lFinalMonth')"
@@ -183,13 +183,13 @@
             </v-row>
           </v-col>
           <v-col cols="12" sm="4" align="right">
-            <v-btn
+            <v-btn :disabled="!fechaFin || !fechaInicio"
                 color="primary"
                 class="ma-4 btns-fichajes"
                 @click="getRentabilidadProyectos">
               {{ $t('bSearch') }}
             </v-btn>
-            <v-btn
+            <v-btn :disabled="!fechaFin || !fechaInicio"
                 color="primary"
                 class="btns-fichajes"
                 :loading="loadingExcel">
@@ -505,7 +505,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
 
+      return date.split('-').reverse().join('/')
+    },
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');

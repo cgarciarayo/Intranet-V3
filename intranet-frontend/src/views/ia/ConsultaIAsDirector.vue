@@ -24,7 +24,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          v-model="fechaInicio"
+                          :value="parseDate(fechaInicio)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month"
                           :label="$t('lStartDate')"
@@ -57,7 +57,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          v-model="fechaFin"
+                          :value="parseDate(fechaFin)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -179,12 +179,12 @@
             <v-col cols="12" sm="4" align="right">
 
               <!-- Botones de buscar y exportar-->
-              <v-btn class=" ma-3" @click="searchIAs" color="primary">
+              <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">
                 {{ $t("bSearch") }}
               </v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn
+                  <v-btn :disabled="!fechaInicio || !fechaFin"
                       class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
                     {{ $t("bExport") }}
                   </v-btn>
@@ -360,6 +360,11 @@ export default {
     };
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra

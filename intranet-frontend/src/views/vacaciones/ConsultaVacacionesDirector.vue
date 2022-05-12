@@ -17,7 +17,7 @@
                       :nude-right="40" transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined class="text-field-class"
-                          v-model="fechaInicio" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
+                          :value="parseDate(fechaInicio)" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
                           :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
                           readonly v-bind="attrs" v-on="on">
                       </v-text-field>
@@ -35,7 +35,7 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field
                           outlined class="text-field-class"
-                          v-model="fechaFin" :rules="[rules.val.required]"
+                          :value="parseDate(fechaFin)" :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lFinalMonth')" :disabled="!fechaInicio"
                           readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
@@ -69,13 +69,13 @@
               </v-row>
             </v-col>
             <v-col cols="12" sm="4" align="right">
-              <v-btn @click="searchVacations" color="primary">
+              <v-btn @click="searchVacations" color="primary" :disabled="!fechaInicio || !fechaFin">
                 {{$t('bSearch')}}
               </v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn class="ma-3" @click="confirmExport"
-                      v-bind="attrs" v-on="on" color="primary">
+                      v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
                     {{$t('bExport')}}
                   </v-btn>
                 </template>
@@ -294,6 +294,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
