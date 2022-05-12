@@ -29,7 +29,7 @@
                     <v-text-field
                       class="text-field-class"
                       outlined
-                      v-model="fechaInicio"
+                      :value="fechaIniFormatedDate"
                       :rules="[
                         rules.val.required,
                         rules.val.notAfterCurrentDate,
@@ -46,6 +46,7 @@
                     v-model="fechaInicio"
                     type="month"
                     locale="es-ES"
+                    width="375px"
                     :max="nowDate"
                   >
                   </v-date-picker>
@@ -65,7 +66,7 @@
                     <v-text-field
                       class="text-field-class"
                       outlined
-                      v-model="fechaFin"
+                      :value="fechaFinFormatedDate"
                       :rules="[
                         rules.val.required,
                         rules.val.notAfterCurrentDate,
@@ -80,6 +81,7 @@
                   </template>
                   <v-date-picker
                     @input="modalFechaFin = false"
+                    width="375px"
                     v-model="fechaFin"
                     :min="fechaInicio"
                     :max="nowDate"
@@ -165,7 +167,7 @@
 <script>
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
+
 
 export default {
   data() {
@@ -321,16 +323,16 @@ export default {
     },
 
     formatterDate(value) {
+      if (value==null || value ==='') return null
       let date = new Date(value);
-      let result =
-        (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
+      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
         "/" +
         (date.getMonth() + 1 < 10
           ? "0" + (date.getMonth() + 1)
           : date.getMonth() + 1) +
         "/" +
         date.getFullYear();
-      return result;
+
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)
@@ -340,6 +342,12 @@ export default {
     pageTitle() {
       return this.$route.meta.title;
     },
+    fechaIniFormatedDate(){
+      return this.formatterDate(this.fechaInicio)
+    },
+    fechaFinFormatedDate(){
+      return this.formatterDate(this.fechaFin)
+    }
   },
   mounted() {
     this.getEstadosIAs();
