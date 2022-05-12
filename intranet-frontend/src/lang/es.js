@@ -163,7 +163,7 @@ const messages = {
   lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
   lFilterSigning: 'Para filtrar escriba el tipo, la procedencia o en id de la tarjeta',
   lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
-  lFinalMonth: 'Mes de Finalización',
+  lFinalMonth: 'Mes Finalización',
   lFooterOf: 'de',
   lFrom: 'desde',
   lHolidayDays: 'Días Vacaciones',

@@ -31,7 +31,7 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined class="text-field-class" :value="formatearFechaMes(fechaFin)"
                                     :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline" :placeholder="$t('lRequiredPlaceholder')"
-                                    :label="$t('lFinalMonth')" :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
+                                    :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
                     <v-date-picker @input="modalFechaFin=false" v-model="fechaFin" :min="fechaInicio" :max="nowDate"
@@ -40,10 +40,10 @@
                   </v-menu>
                 </v-col>
                 <!-- Text-field para buscar Unidad de Ejecución -->
-                <v-col cols="12" sm="4">
+                <v-col cols="12" sm="3">
                   <v-text-field
                       class="text-field-class"
-                      outlined :value="selectedUEId.join(', ')" :disabled="!fechaFin" :label="$t('lEU')"
+                      outlined :value="selectedUEId.join(', ')"  :label="$t('lEU')"
                       type="text" append-icon="mdi-magnify" @click="dialogUESelector = true">
                   </v-text-field>
                   <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
@@ -53,7 +53,7 @@
                 </v-col>
                 <v-col cols="12" sm="2">
                   <v-text-field class="text-field-class" outlined :value="selectedProyectoId.join(', ')"
-                                :label="$t('tGestionProyectosProyecto')" :disabled="!fechaFin" type="text" readonly
+                                :label="$t('tGestionProyectosProyecto')"  type="text" readonly
                                 append-icon="search" @click="dialogProyectoSelector = true">
                   </v-text-field>
                   <proyecto-selector :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
@@ -63,7 +63,7 @@
                 <!-- Text-field para buscar Cliente -->
                 <v-col cols="12" sm="2">
                   <v-text-field :value="selectedClienteId.join(', ')"
-                                class="text-field-class" outlined :label="$t('lClient')" :disabled="!fechaFin"
+                                class="text-field-class" outlined :label="$t('lClient')"
                                 type="text" readonly append-icon="mdi-magnify" @click="dialogClienteSelector = true">
                   </v-text-field>
                   <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogClienteSelector"
@@ -74,8 +74,8 @@
             </v-col>
             <v-col class="pb-0" >
               <v-row class="d-flex flex-row justify-end mr-6 mt-4">
-                <v-btn color="primary" @click="getRentabilidadProyectos" class="mr-4">{{ $t('bSearch') }}</v-btn>
-                <v-btn color="primary">{{ $t('bExport') }}</v-btn>
+                <v-btn color="primary" @click="getRentabilidadProyectos" class="mr-4" :disabled="!fechaInicio || !fechaFin">{{ $t('bSearch') }}</v-btn>
+                <v-btn color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t('bExport') }}</v-btn>
               </v-row>
             </v-col>
           </v-row>
@@ -212,13 +212,8 @@ export default {
   },
   methods: {
     formatearFechaMes(date) {
-      if (date) {
-        let fecha = date.toString().split("-")
-        return fecha[1] + "-" + fecha[0]
-      }
-      else {
-        return ""
-      }
+      if (date==null || date ==='') return null
+      return date.split('-').reverse().join('/')
     },
 
     formatterEuro(value) {

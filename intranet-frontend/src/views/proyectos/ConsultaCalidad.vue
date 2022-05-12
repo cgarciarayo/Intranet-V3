@@ -60,9 +60,9 @@
               </empleado-selector>
             </v-col>
             <v-spacer></v-spacer>
-            <v-btn color="primary" class="ma-4"
+            <v-btn color="primary" class="ma-4" :disabled="!fechaInicio || !fechaFin"
                    @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
-            <v-btn
+            <v-btn :disabled="!fechaInicio || !fechaFin"
                 color="primary" class="ma-4">{{ $t('bExport') }}</v-btn>
           </v-row>
         </v-card-title>
