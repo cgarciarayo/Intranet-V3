@@ -11,13 +11,15 @@
               <v-menu class="px-4 ma-4" v-model="modalFechaIni" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaInicio)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                 append-icon="mdi-calendar-month" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
-                <v-date-picker @input="modalFechaIni = false" v-model="fechaInicio" :max="fechaFin" width="350" locale="es-ES" type="month">
-                </v-date-picker>
+                <v-row justify="center">
+                  <v-date-picker @input="modalFechaIni = false" v-model="fechaInicio" :max="fechaFin" max-width="400" locale="es-ES" type="month">
+                  </v-date-picker>
+                </v-row>
               </v-menu>
             </v-col>
             <!-- Fecha final -->
@@ -25,12 +27,12 @@
               <v-menu class="px-4 ma-4" v-model="modalFechaFin" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaFin)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                 append-icon="mdi-calendar-month" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
-                <v-date-picker @input="modalFechaFin = false" v-model="fechaFin" :max="fechaFin" width="350" locale="es-ES" type="month">
+                <v-date-picker @input="modalFechaFin = false" v-model="fechaFin" :min="fechaInicio" width="350" locale="es-ES" type="month">
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -58,7 +60,6 @@
               </empleado-selector>
             </v-col>
             <v-spacer></v-spacer>
-            <!-- Text-field para buscar RT -->
             <v-btn color="primary" class="ma-4"
                    @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
             <v-btn
@@ -187,6 +188,11 @@ export default {
           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
+    },
+
+    parseDate (date) {
+      if (date==null || date ==='') return null
+      return date.split('-').reverse().join('/')
     },
 
     clicked(value) {
