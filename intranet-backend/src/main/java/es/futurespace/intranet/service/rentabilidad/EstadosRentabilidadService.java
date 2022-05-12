@@ -1,12 +1,9 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.Mail;
 import javafx.util.Pair;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -22,12 +19,12 @@ public interface EstadosRentabilidadService {
                                                                                            List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
     Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                                          List<Integer> idsUnits, List<Integer> idsRT,
-                                                                                           List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+                                                                                       List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                       List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
     Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
-                                                                                  List<Integer> idsClientes) throws IntranetException;
+                                                                                 List<Integer> idsClientes) throws IntranetException;
 
     Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
@@ -40,7 +37,7 @@ public interface EstadosRentabilidadService {
 
     void updateRentabilidadActualFinal(Integer idProyecto);
 
-                                ///////////////////////////////// Calidad ////////////////////////////////////
+    ///////////////////////////////// Calidad ////////////////////////////////////
     List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT);
 
     //////////////////////////     EXPORTACIONES A EXCEL    /////////////////////////////////
@@ -64,6 +61,14 @@ public interface EstadosRentabilidadService {
                                        List<Integer> idsProjects, List<Integer> idsRT,
                                        List<String> rtNames, List<String> proNames,
                                        HttpServletResponse response) throws IntranetException;
+
+    ModelAndView getMensualIncomesDistributionExcel(Date fechaInicio,
+                                                    Date fechaFin,
+                                                    List<Integer> idsProjects,
+                                                    List<Integer> idsUnit,
+                                                    List<Integer> idsCostumers,
+                                                    HttpServletResponse response)
+            throws IntranetException;
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

@@ -16,7 +16,8 @@ export const consultasRentabilidadService = {
   exportRentabilidadAdminYDirectorExcel,
   exportRentabilidadRTExcel,
   exportRentabilidadRCExcel,
-  exportCalidadExcel
+  exportCalidadExcel,
+  exportDistribucionMensualIngresos,
 }
 
 function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
@@ -280,6 +281,24 @@ function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, 
       proNames: proNames.toString(),
     },
     responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, idsUnits, idsCliente){
+  return AXIOS({
+    method: 'post',
+    url:'/api/rentabilidad/distribucion/exportarInforme',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsProjects: idsProjects.toString(),
+      idsUnit: idsUnits.toString(),
+      idsCostumers: idsCliente.toString()
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

@@ -1,5 +1,4 @@
 <template>
-
   <div>
     <div class="mt-5 ml-5">
       <h2>{{ this.pageTitle }}</h2>
@@ -15,32 +14,34 @@
           <!-- Poner fecha de inicio -->
           <v-col cols="6" sm="3">
             <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
+              ref="menuMesInicio"
+              v-model="modalFechaIni"
+              :close-on-content-click="false"
+              :return-value.sync="fechaInicio"
+              transition="scale-transition"
+              offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    outlined
-                    class="text-field-class mr-6"
-                    :value="formatearFechaMes(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                  outlined
+                  class="text-field-class mr-6"
+                  :value="formatearFechaMes(fechaInicio)"
+                  :rules="[rules.val.required]"
+                  append-icon="mdi-calendar-month"
+                  :label="$t('lInitialMonth')"
+                  readonly
+                  v-bind="attrs"
+                  v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="nowDate"
-                  type="month"
-                  locale="es-ES"
+                @input="
+                  $refs.menuMesInicio.save(fechaInicio), (modalFechaIni = false)
+                "
+                v-model="fechaInicio"
+                :max="nowDate"
+                type="month"
+                locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -48,34 +49,36 @@
           <!-- Fecha final -->
           <v-col cols="6" sm="3">
             <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
+              ref="menuMesFin"
+              v-model="modalFechaFin"
+              :close-on-content-click="false"
+              :return-value.sync="fechaFin"
+              transition="scale-transition"
+              offset-y
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    outlined
-                    class="text-field-class mr-6"
-                    :value="formatearFechaMes(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                  outlined
+                  class="text-field-class mr-6"
+                  :value="formatearFechaMes(fechaFin)"
+                  :rules="[rules.val.required]"
+                  append-icon="mdi-calendar-month-outline"
+                  :label="$t('lFinalMonth')"
+                  :disabled="!fechaInicio"
+                  readonly
+                  v-bind="attrs"
+                  v-on="on"
                 ></v-text-field>
               </template>
               <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  :max="nowDate"
-                  type="month"
-                  locale="es-ES"
+                @input="
+                  $refs.menuMesFin.save(fechaFin), (modalFechaFin = false)
+                "
+                v-model="fechaFin"
+                :min="fechaInicio"
+                :max="nowDate"
+                type="month"
+                locale="es-ES"
               >
               </v-date-picker>
             </v-menu>
@@ -147,97 +150,95 @@
             >
             </v-text-field>
             <ClientesSelectorWithFrontPagination
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                :singleSelect="false"
-                @cancel="dialogClienteSelector = false"
-                @save="saveClienteSelector"
+              :dialogListaClientes.sync="dialogClienteSelector"
+              :clientSelected.sync="selectedCliente"
+              :singleSelect="false"
+              @cancel="dialogClienteSelector = false"
+              @save="saveClienteSelector"
             />
           </v-col>
         </v-row>
         <v-card-actions>
           <!-- Botones de buscar y exportar-->
           <v-spacer></v-spacer>
-            <v-btn
-                color="primary"
-                :loading="dialogLoadSpinner"
-                class="ma-4 btns-fichajes"
-                @click="getRentabilidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
-
+          <v-btn
+            color="primary"
+            :loading="dialogLoadSpinner"
+            class="ma-4 btns-fichajes"
+            @click="getRentabilidadProyectos"
+            :disabled="!fechaInicio || !fechaFin"
+          >
+            {{ $t("bSearch") }}
+          </v-btn>
+          <v-btn
+            color="primary"
+            class="btns-fichajes"
+            :loading="loadingExcel"
+            @click="confirmExport"
+            :disabled="!fechaInicio || !fechaFin"
+          >
+            {{ $t("bExport") }}
+          </v-btn>
         </v-card-actions>
       </v-card>
       <!--TABLA CON LA DISTRIBUCION MENSUAL DE INGRESOS-->
       <v-container fluid v-if="showDataTableProjects">
-       <v-card>
-         <v-card-title>
+        <v-card>
+          <v-card-title>
             <v-text-field
-                  v-model="search"
-                  append-icon="mdi-magnify"
-                  label="Buscar por nombre o código"
-                  single-line
-                  hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
+              v-model="search"
+              append-icon="mdi-magnify"
+              label="Buscar por nombre o código"
+              single-line
+              hide-details
+            ></v-text-field>
+            <v-spacer></v-spacer>
           </v-card-title>
-        <v-data-table
-                  :headers="headers"
-                  :items="itemsProjects"
-                  item-key="code"
-                  :footer-props="footerProps"
-                  :expanded="expanded"
-                  show-expand
-                  :search="search"
-                  class="elevation-1"
-                  @click:row="clicked"
-              >
-                <template v-slot:expanded-item="{ headers, item }" >
-                  <td :colspan="headers.length">
-                    <v-data-table
-                          :items="listFinal(item.months)"
-                          :headers="headersDatails"
-                          :footer-props="footerPropsDatails"
-                          :hide-default-footer="(item.months.length < 10 ? true : false)"
-                          class="elevation-1 mb-5 mt-5"
-                          :item-class="tableDatails"
-                          >
-
-                      <template v-slot:[`item.progress`]="{ item }">
-                          {{ item.progress +'%' }}
-                      </template>
-                      <template v-slot:[`item.earnings`]="{ item }">
-                          {{ formatterEuro(item.earnings) }}
-                      </template>
-                    </v-data-table>
-                  </td>
-                </template>
-              </v-data-table>
-          </v-card>
+          <v-data-table
+            :headers="headers"
+            :items="itemsProjects"
+            item-key="code"
+            :footer-props="footerProps"
+            :expanded="expanded"
+            show-expand
+            :search="search"
+            class="elevation-1"
+            @click:row="clicked"
+          >
+            <template v-slot:expanded-item="{ headers, item }">
+              <td :colspan="headers.length">
+                <v-data-table
+                  :items="listFinal(item.months)"
+                  :headers="headersDatails"
+                  :footer-props="footerPropsDatails"
+                  :hide-default-footer="item.months.length < 10 ? true : false"
+                  class="elevation-1 mb-5 mt-5"
+                  :item-class="tableDatails"
+                >
+                  <template v-slot:[`item.progress`]="{ item }">
+                    {{ item.progress + "%" }}
+                  </template>
+                  <template v-slot:[`item.earnings`]="{ item }">
+                    {{ formatterEuro(item.earnings) }}
+                  </template>
+                </v-data-table>
+              </td>
+            </template>
+          </v-data-table>
+        </v-card>
       </v-container>
     </div>
   </div>
-
 </template>
 
 <script>
-import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
-import LoadSpinner from "@/components/LoadSpinner"
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
-import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+import validations from "@/mixins/validations";
+import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
+import LoadSpinner from "@/components/LoadSpinner";
+import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import { consultasRentabilidadService } from "../../services/proyectos/consultasRentabilidad.service";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 
 export default {
@@ -246,7 +247,7 @@ export default {
     UnidadesEjecucionSelector,
     proyectoSelector,
     ClientesSelectorWithFrontPagination,
-    LoadSpinner
+    LoadSpinner,
   },
   data() {
     return {
@@ -330,7 +331,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "20%",
-          sortable: false
+          sortable: false,
         },
         {
           text: this.$t("lDevelopmentType"),
@@ -339,7 +340,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "15%",
-          sortable: false
+          sortable: false,
         },
         {
           text: this.$t("lClient"),
@@ -348,7 +349,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
-          sortable: false
+          sortable: false,
         },
         {
           text: this.$t("lStartDate"),
@@ -357,7 +358,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
-          sortable: false
+          sortable: false,
         },
         {
           text: this.$t("lEndDate"),
@@ -366,7 +367,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
-          sortable: false
+          sortable: false,
         },
         {
           text: this.$t("lWarrantyDate"),
@@ -375,7 +376,7 @@ export default {
           sortable: true,
           filterable: true,
           width: "10%",
-          sortable: false
+          sortable: false,
         },
         {
           text: "",
@@ -429,21 +430,22 @@ export default {
     };
   },
   methods: {
-
     formatearFechaMes(date) {
       if (date) {
-        let fecha = date.toString().split("-")
-        return fecha[1] + "/" + fecha[0]
-      }
-      else {
-        return ""
+        let fecha = date.toString().split("-");
+        return fecha[1] + "/" + fecha[0];
+      } else {
+        return "";
       }
     },
 
     formatterEuro(value) {
-     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+      let result = new Intl.NumberFormat("es-ES", {
+        style: "currency",
+        currency: "EUR",
+      });
 
-     return result.format(value)
+      return result.format(value);
     },
 
     getRentabilidadProyectos() {
@@ -561,6 +563,56 @@ export default {
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
           );
+        });
+    },
+
+    confirmExport() {
+
+      if (this.selectedIds.length === 0) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
+        })
+      } else {
+        this.exportConsulta()
+      }
+    },
+
+    exportConsulta() {
+      this.dialogLoadSpinner = true;
+      this.message = this.$t("lProcessingExcel");
+      consultasRentabilidadService
+        .exportDistribucionMensualIngresos(
+          this.fechaInicio + "-01",
+          this.fechaFin + "-31",
+          this.selectedProyectoId,
+          this.selectedUEId,
+          this.selectedClienteId
+        )
+        .then((response) => {
+          this.dialogLoadSpinner = false;
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement("a");
+          link.href = url;
+          link.setAttribute(
+            "download",
+            `DistribucionMensualIngresos${this.fechaInicio}-01-${this.fechaFin}-31.xlsx`
+          );
+          document.body.appendChild(link);
+          link.click();
+        })
+        .catch((error) => {
+          gestionarErrores(
+            error,
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+          );
+          this.dialogLoadSpinner = false;
         });
     },
   },

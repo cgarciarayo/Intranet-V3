@@ -1,4 +1,5 @@
 package es.futurespace.intranet.controller.rentabilidad;
+
 import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -46,15 +47,17 @@ public class RentabilidadController {
         this.ejecucionesService = ejecucionesService;
     }
 
-    /** Consulta Rentabilidad Administracion**/
+    /**
+     * Consulta Rentabilidad Administracion
+     **/
     @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
-                                                                                                         @RequestParam Date fechaFin,
-                                                                                                         @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                         @RequestParam(required = false) List<Integer> idsUnits,
-                                                                                                         @RequestParam(required = false) List<Integer> idsRT,
-                                                                                                         @RequestParam(required = false) List<Integer> idsRC,
-                                                                                                         @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+                                                                                                                @RequestParam Date fechaFin,
+                                                                                                                @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                                @RequestParam(required = false) List<Integer> idsUnits,
+                                                                                                                @RequestParam(required = false) List<Integer> idsRT,
+                                                                                                                @RequestParam(required = false) List<Integer> idsRC,
+                                                                                                                @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -63,19 +66,21 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        try{
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio,fechaFin, idsProjects,
+        try {
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio, fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
-            return new ResponseEntity<>(list,httpStatus);
+            return new ResponseEntity<>(list, httpStatus);
 
-        }catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
 
     }
 
-    /**Consulta para exportar a excel la consulta de rentabilidad admin y director **/
+    /**
+     * Consulta para exportar a excel la consulta de rentabilidad admin y director
+     **/
     @PostMapping(value = "/rentabilidad/proyectos/adminYDirector/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelRentabilidadAdminYDirector(@RequestParam Date fechaInicio,
@@ -85,58 +90,62 @@ public class RentabilidadController {
                                                            @RequestParam List<Integer> idsRT,
                                                            @RequestParam List<Integer> idsRC,
                                                            @RequestParam List<Integer> idsCliente,
-                                                           HttpServletResponse response ){
+                                                           HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        try{
+        try {
             log.info("[{}] {} - Get rent projects excel request query AdminAndDirector", userLogged, RequestMethod.POST);
 
 
             ModelAndView result = estadosRentabilidadService.exportConsultaRentAdminYDirector(fechaInicio, fechaFin, idsProjects, idsUnits,
-                                                                                                idsRT, idsRC, idsCliente, response);
+                    idsRT, idsRC, idsCliente, response);
             return result;
 
-        }catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }
 
-    /**Consulta para exportar a excel la consulta de rentabilidad por RT **/
+    /**
+     * Consulta para exportar a excel la consulta de rentabilidad por RT
+     **/
     @PostMapping(value = "/rentabilidad/proyectos/Rt/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelRentabilidadRt(@RequestParam Date fechaInicio,
-                                                           @RequestParam Date fechaFin,
-                                                           @RequestParam List<Integer> idsProjects,
-                                                           @RequestParam Integer idCiaEmpleado,
-                                                           @RequestParam List<Integer> idsCliente,
-                                                           HttpServletResponse response ){
+                                               @RequestParam Date fechaFin,
+                                               @RequestParam List<Integer> idsProjects,
+                                               @RequestParam Integer idCiaEmpleado,
+                                               @RequestParam List<Integer> idsCliente,
+                                               HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        try{
+        try {
             log.info("[{}] {} - Get rent projects excel request query RT", userLogged, RequestMethod.POST);
 
 
             ModelAndView result = estadosRentabilidadService.exportConsultaRt(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
             return result;
 
-        }catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }
 
-    /**Consulta para exportar a excel la consulta de rentabilidad por RT **/
+    /**
+     * Consulta para exportar a excel la consulta de rentabilidad por RT
+     **/
     @PostMapping(value = "/rentabilidad/proyectos/Rc/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelRentabilidadRc(@RequestParam Date fechaInicio,
@@ -144,28 +153,30 @@ public class RentabilidadController {
                                                @RequestParam List<Integer> idsProjects,
                                                @RequestParam Integer idCiaEmpleado,
                                                @RequestParam List<Integer> idsCliente,
-                                               HttpServletResponse response ){
+                                               HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        try{
+        try {
             log.info("[{}] {} - Get rent projects excel request query RC", userLogged, RequestMethod.POST);
 
 
             ModelAndView result = estadosRentabilidadService.exportConsultaRc(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
             return result;
 
-        }catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }
 
-    /**Consulta para exportar a excel la consulta de calidad proyecto **/
+    /**
+     * Consulta para exportar a excel la consulta de calidad proyecto
+     **/
     @PostMapping(value = "/rentabilidad/proyectos/calidad/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelCalidadProyecto(@RequestParam Date fechaInicio,
@@ -174,62 +185,67 @@ public class RentabilidadController {
                                                 @RequestParam List<Integer> idsRT,
                                                 @RequestParam List<String> rtNames,
                                                 @RequestParam List<String> proNames,
-                                               HttpServletResponse response ){
+                                                HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        try{
+        try {
             log.info("[{}] {} - Get rent projects excel request query Quality", userLogged, RequestMethod.POST);
 
 
             ModelAndView result = estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
             return result;
 
-        }catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }
-    /** Consulta Rentabilidad Director**/
+
+    /**
+     * Consulta Rentabilidad Director
+     **/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
-                                                                                                         @RequestParam Date fechaFin,
-                                                                                                         @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                         @RequestParam(required = false) List<Integer> idsUnits,
-                                                                                                         @RequestParam(required = false) List<Integer> idsRT,
-                                                                                                         @RequestParam(required = false) List<Integer> idsRC,
-                                                                                                         @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+                                                                                                             @RequestParam Date fechaFin,
+                                                                                                             @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                             @RequestParam(required = false) List<Integer> idsUnits,
+                                                                                                             @RequestParam(required = false) List<Integer> idsRT,
+                                                                                                             @RequestParam(required = false) List<Integer> idsRC,
+                                                                                                             @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
-      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-      HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
 
-      if (userLoggedIn == null) {
-        throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-      }
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
 
-      try{
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio,fechaFin, idsProjects,
-                idsUnits, idsRT, idsRC, idsCliente);
-        return new ResponseEntity<>(list,httpStatus);
+        try {
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio, fechaFin, idsProjects,
+                    idsUnits, idsRT, idsRC, idsCliente);
+            return new ResponseEntity<>(list, httpStatus);
 
-      }catch (Exception e){
-        httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-        return new ResponseEntity<>(httpStatus);
-      }
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
 
     }
 
-    /** Consulta Rentabilidad Responsable Comercial**/
+    /**
+     * Consulta Rentabilidad Responsable Comercial
+     **/
     @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
-                                                                                                 @RequestParam Date fechaFin,
-                                                                                                 @RequestParam Integer idCiaEmpleado,
-                                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                 @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException{
+                                                                                                       @RequestParam Date fechaFin,
+                                                                                                       @RequestParam Integer idCiaEmpleado,
+                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -238,22 +254,24 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-            try{
-                Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio,fechaFin, idCiaEmpleado,idsProjects,idsClientes);
-                return new ResponseEntity<>(list,httpStatus);
-            }catch (Exception e){
-                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-                return new ResponseEntity<>(httpStatus);
-            }
+        try {
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+            return new ResponseEntity<>(list, httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
+    }
 
-    /** Consulta Rentabilidad Responsable Técnico**/
+    /**
+     * Consulta Rentabilidad Responsable Técnico
+     **/
     @GetMapping(value = "/rentabilidad/proyectos/rt", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
-                                                                                                @RequestParam Date fechaFin,
-                                                                                                @RequestParam Integer idCiaEmpleado,
-                                                                                                @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException{
+                                                                                                       @RequestParam Date fechaFin,
+                                                                                                       @RequestParam Integer idCiaEmpleado,
+                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -262,10 +280,10 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        try{
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio,fechaFin, idCiaEmpleado,idsProjects,idsClientes);
-            return new ResponseEntity<>(list,httpStatus);
-        }catch (Exception e){
+        try {
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+            return new ResponseEntity<>(list, httpStatus);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
@@ -275,68 +293,62 @@ public class RentabilidadController {
 
     /**
      * Método que devuelve los datos de jecución de un proyecto
+     *
      * @param idProyecto id del proyecto
      */
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             EjecucionesProyectoDTO result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
             return ResponseEntity.ok()
                     .body(result);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * Método que guarda los datos de ejecución de un proyecto
+     *
      * @param ejecucionesProyectoDTO datos de ejecución a guardar
-     * @param valorOferta valor de oferta del proyecto
+     * @param valorOferta            valor de oferta del proyecto
      */
     @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - Post ejecuciones", userLogin, RequestMethod.POST);
             checkCurrentUser(userLogin);
             rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO, valorOferta);
             return ResponseEntity.ok()
                     .body(1);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
@@ -346,29 +358,25 @@ public class RentabilidadController {
      */
     @GetMapping(value = "/rentabilidad/costePuestos",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CostePuestosDTO> getCostePuestos(){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<CostePuestosDTO> getCostePuestos() {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - Get Coste Puestos", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             CostePuestosDTO result = ejecucionesService.getCostePuestos();
             return ResponseEntity.ok()
                     .body(result);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
@@ -377,48 +385,46 @@ public class RentabilidadController {
 
     /**
      * Método que devuelve los estados de rentabilidad de un proyecto
+     *
      * @param idProyecto id del proyecto
      */
     @GetMapping(value = "/rentabilidad/estadosRentabilidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - Get ejecuciones", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             EstadoRentabilidadDTO result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
             return ResponseEntity.ok()
                     .body(result);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * Método que guarda los estados de rentabilidad de un proyecto
+     *
      * @param estadoRentabilidadDTO estados de rentabilidad a guardar
      */
     @PostMapping(value = "/rentabilidad/saveEstadosRentabilidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - Put estados rentabilidad", userLogin, RequestMethod.PUT);
             checkCurrentUser(userLogin);
             rentabilidadService.saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(estadoRentabilidadDTO.getIdProyecto(),
@@ -426,19 +432,15 @@ public class RentabilidadController {
                     estadoRentabilidadDTO.getRentabilidadMinimaObjetivo());
             return ResponseEntity.ok()
                     .body(1);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
@@ -446,6 +448,7 @@ public class RentabilidadController {
 
     /**
      * Método que checkea que el usuario está loggeado
+     *
      * @param userLogin usuario loggeado
      */
     private void checkCurrentUser(String userLogin) throws IntranetException {
@@ -457,7 +460,7 @@ public class RentabilidadController {
     ////////////////////////// DISTRIBUCION MENSUAL DE INGRESOS ///////////////////////
 
     /**
-     Método para la consulta de Rentabilidad - distribución de mensual de ingresos
+     * Método para la consulta de Rentabilidad - distribución de mensual de ingresos
      **/
     @GetMapping(value = "/rentabilidad/distribucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -465,7 +468,7 @@ public class RentabilidadController {
                                                                                 @RequestParam Date fechaFin,
                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                 @RequestParam(required = false) List<Integer> idsUnit,
-                                                                                @RequestParam(required = false) List<Integer> idsCostumers ) throws IntranetException{
+                                                                                @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -474,20 +477,56 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        try{
-            List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio,fechaFin,idsProjects,idsUnit,idsCostumers);
-            return new ResponseEntity<>(results,httpStatus);
-        }
-
-        catch (Exception e){
+        try {
+            List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+            return new ResponseEntity<>(results, httpStatus);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
 
     }
 
-                                ////////////////////////// CALIDAD ///////////////////////
-    /**Método para la consulta calidad  **/
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de la consulta de Rentabilidad - distribución de mensual de ingresos
+     *
+     * @param fechaInicio  fecha de inicio de la consulta
+     * @param fechaFin     fecha de fin de la consulta
+     * @param idsProjects  ids de los proyectos sobre los que se quiere hacer la consulta
+     * @param idsUnit      ids de las unidades de ejecución sobre las que se quiere hacer la consulta
+     * @param idsCostumers ids de los clientes sobre las que se quiere hacer la consulta
+     * @param response     El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/rentabilidad/distribucion/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getAllDistributionExcel(@RequestParam Date fechaInicio,
+                                                @RequestParam Date fechaFin,
+                                                @RequestParam(required = false) List<Integer> idsProjects,
+                                                @RequestParam(required = false) List<Integer> idsUnit,
+                                                @RequestParam(required = false) List<Integer> idsCostumers,
+                                                HttpServletResponse response) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try {
+            log.info("[{}] {} - Get rent mensual incomes distribution excel request query", userLoggedIn, RequestMethod.POST);
+
+            return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    ////////////////////////// CALIDAD ///////////////////////
+
+    /**
+     * Método para la consulta calidad
+     **/
     @GetMapping(value = "/rentabilidad/calidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CalidadDTO>> getCalidad(@RequestParam Date fechaInicio,
@@ -501,12 +540,10 @@ public class RentabilidadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        try{
-            List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio,fechaFin,idsProjects,idsRT);
-            return new ResponseEntity<>(results,httpStatus);
-        }
-
-        catch (Exception e){
+        try {
+            List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
+            return new ResponseEntity<>(results, httpStatus);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
@@ -522,18 +559,18 @@ public class RentabilidadController {
      */
     @GetMapping(value = "/batchIntegracionIAsRentabilidad")
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
-                                           @RequestParam String fechaFinRango,
-                                           @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+                                        @RequestParam String fechaFinRango,
+                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - integrarIAsRentabilidad", userLoggedIn, RequestMethod.GET);
-        ejecucionesService.integrarIAsRentabilidad(fechaInicioRango,fechaFinRango,idsProyecto);
+        ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
     }
 
     /**
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void getProyectosHijosToUpdateProyectoPadre(){
+    public void getProyectosHijosToUpdateProyectoPadre() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProyectosHijosToUpdateProyectoPadre", userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
