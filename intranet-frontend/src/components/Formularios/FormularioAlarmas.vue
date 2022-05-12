@@ -52,14 +52,14 @@
                 <v-col cols="12" md="4">
                   <v-menu class="px-4 ma-4" v-model="modalDate"
                           ref="fechaInicio" :close-on-content-click="false"
-                          transition="scale-transition" offset-y max-width="290px" min-width="auto">
+                          transition="scale-transition" offset-y min-width="auto">
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
                                     class="text-field-class" append-icon="mdi-calendar"
-                                    :value="editedAlarm.fechaInicio"  :placeholder="$t('lRequiredPlaceholder')"
+                                    :value="parseDate(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
                                     readonly :label="$t('lStartDate')"
                                     :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
-                                    v-bind="attrs" v-on="on" @blur="editedAlarm.fechaInicio = parseDate(editedAlarm.fechaInicio)">
+                                    v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
                     <v-date-picker v-model="editedAlarm.fechaInicio"
@@ -328,7 +328,7 @@ export default {
     parseDate (date) {
       if (!date) return null
       const [day,month,year] = date.split('-')
-      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+      return `${year}/${month.padStart(2, '0')}/${day.padStart(2, '0')}`
     },
     savePeriodicAlarm(){
       this.editedAlarm.plantilla = this.plantillaPeriodic
