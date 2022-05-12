@@ -13,7 +13,7 @@
                 <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
                         :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                    <v-text-field class="text-field-class" outlined :value="parseDate(fechaInicio)"
                                   :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                   append-icon="mdi-calendar-month" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
@@ -28,7 +28,7 @@
                 <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
                         :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                    <v-text-field class="text-field-class" outlined :value="parseDate(fechaFin)"
                                   :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                   append-icon="mdi-calendar-month" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
@@ -54,12 +54,13 @@
               </v-col>
             </v-row>
             <!-- Botones de buscar y exportar-->
-            <v-btn class=" mb-4" right @click="searchHorasTotales" color="primary">
+            <v-btn class=" mb-4" right @click="searchHorasTotales" color="primary" :disabled="!fechaInicio || !fechaFin">
               {{$t('bSearch')}}
             </v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn class=" mb-4 ml-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
+                <v-btn class=" mb-4 ml-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
+                       :disabled="!fechaInicio || !fechaFin">
                   {{$t('bExport')}}
                 </v-btn>
               </template>
@@ -231,6 +232,11 @@ export default {
     }
   },
   methods: {
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */

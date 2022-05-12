@@ -13,7 +13,7 @@
                 <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
                         :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field class="text-field-class" outlined v-model="fechaInicio"
+                    <v-text-field class="text-field-class" outlined :value="parseDate(fechaInicio)"
                                   :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                   append-icon="mdi-event" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
@@ -28,7 +28,7 @@
                 <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
                         :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field class="text-field-class" outlined v-model="fechaFin"
+                    <v-text-field class="text-field-class" outlined :value="parseDate(fechaFin)"
                                   :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                   append-icon="mdi-event" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
                     </v-text-field>
@@ -145,6 +145,12 @@ export default {
     }
   },
   methods: {
+
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
