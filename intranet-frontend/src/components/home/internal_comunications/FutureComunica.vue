@@ -1,17 +1,20 @@
 <template>
-  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="1" tile :loading="this.communications.length === 0" color="background3">
+  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="0" tile color="background3">
     <v-row>
       <h2 class="pl-10 py-3 mx-5" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2></v-row>
     <v-row>
       <p class="pl-10 mx-5"> {{ $t('tFutureBreakNews')}} </p>
     </v-row>
-    <!--<v-row justify="center" class="pl-15 pr-15">
+    <v-row justify="center" class="pl-15 pr-15">
       <v-tabs class="rounded-lg">
         <v-tab v-for="item in menuComunications" :key="item.title" class="px-6 mx-26">
-          {{item.title}}
+          <v-chip color="primary">
+            {{item.title}}
+          </v-chip>
+
         </v-tab>
         <v-spacer></v-spacer>
-        <v-menu offset-y bottom>
+        <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true" >
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
               <v-icon>mdi-dots-vertical</v-icon>
@@ -25,12 +28,12 @@
           </v-list>
         </v-menu>
       </v-tabs>
-    </v-row> -->
+    </v-row>
 
     <v-row justify="center" class="pl-15 pr-15 my-5">
-      <v-card  color="background2" max-width="auto" max-height="auto" class="rounded-lg">
+      <v-card  color="background3" max-width="auto" max-height="auto" class="rounded-lg" elevation="0">
         <v-img :src="communications.img" :aspect-ratio="27/9"/>
-        <v-card class="my-0 py-0 pl-0" color="background2">
+        <v-card class="my-0 py-0 pl-0" color="background3" elevation="0">
           <v-breadcrumbs divider="." class="pl-0 py-2">
             <v-breadcrumbs-item>
               <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
@@ -51,10 +54,10 @@
       <v-col cols="12" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
         <v-hover v-slot:default="{ hover }">
           <v-col class="mb-6">
-            <v-card  color="background2"  :elevation="hover ? 9 : 3"
+            <v-card  color="background3"  :elevation="hover ? 9 : 0"
               max-width="auto" max-height="auto"  class="rounded-lg">
               <v-img :src="key.img" :aspect-ratio="16/9"/>
-              <v-card class="my-0 py-0 pl-0" color="background2">
+              <v-card class="my-0 py-0 pl-0" color="background3" elevation="2">
                 <v-breadcrumbs class="pl-0 px-0 py-2">
                   <v-breadcrumbs-item class="px-2">
                     <v-icon>mdi-calendar-month-outline</v-icon>
@@ -84,6 +87,7 @@ export default {
   data () {
     return {
       communications: [],
+      menuSelected:false,
       communicationsSubmenu:[],
       menuComunications:[
         {title:'INICIO'},
