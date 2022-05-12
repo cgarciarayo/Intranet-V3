@@ -299,6 +299,7 @@ function exportDistribucionMensualIngresos(fechaInicio, fechaFin, idsProjects, i
       idsUnit: idsUnits.toString(),
       idsCostumers: idsCliente.toString()
     },
+    responseType: 'blob',
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
