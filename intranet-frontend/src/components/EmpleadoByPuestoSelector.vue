@@ -6,26 +6,25 @@
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
-      <v-card>
-        <v-card-title class="mt-5 pl-5" v-if=this.pageTitle>
+      <v-card class="pa-5">
+        <v-card-title v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
         </v-card-title>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-card-title>
-        <!-- Tabla -->
-        <v-container>
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilter')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-data-table
               v-model="selectedEmpleado"
               :headers="headers"
@@ -44,7 +43,7 @@
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
             </template>
           </v-data-table>
-        </v-container>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -59,7 +58,6 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
