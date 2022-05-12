@@ -12,12 +12,16 @@
 
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
+
+          <v-row class="d-flex flex-row justify-space-between">
+            <v-col cols="12" md="6" lg="7">
             <!-- Fecha inicio -->
+              <v-row>
             <v-col
-              cols="6"
-              md="2">
+              cols="12"
+              sm="6"
+              md="6"
+              lg="2">
               <v-menu
                   class="px-4 ma-4"
                   v-model="modalInit"
@@ -53,8 +57,10 @@
 
             <!-- Fecha fin -->
             <v-col
-                cols="6"
-                md="2">
+                cols="12"
+                sm="6"
+                md="6"
+                lg="2">
               <v-menu
                   v-model="modalFin"
                   :close-on-content-click="false"
@@ -93,7 +99,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                md="6"
+                lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -122,7 +129,8 @@
             <v-col
                 cols="12"
                 sm="6"
-                md="3">
+                md="6"
+                lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -149,8 +157,10 @@
               </empleado-selector>
             </v-col>
             <v-col
-                cols="6"
-                md="2">
+                cols="12"
+                sm="6"
+                md="6"
+                lg="2">
               <v-autocomplete
                   outlined
                   class="text-field-class"
@@ -163,36 +173,46 @@
               >
               </v-autocomplete>
             </v-col>
+              </v-row>
+            </v-col>
+
+            <v-row class="d-flex flex-row justify-end">
+            <v-col >
+              <v-row class="d-flex flex-row justify-end">
+
+                <!-- Botones de buscar y exportar-->
+                <v-btn
+                    class=" ma-3"
+                    right
+                    @click="searchVacations"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{$t('bSearch')}}</v-btn>
+
+                <v-tooltip top>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                        class=" ma-3 mr-4"
+                        right
+                        :loading="dialogLoadSpinner"
+                        @click="confirmExport"
+                        v-bind="attrs"
+                        v-on="on"
+                        color="primary"
+                        :disabled="!fechaFin || !fechaInicio"
+                    >{{$t('bExport')}}</v-btn>
+                  </template>
+                  <span>{{$t('ttExcelExport')}}</span>
+                </v-tooltip>
+              </v-row>
+            </v-col>
+            </v-row>
+
+
           </v-row>
 
-        </v-card-title>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class=" ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class=" ma-3"
-                  right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-        </v-card-actions>
+
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>
