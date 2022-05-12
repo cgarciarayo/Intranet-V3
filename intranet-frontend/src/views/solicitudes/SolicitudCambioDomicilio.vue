@@ -165,7 +165,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              v-model="editedProvisonal.fechaInicio"
+                              :value="calendarIniDateFormated"
                               :rules="[rules.validations.required]"
                               append-icon="mdi-calendar-month"
                               :label="$t('lStartDate')"
@@ -200,7 +200,7 @@
                             <v-text-field
                                 outlined
                                 class="text-field-class"
-                                v-model="editedProvisonal.fechaFin"
+                                :value="calendarEndDateFormated"
                                 append-icon="mdi-calendar-month"
                                 :label="$t('lEndDate')"
                                 :disabled="!editedProvisonal.fechaInicio"
@@ -288,7 +288,6 @@
 import validations from "@/mixins/validations";
 import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos.js";
 import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
 
 const DOMICILIO_HABITUAL = 0
@@ -351,8 +350,8 @@ export default {
         localidad: null,
         idProvincia: null,
         idPais: null,
-        fechaInicio: null,
-        fechaFin: null,
+        fechaInicio: "",
+        fechaFin: "",
         idTipoDomicilio: null,
       },
       domProvisional: {
@@ -474,13 +473,26 @@ export default {
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
               })
         }
-    }
+    },
+    parseDate (date) {
+      if (date == null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
+
+
   },
 
   computed: {
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
+    calendarIniDateFormated(){
+      return this.parseDate(this.editedProvisonal.fechaInicio)
+    },
+    calendarEndDateFormated(){
+      return this.parseDate(this.editedProvisonal.fechaFin)
+    },
   },
 
   mounted () {
