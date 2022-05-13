@@ -4,7 +4,6 @@ import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTLoginFilter;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,25 +66,15 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
       // configure the ldap authentication
-//      auth
-//        .ldapAuthentication()
-//        .contextSource()
-//        .url(ldapUrl + "/" + ldapBaseDN)
-//        .managerDn(ldapManagerDN)
-//        .managerPassword(ldapManagerPass)
-//        .and()
-//        .userSearchFilter(userSearchFilter)
-//        .userDetailsContextMapper(intranetUserDetailsMapper);
-
-      String encodedPassword =
-              new BCryptPasswordEncoder().encode("root");
-
       auth
-              .inMemoryAuthentication()
-              .withUser("restyling")
-              .password(encodedPassword )
-              .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
-
+        .ldapAuthentication()
+        .contextSource()
+        .url(ldapUrl + "/" + ldapBaseDN)
+        .managerDn(ldapManagerDN)
+        .managerPassword(ldapManagerPass)
+        .and()
+        .userSearchFilter(userSearchFilter)
+        .userDetailsContextMapper(intranetUserDetailsMapper);
 
 //
 //                auth
