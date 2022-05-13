@@ -30,7 +30,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      v-model="fechaInicio"
+                      :value="fechaInicioFormatted"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -43,7 +43,7 @@
                     @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -67,7 +67,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      v-model="fechaFin"
+                      :value="fechaFinFormatted"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -81,7 +81,7 @@
                     @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -524,11 +524,30 @@ export default {
           this.esRT=true
         }
       }
-    }
+    },
+    formatterDate(value) {
+      if (value==null || value ==='') return null
+      let date = new Date(value);
+      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
+          "/" +
+          (date.getMonth() + 1 < 10
+              ? "0" + (date.getMonth() + 1)
+              : date.getMonth() + 1) +
+          "/" +
+          date.getFullYear();
+
+    },
+
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
+    },
+    fechaInicioFormatted(){
+      return this.formatterDate(this.fechaInicio)
+    },
+    fechaFinFormatted(){
+      return this.formatterDate(this.fechaFin)
     },
     headersFinal() {
       let header = []
