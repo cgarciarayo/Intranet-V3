@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -8,7 +9,10 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +20,7 @@ import java.util.Map;
 public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
 
     @Override
-    protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+    protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws ParseException {
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
@@ -127,87 +131,100 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             Cell cellCFGarant = row.createCell(iColumn);
             cellCFGarant.setCellValue("Fecha Garantía");
             cellCFGarant.setCellStyle(headerCellStyle);
+            // Mes
+            iColumn++;
+            Cell cellCMes = row.createCell(iColumn);
+            cellCMes.setCellValue("Mes");
+            cellCMes.setCellStyle(headerCellStyle);
+            // Grado de Avance
+            iColumn++;
+            Cell cellCAvance = row.createCell(iColumn);
+            cellCAvance.setCellValue("Grado de Avance");
+            cellCAvance.setCellStyle(headerCellStyle);
+            // Ingresos
+            iColumn++;
+            Cell cellCIngresos = row.createCell(iColumn);
+            cellCIngresos.setCellValue("Ingresos");
+            cellCIngresos.setCellStyle(headerCellStyle);
 
             // Datos
-            iRow++;
             int i = 0;
             do {
+                DistribucionRentabilidadDTO distribucionRentabilidadDTO = distribucionRentabilidadDTOList.get(i);
+
+                iRow++;
                 row = sheet.createRow(iRow);
                 // Cód. Proyecto
                 iColumn = 0;
                 Cell cellIdProyecto = row.createCell(iColumn);
-                cellIdProyecto.setCellValue(distribucionRentabilidadDTOList.get(i).getCode().toString());
+                cellIdProyecto.setCellValue(distribucionRentabilidadDTO.getCode().toString());
                 // Nombre Proyecto
                 iColumn++;
                 Cell cellProyecto = row.createCell(iColumn);
-                cellProyecto.setCellValue(distribucionRentabilidadDTOList.get(i).getName());
+                cellProyecto.setCellValue(distribucionRentabilidadDTO.getName());
                 // Unidad de Ejecución
                 iColumn++;
                 Cell cellUnidadEjecucion = row.createCell(iColumn);
-                cellUnidadEjecucion.setCellValue(distribucionRentabilidadDTOList.get(i).getUnitExecution());
+                cellUnidadEjecucion.setCellValue(distribucionRentabilidadDTO.getUnitExecution());
                 // Tipo de desarrollo
                 iColumn++;
                 Cell cellDesarrollo = row.createCell(iColumn);
-                cellDesarrollo.setCellValue(distribucionRentabilidadDTOList.get(i).getDevelopmentType());
+                cellDesarrollo.setCellValue(distribucionRentabilidadDTO.getDevelopmentType());
                 // Cliente
                 iColumn++;
                 Cell cellCliente = row.createCell(iColumn);
-                cellCliente.setCellValue(distribucionRentabilidadDTOList.get(i).getClient());
+                cellCliente.setCellValue(distribucionRentabilidadDTO.getClient());
                 // Fecha Inicio
                 iColumn++;
                 Cell cellFIni = row.createCell(iColumn);
-                cellFIni.setCellValue(distribucionRentabilidadDTOList.get(i).getFechaInicio());
+                cellFIni.setCellValue(distribucionRentabilidadDTO.getFechaInicio());
                 // Fecha Fin
                 iColumn++;
                 Cell cellFFin = row.createCell(iColumn);
-                cellFFin.setCellValue(distribucionRentabilidadDTOList.get(i).getFechaFin());
+                cellFFin.setCellValue(distribucionRentabilidadDTO.getFechaFin());
                 // Fecha Garantía
                 iColumn++;
                 Cell cellFGarant = row.createCell(iColumn);
-                cellFGarant.setCellValue(distribucionRentabilidadDTOList.get(i).getFechaGarantia());
-                // Cabeceras
-                iRow++;
-                row = sheet.createRow(iRow);
-                // Mes
-                iColumn = 0;
-                Cell cellCMes = row.createCell(iColumn);
-                cellCMes.setCellValue("Mes");
-                cellCMes.setCellStyle(headerCellStyle);
-                // Grado de Avance
-                iColumn++;
-                Cell cellCAvance = row.createCell(iColumn);
-                cellCAvance.setCellValue("Grado de Avance");
-                cellCAvance.setCellStyle(headerCellStyle);
-                // Ingresos
-                iColumn++;
-                Cell cellCIngresos = row.createCell(iColumn);
-                cellCIngresos.setCellValue("Ingresos");
-                cellCIngresos.setCellStyle(headerCellStyle);
-                // Datos
-                iRow++;
+                cellFGarant.setCellValue(distribucionRentabilidadDTO.getFechaGarantia());
+
+                List<MesEjecucionDTO> meses = distribucionRentabilidadDTO.getMonths();
+                Collections.sort(meses, Comparator.comparing((MesEjecucionDTO mesEjecucionDTO) -> {
+                    try {
+                        return mesEjecucionDTO.getFecha();
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+                    return null;
+                }));
                 int j = 0;
                 do {
-                    if ((null != distribucionRentabilidadDTOList.get(i).getMonths().get(j).getProgress()) || (null != distribucionRentabilidadDTOList.get(i).getMonths().get(j).getEarnings())) {
-                        row = sheet.createRow(iRow);
-                        // Mes
-                        Cell cellMes = row.createCell(0);
-                        cellMes.setCellValue(distribucionRentabilidadDTOList.get(i).getMonths().get(j).getMonth());
-                        // Grado de Avance
-                        Cell cellAvance = row.createCell(1);
-                        if (null != distribucionRentabilidadDTOList.get(i).getMonths().get(j).getProgress()) {
-                            cellAvance.setCellValue(distribucionRentabilidadDTOList.get(i).getMonths().get(j).getProgress());
-                        }
-                        // Ingresos
-                        Cell cellIngresos = row.createCell(2);
-                        if (null != distribucionRentabilidadDTOList.get(i).getMonths().get(j).getEarnings()) {
-                            cellIngresos.setCellValue(distribucionRentabilidadDTOList.get(i).getMonths().get(j).getEarnings());
+                    MesEjecucionDTO mes = meses.get(j);
+                    if ((null != mes.getProgress()) || (null != mes.getEarnings())) {
+                        if (mes.getMonth().equals(meses.get(j + 1).getMonth())) {
+                            // Mes
+                            iColumn++;
+                            Cell cellMes = row.createCell(iColumn);
+                            cellMes.setCellValue(mes.getMonth());
+                            // Grado de Avance
+                            iColumn++;
+                            Cell cellAvance = row.createCell(iColumn);
+                            if (null != mes.getProgress()) {
+                                cellAvance.setCellValue(mes.getProgress() + "%");
+                            } else {
+                                cellAvance.setCellValue(meses.get(j + 1).getProgress() + "%");
+                            }
+                            // Ingresos
+                            iColumn++;
+                            Cell cellIngresos = row.createCell(iColumn);
+                            if (null != mes.getEarnings()) {
+                                cellIngresos.setCellValue(mes.getEarnings() + " €");
+                            } else {
+                                cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
+                            }
                         }
                     }
-                    iRow++;
                     j++;
-                } while (j < distribucionRentabilidadDTOList.get(i).getMonths().size());
-
-                iRow = iRow + 2;
+                } while (j < meses.size() - 1);
                 i++;
             } while (i < distribucionRentabilidadDTOList.size());
         }
