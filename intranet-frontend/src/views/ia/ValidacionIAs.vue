@@ -21,7 +21,8 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaInicio"
+
+                      :value="fechaInicioFormatted"
                       :label="$t('tImputationDate')"
                       append-icon="mdi-calendar"
                       readonly
@@ -356,11 +357,20 @@ export default{
       let imputacionProyecto = Object(imputacion).imputacionProyecto
       let imputacionPeriodo = Object(imputacionProyecto).periodoImputacion
       return id + " - " + imputacionPeriodo.nombre + " " + imputacionPeriodo.primerApellido
-    }
+    },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
+
   },
   computed: {
     pageTitle () {
       return this.$route.meta.title;
+    },
+    fechaInicioFormatted(){
+      return this.parseDate(this.fechaInicio)
     }
   },
   mounted() {

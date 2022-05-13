@@ -31,7 +31,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
-                    v-model="fechaInicio"
+                    :value="fechaInicioFormatted"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -66,7 +66,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
-                    v-model="fechaFin"
+                    :value="fechaFinFormatted"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -677,6 +677,12 @@ export default {
           });
       }
     },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
+
   },
 
   computed: {
@@ -686,6 +692,13 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
+    fechaInicioFormatted(){
+      return this.parseDate(this.fechaInicio)
+    },
+    fechaFinFormatted(){
+      return this.parseDate(this.fechaFin)
+    },
+
 
     headersFinal() {
       let header = [];

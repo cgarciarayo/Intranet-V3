@@ -257,7 +257,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              v-model="proyectoDTO.proyecto.fechaInicio"
+                              :value="fechaIniProyectoFormatted"
                               :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -295,7 +295,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              v-model="proyectoDTO.proyecto.fechaFin"
+                              :value="fechaFinProyectoFormatted"
                               :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -332,7 +332,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              v-model="proyectoDTO.proyecto.fechaGarantia"
+                              :value="fechaGarantiaProyectoFormatted"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -1760,6 +1760,11 @@ export default {
         this.now=[this.year, this.month, this.day].join('-')
 
     },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
 
 
   },
@@ -1767,6 +1772,15 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    fechaIniProyectoFormatted(){
+      return this.parseDate(this.proyectoDTO.proyecto.fechaInicio)
+    },
+    fechaFinProyectoFormatted(){
+      return this.parseDate(this.proyectoDTO.proyecto.fechaFin)
+    },
+    fechaGarantiaProyectoFormatted(){
+      return this.parseDate(this.proyectoDTO.proyecto.fechaGarantia)
+    }
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
