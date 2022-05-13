@@ -143,7 +143,7 @@
             <v-btn
                 color="primary"
                 class="btns-fichajes"
-                :loading="loadingExcel"
+                :loading="dialogLoadSpinner"
                 :disabled="!fechaInicio || !fechaFin"
                 @click="confirmExport"
             >
@@ -347,8 +347,8 @@ export default {
     },
 
     exportConsulta(){
-      this.loading = true
-        this.message = this.$t("lSearching");
+      this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel");
         
         consultasRentabilidadService.exportCalidadExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
           .then((response) => {
@@ -358,6 +358,7 @@ export default {
             link.setAttribute("download", `Calidad Proyecto ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             console.log(error)
