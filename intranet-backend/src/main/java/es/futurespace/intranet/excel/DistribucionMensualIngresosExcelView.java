@@ -139,12 +139,12 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             // Grado de Avance
             iColumn++;
             Cell cellCAvance = row.createCell(iColumn);
-            cellCAvance.setCellValue("Grado de Avance");
+            cellCAvance.setCellValue("Grado de Avance (%)");
             cellCAvance.setCellStyle(headerCellStyle);
             // Ingresos
             iColumn++;
             Cell cellCIngresos = row.createCell(iColumn);
-            cellCIngresos.setCellValue("Ingresos");
+            cellCIngresos.setCellValue("Ingresos (€)");
             cellCIngresos.setCellStyle(headerCellStyle);
 
             // Datos
@@ -209,17 +209,17 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                             iColumn++;
                             Cell cellAvance = row.createCell(iColumn);
                             if (null != mes.getProgress()) {
-                                cellAvance.setCellValue(mes.getProgress() + "%");
+                                cellAvance.setCellValue(mes.getProgress() + "");
                             } else {
-                                cellAvance.setCellValue(meses.get(j + 1).getProgress() + "%");
+                                cellAvance.setCellValue(meses.get(j + 1).getProgress() + "");
                             }
                             // Ingresos
                             iColumn++;
                             Cell cellIngresos = row.createCell(iColumn);
                             if (null != mes.getEarnings()) {
-                                cellIngresos.setCellValue(mes.getEarnings() + " €");
+                                cellIngresos.setCellValue(mes.getEarnings() + "");
                             } else {
-                                cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
+                                cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + "");
                             }
                         }
                     }
