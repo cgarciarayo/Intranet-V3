@@ -36,12 +36,12 @@
         <v-card class="my-0 py-0 pl-0" color="background3" elevation="0">
           <v-breadcrumbs divider="." class="pl-0 py-2">
             <v-breadcrumbs-item>
-              <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
-              <v-text class="pl-1">{{ communications.date.split('-').reverse().join('-') }}</v-text>
+              <v-icon class="pl-3" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+              <v-text class="pl-1" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date.split('-').reverse().join('-') }}</v-text>
             </v-breadcrumbs-item>
             <v-breadcrumbs-item class="px-2" :href="communications.link" target="_blank">
-              <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
-              <v-text class="pl-1">{{ communications.author }}</v-text>
+              <v-icon  :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+              <v-text  :class="{autor__dark: isDark, autor__light: !isDark}" class="pl-1">{{ communications.author }}</v-text>
               </v-breadcrumbs-item>
           </v-breadcrumbs>
           <h3 class="px-5 py-0">{{ communications.title }}</h3>
@@ -60,12 +60,12 @@
               <v-card class="my-0 py-0 pl-0" color="background3" elevation="2">
                 <v-breadcrumbs class="pl-0 px-0 py-2">
                   <v-breadcrumbs-item class="px-2">
-                    <v-icon>mdi-calendar-month-outline</v-icon>
-                    <v-card-subtitle class="pa-0 ma-0">{{ key.date.split('-').reverse().join('-') }}</v-card-subtitle>
+                    <v-icon :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+                    <v-text class="pa-0 ml-2" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date.split('-').reverse().join('-') }}</v-text>
                   </v-breadcrumbs-item>
                   <v-breadcrumbs-item class="px-2" target="_blank" :href="key.link">
-                    <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
-                    <v-text :class="{link__dark: isDark, link__light: !isDark}">{{ key.author }}</v-text>
+                    <v-icon :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+                    <v-text class="ml-2"  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</v-text>
                   </v-breadcrumbs-item>
                 </v-breadcrumbs>
                 <h3 class="px-2 py-0">{{ key.title }}</h3>
@@ -121,17 +121,4 @@ export default {
 }
 </script>
 <style lang="scss">
-.card-title {
-  min-height: 56px;
-}
-.card {
-  border-radius:5px;
-}
-.link__dark{
-  color: white;
-}
-.link__light{
-  color: #024482;
-}
-
 </style>

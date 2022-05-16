@@ -21,6 +21,7 @@
       </v-col>
     </v-row>
     <future-space-tools></future-space-tools>
+    <ferias-eventos></ferias-eventos>
   </div>
 </template>
 
@@ -32,6 +33,7 @@ import moreAboutUs from '@/components/home/public_comunications/MoreAboutUs.vue'
 import miEspacio from "@/components/home/internal_comunications/MiEspacio"
 import FutureBenefits from "@/components/home/internal_comunications/FutureBenefits"
 import formacionOnline from "@/components/home/internal_comunications/FormacionOnline.vue"
+import FeriasEventos from "../../components/home/internal_comunications/FeriasEventos";
 
 
 export default {
@@ -44,7 +46,9 @@ export default {
     moreAboutUs,
     miEspacio,
     FutureBenefits,
-    formacionOnline
+    formacionOnline,
+    FeriasEventos
+
   },
 }
 </script>

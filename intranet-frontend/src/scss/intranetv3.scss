@@ -104,7 +104,7 @@ h3 {
     font-weight: 600;
 }
 h4{
-  font-size: 18px !important;
+  font-size: 12px !important;
   font-weight: 600;
 }
 
@@ -708,6 +708,21 @@ status*/
 
 .calendar{
   overflow-x: visible;
+}
+
+//Home
+
+.link__dark{
+  color: white !important;
+}
+.link__light{
+  color: #C4C4C4 !important;
+}
+.autor__dark{
+  color: white !important;
+}
+.autor__light{
+  color: $primaryColor !important;
 }
 
 

@@ -983,6 +983,10 @@ const messages = {
             'Viajes, deporte, gastronomía, hogar y un sin fin de oportunidades conlas mejores marcas. ¿A qué estás esperando?',
         button:'¡Entrar ahora!',
         urlCB:'futurespace.benefitsatwork.es'
+      },
+      FeriasEventos:{
+        title:'Ferias y Eventos',
+        subtitle: 'Estate a la última de todas las ferias, eventos y congresos a los que asistimos. ¡A qué estás esperando!'
       }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======

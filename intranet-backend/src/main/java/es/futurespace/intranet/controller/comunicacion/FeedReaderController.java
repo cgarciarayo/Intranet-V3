@@ -45,7 +45,7 @@ public class FeedReaderController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RssPosts>> getPublicBlogPosts() {
         try {
-            return new ResponseEntity<>(feedReaderService.read(env.getProperty(FEED_RSS_PUBLIC), 3), HttpStatus.OK);
+            return new ResponseEntity<>(feedReaderService.read(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
         } catch(Exception e){
             log.error("Error retrieving public feeds", e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
