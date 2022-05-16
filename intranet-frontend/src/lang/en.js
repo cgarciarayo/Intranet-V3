@@ -363,6 +363,7 @@ const messages = {
   lVacationDaysExplanation: 'Vacation days consumed this year apropos of the sum of all the vacation days availible for the employee',
   lVacationRefuseTextAreaMessage: 'Indicate the reason for rejecting the request...',
   lVacationRefuseTextAreaMessageCanNotBeEmpty: 'You must provide a reason for rejecting the request',
+  lVacationPeriod: 'Holidays period',
   lVacationPeriods: 'Holidays periods',
   lVacationTotalDays: 'Total days',
   lValidado: 'Validated',
