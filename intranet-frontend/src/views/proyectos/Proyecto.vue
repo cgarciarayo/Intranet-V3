@@ -683,7 +683,7 @@
                         >
                           <template v-slot:[`item.url`]="{ item }">
                             <template>
-                              {{ item.url.split("/")[6] }}
+                              {{ item.url.split("/")[7] }}
                               <!--                            {{item.url}}-->
                             </template>
                           </template>
@@ -819,6 +819,10 @@
                                             :rules="[rules.required]"
                                             append-icon="mdi-magnify"
                                             @click="dialogEmpleadoSelector = true"
+                                            @click:clear="
+                                              selectedEmpleado = null;
+
+                                            "
                                           >
                                           </v-text-field>
                                           <empleado-selector
@@ -828,7 +832,8 @@
                                             @cancel="dialogEmpleadoSelector = false"
                                             @save="saveEmpleadoSelector"
                                             class="elevation-2"
-                                          />
+                                          >
+                                          </empleado-selector>
                                         </v-col>
                                       </v-row>
                                     </v-container>
@@ -836,7 +841,7 @@
                                   <v-card-actions>
                                     <v-btn
                                       color="secondary"
-                                      @click="offerDialog = false; $refs.form.reset();"
+                                      @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
@@ -844,7 +849,7 @@
                                     <v-spacer></v-spacer>
                                     <v-btn
                                       color="primary"
-                                      @click="!setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
+                                      @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
                                           : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
                                       :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta"
                                     >
@@ -883,7 +888,7 @@
                         >
                           <template v-slot:[`item.uri`]="{ item }">
                             <template>
-                              {{ item.uri.split("/")[6] }}
+                              {{ item.uri.split("/")[7] }}
                             </template>
                           </template>
                           <template v-slot:[`item.autor`]="{ item }">
@@ -990,7 +995,7 @@
             @click="saveCreateProyect"
             :disabled="
               (proyectoDTO.proyecto.idEstadoProyecto === 6 &&
-                orders.length === 0) ||
+                offers.length === 0) ||
                 (proyectoDTO.proyecto.idEstadoProyecto === 5 &&
                   offers.length === 0)
             "
@@ -1019,7 +1024,7 @@ import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
@@ -1244,12 +1249,21 @@ export default {
     },
 
     saveEmpleadoSelector(empleado) {
-      this.selectedEmpleado = empleado[0]
-      this.nombreEmpleado = empleado[0].idCiaEmpleado + ' - ' +
-          empleado[0].nombre + ' ' +
-          empleado[0].primerApellido + ' ' +
-          empleado[0].segundoApellido
-      this.idCiaEmpleadoSelec = empleado[0].idCiaEmpleado
+
+      if (empleado[0] !== null && empleado[0] !== undefined){
+        this.selectedEmpleado = empleado[0]
+        this.nombreEmpleado = empleado[0].idCiaEmpleado + ' - ' +
+            empleado[0].nombre + ' ' +
+            empleado[0].primerApellido + ' ' +
+            empleado[0].segundoApellido
+        this.idCiaEmpleadoSelec = empleado[0].idCiaEmpleado
+      }
+      else{
+        this.selectedEmpleado = null
+        this.nombreEmpleado = null
+        this.idCiaEmpleadoSelec = null
+      }
+
       this.dialogEmpleadoSelector = false
     },
 
@@ -1269,6 +1283,7 @@ export default {
             this.workTeam = this.proyectoDTO.equiposTrabajo
             this.workTeamSelected = this.workTeam
             this.offers = response.data.ofertas
+            //this.offers.url = str.split(',').pop();
             this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
@@ -1508,11 +1523,11 @@ export default {
     altaOferta(){
       this.setChanges=true
       this.nameUrl=null
+      this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
         this.offerSelected.idOferta=-1
-        console.log(this.offerSelected)
-        this.offerDialog=true
+
         this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.proyecto=this.proyectoDTO.proyecto
       }).catch((error) => {
@@ -1527,11 +1542,11 @@ export default {
       this.offerSelected.numeroVersion = parseInt(numeroVersion)
       this.offerSelected.numeroRevision = parseInt(numeroRevision)
       this.offerSelected.numeroOferta = 1
-      this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
+      this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
       estadosOfertaService.getEstadoOfertaByName(idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
-            empleadosService.getEmployeesByIdCia(this.idCiaEmpleadoSelec)
+            empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
@@ -1578,6 +1593,8 @@ export default {
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
+                  this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
+
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     console.log(this.offerSelected)
                     this.offerDialog = false;
@@ -1602,16 +1619,24 @@ export default {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
 
-          ofertasService.deleteOffers(this.offers[i].idOferta).then(() =>{
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
-          }).catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
+          mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+
+            if (result.isConfirmed) {
+              ofertasService.deleteOffers(this.offers[i].idOferta).then(() =>{
+                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+                this.offers.splice(i,1)
+                this.offers.push()
+              }).catch((error) => {
+                gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              })
+              this.orders.splice(i,1)
+              this.orders.push()
+            }
           })
 
-          console.log(this.offers[i])
-          this.offers.splice(i,1)
-          this.offers.push()
         }
       }
       this.proyectoDTO.ofertas=this.offers
@@ -1659,8 +1684,6 @@ export default {
       })
     },
     getFileName(event) {
-      console.log ( "file has been selected.");
-      console.log(event[0].name);
       this.nameUrl = event[0].name
       this.offerSelected.url=this.nameUrl;
       this.orderSelected.uri=this.nameUrl;
@@ -1670,15 +1693,21 @@ export default {
         if(this.orders[i].id === item.id){
           console.log (item.id);
           let idToDelete = item.id
-          pedidosService.deleteOrder(idToDelete).then(() =>{
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
-          }).catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
+          mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+            if (result.isConfirmed) {
+              pedidosService.deleteOrder(idToDelete).then(() =>{
+                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+              }).catch((error) => {
+                gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              })
+              this.orders.splice(i,1)
+              this.orders.push()
+            }
           })
-          console.log(this.orders[i])
-          this.orders.splice(i,1)
-          this.orders.push()
+
         }
       }
       this.proyectoDTO.pedidos=this.orders

@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
@@ -152,6 +153,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Rentabilidad
 
             //Documentación
+            List <PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
+
             proyectosDTO.setOfertas(ofertasRepository.findByProyectoLimited(pr.getIdProyecto()));
             proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
 

@@ -111,7 +111,7 @@ public class PrOfertas {
     public PrOfertas(Integer idOferta, Integer idResponsableComercial, EmEmpleados rc, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta, CtEstadosOferta estadoOferta, BigDecimal importe) {
         this.idOferta = idOferta;
         this.idResponsableComercial = idResponsableComercial;
-        this.empleadoResponsableComercial = new EmEmpleados(rc.getIdCiaEmpleado(), rc.getNombre(), rc.getPrimerApellido(), rc.getSegundoApellido(), rc.getEmail()   );
+        this.empleadoResponsableComercial = new EmEmpleados(rc.getIdCiaEmpleado(), rc.getNombre(), rc.getPrimerApellido(), rc.getSegundoApellido(), rc.getEmail());
         this.numeroOferta = numeroOferta;
         this.numeroVersion = numeroVersion;
         this.numeroRevision = numeroRevision;
