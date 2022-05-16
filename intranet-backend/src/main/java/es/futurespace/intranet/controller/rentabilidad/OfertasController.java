@@ -1,13 +1,11 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -26,8 +23,12 @@ public class OfertasController {
 
     private final Logger log = FsLogManager.getLogger(OfertasController.class);
 
+    private final OfertasService ofertasService;
+
     @Autowired
-    private OfertasService ofertasService;
+    public OfertasController(OfertasService ofertasService) {
+        this.ofertasService = ofertasService;
+    }
 
     /**
      * GET  /ofertaProyecto/:id : obtiene todas las ofertas del proyecto con id "id" .
@@ -108,18 +109,15 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
         try{
             log.info("[{}] {} - Dar de baja ofertas con id: [{}]", userLoggedIn, RequestMethod.PUT, idOferta);
-            httpStatus = HttpStatus.OK;
             Date fechaActual = new Date(System.currentTimeMillis());
             Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, fechaActual, userLoggedIn);
-            return new ResponseEntity<>(ofertaDadaDeBaja, httpStatus);
+            return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -132,7 +130,6 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
 
         if (userLoggedIn == null) {
             log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
@@ -141,13 +138,11 @@ public class OfertasController {
 
         try{
             log.info("[{}] {} - Dar de alta ofertas: [{}]", userLoggedIn, RequestMethod.PUT, oferta);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), httpStatus);
+            return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), HttpStatus.OK);
         } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -160,17 +155,14 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
         try{
             log.info("[{}] {} - Editar oferta con id: [{}]", userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
-            httpStatus = HttpStatus.OK;
             PrOfertas ofertaUpdate = ofertasService.editarOferta(oferta, userLoggedIn);
-            return new ResponseEntity<>(ofertaUpdate, httpStatus);
+            return new ResponseEntity<>(ofertaUpdate, HttpStatus.OK);
         } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

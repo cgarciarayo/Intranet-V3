@@ -1283,7 +1283,6 @@ export default {
             this.workTeam = this.proyectoDTO.equiposTrabajo
             this.workTeamSelected = this.workTeam
             this.offers = response.data.ofertas
-            //this.offers.url = str.split(',').pop();
             this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
@@ -1291,7 +1290,6 @@ export default {
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
           })
           .catch((error) => {
-            console.log(error)
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -1370,7 +1368,6 @@ export default {
     },
 
     getAllTiposGestorDocumentacion() {
-      let filterActive = true
       tipoGestorDocumentacionService.getAllTiposGestorDocumentacion()
           .then((response) => {
             this.tiposGestionDocumental = response.data
@@ -1408,17 +1405,14 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-      console.log(this.offersStatus)
     },
     getSonsProjects(){
-      console.log(this.$route.params.id)
-      if(this.$route.params.id==undefined){
+      if(this.$route.params.id===undefined){
         this.sonProject = []
         return
       }
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
-          //console.log(response.data)
           this.sonProject =  response.data
         })
         .catch((error) => {
@@ -1537,8 +1531,6 @@ export default {
     },
     createOffer(numeroVersion, numeroRevision, idEstadoOferta){
       this.offerDialog = false
-      console.log(numeroVersion, numeroRevision, idEstadoOferta)
-      console.log(this.offerSelected)
       this.offerSelected.numeroVersion = parseInt(numeroVersion)
       this.offerSelected.numeroRevision = parseInt(numeroRevision)
       this.offerSelected.numeroOferta = 1
@@ -1550,7 +1542,6 @@ export default {
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
-                  console.log(this.offerSelected)
                   ofertasService.createOffers(this.offerSelected).then(() =>{
                     gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
                   }).catch((error) => {
@@ -1579,8 +1570,6 @@ export default {
           this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
           this.offerSelected.empleadoResponsableComercial.segundoApellido
       this.offerDialog = true
-      console.log(this.nombreEmpleado)
-      console.log(this.offerSelected)
     },
     saveOffer(numeroVersion, numeroRevision, idEstadoOferta) {
       this.offerSelected.numeroVersion = parseInt(numeroVersion)
@@ -1596,7 +1585,6 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
 
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
-                    console.log(this.offerSelected)
                     this.offerDialog = false;
                     this.getProjectInfo()
                     gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
@@ -1646,7 +1634,6 @@ export default {
       this.nameUrl=null
       pedidosService.emptyOrder().then((response) =>{
         this.orderSelected=response.data
-        console.log(this.orderSelected)
         this.ordersDialog=true
         this.orderSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.orderSelected.proyecto=this.proyectoDTO.proyecto
@@ -1654,7 +1641,6 @@ export default {
         gestionarErrores(error, 'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
-      console.log(this.orderSelected)
     },
     createOrder(){
       pedidosService.createOrder(this.orderSelected).then(() =>{
@@ -1674,7 +1660,6 @@ export default {
     },
     saveOrder(){
       pedidosService.updateOrder(this.orderSelected).then(() =>{
-        console.log(this.orderSelected)
         this.ordersDialog = false;
         this.getProjectInfo()
         gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
@@ -1691,7 +1676,6 @@ export default {
     deleteOrder(item) {
       for(let i=0; i< this.orders.length;i++){
         if(this.orders[i].id === item.id){
-          console.log (item.id);
           let idToDelete = item.id
 
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),

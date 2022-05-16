@@ -66,8 +66,7 @@ private static final String OFERTAS = "PrOfertas";
     }
 
     /**
-     * Metodo para el control de de ofertas al guardar o editar un proyecto desde el panel de proyecto
-     *
+     * Metodo para el control de ofertas al guardar o editar un proyecto desde el panel de proyecto
      * @param proyectoDTO - Bean con los datos de proyecto
      * @param fileMap     - Mapa de ficheros
      * @throws Exception
@@ -77,7 +76,6 @@ private static final String OFERTAS = "PrOfertas";
     public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception {
         log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas", RequestMethod.POST);
         List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
-        List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
         List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
         ResponseEntity response = new ResponseEntity(HttpStatus.OK);
         try {
@@ -86,10 +84,6 @@ private static final String OFERTAS = "PrOfertas";
                 if (response.getStatusCode().equals(HttpStatus.OK)) {
                     guardarFicheroOfertaService.saveOfertaFromProyecto(fileMap);
                 }
-            }
-
-            if (!deleteOfertas.isEmpty()) {
-//                response = bajaOfertas(deleteOfertas, userLoggedIn);
             }
 
             if (!updateOfertas.isEmpty()) {
@@ -239,13 +233,10 @@ private static final String OFERTAS = "PrOfertas";
 
                 String urlOferta = parseUrl(oferta);
 
-//                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
 
                 try {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(), oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(), urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
-//                String urlFinal = parseUrl(oferta, proyectoDTO);
-//                oferta.setURL(rootDirectory + urlFinal);
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -325,7 +316,6 @@ private static final String OFERTAS = "PrOfertas";
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add("Borrado de ofertas", "Borrando ofertas");
 
-//        ResponseEntity<Integer> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
 
         log.debug("REST request to ususcribe Oferta with id: {}", idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -407,9 +397,9 @@ private static final String OFERTAS = "PrOfertas";
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
         String fileName = oferta.getURL();
-        Character firstCharRoot = nombreCliente.charAt(0);
+        char firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
-            Integer index = projectDescription.indexOf('/');
+            int index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                     projectDescriptionCut + "/" + "20 Confección de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
