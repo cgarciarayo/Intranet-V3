@@ -315,7 +315,9 @@ export default {
       this.proyectosPadreSelectedFilter = [];
       this.projectSelectedIds = [];
       for (let proyecto of proyectos) {
-        this.projectSelectedIds.push(proyecto.idProyecto);
+        if (proyecto.idProyecto !== undefined){
+          this.projectSelectedIds.push(proyecto.idProyecto);
+        }
       }
     },
 
