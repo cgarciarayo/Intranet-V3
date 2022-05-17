@@ -122,6 +122,31 @@
             </v-col>
           </v-row>
         </template>
+        <template v-slot:[`item.portada`]="{ item }">
+        <span>
+           <v-icon color="green" v-if="item.portada === true">
+             mdi-check-circle-outline
+           </v-icon>
+        </span>
+        </template>
+        <template v-slot:[`item.fechaPublicacion`]="{ item }">
+          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('-') }}</span>
+        </template>
+        <template v-slot:[`item.nombre`]="{ item }">
+          <v-tooltip max-width="50%" top>
+            <template v-slot:activator="{ on, attrs }">
+              <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
+            </template>
+            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
+            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
+          </v-tooltip>
+        </template>
+        <template v-slot:[`item.fechaModi`]="{ item }">
+          <span v-if="item.fechaModi != null">{{new Date(item.fechaModi).toLocaleString()}}</span>
+        </template>
+        <template v-slot:[`item.fechaPublicacion`]="{ item }">
+          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
+        </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
