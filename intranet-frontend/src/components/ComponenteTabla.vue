@@ -33,15 +33,14 @@
         </v-col>
       </v-row>-->
       <v-row>
-        <v-col cols="12" sm="3">
+        <v-col cols="12" sm="6">
           <v-row>
             <v-subheader>Filas por página</v-subheader>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
           </v-row>
         </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="12" sm="3">
-          <v-row>
+        <v-col cols="12" sm="6" align="right">
+          <v-row justify="end">
             <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
             <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize" ></v-select>
@@ -95,18 +94,18 @@
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
       <v-row>
-        <v-col cols="12" sm="3">
+        <v-col cols="12" sm="4">
           <v-row>
             <v-subheader>Filas por página</v-subheader>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
           </v-row>
         </v-col>
-        <v-col cols="12" sm="5">
+        <v-col cols="12" sm="4">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
         </v-col>
         <v-spacer></v-spacer>
-        <v-col cols="12" sm="3" align="right">
-          <v-row>
+        <v-col cols="12" sm="4" align="right">
+          <v-row justify="end">
             <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
             <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
