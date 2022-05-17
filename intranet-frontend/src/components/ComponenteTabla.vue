@@ -51,9 +51,26 @@
       <v-data-table :headers="headers" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
-                    :loading-text="$t('lLoading')" show-select item-key="idValores">
+                    :loading-text="$t('lLoading')" :search="search">
+        <template v-slot:[`item.idCiaDirector`]="{ item }">
+          <template v-if="item.empleadoDirector">
+            {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
+          </template>
+          <template v-else>
+            -
+          </template>
+        </template>
+
+        <template v-slot:[`item.idCiaPM`]="{ item }">
+          <template v-if="item.empleadoPM">
+            {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
+          </template>
+          <template v-else>
+            -
+          </template>
+        </template>
         <!-- acciones de menu -->
-        <template slot="item.actions">
+        <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -61,12 +78,12 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item>
-                <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
-                </v-list-item-content>
+              <v-list-item @click="editItem(item)">
+                  <v-list-item-content>
+                    <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                  </v-list-item-content>
               </v-list-item>
-              <v-list-item>
+              <v-list-item  @click="deleteItem(item)">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
@@ -106,6 +123,9 @@ export default {
   props:{
     headers:{type:Object, required:true},
     elements:{type:Object, required: true},
+    callEdit:{type:Function},
+    callDelete:{type:Function},
+    search:{type:String},
   },
   data() {
     return {
@@ -137,6 +157,14 @@ export default {
           'Año en curso',
           'Años anteriores'
       ]
+    }
+  },
+  methods:{
+    editItem(item){
+      this.callEdit(item)
+    },
+    deleteItem(item){
+      this.callDelete(item)
     }
   }
 }

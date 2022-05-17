@@ -1,102 +1,22 @@
 <template>
   <div>
-    <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="1" color="background2">
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            hide-details
-          ></v-text-field>
-          <v-checkbox
-              class="mb-4"
-            v-model="filterActive"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="this.elements.length === 0"
-          :loading-text="$t('lLoading')"
-          sort-by="nombre"
-          :footer-props="footerProps"
-        >
-          <template v-slot:[`item.idCiaDirector`]="{ item }">
-            <template v-if="item.empleadoDirector">
-              {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-            </template>
-            <template v-else>
-              -
-            </template>
-          </template>
+    <v-card elevation="0" color="background3" class="rounded-xl">
+        <v-row class=" px-10">
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilter')">
+        </v-text-field>
+        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+        </v-checkbox>
+        <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
+        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
+      </v-row>
+    </v-card>
 
-          <template v-slot:[`item.idCiaPM`]="{ item }">
-            <template v-if="item.empleadoPM">
-              {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
-            </template>
-            <template v-else>
-              -
-            </template>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="!!item.fechaBaja"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
         <v-dialog v-model="dialogSave" persistent max-width="35%">
           <v-form ref="form">
             <v-card tile>
@@ -169,8 +89,8 @@
           </v-form>
 
         </v-dialog>
-      </v-card>
-    </div>
+      <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+      :call-delete="deleteItem" :search="search"></componente-tabla>
   </div>
 </template>
 
@@ -179,8 +99,12 @@ import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecuci
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
 import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
 
 export default {
+  components:{
+    componenteTabla
+  },
   data () {
     return {
       filterActive: true,

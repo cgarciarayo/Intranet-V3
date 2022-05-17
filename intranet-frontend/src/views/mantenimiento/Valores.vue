@@ -24,7 +24,7 @@
           </v-btn> -->
       </v-card>
 
-      <componente-tabla :elements="elements" :headers="headers"></componente-tabla>
+      <componente-tabla :elements="elements" :headers="headers" :search="search"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">
