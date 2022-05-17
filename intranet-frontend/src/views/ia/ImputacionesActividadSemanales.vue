@@ -982,7 +982,7 @@ export default {
           item[0].actividad = this.proyecto0.activities[2]
           item[0].activities = [this.proyecto0.activities[2]]
         }
-        if (result.data.idCiaRT === this.user[0].idCiaEmpleado) {
+        if (result.data.idCiaRT === this.user.idCiaEmpleado) {
           item[0].idEstado = 3
         } else {
           item[0].idEstado = 2
