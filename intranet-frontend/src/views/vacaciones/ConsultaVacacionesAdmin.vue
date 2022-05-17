@@ -501,7 +501,7 @@ export default {
 
     confirmExport(){
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolyDays'),this.$t('lExportHolidays'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
@@ -522,7 +522,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaAdmin.xlsx');
+              link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

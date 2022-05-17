@@ -132,6 +132,7 @@ public enum ErroresEnum {
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
     ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369","Error getting pagination data from frontend"),
+    OFFER_VALUE_IS_NULL("1370","El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
 
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
@@ -223,7 +224,8 @@ public enum ErroresEnum {
     ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
     MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
     MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
-    EMPLOYEE_EQUALS_MANAGER("1650","Employe can't be his own manager"),
+    EMPLOYEE_EQUALS_MANAGER("1650","Employee can't be his own manager"),
+    EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651","Employee can't be the manager of his manager"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),

@@ -8,6 +8,7 @@ import org.springframework.web.servlet.view.document.AbstractXlsView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,8 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+
         List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
 
         Sheet sheet = workbook.createSheet("Desglose mensual");
@@ -36,7 +39,7 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         Cell cellFi = headerRow.createCell(0);
         cellFi.setCellValue(cTotal[0]);
         cellFi.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(listaHorasTotales.get(0).getFechaInicio().toString());
+        headerRow.createCell(1).setCellValue(formatter.format(listaHorasTotales.get(0).getFechaInicio()));
 
         //Fecha fin
         iRow++;
@@ -45,7 +48,7 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         Cell cellFf = headerRow.createCell(0);
         cellFf.setCellValue(cTotal[1]);
         cellFf.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(listaHorasTotales.get(0).getFechaFin().toString());
+        headerRow.createCell(1).setCellValue(formatter.format(listaHorasTotales.get(0).getFechaFin()));
 
         iRow++;
         iRow++;

@@ -375,7 +375,7 @@ function getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fe
         }
     })
 }
-function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado){
+function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado, proyectos){
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/consultaVacacionesRT/exportarInforme',
@@ -385,6 +385,7 @@ function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, e
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
             estado: estado,
+            proyectos: proyectos
         },
 
         responseType: 'blob',

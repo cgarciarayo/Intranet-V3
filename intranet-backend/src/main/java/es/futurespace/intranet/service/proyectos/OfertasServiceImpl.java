@@ -1,11 +1,14 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
@@ -13,6 +16,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
@@ -23,11 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.inject.Inject;
-import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -45,18 +45,28 @@ public class OfertasServiceImpl implements OfertasService {
 private static final String OFERTAS = "PrOfertas";
     private static final String BARRA = System.getProperty("file.separator");//Recoge el tipo de slash dependiendo del entono (Unix o Win).
 
-    @Inject
-    private OfertasRepository ofertasRepository;
 
-    @Inject
-    private GuardarFicheroOfertaService guardarFicheroOfertaService;
+    private final ClienteRepository clienteRepository;
 
-    @Inject
-    private Environment env;
+    private final OfertasRepository ofertasRepository;
+
+    private final GuardarFicheroOfertaService guardarFicheroOfertaService;
+
+    private final Environment env;
+
+    private final ProyectoRepository proyectoRepository;
+
+    @Autowired
+    public OfertasServiceImpl(ClienteRepository clienteRepository, OfertasRepository ofertasRepository, GuardarFicheroOfertaService guardarFicheroOfertaService, Environment env, ProyectoRepository proyectoRepository) {
+        this.clienteRepository = clienteRepository;
+        this.ofertasRepository = ofertasRepository;
+        this.guardarFicheroOfertaService = guardarFicheroOfertaService;
+        this.env = env;
+        this.proyectoRepository = proyectoRepository;
+    }
 
     /**
-     * Metodo para el control de de ofertas al guardar o editar un proyecto desde el panel de proyecto
-     *
+     * Metodo para el control de ofertas al guardar o editar un proyecto desde el panel de proyecto
      * @param proyectoDTO - Bean con los datos de proyecto
      * @param fileMap     - Mapa de ficheros
      * @throws Exception
@@ -66,7 +76,6 @@ private static final String OFERTAS = "PrOfertas";
     public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception {
         log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas", RequestMethod.POST);
         List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
-        List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
         List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
         ResponseEntity response = new ResponseEntity(HttpStatus.OK);
         try {
@@ -75,10 +84,6 @@ private static final String OFERTAS = "PrOfertas";
                 if (response.getStatusCode().equals(HttpStatus.OK)) {
                     guardarFicheroOfertaService.saveOfertaFromProyecto(fileMap);
                 }
-            }
-
-            if (!deleteOfertas.isEmpty()) {
-//                response = bajaOfertas(deleteOfertas, userLoggedIn);
             }
 
             if (!updateOfertas.isEmpty()) {
@@ -99,7 +104,7 @@ private static final String OFERTAS = "PrOfertas";
     }
 
     /**
-     * Metodo que devuelce los datos de los ficheros de oferta de un proyecto por su id
+     * Metodo que devuelve los datos de los ficheros de oferta de un proyecto por su id
      *
      * @param id - id del proyecto
      * @return - Lista de ofertas
@@ -219,15 +224,19 @@ private static final String OFERTAS = "PrOfertas";
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
 
+                //Añado el objeto Cliente a la oferta
+                ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
+                PrProyectos proyecto = oferta.getProyecto();
+                proyecto.setCliente(cliente);
+                oferta.setProyecto(proyecto);
+
+
                 String urlOferta = parseUrl(oferta);
 
-//                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
 
                 try {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(), oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(), urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
-//                String urlFinal = parseUrl(oferta, proyectoDTO);
-//                oferta.setURL(rootDirectory + urlFinal);
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -264,6 +273,15 @@ private static final String OFERTAS = "PrOfertas";
                     Integer idOferta = oferta.getIdOferta();
                     Integer numeroVersion = oferta.getNumeroVersion();
                     Integer numeroRevision = oferta.getNumeroRevision();
+
+                    //Añado el objeto proyecto a la oferta
+                    PrProyectos proyecto = proyectoRepository.findProyectoById(oferta.getIdProyecto());
+                    oferta.setProyecto(proyecto);
+
+                    //Añado el objeto cliente a la oferta
+                    ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
+                    proyecto.setCliente(cliente);
+
                     String urlOferta = parseUrl(oferta);
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
@@ -298,7 +316,6 @@ private static final String OFERTAS = "PrOfertas";
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add("Borrado de ofertas", "Borrando ofertas");
 
-//        ResponseEntity<Integer> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
 
         log.debug("REST request to ususcribe Oferta with id: {}", idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -380,9 +397,9 @@ private static final String OFERTAS = "PrOfertas";
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
         String fileName = oferta.getURL();
-        Character firstCharRoot = nombreCliente.charAt(0);
+        char firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
-            Integer index = projectDescription.indexOf('/');
+            int index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                     projectDescriptionCut + "/" + "20 Confección de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;

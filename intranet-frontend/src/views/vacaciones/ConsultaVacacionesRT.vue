@@ -282,8 +282,6 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -472,7 +470,7 @@ export default {
     },
     confirmExport(){
       if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportVacations'),this.$t('lExportVacationsRT'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
@@ -488,18 +486,27 @@ export default {
       this.selectedEmployeesIds = []
       this.selectedProjectsIds = []
     },
+    getNombreProyectos() {
+      let proyectos = []
+      console.log(this.selectedProjects)
+      this.selectedProjects.forEach(proyecto => {
+        proyectos.push(proyecto.nombre)
+      })
+      console.log(proyectos)
+      return proyectos
+    },
     exportConsulta(){
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.getNombreProyectos(this.selectedProjects).toString())
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaRT.xlsx');
+              link.setAttribute('download',`VacacionesConsultaRT_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

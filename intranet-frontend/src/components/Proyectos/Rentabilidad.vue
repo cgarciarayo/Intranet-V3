@@ -2,15 +2,13 @@
   <v-card flat>
     <v-card-text>
       <v-container>
-
         <v-divider class="my-3"></v-divider>
         <h3>{{ $t('tCostEffectivenessState') }}</h3>
         <v-row>
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.valorOferta"
-                class="text-field-class mr-4"
-                outlined
+                class="mr-4"
                 :label="$t('lOfferValue')"
                 :rules="[rules.required]"
                 type="number"
@@ -21,8 +19,7 @@
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.rentabilidadInicial"
-                class="text-field-class mr-4"
-                outlined
+                class="mr-4"
                 :label="$t('lCostEffectivenessInitial')"
                 :rules="[rules.required]"
                 type="number"
@@ -34,8 +31,7 @@
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
-                class="text-field-class mr-4"
-                outlined
+                class="mr-4"
                 :label="$t('lCostEffectivenessMinimumTarget')"
                 :rules="[rules.required]"
                 type="number"
@@ -98,8 +94,6 @@
           <v-spacer></v-spacer>
         </v-row>
         <v-row justify="center">
-
-          <v-container>
           <v-data-table
               class="elevation-1 mt-5 "
               :headers="headers"
@@ -308,22 +302,20 @@
               </tbody>
             </template>
           </v-data-table>
-          </v-container>
-
-        </v-row>
-        <v-row class=" mr-1 mt-3">
-          <v-spacer></v-spacer>
-          <v-btn
-              color="primary"
-              @click="save()"
-          >
-            {{ $t('bSaveRentability') }}</v-btn>
         </v-row>
       </v-container>
-
     </v-card-text>
 
-
+    <v-card-actions class="text-center">
+      <v-col >
+        <v-btn
+            color="primary"
+            :disabled= disableSave
+            @click="save()"
+        >
+          {{ $t('bSaveRentability') }}</v-btn>
+      </v-col>
+    </v-card-actions>
   </v-card>
 </template>
 
@@ -389,6 +381,8 @@ const currentYear = new Date().getFullYear();
         mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
         mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
 
+        disableSave: false,
+
         filasEjecucion: [
             {name: this.$t('lDegreeOfProgress')},
             {name: this.$t('lIncomeDistribution')},
@@ -442,6 +436,7 @@ const currentYear = new Date().getFullYear();
           this.estadoProyecto = estadoProyecto[0]
 
           this.disabledRentInicalyValorOferta()
+          this.disableSaveButton()
 
         })
             .catch((error) => {
@@ -468,6 +463,10 @@ const currentYear = new Date().getFullYear();
           if (response.data !== ""){
             this.estadosOfertaProyecto = response.data
             this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
+          }
+
+          if (this.estadosOfertaProyecto.rentabilidadInicial !== null && this.estadosOfertaProyecto.rentabilidadMinimaObjetivo === null){
+            this.estadosOfertaProyecto.rentabilidadMinimaObjetivo = this.estadosOfertaProyecto.rentabilidadInicial - (this.estadosOfertaProyecto.rentabilidadInicial * 0.25)
           }
 
 
@@ -562,6 +561,14 @@ const currentYear = new Date().getFullYear();
 
         if (this.estadoProyecto.nombre === "ACUERDO" || estadoProyecto[0].nombre === "PEDIDO"){
           this.saveEjecuciones()
+        }
+
+      },
+
+      disableSaveButton() {
+
+        if (this.estadoProyecto.nombre !== "PROPUESTA" && this.estadoProyecto.nombre !== "ACUERDO"){
+          this.disableSave = true
         }
 
       },

@@ -3,10 +3,10 @@
     <div class="mt-5 ml-5" v-if=this.pageTitle>
         <h2>{{this.pageTitle}}</h2>
     </div>
-    <v-card class="ma-5" elevation="1" tile>
+    <v-card class="ma-5" elevation="4" tile>
       <v-card-title>
-        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lDoc')"
-                      outlined hide-details class="text-field-class mr-3">
+        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
+                      outlined hide-details class="text-field-class mr-6">
         </v-text-field>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
@@ -44,7 +44,7 @@
           </template>
 
           <template v-slot:top>
-            <v-dialog v-model="dialogEdit" persistent max-width="40%">
+            <v-dialog v-model="dialogEdit" persistent max-width="45%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -61,20 +61,35 @@
                           </v-autocomplete>
                         </v-col>
                         <v-col cols="auto">
-                          <v-menu  v-model="modalDate"
-                                   :close-on-content-click="true"
-                                   :nudge-right="40"
-                                   transition="scale-transition"
-                                   offset-y
-                                   min-width="auto" >
+                          <v-menu
+                              v-model="modalInit"
+                              :close-on-content-click="false"
+                              :nudge-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                          >
                             <template v-slot:activator="{ on, attrs }">
-                              <v-text-field outlined class="text-field-class" hide-details  append-icon="event"
-                                            readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                            v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  hide-details
+                                  append-icon="event"
+                                  readonly
+                                  v-bind="attrs"
+                                  v-on="on"
+                                  :placeholder="$t('lRequiredPlaceholder')"
+                                  v-model="editedItem.fechaPublicacion"
+                                  :rules="[rules.required]"
+                                  :label="$t('lPublicationDate')">
                               </v-text-field>
                             </template>
-                            <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)"
-                                           >
+                            <v-date-picker
+                                v-model="fechaPublicacion"
+                                locale="es-ES"
+                                @input="dateSelection(fechaPublicacion)"
+                                :first-day-of-week="1"
+                            >
                             </v-date-picker>
                           </v-menu>
                         </v-col>
@@ -82,7 +97,6 @@
                           <v-text-field
                               outlined
                               class="text-field-class  "
-                              readonly
                               clearable
                               v-model="editedItem.nombre"
                               :rules="[rules.required,rules.notEmptyText]"
@@ -96,7 +110,6 @@
                         <v-text-field
                             outlined
                             class="text-field-class  "
-                            readonly
                             clearable
                           v-model="editedItem.url"
                           :rules="[rules.required,rules.notEmptyText]"
@@ -108,14 +121,10 @@
                     </v-container>
                   </v-card-text>
                   <v-card-actions class="pb-4">
-                    <v-row class="mr-2 mb-3 justify-end">
-                      <v-col cols="auto">
-                        <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-                      </v-col>
-                      <v-col cols="auto">
-                        <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                      </v-col>
-                    </v-row>
+                    <v-spacer></v-spacer>
+                      <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                      <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -144,7 +153,8 @@ export default {
     return {
       defaultIdOffice: { idOficina: 0 },
       dialogEdit: false,
-      modalDate: false,
+      modalInit: false,
+      fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
       editedItem: {},
@@ -153,9 +163,9 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: true },
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: true },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: true },
+        { text: this.$t('lName'), value: 'nombre', sortable: false },
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: false },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: false },
         { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false },
         { text: this.$t('lUrl'), value: 'url', sortable: false },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
@@ -255,7 +265,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
-    }
+    },
+    dateSelection(fechaPublicacion){
+      this.modalInit = false
+      this.editedItem.fechaPublicacion = fechaPublicacion
+    },
+
   },
   mounted () {
     this.getDocuments()

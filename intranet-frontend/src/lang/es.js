@@ -1,7 +1,7 @@
 /**
  * Sintaxis lowerCamelCase
  * Prefijos:
- * boton -> comienza con b: Ejemplo bGurdar
+ * boton -> comienza con b: Ejemplo bGuardar
  * titulo -> t tBusqueda
  * label -> l lNombre
  * formulario -> f fDni
@@ -31,7 +31,7 @@ const messages = {
   lMedium: 'Media',
   lLow: 'Baja',
   lAlphaNumeric: 'Valor Numérico o Texto Requerido',
-  lArea: 'Area',
+  lArea: 'Área',
   lAssignAlert: 'Asignación completada correctamente',
   lAuthor: 'Autor',
   lBadProbability: 'Un porcentaje válido es requerido',
@@ -110,10 +110,8 @@ const messages = {
   lDirector: 'Director',
   lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
   lDisease: 'Enfermedad',
-  lDoc: 'Para filtrar escriba el nombre, oficina, fecha o url',
   lDeactivateAlert: 'Operación de baja realizada correctamente',
   lEditAlert: 'Operación de edición realizada correctamente',
-  lEditEmployee: '',
   lEmail: 'Email',
   lEmailColumn: 'Columna del Email',
   lEmailRequired: 'Email Requerido',
@@ -139,9 +137,9 @@ const messages = {
   lExClient: 'Ex-Cliente',
   lExcludeNotifications: 'Excluir de Notificaciones',
   lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
-  lConsultsFilter: 'Filtre por código o nombre deel proyecto,unidad de ejecución, tipo de desarrollo o cliente',
   lExecutionUnitsPerPage: 'Unidades Ejecución por página',
   lExpiration: 'Caducidad',
+  lExportGeneral: 'Va exportar la consulta actual. ¿Está seguro?',
   lExportIAs: 'Va a exportar las imputaciones de actividad de esta consulta. ¿Está seguro?',
   lExportHolidays: 'Va a exportar a un fichero las vacaciones de todos los empleados activos en el período de tiempo seleccionado. ¿Está seguro?',
   lExportSigning: 'Va a exportar los fichajes de todos los empleados activos en el período de tiempo seleccionado. ¿Está seguro?',
@@ -150,12 +148,8 @@ const messages = {
   lExportVacationsRT: 'Va a exportar las vacaciones de todos los empleados activos de los cuales usted es el RT en el período de tiempo seleccionado. ¿Está seguro?',
   lFaxNumber: 'Fax',
   lFilter: 'Para filtrar escriba el nombre',
-  lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
-  lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
-  lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
   lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
-  lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
   lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
   lFilterHour: 'Para filtrar escriba hora',
@@ -163,7 +157,7 @@ const messages = {
   lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
   lFilterSigning: 'Para filtrar escriba el tipo, la procedencia o en id de la tarjeta',
   lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
-  lFinalMonth: 'Mes Finalización',
+  lFinalMonth: 'Mes de Finalización',
   lFooterOf: 'de',
   lFrom: 'desde',
   lHolidayDays: 'Días Vacaciones',
@@ -226,7 +220,6 @@ const messages = {
   lMaxHoursPerDay: 'El número máximo de horas es ',
   lMaxLengthAbbreviation: 'Longitud máxima 4 caracteres',
   lMaxLengthDefault: 'Longitud máxima alcanzada',
-  lMinValue: 'Valor mínimo 0',
   lMaxLength2: 'Máximo 2 caracteres',
   lMaxLength4: 'Máximo 4 caracteres',
   lMaxLength10: 'Máximo 10 caracteres',
@@ -335,6 +328,7 @@ const messages = {
   lSaveIA: 'La modificación ha sido enviada correctamente.',
   lSaveWorkdayBeforeUpdatingCalendar: 'Establezca horas de jornada antes de guardar días en el calendario',
   lSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas?',
+  lSavingProject: 'Guardando Proyecto',
   lAlertSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas? Si hay alguna solicitud de vacaciones en este día se cancelarán',
   lSearching: 'Buscando',
   lSector: 'Sector',
@@ -379,6 +373,7 @@ const messages = {
   lVacationDaysExplanation: 'Días de vacaciones consumidos este año con respecto a la suma de todos los días de vacaciones de los que dispone el empleado',
   lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
   lVacationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la solicitud',
+  lVacationPeriod: 'Periodo de Vacaciones',
   lVacationPeriods: 'Periodos de Vacaciones',
   lVacationTotalDays: 'Días totales',
   lValidado: 'Validado',
@@ -470,12 +465,12 @@ const messages = {
   tErrorProject: 'El proyecto con el código',
   tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
   tErrorAlert: 'Error',
+  tExport: 'Exportar',
   tExportIAs: 'Exportar IAs',
   tExportSigning: 'Exportar Fichajes',
-  tExportHolyDays: 'Exportar Vacaciones',
+  tExportHolidays: 'Exportar Vacaciones',
   tExportProjects: 'Exportar proyectos',
   tExportPastVacationDays: 'Exportar Días de Vacaciones Pasadas',
-  tExportVacations: 'Exportar Consulta de Vacaciones',
   tFechaImputacion: 'Fecha de imputación',
   tFichajeOnline: 'Fichaje Online',
   tGestionProyectos: 'Gestión de Proyectos',
@@ -632,33 +627,31 @@ const messages = {
   ttEdit: 'Editar',
   ttEditGuestCard: 'Editar tarjeta de invitado',
   ttEditEmployeeCard: 'Editar tarjeta de empleado',
-  ttEmailColumn: 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto ' +
-    'en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. ' +
-    'Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
+  ttEmailColumn: 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
   ttExcelExport: 'Exportar a Excel',
   ttLoadProjects: 'Cargar proyectos',
   ttModify: 'Modificar',
   ttModifyEmployee: 'Modificar empleado',
   ttSearch: 'Buscar',
   ttSearchByNameOrCode: 'Buscar por nombre o código',
-  tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado ' +
-    'y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
+  tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
   tMessageCard: '*Esta tarjeta sólo dará acceso a la oficina durante el día de hoy',
   tNote: '*NOTA',
   // ====== TABLE HEADERS ======
-  hFullName: 'Nombre Completo',
+  hFullName: 'Nombre completo',
   hTotal: 'Total',
-  hProjectName: 'Nombre proyecto',
+  hProjectName: 'Nombre Proyecto',
   hProjectCode: 'Código Proyecto',
   hApplicant: 'Solicitante',
   hJustification: 'Justificación',
   hRequired: 'Obligatorio',
+  hCode: 'Código',
+  hManager: 'Mánager',
 
   // ====== ALERTS ======
   mAccountNumberCopied: 'Número de cuenta copiado',
   mFailCopyAccountNumber: 'Fallo al copiar el número de cuenta',
-  mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
-    ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
+  mEmployeeDischargeDate: 'Este empleado aún no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado de baja.',
 
   // ====== BUTTONS ======
   bAccept: 'Aceptar',
@@ -669,8 +662,8 @@ const messages = {
   bAddTemporaryCard: 'Alta Tarjeta Temporal',
   bAddOffert: 'Añadir ofertas',
   bAddOrder: 'Añadir pedido',
-  bAddWorkTeam: 'Añadir',
-  bAddValidators: 'Añadir',
+  bAddWorkTeam: 'Añadir equipo de trabajo',
+  bAddValidators: 'Añadir validadores',
   bAddRow: 'Añadir Fila',
   bDeleteRow: 'Eliminar Fila',
   bAssignNewEmployee2Manager: 'Asignar',
@@ -848,68 +841,67 @@ const messages = {
           holidays: "Vacaciones",
           costEffectiveness: "Rentabilidad"
         },
+
       },
       administrationRrhh: {
-          title:'RRHH & Administración',
-          menuIAs:{
-              title:'IAs',
-              week:'Semanal',
-              longTerm:'Largo Plazo',
-          },
-          signing:{
-              title:'Fichaje',
-              signing: "Fichajes",
-              totalHours: "Horas Totales",
-              mensual:"Desglose Mensual",
-              tarjets:"Tarjetas",
-              correctsignig:"Fichajes Correctos",
-              errorSigning:"Fichajes Erróneos",
-          },
-                validationHollidays:'Validación de Vacaciones',
-                holidays:'Vacaciones',
-                calendar:{
-                    title:'Calendarios',
-                },
-                employees:'Empleados',
-                consults:{
-                    title:'Consultas',
-                    IAs:'IAs',
-                    IAsState: 'Estado IA',
-                    yieldDocument:'Informe de productividad',
-                    ValidationStatement: 'Estado de validación',
-                    employeeManager:'Empleado por Manager',
-                    holidays: 'Vacaciones',
-                    PastHolidays:'Vacaciones pasadas',
-                    projects:"Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-                    qualityProject: 'Calidad proyecto'
-                }
-            },
-            maintenance:{
-                title:'Mantenimiento Intranet',
-                communication:{
-                    title:'Comunicación',
-                    videos:'Videos',
-                    documents:'Documentos',
-                },
-                alerts:'Alarmas',
-                commitments:'Compromisos',
-                contact:'Contacto',
-                clients:'Clientes',
-                offertStatus:'Estados Ofertas',
-                projectsStatus:'Estados projectos',
-                probability:'Probabilidad',
-                stalls:'Puestos',
-                roles:'Roles',
-                sections:'Sectores',
-                activityTypes:'Tipos de actividad',
-                clientsType: 'Tipos de cliente',
-                developmentType:'Tipos de desarrollo',
-                units:'Unidades de Ejecución',
-                values:'Valores'
-            },
+        title:'RRHH & Administración',
+        menuIAs:{
+          title:'IAs',
+          week:'Semanal',
+          longTerm:'Largo Plazo',
         },
+        signing:{
+          title:'Fichaje',
+          signing: "Fichajes",
+          totalHours: "Horas Totales",
+          mensual:"Desglose Mensual",
+          tarjets:"Tarjetas"
+        },
+        validationHollidays:'Validación de Vacaciones',
+        holidays:'Vacaciones',
+        calendar:{
+          title:'Calendarios',
+        },
+        employees:'Empleados',
+        consults:{
+          title:'Consultas',
+          IAs:'IAs',
+          IAsState: 'Estado IA',
+          yieldDocument:'Informe de productividad',
+          ValidationStatement: 'Estado de validación',
+          employeeManager:'Empleado por Manager',
+          holidays: 'Vacaciones',
+          PastHolidays:'Vacaciones pasadas',
+          projects:"Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+          qualityProject: 'Calidad proyecto'
+        }
+      },
+      maintenance:{
+        title:'Mantenimiento Intranet',
+        communication:{
+          title:'Comunicación',
+          videos:'Videos',
+          documents:'Documentos',
+        },
+        alerts:'Alarmas',
+        commitments:'Compromisos',
+        contact:'Contacto',
+        clients:'Clientes',
+        offertStatus:'Estados Ofertas',
+        projectsStatus:'Estados projectos',
+        probability:'Probabilidad',
+        stalls:'Puestos',
+        roles:'Roles',
+        sections:'Sectores',
+        activityTypes:'Tipos de actividad',
+        clientsType: 'Tipos de cliente',
+        developmentType:'Tipos de desarrollo',
+        units:'Unidades de Ejecución',
+        values:'Valores'
+      },
     },
+  },
     //login
     login:{
         report:'¿Tiene algún incidente?',
@@ -923,8 +915,7 @@ const messages = {
         subtitle:'Consulta tus documentos',
         options:{
             conciliationMeasures:'M. Conciliación',
-            calendar:'Calendario FS',
-            viewMore:'Ver más',
+            calendar:'Calendario FS'
         }
     },
     home:{
@@ -936,13 +927,12 @@ const messages = {
               subtitle:'Status sobre mi IA',
               goToIA:'Ir a mi IA',
               pending:'Pendiente',
-              DownloadIA:'Descargar Informe IA',
-              Excel:'Excel'
           },
           Holidays:{
             title:'Vacaciones',
             subtitle:'Solicita tus días libres',
-            request:'Solicitudes',
+            pending:'Pendientes',
+            nextDay:'Proximos días',
           },
           Request:{
             title:'Solicitudes',
@@ -967,7 +957,7 @@ const messages = {
         OnlineCourses:{
           title: 'Cursos Online',
           subtitle: 'En Future queremos lo mejor para ti. Por ello, hemos abierto una nueva plataforma para que sigas aprendiendo',
-          btn: 'Próximamente',
+          btn: 'Acceder a la formación',
         },
         TechnologyNews:{
           title: 'Noticias tecnológicas',
@@ -983,10 +973,6 @@ const messages = {
             'Viajes, deporte, gastronomía, hogar y un sin fin de oportunidades conlas mejores marcas. ¿A qué estás esperando?',
         button:'¡Entrar ahora!',
         urlCB:'futurespace.benefitsatwork.es'
-      },
-      FeriasEventos:{
-        title:'Ferias y Eventos',
-        subtitle: 'Estate a la última de todas las ferias, eventos y congresos a los que asistimos. ¡A qué estás esperando!'
       }
     },
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
@@ -1055,6 +1041,8 @@ const messages = {
   e1366: 'El proyecto debe tener un responsable comercial',
   e1367: 'Error inesperado al obtener la lista',
   e1368: 'Error al leer las fechas de los filtros',
+  e1369: 'Error obteniendo los datos de paginación del front end',
+  e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
 
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
@@ -1095,7 +1083,6 @@ const messages = {
   e1617: 'El periodo para actualizar los días de vacaciones ha expirado',
   e1618: 'El periodo para actualizar la fecha de caducidad ha expirado',
   e1619: 'El periodo para actualizar las horas de jornada ha expirado',
-
   // e1617: 'Debe seleccionar al menos un día en el calendario',
   // ====== Clientes (1620 - 1629) ======
   e1620: 'Client not found',
@@ -1119,6 +1106,8 @@ const messages = {
   e1647: 'No se ha podido leer la lista con los managers seleccionados',
   e1648: 'El manager seleccionado no se ha podido encontrar en la base de datos',
   e1649: 'La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados',
+  e1650: 'Un empleado no puede ser su propio manager',
+  e1651: 'Un empleado no puede ser el manager de su manager',
   // ====== Estados Oferta (1670 - 1679) ======
   e1670: 'Offer status not found',
   e1671: 'Offer status already exist',

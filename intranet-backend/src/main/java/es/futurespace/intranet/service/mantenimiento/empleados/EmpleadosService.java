@@ -19,7 +19,7 @@ public interface EmpleadosService {
 
     EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
 
-    List<EmEmpleados> findEmpleadosByIdsCia (List<Integer> empleadosIds) throws IntranetException;
+    List<EmEmpleados> findEmpleadosByIdsCia (List<Integer> empleadosIds);
 
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 
@@ -31,7 +31,7 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<EmpleadosDTO> getAllManager(Boolean managersActive) throws IntranetException;
+    List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
 
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
@@ -39,13 +39,13 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
 
-    List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) throws IntranetException;
+    List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager);
 
     List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
-    List<EmEmpleados> getEmployeesByManagers (List<Integer> idManagersList ) throws IntranetException;
+    List<EmEmpleados> getEmployeesByManagers (List<Integer> idManagersList );
 
-    List<EmEmpleados> getEmployeesByRTList (List<Integer> idRTList ) throws IntranetException;
+    List<EmEmpleados> getEmployeesByRTList (List<Integer> idRTList );
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                  List<Integer> idsCiaManagers);

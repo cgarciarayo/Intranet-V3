@@ -21,7 +21,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaInicioFormatted"
+                    :value="formatearFechaMes(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -33,10 +33,9 @@
               <v-date-picker
                   @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
-                  width="375"
               >
               </v-date-picker>
             </v-menu>
@@ -55,7 +54,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaFinFormatted"
+                    :value="formatearFechaMes(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -69,9 +68,9 @@
                   @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
-                  width="375"
               >
               </v-date-picker>
             </v-menu>
@@ -142,6 +141,7 @@
                 class=" ma-3"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
+                @click="confirmExport"
             >
               {{ $t('bExport') }}
             </v-btn>
@@ -299,7 +299,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import proyectoSelector from "@/components/ProyectoSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
@@ -316,6 +316,8 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations
@@ -412,6 +414,16 @@ export default {
   },
   methods: {
 
+    formatearFechaMes(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
+
     saveProyectoSelector(proyectos){
       this.selectedProyectoId = []
       this.selectedProyecto = proyectos
@@ -449,24 +461,38 @@ export default {
           })
     },
 
-    exportFichajes() {
-      if (this.$refs.form.validate()) {
-        this.loadingExcel = true
-        consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
-            .then((response) => {
-              this.loadingExcel = false
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', 'FichajesPorEmpleado.xls');
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.loadingExcel = false
+    confirmExport() {
+
+      if (this.fechaInicio && this.fechaFin) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
         })
+      } else {
+        this.exportConsulta()
       }
+    },
+
+    exportConsulta(){
+      this.loading = true
+        this.message = this.$t("lSearching");
+        
+        consultasRentabilidadService.exportRentabilidadRTExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClienteId)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `RentabilidadResponsableTecnico ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
     },
 
     getColor (estado) {
@@ -483,27 +509,9 @@ export default {
 
     getId(){
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
-    },
-    formatterDate(value) {
-      if (value==null || value ==='') return null
-      let date = new Date(value);
-      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-          "/" +
-          (date.getMonth() + 1 < 10
-              ? "0" + (date.getMonth() + 1)
-              : date.getMonth() + 1) +
-          "/" +
-          date.getFullYear();
-
-    },
+    }
   },
   computed: {
-    fechaInicioFormatted(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.formatterDate(this.fechaFin)
-    },
     filteredProjectsRentabilidad(){
       return this.itemsProyectoRentabilidad.filter((i) => {
         return !this.projectsFilterValueRentabilidad || (i.activo == this.projectsFilterValueRentabilidad);
