@@ -83,6 +83,45 @@
             item.empleadoTAM.segundoApellido
             : ''}}
         </template>
+        <template v-slot:[`item.cliente`]="{item}">
+          {{item.cliente != null ?
+            item.cliente.nombre
+            : ''}}
+        </template>
+        <template v-slot:[`item.tipoAlarma`]="{ item }">
+          <v-container>
+            {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
+          </v-container>
+        </template>
+        <!-- personalizacion de columna periodicidad-->
+        <template v-slot:[`item.periodicidad`]="{ item }">
+          <v-container>
+            {{ item.tipoAlarma ? item.periodicidad : 0 }}
+          </v-container>
+        </template>
+        <!-- personalizacion de columna tipo notificacion-->
+        <template v-slot:[`item.tipoNotificacion`]="{ item }">
+          <v-container>
+            {{item.tipoAlarma ? item.tipoNotificacion : $t("lNotificationTypeEmailSent") }}
+          </v-container>
+        </template>
+        <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
+        <template v-slot:[`item.estado`]="{ item }">
+          <v-row>
+            <v-col>
+              <span class="switch-estado">OFF</span>
+            </v-col>
+            <v-switch
+                :disabled="!!item.fechaBaja"
+                v-model="item.estado"
+                @change="changeEstado(item)"
+            >
+            </v-switch>
+            <v-col>
+              <span class="switch-estado">ON</span>
+            </v-col>
+          </v-row>
+        </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
