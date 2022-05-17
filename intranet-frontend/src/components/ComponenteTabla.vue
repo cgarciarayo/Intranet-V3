@@ -50,13 +50,11 @@
       <v-data-table :headers="headers" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
-                    :loading-text="$t('lLoading')" :search="search">
+                    :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
+                    :no-data-text="this.$t('tNoDataAvailable')">
         <template v-slot:[`item.idCiaDirector`]="{ item }">
           <template v-if="item.empleadoDirector">
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-          </template>
-          <template v-else>
-            -
           </template>
         </template>
 
@@ -64,9 +62,26 @@
           <template v-if="item.empleadoPM">
             {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
           </template>
-          <template v-else>
-            -
-          </template>
+        </template>
+        <template v-slot:[`item.roles`]="{ item }">
+            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
+              {{ ctRoles }}
+              <br>
+            </span>
+        </template>
+        <template v-slot:item.conRentabilidad="{ item }">
+            <span>
+               <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
+            </span>
+        </template>
+        <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
+        <template v-slot:[`item.empleadoTAM`]="{item}">
+          {{item.empleadoTAM !== null ?
+            item.empleadoTAM.idCiaEmpleado + ' - ' +
+            item.empleadoTAM.nombre + ' ' +
+            item.empleadoTAM.primerApellido + ' ' +
+            item.empleadoTAM.segundoApellido
+            : ''}}
         </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
@@ -82,7 +97,7 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)">
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
@@ -155,7 +170,17 @@ export default {
           'Más antiguos',
           'Año en curso',
           'Años anteriores'
-      ]
+      ],
+      rolesEmpleados: [
+        {label: this.$t('lRoleAdmin'), idRol:1},
+        {label: this.$t('lRoleAdminIQA'), idRol:2},
+        {label: this.$t('lRoleComunicacion'), idRol:3},
+        {label: this.$t('lRoleDirector'), idRol:4},
+        {label: this.$t('lRoleJefeProyecto'), idRol:5},
+        {label: this.$t('lRoleManager'), idRol:6},
+        {label: this.$t('lRoleRespComercial'), idRol:7},
+        {label: this.$t('lRoleValidador'), idRol:9}
+      ],
     }
   },
   methods:{
@@ -164,7 +189,19 @@ export default {
     },
     deleteItem(item){
       this.callDelete(item)
-    }
+    },
+    getAuthorities(roles){
+      let salida = [];
+      for (let ctRoles of roles) {
+        for (const item of this.rolesEmpleados) {
+          let rol = item.idRol;
+          if(rol === ctRoles.idRol){
+            salida.push(item.label)
+          }
+        }
+      }
+      return salida;
+    },
   }
 }
 </script>

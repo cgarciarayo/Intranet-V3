@@ -1,143 +1,83 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="1" color="background2">
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field outlined class="text-field-class mr-6"
-            v-model="search" append-icon="mdi-magnify"
-            :label="$t('lFilter')" single-line hide-details>
-          </v-text-field>
-          <v-checkbox v-model="filterActive" class="mb-4"
-            hide-details :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
-          </v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-            <v-btn right hide-details color="primary" @click="addItem()">
-              {{ $t('bAdd') }}
-            </v-btn>
-        </v-card-title>
-
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="elements.length === 0"
-          :loading-text="$t('lLoading')"
-          sort-by="nombre"
-          :footer-props="footerProps"
-        >
-          <template v-slot:item.conRentabilidad="{ item }">
-            <span>
-               <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
-            </span>
-          </template>
-
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <template v-slot:top>
-              <v-dialog v-model="dialogSave" persistent max-width="500px">
-                <v-form ref="form">
-                  <v-card tile>
-                    <v-card-title>
-                      <h3>{{ itemDialogTitle }}</h3></v-card-title>
-                    <v-card-text>
-                      <v-container>
-                      <v-row justify="space-between">
-                          <v-col cols="12" md="6">
-                            <v-text-field outlined class="text-field-class"
-                              v-model.trim="editedItem.nombre"
-                              :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                              :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
-                            </v-text-field>
-                          </v-col>
-                          <v-col cols="12" md="6">
-                            <v-text-field outlined
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilter')">
+        </v-text-field>
+        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+        </v-checkbox>
+        <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
+        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
+      </v-row>
+    </v-card>
+    <v-dialog v-model="dialogSave" persistent max-width="500px">
+      <v-form ref="form">
+        <v-card tile>
+          <v-card-title>
+            <h3>{{ itemDialogTitle }}</h3></v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row justify="space-between">
+                <v-col cols="12" md="6">
+                  <v-text-field outlined class="text-field-class"
+                                v-model.trim="editedItem.nombre"
+                                :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
+                  </v-text-field>
+                </v-col>
+                <v-col cols="12" md="6">
+                  <v-text-field outlined
                                 class="text-field-class" v-model.number="editedItem.costeHora"
                                 :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
                                 :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
-                            ></v-text-field>
-                          </v-col>
+                  ></v-text-field>
+                </v-col>
 
-                          <v-col cols="auto" class="pt-0">
-                            <v-checkbox class="mt-0" v-model="editedItem.conRentabilidad"
-                                :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
-                            </v-checkbox>
-                          </v-col>
-                      </v-row>
+                <v-col cols="auto" class="pt-0">
+                  <v-checkbox class="mt-0" v-model="editedItem.conRentabilidad"
+                              :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
+                  </v-checkbox>
+                </v-col>
+              </v-row>
 
-                      </v-container>
-                    </v-card-text>
+            </v-container>
+          </v-card-text>
 
-                    <v-card-actions>
-                      <v-row class="mr-2 mb-3 justify-end">
-                        <v-col cols="auto">
-                          <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                        </v-col>
-                        <v-col cols="auto">
-                          <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                        </v-col>
-                      </v-row>
-                    </v-card-actions>
-                  </v-card>
-                </v-form>
-              </v-dialog>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="!item.fechaBaja"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttModify') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="!item.fechaBaja"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-      </v-card>
-    </div>
+          <v-card-actions>
+            <v-row class="mr-2 mb-3 justify-end">
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              </v-col>
+            </v-row>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search"></componente-tabla>
   </div>
+
 </template>
 
 <script>
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
-
+import componenteTabla from "@/components/ComponenteTabla";
 
 export default {
+  components:{
+    componenteTabla
+  },
   data () {
     return {
       filterActive: true,

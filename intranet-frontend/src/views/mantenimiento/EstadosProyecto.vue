@@ -1,124 +1,53 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="1" color="background2">
-          <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-          ></v-text-field>
-          <v-checkbox
-            v-model="filterActive"
-            class="mb-4"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-              <v-btn
-                right
-                hide-details
-                color="primary"
-                @click="addItem()"
-              >{{ $t('bAdd') }}
-              </v-btn>
-        </v-card-title>
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilter')">
+        </v-text-field>
+        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+        </v-checkbox>
+        <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
+        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
+      </v-row>
+    </v-card>
+    <v-dialog v-model="dialogSave" persistent max-width="35%">
+      <v-form ref="form">
+        <v-card tile>
+          <v-card-title>
+            <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row justify="space-between">
+                <v-text-field
+                    outlined
+                    class="text-field-class"
+                    v-model.trim="editedItem.nombre"
+                    :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :label="$t('lName')"
+                ></v-text-field>
+              </v-row>
+            </v-container>
+          </v-card-text>
 
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="this.elements.length === 0?true:false"
-          :loading-text="$t('lLoading')"
-          sort-by="nombre"
-          :footer-props="footerProps"
-        >
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="35%">
-                <v-form ref="form">
-                  <v-card tile>
-                    <v-card-title>
-                        <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                    <v-card-text>
-                      <v-container>
-                        <v-row justify="space-between">
-                            <v-text-field
-                                outlined
-                                class="text-field-class"
-                              v-model.trim="editedItem.nombre"
-                              :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lName')"
-                            ></v-text-field>
-                        </v-row>
-                      </v-container>
-                    </v-card-text>
-
-                    <v-card-actions>
-                      <v-row class="mr-2 mb-3">
-                      <v-spacer></v-spacer>
-                        <v-btn color="secondary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
-                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      </v-row>
-                    </v-card-actions>
-                  </v-card>
-                </v-form>
-              </v-dialog>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="item.fechaBaja?true:false"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-           <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-      </v-card>
-    </div>
+          <v-card-actions>
+            <v-row class="mr-2 mb-3">
+              <v-spacer></v-spacer>
+              <v-btn color="secondary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-row>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search"></componente-tabla>
   </div>
 </template>
 
@@ -126,8 +55,11 @@
 import { estadosProyectoService } from '@/services/mantenimiento/estadosProyecto.service'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
-
+import componenteTabla from "@/components/ComponenteTabla";
 export default {
+  components:{
+    componenteTabla,
+  },
   data () {
     return {
       filterActive: true,
