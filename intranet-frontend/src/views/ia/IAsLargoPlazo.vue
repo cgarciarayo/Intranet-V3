@@ -21,7 +21,7 @@
                   <v-text-field
                       class="text-field-class"
                       outlined
-                      :value="parseDate(fechaInicio)"
+                      :value="setSeparetorToDatePickerDays(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lStartDate')"
@@ -57,7 +57,7 @@
                   <v-text-field
                       class="text-field-class"
                       outlined
-                      :value="parseDate(fechaFin)"
+                      :value="setSeparetorToDatePickerDays(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lEndDate')"
@@ -209,9 +209,12 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
+import createSeparator from "../../mixins/dateFormatting";
 
 export default {
   name: "largoPlazo",
+  mixins: [createSeparator],
+
 
   components: {
     empleadoSelector,
@@ -597,6 +600,7 @@ export default {
     isEnabled() {
       return this.rows.length > 1;
     },
+
   },
   mounted() {
     Date.prototype.GetDaysOfWeek = function() {

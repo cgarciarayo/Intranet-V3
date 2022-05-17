@@ -21,7 +21,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaInicioFormatted"
+                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -55,7 +55,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaFinFormatted"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -301,15 +301,16 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import proyectoSelector from "@/components/ProyectoSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {clientesService} from "@/services/mantenimiento/clientes.service";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
 
   name: 'ConsultaRentabilidadRC',
+  mixins:[dateFormatting],
 
   components: {
     proyectoSelector,
@@ -491,18 +492,6 @@ export default {
             this.clientes = response.data
           })
     },
-    formatterDate(value) {
-      if (value==null || value ==='') return null
-      let date = new Date(value);
-      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-          "/" +
-          (date.getMonth() + 1 < 10
-              ? "0" + (date.getMonth() + 1)
-              : date.getMonth() + 1) +
-          "/" +
-          date.getFullYear();
-
-    },
   },
   computed: {
     filteredProjectsRentabilidad(){
@@ -520,12 +509,6 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-    fechaInicioFormatted(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.formatterDate(this.fechaFin)
-    }
   },
   mounted() {
     this.getId()
