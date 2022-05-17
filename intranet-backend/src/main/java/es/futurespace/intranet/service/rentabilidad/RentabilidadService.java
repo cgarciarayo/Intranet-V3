@@ -2,8 +2,13 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
+import java.sql.Date;
+import java.util.List;
 
 
 public interface RentabilidadService {
@@ -17,6 +22,8 @@ public interface RentabilidadService {
     BigDecimal ingresosMenosGastos(Integer idProyecto);
 
     void getProyectosHijosToUpdateProyectoPadre();
+
+
 
 
     /////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////

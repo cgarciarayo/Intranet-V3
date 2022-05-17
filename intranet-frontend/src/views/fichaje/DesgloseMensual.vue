@@ -83,6 +83,7 @@
                   :items=listaFinal
                   :search="search"
                   sort-by=key
+                  :footer-props="footerProps"
               >
               </v-data-table>
           <!-- footer de la tabla-->
@@ -213,7 +214,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'DesgloseMensual.xlsx');
+              link.setAttribute('download', `DesgloseMensual_${this.fechaInicio}_${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

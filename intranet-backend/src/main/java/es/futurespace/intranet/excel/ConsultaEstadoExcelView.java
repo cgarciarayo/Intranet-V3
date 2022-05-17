@@ -10,6 +10,7 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -33,6 +34,8 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+
         List<ConsultaEstadoDTO> imputaciones = (List<ConsultaEstadoDTO>) mapAuxiliar.get("contenido");
 
         Sheet sheet = workbook.createSheet("Consulta Estado"); // hoja de Excel
@@ -52,7 +55,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -62,7 +65,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Sin imputaciones en el rango de fechas
             iRow++;
@@ -81,7 +84,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -91,7 +94,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Filtro seleccionado
             String cellValue = "";

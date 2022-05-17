@@ -30,6 +30,8 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+
         List<InformesProductividadDTO> imputaciones = (List<InformesProductividadDTO>) mapAuxiliar.get("contenido");
 
         Sheet sheet = workbook.createSheet("Informe de productividad"); // hoja de Excel
@@ -48,7 +50,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -58,7 +60,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Sin imputaciones en el rango de fechas
             iRow++;
@@ -77,7 +79,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(dateFechaInicio.toString());
+            cellFIni.setCellValue(formatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -87,7 +89,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(dateFechaFin.toString());
+            cellFFin.setCellValue(formatter.format(dateFechaFin));
 
             // Leyenda
             iRow++;

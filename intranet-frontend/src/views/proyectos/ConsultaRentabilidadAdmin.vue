@@ -21,7 +21,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaInicio"
+                    :value="formatearFechaMes(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -33,7 +33,7 @@
               <v-date-picker
                   @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -54,7 +54,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class mr-6"
-                    v-model="fechaFin"
+                    :value="formatearFechaMes(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -68,6 +68,7 @@
                   @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -81,6 +82,7 @@
                 class="text-field-class mr-6"
                 :value="selectedUEId"
                 :label="$t('lEU')"
+                :disabled="!fechaFin"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
@@ -106,6 +108,7 @@
                 class="text-field-class mr-6"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
+                :disabled="!fechaFin"
                 type="text" clearable
                 readonly
                 append-icon="search"
@@ -130,6 +133,7 @@
                 type="text" clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter1')"
+                :disabled="!fechaFin"
                 @click="dialogRTSelector = true"
                 @click:clear="selectedRTId=[], selectedRT=[]"
             >
@@ -151,6 +155,7 @@
                 outlined
                 class="text-field-class mr-6"
                 :value="selectedRCId"
+                :disabled="!fechaFin"
                 type="text" clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter2')"
@@ -176,6 +181,7 @@
                 class="text-field-class mr-6"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
+                :disabled="!fechaFin"
                 type="text"
                 clearable
                 readonly
@@ -208,6 +214,7 @@
                 color="primary"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
+                @click="confirmExport"
             >
               {{ $t('bExport') }}
             </v-btn>
@@ -373,7 +380,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import empleadoSelector from "@/components/EmpleadoSelector"
@@ -392,6 +399,8 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations
@@ -477,29 +486,29 @@ export default {
       loadingExcel: false,
 
       headersProyectoRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: true, filterable: true, width: '11%' },
-        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '8%' },
+        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: false, filterable: true, width: '11%' },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '2%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '5%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '5%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
@@ -515,6 +524,16 @@ export default {
     }
   },
   methods: {
+
+    formatearFechaMes(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
 
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();
@@ -606,7 +625,7 @@ export default {
     },
 
     getRentabilidadProyectos() {
-      consultasRentabilidadService.getRentabilidadProyectos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+      consultasRentabilidadService.getRentabilidadAdmin(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.key
             this.showProyectosRentabilidad = response.data.key.length != 0
@@ -632,6 +651,41 @@ export default {
 
      return result.format(value)
     },
+
+    confirmExport() {
+
+      if (this.selectedIds.length === 0) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
+        })
+      } else {
+        this.exportConsulta()
+      }
+    },
+
+    exportConsulta(){
+      this.loading = true
+        this.message = this.$t("lSearching");
+        
+        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `RentabilidadAdmin ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+
   },
   computed: {
 

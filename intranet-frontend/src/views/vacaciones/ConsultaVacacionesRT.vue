@@ -486,18 +486,27 @@ export default {
       this.selectedEmployeesIds = []
       this.selectedProjectsIds = []
     },
+    getNombreProyectos() {
+      let proyectos = []
+      console.log(this.selectedProjects)
+      this.selectedProjects.forEach(proyecto => {
+        proyectos.push(proyecto.nombre)
+      })
+      console.log(proyectos)
+      return proyectos
+    },
     exportConsulta(){
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.getNombreProyectos(this.selectedProjects).toString())
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaRT.xlsx');
+              link.setAttribute('download',`VacacionesConsultaRT_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

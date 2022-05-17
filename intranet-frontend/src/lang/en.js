@@ -130,6 +130,7 @@ const messages = {
   lExecutionUnitFilter: 'Filter by Execution Unit',
   lExecutionUnitsPerPage: 'Execution Units per page',
   lExpiration: 'Expiration',
+  lExportGeneral: 'You will export the current query. Are you sure?',
   lExportIAs: 'You are going to export the activity allocations for this consult. Are you sure?',
   lExportHolidays: 'It is going to export to a file the vacations of all the active employees in the selected period of time. Are you sure?',
   lExportSigning: '',
@@ -455,6 +456,9 @@ const messages = {
   tErrorProject: 'The project with code',
   tErrordoesNotExistOrNotFound: 'does not exist or is not active',
   tErrorAlert: 'Error',
+  tErrorProject: 'The project with code',
+  tErrordoesNotExistOrNotFound: 'does not exist or not is active',
+  tExport: 'Export',
   tExportIAs: 'Export IAs',
   tExportSigning: 'Export Transfers',
   tExportHolidays: 'Export Holidays',
@@ -1094,7 +1098,7 @@ const messages = {
   e1649: 'The hierarchy between managers has caused an error, the relationship between managers should start with the president (who does not have a manager) and end with the employees',
   e1650: 'Employee can not be his own manager',
   e1651: 'Employee can not be the manager of his manager',
-  // ====== Estados Oferta (1670 - 1679) ====== 
+  // ====== Estados Oferta (1670 - 1679) ======
   e1670: 'Offer status not found',
   e1671: 'Offer status already exist',
   e1672: 'Id of offer status cannot be null',

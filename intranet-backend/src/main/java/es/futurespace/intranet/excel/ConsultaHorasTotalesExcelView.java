@@ -72,7 +72,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
             Cell cellFi = headerRow.createCell(0);
             cellFi.setCellValue(cTotal[2]);
             cellFi.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(horasTotalesEmpleado.getFechaInicio().toString());
+            headerRow.createCell(1).setCellValue(formatter.format(horasTotalesEmpleado.getFechaInicio()));
 
             //Fecha fin
             iRow++;
@@ -81,7 +81,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
             Cell cellFf = headerRow.createCell(0);
             cellFf.setCellValue(cTotal[3]);
             cellFf.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(horasTotalesEmpleado.getFechaFin().toString());
+            headerRow.createCell(1).setCellValue(formatter.format(horasTotalesEmpleado.getFechaFin()));
 
             // Horas totales
             iRow++;

@@ -26,7 +26,7 @@
                 <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaInicio"
+                    :value="formatearFechaMes(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -38,7 +38,7 @@
               <v-date-picker
                   @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -59,7 +59,7 @@
                 <v-text-field
                     class="text-field-class"
                     outlined
-                    v-model="fechaFin"
+                    :value="formatearFechaMes(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -73,6 +73,7 @@
                   @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -89,8 +90,9 @@
                 type="text" clearable
                 readonly
                 append-icon="search"
+                :disabled="!fechaFin"
                 @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
+                @click:clear="selectedProyectoId=[], selectedProyecto=[], selectedProName=[]"
             >
             </v-text-field>
             <proyecto-selector
@@ -109,8 +111,9 @@
                 type="text" clearable
                 append-icon="mdi-magnify"
                 :label="$t('lRoleFilter1')"
+                :disabled="!fechaFin"
                 @click="dialogRTSelector = true"
-                @click:clear="selectedRTId=[], selectedRT=[]"
+                @click:clear="selectedRTId=[], selectedRT=[], selectedRTname=[]"
             >
             </v-text-field>
             <empleado-selector
@@ -140,8 +143,9 @@
             <v-btn
                 color="primary"
                 class="btns-fichajes"
-                :loading="loadingExcel"
+                :loading="dialogLoadSpinner"
                 :disabled="!fechaInicio || !fechaFin"
+                @click="confirmExport"
             >
               {{ $t('bExport') }}
             </v-btn>
@@ -200,7 +204,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import proyectoSelector from "@/components/ProyectoSelector"
 import empleadoSelector from "@/components/EmpleadoSelector"
 import LoadSpinner from "@/components/LoadSpinner"
@@ -217,6 +221,8 @@ export default {
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations
@@ -243,7 +249,9 @@ export default {
 
       //Selected data in form
       selectedRTId: [],
+      selectedRTname: [],
       selectedProyectoId: [],
+      selectedProName: [],
     
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
@@ -285,6 +293,16 @@ export default {
   },
   methods: {
 
+    formatearFechaMes(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
+
     getCalidadProyectos(){
         this.dialogLoadSpinner = true
         this.message = this.$t('lSearching')
@@ -312,10 +330,52 @@ export default {
       this.expanded.push(value)
     },
 
+    confirmExport() {
+
+      if (this.fechaInicio && this.fechaFin) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
+        })
+      } else {
+        this.exportConsulta()
+      }
+    },
+
+    exportConsulta(){
+      this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel");
+        
+        consultasRentabilidadService.exportCalidadExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `Calidad Proyecto ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+            this.dialogLoadSpinner = false
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+
     saveProyectoSelector(proyectos){
       this.selectedProyectoId = []
+      this.selectedProName = []
       this.selectedProyecto = proyectos
-      for (let pr of proyectos) {
+
+      this.selectedProName = proyectos.map(function(pro) {
+        return `${pro.idProyecto} - ${pro.nombre}`
+      })
+
+      for (let
+       pr of proyectos) {
         this.selectedProyectoId.push(pr.idProyecto)
       }
       this.dialogProyectoSelector = false
@@ -336,7 +396,11 @@ export default {
     
     saveRTSelector(responsablesTecnicos){
       this.selectedRTId = []
+      this.selectedRTname = []
       this.selectedRT = responsablesTecnicos
+      this.selectedRTname = responsablesTecnicos.map(function(rt) {
+        return rt.nombre+' '+rt.primerApellido+' '+rt.segundoApellido
+      } )
       for (let rt of responsablesTecnicos) {
         this.selectedRTId.push(rt.idCiaEmpleado)
       }
