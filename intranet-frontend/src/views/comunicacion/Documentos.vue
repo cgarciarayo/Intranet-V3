@@ -117,10 +117,6 @@ export default {
       documents: [],
       editedIndex: -1,
       editedItem: {},
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
-      },
       headers: [
         { text: this.$t('lName'), value: 'nombre', sortable: true },
         { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: true },

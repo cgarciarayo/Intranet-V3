@@ -1,11 +1,10 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <v-card class="ma-5" tile elevation="1">
-      <v-card-title>
-        <!--Text field for manager selection -->
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
         <v-text-field
             outlined
             class="text-field-class"
@@ -17,305 +16,220 @@
             @click="dialogManagerSelector = true"
         >
         </v-text-field>
-        <!-- Dialog for manager selection-->
-        <v-dialog
-            v-model="dialogManagerSelector"
-            persistent
-            max-width="80%"
-            >
-
-            <v-card tile>
-              <v-card-title>
-                <span class="headline">{{ $t('tSelectManagers')}}</span>
-              </v-card-title>
-              <!-- Card with search filter -->
-              <v-card-title>
-                <v-text-field
-                    outlined
-                    class="text-field-class mr-6"
-                    v-model="managerSearch"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilter')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-              </v-card-title>
-              <!-- Tabla -->
-              <v-card-text>
-                <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-                  <v-flex style="overflow: auto">
-                <v-data-table
-                    v-model="managerSelected"
-                    :headers="selectManagersHeaders"
-                    :items="managersList"
-                    show-select
-                    :no-data-text="$t('tNoDataAvailable')"
-                    class="elevation-1"
-                    :search="managerSearch"
-                    :footer-props="footerProps"
-                    item-key="idCiaEmpleado"
-                    @toggle-select-all="toggleSelectAllItemsInManagerTable"
-                >
-                  <!--Show Code column-->
-                  <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{item.idCiaEmpleado}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!--Show name column-->
-                  <template v-slot:[`item.nombre`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{item.nombre}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!--Show surname column-->
-                  <template v-slot:[`item.primerApellido`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{item.primerApellido}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!--Show second surname column-->
-                  <template v-slot:[`item.segundoApellido`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{item.segundoApellido}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!--Show number of employees assigned column-->
-                  <template v-slot:[`item.countEmpleado`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{item.countEmpleado}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!--Show leaving date column-->
-                  <template v-slot:[`item.fechaBajaCia`]="{ item }">
-                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
-                      <template v-slot:activator="{ on }">
-                        <div :style="determineTextColor(item)" v-on="on">
-                          {{getDateInCorrectFormat(item.fechaBajaCia)}}
-                        </div>
-                      </template>
-                      <span>{{ determineTooltipTextForSelect(item) }}</span>
-                    </v-tooltip>
-                  </template>
-                  <!-- footer of table-->
-                  <template v-slot:[`footer.page-text`]="props">
-                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                  </template>
-                </v-data-table>
-                    </v-flex>
-                    </v-layout>
-
-              </v-card-text>
-              <v-card-actions>
-                <v-spacer></v-spacer>
-                <!-- Button to cancel-->
-                <v-btn
-                    color="secondary"
-                    @click="cancelSelectedManager"
-                >
-                  {{ $t('bCancel') }}
-                </v-btn>
-                <!-- Button to confirm selection-->
-                <v-btn
-                    color="primary"
-                    @click="confirmSelectedManagers"
-                >
-                  {{ $t('bSave') }}
-                </v-btn>
-                <v-spacer></v-spacer>
-              </v-card-actions>
-            </v-card>
-
-        </v-dialog>
-
-        <!-- Checkbox to show only active managers -->
-        <v-checkbox
-            v-model="filterActive"
-            class="mb-9 ml-2"
-            hide-details
-            :label="$t('lSeeActives2')"
-            style="margin: 1%"
-            @change="toggleFilterCheckbox"
-        ></v-checkbox>
-
+        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActives2')" @change="toggleFilterCheckbox">
+        </v-checkbox>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
+        <v-btn right color="primary" @click="searchEmployeesAssigned2Manager()">{{$t('bSearch')}}</v-btn>
+        <v-btn append-icon="el-icon-document" style="margin-left: 15px" color="primary" @click="Export()">{{$t('bExport')}}</v-btn>
+      </v-row>
+    </v-card>
+    <!-- Dialog for manager selection-->
+    <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
+      <v-card tile>
+        <v-card-title>
+          <span class="headline">{{ $t('tSelectManagers')}}</span>
+        </v-card-title>
+        <!-- Card with search filter -->
+        <v-card-title>
+          <v-text-field
+              outlined
+              class="text-field-class mr-6"
+              v-model="managerSearch"
+              append-icon="mdi-magnify"
+              :label="$t('lFilter')"
+              single-line
+              hide-details
+          ></v-text-field>
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
+        </v-card-title>
+        <!-- Tabla -->
+        <v-card-text>
+          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
+              <v-data-table
+                  v-model="managerSelected"
+                  :headers="selectManagersHeaders"
+                  :items="managersList"
+                  show-select
+                  :no-data-text="$t('tNoDataAvailable')"
+                  class="elevation-1"
+                  :search="managerSearch"
+                  :footer-props="footerProps"
+                  item-key="idCiaEmpleado"
+                  @toggle-select-all="toggleSelectAllItemsInManagerTable"
+              >
+                <!--Show Code column-->
+                <template v-slot:[`item.idCiaEmpleado`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{item.idCiaEmpleado}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!--Show name column-->
+                <template v-slot:[`item.nombre`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{item.nombre}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!--Show surname column-->
+                <template v-slot:[`item.primerApellido`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{item.primerApellido}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!--Show second surname column-->
+                <template v-slot:[`item.segundoApellido`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{item.segundoApellido}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!--Show number of employees assigned column-->
+                <template v-slot:[`item.countEmpleado`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{item.countEmpleado}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!--Show leaving date column-->
+                <template v-slot:[`item.fechaBajaCia`]="{ item }">
+                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                    <template v-slot:activator="{ on }">
+                      <div :style="determineTextColor(item)" v-on="on">
+                        {{getDateInCorrectFormat(item.fechaBajaCia)}}
+                      </div>
+                    </template>
+                    <span>{{ determineTooltipTextForSelect(item) }}</span>
+                  </v-tooltip>
+                </template>
+                <!-- footer of table-->
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
+              </v-data-table>
+            </v-flex>
+          </v-layout>
 
-        <!--Button to search employees assigned to selected managers-->
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <!-- Button to cancel-->
+          <v-btn
+              color="secondary"
+              @click="cancelSelectedManager"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
+          <!-- Button to confirm selection-->
+          <v-btn
+              color="primary"
+              @click="confirmSelectedManagers"
+          >
+            {{ $t('bSave') }}
+          </v-btn>
+          <v-spacer></v-spacer>
+        </v-card-actions>
+      </v-card>
 
-        <v-btn
-            class=" ma-3 mb-8"
-            hide-details
-            color="primary"
-            @click="searchEmployeesAssigned2Manager()"
+    </v-dialog>
+    <v-dialog v-model="dialogEditManager" persistent width="fit-content">
+      <v-form ref="form">
+        <v-card tile>
+          <v-card-title>
+            <span class="headline">{{ itemDialogTitle }}</span>
+          </v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row>
+                <v-col>
+                  <v-select
+                      v-model="editedItem.idCiaManager"
+                      :items="allAssignableManagers"
+                      :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                      item-value="idCiaEmpleado"
+                      label="Manager"
+                      type="number"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      required outlined
+                      :rules="[rules.required]"
+                  >
+                  </v-select>
+                </v-col>
+              </v-row>
+            </v-container>
+          </v-card-text>
 
-        >{{$t('bSearch')}}
-        </v-btn>
-        <!--Button to export data-->
-        <v-btn
-            class=" ma-3 mb-8"
-            :loading="downloadLoading"
-            append-icon="el-icon-document"
-            hide-details
-            style="margin-left: 15px"
-            color="primary"
-            @click="Export()"
-        >{{$t('bExport')}}
-        </v-btn>
-
-      </v-card-title>
-      <v-card v-model="managerExist">
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="secondary"
+                   @click="dialogEditManager = false; $refs.form[0].resetValidation()"
+            >{{ $t('bCancel') }}
+            </v-btn>
+            <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+            <v-spacer></v-spacer>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
+    <v-card elevation="0" color="background3" class="rounded-xl" v-model="managerExist">
         <!--Tabs for each manager's table-->
         <v-tabs v-model="tab" v-if="show" show-arrows>
           <v-tabs-slider></v-tabs-slider>
-          <v-tab
-              v-for="n in menu"
-              :key="n.tab"
-              @change="idCiaSelectedManager=n.idCiaEmpleado;
-                        checkIfCanAssignNewEmployee();"
-          >
+          <v-tab v-for="n in menu" :key="n.tab"
+              @change="idCiaSelectedManager=n.idCiaEmpleado;checkIfCanAssignNewEmployee();">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
-            <v-btn
-                icon
-                small
-                plain
-                @click="removeTab(n)"
-            >
+            <v-btn icon small plain @click="removeTab(n)">
               <v-icon>mdi-close</v-icon>
             </v-btn>
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab" >
-          <v-tab-item
-              v-for="item in empleadosForEachManager"
-              :key="item.tab"
-          >
-            <v-card-title>
-              <div>
-                <v-row style="align-items: center">
+          <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
+            <v-card elevation="0" color="background3" class="rounded-xl">
+                <v-row style="align-items: center" class="pa-5">
                   <!--Search field for each manager's table-->
-                  <v-text-field
-                      outlined
-                      class="text-field-class ml-3"
-                      v-model="empleadoSearch"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
-                  ></v-text-field>
+                  <v-text-field outlined class="text-field-class ml-3" v-model="empleadoSearch" append-icon="mdi-magnify"
+                      :label="$t('lFilterEUCode')">
+                  </v-text-field>
                   <v-spacer></v-spacer>
                   <v-spacer></v-spacer>
                   <!--Button to open the employee assignment modal-->
-                  <v-btn
-                      class="ml-3"
-                      :disabled="assignEmployeeButtonDisabled"
-                      color="primary"
-                      style="margin-right: 8px"
-                      @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
-                  >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
+                  <v-btn :disabled="assignEmployeeButtonDisabled"
+                      color="primary" style="margin-right: 8px" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
+                    {{ $t('bAssignNewEmployee2Manager') }}
+                  </v-btn>
                 </v-row>
-              </div>
-            </v-card-title>
-
-            <!--Table with the employees assigned to the selected manager-->
-            <v-data-table
-                :headers="headers"
-                :items="item"
-                :no-data-text="$t('tNoEmployeeAssigned')"
-                :search="empleadoSearch"
-                sort-by="idCiaEmpleado"
-                :footer-props="footerProps"
-            >
-              <template v-slot:[`item.actions`]="{ item }">
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item);
-              idCiaEditable = false">mdi-pencil</v-icon>
-                  </template>
-                  <span>{{ $t('ttEdit') }}</span>
-                </v-tooltip>
-              </template>
-
-              <!--Dialog to edit manager of an employee-->
-              <template v-slot:top>
-                <v-dialog v-model="dialogEditManager" persistent width="fit-content">
-                  <v-form ref="form">
-                    <v-card tile>
-                      <v-card-title>
-                        <span class="headline">{{ itemDialogTitle }}</span>
-                      </v-card-title>
-
-                      <v-card-text>
-                        <v-container>
-                          <v-row>
-                            <v-col>
-                              <v-select
-                                  v-model="editedItem.idCiaManager"
-                                  :items="allAssignableManagers"
-                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                                  item-value="idCiaEmpleado"
-                                  label="Manager"
-                                  type="number"
-                                  :placeholder="$t('lRequiredPlaceholder')"
-                                  required
-                                  :rules="[rules.required]"
-                              >
-                              </v-select>
-                            </v-col>
-                          </v-row>
-                        </v-container>
-                      </v-card-text>
-
-                      <v-card-actions>
-                        <v-spacer></v-spacer>
-                        <v-btn color="secondary"
-                               @click="dialogEditManager = false; $refs.form[0].resetValidation()"
-                        >{{ $t('bCancel') }}
-                        </v-btn>
-                        <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                        <v-spacer></v-spacer>
-                      </v-card-actions>
-                    </v-card>
-                  </v-form>
-                </v-dialog>
-              </template>
-
-              <template v-slot:[`footer.page-text`]="props">
-                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-              </template>
-            </v-data-table>
+            </v-card>
+            <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"
+                              :search="empleadoSearch"></componente-tabla>
           </v-tab-item>
         </v-tabs-items>
-
         <!-- Dialog to assign employees to a manager-->
         <v-dialog v-model="dialogAssignEmployee2ManagerActive"
                   persistent
@@ -373,7 +287,6 @@
             </v-card-actions>
           </v-card>
         </v-dialog>
-      </v-card>
     </v-card>
   </div>
 </template>
@@ -384,10 +297,14 @@
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
 import validations from "@/mixins/validations";
+import componenteTabla from "@/components/ComponenteTabla";
 
 const originView = 'empleadosDeManager'
 export default {
   name: 'empleadosDeManager',
+  components:{
+    componenteTabla,
+  },
   data() {
     return {
       // To show the manager select dialog
