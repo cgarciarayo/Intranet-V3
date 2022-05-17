@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" class="rounded-xl my-5 pa-5" tile color="background3">
+    <v-card elevation="0" class="rounded-xl my-0 pa-5" tile color="background3">
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -146,6 +146,14 @@
         </template>
         <template v-slot:[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
+        </template>
+        <template v-slot:[`item.horaFichaje`]="{item}">
+          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
+        + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
+          useGrouping:false})+ ':'
+        + new Date(Date.parse(item.horaFichaje)).getMinutes()
+            .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping:false})
+          }}
         </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">

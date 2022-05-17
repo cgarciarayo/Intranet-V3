@@ -1,9 +1,10 @@
 <template>
   <div>
-    <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="filtro ma-5" >
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
+      <v-row class=" px-5">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+    </v-card>
       <v-card tile elevation="4">
         <v-card>
           <v-tabs v-model="tab" show-arrows>
@@ -514,7 +515,6 @@
         </v-card>
 
       </v-card>
-    </div>
   </div>
 </template>
 
