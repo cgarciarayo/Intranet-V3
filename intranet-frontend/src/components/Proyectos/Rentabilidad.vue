@@ -310,6 +310,7 @@
       <v-col >
         <v-btn
             color="primary"
+            :disabled= disableSave
             @click="save()"
         >
           {{ $t('bSaveRentability') }}</v-btn>
@@ -380,6 +381,8 @@ const currentYear = new Date().getFullYear();
         mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
         mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
 
+        disableSave: false,
+
         filasEjecucion: [
             {name: this.$t('lDegreeOfProgress')},
             {name: this.$t('lIncomeDistribution')},
@@ -433,6 +436,7 @@ const currentYear = new Date().getFullYear();
           this.estadoProyecto = estadoProyecto[0]
 
           this.disabledRentInicalyValorOferta()
+          this.disableSaveButton()
 
         })
             .catch((error) => {
@@ -557,6 +561,14 @@ const currentYear = new Date().getFullYear();
 
         if (this.estadoProyecto.nombre === "ACUERDO" || estadoProyecto[0].nombre === "PEDIDO"){
           this.saveEjecuciones()
+        }
+
+      },
+
+      disableSaveButton() {
+
+        if (this.estadoProyecto.nombre !== "PROPUESTA" && this.estadoProyecto.nombre !== "ACUERDO"){
+          this.disableSave = true
         }
 
       },
