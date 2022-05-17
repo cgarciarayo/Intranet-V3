@@ -26,7 +26,7 @@
     </v-card>
     <!-- Dialog for manager selection-->
     <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
-      <v-card tile>
+      <v-card class="pa-5">
         <v-card-title>
           <span class="headline">{{ $t('tSelectManagers')}}</span>
         </v-card-title>
@@ -49,16 +49,14 @@
           <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
             <v-flex style="overflow: auto">
               <v-data-table
-                  v-model="managerSelected"
-                  :headers="selectManagersHeaders"
-                  :items="managersList"
-                  show-select
-                  :no-data-text="$t('tNoDataAvailable')"
-                  class="elevation-1"
-                  :search="managerSearch"
-                  :footer-props="footerProps"
-                  item-key="idCiaEmpleado"
-                  @toggle-select-all="toggleSelectAllItemsInManagerTable"
+                  :page.sync="page"
+                  hide-default-footer
+                  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
+                  :loading="this.managersList.length === 0" class="elevation-0"
+                  :loading-text="$t('lLoading')" :no-reults="this.managersList.length===0"
+                  :no-data-text="this.$t('tNoDataAvailable')" v-model="managerSelected"
+                  :headers="selectManagersHeaders" :items="managersList" show-select
+                  :search="managerSearch" item-key="idCiaEmpleado" @toggle-select-all="toggleSelectAllItemsInManagerTable"
               >
                 <!--Show Code column-->
                 <template v-slot:[`item.idCiaEmpleado`]="{ item }">
@@ -126,17 +124,31 @@
                     <span>{{ determineTooltipTextForSelect(item) }}</span>
                   </v-tooltip>
                 </template>
-                <!-- footer of table-->
-                <template v-slot:[`footer.page-text`]="props">
-                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                </template>
               </v-data-table>
+              <v-row class="pa-0 ma-2">
+                <v-col cols="12" sm="4">
+                  <v-row>
+                    <v-subheader>Filas por página</v-subheader>
+                    <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+                  </v-row>
+                </v-col>
+                <v-col cols="12" sm="4">
+                  <v-pagination v-model="page" :length="pageCount"></v-pagination>
+                </v-col>
+                <v-spacer></v-spacer>
+                <v-col cols="12" sm="4" align="right">
+                  <v-row justify="end">
+                    <v-subheader>{{managersList.length}} Elementos encontrados</v-subheader>
+                    <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
+                    <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+                  </v-row>
+                </v-col>
+              </v-row>
             </v-flex>
           </v-layout>
 
         </v-card-text>
         <v-card-actions>
-          <v-spacer></v-spacer>
           <!-- Button to cancel-->
           <v-btn
               color="secondary"
@@ -307,6 +319,10 @@ export default {
   },
   data() {
     return {
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
+      itemsPerPageList:[5,10,15,20],
       // To show the manager select dialog
       dialogManagerSelector: false,
       // To show the edit manager dialog
@@ -744,5 +760,7 @@ export default {
 </script>
 
 <style scoped>
-
+.selectSize {
+  max-width: 75px;
+}
 </style>
