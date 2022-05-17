@@ -1,0 +1,127 @@
+<template>
+  <v-card elevation="0" class="rounded-xl my-5 pa-5" tile color="background3">
+    <v-row>
+       <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
+    </v-row>
+    <v-row class="px-5">
+      <v-col cols="12" sm="8">
+        <v-row>
+          <v-col cols="6" sm="2">
+            <v-autocomplete :items="accionesLote" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
+            </v-autocomplete>
+          </v-col>
+          <v-col cols="6" sm="2">
+            <v-autocomplete :items="accionesLote" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
+            </v-autocomplete>
+          </v-col>
+          <v-col cols="6" sm="2">
+            <v-autocomplete :items="accionesLote" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
+            </v-autocomplete>
+          </v-col>
+          <v-col cols="6" sm="1">
+            <v-autocomplete :items="accionesLote" outlined class="text-field-class">
+              <v-icon>mdi-plus</v-icon>
+            </v-autocomplete>
+          </v-col>
+        </v-row>
+      </v-col>
+      <v-spacer></v-spacer>
+      <v-col cols="12" sm="2" align="right">
+        <v-btn>Filtrar
+        </v-btn>
+      </v-col>
+    </v-row>
+    <v-row>
+      <v-col cols="12" sm="3">
+        <v-row>
+          <v-subheader>Filas por página</v-subheader>
+          <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList"></v-autocomplete>
+        </v-row>
+      </v-col>
+      <v-spacer></v-spacer>
+      <v-col cols="12" sm="3">
+        <v-row>
+          <v-subheader>Filas por página</v-subheader>
+          <p>Ir a la pagina</p>
+          <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList" ></v-autocomplete>
+        </v-row>
+      </v-col>
+    </v-row>
+      <v-data-table :headers="headers" :items="elements" :page.sync="page"
+                    hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
+                    :loading="this.elements.length === 0" class="elevation-0"
+                    :loading-text="$t('lLoading')">
+        <!-- acciones de menu -->
+        <template slot="item.actions">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item>
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item>
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </template>
+      </v-data-table>
+    <v-card color="background1" elevation="0">
+      <v-row>
+        <v-col cols="12" sm="3">
+          <v-row>
+            <v-subheader>Filas por página</v-subheader>
+            <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList"></v-autocomplete>
+          </v-row>
+        </v-col>
+        <v-col cols="12" sm="5">
+          <v-pagination v-model="page" :length="pageCount"></v-pagination>
+        </v-col>
+        <v-col cols="12" sm="3">
+          <v-row>
+            <v-subheader>Filas por página</v-subheader>
+            <p>Ir a la pagina</p>
+            <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList" ></v-autocomplete>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+  </v-card>
+</template>
+
+<script>
+export default {
+  name: "ComponenteTabla",
+  props:{
+    headers:{type:Object, required:true},
+    elements:{type:Object, required: true},
+  },
+  data() {
+    return {
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
+      itemsPerPageList:[5,10,15,20],
+      information:[
+          {text: 'Todos los elementos', disabled: false,},
+        {text: 'Proyectos Activos', disabled: false,},
+        {text: 'Proyectos en proceso', disabled: false,},
+        {text: 'Proyectos Cancelados', disabled: false,},
+        {text: 'Papelera', disabled: false,}
+      ]
+    }
+  }
+}
+</script>
+
+<style scoped>
+
+</style>
