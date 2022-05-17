@@ -201,11 +201,9 @@ export default {
           this.retrieveProyectosByRT()
         }
       } else if (this.$route.name === 'consultasProyectosResponsableComercialRentabilidad' || this.$route.name === 'consultaRC') {
-        if (this.esAdmin) {
-          this.retrieveProyectos()
-        } else if (this.esRC) {
-          this.retrieveProyectosByRC()
-        }
+
+          if (this.esRC) this.retrieveProyectosByRC()
+
       } else if (this.$route.name === 'consultaValidador') {
         if (this.esAdmin) {
           this.retrieveProyectos()
