@@ -1,56 +1,57 @@
 <template>
-  <v-card elevation="0" class="rounded-xl my-5 pa-5" tile color="background3">
-    <v-row>
-       <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
-    </v-row>
-    <v-row class="px-5">
-      <v-col cols="12" sm="8">
-        <v-row>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="accionesLote" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="accionesLote" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="accionesLote" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="1">
-            <v-autocomplete :items="accionesLote" outlined class="text-field-class">
-              <v-icon>mdi-plus</v-icon>
-            </v-autocomplete>
-          </v-col>
-        </v-row>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col cols="12" sm="2" align="right">
-        <v-btn>Filtrar
-        </v-btn>
-      </v-col>
-    </v-row>
-    <v-row>
-      <v-col cols="12" sm="3">
-        <v-row>
-          <v-subheader>Filas por página</v-subheader>
-          <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList"></v-autocomplete>
-        </v-row>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col cols="12" sm="3">
-        <v-row>
-          <v-subheader>Filas por página</v-subheader>
-          <p>Ir a la pagina</p>
-          <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList" ></v-autocomplete>
-        </v-row>
-      </v-col>
-    </v-row>
+  <div>
+    <v-card elevation="0" class="rounded-xl my-5 pa-5" tile color="background3">
+      <!--<v-row>
+        <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
+      </v-row>-->
+      <!--<v-row class="px-5">
+        <v-col cols="12" sm="8">
+          <v-row>
+            <v-col cols="6" sm="2">
+              <v-autocomplete :items="codeOptions" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6" sm="2">
+              <v-autocomplete :items="statusOptions" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6" sm="2">
+              <v-autocomplete :items="dateOptions" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="6" sm="1">
+              <v-autocomplete :items="accionesLote" outlined class="text-field-class">
+                <v-icon>mdi-plus</v-icon>
+              </v-autocomplete>
+            </v-col>
+          </v-row>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="12" sm="2" align="right">
+          <v-btn>Filtrar
+          </v-btn>
+        </v-col>
+      </v-row>-->
+      <v-row>
+        <v-col cols="12" sm="3">
+          <v-row>
+            <v-subheader>Filas por página</v-subheader>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+          </v-row>
+        </v-col>
+        <v-spacer></v-spacer>
+        <v-col cols="12" sm="3">
+          <v-row>
+            <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
+            <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize" ></v-select>
+          </v-row>
+        </v-col>
+      </v-row>
       <v-data-table :headers="headers" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
-                    :loading-text="$t('lLoading')">
+                    :loading-text="$t('lLoading')" show-select item-key="idValores">
         <!-- acciones de menu -->
         <template slot="item.actions">
           <v-menu offset-y transition="slide-y-transition">
@@ -74,27 +75,29 @@
           </v-menu>
         </template>
       </v-data-table>
-    <v-card color="background1" elevation="0">
+    </v-card>
+    <v-card color="background1" elevation="0" class="px-5">
       <v-row>
         <v-col cols="12" sm="3">
           <v-row>
             <v-subheader>Filas por página</v-subheader>
-            <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList"></v-autocomplete>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
           </v-row>
         </v-col>
         <v-col cols="12" sm="5">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
         </v-col>
-        <v-col cols="12" sm="3">
+        <v-spacer></v-spacer>
+        <v-col cols="12" sm="3" align="right">
           <v-row>
-            <v-subheader>Filas por página</v-subheader>
-            <p>Ir a la pagina</p>
-            <v-autocomplete v-model="itemsPerPage" :items="itemsPerPageList" ></v-autocomplete>
+            <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
+            <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
           </v-row>
         </v-col>
       </v-row>
     </v-card>
-  </v-card>
+  </div>
 </template>
 
 <script>
@@ -111,11 +114,28 @@ export default {
       itemsPerPage:10,
       itemsPerPageList:[5,10,15,20],
       information:[
-          {text: 'Todos los elementos', disabled: false,},
+        {text: 'Todos los elementos', disabled: false,},
         {text: 'Proyectos Activos', disabled: false,},
         {text: 'Proyectos en proceso', disabled: false,},
         {text: 'Proyectos Cancelados', disabled: false,},
         {text: 'Papelera', disabled: false,}
+      ],
+      codeOptions:[
+          'Orden ascendente',
+          'Orden descendente'
+      ],
+      statusOptions:[
+          'Activo',
+          'Aprobado',
+          'En proceso',
+          'Cancelado',
+          'Rechazados'
+      ],
+      dateOptions:[
+          'Más recientes',
+          'Más antiguos',
+          'Año en curso',
+          'Años anteriores'
       ]
     }
   }
@@ -123,5 +143,8 @@ export default {
 </script>
 
 <style scoped>
+.selectSize {
+  max-width: 75px;
+}
 
 </style>
