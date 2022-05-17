@@ -16,8 +16,7 @@
         <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
       </v-row>
     </v-card>
-
-        <v-dialog v-model="dialogSave" persistent max-width="35%">
+    <v-dialog v-model="dialogSave" persistent max-width="35%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -89,7 +88,7 @@
           </v-form>
 
         </v-dialog>
-      <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
       :call-delete="deleteItem" :search="search"></componente-tabla>
   </div>
 </template>
