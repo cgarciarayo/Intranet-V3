@@ -26,7 +26,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="setSeparetorToDatePickerDays(fechaInicio)"
+                    :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -61,7 +61,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="setSeparetorToDatePickerDays(fechaFin)"
+                    :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
