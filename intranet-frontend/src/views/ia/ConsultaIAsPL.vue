@@ -5,16 +5,18 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
       <v-card
-        class="ma-5 card-consultas"
+        class="ma-5 pb-5 card-consultas"
         tile
         elevation="4"
         color="background2"
       >
+      <v-row class="pb-5 ml-1">
+        <div class="mt-5 ml-3" v-if="this.pageTitle">
+      <h2>{{ this.pageTitle }}</h2>
+    </div>
+      </v-row>
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
@@ -183,19 +185,13 @@
             </v-col>
           </v-row>
 
-
-
-
         </v-card-title>
-
-
+        
         <v-card-actions>
-          <v-spacer></v-spacer>
+         
           <!-- Botones de buscar y exportar -->
-
+          <v-row class="ml-2">
           <v-btn
-              class=" ma-3"
-              right
               @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
@@ -204,8 +200,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class=" ma-3"
-                  right
+                  class="ml-3"
                   :loading="dialogLoadSpinner"
                   @click="confirmExport"
                   v-bind="attrs"
@@ -216,6 +211,7 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
+          </v-row>
         </v-card-actions>
 
       </v-card>
