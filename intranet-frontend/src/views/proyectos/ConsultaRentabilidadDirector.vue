@@ -20,7 +20,7 @@
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        :value="parseDate(fechaInicio)"
+                        :value="setSeparatorToDatePickerMonths(fechaInicio)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month"
                         :label="$t('lInitialMonth')"
@@ -33,6 +33,7 @@
                       @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
                       v-model="fechaInicio"
                       :max="fechaFin"
+                      width="375"
                       type="month"
                       locale="es-ES"
                   >
@@ -53,7 +54,7 @@
                     <v-text-field
                         outlined
                         class="text-field-class"
-                        :value="parseDate(fechaFin)"
+                        :value="setSeparatorToDatePickerMonths(fechaFin)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month-outline"
                         :label="$t('lFinalMonth')"
@@ -66,6 +67,7 @@
                       @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                       v-model="fechaFin"
                       :min="fechaInicio"
+                      width="375"
                       type="month"
                       locale="es-ES"
                   >
@@ -365,9 +367,11 @@ import {consultasRentabilidadService} from "@/services/proyectos/consultasRentab
 import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {clientesService} from "@/services/mantenimiento/clientes.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: 'consultaRentabilidadDirector',
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     UnidadesEjecucionSelector,

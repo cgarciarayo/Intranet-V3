@@ -24,7 +24,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="parseDate(fechaInicio)"
+                          :value="setSeparatorToDatePickerDays(fechaInicio)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month"
                           :label="$t('lStartDate')"
@@ -57,7 +57,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="parseDate(fechaFin)"
+                          :value="setSeparatorToDatePickerDays(fechaFin)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -74,9 +74,6 @@
                         locale="es-ES"
                         :first-day-of-week="1"
                     >
-                      <v-spacer></v-spacer>
-                      <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                      <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                     </v-date-picker>
                   </v-menu>
                 </v-col>
@@ -270,9 +267,11 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "ConsultaAdmin",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
