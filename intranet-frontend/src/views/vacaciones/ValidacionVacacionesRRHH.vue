@@ -17,19 +17,20 @@
           <v-tabs v-model="tab" show-arrows>
 
             <v-tabs-slider></v-tabs-slider>
-            <v-tab>Pendientes de validar por RRHH</v-tab>
-            <v-tab>Pendientes de validar</v-tab>
-            <v-tab>Validadas</v-tab>
-            <v-tab>Disfrutadas</v-tab>
+            <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
+            <v-tab>{{$t('tHolidaysPendingValidation')}}</v-tab>
+            <v-tab>{{$t('lValidated')}}</v-tab>
+            <v-tab>{{$t('lEnjoyed')}}</v-tab>
 
           </v-tabs>
           <v-tabs-items v-model="tab">
             <v-tab-item>
 
-            <v-card-title>
+            <v-card-title >
               <v-text-field
+                  class="text-field-class mr-6"
+                  outlined
                   v-model="search"
-                  class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilter')"
                   single-line
@@ -125,13 +126,13 @@
                 <td :colspan="headers.length">
                   <div class="row">
                     <div class="col m1" >
-                      <h3>Periodos de Vacaciones</h3>
+                      <h3>{{ $t('lVacationPeriods') }}</h3>
                       <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                         {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                       </div>
                     </div>
                       <div class="col m1">
-                        <h3>Días totales</h3>
+                        <h3>{{ $t('lVacationTotalDays') }}</h3>
                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                       </div>
                     <div class="col m1"></div>
@@ -145,12 +146,13 @@
             </v-tab-item>
             <v-tab-item>
 
-<!--              Tabla de pendientes de validar-->
+            <!-------  Tabla de pendientes de validar ------------>
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -245,13 +247,13 @@
                   <td :colspan="headers.length">
                   <div class="row">
                     <div class="col">
-                      <h3>Periodos de Vacaciones</h3>
+                      <h3>{{ $t('lVacationPeriods') }}</h3>
                       <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                         {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                       </div>
                     </div>
                     <div class="col m1">
-                      <h3>Días totales</h3>
+                      <h3>{{ $t('lVacationTotalDays') }}</h3>
                       <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                     </div>
                     <div class="col m1"></div>
@@ -265,12 +267,13 @@
             </v-tab-item>
             <v-tab-item>
 
-              <!--              Tabla de vacaciones validadas-->
+              <!------ Tabla de vacaciones validadas --------->
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -347,13 +350,13 @@
                   <td :colspan="headers.length">
                     <div class="row">
                       <div class="col">
-                        <h3>Periodos de Vacaciones</h3>
+                        <h3>{{ $t('lVacationPeriods') }}</h3>
                         <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                           {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                         </div>
                       </div>
                       <div class="col m1">
-                        <h3>Días totales</h3>
+                        <h3>{{ $t('lVacationTotalDays') }}</h3>
                         <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                       </div>
                       <div class="col m1"></div>
@@ -367,12 +370,13 @@
             </v-tab-item>
             <v-tab-item>
 
-              <!--              Tabla de vacaciones disfrutadas-->
+              <!-----   Tabla de vacaciones disfrutadas   --------->
 
               <v-card-title>
                 <v-text-field
+                    class="text-field-class mr-6"
+                    outlined
                     v-model="search"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -447,13 +451,13 @@
                   <td :colspan="headers.length">
                     <div class="row">
                       <div class="col">
-                        <h3>Periodos de Vacaciones</h3>
+                        <h3>{{ $t('lVacationPeriods') }}</h3>
                         <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                           {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                         </div>
                       </div>
                       <div class="col m1">
-                        <h3>Días totales</h3>
+                        <h3>{{ $t('lVacationTotalDays') }}</h3>
                         <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
                       </div>
                       <div class="col m1"></div>
@@ -521,8 +525,8 @@ export default {
       'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
     },
     headers: [
-      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left'},
-      { text: this.$t('lEmployeeCompleteName'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left'},
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left', sortable: false},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'center'},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'center', width: '15%'},
       { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'center' },
@@ -662,7 +666,9 @@ created () {
 }
 
 </script>
-<style scoped>
+<style>
+
+
 
 </style>
 

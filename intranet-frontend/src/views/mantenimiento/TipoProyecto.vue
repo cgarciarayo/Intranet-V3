@@ -5,12 +5,13 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="1" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -19,6 +20,7 @@
           <v-checkbox
               v-model="filterActive"
               hide-details
+              class="mb-4"
               :label="$t('lSeeActive')"
               @change="toggleFilterCheckbox"
           ></v-checkbox>
@@ -43,7 +45,7 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
@@ -63,6 +65,8 @@
                             md="12"
                         >
                           <v-text-field
+                              outlined
+                              class="text-field-class mr-6"
                               v-model.trim="editedProjectType.nombre"
                               :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"

@@ -1,30 +1,47 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Objects;
 
 public class MesEjecucionDTO {
 
+    DateFormat format = new SimpleDateFormat("MMMM-yyyy");
 
     private String month;
     private Float earnings;
-    private String progress;
+    private Float progress;
 
-    /**Constructor por defecto**/
+    /**
+     * Constructor por defecto
+     **/
     public MesEjecucionDTO() {
     }
-    /**Constructor con parámetros**/
-    public MesEjecucionDTO(String month,Float earnings, String progress) {
+
+    /**
+     * Constructor con parámetros
+     **/
+    public MesEjecucionDTO(String month, Float earnings, Float progress) {
         this.month = month;
         this.earnings = earnings;
         this.progress = progress;
     }
-    /**Getters and Setters**/
+
+    /**
+     * Getters and Setters
+     **/
     public String getMonth() {
         return month;
     }
 
     public void setMonth(String month) {
         this.month = month;
+    }
+
+    public Date getFecha() throws ParseException {
+        return format.parse(month);
     }
 
     public Float getEarnings() {
@@ -35,15 +52,17 @@ public class MesEjecucionDTO {
         this.earnings = earnings;
     }
 
-    public String getProgress() {
+    public Float getProgress() {
         return progress;
     }
 
-    public void setProgress(String progress) {
+    public void setProgress(Float progress) {
         this.progress = progress;
     }
 
-    /**Equals and HashCode**/
+    /**
+     * Equals and HashCode
+     **/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -57,7 +76,9 @@ public class MesEjecucionDTO {
         return Objects.hash(month, earnings, progress);
     }
 
-    /**toString**/
+    /**
+     * toString
+     **/
     @Override
     public String toString() {
         return "MesEjecucionDTO{" +

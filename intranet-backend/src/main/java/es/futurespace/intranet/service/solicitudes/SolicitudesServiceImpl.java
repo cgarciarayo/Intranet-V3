@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,36 +19,43 @@ import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 @Service
-public class SolicitudesServiceImpl implements SolicitudesService{
+public class SolicitudesServiceImpl implements SolicitudesService {
 
     private static final Logger log = FsLogManager.getLogger(SolicitudesServiceImpl.class);
 
-    private static final Integer ID_ESTADO_PENDIENTE = 1;
+    private static final Integer ESTADO_PENDIENTE = 1;
+    private static final Integer ESTADO_VALIDADA = 2;
+    private static final Integer ESTADO_RECHAZADA = 3;
 
+    private final SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
+    private final EmpleadosRepository empleadosRepository;
+    private final EmailService emailService;
 
     @Autowired
-    SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
-
-    @Autowired
-    EmpleadosRepository empleadosRepository;
+    public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository, EmpleadosRepository empleadosRepository, EmailService emailService) {
+        this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
+        this.empleadosRepository = empleadosRepository;
+        this.emailService = emailService;
+    }
 
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
         this.checkAdminPermissions();
-        return solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ID_ESTADO_PENDIENTE);
+        return solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
     }
 
     @Override
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
         this.checkAdminPermissions();
 
-        if(solicitudesSobreesfuerzoRepository.existsSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdSolicitudSE()) == null)
+        EmDiasSobreesfuerzo sobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
+        if (sobreesfuerzo == null)
             throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
 
         solicitudSobreesfuerzo.setFechaModi(new Timestamp(System.currentTimeMillis()));
         solicitudSobreesfuerzo.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-        if(solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(),solicitudSobreesfuerzo.getIdSolicitudSE()) != 1)
+        if (solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(), solicitudSobreesfuerzo.getIdSolicitudSE()) != 1)
             throw new IntranetException(ERROR_SOLICITUD_UPDATE_ESTADO);
 
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
@@ -55,19 +63,34 @@ public class SolicitudesServiceImpl implements SolicitudesService{
         emp.setDiasVacacionesTotal(emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias());
         empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
 
+        try {
+            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
+                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+            else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
+                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
+
+    @Override
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) {
+        solicitudesSobreesfuerzoRepository.save(emDiasSobreesfuerzo);
+    }
+
 
 
     /**
      * Método para comprobar si el empleado tiene rol de administrador
+     *
      * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
      */
-    private void checkAdminPermissions()throws IntranetException{
+    private void checkAdminPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not admin role",userLoggedIn);
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not admin role", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

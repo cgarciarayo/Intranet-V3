@@ -1,23 +1,21 @@
 package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 
 import java.sql.Date;
 import java.util.List;
-import java.util.Objects;
 
 public class ValidacionesVacacionesDTO {
 
     private List<VcPeriodosVacaciones> periodosVacaciones;
-    private VcSolicitudesVacaciones solicitudesVacaciones;
+    private SolicitudesVacacionesDTO solicitudesVacaciones;
     private Date fechaInicio;
     private Date fechaFin;
 
     public ValidacionesVacacionesDTO() {
     }
 
-    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, VcSolicitudesVacaciones solicitudesVacaciones, Date fechaInicio, Date fechaFin) {
+    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio, Date fechaFin) {
         this.periodosVacaciones = periodosVacaciones;
         this.solicitudesVacaciones = solicitudesVacaciones;
         this.fechaInicio = fechaInicio;
@@ -32,11 +30,11 @@ public class ValidacionesVacacionesDTO {
         this.periodosVacaciones = periodosVacaciones;
     }
 
-    public VcSolicitudesVacaciones getSolicitudesVacaciones() {
+    public SolicitudesVacacionesDTO getSolicitudesVacaciones() {
         return solicitudesVacaciones;
     }
 
-    public void setSolicitudesVacaciones(VcSolicitudesVacaciones solicitudesVacaciones) {
+    public void setSolicitudesVacaciones(SolicitudesVacacionesDTO solicitudesVacaciones) {
         this.solicitudesVacaciones = solicitudesVacaciones;
     }
 

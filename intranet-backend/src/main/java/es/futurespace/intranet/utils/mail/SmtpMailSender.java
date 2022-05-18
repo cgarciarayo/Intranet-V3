@@ -9,6 +9,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 
+import javax.activation.URLDataSource;
 import javax.mail.MessagingException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
@@ -21,6 +22,8 @@ public class SmtpMailSender implements MailSender {
     private JavaMailSender javaMailSender;
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
     public static final String SPRING_PROFILE_DES = "INTRANET DES -";
+    private static final String CID_LOGO_FUTURE = java.util.UUID.randomUUID().toString();
+
 
     @Value("${spring.profiles.active}")
     private String activeProfile;
@@ -33,6 +36,47 @@ public class SmtpMailSender implements MailSender {
 
     public void setJavaMailSender(JavaMailSender javaMailSender) {
         this.javaMailSender = javaMailSender;
+    }
+
+    @Override
+    public void send(List<String> to, List<String> cc, List<String> bcc, String subject, String body) throws MessagingException {
+        try {
+            subject = getSubjectPrefix(subject);
+            //body = getBodyConcatUrl(body);
+            javaMailSender.send(montarEmail(to, cc, bcc, subject, body));
+        } catch (MessagingException me) {
+            log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
+            throw me;
+        } catch (Exception e){
+            log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
+            throw e;
+        }
+    }
+
+    private MimeMessage montarEmail(List<String> to, List<String> cc, List<String> bcc, String subject, String body) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper;
+
+        body = body.replace("cid:", "cid:" + CID_LOGO_FUTURE);
+
+        helper = new MimeMessageHelper(message, true); // true indicates
+
+        if (to != null && !to.isEmpty()) {
+            if (cc != null && !cc.isEmpty())
+                helper.setCc(cc.toArray(new String[0]));
+            if(bcc != null && !bcc.isEmpty())
+                helper.setBcc(bcc.toArray(new String[0]));
+            // multipart message
+            helper.setSubject(subject);
+            helper.setTo(to.toArray(new String[0]));
+            helper.setText(body, true); // true indicates html
+            helper.addInline(CID_LOGO_FUTURE, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Future_Space_logo.png")));
+            helper.setFrom(env.getProperty("spring.mail.username"));
+
+        } else {
+            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+        }
+        return message;
     }
 
     @Override
@@ -166,6 +210,8 @@ public class SmtpMailSender implements MailSender {
         return message;
     }
 
+
+
     /**
      * Sets a prefix to the subject if active profile is "PRE"
      * @param subject Current subject text
@@ -191,7 +237,7 @@ public class SmtpMailSender implements MailSender {
      * @return Final bodyURL text
      */
     private String getBodyConcatUrl(String body) {
-        String bodyURL =  body + "\n\n" + urlBody;;
+        String bodyURL =  body + "\n\n" + urlBody;
 
         return bodyURL;
     }

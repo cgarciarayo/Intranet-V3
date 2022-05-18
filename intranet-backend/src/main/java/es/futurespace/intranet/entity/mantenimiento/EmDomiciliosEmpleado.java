@@ -84,7 +84,19 @@ public class EmDomiciliosEmpleado {
 
     }
 
-
+    public EmDomiciliosEmpleado(Integer idCiaEmpleado, Integer idPais, Integer idProvincia, String localidad, String codigoPostal, String direccion, Date fechaInicio, Date fechaFin, Integer idTipoDomicilio, Date fechaAlta, Integer idCiaUsuarioAlta) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.idPais = idPais;
+        this.idProvincia = idProvincia;
+        this.localidad = localidad;
+        this.codigoPostal = codigoPostal;
+        this.direccion = direccion;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.idTipoDomicilio = idTipoDomicilio;
+        this.fechaAlta = fechaAlta;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+    }
 
     /** Getter y Setter **/
     public Integer getIdDomicilio() {

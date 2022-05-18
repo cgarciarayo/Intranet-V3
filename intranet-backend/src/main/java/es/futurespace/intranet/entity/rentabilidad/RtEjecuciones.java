@@ -41,9 +41,6 @@ public class RtEjecuciones {
     @Column(name = "valor", scale = 9,precision = 2)
     private Double valor;
 
-    @Column(name = "esEditable", nullable = false)
-    private boolean isEditable;
-
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
@@ -136,14 +133,6 @@ public class RtEjecuciones {
         this.valor = valor;
     }
 
-    public boolean isEditable() {
-        return isEditable;
-    }
-
-    public void setEditable(boolean editable) {
-        isEditable = editable;
-    }
-
     public Date getFechaAlta() {
         return fechaAlta;
     }
@@ -183,12 +172,12 @@ public class RtEjecuciones {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RtEjecuciones that = (RtEjecuciones) o;
-        return isEditable() == that.isEditable() && Objects.equals(getIdEjecucion(), that.getIdEjecucion()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getIdTipoCalculoRentabilidad(), that.getIdTipoCalculoRentabilidad()) && Objects.equals(getTipoCalculoRentabilidad(), that.getTipoCalculoRentabilidad()) && Objects.equals(getMes(), that.getMes()) && Objects.equals(getValor(), that.getValor()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
+        return Objects.equals(getIdEjecucion(), that.getIdEjecucion()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getIdTipoCalculoRentabilidad(), that.getIdTipoCalculoRentabilidad()) && Objects.equals(getTipoCalculoRentabilidad(), that.getTipoCalculoRentabilidad()) && Objects.equals(getMes(), that.getMes()) && Objects.equals(getValor(), that.getValor()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdEjecucion(), getIdProyecto(), getProyecto(), getIdTipoCalculoRentabilidad(), getTipoCalculoRentabilidad(), getMes(), getValor(), isEditable(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
+        return Objects.hash(getIdEjecucion(), getIdProyecto(), getProyecto(), getIdTipoCalculoRentabilidad(), getTipoCalculoRentabilidad(), getMes(), getValor(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
     @Override
@@ -201,7 +190,6 @@ public class RtEjecuciones {
                 ", tipoCalculoRentabilidad=" + tipoCalculoRentabilidad +
                 ", mes=" + mes +
                 ", valor=" + valor +
-                ", isEditable=" + isEditable +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaModi=" + fechaModi +

@@ -1,20 +1,20 @@
 <template>
-  <div class="mx-6">
+  <div class="mx-6 rounded-xl mr-4">
     <v-row>
       <v-col cols="auto">
-        <h1 class="pl-6 py-3">
-          <span class="t1">Descubre más</span><span class="t2"> Sobre Nosotros</span>
-        </h1>
+        <h2 class="pl-6 py-3">
+          <span> {{ $t('tDiscoverMore')}} </span>
+        </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col  cols="auto" class="text-right">
         <v-menu  id="menu" offset-y v-model="menuOpened">
           <template v-slot:activator="{ on, attrs }">
             <h3 class="pa-6">
-              <span class="t2 text-explora-mas"
+              <span class="text-explora-mas"
                 v-bind="attrs"
                 v-on="on"
-              >EXPLORA MÁS
+              >{{ $t('tExploreMore')}}
                 <v-list-item-icon class="ma-0">
                   <v-icon
                       v-bind="attrs"

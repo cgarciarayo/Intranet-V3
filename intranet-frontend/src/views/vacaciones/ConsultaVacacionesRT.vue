@@ -10,7 +10,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
         <v-card-title>
 
           <v-row>
@@ -23,13 +23,14 @@
                   ref="menuMesInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
                   transition="scale-transition"
                   offset-y
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaInicio"
+                      outlined
+                      class="text-field-class"
+                      :value="fechaInicioFormatted"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -39,16 +40,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
+                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -60,14 +59,15 @@
                   ref="menuMesFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
                   :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaFin"
+                      outlined
+                      class="text-field-class"
+                      :value="fechaFinFormatted"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -78,26 +78,26 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
+                    @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuMesFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
             <!-- Campo de texto para buscar empleados -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="4"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="empleadosIdsYNombres.join(', ')"
-                  :label="$t('tSelectEmployee')"
+                  :label="$t('lEmployees')"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
@@ -117,11 +117,14 @@
             </v-col>
             <!-- Campo de texto para buscar proyectos -->
             <v-col
-                cols="6"
+                cols="12"
+                sm="4"
                 md="3">
               <v-text-field
+                  outlined
+                  class="text-field-class"
                   :value="proyectosIdsYNombres"
-                  :label="$t('tSelectProject')"
+                  :label="$t('lProjects')"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   @click="dialogProyectoSelector = true"
@@ -140,22 +143,34 @@
             </v-col>
 
             <v-col
-                cols="6"
-                md="2">
+                cols="12"
+                sm="4"
+                md="2"
+                >
               <v-autocomplete
+                  outlined
+                  class="text-field-class"
                   v-model="selectEstado"
                   :items="estadosArray"
                   item-text="estado"
                   clearable
                   :label="$t('lState')"
-                  append-icon="mdi-magnify"
               >
               </v-autocomplete>
             </v-col>
+
+
+
+
+
           </v-row>
+        </v-card-title>
+        <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
+
           <v-btn
-              class="px-3 ma-3"
+              class=" ma-3"
               right
               @click="searchVacations"
               color="primary"
@@ -164,7 +179,7 @@
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
-                  class="px-3 ma-3"
+                  class=" ma-3"
                   right
                   @click="confirmExport"
                   v-bind="attrs"
@@ -175,7 +190,9 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-        </v-card-title>
+
+        </v-card-actions>
+
         <v-card-subtitle v-if="employeesSelected">
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>
@@ -208,9 +225,10 @@
         <v-row>
           <div class="col">
             <v-text-field
+                outlined
+                class="text-field-class mr-6"
                 v-model="search"
                 v-if="employeesSelected"
-                class="mr-6"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
@@ -244,8 +262,8 @@
                   <div v-else-if="header.value==='manager'">
                     {{ item.manager }}
                   </div>
-                  <div v-else :class="item[header.value].color">
-                    {{ item[header.value].value }}
+                  <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
+                   {{ item[header.value] ? item[header.value].value : 0 }}
                   </div>
                 </td>
               </tr>
@@ -264,8 +282,6 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -454,7 +470,7 @@ export default {
     },
     confirmExport(){
       if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportVacations'),this.$t('lExportVacationsRT'),
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
@@ -470,18 +486,27 @@ export default {
       this.selectedEmployeesIds = []
       this.selectedProjectsIds = []
     },
+    getNombreProyectos() {
+      let proyectos = []
+      console.log(this.selectedProjects)
+      this.selectedProjects.forEach(proyecto => {
+        proyectos.push(proyecto.nombre)
+      })
+      console.log(proyectos)
+      return proyectos
+    },
     exportConsulta(){
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.getNombreProyectos(this.selectedProjects).toString())
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaRT.xlsx');
+              link.setAttribute('download',`VacacionesConsultaRT_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
@@ -492,12 +517,11 @@ export default {
       }
     },
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.userLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idUserLoggedIn=response.data.idCiaEmpleado
-        this.checkRolUsser()
-      })
+      let user = JSON.parse(this.$store.getters.user)
+      this.userLoggedIn = user
+      this.rolesEmployee = user.roles
+      this.idUserLoggedIn = user.idCiaEmpleado
+      this.checkRolUsser()
     },
     checkRolUsser(){
       for (let i =0; i<this.rolesEmployee.length; i++){
@@ -507,33 +531,55 @@ export default {
           this.esRT=true
         }
       }
-    }
+    },
+    formatterDate(value) {
+      if (value==null || value ==='') return null
+      let date = new Date(value);
+      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
+          "/" +
+          (date.getMonth() + 1 < 10
+              ? "0" + (date.getMonth() + 1)
+              : date.getMonth() + 1) +
+          "/" +
+          date.getFullYear();
+
+    },
+
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
+    fechaInicioFormatted(){
+      return this.formatterDate(this.fechaInicio)
+    },
+    fechaFinFormatted(){
+      return this.formatterDate(this.fechaFin)
+    },
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
+        text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'left',
+        align: 'center',
+        sortable: false
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
+        text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'left'
+        align: 'left',
+        sortable: false
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('lManager'),
         value: 'manager',
         width: '220',
         align: 'left',
+        sortable: false
       }
       header.push(r)
       let s = {
@@ -541,19 +587,29 @@ export default {
         value: 'total',
         width: '60',
         align: 'center',
+        sortable: false
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio + '-01')
       let fin = new Date(this.fechaFin + '-31')
-      while(fin.getTime() > inicio.getTime()){
-        let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          width: '90',
-          align: 'center',
+      while (fin.getTime() >= inicio.getTime()) {
+        let currentMonth = inicio.getMonth() + 1;
+        if (currentMonth < 10) {
+          currentMonth = "0" + currentMonth;
         }
-        header.push(o)
+        let currenDate = inicio.getDate();
+        if (currenDate < 10) {
+          currenDate = "0" + currenDate;
+        }
+        let o = {
+          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: "90",
+          align: "center",
+          sortable: false
+        };
+        header.push(o);
         inicio.setDate(inicio.getDate() + 1);
       }
 

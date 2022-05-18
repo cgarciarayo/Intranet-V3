@@ -18,7 +18,7 @@
           <v-spacer></v-spacer>
           <v-col cols="4">
             <!-- Seleccion de MADRID -->
-            <v-card flat align="center">
+            <v-card flat align="center" color="background1">
               <v-hover>
                 <template v-slot:default="{ hover }">
                     <v-img
@@ -38,15 +38,13 @@
                     </v-img>
                 </template>
               </v-hover>
-              <v-card-title class="justify-center">
-                {{ $t('tMadrid') }}
-              </v-card-title>
+              <h3 class="justify-center mt-5">{{ $t('tMadrid') }}</h3>
             </v-card>
           </v-col>
 
           <!-- Seleccion de CUENCA -->
           <v-col cols="4">
-            <v-card flat align="center">
+            <v-card flat align="center" color="background1">
               <v-hover>
                 <template v-slot:default="{ hover }">
                   <v-img
@@ -66,9 +64,7 @@
                   </v-img>
                 </template>
               </v-hover>
-              <v-card-title class="justify-center">
-                {{ $t('tCuenca') }}
-              </v-card-title>
+              <h3 class="justify-center mt-5">{{ $t('tCuenca') }}</h3>
             </v-card>
           </v-col>
           <v-spacer></v-spacer>
@@ -89,6 +85,7 @@
                       <v-row>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaNormal.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -102,6 +99,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaIntensiva.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -115,6 +113,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaReducida.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -129,6 +128,7 @@
                         <v-col>
                           <v-form ref="formVacationsDays">
                             <v-text-field
+                                class="text-field-class"
                                 :disabled="selectedYear <= new Date().getFullYear()"
                                 v-model.number="diasVacaciones.currentValue"
                                 :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
@@ -167,19 +167,19 @@
                 <v-row justify="start">
                   <v-col md="auto">
                     <v-form ref="formDaySelector">
-                      <v-select
+                      <v-autocomplete
+                          class="text-field-class" outlined
                           v-model="selectedTypeOfDay.currentValue"
                           :items="Object.values(typesOfDay)"
                           :rules="[rules.validations.required]"
                           item-text="nombre"
                           :placeholder="$t('lType')"
                           :label="$t('lTypeOfDay')"
-                          return-object
                           required
-                          prepend-icon="mdi-calendar"
+                          append-icon="mdi-calendar"
                           @change="changeTypeOfDay"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-form>
                   </v-col>
                 </v-row>
@@ -782,4 +782,5 @@ export default {
 .calendar table.month td.disabled, .calendar table.month td.disabled:hover {
   color: inherit !important;
 }
+
 </style>

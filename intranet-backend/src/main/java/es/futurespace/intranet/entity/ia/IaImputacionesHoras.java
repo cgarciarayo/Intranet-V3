@@ -2,7 +2,6 @@ package es.futurespace.intranet.entity.ia;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Objects;
 
@@ -23,7 +22,7 @@ public class IaImputacionesHoras implements Serializable {
     private Integer idImputacionProyecto;
 
     @Column(name = "fechaImputacion", nullable = false)
-    private java.util.Date fechaImputacion;
+    private java.sql.Date fechaImputacion;
 
     @Column(name = "horasImputadas", nullable = false)
     private Float horasImputadas;
@@ -60,15 +59,16 @@ public class IaImputacionesHoras implements Serializable {
         return idImputacionProyecto;
     }
 
+
     public void setIdImputacionProyecto(Integer idImputacionProyecto) {
         this.idImputacionProyecto = idImputacionProyecto;
     }
 
-    public Date getFechaImputacion() {
+    public java.sql.Date getFechaImputacion() {
         return fechaImputacion;
     }
 
-    public void setFechaImputacion(Date fechaImputacion) {
+    public void setFechaImputacion(java.sql.Date fechaImputacion) {
         this.fechaImputacion = fechaImputacion;
     }
 
@@ -110,6 +110,30 @@ public class IaImputacionesHoras implements Serializable {
 
     public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
+    }
+
+    public IaImputacionesHoras() {
+    }
+
+    public IaImputacionesHoras(Integer idImputacion, Float horasImputadas) {
+        this.idImputacion = idImputacion;
+        this.horasImputadas = horasImputadas;
+    }
+
+    public IaImputacionesHoras(Integer idImputacion, Integer idImputacionProyecto, Float horasImputadas) {
+        this.idImputacion = idImputacion;
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.horasImputadas = horasImputadas;
+    }
+
+
+    public IaImputacionesHoras(Integer idImputacion, IaImputacionesProyectos imputacionProyecto, Integer idImputacionProyecto,
+                   java.sql.Date fechaImputacion, Float horasImputadas, Integer idPeriodoImputacion) {
+        this.idImputacion = idImputacion;
+        this.imputacionProyecto = imputacionProyecto;
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.fechaImputacion = fechaImputacion;
+        this.horasImputadas = horasImputadas;
     }
 
     @Override

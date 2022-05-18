@@ -1,127 +1,117 @@
 <template>
   <div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+      <v-card class="ma-5 card-consultas" tile elevation="1">
         <v-card-title>
           <v-row>
-            <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="6"
-                md="3">
-              <v-text-field
-                  :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
-                  :disabled="empDisabled"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+            <v-col cols="12" sm="8">
+              <v-row>
+                <v-col
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="selectedIds.join(', ')"
+                      :label="$t('lEmployees')"
+                      :disabled="empDisabled"
+                      type="text" clearable
+                      readonly
+                      append-icon="mdi-magnify"
+                      @click="openDialogEmpleados"
+                      @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
+                  >
+                  </v-text-field>
+                  <!-- Dialog de seleccion de empleado-->
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                      :empleadoSelected.sync="selectedEmpleados"
+                      :singleSelection="false"
+                      @cancel="dialogEmpleadoSelector = false;"
+                      @save="saveEmpleadoSelector"
+                      class="elevation-2"
+                  />
+                </v-col>
+                <!-- Campo de texto para buscar manager -->
+                <v-col
+                    v-show="isAdmin"
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="managerSelectedIds"
+                      type="text" clearable
+                      append-icon="mdi-magnify"
+                      :label="$t('lManagers')"
+                      :disabled="manDisabled"
+                      @click="openDialogManager"
+                      @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                  >
+                  </v-text-field>
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                      :empleadoSelected.sync="managerSelected"
+                      :empleadosList.sync="managerList"
+                      :page-title="this.$t('tSelectManagers')"
+                      :singleSelection="false"
+                      :disabled="!selectedIds"
+                      @cancel="dialogManagerSelector = false;"
+                      @save="saveManagerSelector"
+                  >
+                  </empleado-selector>
+                </v-col>
+                <v-col class="pt-0">
+                  <v-checkbox v-model="checkboxValue" :label="$t('lEmployeesPastDaysVacation')"></v-checkbox>
+                </v-col>
+              </v-row>
             </v-col>
-            <!-- Campo de texto para buscar manager -->
-            <v-col
-                v-show="isAdmin"
-                cols="6"
-                md="3">
-              <v-text-field
-                  :value="managerSelectedIds"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  :label="$t('tSelectManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  :disabled="!selectedIds"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
-              >
-              </empleado-selector>
-            </v-col>
-            <v-col
-                cols="6"
-                md="5">
-              <v-checkbox
-                  v-model="checkboxValue"
-                  :label="$t('lEmployeesPastDaysVacation')"
-              >
-              </v-checkbox>
+            <v-col>
+              <v-btn class=" ma-3" right @click="searchVacations" color="primary">{{$t('bSearch')}}</v-btn>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                      class=" ma-3"
+                      right
+                      @click="confirmExport"
+                      v-bind="attrs"
+                      v-on="on"
+                      color="primary"
+                  >{{$t('bExport')}}</v-btn>
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
             </v-col>
           </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-          >{{$t('bSearch')}}</v-btn>
-
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class="px-3 ma-3"
-                  right
-                  :loading="dialogLoadSpinner"
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
         </v-card-title>
-
-        <v-text-field
-            v-model="search"
-            v-if="employeesSelected"
-            :loading="loading"
-            :loading-text="$t('lLoading')"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
-            single-line
-            hide-details
-        ></v-text-field>
-        <v-data-table
-            v-if="employeesSelected"
-            :headers=headersFinal
-            :items=listaFinal
-            :search="search"
-            sort-by=key
-            dense
-        >
-        </v-data-table>
-        <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-        </template>
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  v-model="search"
+                  v-if="employeesSelected"
+                  :loading="loading"
+                  :loading-text="$t('lLoading')"
+                  outlined
+                  class="mr-6 text-field-class"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterCiaManagerCode')"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+            <v-data-table v-if="employeesSelected" :headers=headers :items=filteredEmpleados
+                :search="search" sort-by=key>
+              <!-- footer de la tabla-->
+              <template v-slot:[`footer.page-text`]="props">
+                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+              </template>
+            </v-data-table>
+        </v-card-text>
       </v-card>
     </v-form>
   </div>
@@ -130,8 +120,6 @@
 
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
-import LoadSpinner from "@/components/LoadSpinner"
-import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
@@ -141,7 +129,6 @@ export default {
 
   components: {
     empleadoSelector,
-    LoadSpinner,
   },
 
   data() {
@@ -190,26 +177,30 @@ export default {
       // Modal para la carga de datos
       loading: false,
 
-      // Modal de la carga del excel
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
+
+      // Headers tabla
+      headers: [
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '150', align: 'left'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '220', align: 'left'},
+        {text: this.$t('lManager'), value: 'manager', width: '220', align: 'left'},
+        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '60', align: 'center'},
+        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '60', align: 'center'},
+      ]
     }
   },
-  methods: {
 
+  methods: {
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
-        this.checkRolUser()
-      })
+    let user = JSON.parse(this.$store.getters.user)
+    this.usserLoggedIn = user
+    this.rolesEmployee = user.roles
+    this.idCiaUsserLoggedIn = user.idCiaEmpleado
+    console.log(this.idCiaUsserLoggedIn)
+    this.checkRolUser()
     },
 
     checkRolUser() {
-      for (let i = 0; i < this.rolesEmployee.length; i++) {
+      for (let i in  this.rolesEmployee) {
         if (this.rolesEmployee[i].idRol === 1) { //rol de admin
           this.isAdmin = true
         }
@@ -252,7 +243,7 @@ export default {
       this.empDisabled = managers.length !== 0;
     },
 
-    getResponsablesTecnicos() {
+    getManagers() {
       this.managerList = []
       empleadosService.getAllManagers(true)
           .then((response) => {
@@ -265,7 +256,7 @@ export default {
     },
 
     openDialogManager(){
-      this.getResponsablesTecnicos()
+      this.getManagers()
       this.dialogManagerSelector=true
     },
 
@@ -298,21 +289,17 @@ export default {
     },
 
     exportConsulta(){
-      this.dialogLoadSpinner = true
-      this.message = 'Procesando excel'
       vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
-            this.dialogLoadSpinner = false
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', 'ConsultaDiasVacacionesPasadas.xlsx');
+            link.setAttribute('download', `ConsultaDiasVacacionesPasadas.xlsx`);
             document.body.appendChild(link);
             link.click();
           }).catch((error) => {
         gestionarErrores(error, 'error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        this.dialogLoadSpinner = false
       })
     },
   },
@@ -325,79 +312,11 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-
-    headersFinal() {
-      let header = []
-      let p = {
-        text: this.$t('lCode'),
-        value: 'idCiaEmpleado',
-        width: '150',
-        align: 'left',
-      }
-      header.push(p)
-      let q = {
-        text: this.$t('lEmployee'),
-        value: 'empleado',
-        width: '220',
-        align: 'left'
-      }
-      header.push(q)
-      let r = {
-        text: this.$t('lManager'),
-        value: 'manager',
-        width: '220',
-        align: 'left',
-      }
-      header.push(r)
-      let s = {
-        text: this.$t('lHolidayDaysPreviousYear'),
-        value: 'diasVacacionesPasado',
-        width: '60',
-        align: 'center',
-      }
-      header.push(s)
-      let t = {
-        text: this.$t('lHolidayDaysCurrentYear'),
-        value: 'diasVacacionesPresente',
-        width: '60',
-        align: 'center',
-      }
-      header.push(t)
-      return header;
+    filteredEmpleados(){
+      return this.empleadosVacaciones.filter((i) => {
+        return !this.checkboxValue || (i.diasVacacionesPasado !== 0);
+      })
     },
-
-    listaFinal(){
-      let lista = []
-      if(this.checkboxValue){
-        this.empleadosVacaciones.forEach(function (emp){
-          if(emp.length !== 0 && emp.diasVacacionesPasado !== 0){
-              let ob = {
-                idCiaEmpleado: emp.idCiaEmpleado,
-                empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
-                manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-                diasVacacionesPasado: emp.diasVacacionesPasado,
-                diasVacacionesPresente: emp.diasVacacionesPresente,
-              };
-              lista.push(ob)
-          }
-        })
-      }
-      else {
-        this.empleadosVacaciones.forEach(function (emp){
-          if(emp.length !== 0){
-            let ob = {
-              idCiaEmpleado: emp.idCiaEmpleado,
-              empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
-              manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-              diasVacacionesPasado: emp.diasVacacionesPasado,
-              diasVacacionesPresente: emp.diasVacacionesPresente,
-            };
-            lista.push(ob)
-          }
-        })
-      }
-      return lista;
-    }
   },
 }
 </script>

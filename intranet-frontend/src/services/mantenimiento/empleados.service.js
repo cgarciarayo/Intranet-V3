@@ -9,6 +9,7 @@ export const empleadosService = {
   getEmployeesByIdRol,
   getUserLoggedIn,
   newEmployee,
+  assignManagerToEmployee,
   updateEmployee,
   exportEmpleadosManager,
   getEmployeesByIdCia,
@@ -20,8 +21,12 @@ export const empleadosService = {
   getRtsFromProjectsByUser,
   getManagerUser,
   getEmployeeByIdCiaManager,
+  getEmployeeByIdManagerList,
+  getEmployeeByIdRTList,
   getEmployeesByIdsCia,
   getUltimoInicio,
+  getEmployeesByIdCiaValidador,
+  getEmployeesByIdCiaRC,
 }
 
 // executes the request to get the logged in employee
@@ -176,6 +181,22 @@ function newEmployee (empleado) {
 }
 
 // executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
+function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/assignManager',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idCiaManager : idCiaManager,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
 function updateEmployee (empleado) {
   return AXIOS({
     method: 'post',
@@ -322,6 +343,32 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     }
   })
 }
+function getEmployeeByIdManagerList(idManagersList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/managersList',
+    params:{
+      idManagersList: idManagersList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeeByIdRTList(idRTList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeRT/RTList',
+    params:{
+      idRTList: idRTList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getEmployeesByIdsCia (empleadosIds) {
   return AXIOS({
     method: 'get',
@@ -345,4 +392,28 @@ function getUltimoInicio (idCiaEmpleado) {
     }
   })
 }
+function getEmployeesByIdCiaValidador (idCiaValidador) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdCiaValidador',
+    params:{ idCiaValidador:idCiaValidador },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdCiaRC (idCiaRC) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdCiaRC',
+    params:{ idCiaRC: idCiaRC },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 

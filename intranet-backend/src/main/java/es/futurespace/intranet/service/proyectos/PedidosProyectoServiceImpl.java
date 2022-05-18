@@ -1,13 +1,14 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -16,20 +17,17 @@ import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.inject.Inject;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -45,11 +43,18 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     private static final String PEDIDOS = "PrPedidos";
 
 
-    @Inject
-    private PedidoRepository pedidoRepository;
+    private final ClienteRepository clienteRepository;
 
-    @Inject
-    private ProyectoRepository proyectoRepository;
+    private final PedidoRepository pedidoRepository;
+
+    private final ProyectoRepository proyectoRepository;
+
+    @Autowired
+    public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
+        this.clienteRepository = clienteRepository;
+        this.pedidoRepository = pedidoRepository;
+        this.proyectoRepository = proyectoRepository;
+    }
 
     /**
      * Método que realiza el control de pedidos de un proyecto para guardar, modificar y/o eliminar
@@ -176,6 +181,22 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             PrPedidos nuevoPedido = null;
             log.debug("REST request to create new order by {}", userLoggedIn);
             if(pedido!=null) {
+
+                if (pedido.getProyecto() != null) {
+
+                    //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
+                    ClClientes cliente = clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente());
+                    PrProyectos proyecto = pedido.getProyecto();
+                    proyecto.setCliente(cliente);
+                    pedido.setProyecto(proyecto);
+                }
+                else{
+                    //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
+                    PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
+                    pedido.setProyecto(proyecto);
+                }
+
+
                 String urlPedido = parseUrl(pedido);
                 try {
                     nuevoPedido = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
@@ -233,6 +254,14 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             //Guardado del documento del prPedidos
             if(pedido!=null){
                 Integer idPedido = pedido.getId();
+
+                //Añado el objeto Cliente al pedido
+                PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
+                pedido.setProyecto(proyecto);
+                ClClientes cliente = clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente());
+                proyecto.setCliente(cliente);
+                pedido.setProyecto(proyecto);
+
                 String uri = parseUrl(pedido);
                 pedidoRepository.editOrder(idPedido, uri);
             }

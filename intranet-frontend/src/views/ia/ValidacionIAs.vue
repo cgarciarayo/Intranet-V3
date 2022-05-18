@@ -1,10 +1,5 @@
 <template>
   <div>
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
     <div class="mt-5 ml-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
@@ -26,8 +21,9 @@
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                      v-model="fechaInicio"
-                      :label="$t('tFechaImputacion')"
+
+                      :value="fechaInicioFormatted"
+                      :label="$t('tImputationDate')"
                       append-icon="mdi-calendar"
                       readonly
                       v-bind="attrs"
@@ -39,12 +35,13 @@
                     @input="dateSelection(fechaInicio)"
                     :max="fechaFin"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 ></v-date-picker>
               </v-menu>
             </v-col>
             <v-col>
 
-              <span>El periodo de imputación es: </span>
+              <span>{{ $t('lPeriodAllocationIs') }}: </span>
               <label>
                 {{ (this.fechas[0]).split('-')[2] + " " +
                 this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)-1] + " - " +
@@ -56,15 +53,13 @@
         </v-card-title>
         <v-row>
           <div class="mb-5 mt-4 ml-4">
-            <h2>{{"Proyectos Validador"}}</h2>
+            <h2>{{ $t('lValidatorProject') }}</h2>
           </div>
         </v-row>
         <v-card
             class="ma-5 pb-2 card-formValidacionIA" tile elevation="4"
             v-for="(item,i) in iasItems" :key="i">
-<!--          <p>{{createStringProject(item,i)}}</p>-->
           <h3>{{ createStringProject(item,i) }}</h3>
-<!--          <p>{{loadEmployeesForProject(item.idProyecto)}}</p>-->
           <v-card
             v-for="(obj,e) in item" :key="e">
             <h4>{{createStringEmployee(obj,e)}}</h4>
@@ -84,37 +79,32 @@
               <v-btn
                   class="ma-5"
                   color="secondary"
-                  @click="validateIA(obj, false)"
+                  @click="rejectIA(obj, false)"
               >
                 {{ $t('bReject') }}
               </v-btn>
               <v-btn
                   class="ma-5"
                   color="primary"
-                  @click="validateIA(obj, true)"
+                  @click="validateIA(obj, true, '')"
               >
                 {{ $t('bValidate') }}
               </v-btn>
             </v-row>
 
           </v-card>
-<!--          <v-spacer></v-spacer>-->
-<!--          <v-spacer></v-spacer>-->
-
         </v-card>
-
       </v-card>
     </v-form>
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
 import {
+  gestionarAvisos,
   gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-  mostrarSolicitudConfirmarOperacionDeny
+  mostrarSolicitudConfirmarOperacionConTextArea,
 } from "@/mixins/gestionAvisos";
 
 
@@ -201,7 +191,7 @@ export default{
         },
       ],
       imputacionHeaders: [
-        { text: 'Actividad', value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
         { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'center' },
         { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'center' },
         { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'center' },
@@ -209,7 +199,7 @@ export default{
         { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'center' },
         { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'center' },
         { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'center' },
-        { text: 'Total', value: 'total', sortable: false, width: '2%', align: 'center' },
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
     }
@@ -219,13 +209,13 @@ export default{
       this.modalInit = false
       let fecha = new Date(date)
       let fechas = []
-      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
       this.fechas = fechas
       this.getIAs()
     },
@@ -235,27 +225,33 @@ export default{
     getIAs(){
       this.showLoading=true
       imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6]).then((response) => {
-        this.iasItems=response.data
+        this.iasItems = response.data
         this.mostrarIAs = true
         this.showLoading=false
+        if(Object.values(this.iasItems).length === 0){
+          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+        }
       }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
       this.loadDaysOnTable()
     },
+
     loadData(object){
       let data = []
       let idList = []
-      var myData = Object.keys(object).map(key => {
+      const myData = Object.keys(object).map(key => {
         return object[key];
-      })
+      });
       console.log(myData)
-      for (let i = 0 ; i<myData.length ; i++) {
-        if (!idList.includes(myData[i].imputacionProyecto.idTipoActividad)) {
-          idList.push(myData[i].imputacionProyecto.idTipoActividad)
+
+      for (let myD of myData){
+        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
+          idList.push(myD.imputacionProyecto.idTipoActividad)
         }
       }
+
       data = this.loadIAs(myData, idList)
       return data
     },
@@ -264,7 +260,7 @@ export default{
       let newArray = []
       newArray.length=list.length
 
-      for (let i = 0 ; i<list.length ; i++) {
+      for (let i of list) {
         let horasL = 0
         let horasM = 0
         let horasX = 0
@@ -274,37 +270,35 @@ export default{
         let horasD = 0
         let nombreActividad = null;
         let total = 0
-        for (let j = 0 ; j<data.length ; j++) {
-          if (list[i] === data[j].imputacionProyecto.idTipoActividad) {
-            total=0
-            nombreActividad = data[j].imputacionProyecto.tipoActividad.nombre
-            switch (data[j].fechaImputacion.substring(0,10)) {
+        for (let j of data) {
+          if (i === j.imputacionProyecto.idTipoActividad) {
+            nombreActividad = j.imputacionProyecto.tipoActividad.nombre
+            switch (j.fechaImputacion.substring(0,10)) {
               case this.fechas[0]:
-                horasL = data[j].horasImputadas
+                horasL = j.horasImputadas
                 break
               case this.fechas[1]:
-                horasM = data[j].horasImputadas
+                horasM = j.horasImputadas
                 break
               case this.fechas[2]:
-                horasX = data[j].horasImputadas
+                horasX = j.horasImputadas
                 break
               case this.fechas[3]:
-                horasJ = data[j].horasImputadas
+                horasJ = j.horasImputadas
                 break
               case this.fechas[4]:
-                horasV = data[j].horasImputadas
+                horasV = j.horasImputadas
                 break
               case this.fechas[5]:
-                horasS = data[j].horasImputadas
+                horasS = j.horasImputadas
                 break
               case this.fechas[6]:
-                horasD = data[j].horasImputadas
+                horasD = j.horasImputadas
                 break
             }
           }
         }
         total = horasL + horasM + horasX + horasJ + horasV + horasS + horasD
-        // if(!(total===0)){
           newArray.push({
             nombreActividad: nombreActividad,
             horasLunes: horasL,
@@ -316,10 +310,8 @@ export default{
             horasDomingo: horasD,
             total: total
           })
-        // }
       }
 
-      // console.log(newArray)
       return newArray
     },
     loadDaysOnTable(){
@@ -332,47 +324,65 @@ export default{
       this.imputacionHeaders[7].text = "D - " + this.fechas[6].split('-')[2]
 
     },
-    validateIA(ia, estado){
-      imputacionesActividadService.validateIA(ia, estado).then(() => {
+    validateIA(ia, estado, comentario){
+      imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         console.log("Imputación validada")
         this.getIAs()
+        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
       }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
+
+    rejectIA(ia, estado){
+      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
+          this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
+          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.validateIA(ia, estado, result.value)
+        }
+      })
+
+    },
+
     createStringProject(object, id){
       let data = Object.values(object)
       let imputacion= Object(data[0])
-      let nombreProyectoCompleto=id + " - " + Object(imputacion[0]).imputacionProyecto.proyecto.nombre
-      return nombreProyectoCompleto
+      return id + " - " + Object(imputacion[0]).imputacionProyecto.nombreProyecto
     },
     createStringEmployee(object, id){
       let data = Object.values(object)
       let imputacion = Object(data[0])
       let imputacionProyecto = Object(imputacion).imputacionProyecto
       let imputacionPeriodo = Object(imputacionProyecto).periodoImputacion
-      let empleado = Object(imputacionPeriodo).empleado
-      let nombreEmpleadoCompleto =
-          id + " - " + empleado.nombre + " " + empleado.primerApellido
-      return nombreEmpleadoCompleto
-    }
+      return id + " - " + imputacionPeriodo.nombre + " " + imputacionPeriodo.primerApellido
+    },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
+
   },
   computed: {
     pageTitle () {
       return this.$route.meta.title;
+    },
+    fechaInicioFormatted(){
+      return this.parseDate(this.fechaInicio)
     }
   },
   mounted() {
     let fecha = new Date()
     let fechas = []
-    fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-    fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-    fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-    fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-    fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-    fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-    fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
+    fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+    fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+    fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+    fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+    fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+    fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+    fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
     this.fechas = fechas
   }
 }

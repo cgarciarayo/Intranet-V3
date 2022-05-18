@@ -3,10 +3,12 @@
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
-    <v-card class="ma-5" tile elevation="4">
+    <v-card class="ma-5" tile elevation="1">
       <v-card-title>
         <!--Text field for manager selection -->
         <v-text-field
+            outlined
+            class="text-field-class"
             :value="idCiaSelectedManagersList.join(', ')"
             :label="$t('tSelectManagers')"
             type="text"
@@ -29,8 +31,9 @@
               <!-- Card with search filter -->
               <v-card-title>
                 <v-text-field
+                    outlined
+                    class="text-field-class mr-6"
                     v-model="managerSearch"
-                    class="mr-6"
                     append-icon="mdi-magnify"
                     :label="$t('lFilter')"
                     single-line
@@ -56,7 +59,7 @@
                     @toggle-select-all="toggleSelectAllItemsInManagerTable"
                 >
                   <!--Show Code column-->
-                  <template v-slot:item.idCiaEmpleado="{ item }">
+                  <template v-slot:[`item.idCiaEmpleado`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -67,7 +70,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show name column-->
-                  <template v-slot:item.nombre="{ item }">
+                  <template v-slot:[`item.nombre`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -78,7 +81,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show surname column-->
-                  <template v-slot:item.primerApellido="{ item }">
+                  <template v-slot:[`item.primerApellido`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -89,7 +92,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show second surname column-->
-                  <template v-slot:item.segundoApellido="{ item }">
+                  <template v-slot:[`item.segundoApellido`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -100,7 +103,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show number of employees assigned column-->
-                  <template v-slot:item.countEmpleado="{ item }">
+                  <template v-slot:[`item.countEmpleado`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -111,7 +114,7 @@
                     </v-tooltip>
                   </template>
                   <!--Show leaving date column-->
-                  <template v-slot:item.fechaBajaCia="{ item }">
+                  <template v-slot:[`item.fechaBajaCia`]="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
                       <template v-slot:activator="{ on }">
                         <div :style="determineTextColor(item)" v-on="on">
@@ -155,7 +158,7 @@
         <!-- Checkbox to show only active managers -->
         <v-checkbox
             v-model="filterActive"
-            class="ml-2"
+            class="mb-9 ml-2"
             hide-details
             :label="$t('lSeeActives2')"
             style="margin: 1%"
@@ -166,8 +169,9 @@
         <v-spacer></v-spacer>
 
         <!--Button to search employees assigned to selected managers-->
+
         <v-btn
-            class="ml-2"
+            class=" ma-3 mb-8"
             hide-details
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
@@ -176,6 +180,7 @@
         </v-btn>
         <!--Button to export data-->
         <v-btn
+            class=" ma-3 mb-8"
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
@@ -184,10 +189,11 @@
             @click="Export()"
         >{{$t('bExport')}}
         </v-btn>
+
       </v-card-title>
       <v-card v-model="managerExist">
         <!--Tabs for each manager's table-->
-        <v-tabs v-model="tab" show-arrows>
+        <v-tabs v-model="tab" v-if="show" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab
               v-for="n in menu"
@@ -208,33 +214,38 @@
             </v-btn>
           </v-tab>
         </v-tabs>
-        <v-tabs-items v-model="tab">
+        <v-tabs-items v-model="tab" >
           <v-tab-item
               v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
-            <div class="ma-5">
-              <v-row style="align-items: center">
-                <!--Search field for each manager's table-->
-                <v-text-field
-                    v-model="empleadoSearch"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterEUCode')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-                <!--Button to open the employee assignment modal-->
-                <v-btn
-                    :disabled="assignEmployeeButtonDisabled"
-                    color="primary"
-                    style="margin-right: 8px"
-                    @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
-                >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
-              </v-row>
-            </div>
+            <v-card-title>
+              <div>
+                <v-row style="align-items: center">
+                  <!--Search field for each manager's table-->
+                  <v-text-field
+                      outlined
+                      class="text-field-class ml-3"
+                      v-model="empleadoSearch"
+                      append-icon="mdi-magnify"
+                      :label="$t('lFilterEUCode')"
+                      single-line
+                      hide-details
+                  ></v-text-field>
+                  <v-spacer></v-spacer>
+                  <v-spacer></v-spacer>
+                  <!--Button to open the employee assignment modal-->
+                  <v-btn
+                      class="ml-3"
+                      :disabled="assignEmployeeButtonDisabled"
+                      color="primary"
+                      style="margin-right: 8px"
+                      @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
+                  >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
+                </v-row>
+              </div>
+            </v-card-title>
+
             <!--Table with the employees assigned to the selected manager-->
             <v-data-table
                 :headers="headers"
@@ -315,8 +326,9 @@
             </v-card-title>
             <v-card-title>
               <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
                   v-model="assignSearch"
-                  class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilterEUCode')"
                   single-line
@@ -446,9 +458,9 @@ export default {
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '16%' },
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '16%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lCodeManager'), value: 'manager.idCiaEmpleado', align: 'start', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manager.nombre', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'start', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lNameManager'), value: 'manNombre', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
       //Headers of data table for select managers to search
       selectManagersHeaders: [
@@ -486,6 +498,7 @@ export default {
           })
     },
     searchEmployeesAssigned2Manager(){
+      this.show=true
       let managerSelectedAux = []
       this.managerExist = true
       this.empleadosForEachManager = []
@@ -524,7 +537,7 @@ export default {
     async saveAssignEmployees(){
       for(let employee of this.selectedEmployees){
         employee.idCiaManager = this.idCiaSelectedManager
-        await empleadosService.updateEmployee(employee)
+        await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.idCiaSelectedManager)
             .catch((error) => {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))})
@@ -565,7 +578,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'EmpleadosDeManager.xls');
+              link.setAttribute('download', 'EmpleadosDeManager.xlsx');
               document.body.appendChild(link);
               link.click();
             })
@@ -579,7 +592,7 @@ export default {
       if (this.$refs.form[0].validate()) {
         this.dialogEditManager = false
         if (editedItem.idEmpleado != null) {
-          this.updateEmployee(editedItem)
+          this.updateEmployee(editedItem.idCiaEmpleado, editedItem.idCiaManager)
         }
       }
     },
@@ -616,9 +629,8 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditManager = true
     },
-    async updateEmployee (editedItem) {
-      let idCiaManager = this.idCiaSelectedManager
-      await empleadosService.updateEmployee(editedItem)
+    async updateEmployee (idCiaEmpleado, idCiaManager) {
+      await empleadosService.assignManagerToEmployee(idCiaEmpleado, idCiaManager)
           .then(() => {
             let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
             if (manager.countEmpleado === 1){
@@ -736,9 +748,7 @@ export default {
 
           text = text + this.$t('tManagerLeaveTooltip')
         }else{
-          text = text + 'Este empleado aun no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
-              ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado' +
-              ' de baja. '
+          text = text + this.$t('mEmployeeDischargeDate')
         }
       }
       return text

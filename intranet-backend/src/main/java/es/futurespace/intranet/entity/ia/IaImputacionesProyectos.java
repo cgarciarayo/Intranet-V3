@@ -7,7 +7,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 
 @Entity
@@ -61,10 +60,6 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
-    @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados usuarioAlta;
-
     @Column(name = "fechaAlta", nullable = false)
     private java.util.Date fechaAlta;
 
@@ -75,13 +70,38 @@ public class IaImputacionesProyectos implements Serializable {
     private java.util.Date fechaModi;
 
 
-    /** contructor por defecto **/
+    /**
+     * contructor por defecto
+     **/
     public IaImputacionesProyectos() {
 
     }
 
-    /** contructor con parametros **/
-    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
+    public IaImputacionesProyectos(Integer idImputacionProyecto, PrProyectos proyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.proyecto = proyecto;
+        this.tipoActividad = tipoActividad;
+        this.estadoImputacion = estadoImputacion;
+    }
+
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, Integer idTipoActividad, CtEstadosImputaciones estadoImputacion) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.idProyecto = idProyecto;
+        this.idTipoActividad = idTipoActividad;
+        this.estadoImputacion = estadoImputacion;
+    }
+
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.idProyecto = idProyecto;
+        this.tipoActividad = tipoActividad;
+        this.estadoImputacion = estadoImputacion;
+    }
+
+    /**
+     * contructor con parametros
+     **/
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.periodoImputacion = periodoImputacion;
@@ -95,13 +115,30 @@ public class IaImputacionesProyectos implements Serializable {
         this.idCiaValidador = idCiaValidador;
         this.validador = validador;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.usuarioAlta = usuarioAlta;
         this.fechaAlta = fechaAlta;
         this.idCiaUsuarioModi = idCiaUsuarioModi;
         this.fechaModi = fechaModi;
     }
 
-    /** getters and Setters **/
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion,
+       Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion,
+       CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador) {
+        this.idImputacionProyecto = idImputacionProyecto;
+        this.idPeriodoImputacion = idPeriodoImputacion;
+        this.periodoImputacion = periodoImputacion;
+        this.idProyecto = idProyecto;
+        this.proyecto = proyecto;
+        this.idTipoActividad = idTipoActividad;
+        this.tipoActividad = tipoActividad;
+        this.idEstadoImputacion = idEstadoImputacion;
+        this.estadoImputacion = estadoImputacion;
+        this.observaciones = observaciones;
+        this.idCiaValidador = idCiaValidador;
+    }
+
+    /**
+     * getters and Setters
+     **/
     public Integer getIdImputacionProyecto() {
         return idImputacionProyecto;
     }
@@ -206,14 +243,6 @@ public class IaImputacionesProyectos implements Serializable {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
 
-    public EmEmpleados getUsuarioAlta() {
-        return usuarioAlta;
-    }
-
-    public void setUsuarioAlta(EmEmpleados usuarioAlta) {
-        this.usuarioAlta = usuarioAlta;
-    }
-
     public Date getFechaAlta() {
         return fechaAlta;
     }
@@ -238,21 +267,25 @@ public class IaImputacionesProyectos implements Serializable {
         this.fechaModi = fechaModi;
     }
 
-    /** equals and hashCode **/
+    /**
+     * equals and hashCode
+     **/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         IaImputacionesProyectos that = (IaImputacionesProyectos) o;
-        return Objects.equals(idImputacionProyecto, that.idImputacionProyecto) && Objects.equals(idPeriodoImputacion, that.idPeriodoImputacion) && Objects.equals(periodoImputacion, that.periodoImputacion) && Objects.equals(idProyecto, that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idTipoActividad, that.idTipoActividad) && Objects.equals(tipoActividad, that.tipoActividad) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idCiaValidador, that.idCiaValidador) && Objects.equals(validador, that.validador) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(usuarioAlta, that.usuarioAlta) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaModi, that.fechaModi);
+        return Objects.equals(idImputacionProyecto, that.idImputacionProyecto) && Objects.equals(idPeriodoImputacion, that.idPeriodoImputacion) && Objects.equals(periodoImputacion, that.periodoImputacion) && Objects.equals(idProyecto, that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idTipoActividad, that.idTipoActividad) && Objects.equals(tipoActividad, that.tipoActividad) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idCiaValidador, that.idCiaValidador) && Objects.equals(validador, that.validador) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaModi, that.fechaModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idImputacionProyecto, idPeriodoImputacion, periodoImputacion, idProyecto, proyecto, idTipoActividad, tipoActividad, idEstadoImputacion, estadoImputacion, observaciones, idCiaValidador, validador, idCiaUsuarioAlta, usuarioAlta, fechaAlta, idCiaUsuarioModi, fechaModi);
+        return Objects.hash(idImputacionProyecto, idPeriodoImputacion, periodoImputacion, idProyecto, proyecto, idTipoActividad, tipoActividad, idEstadoImputacion, estadoImputacion, observaciones, idCiaValidador, validador, idCiaUsuarioAlta, fechaAlta, idCiaUsuarioModi, fechaModi);
     }
 
-    /** toString **/
+    /**
+     * toString
+     **/
     @Override
     public String toString() {
         return "IaImputacionesProyectos{" +
@@ -269,7 +302,6 @@ public class IaImputacionesProyectos implements Serializable {
                 ", idCiaValidador=" + idCiaValidador +
                 ", validador=" + validador +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", usuarioAlta=" + usuarioAlta +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 ", fechaModi=" + fechaModi +

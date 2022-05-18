@@ -1,0 +1,445 @@
+<template>
+  <v-dialog v-model="dialog" persistent max-width="1200px">
+      <v-tabs v-model="tab" grow>
+        <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab>{{ $t("lEventAlarm") }}</v-tab>
+      </v-tabs>
+      <v-tabs-items v-model="tab">
+        <!-- Tabulacion de alarma Periodica -->
+        <v-tab-item>
+          <v-card tile>
+            <v-card-title><h2 class="headline">{{$t("tNewPeriodicAlarm") }}</h2></v-card-title>
+            <v-card-text>
+              <v-form ref="periodicForm">
+              <v-row>
+                <v-col cols="12" md="4">
+                  <v-text-field class="text-field-class" outlined
+                                v-model.trim="editedAlarm.nombre"
+                                :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
+                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')">
+                  </v-text-field>
+                </v-col>
+                <v-col cols="12" md="4">
+                  <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.tipoNotificacion"
+                                  :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo" item-value="valor"
+                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
+                                  :disabled="tiposNotificacion.length === 0">
+                  </v-autocomplete>
+                </v-col>
+                <!-- Campo de peiodicidad-->
+                <v-col cols="12" md="4">
+                  <v-text-field class="text-field-class" outlined v-model.trim="editedAlarm.periodicidad"
+                                :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
+                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
+                  ></v-text-field>
+                </v-col>
+                <!-- Cuadro de texto de tipo de notificacion-->
+              </v-row>
+              <v-row>
+                <v-col cols="12" md="4">
+                  <v-tooltip max-width="600px" bottom>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field class="text-field-class" outlined
+                                    v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
+                                    v-model="editedAlarm.columnasEmail" type="number"
+                                    :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
+                      </v-text-field>
+                    </template>
+                    <span>{{ $t("ttEmailColumn") }}</span>
+                  </v-tooltip>
+                </v-col>
+                <!-- Campo de fecha de inicio-->
+                <v-col cols="12" md="4">
+                  <v-menu class="px-4 ma-4" v-model="modalDate"
+                          ref="fechaInicio" :close-on-content-click="false"
+                          transition="scale-transition" offset-y min-width="auto">
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field outlined
+                                    class="text-field-class" append-icon="mdi-calendar"
+                                    :value="parseDate(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
+                                    readonly :label="$t('lStartDate')"
+                                    :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
+                                    v-bind="attrs" v-on="on">
+                      </v-text-field>
+                    </template>
+                    <v-date-picker v-model="editedAlarm.fechaInicio"
+                         width="300" locale="es-ES" :first-day-of-week="1" class="mt-4"
+                                   show-current @input="modalDate = false">
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+                <!-- Campo de tiempo de inicio-->
+                <v-col cols="12" md="4">
+                  <v-menu ref="dialogTiempo" v-model="modalTime" class="px-4 ma-4"
+                          :close-on-content-click="false" :nudge-right="40" transition="scale-transition"
+                          offset-y min-width="auto">
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                          class="text-field-class" outlined
+                          :value="editedAlarm.tiempoInicio"
+                          :rules="[rules.val.required,rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio,
+                                          editedAlarm.fechaInicio,true)]"
+                          append-icon="access_time" :label="$t('lInitialHour')"
+                          readonly v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
+                      </v-text-field>
+                    </template>
+                    <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
+                                   @input="modalTime = false">
+                    </v-time-picker>
+                  </v-menu>
+                </v-col>
+              </v-row>
+              <v-row>
+                <!-- Cuadro de texto de descripcion-->
+                <v-col cols="12" md="4">
+                  <v-textarea class="text-field-class" outlined rows="1" :counter="150"
+                              v-model.trim="editedAlarm.descripcion"
+                              :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
+                              :placeholder="$t('lRequiredPlaceholder')" :label="$t('lDescription')"
+                  ></v-textarea>
+                </v-col>
+                <!-- Campo de consulta SQL (Posiblemente se acabe cambiando)-->
+                <v-col cols="12" md="8">
+                  <v-textarea class="text-field-class" outlined :label="$t('lQuery')"
+                              :counter="3000" :placeholder="$t('lRequiredPlaceholder')"
+                              rows="1" v-model="editedAlarm.consulta"
+                              :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthConsulta]">
+                  </v-textarea>
+                </v-col>
+              </v-row>
+              <v-divider></v-divider>
+              <v-row>
+                <h3 class="msg-divider">{{ $t("tNotificationEmail") }}</h3>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <v-text-field class="text-field-class" outlined
+                                :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
+                                v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
+                                    rules.maxLengthAsunto]">
+                  </v-text-field>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <p>{{ $t("lEmailTemplate") }}</p>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
+                  </quill-editor>
+                </v-col>
+              </v-row>
+              </v-form>
+            </v-card-text>
+            <v-card-actions>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+              </v-row>
+            </v-card-actions>
+          </v-card>
+        </v-tab-item>
+        <!-- Tabulacion de alarma de evento -->
+        <v-tab-item>
+          <v-card tile>
+            <v-card-title>
+              <h2 class="headline">{{$t("tNewEventAlarm") }}</h2>
+            </v-card-title>
+            <v-card-text>
+              <v-form ref="eventForm">
+              <v-row justify="space-between">
+                <!-- Cuadro de texto de nombre-->
+                <v-col cols="12" md="4">
+                  <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
+                                  :rules="[rules.val.required]" :items="nombresEventos"
+                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')"
+                                  @change="changeDescriptionEvent" :disabled="nombresEventos.length ===0"
+                  ></v-autocomplete>
+                </v-col>
+              </v-row>
+              <v-row>
+                <!-- Cuadro de texto de descripcion-->
+                <v-col cols="12" md="4">
+                  <v-textarea class="text-field-class" outlined
+                              rows="1" :counter="150"
+                              v-model="editedAlarm.descripcion"
+                              :rules="[
+                                  rules.val.required,
+                                  rules.val.notEmptyText,
+                                  rules.maxLengthDescripcion,
+                                ]"
+                              :label="$t('lDescription')" readonly>
+                  </v-textarea>
+                </v-col>
+              </v-row>
+              <v-divider></v-divider>
+              <v-row>
+                <h3 class="msg-divider">{{ $t("tNotificationEmail") }}</h3>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <v-text-field class="text-field-class" outlined
+                                :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
+                                v-model="editedAlarm.asunto"
+                                :rules="[
+                                  rules.val.required,
+                                  rules.val.notEmptyText,
+                                  rules.maxLengthAsunto,
+                                ]">
+                  </v-text-field>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <p>{{ $t("lEmailTemplate") }}</p>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col>
+                  <quill-editor :options="quillOptions" ref="textEditorEventCreate" v-model="plantillaEvent">
+                  </quill-editor>
+                </v-col>
+              </v-row>
+              </v-form>
+            </v-card-text>
+            <v-card-actions>
+              <v-row class="mr-2 mb-3 justify-end">
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+              </v-row>
+            </v-card-actions>
+          </v-card>
+        </v-tab-item>
+      </v-tabs-items>
+  </v-dialog>
+</template>
+
+<script>
+import validations from "@/mixins/validations";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {alarmaService} from "@/services/mantenimiento/alarma.service";
+import {quillEditor} from "vue-quill-editor";
+
+export default {
+  name: "FormularioAlarmas",
+  props: {
+    dialog:{type:Boolean},
+    editedIndex:{type:Number},
+    plantillaEvent:{type:String},
+    plantillaPeriodic:{type:String},
+    editedAlarm:{type:Object}
+  },
+  components: {
+    quillEditor,
+  },
+  data(){
+    return{
+      tab: null,
+      dirtyTextField: false,
+      modalTime: false,
+      form:true,
+      modalDate: false,
+      rules: {
+        val: validations,
+        maxLengthDescripcion: (value) => {
+          return ((value && value.trim().length <= 150) || this.$t("lMaxLengthDefault"))
+        },
+        maxLengthNombre: (value) => {
+          return ((value && value.trim().length <= 45) || this.$t("lMaxLengthDefault"))
+        },
+        maxLengthConsulta: (value) => {
+          return ((value && value.trim().length <= 3000) || this.$t("lMaxLengthDefault"))
+        },
+        maxLengthNumero: (value) => {
+          return (value && value <= 2147483648) || this.$t("lMaxLengthDefault");
+        },
+        minNumero: (value) => {return (value && value >= 0 ) || this.$t("lMinValue")
+        },
+        maxLengthAsunto: (value) => {
+          return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
+        }
+      },
+      tiposNotificacion: [{ tipo: this.$t("lNotificationTypeEmailSent"), valor: "Mail" }],
+      footerProps: {
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [5, 10, 20, { text: this.$t("lAll"), value: -1 }],
+      },
+      defaultAlarm: {
+        idAlarma: -1,
+        nombre: "",
+        consulta: "",
+        descripcion: "",
+        tipoNotificacion: "",
+        periodicidad: null,
+        idCiaUsuarioAlta: 0,
+        fechaAlta: "",
+        idCiaUsuarioModi: 0,
+        fechaModi: "",
+        idCiaUsuarioBaja: 0,
+        fechaBaja: null,
+        fechaInicio: "",
+        tiempoInicio: "",
+        columnasEmail: null,
+        asunto: "",
+        plantilla: "",
+        estado: false,
+        tipoAlarma: true, //True es periodica, false es evento
+      },
+      nombresEventos: [
+        this.$t("lModifiedProject"),
+        this.$t("lCreatedProject"),
+        this.$t("lModifiedIA"),
+        this.$t("lRejectedIA"),
+      ],
+
+      quillOptions: {
+        modules: {
+          toolbar: [
+            ["bold", "italic", "underline", "strike"],
+            ["blockquote", "code-block"],
+            [{ header: 1 }, { header: 2 }],
+            [{ list: "ordered" }, { list: "bullet" }],
+            [{ script: "sub" }, { script: "super" }],
+            [{ indent: "-1" }, { indent: "+1" }],
+            [{ direction: "rtl" }],
+            [{ size: ["small", false, "large", "huge"] }],
+            [{ header: [1, 2, 3, 4, 5, 6, false] }],
+            [{ color: [] }, { background: [] }],
+            [{ align: [] }],
+            ["clean"],
+            ["link"],
+          ],
+        },
+        placeholder: "",
+      },
+    }
+  },
+  methods: {
+    parseDate (date) {
+      if (!date) return null
+      const [day,month,year] = date.split('-')
+      return `${year}/${month.padStart(2, '0')}/${day.padStart(2, '0')}`
+    },
+    savePeriodicAlarm(){
+      this.editedAlarm.plantilla = this.plantillaPeriodic
+      this.editedAlarm.tipoAlarma = true
+      this.saveItemConfirm()
+    },
+    saveEventAlarm(){
+      this.editedAlarm.plantilla = this.plantillaEvent
+      this.editedAlarm.tipoAlarma = false
+      this.editItemConfirm()
+    },
+    cancelSave(){
+      this.openCloseDialog()
+    },
+    gestionErrores(error) {
+      gestionarErrores(
+          error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+      )
+    },
+    /**
+     * Metodo que resetea las validaciones
+     * @returns {*}
+     */
+    clearValidations() {
+      //If any of the forms is undefined (not written in yet) we reset it
+      if(this.$refs.periodicForm) this.$refs.periodicForm.reset();
+      if(this.$refs.eventForm) this.$refs.eventForm.reset();
+    },
+    openCloseDialog() {
+      this.close()
+      this.$emit('openCloseDialog')
+    },
+    /**
+     * Metodo que cambia la descripcion del evento, se triggerea cuando se cambia el selector del nombre
+     */
+    changeDescriptionEvent() {
+      if (this.editedAlarm.nombre === this.$t("lModifiedProject"))
+        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedProject")
+      else if (this.editedAlarm.nombre === this.$t("lCreatedProject"))
+        this.editedAlarm.descripcion = this.$t("lDescriptionEventCreatedProject")
+      else if (this.editedAlarm.nombre === this.$t("lModifiedIA"))
+        this.editedAlarm.descripcion = this.$t("lDescriptionEventModifiedIA")
+      else
+        this.editedAlarm.descripcion = this.$t("lDescriptionEventRejectedIA")
+    },
+    /**
+     * Cierra el dialogo de guardar/editar un registro
+     */
+    close() {
+      this.tabs = null
+      this.editedAlarm = this.defaultAlarm
+      this.editedIndex = -1
+      this.clearValidations()
+    },
+
+    /**
+     * Llama al metodo de guardar/editar un registro y cierra ese dialogo
+     */
+    saveItemConfirm() {
+        this.sendAlarm()
+        this.openCloseDialog()
+    },
+    editItemConfirm() {
+      this.sendAlarm()
+      this.openCloseDialog()
+      this.dirtyTextField = false
+    },
+    /**
+     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
+     */
+    sendAlarm() {
+      this.editedAlarm.fechaInicio = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio);
+      if (this.editedAlarm.idAlarma === -1) {
+        alarmaService.addAlarma(this.editedAlarm)
+            .then(() => {
+              gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"));
+            })
+            .catch((error) => {
+              this.gestionErrores(error)
+            });
+      } else {
+        alarmaService
+            .updateAlarma(this.editedAlarm)
+            .then(() => {
+              gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"))
+            })
+            .catch((error) => {
+              this.gestionErrores(error)
+            })
+      }
+      this.openCloseDialog()
+    },
+    /**
+     * Metodo que valida los requisitos al crear una alarma
+     * @returns {*}
+     */
+    validate() {
+      return this.editedAlarm.tipoAlarma ? this.$refs.formPeriodic.validate() : this.$refs.formEvent.validate();
+    },
+  },
+  created() {
+    this.clearValidations()
+  }
+}
+
+</script>
+
+<style scoped>
+
+.msg-divider {
+  padding-left: 12px;
+  padding-top: 12px;
+}
+</style>

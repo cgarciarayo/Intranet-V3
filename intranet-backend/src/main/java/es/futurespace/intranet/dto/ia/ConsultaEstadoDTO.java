@@ -20,6 +20,10 @@ public class ConsultaEstadoDTO implements Serializable {
 
     private List<Integer> idEstadoImputacion;
 
+    public ConsultaEstadoDTO() {
+
+    }
+
     public Integer getIdCiaEmpleado() {
         return idCiaEmpleado;
     }

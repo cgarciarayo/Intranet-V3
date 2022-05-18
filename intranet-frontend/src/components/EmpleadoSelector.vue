@@ -2,31 +2,29 @@
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
-      max-width="1000px"
+      max-width="55%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{this.pageTitleFinal}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal>
+            <h2>{{ this.pageTitleFinal }}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilter')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-data-table
               v-model="selectedEmpleado"
               :headers="headers"
@@ -46,10 +44,8 @@
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
             </template>
           </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
-        <v-card-actions>
+        </v-card-text>
+        <v-card-actions class="pb-5 pr-5">
           <v-spacer></v-spacer>
           <v-btn
               color="secondary"
@@ -63,7 +59,6 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
@@ -108,7 +103,9 @@ export default {
       esAdmin: false,
       esRT: false,
       esManager: false,
-      rolesEmployee:{},
+      esValidador: false,
+      esRC: false,
+      rolesEmployee: {},
       IdEmpleadoManager: null,
       empleadoManager: [],
       search: '',
@@ -124,11 +121,11 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'center', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
+        { text: this.$t('lEmail'), value: 'email', align: 'center', sortable: true, filterable: true, width: 'auto' }
       ],
     }
   },
@@ -149,6 +146,17 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    //método que será llamado por el componente padre
+    retrieveEmployeesByidManagersList(idManagersList){
+      empleadosService.getEmployeeByIdManagerList(idManagersList.toString())
+      .then((response) => {
+        this.empleados = response.data
+      })
+      .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -180,14 +188,46 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    cancel(){
+    //método que será llamado por el componente padre
+    retrieveEmployeesByIdRTList(idRTList){
+      empleadosService.getEmployeeByIdRTList(idRTList.toString())
+      .then((response) => {
+        this.empleados = response.data
+      })
+      .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    retrieveEmpleadosByValidador() {
+      empleadosService.getEmployeesByIdCiaValidador(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    retrieveEmpleadosByRC() {
+      empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
     save(){
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
-        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
+        this.afterSelectionEmpleado = this.selectedEmpleado
       }
       else {
         let realSelectedEmpleado = this.selectedEmpleado
@@ -197,7 +237,7 @@ export default {
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
-      this.selectedEmpleado = this.defaultEmpleado
+      // this.selectedEmpleado = this.defaultEmpleado
     },
 
     getManagerUser(){
@@ -211,22 +251,26 @@ export default {
           })
     },
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        this.checkRolUser()
-        this.getDataView()
-      })
+      let user = JSON.parse(this.$store.getters.user)
+      this.usserLoggedIn=user
+      this.rolesEmployee=user.roles
+      this.idCiaUsserLoggedIn=user.idCiaEmpleado
+      this.checkRolUser()
+      this.getDataView()
     },
-    checkRolUser(){
-      for (let i =0; i<this.rolesEmployee.length; i++){
-        if(this.rolesEmployee[i].idRol===1){ //rol de admin
-          this.esAdmin=true
-        }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
-          this.esRT=true
-        } else if(this.rolesEmployee[i].idRol===6){ //rol de Manager
-          this.esManager=true
+    checkRolUser() {
+      for (let i = 0; i < this.rolesEmployee.length; i++) {
+        if (this.rolesEmployee[i].idRol === 1) { //rol de admin
+          this.esAdmin = true
+        } else if (this.rolesEmployee[i].idRol === 5) { //rol de RT
+          this.esRT = true
+        } else if (this.rolesEmployee[i].idRol === 6) { //rol de Manager
+          this.esManager = true
+        } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
+          this.esValidador = true
+        }
+        else if (this.rolesEmployee[i].idRol === 7) { //rol de Validador
+          this.esRC = true
         }
       }
     },
@@ -279,6 +323,26 @@ export default {
             this.empleados = this.empleadosList
           }
           break;
+        case 'consultaValidador':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esValidador)
+              this.retrieveEmpleadosByValidador()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+          case 'consultaRC':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esRC)
+              this.retrieveEmpleadosByRC()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
         default:
           if (this.empleadosList == null) {
             this.retrieveEmpleados()
@@ -303,7 +367,7 @@ export default {
   watch: {
     empleadoSelected: function(){
       if(this.singleSelection) {
-        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected
+        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected[0]
       }
       else {
         this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected

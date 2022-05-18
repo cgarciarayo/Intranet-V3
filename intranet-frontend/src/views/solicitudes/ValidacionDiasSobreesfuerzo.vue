@@ -20,72 +20,59 @@
         </v-card-title>
 
         <v-data-table
-            :headers=headersFinal
+            :headers=headers
             :items=validacion
-            sort-by=key
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.idCiaEmpleado" >
-              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado" >
+              <td v-for="header in headers" class="text-center" :key="header.idCiaEmpleado" >
                 <div v-if="searchFunction(item)">
-                <div v-if="header.value==='codigo'">
-                  {{ item.idCiaEmpleado }}
-                </div>
-                <div v-else-if="header.value==='empleado'">
-                  {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
-                </div>
-                <div v-else-if="header.value==='solicitante'">
-                  {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }} {{ item.emSolicitor.segundoApellido }}
-                </div>
-                <div v-else-if="header.value==='numeroDias'">
-                  {{ item.numeroDias }}
-                </div>
-                <div v-else-if="header.value==='justificacion'">
-                  {{ item.justificacion }}
-                </div>
-                <div v-else-if="header.value==='estado'">
-                  <v-chip class="ma-2" :color="statusColorRenderer( item.estadoSolicitud.estado)">
-                    {{item.estadoSolicitud.estado}}
-                  </v-chip>
-                </div>
-                <div v-else>
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          :color="estadosSolicitudes.validada.color"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                          @click="confirmarValidacion(item, estadosSolicitudes.validada.id)"
-                      >
-                        mdi-checkbox-marked-circle
-                      </v-icon>
-                    </template>
-                    <span>{{ $t('tValidate') }}</span>
-                  </v-tooltip>
-
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          :color="estadosSolicitudes.rechazada.color"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                          @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
-                      >
-                        mdi-close-circle
-                      </v-icon>
-                    </template>
-                    <span>{{ $t('bReject') }}</span>
-                  </v-tooltip>
-                </div>
+                  <div v-if="header.value==='idCiaEmpleado'">
+                    {{ item.idCiaEmpleado }}
+                  </div>
+                  <div v-else-if="header.value==='empleado'">
+                    {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
+                  </div>
+                  <div v-else-if="header.value==='emSolicitor'">
+                    {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }} {{ item.emSolicitor.segundoApellido }}
+                  </div>
+                  <div v-else-if="header.value==='numeroDias'">
+                    {{ item.numeroDias }}
+                  </div>
+                  <div v-else-if="header.value==='codPro'">
+                    0
+                  </div>
+                  <div v-else-if="header.value==='justificacion'">
+                    {{ item.justificacion }}
+                  </div>
+                  <div v-else-if="header.value==='estadoSolicitud'">
+                    <v-chip class="ma-2" :color="statusColorRenderer( item.estadoSolicitud.estado)">
+                      {{item.estadoSolicitud.estado}}
+                    </v-chip>
+                  </div>
+                  <div v-else>
+                    <v-btn
+                        class="ma-1"
+                        color="secondary"
+                        @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
+                    >
+                      {{ $t('bReject') }}
+                    </v-btn>
+                    <v-btn
+                        class="ma-1"
+                        color="primary"
+                        @click="confirmarValidacion(item, estadosSolicitudes.validada.id)"
+                    >
+                      {{ $t('bValidate') }}
+                    </v-btn>
+                  </div>
                 </div>
               </td>
             </tr>
           </template>
         </v-data-table>
 
-        <!-- footer de la tabla-->
+                  <!-- footer de la tabla-->
         <template v-slot:[`footer.page-text`]="props">
           {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
         </template>
@@ -117,6 +104,17 @@ export default {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
+
+      headers:[
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'center' },
+        { text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'center'  },
+        { text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'center', filterable:false },
+        { text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'center', filterable:false },
+        { text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'center', filterable:false },
+        { text: this.$t('hApplicant'), value: 'justificacion', width: '220', align: 'center', filterable:false },
+        { text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'center', filterable:false },
+        { text: this.$t('lActions'), value: 'acciones', width: '270', align: 'center', filterable:false }
+      ],
 
       estadosSolicitudes:{
         pendiente:{
@@ -153,7 +151,7 @@ export default {
       solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
           .then((response) => {
             this.validacion = response.data
-            if(this.validacion.length == 0) {
+            if(this.validacion.length === 0) {
               gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
               this.vistaSolicitudes = false
             }
@@ -209,9 +207,7 @@ export default {
     },
 
     searchFunction(item){
-      let field2Filter = item.idCiaEmpleado + ' - ' +
-          item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
-
+      let field2Filter = item.idCiaEmpleado + ' - ' + item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
       return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
     },
   },
@@ -223,61 +219,8 @@ export default {
     message: function (){
       return this.$t('lFilter')
     },
-
-    headersFinal() {
-      let header = []
-      let c = {
-        text: 'Código',
-        value: 'codigo',
-        width: '25',
-        align: 'center',
-      }
-      header.push(c)
-      let p = {
-        text: 'Empleado',
-        value: 'empleado',
-        width: '150',
-        align: 'center',
-      }
-      header.push(p)
-      let m = {
-        text: 'Solicitante',
-        value: 'solicitante',
-        width: '150',
-        align: 'center',
-      }
-      header.push(m)
-      let n = {
-        text: 'Número Días',
-        value: 'numeroDias',
-        width: '110',
-        align: 'center',
-      }
-      header.push(n)
-      let j = {
-        text: 'Justificación',
-        value: 'justificacion',
-        width: '220',
-        align: 'center',
-      }
-      header.push(j)
-      let e = {
-        text: 'Estado',
-        value: 'estado',
-        width: '100',
-        align: 'center',
-      }
-      header.push(e)
-      let a = {
-        text: 'Acciones',
-        value: 'accion',
-        width: '100',
-        align: 'center',
-      }
-      header.push(a)
-      return header;
-    },
   },
+
   mounted () {
     this.fetchSolicitudesSobreesfuerzoValidacion()
   },

@@ -132,6 +132,7 @@ public enum ErroresEnum {
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
     ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369","Error getting pagination data from frontend"),
+    OFFER_VALUE_IS_NULL("1370","El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
 
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
@@ -223,6 +224,8 @@ public enum ErroresEnum {
     ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
     MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
     MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
+    EMPLOYEE_EQUALS_MANAGER("1650","Employee can't be his own manager"),
+    EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651","Employee can't be the manager of his manager"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
@@ -343,7 +346,7 @@ public enum ErroresEnum {
     //Modulo rentabilidad (1900- 1999)
     EXECUTION_DATA_SAVE_ERROR("1900","Error when try to save or update an execution data register"),
     EMPLOYEE_NOT_ALLOWED_TO_SEE_EXECUTION_DATA("1901","Employee has no permission to see execution data for the project"),
-    EXECUTION_PAST_DATA_MODIFICATION_DENIED("1902","Execution data modification denied because register is blocked and employee has not admin role"),
+    EXECUTION_PAST_DATA_MODIFICATION_DENIED("1902","Execution data modification denied because register is blocked"),
     STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION("1903","RTs only can modify execution when state is 'agreement' or 'order'"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA("1904","Employee has no permission to edit execution data for the project"),
     TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100("1905","The total sum of the percentage of progress is not equal to 100"),
@@ -351,7 +354,11 @@ public enum ErroresEnum {
     EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907","Execution value for a cost field can not be negative"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE("1908","Employee has no permission to edit offer state for the project"),
     EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA("1909","Employee has no permission to edit offer state for the project"),
-    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability");
+    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability"),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911","Employee has no permission to see rentability state for the project"),
+    DUPLICATED_TOTAL_COST_REGISTERS("1912","The project has duplicated total cost registers in database"),
+    RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
+    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914","Inicial Rentability value cannot be null");
 
     private final String code;
     private final String value;

@@ -1,27 +1,20 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilerValores')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-checkbox
-              v-model="filtroActivo"
-              hide-details
-              :label="$t('lSeeActive')"
-              @change="getAllValues"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card elevation="0" color="background3" class="rounded-xl">
+          <v-row class=" px-10">
+            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+          </v-row>
+          <v-row class="mb-5 px-10" justify="center">
+            <v-text-field v-model="search" outlined
+                class="text-field-class mr-6" append-icon="mdi-magnify"
+                :label="$t('lFilerValores')">
+            </v-text-field>
+            <v-checkbox v-model="filtroActivo" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="getAllValues">
+            </v-checkbox>
+            <v-spacer></v-spacer>
+            <v-spacer></v-spacer>
+          </v-row>
+
           <!--<v-btn
               right
               hide-details
@@ -29,16 +22,9 @@
               @click="addItem()"
           >{{ $t('bAdd') }}
           </v-btn> -->
-        </v-card-title>
-        <v-data-table
-            :headers="headers"
-            :items="elements"
-            :search="search"
-            :loading="this.elements.length === 0?true:false"
-            :loading-text="$t('lLoading')"
-            sort-by="tipo"
-            :footer-props="footerProps"
-        >
+      </v-card>
+
+      <componente-tabla :elements="elements" :headers="headers" :search="search"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">
@@ -109,47 +95,7 @@
               </v-form>
             </v-dialog>
           </template> -->
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttModify') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="item.fechaBaja?true:false"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-      </v-card>
     </div>
-  </div>
 </template>
 
 
@@ -158,8 +104,13 @@
 import validations from '@/mixins/validations'
 import { valoresService } from "@/services/mantenimiento/valores.service";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+
 
 export default {
+  components:{
+    componenteTabla
+  },
   data() {
     return {
       filtroActivo: true,
@@ -171,10 +122,6 @@ export default {
         maxLengthDescripcion: descripcion => {
           return ((descripcion) && (descripcion.trim().length <= 500)) || this.$t('lMaxLengthDefault')
         },
-      },
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -190,11 +137,11 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        {text: this.$t('lType'), value: 'tipo', align: 'start', width: '30%'},
+        {text: this.$t('lType'), value: 'tipo', align: 'center', width: '30%'},
         {text: this.$t('lDescription'), value: 'descripcion', align: 'start', width: '40%'},
         {text: this.$t('lKey'), value: 'clave', align: 'start', filterable: true, width: '30%'},
         {text: this.$t('lValue'), value: 'valor', align: 'start', sortable: false, filterable: false, width: '30%'},
-        //{text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
+        //{text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
         idValores: -1,

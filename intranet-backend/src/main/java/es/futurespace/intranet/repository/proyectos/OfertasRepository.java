@@ -19,6 +19,12 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Query("Select f FROM PrOfertas f WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
     List<PrOfertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
+    @Query("Select new PrOfertas(f.idOferta, f.idResponsableComercial, f.empleadoResponsableComercial, f.numeroOferta, " +
+            "f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe) FROM PrOfertas f " +
+            "WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
+    List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
+
+
     @Transactional
     @Modifying
     @Query("UPDATE PrOfertas oferta set oferta.url=:url where oferta.idOferta=:idOferta")

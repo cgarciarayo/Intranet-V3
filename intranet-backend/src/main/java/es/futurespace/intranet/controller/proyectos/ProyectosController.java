@@ -1,10 +1,11 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -29,8 +30,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
-
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 
 
 @Controller
@@ -88,6 +87,45 @@ public class ProyectosController {
         }
 
     }
+
+    /**
+     * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
+     * un DTO inicializado
+     * @param idProyecto id del proyecto del que se quiere obtener la información
+     * @return un DTO con la información del proyecto necesaria
+     * */
+    @GetMapping(value = "/proyecto/infoIA/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto,userLoggedIn), HttpStatus.OK);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
     /**
      * PUT /proyecto/{idProyecto} :
      * Metodo que se utiliza para guardar la información del panel de edicion de proyectos de la intranet
@@ -125,7 +163,7 @@ public class ProyectosController {
 
     }
     /**
-     * POST /proyecto/{idProyecto} :
+     * POST /proyecto :
      * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
@@ -258,7 +296,7 @@ public class ProyectosController {
 
     @GetMapping(value = "/proyecto/getAllActiveProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrProyectos>> getAllActiveProjects() throws IntranetException{
+    public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException{
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -273,6 +311,7 @@ public class ProyectosController {
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
@@ -420,7 +459,7 @@ public class ProyectosController {
      * */
     @GetMapping(value = "/proyecto/getAllProjectsByIdsUE",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrProyectos>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException{
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException{
       // Comprobamos el usuario en sesion
       EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
       String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -448,7 +487,7 @@ public class ProyectosController {
      * */
     @GetMapping(value = "/proyecto/getAllProjectsByIdRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrProyectos>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -476,7 +515,7 @@ public class ProyectosController {
      * */
     @GetMapping(value = "/proyecto/getAllProjectsByIdRC",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrProyectos>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException{
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException{
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -489,6 +528,66 @@ public class ProyectosController {
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
 
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve un ResponseEntity con el resultado de la operación y la lista de proyectos asociados a un Validador
+     *
+     * @param idCiaValidador identificador del validador
+     * @return un lista de  proyectos
+     */
+    @GetMapping(value = "/proyecto/getAllProjectsByIdValidador",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null || !empleadoLogeado.getIdCiaEmpleado().equals(idCiaValidador))
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Controller trying to get projects by idCiaValidador: {}", userLogged, idCiaValidador);
+        try {
+            List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdValidador(idCiaValidador);
+            return new ResponseEntity<>(p, HttpStatus.OK);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve un ResponseEntity con el resultado de la operación y la lista de proyectos
+     * de los empleados que se es manager
+     *
+     * @param idCiaManager identificador del Manager
+     * @return un lista de  proyectos
+     */
+    @GetMapping(value = "/proyecto/getAllProjectsByIdManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null || !empleadoLogeado.getIdCiaEmpleado().equals(idCiaManager))
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Controller trying to get projects by idCiaManager: {}", userLogged, idCiaManager);
+        try {
+            List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdManager(idCiaManager);
+            return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -550,6 +649,78 @@ public class ProyectosController {
                 return new ResponseEntity<>(httpStatus);
             }
             List<EmEmpleados> empleados = proyectoService.getAllEmployeesByProjectsIds(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getRTsByIdProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRTsByIdProjects(@RequestParam List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+            List<EmEmpleados> empleados = proyectoService.getRTsByIdProjects(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getRCsByIdProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRCsByIdProjects(@RequestParam List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+            List<EmEmpleados> empleados = proyectoService.getRCsByIdProjects(projectsIds);
             httpStatus= HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
 

@@ -1,203 +1,130 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilter')">
+        </v-text-field>
+        <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
+        <v-btn right color="primary" @click="dialogAssignRoles = true">{{ $t('bAdd') }}</v-btn>
+      </v-row>
+    </v-card>
+    <!-- Dialog de asignar los roles a uno o varios usuarios -->
+    <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
+      <v-card tile>
         <v-card-title>
-          <v-text-field
-            v-model="search"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterEUCode')"
-            single-line
-            hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="dialogAssignRoles = true"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="this.elements.length === 0"
-          :loading-text="$t('lLoading')"
-          sort-by="idCiaEmpleado"
-          :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.roles`]="{ item }">
-            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
-              {{ ctRoles }}
-              <br>
-            </span>
-          </template>
-
-          <!-- Personalización de columna de acciones con el botón de edición -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="'primary'"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-
-        <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles"
-                  persistent
-                  max-width="55%">
-
-          <v-card tile>
-            <v-card-title>
-              <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
-            <v-card-text>
-
-              <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
-                    <v-autocomplete
-                      :items="rolesEmpleados"
-                      v-model="selectedRole"
-                      item-text="label"
-                      item-value="idRol"
-                      :label="$t('lSelectRol')"
-                      v-on:change="returnEmpleadosForSelected"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
+          <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
+        <v-card-text>
+          <v-row justify="space-between">
+            <v-col cols="12" md="6">
+              <v-autocomplete outlined class="text-field-class"
+                              :items="rolesEmpleados" v-model="selectedRole"
+                              item-text="label" item-value="idRol"
+                              :label="$t('lSelectRol')" v-on:change="returnEmpleadosForSelected">
+              </v-autocomplete>
+            </v-col>
+            <v-col cols="12" md="6">
                   <span v-if="this.selectedRole">
                     <v-text-field
-                      v-model="assignSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
+                        outlined
+                        class="text-field-class"
+                        v-model="assignSearch"
+                        append-icon="mdi-magnify"
+                        :label="$t('lFilterEUCode')"
+                        single-line
+                        hide-details
                     ></v-text-field>
                   </span>
-                  </v-col>
-              </v-row>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="12"
-                >
+            </v-col>
+          </v-row>
+          <v-row justify="space-between">
+            <v-col cols="12" md="12">
                   <span v-if="this.selectedRole">
                     <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
                       <v-flex style="overflow: auto">
                         <v-data-table
-                          :headers="assignHeaders"
-                          :items="assignElements"
-                          :search="assignSearch"
-                          :loading="this.assignElements.length === 0"
-                          :loading-text="$t('lLoading')"
-                          sort-by="idCiaEmpleado"
-                          show-select
-                          :single-select=false
-                          item-key="idCiaEmpleado"
-                          fixed-header
-                          height="50%"
-                          :hide-default-footer="true"
-                          v-model="selectedEmployees"
-                          disable-pagination
+                            :headers="assignHeaders"
+                            :items="assignElements"
+                            :search="assignSearch"
+                            :loading="this.assignElements.length === 0"
+                            :loading-text="$t('lLoading')"
+                            sort-by="idCiaEmpleado"
+                            show-select
+                            :single-select=false
+                            item-key="idCiaEmpleado"
+                            fixed-header
+                            height="50%"
+                            :hide-default-footer="true"
+                            v-model="selectedEmployees"
+                            disable-pagination
                         >
                         </v-data-table>
                       </v-flex>
                     </v-layout>
                   </span>
-                 </v-col>
-              </v-row>
-
-            </v-card-text>
-
-            <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-
-        <!-- Dialog de editar los roles de un empleado-->
-        <v-dialog v-model="dialogEditRoles"
-                  persistent
-                  max-width="40%">
-          <v-card tile>
-            <v-card-title>
-              <span class="headline">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</span>
-            </v-card-title>
-              <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
-                <v-flex style="overflow: auto">
-
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
-                      <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
-
-                      <v-checkbox
-                        v-model="selectedCheckRoles"
-                        :label="rol.label"
-                        :value="rol.idRol"
-                        :key="rol.idRol"
-                      >
-
-                      </v-checkbox>
-
-                      </span>
-                    </v-col>
-
-                </v-flex>
-              </v-layout>
-
-            <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-
-        </v-dialog>
+            </v-col>
+          </v-row>
+        </v-card-text>
+        <v-card-actions>
+          <v-row class="mr-2 mb-3 justify-end">
+            <v-col cols="auto">
+              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+            </v-col>
+          </v-row>
+        </v-card-actions>
       </v-card>
-    </div>
+    </v-dialog>
+    <!-- Dialog de editar los roles de un empleado-->
+    <v-dialog v-model="dialogEditRoles"
+              persistent
+              max-width="30%">
+      <v-card tile>
+        <v-card-title>
+          <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
+        </v-card-title>
+        <v-card-text>
+          <v-col cols="12" md="12">
+                      <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
+                        <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
+                                    :value="rol.idRol" :key="rol.idRol">
+                        </v-checkbox>
+                      </span>
+          </v-col>
+        </v-card-text>
+        <v-card-actions>
+          <v-row class="mr-2 mb-3 justify-end">
+            <v-col cols="auto">
+              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+            </v-col>
+          </v-row>
+        </v-card-actions>
+      </v-card>
+
+    </v-dialog>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                       :search="search"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
-
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import componenteTabla from "@/components/ComponenteTabla"
 export default {
+  components:{
+    componenteTabla
+  },
   data () {
     return {
       elements: [],
@@ -219,10 +146,6 @@ export default {
         {label: this.$t('lRoleRespComercial'), idRol:7},
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       editedIndex: -1,
       editedItem: {
         id: -1,
@@ -344,18 +267,6 @@ export default {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         }) 
-    },
-    getAuthorities(roles){
-      let salida = [];
-      for (let ctRoles of roles) {
-        for (const item of this.rolesEmpleados) {
-          let rol = item.idRol;
-          if(rol === ctRoles.idRol){
-            salida.push(item.label)
-          }
-        }
-      }
-      return salida;
     },
     transformData (data) {
       let resultado = [] 

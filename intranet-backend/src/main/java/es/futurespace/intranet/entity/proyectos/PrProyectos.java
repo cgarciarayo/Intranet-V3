@@ -122,6 +122,31 @@ public class PrProyectos {
     public PrProyectos(){
     }
 
+    public PrProyectos(Integer idProyecto, String nombre) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+    }
+
+    public PrProyectos(Integer idProyecto, String nombre, Integer idCiaRT) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.idCiaRT = idCiaRT;
+    }
+
+    public PrProyectos(Integer idProyecto, String nombre, java.util.Date fechaInicio, java.util.Date fechaFin, String estado) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.fechaInicio = new Date(fechaInicio.getTime());
+        if (fechaFin != null) {
+            this.fechaFin = new Date(fechaFin.getTime());
+        }
+        else {
+            this.fechaFin = null;
+        }
+        this.estadoProyecto = new CtEstadosProyecto();
+        this.estadoProyecto.setNombre(estado);
+    }
+
     public PrProyectos(Integer idProyecto, String nombre, Integer idProyectoPadre, CtUnidadesEjecucion unidadEjecucion,
                        ClClientes cliente) {
         this.idProyecto = idProyecto;
@@ -129,6 +154,25 @@ public class PrProyectos {
         this.idProyectoPadre = idProyectoPadre;
         this.unidadEjecucion = unidadEjecucion;
         this.cliente = cliente;
+    }
+
+    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.fechaGarantia = fechaGarantia;
+        this.lugar = lugar;
+        this.observaciones = observaciones;
+        this.idTipoProyecto = idTipoProyecto;
+        this.idProyectoPadre = idProyectoPadre;
+        this.idCliente = idCliente;
+        this.idUnidadEjecucion = idUnidadEjecucion;
+        this.idCiaRT = idCiaRT;
+        this.idCiaRC = idCiaRC;
+        this.idEstadoProyecto = idEstadoProyecto;
+        this.idTipoDesarrollo = idTipoDesarrollo;
+        this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
     public static PrProyectos getProjectLimited(PrProyectos proyecto) {
@@ -220,10 +264,12 @@ public class PrProyectos {
         this.idProyectoPadre = idProyectoPadre;
     }
 
+    @Deprecated
     public PrProyectos getProyectoPadre() {
         return proyectoPadre;
     }
 
+    @Deprecated
     public void setProyectoPadre(PrProyectos proyectoPadre) {
         this.proyectoPadre = proyectoPadre;
     }

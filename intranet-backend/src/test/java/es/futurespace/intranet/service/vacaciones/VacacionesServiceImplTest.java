@@ -328,13 +328,13 @@ public class VacacionesServiceImplTest {
         solicitudA.getSolicitudesVacaciones().setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 //        solicitudA.getPeriodosVacaciones().setFechaInicio(Date.valueOf(semanasDiasMap.get(1).get(2)));
 //        solicitudA.getPeriodosVacaciones().setFechaFin(Date.valueOf(semanasDiasMap.get(1).get(4)));
-        solicitudA.getSolicitudesVacaciones().setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+//        solicitudA.getSolicitudesVacaciones().setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         ValidacionesVacacionesDTO solicitudB = new ValidacionesVacacionesDTO();
         solicitudB.getSolicitudesVacaciones().setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 //        solicitudB.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
 //        solicitudB.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudB.getSolicitudesVacaciones().setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+//        solicitudB.getSolicitudesVacaciones().setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         List<ValidacionesVacacionesDTO> solicitudesList = new ArrayList<>();
         solicitudesList.add(solicitudA);

@@ -6,64 +6,59 @@
       overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
-      <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
-          <h2>{{this.pageTitleFinal}}</h2>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card elevation="1">
+        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal>
+          <h2>{{ this.pageTitleFinal }}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
-        <v-data-table
-            v-model="selectedProyecto"
-            :headers="headers"
-            :items="elements"
-            :loading="this.elements.length === 0"
-            :single-select="singleSelection"
-            show-select
-            class="elevation-1"
-            :search="search"
-            :footer-props="footerProps"
-            item-key="idProyecto"
-            return-object
-            style="margin: 5px"
-        >
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-              color="secondary"
-              @click="cancel"
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterProjects')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <v-data-table
+              v-model="selectedProyecto"
+              :headers="headers"
+              :items="elements"
+              :loading="this.elements.length === 0"
+              :single-select="singleSelection"
+              show-select
+              class="elevation-1"
+              :search="search"
+              :footer-props="footerProps"
+              item-key="idProyecto"
+              return-object
+              style="margin: 5px"
           >
+            <template slot="item.fechaInicio" slot-scope="{ item }">
+              {{ (item.fechaInicio).split('-').reverse().join('/') }}
+            </template>
+            <template v-if="item.fechaFin !== null" slot="item.fechaFin" slot-scope="{ item }">
+              {{ (item.fechaFin).split('-').reverse().join('/') }}
+            </template>
+            <!-- footer de la tabla-->
+            <template v-slot:[`footer.page-text`]="props">
+              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+            </template>
+          </v-data-table>
+        </v-card-text>
+        <v-card-actions class="pb-5 pr-5">
+          <v-spacer></v-spacer>
+          <v-btn color="secondary" @click="cancel">
             {{ $t('bCancel') }}
           </v-btn>
-          <v-btn
-              color="primary"
-              @click="save"
-          >
+          <v-btn color="primary" @click="save">
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
@@ -71,7 +66,6 @@
 </template>
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
@@ -107,11 +101,13 @@ export default {
       esAdmin: false,
       esRC: false,
       esDirector: false,
+      esValidador: false,
+      esManager: false,
 
       elements: [],
       proyectos: [{}],
       selectedProyecto: [],
-      defaultProyecto: [{}],
+      afterSelectionProyecto: [{}],
       emptySelection: [{}],
       search: '',
       filterActive: true,
@@ -121,12 +117,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '30%' },
-       // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lState'), value: 'estadoProyecto.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true},
+        // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'start', sortable: true, filterable: true},
       ],
     }
   },
@@ -162,33 +158,63 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
-    cancel(){
+    retrieveProyectosByValidador() {
+      gestionProyectosService.getProjectsByIdValidador(this.usserLoggedIn.idCiaEmpleado)
+          .then(response => {
+            this.elements = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    retrieveProyectosByManager() {
+      gestionProyectosService.getProjectsByIdManager(this.usserLoggedIn.idCiaEmpleado)
+          .then(response => {
+            this.elements = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    cancel() {
       this.$emit('cancel')
+      this.selectedProyecto = this.afterSelectionProyecto
+    },
+    save() {
+      this.$emit('save', this.selectedProyecto)
+      this.afterSelectionProyecto = this.selectedProyecto
       this.selectedProyecto = this.emptySelection
     },
-    save(){
-      this.$emit('save', this.selectedProyecto)
-      // this.selectedProyecto = this.emptySelection
-    },
-    checkView(){
-      
-      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL'){
-          if(this.esAdmin){
-            this.retrieveProyectos()
-          }else if(this.esRT){
-            this.retrieveProyectosByRT()
-          }
-      }else if(this.$route.name === 'consultasProyectosResponsableComercialRentabilidad'){
-            if(this.esRC){
-              this.retrieveProyectosByRC()
-          }
-      }else if(this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad'){
-            if(this.esRT) {
-              this.retrieveProyectosByRT()
-            }
-      }else if(this.$route.name === 'consultasProyectosDirectorRentabilidad'){
-        if(this.esDirector)
+    checkView() {
+
+      if (this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL') {
+        if (this.esAdmin) {
+          this.retrieveProyectos()
+        } else if (this.esRT) {
+          this.retrieveProyectosByRT()
+        }
+      } else if (this.$route.name === 'consultasProyectosResponsableComercialRentabilidad' || this.$route.name === 'consultaRC') {
+
+          if (this.esRC) this.retrieveProyectosByRC()
+
+      } else if (this.$route.name === 'consultaValidador') {
+        if (this.esAdmin) {
+          this.retrieveProyectos()
+        } else if (this.esValidador) {
+          this.retrieveProyectosByValidador()
+        }
+      } else if (this.$route.name === 'consultasProyectosResponsableTecnicoRentabilidad') {
+        if (this.esRT) {
+          this.retrieveProyectosByRT()
+        }
+      } else if (this.$route.name === 'consultaManager') {
+        if (this.esManager) {
+          this.retrieveProyectosByManager()
+        }
+      }else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
+        if (this.esDirector)
           this.elements = this.proyectosList
       }else{
         this.retrieveProyectos()
@@ -196,13 +222,12 @@ export default {
         
     },
     getUserLogged(){
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        this.checkRolUser()
-        this.checkView()
-      })
+      let user = JSON.parse(this.$store.getters.user)
+      this.usserLoggedIn = user
+      this.rolesEmployee = user.roles
+      this.idCiaUsserLoggedIn = user.idCiaEmpleado
+      this.checkRolUser()
+      this.checkView()
     },
     checkRolUser(){
       for (let i =0; i<this.rolesEmployee.length; i++){
@@ -214,6 +239,10 @@ export default {
           this.esRT= true
         }else if(this.rolesEmployee[i].idRol===7){ //rol de RC
           this.esRC = true
+        } else if (this.rolesEmployee[i].idRol === 9) { //rol de Validador
+          this.esValidador = true
+        } else if (this.rolesEmployee[i].idRol === 6) { //rol de Manager
+          this.esManager = true
         }
       }
     },
@@ -236,13 +265,15 @@ export default {
       this.elements = this.proyectosList
     }
   },
-  mounted () {
-    this.selectedProyecto = this.proyectoSelected
-    if (this.proyectosList==null){
-      this.retrieveProyectos()
-    }else {
-      this.elements=this.proyectosList
-    }
+  mounted() {
+    // this.selectedProyecto = this.proyectoSelected
+    // if (this.proyectosList == null) {
+    //   this.retrieveProyectos()
+    // } else {
+    //   this.elements = this.proyectosList
+    // }
+    if(this.proyectosList != null)
+      this.elements = this.proyectosList
     this.getUserLogged()
   }
 }

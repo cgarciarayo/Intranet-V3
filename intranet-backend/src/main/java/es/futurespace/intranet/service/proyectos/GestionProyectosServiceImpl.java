@@ -1,7 +1,9 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
@@ -32,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -222,11 +225,20 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getPageable().getPageSize());
             query.setMaxResults(solicitudListaProyectosDTO.getPageable().getPageSize());
 
-            List<?> data = query.getResultList();
+            List<PrProyectos> data = query.getResultList();
 
-            for (Object object : data){
-                proyectosList.add((PrProyectos)object);
+            for (PrProyectos proyecto : data){
+                proyecto.setProyectoPadre(null);
+                proyecto.setCliente(new ClClientes(proyecto.getCliente().getIdCliente(),proyecto.getCliente().getNombre()));
+                proyecto.setUnidadEjecucion(null);
+                proyecto.setResponsableComercial(null);
+                proyecto.setResponsableTecnico(null);
+                proyecto.setTipoProyecto(null);
+                proyecto.setTipoDesarrollo(null);
+                proyecto.setTipoGestorDocumental(null);
+                proyectosList.add(proyecto);
             }
+
 
             if (!proyectosList.isEmpty()) {
                 resultsNumber = getResultsNumber(queryBuilder.toString());
@@ -789,8 +801,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * Método para obtener todos los proyectos activos
      * @return lista con los proyectos activos
      */
-    public List<PrProyectos> getAllActiveProjects(){
-        return proyectoRepository.getAllActiveProjects();
+    public List<SelectorProyectosDTO> getAllActiveProjects(){
+        List<PrProyectos> proyectos = proyectoRepository.getAllActiveProjects();
+        return proyectos.stream().map(p-> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
     }
 
 

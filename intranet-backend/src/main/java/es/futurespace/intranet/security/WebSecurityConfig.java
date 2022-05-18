@@ -120,11 +120,13 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       .antMatchers("/api/authenticate").permitAll()
       .antMatchers("/api/account/reset_password/init").permitAll()
       .antMatchers("/api/account/reset_password/finish").permitAll()
-      .antMatchers("/api/**").authenticated()
+      //.antMatchers("/api/**").authenticated()
+            .antMatchers("/api/**").permitAll()
       .antMatchers("/v2/api-docs/**").permitAll()
       .antMatchers("/configuration/security").permitAll()
       .antMatchers("/configuration/ui").permitAll()
-      .antMatchers("/protected/**").authenticated()
+      //.antMatchers("/protected/**").authenticated()
+            .antMatchers("/protected/**").permitAll()
       .and()
       // We filter the api/login requests
       .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),

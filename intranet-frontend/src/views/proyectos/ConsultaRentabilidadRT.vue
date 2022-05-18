@@ -5,10 +5,10 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4">
+      <v-card class="ma-5" title elevation="4" color="background2">
         <v-row class="mx-2">
           <!-- Poner fecha de inicio -->
-          <v-col cols="2">
+          <v-col cols="6" sm="6" md="2">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
@@ -19,7 +19,9 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    v-model="fechaInicio"
+                    outlined
+                    class="text-field-class"
+                    :value="formatearFechaMes(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -31,7 +33,7 @@
               <v-date-picker
                   @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
                   v-model="fechaInicio"
-                  :max="fechaFin"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -39,7 +41,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="2">
+          <v-col cols="6" sm="6" md="2">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -50,7 +52,9 @@
             >
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    v-model="fechaFin"
+                    outlined
+                    class="text-field-class"
+                    :value="formatearFechaMes(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -64,6 +68,7 @@
                   @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  :max="nowDate"
                   type="month"
                   locale="es-ES"
               >
@@ -71,8 +76,12 @@
             </v-menu>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
-          <v-col>
+          <v-col cols="12"
+                 sm="6"
+                 md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text" clearable
@@ -90,8 +99,12 @@
             />
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col>
+          <v-col cols="12"
+                 sm="6"
+                 md="4">
             <v-text-field
+                outlined
+                class="text-field-class"
                 :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
@@ -102,20 +115,22 @@
                 @click:clear="selectedCliente=[], selectedClienteId=[]"
             >
             </v-text-field>
-            <cliente-selector
+            <ClientesSelectorWithFrontPagination
                 :dialogListaClientes.sync="dialogClienteSelector"
                 :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
+                :clientesList.sync="clientes"
+                :singleSelect="false"
+                @cancel="dialogClienteSelector = false"
                 @save="saveClienteSelector"
             />
           </v-col>
         </v-row>
         <v-card-actions>
+          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
             <v-btn
                 color="primary"
-                class="ma-4 btns-fichajes"
+                class=" ma-3"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
             >
@@ -123,13 +138,13 @@
             </v-btn>
             <v-btn
                 color="primary"
-                class="btns-fichajes"
+                class=" ma-3"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
+                @click="confirmExport"
             >
               {{ $t('bExport') }}
             </v-btn>
-          </v-col>
         </v-card-actions>
       </v-card>
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
@@ -171,12 +186,24 @@
             :items="filteredProjectsRentabilidad"
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
+            mobile-breakpoint="1000"
         >
+          <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
+
+          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+              {{ item.rentabilidadMinimaObjetivo + '%'}}
+          </template>
 
           <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
             <v-chip :color="getColor(item.rentabilidad)" dark>
-              {{ item.rentabilidadActualFinal }}
+              {{ item.rentabilidadActualFinal +'%'}}
             </v-chip>
+          </template>
+
+          <template v-slot:[`item.rentabilidadInicial`]="{ item }">
+              {{ item.rentabilidadInicial + '%'}}
           </template>
 
           <template v-slot:[`item.actions`]>
@@ -246,7 +273,7 @@
         <v-card>
           <v-card-title>
           <div class="mt-5 pl-5">
-            <h1>{{ $t('tLegendProfitabilityProject') }}</h1>
+            <h2>{{ $t('tLegendProfitabilityProject') }}</h2>
           </div>
           </v-card-title>
           <v-card-text>
@@ -272,11 +299,12 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
+import {clientesService} from "@/services/mantenimiento/clientes.service";
 
 export default {
 
@@ -284,10 +312,12 @@ export default {
 
   components: {
     proyectoSelector,
-    clienteSelector,
+    ClientesSelectorWithFrontPagination,
   },
   data() {
     return {
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations
@@ -310,7 +340,7 @@ export default {
       showProyectosRentabilidad: false,
       showProyectosSinRentabilidad: false,
       //Filtros proyectos activos
-      projectsFilterValueRentabilidad: false,
+      projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
       // Leyenda estado rentabilidad
       rent: {
@@ -324,9 +354,9 @@ export default {
         { text: this.$t('lName'), value: 'significado', align: 'left', width: '40%' },
       ],
       itemsLeyenda:[
-        {estado: 'Buena', significado: 'Rentabilidad Actual-Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Media', significado: 'Rentabilidad Actual-Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
-        {estado: 'Baja', significado: 'Rentabilidad Actual-Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20%'},
+        {estado: this.$t('lGood'), significado: this.$t('lGoodRent')},
+        {estado: this.$t('lMedium'), significado: this.$t('lMediumRent')},
+        {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
       //Dialogs
       dialogInfoLeyendaEstado: false,
@@ -345,6 +375,9 @@ export default {
 
       // Model of the excel loading
       loadingExcel: false,
+
+      // Array of customers
+      clientes: [],
 
       headersProyectoRentabilidad: [
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
@@ -381,6 +414,16 @@ export default {
   },
   methods: {
 
+    formatearFechaMes(date) {
+      if (date) {
+        let fecha = date.toString().split("-")
+        return fecha[1] + "/" + fecha[0]
+      }
+      else {
+        return ""
+      }
+    },
+
     saveProyectoSelector(proyectos){
       this.selectedProyectoId = []
       this.selectedProyecto = proyectos
@@ -405,9 +448,9 @@ export default {
       consultasRentabilidadService.getRentabilidadRT(this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClienteId)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.key
-            this.showProyectosRentabilidad = response.data.key.length != 0
+            this.showProyectosRentabilidad = response.data.key.length > 0 ? true : false
             this.itemsProyectoSinRentabilidad = response.data.value
-            this.showProyectosSinRentabilidad = response.data.value.length != 0
+            this.showProyectosSinRentabilidad = response.data.value.length > 0 ? true : false
             if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
               gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
           
@@ -418,24 +461,38 @@ export default {
           })
     },
 
-    exportFichajes() {
-      if (this.$refs.form.validate()) {
-        this.loadingExcel = true
-        consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
-            .then((response) => {
-              this.loadingExcel = false
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', 'FichajesPorEmpleado.xls');
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.loadingExcel = false
+    confirmExport() {
+
+      if (this.fechaInicio && this.fechaFin) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
         })
+      } else {
+        this.exportConsulta()
       }
+    },
+
+    exportConsulta(){
+      this.loading = true
+        this.message = this.$t("lSearching");
+        
+        consultasRentabilidadService.exportRentabilidadRTExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClienteId)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `RentabilidadResponsableTecnico ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
     },
 
     getColor (estado) {
@@ -444,15 +501,14 @@ export default {
       else return 'green'
     },
 
-    getId(){
-      empleadosService.getUserLoggedIn()
-          .then((response) => {
-            this.idCiaEmpleado = response.data.idCiaEmpleado
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
 
-          }).catch((error) => {
-            console.log(error)
-          })
-      
+     return result.format(value)
+    },
+
+    getId(){
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     }
   },
   computed: {
@@ -474,11 +530,8 @@ export default {
   },
   mounted() {
     this.getId()
-    
+    this.getClientes()
   },
-  created() {
-   
-  }
 }
 </script>
 <style>

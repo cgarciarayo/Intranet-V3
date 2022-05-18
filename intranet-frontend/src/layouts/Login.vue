@@ -1,54 +1,87 @@
 <template>
-  <div id="principal" class="fill-height login-bg">
-    <v-row align="center" justify="center" class="fill-height">
+  <div class="fill-height login-bg" style="overflow: hidden">
+    <v-row align="center"  justify="center">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-        <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()">
-          <v-card class="elevation-1 box">
-            <v-img
-                    :src="require('../assets/logo_fs_01.jpg')"
-                    alt="Left image">
-            </v-img>
-            <v-card-text>
-              <!-- login alerts/errors -->
-              <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
-                       class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('lLoginError')"></span>
-              </v-alert>
-              <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                       class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('messages.login.expired')"></span>
-              </v-alert>
-              <!-- login form -->
-              <v-text-field
-                  :label="$t('lUser')"
-                  v-model="username"
-                  prepend-inner-icon="person"
-                  :disabled="loading"
-                  :rules="[rules.required]">
-              </v-text-field>
-              <v-text-field
-                  :label="$t('lPassword')"
-                  v-model="password"
-                  prepend-inner-icon="lock"
-                  :disabled="loading"
-                  :rules="[rules.required]"
-                  :type="showPassword ? 'text' : 'password'"
-                  :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-                  @click:append="showPassword = !showPassword">
-              </v-text-field>
-            </v-card-text>
-            <v-card-actions>
-              <!-- default button -->
-              <v-row justify="center">
-                <v-col cols="6">
-                  <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading">
-                      {{ $t("bLogin") }}
-                  </v-btn>
-                </v-col>
+        <div class="justify-lg-start">
+          <v-row  class="titleLogin mx-5" justify="center">
+            <h2 style="color: white">
+              {{ $t('login.title') }}
+            </h2>
+            <p style="color: white">
+              {{ $t('login.subtitle') }}
+            </p>
+          </v-row>
+        </div>
+        <v-div class="justify-end">
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
+            <v-card class=" box mx-5 transparent" flat>
+              <v-row  class="justify-center mx-auto">
+                  <v-img
+                      :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+                      max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
+                  </v-img>
               </v-row>
-            </v-card-actions>
-          </v-card>
-        </v-form>
+              <v-card-text class="box">
+                <!-- login alerts/errors -->
+                <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
+                         class="transition-swing" transition="scale-transition">
+                  <span v-html="$t('lLoginError')"></span>
+                </v-alert>
+                <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
+                         class="transition-swing" transition="scale-transition">
+                  <span v-html="$t('messages.login.expired')"></span>
+                </v-alert>
+                <!-- login form -->
+                <v-row  class="justify-center mx-15">
+                  <v-text-field
+                      :label="$t('lUser')"
+                      v-model="username"
+                      :disabled="loading"
+                      solo
+                      flat
+                      outlined
+                      :rules="[rules.required]">
+                    <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
+                  </v-text-field>
+                </v-row>
+                <v-row class="justify-center mx-15">
+                  <v-text-field
+                      :label="$t('lPassword')"
+                      solo
+                      flat
+                      outlined
+                      v-model="password"
+                      :disabled="loading"
+                      :rules="[rules.required]"
+                      :type="showPassword ? 'text' : 'password'"
+                      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+                      @click:append="showPassword = !showPassword">
+                    <v-icon slot="prepend-inner" class="icon" color="white">mdi-lock</v-icon>
+                  </v-text-field>
+                </v-row>
+              </v-card-text>
+              <v-card-actions>
+                <!-- default button -->
+                <v-row class="justify-center ma-0" >
+                  <v-col cols="6">
+                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
+                      {{ $t("bLogin") }}
+                    </v-btn>
+                  </v-col>
+                </v-row>
+              </v-card-actions>
+              <!-- <v-card class="ma-0 pa-0 transparent" flat>
+                <v-card-actions class="px-0">
+                  <v-row justify="center" class="px-3">
+                    <v-col cols="12" sm="5" class="px-3">
+                      <v-div style="color: white">{{$t("login.report")}}</v-div>
+                    </v-col>
+                  </v-row>
+                </v-card-actions>
+              </v-card> -->
+            </v-card>
+          </v-form>
+        </v-div>
       </v-col>
     </v-row>
   </div>
@@ -58,7 +91,6 @@
   import { mapState } from 'vuex'
   import { AUTH_REQUEST, CLEAR_TOKEN } from '@/store/actions/auth'
   import validations from '@/mixins/validations'
-  // import axios from 'axios'
 
   export default {
     data () {
@@ -133,15 +165,13 @@
   }
 </script>
 
-<style>
-  .no-scroll {
-    overflow: hidden;
-  }
+<style lang="scss">
 
   .login-bg {
     /* Location of the image */
-    background-image: url("../assets/login_backgrounds/Login.png");
-
+    background-image:
+        linear-gradient(106deg, rgba(114,206,242,0.75) 95%, rgba(255,255,255,1) 100%),
+        url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
 
@@ -156,16 +186,58 @@
        on the container's size */
     background-size: cover;
   }
+  .titleLogin{
+    position: relative;
+    top: 0;
+    padding: 40px 0px 0px 0px;
+  }
+  .icon{
+    background-color: #026fc1;
+    border: #026fc1;
+    padding: 8px;
+    margin: 0px 10px 0px 0px;
+  }
+   .v-input__slot{
+    min-height: 0 !important;
+    padding: 0px !important;
+    margin-bottom: 0px !important;
+    display: flex !important;
+    align-items: center !important;
+    font-size: 13px;
 
-  .box {
+    .v-input__append-inner {
+      margin-top: 5px !important;
+      margin-right: 5px !important;
+    }
+    label {
+      margin-top: 0px !important;
+    }
+    label.v-label--active {
+      margin: 0 0 0 5px !important;
+    }
+    .v-text-field__details {
+      margin: 2px !important;
+    }
+  }
+
+  box {
     position: relative;
     top: 0;
     opacity: 1;
     float: left;
-    padding: 60px 50px 40px 50px;
-    width: 100%;
-    background: #fff;
-    border-radius: 10px !important;
+    padding: 30px 20px 20px 20px;
+    width: 95%;
+    transform: scale(1);
+    -webkit-transform: scale(1);
+    -ms-transform: scale(1);
+    z-index: 5;
+  }
+  .box_im {
+    position: center;
+    top: 0;
+    opacity: 1;
+    padding: 10px 10px 10px 10px;
+    width: 75%;
     transform: scale(1);
     -webkit-transform: scale(1);
     -ms-transform: scale(1);

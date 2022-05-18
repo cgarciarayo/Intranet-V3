@@ -29,6 +29,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
         String[] fichajesCabecera = {"Tipo", "Fecha de Fichaje", "Procedencia", "Tarjeta"};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
+        SimpleDateFormat formatterNoHours = new SimpleDateFormat("dd/MM/yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -64,7 +65,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             Cell cellFi = headerRow.createCell(0);
             cellFi.setCellValue(columns[2]);
             cellFi.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(listaFechas.get(0).toString() + " -> " + listaFechas.get(1).toString());
+            headerRow.createCell(1).setCellValue(formatterNoHours.format(listaFechas.get(0)) + " -> " + formatterNoHours.format(listaFechas.get(1)));
 
             // Nombre y apellidos
             iRow++;

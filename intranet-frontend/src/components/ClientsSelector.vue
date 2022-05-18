@@ -2,29 +2,28 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
+      max-width="60%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
-    <div>
-      <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              v-model="userTextFilter"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterClients')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card class="pa-5">
+        <v-card-title  v-if=this.pageTitle>
+          <h2>{{this.pageTitle}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
             <v-flex style="overflow: auto">
               <v-data-table
@@ -45,6 +44,7 @@
                   show-select
                   class="elevation-1"
                   return-object
+                  @update:page="this.getClientes"
               >
                 <!-- footer de la tabla-->
                 <template v-slot:[`footer.page-text`]="props">
@@ -53,7 +53,7 @@
               </v-data-table>
             </v-flex>
           </v-layout>
-        </v-container>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -68,10 +68,8 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>
@@ -158,7 +156,7 @@ export default {
   watch:{
 
     clientSelected: function(){
-      if(this.singleSelection) {
+      if(this.singleSelect) {
         this.beforeSelectedCliente[0] = this.selectedClient[0] = this.clientSelected
       }
       else {
@@ -172,15 +170,8 @@ export default {
       },
     },
 
-    pageOptions: {
-      handler() {
-        this.getClientes()
-      },
-      deep: true,
-    }
   },
-
-  mounted () {
+  mounted() {
     this.getClientes()
   }
 }
