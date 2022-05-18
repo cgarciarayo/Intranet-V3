@@ -21,7 +21,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaInicioFormatted"
+                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -55,7 +55,7 @@
                 <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaFinFormatted"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -305,11 +305,12 @@ import proyectoSelector from "@/components/ProyectoSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 import {clientesService} from "@/services/mantenimiento/clientes.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
 
   name: 'ConsultaRentabilidadRT',
-
+  mixins:[dateFormatting],
   components: {
     proyectoSelector,
     ClientesSelectorWithFrontPagination,
@@ -498,12 +499,6 @@ export default {
     },
   },
   computed: {
-    fechaInicioFormatted(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.formatterDate(this.fechaFin)
-    },
     filteredProjectsRentabilidad(){
       return this.itemsProyectoRentabilidad.filter((i) => {
         return !this.projectsFilterValueRentabilidad || (i.activo == this.projectsFilterValueRentabilidad);

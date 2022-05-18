@@ -22,7 +22,7 @@
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
 
-                      :value="fechaInicioFormatted"
+                      :value="setSeparatorToDatePickerDays(fechaInicio)"
                       :label="$t('tImputationDate')"
                       append-icon="mdi-calendar"
                       readonly
@@ -106,10 +106,12 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacionConTextArea,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 
 export default{
   name: "ValidacionIAs",
+  mixins:[dateFormatting],
   components: {
     // empleadoSelector
   },
@@ -358,20 +360,12 @@ export default{
       let imputacionPeriodo = Object(imputacionProyecto).periodoImputacion
       return id + " - " + imputacionPeriodo.nombre + " " + imputacionPeriodo.primerApellido
     },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
 
   },
   computed: {
     pageTitle () {
       return this.$route.meta.title;
     },
-    fechaInicioFormatted(){
-      return this.parseDate(this.fechaInicio)
-    }
   },
   mounted() {
     let fecha = new Date()

@@ -28,7 +28,8 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="formatearFecha(fechaInicio)"
+
+                    :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -71,7 +72,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="formatearFecha(fechaFin)"
+                    :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -363,8 +364,10 @@ import validations from "@/mixins/validations";
 import { empleadosService } from "@/services/mantenimiento/empleados.service";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     LoadSpinner,

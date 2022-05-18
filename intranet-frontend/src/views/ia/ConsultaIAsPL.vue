@@ -31,7 +31,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaInicioFormatted"
+                    :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -66,7 +66,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
-                    :value="fechaFinFormatted"
+                    :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -372,9 +372,11 @@ import {
   mostrarSolicitudConfirmarOperacion,
   gestionarAvisos,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "ConsultaRT",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
@@ -677,12 +679,6 @@ export default {
           });
       }
     },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
-
   },
 
   computed: {
@@ -692,14 +688,6 @@ export default {
     isDark() {
       return this.$vuetify.theme.dark;
     },
-    fechaInicioFormatted(){
-      return this.parseDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.parseDate(this.fechaFin)
-    },
-
-
     headersFinal() {
       let header = [];
       let p = {

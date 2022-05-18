@@ -30,7 +30,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="fechaInicioFormatted"
+                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -67,7 +67,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="fechaFinFormatted"
+                      :value="setSeparatorToDatePickerMonths(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -284,6 +284,7 @@ import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} f
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -294,6 +295,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "consultaVacacionesRT",
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     proyectoSelector,

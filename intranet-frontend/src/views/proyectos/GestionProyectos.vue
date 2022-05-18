@@ -170,7 +170,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterStartDateDesdeFormatted" readonly
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly
                               :label="headers[3].text  + ' ' + $t('lFrom') "
                               v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''"
                               >
@@ -201,7 +201,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterStartDateHastaFormatted" readonly
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
                               :label="headers[3].text  + ' ' + $t('lTo') "
                               v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
                 </v-text-field>
@@ -236,7 +236,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterEndDateDesdeFormatted" readonly
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateDesde)" readonly
                               :label="headers[4].text  + ' ' + $t('lFrom') "
                               v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
 
@@ -265,7 +265,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterEndDateHastaFormatted" readonly
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateHasta)" readonly
                               :label="headers[4].text  + ' ' + $t('lTo') "
                               v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
 
@@ -297,7 +297,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterWarrantyDateDesdeFormatted" readonly
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)" readonly
                               :label="headers[5].text  + ' ' + $t('lFrom') "
                               v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''">
 
@@ -327,7 +327,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field outlined
                               class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="filterWarrantyDateHastaFormatted"
+                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateHasta)"
 
                               :label="headers[5].text  + ' ' + $t('lTo') "
                               v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''">
@@ -532,10 +532,12 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
+import dateFormatting from "../../mixins/dateFormatting";
 
 
 export default {
   name: 'gestionProyectos',
+  mixins:[dateFormatting],
   components:{
     UnidadesEjecucionSelector,
     ClientesSelectorWithFrontPagination,

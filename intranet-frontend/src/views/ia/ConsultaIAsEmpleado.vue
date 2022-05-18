@@ -15,7 +15,7 @@
                 :nude-right="40" transition="scale-transition"
                 offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="formatearFecha(fechaInicio)"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
@@ -32,7 +32,7 @@
                 transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    class="text-field-class" outlined :value="formatearFecha(fechaFin)"
+                    class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                     :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
@@ -202,9 +202,11 @@ import { imputacionesActividadService } from "../../services/ia/imputacionesActi
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "ConsultaEmpleado",
+  mixins:[dateFormatting],
 
   components: {
     proyectoSelector,
@@ -275,15 +277,6 @@ export default {
     };
   },
   methods: {
-    formatearFecha(date) {
-      if (date) {
-        let fecha = date.toString().split("-")
-        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
-      }
-      else {
-        return ""
-      }
-    },
     getUnidadesEjecucion() {
       unidadesEjecucionService
         .getAllUnits()
