@@ -184,11 +184,9 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-
         </v-card-title>
         
-        <v-card-actions>
-         
+        <v-card-actions>        
           <!-- Botones de buscar y exportar -->
           <v-row class="ml-2">
           <v-btn
