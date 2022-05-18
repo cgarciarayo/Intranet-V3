@@ -401,7 +401,8 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla class="pt-5" :elements="employees" :headers="headers" :search="search"></componente-tabla>
+    <componente-tabla class="pt-5" :elements="employees" :headers="headers" :search="search"
+    :call-edit="editItem"></componente-tabla>
   </div>
 </template>
 
