@@ -1,85 +1,64 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle"><h2>{{ this.pageTitle }}</h2></div>
-    <v-card class="ma-5" title elevation="1">
-      <v-card-title class="py-0">
-        <v-row class="mx-2">
-          <v-col cols="12" md="10" sm="8">
-            <v-row>
-              <v-col cols="12" sm="2">
-                <v-menu :close-on-content-click="false" :nudge-right="40" v-model="modalFechaIni"
-                        transition="scale-transition" offset-y min-width="auto">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field outlined class="text-field-class"
-                                  :value="parseDate(dateSelected)" :rules="[rules.val.required]"
-                                  :label="$t('lStartDate')" append-icon="mdi-calendar"
-                                  v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker v-model="dateSelected" @input="getPeriodoByDate(dateSelected)"
-                                 first-day-of-week="1" locale="ES">
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Text-field para buscar Estado de las IAs-->
-              <v-col cols="2">
-                <v-autocomplete
-                    outlined class="  text-field-class " v-model="selectedEstadoIAs"
-                    :items="estadosNecesarios" :item-text="(item) => item.nombre" return-object label="Estados">
-                </v-autocomplete>
-              </v-col>
-            </v-row>
-            <v-row>
-              <h5><span class="font-weight-bold">{{ $t("limputationWeek") }} : </span></h5>
-              <p><span> {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
-              " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
-              </span></p>
-            </v-row>
-          </v-col>
-          <v-col cols="12" sm="4" md="2">
-            <v-btn color="primary" @click="searchIAs" :disabled="!dateSelected">{{ $t("bSearch") }}</v-btn>
-          </v-col>
-        </v-row>
-      </v-card-title>
-      <v-card-text v-if="buscar">
-        <v-card  class="ma-5" title elevation="0">
-          <v-row cols="12" md="3" sm="6">
-            <!-- Barra de buscador-->
-            <v-col cols="3">
-              <v-text-field outlined class="text-field-class ml-3" v-model="search" append-icon="mdi-magnify" label="Buscar">
-              </v-text-field>
-            </v-col>
-          </v-row>
-          <!-- Template de la tabla -->
-          <template>
-            <v-data-table :headers="headers"
-                :items="objectDataTable" :search="search" :loading-text="$t('lLoading')"
-                :no-data-text="$t('tNoDataFound')" :footer-props="footerProps">
-              <template v-slot:[`item.actions`]="{ item }">
-              <v-icon :color="'primary'" @click="$router.push({ name: 'iasPasadasEditar', params: item })" class="mr-2">
-                mdi-pencil
-              </v-icon>
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-row class=" px-5">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class=" px-5">
+        <v-text-field outlined class="text-field-class ml-3" v-model="search" append-icon="mdi-magnify" label="Buscar">
+        </v-text-field>
+      </v-row>
+      <v-row class=" px-5 pt-0">
+        <v-col cols="12" sm="2">
+          <v-menu :close-on-content-click="false" :nudge-right="40" v-model="modalFechaIni"
+                  transition="scale-transition" offset-y min-width="auto">
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined class="text-field-class"
+                            :value="parseDate(dateSelected)" :rules="[rules.val.required]"
+                            :label="$t('lStartDate')" append-icon="mdi-calendar"
+                            v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
             </template>
-              <template v-slot:[`item.nombreEstado`]="{ item }">
-                <v-chip class="ma-2" :color="colorStates(item)">
-                  {{item.nombreEstado}}
-                </v-chip>
-              </template>
-              <template v-slot:[`footer.page-text`]="props">
-                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-              </template>
-            </v-data-table>
-          </template>
-        </v-card>
-      </v-card-text>
+            <v-date-picker v-model="dateSelected" @input="getPeriodoByDate(dateSelected)"
+                           first-day-of-week="1" locale="ES">
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <!-- Text-field para buscar Estado de las IAs-->
+        <v-col cols="12" sm="4">
+          <v-autocomplete
+              outlined class="  text-field-class " v-model="selectedEstadoIAs"
+              :items="estadosNecesarios" :item-text="(item) => item.nombre" return-object label="Estados">
+          </v-autocomplete>
+        </v-col>
+        <v-col cols="12" sm="6">
+          <v-row>
+            <p><span class="font-weight-bold">{{ $t("limputationWeek") }} : </span></p>
+            <p><span> {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
+            " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
+              </span></p>
+          </v-row>
+        </v-col>
+      </v-row>
+      <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
+        <v-col cols="12" sm="4" md="2">
+          <v-btn color="primary" @click="searchIAs" :disabled="!dateSelected">{{ $t("bSearch") }}</v-btn>
+        </v-col>
+      </v-row>
     </v-card>
+    <componente-tabla :elements="objectDataTable" :headers="headers" :search="search" :call-edit="editItem">
+    </componente-tabla>
+
   </div>
 </template>
 <script>
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-
+import componenteTabla from "@/components/ComponenteTabla";
 export default {
+  components:{
+    componenteTabla
+  },
   data() {
     return {
       rules: {
@@ -119,13 +98,12 @@ export default {
       ],
       itemsIAs: [],
       objectDataTable: [],
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [5, 10, 20, { text: this.$t("lAll"), value: -1 },],
-      },
     };
   },
   methods: {
+    editItem(item){
+      $router.push({ name: 'iasPasadasEditar', params: item })
+    },
     parseDate (date) {
       if (date==null || date ==='') return null
 
@@ -277,22 +255,7 @@ export default {
           console.log(error);
         });
     },
-    colorStates(item){
-      switch (item.estadoImputacion.idEstadoImputacion) {
-        case 1:
-          return "#F5B7B1"
-        case 2:
-          return  "#2874A6"
-        case 3:
-          return  "#7DCEA0"
-        case 4:
-          return "#F5B7B1"
-        case 5:
-          return "#AED6F1"
-        case 6:
-          return "#F5B7B1"
-      }
-    }
+
   },
   computed: {
     pageTitle() {

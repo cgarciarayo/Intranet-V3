@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" class="rounded-xl my-0 pa-5" tile color="background3">
+    <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -158,6 +158,11 @@
         <template v-slot:[`item.fechaBajaCia`]="{ item }">
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('/') }}</span>
         </template>
+        <template v-slot:[`item.nombreEstado`]="{ item }">
+          <v-chip class="ma-2" :color="colorStates(item)">
+            {{item.nombreEstado}}
+          </v-chip>
+        </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -259,6 +264,22 @@ export default {
     }
   },
   methods:{
+    colorStates(item){
+      switch (item.estadoImputacion.idEstadoImputacion) {
+        case 1:
+          return "#F5B7B1"
+        case 2:
+          return  "#2874A6"
+        case 3:
+          return  "#7DCEA0"
+        case 4:
+          return "#F5B7B1"
+        case 5:
+          return "#AED6F1"
+        case 6:
+          return "#F5B7B1"
+      }
+    },
     editItem(item){
       this.callEdit(item)
     },
