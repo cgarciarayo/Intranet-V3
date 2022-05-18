@@ -5,26 +5,19 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilter')">
+        </v-text-field>
+      </v-row>
+    </v-card>
     <div class="ma-5" >
       <v-card v-show="vistaSolicitudes" tile elevation="4" color="background2">
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-card-title>
-
         <v-list v-for="(item,index) in validacion"
                 :key="index" color="background2">
           <v-list-item

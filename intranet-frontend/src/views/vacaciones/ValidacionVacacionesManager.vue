@@ -5,25 +5,21 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <v-row class=" px-10">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="mb-5 px-10" justify="center">
+        <v-text-field v-model="search" outlined
+                      class="text-field-class mr-6" append-icon="mdi-magnify"
+                      :label="$t('lFilterCiaCode')">
+        </v-text-field>
+      </v-row>
+    </v-card>
+
     <div class="ma-5" >
       <v-card elevation="4" tile>
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterCiaCode')"
-              single-line
-              hide-details
-              style="max-width: 500px"
-          ></v-text-field>
-        </v-card-title>
-
         <v-card-title>{{$t('lValidation2Review')}}</v-card-title>
-
         <v-list v-for="(item,index) in validacionManager"
                 :key="index">
             <v-list-item
