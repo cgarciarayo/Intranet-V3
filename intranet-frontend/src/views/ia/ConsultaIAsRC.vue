@@ -5,15 +5,11 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-row class="pb-5 ml-1">
-          <div class="mt-5 ml-3" v-if="this.pageTitle">
-            <h2>{{ this.pageTitle }}</h2>
-          </div>
+      <v-card class="rounded-xl mb-10 card-consultas" color="background3" tile elevation="0">
+        <v-row class=" px-10">
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
         </v-row>
-        <v-card-title>
-          <v-row>
+        <v-row class="mx-2">
             <!-- Fecha inicio -->
             <v-col cols="6" md="2">
               <v-menu
@@ -180,39 +176,15 @@
             </v-col>
           </v-row>
 
-        </v-card-title>
-
         <!-- Botones de buscar y exportar -->
-        <div>
-          <v-card-actions>
-            <v-row class="ml-2 pb-5" >
-              <v-btn
-                  @click="searchIAs"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{ $t("bSearch") }}</v-btn
-              >
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                      class= "ml-3"
-                      :loading="dialogLoadSpinner"
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      :disabled="!fechaFin || !fechaInicio"
-                  >{{ $t("bExport") }}</v-btn
-                  >
-                </template>
-                <span>{{ $t("ttExcelExport") }}</span>
-              </v-tooltip>
-            </v-row>
-          </v-card-actions>
-
-        </div>
+        <v-row class="mx-2">
+        <v-col cols="12">
+           <v-btn @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
+           <v-btn class= "ml-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn> 
+        </v-col>
+      </v-row>
+        
       </v-card>
-    </v-form>
 
     <v-card
       class="ma-5 card-consultas class-tables"
@@ -429,11 +401,6 @@
                   :class="[estadoImputaciones[i.state], isDark? {row_dark} : {row_light}]">{{i.horas}}</td>
             </v-simple-table>
 
-
-
-
-
-
           </td>
 
         </template>
@@ -632,7 +599,7 @@ export default {
     },
 
     searchIAs() {
-      if (this.$refs.form.validate()) {
+      
         this.loading = true;
         this.message = this.$t("lPerformingSearch");
         imputacionesActividadService
@@ -659,7 +626,7 @@ export default {
             }
             this.loading = false;
           });
-      }
+      
     },
 
     horasTotales() {
@@ -705,7 +672,7 @@ export default {
     },
 
     exportConsulta() {
-      if (this.$refs.form.validate()) {
+      
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
         imputacionesActividadService
@@ -739,7 +706,7 @@ export default {
             );
             this.dialogLoadSpinner = false;
           });
-      }
+      
     },
     createObject(data){
 
