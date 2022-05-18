@@ -1,17 +1,17 @@
 <template>
   <div>
     <v-form ref="form" lazy-validation v-model="validFechas">
-        <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
-          <v-row class=" px-5">
-            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <v-card elevation="0" color="background3" style="margin: 20px;" class="rounded-xl mb-10  card-consultas">
+          <v-row class="mx-2 mb-2">
+            <div class="mt-5 ml-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
           </v-row>
-          <v-row class="px-5">
+          <v-row class="mx-4">
             <!-- Poner fecha de inicio -->
             <v-col cols="6" md="3">
               <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaInicio)"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaInicio)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                 append-icon="mdi-event" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
@@ -27,7 +27,7 @@
               <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaFin)"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaFin)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                                 append-icon="mdi-event" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
@@ -54,20 +54,22 @@
                   class="elevation-2"/>
             </v-col>
           </v-row>
-          <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
-            <!-- Botones de buscar y exportar-->
-            <v-btn class=" mb-4 mr-4" right @click="searchFichajes" color="primary" :disabled="!fechaInicio || !fechaFin">
-              {{$t('bSearch')}}
-            </v-btn>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn class="mb-4" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
-                       :disabled="!fechaInicio || !fechaFin">
-                  {{$t('bExport')}}
-                </v-btn>
-              </template>
-              <span>{{$t('ttExcelExport')}}</span>
-            </v-tooltip>
+          <v-row class="mx-3"> <!-- Botones de buscar y exportar-->
+            <v-col>
+              <!-- Botones de buscar y exportar-->
+              <v-btn class=" mb-4 mr-4" right @click="searchFichajes" color="primary" :disabled="!fechaInicio || !fechaFin">
+                {{$t('bSearch')}}
+              </v-btn>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn class="mb-4" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
+                        :disabled="!fechaInicio || !fechaFin">
+                    {{$t('bExport')}}
+                  </v-btn>
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
+            </v-col>
           </v-row>
         </v-card>
       </v-form>
@@ -120,8 +122,11 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+
 export default {
   name: "ConsultasFichajes",
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     componenteTabla
@@ -202,11 +207,6 @@ export default {
           this.searchWrongs()
         })
       }
-    },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
     },
     searchWrongs(){
       consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-01')
