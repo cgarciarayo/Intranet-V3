@@ -229,6 +229,7 @@ const messages = {
   lNameManager: 'Nombre Manager',
   lNoDataProfitability: 'There are no profitability data for the query made',
   lNoHolidays: 'There are no holiday request for the selected days',
+  lNoHolidaysValidation: 'There are no vacation requests to validate',
   lNoIAs: 'There are no activity allocations for the selected days',
   lNoNegativeValue: 'Negative value not allowed',
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',

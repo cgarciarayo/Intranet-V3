@@ -16,7 +16,7 @@
         </v-text-field>
       </v-row>
     </v-card>
-    <v-card v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card v-if="validacion.length !== 0" v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
       <v-list v-for="(item,index) in validacion"
               :key="index" color="background2">
         <v-list-item
@@ -417,6 +417,9 @@ export default {
       vacacionesService.getValidateByPL()
           .then((response) => {
             this.validacion = response.data
+            if(this.validacion.length === 0){
+              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+            }
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
