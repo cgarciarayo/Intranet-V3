@@ -1,17 +1,23 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
+    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
       <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <v-col cols="auto">
+          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-col>
       </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="editItem(defaultIdOffice)">{{ $t('bAdd') }}</v-btn>
+      <v-row class="px-10" justify="center">
+        <v-col cols="12">
+          <v-text-field v-model="search" outlined
+                        class="text-field-class" append-icon="mdi-magnify"
+                        :label="$t('lFilter')">
+          </v-text-field>
+        </v-col>
+      </v-row>
+      <v-row class="px-10" justify="left">
+        <v-col cols="auto">
+          <v-btn right color="primary" @click="editItem(defaultIdOffice)">{{ $t('bAdd') }}</v-btn>
+        </v-col>
       </v-row>
     </v-card>
     <v-dialog v-model="dialogEdit" persistent max-width="40%">
@@ -91,7 +97,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="documents" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="documents.length != 0"></componente-tabla>
   </div>
 </template>
 
