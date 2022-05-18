@@ -155,6 +155,9 @@
             .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping:false})
           }}
         </template>
+        <template v-slot:[`item.fechaBajaCia`]="{ item }">
+          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('/') }}</span>
+        </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
