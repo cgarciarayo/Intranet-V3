@@ -30,7 +30,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="parseDate(fechaInicio)"
+                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -43,7 +43,7 @@
                     @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -67,7 +67,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="parseDate(fechaFin)"
+                      :value="setSeparatorToDatePickerMonths(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -80,7 +80,7 @@
                     @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -260,6 +260,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -270,6 +271,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ConsultaVacacionesManager",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,

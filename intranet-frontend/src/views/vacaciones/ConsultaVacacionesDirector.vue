@@ -17,13 +17,13 @@
                       :nude-right="40" transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined class="text-field-class"
-                          :value="parseDate(fechaInicio)" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
+                          :value="setSeparatorToDatePickerMonths(fechaInicio)" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
                           :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
                           readonly v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
                     <v-date-picker @input="modalInit = false"
-                        v-model="fechaInicio" :max="fechaFin" width="300"
+                        v-model="fechaInicio" :max="fechaFin" width="375"
                         type="month" locale="es-ES">
                     </v-date-picker>
                   </v-menu>
@@ -35,14 +35,14 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field
                           outlined class="text-field-class"
-                          :value="parseDate(fechaFin)" :rules="[rules.val.required]"
+                          :value="setSeparatorToDatePickerMonths(fechaFin)" :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lFinalMonth')" :disabled="!fechaInicio"
                           readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
                       </v-text-field>
                     </template>
                     <v-date-picker @input="modalFin = false"
-                        v-model="fechaFin" :min="fechaInicio" width="300" type="month" locale="es-ES">
+                        v-model="fechaFin" :min="fechaInicio" width="375" type="month" locale="es-ES">
                     </v-date-picker>
                   </v-menu>
                 </v-col>
@@ -172,6 +172,7 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -182,6 +183,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ConsultaVacacionesDirector",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
