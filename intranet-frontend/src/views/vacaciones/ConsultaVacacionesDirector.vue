@@ -1,90 +1,95 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
-            <v-col cols="12" sm="8">
-              <v-row>
-                <!-- Fecha inicio -->
-                <v-col cols="12" sm="2">
-                  <v-menu class="px-4 ma-4" ref="menuMesInicio"
-                      v-model="modalInit" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined class="text-field-class"
-                          :value="setSeparatorToDatePickerMonths(fechaInicio)" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
-                          :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
-                          readonly v-bind="attrs" v-on="on">
-                      </v-text-field>
-                    </template>
-                    <v-date-picker @input="modalInit = false"
-                        v-model="fechaInicio" :max="fechaFin" width="375"
-                        type="month" locale="es-ES">
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Fecha fin -->
-                <v-col cols="12" sm="2">
-                  <v-menu ref="menuMesFin" v-model="modalFin"
-                      :close-on-content-click="false" transition="scale-transition" offset-y>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field
-                          outlined class="text-field-class"
-                          :value="setSeparatorToDatePickerMonths(fechaFin)" :rules="[rules.val.required]"
-                          append-icon="mdi-calendar-month-outline"
-                          :label="$t('lFinalMonth')" :disabled="!fechaInicio"
-                          readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
-                      </v-text-field>
-                    </template>
-                    <v-date-picker @input="modalFin = false"
-                        v-model="fechaFin" :min="fechaInicio" width="375" type="month" locale="es-ES">
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Campo de texto para buscar empleados -->
-                <v-col cols="12" sm="5">
-                  <v-text-field outlined class="text-field-class"
-                      :value="selectedIds.join(', ')" :label="$t('lEmployees')"
-                      type="text"  readonly append-icon="mdi-magnify"
-                      @click="openDialogEmpleados()">
-                  </v-text-field>
-                  <!-- Dialog de seleccion de empleado-->
-                  <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                      :empleadoSelected.sync="selectedEmpleados" :singleSelection="false"
-                      @cancel="dialogEmpleadoSelector = false;" @save="saveEmpleadoSelector"
-                      class="elevation-2"/>
-                </v-col>
-                <v-col cols="12" sm="3">
-                  <v-autocomplete outlined
-                      class="text-field-class" v-model="selectEstado"
-                      :items="estadosArray"
-                      item-text="estado" :label="$t('lState')">
-                  </v-autocomplete>
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" sm="4" align="right">
-              <v-btn @click="searchVacations" color="primary" :disabled="!fechaInicio || !fechaFin">
-                {{$t('bSearch')}}
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+        <v-row>
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-row>
+        <v-row>
+          <v-text-field
+              outlined
+              class="text-field-class mr-6"
+              v-model="search"
+              v-if="employeesSelected"
+              append-icon="mdi-magnify"
+              :label="$t('lFilter')"
+          ></v-text-field>
+        </v-row>
+        <v-row >
+          <!-- Fecha inicio -->
+          <v-col cols="12" sm="2">
+            <v-menu ref="menuMesInicio"
+                    v-model="modalInit" :close-on-content-click="false"
+                    :nude-right="40" transition="scale-transition" offset-y>
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined class="text-field-class"
+                              :value="setSeparatorToDatePickerMonths(fechaInicio)" :rules="[rules.val.required]" append-icon="mdi-calendar-month"
+                              :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
+                              readonly v-bind="attrs" v-on="on">
+                </v-text-field>
+              </template>
+              <v-date-picker @input="modalInit = false"
+                             v-model="fechaInicio" :max="fechaFin" width="375"
+                             type="month" locale="es-ES">
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Fecha fin -->
+          <v-col cols="12" sm="2">
+            <v-menu ref="menuMesFin" v-model="modalFin"
+                    :close-on-content-click="false" transition="scale-transition" offset-y>
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                    outlined class="text-field-class"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)" :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lFinalMonth')" :disabled="!fechaInicio"
+                    readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
+                </v-text-field>
+              </template>
+              <v-date-picker @input="modalFin = false"
+                             v-model="fechaFin" :min="fechaInicio" width="375" type="month" locale="es-ES">
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Campo de texto para buscar empleados -->
+          <v-col cols="12" sm="5">
+            <v-text-field outlined class="text-field-class"
+                          :value="selectedIds.join(', ')" :label="$t('lEmployees')"
+                          type="text"  readonly append-icon="mdi-magnify"
+                          @click="openDialogEmpleados()">
+            </v-text-field>
+            <!-- Dialog de seleccion de empleado-->
+            <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                               :empleadoSelected.sync="selectedEmpleados" :singleSelection="false"
+                               @cancel="dialogEmpleadoSelector = false;" @save="saveEmpleadoSelector"
+                               class="elevation-2"/>
+          </v-col>
+          <v-col cols="12" sm="3">
+            <v-autocomplete outlined
+                            class="text-field-class" v-model="selectEstado"
+                            :items="estadosArray"
+                            item-text="estado" :label="$t('lState')">
+            </v-autocomplete>
+          </v-col>
+        </v-row>
+        <v-row> <!-- Botones de buscar y exportar-->
+          <v-btn @click="searchVacations" color="primary" :disabled="!fechaInicio || !fechaFin">
+            {{$t('bSearch')}}
+          </v-btn>
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn class="ml-3" @click="confirmExport"
+                     v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
+                {{$t('bExport')}}
               </v-btn>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn class="ma-3" @click="confirmExport"
-                      v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
-                    {{$t('bExport')}}
-                  </v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card-title>
-        <v-card-subtitle v-if="employeesSelected">
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+        </v-row>
+      </v-card>
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas mt-5"  v-if="employeesSelected">
+        <v-card-subtitle>
           <!-- Leyendas de tipos de estado de solicitudes -->
           <v-row>
             <v-col class="text-center">
@@ -115,14 +120,7 @@
         </v-card-subtitle>
         <v-row>
           <v-col cols="12" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class mr-6"
-                v-model="search"
-                v-if="employeesSelected"
-                append-icon="mdi-magnify"
-                :label="$t('lFilter')"
-            ></v-text-field>
+
           </v-col>
         </v-row>
         <v-row>
