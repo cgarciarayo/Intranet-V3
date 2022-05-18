@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
+    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
       <v-row class=" px-10">
           <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
@@ -127,13 +127,13 @@
                   >
                   </empleado-selector>
           </v-col> 
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer> 
-           <div>
-              <!-- Botones de buscar y exportar-->
-              <v-btn @click="searchStatusValidations" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
-              <v-btn class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn>        
-          </div>
+          
+      </v-row>
+      <v-row class="mx-2">
+        <v-col cols="12">
+           <v-btn @click="searchStatusValidations" color="primary"  :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
+           <v-btn class="ml-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn> 
+        </v-col>
       </v-row>
     </v-card>
     <v-card elevation="0" color="background3" class="rounded-xl">
