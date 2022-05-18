@@ -1,266 +1,249 @@
 <template>
   <div>
-
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
-
-    <div class="mt-5 pl-5" v-if="this.pageTitle">
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-
-      <v-container fluid>
-        <!-- Selector de Oficinas -->
-        <v-row justify="center">
-          <v-spacer></v-spacer>
-          <v-col cols="4">
-            <!-- Seleccion de MADRID -->
-            <v-card flat align="center" color="background1">
-              <v-hover>
-                <template v-slot:default="{ hover }">
-                    <v-img
-                        :src="require('@/assets/oficinaMadrid.png')"
-                        :aspect-ratio="16/9"
-                        max-height="250px"
-                        max-width="350px"
-                        style="border-style: solid ; border-color: black ; border-radius: 25px"
-                        @click="changeOffice(offices.madrid)"
-                    >
-                      <v-overlay
-                          v-if="hover || selectedOffice===offices.madrid"
-                          absolute
-                          color="#0B6EEF"
-                      >
-                      </v-overlay>
-                    </v-img>
-                </template>
-              </v-hover>
-              <h3 class="justify-center mt-5">{{ $t('tMadrid') }}</h3>
-            </v-card>
-          </v-col>
-
-          <!-- Seleccion de CUENCA -->
-          <v-col cols="4">
-            <v-card flat align="center" color="background1">
-              <v-hover>
-                <template v-slot:default="{ hover }">
-                  <v-img
-                      :src="require('@/assets/oficinaCuenca.png')"
-                      :aspect-ratio="16/9"
-                      max-height="250px"
-                      max-width="350px"
-                      style="border-style: solid ; border-color: black ; border-radius: 25px"
-                      @click="changeOffice(offices.cuenca)"
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-5">
+      <v-row class=" px-5">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class=" px-5" justify="center">
+        <v-col cols="4">
+          <!-- Seleccion de MADRID -->
+          <v-row justify="center">
+            <v-hover>
+              <template v-slot:default="{ hover }">
+                <v-img
+                    :src="require('@/assets/oficinaMadrid.png')"
+                    :aspect-ratio="16/9"
+                    max-height="250px"
+                    max-width="350px"
+                    style="border-style: solid ; border-color: black ; border-radius: 25px"
+                    @click="changeOffice(offices.madrid)"
+                >
+                  <v-overlay
+                      v-if="hover || selectedOffice===offices.madrid"
+                      absolute
+                      color="#0B6EEF"
                   >
-                    <v-overlay
-                        v-if="hover || selectedOffice===offices.cuenca"
-                        absolute
-                        color="#0B6EEF"
-                    >
-                    </v-overlay>
-                  </v-img>
-                </template>
-              </v-hover>
-              <h3 class="justify-center mt-5">{{ $t('tCuenca') }}</h3>
-            </v-card>
-          </v-col>
-          <v-spacer></v-spacer>
-        </v-row>
+                  </v-overlay>
+                </v-img>
+              </template>
+            </v-hover>
+          </v-row>
+            <v-row justify="center">
+              <h3 class="justify-center mt-5">{{ $t('tMadrid') }}</h3>
+            </v-row>
 
-        <!-- Card de calendario con formulario -->
+        </v-col>
+        <!-- Seleccion de CUENCA -->
+        <v-col cols="4">
+          <v-row justify="center">
+            <v-hover>
+              <template v-slot:default="{ hover }">
+                <v-img
+                    :src="require('@/assets/oficinaCuenca.png')"
+                    :aspect-ratio="16/9"
+                    max-height="250px"
+                    max-width="350px"
+                    style="border-style: solid ; border-color: black ; border-radius: 25px"
+                    @click="changeOffice(offices.cuenca)"
+                >
+                  <v-overlay
+                      v-if="hover || selectedOffice===offices.cuenca"
+                      absolute
+                      color="#0B6EEF"
+                  >
+                  </v-overlay>
+                </v-img>
+              </template>
+            </v-hover>
+          </v-row>
+          <v-row justify="center">
+            <h3 class="justify-center mt-5">{{ $t('tCuenca') }}</h3>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+    <v-card v-show="selectedOffice" :loading="!isCalendarLoaded"
+            elevation="0" color="background3" class="rounded-xl pt-5">
+      <v-container fluid>
+        <!-- Formulario horas de los tipos de jornada -->
+        <v-row>
+          <v-container fluid>
+            <v-form ref="form">
+              <v-row>
+                <v-col>
+                  <v-text-field
+                      class="text-field-class"
+                      :disabled="selectedYear <= new Date().getFullYear()"
+                      v-model.number="horasJornadaNormal.currentValue"
+                      :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
+                      type="number"
+                      :label="$t('lWorkingScheduleNormal')"
+                      :placeholder="$t('lHours')"
+                      outlined
+                      required
+                      prepend-inner-icon="mdi-clock"
+                  ></v-text-field>
+                </v-col>
+                <v-col>
+                  <v-text-field
+                      class="text-field-class"
+                      :disabled="selectedYear <= new Date().getFullYear()"
+                      v-model.number="horasJornadaIntensiva.currentValue"
+                      :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
+                      type="number"
+                      :label="$t('lWorkingScheduleIntensive')"
+                      :placeholder="$t('lHours')"
+                      outlined
+                      required
+                      prepend-inner-icon="mdi-clock"
+                  ></v-text-field>
+                </v-col>
+                <v-col>
+                  <v-text-field
+                      class="text-field-class"
+                      :disabled="selectedYear <= new Date().getFullYear()"
+                      v-model.number="horasJornadaReducida.currentValue"
+                      :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
+                      type="number"
+                      :label="$t('lWorkingScheduleReduced')"
+                      :placeholder="$t('lHours')"
+                      outlined
+                      required
+                      prepend-inner-icon="mdi-clock"
+                  ></v-text-field>
+                </v-col>
+                <v-col>
+                  <v-form ref="formVacationsDays">
+                    <v-text-field
+                        class="text-field-class"
+                        :disabled="selectedYear <= new Date().getFullYear()"
+                        v-model.number="diasVacaciones.currentValue"
+                        :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
+                        type="number"
+                        :label="$t('lHolidayDays')"
+                        :placeholder="$t('lDays')"
+                        outlined
+                        required
+                        prepend-inner-icon="mdi-counter"
+                    ></v-text-field>
+                  </v-form>
+                </v-col>
+                <v-col md="auto">
+                  <v-btn
+                      v-show="isVacationDaysModified() || isWorkdayHoursModified()"
+                      class="ma-5"
+                      color="secondary"
+                      @click="cancelForm"
+                  >
+                    {{ $t('bCancel') }}
+                  </v-btn>
+                  <v-btn
+                      v-show="isVacationDaysModified() || isWorkdayHoursModified()"
+                      class="ma-5"
+                      color="primary"
+                      @click="validateSaveForm"
+                  >
+                    {{ $t('bSave') }}
+                  </v-btn>
+                </v-col>
+              </v-row>
+            </v-form>
+          </v-container>
+        </v-row>
+        <v-divider></v-divider>
+        <v-row justify="start">
+          <v-col md="auto">
+            <v-form ref="formDaySelector">
+              <v-autocomplete
+                  class="text-field-class" outlined
+                  v-model="selectedTypeOfDay.currentValue"
+                  :items="Object.values(typesOfDay)"
+                  :rules="[rules.validations.required]"
+                  item-text="nombre"
+                  :placeholder="$t('lType')"
+                  :label="$t('lTypeOfDay')"
+                  required
+                  append-icon="mdi-calendar"
+                  @change="changeTypeOfDay"
+              >
+              </v-autocomplete>
+            </v-form>
+          </v-col>
+        </v-row>
+        <!-- Leyendas de dias del calendario -->
+        <v-row>
+          <v-col class="text-center">
+            {{  $t('lWorkingScheduleIntensive') }}
+            <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{  $t('lWorkingScheduleReduced') }}
+            <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lDayFuture') }}
+            <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lDayFestive') }}
+            <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lExpiration') }}
+            <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+          </v-col>
+        </v-row>
+        <!-- Calendario -->
         <v-row justify="center">
-          <v-col cols="12">
-            <v-card
-                v-show="selectedOffice"
-                :loading="!isCalendarLoaded"
+          <v-col md="auto">
+            <Calendar
+                v-show="isCalendarLoaded"
+                :key="calendarKey"
+                :data-source="fetchedCalendarItemsList"
+                :language="$i18n.locale"
+                :min-date="new Date(new Date().getFullYear()-1,0,1)"
+                :max-date="new Date(new Date().getFullYear()+1,11,31)"
+                :year="selectedYear"
+                :disabled-week-days="[0,6]"
+                :enable-range-selection="selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad"
+                render-style="custom"
+                :custom-day-renderer="customDayRenderer"
+                :allow-overlap="false"
+                @select-range="selectDays"
+                @click-day="selectDays"
+                @year-changed.self="changeCalendarYear"
             >
-              <v-container fluid>
-                <!-- Formulario horas de los tipos de jornada -->
-                <v-row>
-                  <v-container fluid>
-                    <v-form ref="form">
-                      <v-row>
-                        <v-col>
-                          <v-text-field
-                              class="text-field-class"
-                              :disabled="selectedYear <= new Date().getFullYear()"
-                              v-model.number="horasJornadaNormal.currentValue"
-                              :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
-                              type="number"
-                              :label="$t('lWorkingScheduleNormal')"
-                              :placeholder="$t('lHours')"
-                              outlined
-                              required
-                              prepend-inner-icon="mdi-clock"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col>
-                          <v-text-field
-                              class="text-field-class"
-                              :disabled="selectedYear <= new Date().getFullYear()"
-                              v-model.number="horasJornadaIntensiva.currentValue"
-                              :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
-                              type="number"
-                              :label="$t('lWorkingScheduleIntensive')"
-                              :placeholder="$t('lHours')"
-                              outlined
-                              required
-                              prepend-inner-icon="mdi-clock"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col>
-                          <v-text-field
-                              class="text-field-class"
-                              :disabled="selectedYear <= new Date().getFullYear()"
-                              v-model.number="horasJornadaReducida.currentValue"
-                              :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
-                              type="number"
-                              :label="$t('lWorkingScheduleReduced')"
-                              :placeholder="$t('lHours')"
-                              outlined
-                              required
-                              prepend-inner-icon="mdi-clock"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col>
-                          <v-form ref="formVacationsDays">
-                            <v-text-field
-                                class="text-field-class"
-                                :disabled="selectedYear <= new Date().getFullYear()"
-                                v-model.number="diasVacaciones.currentValue"
-                                :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
-                                type="number"
-                                :label="$t('lHolidayDays')"
-                                :placeholder="$t('lDays')"
-                                outlined
-                                required
-                                prepend-inner-icon="mdi-counter"
-                            ></v-text-field>
-                          </v-form>
-                        </v-col>
-                        <v-col md="auto">
-                          <v-btn
-                              v-show="isVacationDaysModified() || isWorkdayHoursModified()"
-                              class="ma-5"
-                              color="secondary"
-                              @click="cancelForm"
-                          >
-                            {{ $t('bCancel') }}
-                          </v-btn>
-                          <v-btn
-                              v-show="isVacationDaysModified() || isWorkdayHoursModified()"
-                              class="ma-5"
-                              color="primary"
-                              @click="validateSaveForm"
-                          >
-                            {{ $t('bSave') }}
-                          </v-btn>
-                        </v-col>
-                      </v-row>
-                    </v-form>
-                  </v-container>
-                </v-row>
-                <v-divider></v-divider>
-                <v-row justify="start">
-                  <v-col md="auto">
-                    <v-form ref="formDaySelector">
-                      <v-autocomplete
-                          class="text-field-class" outlined
-                          v-model="selectedTypeOfDay.currentValue"
-                          :items="Object.values(typesOfDay)"
-                          :rules="[rules.validations.required]"
-                          item-text="nombre"
-                          :placeholder="$t('lType')"
-                          :label="$t('lTypeOfDay')"
-                          required
-                          append-icon="mdi-calendar"
-                          @change="changeTypeOfDay"
-                      >
-                      </v-autocomplete>
-                    </v-form>
-                  </v-col>
-                </v-row>
-                <!-- Leyendas de dias del calendario -->
-                <v-row>
-                  <v-col class="text-center">
-                    {{  $t('lWorkingScheduleIntensive') }}
-                    <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center">
-                    {{  $t('lWorkingScheduleReduced') }}
-                    <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center">
-                    {{ $t('lDayFuture') }}
-                    <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center">
-                    {{ $t('lDayFestive') }}
-                    <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center">
-                    {{ $t('lExpiration') }}
-                    <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-                  </v-col>
-                </v-row>
-                <!-- Calendario -->
-                <v-row justify="center">
-                  <v-col md="auto">
-                    <Calendar
-                        v-show="isCalendarLoaded"
-                        :key="calendarKey"
-                        :data-source="fetchedCalendarItemsList"
-                        :language="$i18n.locale"
-                        :min-date="new Date(new Date().getFullYear()-1,0,1)"
-                        :max-date="new Date(new Date().getFullYear()+1,11,31)"
-                        :year="selectedYear"
-                        :disabled-week-days="[0,6]"
-                        :enable-range-selection="selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad"
-                        render-style="custom"
-                        :custom-day-renderer="customDayRenderer"
-                        :allow-overlap="false"
-                        @select-range="selectDays"
-                        @click-day="selectDays"
-                        @year-changed.self="changeCalendarYear"
-                    >
-                    </Calendar>
-                  </v-col>
-                </v-row>
-                <v-row justify="end" v-show="selectedCalendarItemsList.length !== 0">
-                  <v-col md="auto">
-                    <v-btn
-                        class="ma-5"
-                        color="secondary"
-                        @click="cancelCalendar"
-                    >
-                      {{ $t('bCancel') }}
-                    </v-btn>
-                    <v-btn
-                        v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
-                        class="ma-5"
-                        color="error"
-                        @click="validateDeleteCalendar"
-                    >
-                      {{ $t('ttDelete') }}
-                    </v-btn>
-                    <v-btn
-                        class="ma-5"
-                        color="primary"
-                        @click="validateSaveCalendar"
-                    >
-                      {{ $t('bSave') }}
-                    </v-btn>
-                  </v-col>
-                </v-row>
-              </v-container>
-            </v-card>
+            </Calendar>
+          </v-col>
+        </v-row>
+        <v-row justify="end" v-show="selectedCalendarItemsList.length !== 0">
+          <v-col md="auto">
+            <v-btn
+                class="ma-5"
+                color="secondary"
+                @click="cancelCalendar"
+            >
+              {{ $t('bCancel') }}
+            </v-btn>
+            <v-btn
+                v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
+                class="ma-5"
+                color="error"
+                @click="validateDeleteCalendar"
+            >
+              {{ $t('ttDelete') }}
+            </v-btn>
+            <v-btn
+                class="ma-5"
+                color="primary"
+                @click="validateSaveCalendar"
+            >
+              {{ $t('bSave') }}
+            </v-btn>
           </v-col>
         </v-row>
       </v-container>
-    </div>
+    </v-card>
   </div>
 </template>
 
@@ -270,7 +253,6 @@ import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from '@/mixins/gestionAvisos.js'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import LoadSpinner from "@/components/LoadSpinner";
 
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
@@ -282,13 +264,9 @@ const FECHA_CADUCIDAD = "Fecha Caducidad"
 export default {
   components: {
     Calendar,
-    LoadSpinner,
   },
   data () {
     return {
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
       calendarKey: 0,
       selectedOffice: null,
       selectedTypeOfDay: {
@@ -688,13 +666,10 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
-      this.dialogLoadSpinner = true
-      this.message = 'Procesando cambios en el calendario'
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-            this.dialogLoadSpinner = false
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {

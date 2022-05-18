@@ -625,12 +625,9 @@ export default {
 
 <style scoped>
 
-.mx-3{
-  overflow-x: hidden;
-}
 
 .margenIzquierdo{
-  margin-left: 0px;
+  margin-left: 0;
 }
 
 </style>
