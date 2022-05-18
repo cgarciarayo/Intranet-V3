@@ -153,6 +153,26 @@ public class TiposActividadController {
     }
 
     /**
+     * GET  /tipoActividad : devuelve todos los tipoActividad de IA Semanal.
+     *
+     * @return el ResponseEntity con estado 200 (OK) si es correcta
+     */
+    @GetMapping(value = "/tipoActividadIA",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<CtTiposActividad> getAllTipoActividadIA() {
+        long startTime = System.currentTimeMillis();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LOG_INFO+"all tipoActividad", userLoggedIn, RequestMethod.GET);
+        List<CtTiposActividad> resultList;
+        resultList = tiposActividadService.getAllTipoActividadIA(userLoggedIn);
+        log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        return resultList;
+    }
+
+
+    /**
      * GET  /tipoActividad/:id : devuelve tipoActividad.
      *
      * @param idTipoActividad el id del tipoActividad to devolver

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -40,13 +41,59 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 	List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(@Param("fechaInicio") Date fechaInicio,
 																	@Param("fechaFin") Date fechaFin);
 
+  //Devuelve una lista con los id de las unidades de ejecución asignadas al director que le pasemos
+  @Query(value = "SELECT ue FROM CtUnidadesEjecucion ue " +
+          "WHERE ue.idCiaDirector = :idCiaDirector")
+  List<CtUnidadesEjecucion> findUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector")Integer idCiaDirector);
+
 	//Devuelve una lista con los id de las unidades de ejecución asignadas al director que le pasemos
 	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
 			"WHERE ue.idCiaDirector = :idCiaDirector")
 	List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector")Integer idCiaDirector);
 
+	//Devuelve una lista con los id de las unidades de ejecución asignadas al PM que le pasemos
+	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
+			"WHERE ue.idCiaPM = :idCiaPM")
+	List<Integer> findIdUnidadEjecucionByIdCiaPM(@Param("idCiaPM")Integer idCiaPM);
+
 	//Devuelve una lista con las unidades de ejecución que estén incluidas en la lista que le pasemos
 	@Query(value="SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion IN(:unidadesEjecucionElegidas)")
 	List<Integer> getUnidadesEjecucionValidas(@Param("unidadesEjecucionElegidas") List<Integer> unidadesEjecucionElegidas);
 
+	//Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
+	@Query("SELECT eu FROM CtUnidadesEjecucion as eu WHERE eu.idUnidadEjecucion IN (SELECT p.idUnidadEjecucion " +
+			"FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
+	List<CtUnidadesEjecucion> getAllEUFromActiveProjects();
+
+	//Devuelve una lista con todos los responsables comerciales de todos los proyectos
+	@Query("SELECT eu FROM CtUnidadesEjecucion as eu WHERE eu.idUnidadEjecucion IN (SELECT p.idUnidadEjecucion " +
+			"FROM PrProyectos as p)")
+	List<CtUnidadesEjecucion> getAllEUFromAllProjects();
+
+	/**
+	 * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene las
+	 * unidades de ejecución de esos proyectos
+	 * @param idCiaEmpleado el código del empleado en cuestión
+	 * @return una lista de unidades de ejecución
+	 */
+	@Query("SELECT eu FROM CtUnidadesEjecucion as eu WHERE eu.idUnidadEjecucion IN (SELECT p.idUnidadEjecucion " +
+			"FROM PrProyectos as p INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+			"INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+			"WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+			"AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+			" OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+	List<CtUnidadesEjecucion> getAllEUFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+	/**
+	 * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+	 * obtiene las unidades de ejecución de esos proyectos
+	 * @param idCiaEmpleado el código del empleado en cuestión
+	 * @return una lista de unidades de ejecución
+	 */
+	@Query("SELECT eu FROM CtUnidadesEjecucion as eu WHERE eu.idUnidadEjecucion IN (SELECT p.idUnidadEjecucion " +
+			"FROM PrProyectos as p INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+			"INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+			"WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+			" OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+	List<CtUnidadesEjecucion> getAllEUFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

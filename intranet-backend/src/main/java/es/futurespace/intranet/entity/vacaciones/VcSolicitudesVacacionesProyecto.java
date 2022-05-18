@@ -1,14 +1,15 @@
 package es.futurespace.intranet.entity.vacaciones;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.io.Serializable;
+import java.util.Date;
 import java.util.Objects;
 
 @Entity
 @Table(name="VC_SOLICITUDES_VACACIONES_PROYECTO")
-public class VcSolicitudesVacacionesProyecto implements Serializable {
+public class VcSolicitudesVacacionesProyecto{
 
     @Id
     @Column(name = "idSolicitudVacacionesProyecto", nullable = false)
@@ -39,6 +40,20 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
     private CtEstadosVacaciones estadoVacaciones;
 
+    @Column(name = "fechaAlta")
+    private java.util.Date fechaAlta;
+
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
+
+    @Column(name = "fechaModi")
+    private java.util.Date fechaModi;
+
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
+
 
     public Integer getIdSolicitudVacacionesProyecto() {
         return idSolicitudVacacionesProyecto;
@@ -56,12 +71,28 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
         this.idSolicitudVacaciones = idSolicitudVacaciones;
     }
 
+    public VcSolicitudesVacaciones getSolicitudVacaciones() {
+        return solicitudVacaciones;
+    }
+
+    public void setSolicitudVacaciones(VcSolicitudesVacaciones solicitudVacaciones) {
+        this.solicitudVacaciones = solicitudVacaciones;
+    }
+
     public Integer getIdProyecto() {
         return idProyecto;
     }
 
     public void setIdProyecto(Integer idProyecto) {
         this.idProyecto = idProyecto;
+    }
+
+    public PrProyectos getProyecto() {
+        return proyecto;
+    }
+
+    public void setProyecto(PrProyectos proyecto) {
+        this.proyecto = proyecto;
     }
 
     public Integer getIdEstadoVacaciones() {
@@ -72,17 +103,57 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
         this.idEstadoVacaciones = idEstadoVacaciones;
     }
 
+    public CtEstadosVacaciones getEstadoVacaciones() {
+        return estadoVacaciones;
+    }
+
+    public void setEstadoVacaciones(CtEstadosVacaciones estadoVacaciones) {
+        this.estadoVacaciones = estadoVacaciones;
+    }
+
+    public Date getFechaAlta() {
+        return fechaAlta;
+    }
+
+    public void setFechaAlta(Date fechaAlta) {
+        this.fechaAlta = fechaAlta;
+    }
+
+    public Integer getIdCiaUsuarioAlta() {
+        return idCiaUsuarioAlta;
+    }
+
+    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+    }
+
+    public Date getFechaModi() {
+        return fechaModi;
+    }
+
+    public void setFechaModi(Date fechaModi) {
+        this.fechaModi = fechaModi;
+    }
+
+    public Integer getIdCiaUsuarioModi() {
+        return idCiaUsuarioModi;
+    }
+
+    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacacionesProyecto that = (VcSolicitudesVacacionesProyecto) o;
-        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && idProyecto.equals(that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones);
+        return Objects.equals(getIdSolicitudVacacionesProyecto(), that.getIdSolicitudVacacionesProyecto()) && Objects.equals(getIdSolicitudVacaciones(), that.getIdSolicitudVacaciones()) && Objects.equals(getSolicitudVacaciones(), that.getSolicitudVacaciones()) && Objects.equals(getIdProyecto(), that.getIdProyecto()) && Objects.equals(getProyecto(), that.getProyecto()) && Objects.equals(getIdEstadoVacaciones(), that.getIdEstadoVacaciones()) && Objects.equals(getEstadoVacaciones(), that.getEstadoVacaciones()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacacionesProyecto, idSolicitudVacaciones, solicitudVacaciones, idProyecto, proyecto, idEstadoVacaciones, idEstadoVacaciones);
+        return Objects.hash(getIdSolicitudVacacionesProyecto(), getIdSolicitudVacaciones(), getSolicitudVacaciones(), getIdProyecto(), getProyecto(), getIdEstadoVacaciones(), getEstadoVacaciones(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
     @Override
@@ -95,6 +166,10 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
                 ", proyecto=" + proyecto +
                 ", idEstadoVacaciones=" + idEstadoVacaciones +
                 ", estadoVacaciones=" + estadoVacaciones +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 '}';
     }
 }

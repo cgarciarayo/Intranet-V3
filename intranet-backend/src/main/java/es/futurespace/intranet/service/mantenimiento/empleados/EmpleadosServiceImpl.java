@@ -1,22 +1,27 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
+import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -24,10 +29,14 @@ import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
@@ -39,28 +48,36 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     private static final String CREATE = "create";
     private static final String UPDATE = "update";
     private static final String CONFIRM = "confirm";
-
+    private static final String MADRID = "Madrid";
+    private static final String CUENCA = "Cuenca";
 
     private final EmpleadosRepository empleadosRepository;
+
+    private final ProyectoRepository proyectoRepository;
 
     private final RolesService rolesService;
 
     private  final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
-    private final GestionTarjetasRepository gestionTarjetasRepository;
-
     private final GestionTarjetasService gestionTarjetasService;
+
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
+    private final ProyectoService proyectoService;
 
     @Autowired
     public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService,
                                 EmpleadosPorManagerExcelView empleadosDeManagerExcelView,
-                                GestionTarjetasRepository gestionTarjetasRepository,
-                                GestionTarjetasService gestionTarjetasService){
+                                GestionTarjetasService gestionTarjetasService,
+                                RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService,
+                                ProyectoRepository proyectoRepository) {
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
-        this.gestionTarjetasRepository = gestionTarjetasRepository;
         this.gestionTarjetasService = gestionTarjetasService;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
+        this.proyectoService = proyectoService;
+        this.proyectoRepository = proyectoRepository;
     }
 
     /**
@@ -74,12 +91,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public List<EmEmpleados> getAllEmployees (boolean active, String originView){
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<EmEmpleados> empleados;
 
         try{
             // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
             if(active && originView.equals("empleados")){
-                empleados = empleadosRepository.getAllActiveEmployees();
+                empleados = empleadosRepository.getAllActiveEmployeesLimitedViewEmpleados();
 
             // Obtiene los empleados activos con campos campados desde cualquier otra vista
             } else if(active) {
@@ -87,10 +105,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             // Obtiene todos los empleados, activos y no activos
             } else {
-                empleados = empleadosRepository.findAll();
+                empleados = empleadosRepository.getAllEmployeesLimited();
             }
         }catch (Exception e){
-            log.error("Error getting list of employees", e);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return empleados;
@@ -146,6 +165,26 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
+     * Método para obtener un listado de empleados a partir de sus idCia
+     * @param empleadosIds lista de idsCia de los empleados que se quieren obtener
+     * @return devuelve el listado de empleados solicitado
+     */
+    public List<EmEmpleados> findEmpleadosByIdsCia (List<Integer> empleadosIds){
+
+        List<EmEmpleados> empleados = new ArrayList<>();
+
+        try{
+            if(empleadosIds != null){
+                empleados = empleadosRepository.getAllEmployeesByIdCia(empleadosIds);
+            }
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return empleados;
+    }
+
+    /**
      * Método para dar de alta un nuevo empleado y asignarle el rol por defecto "ROLE_USER"
      * @param empleado objeto con los datos del empleado
      * @param userUidCia idCia del usuario que realiza la petición
@@ -165,8 +204,16 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             if(!empleadoExiste){
                 // Valida que no haya nulos en los campos obligatorios
                 validateEmployee(empleado, CREATE, userLoggedIn);
+
                 // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
+
+                // Comprueba que el manager existe
+                validateExistingManager(empleado.getIdCiaManager());
+
+                // Comprueba que el empleado no sea el manager de su manager
+                checkMangerOfManager(empleado);
+
                 /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
@@ -186,11 +233,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     if (empleado.getIdOficina()==1){
 
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                empleado.getTarjeta(), "Madrid",userLoggedIn);
+                                empleado.getTarjeta(), MADRID,userLoggedIn);
                     }
                     else {
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                empleado.getTarjeta(), "Cuenca",userLoggedIn);
+                                empleado.getTarjeta(), CUENCA ,userLoggedIn);
                     }
 
                     if (empleado.isAccesoCPD()){
@@ -227,6 +274,29 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
+     * Método que actualiza el manager de un empleado
+     * @param idCiaEmpleado idCia del empleado a actualizar
+     * @param idCiaManager idCia del manager que se le va a asginar al empleado
+     * @param userUidCia idCia del usuario que realiza la petición
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @return empleado con el manager actualizado
+     * @throws IntranetException excepción que salta si el empleado no existe
+     */
+    public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
+        try{
+            if(employeeExists(idCiaEmpleado, UPDATE) && employeeExists(idCiaManager, UPDATE)){
+                empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
+                log.info("Employee updated");
+            }
+            return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Método para actualizar los datos de un empleado
      * @param empleado Objeto con los datos a actualizar
      * @param userUidCia idCia del usuario que realiza la petición
@@ -245,6 +315,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             if(empleadoExiste){
                 // Valida que no haya nulos en los campos obligatorios
                 validateEmployee(empleado, UPDATE, userLoggedIn);
+
+                // Comprueba que el manager existe
+                validateExistingManager(empleado.getIdCiaManager());
+
+                // Comprueba que el empleado no sea el manager de su manager
+                checkMangerOfManager(empleado);
 
                 String tarjeta = empleado.getTarjeta();
                 BigDecimal horasSemanales = empleado.getHorasSemanales();
@@ -275,11 +351,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         if (empleado.getIdOficina()==1){
 
                             gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                    empleado.getTarjeta(),"Madrid",userLoggedIn);
+                                    empleado.getTarjeta(),MADRID,userLoggedIn);
                         }
                         else {
                             gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                    empleado.getTarjeta(),"Cuenca",userLoggedIn);
+                                    empleado.getTarjeta(),CUENCA ,userLoggedIn);
                         }
 
 
@@ -300,11 +376,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     if (empleado.getIdOficina()==1){
 
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                empleado.getTarjeta(), "Madrid",userLoggedIn);
+                                empleado.getTarjeta(), MADRID,userLoggedIn);
                     }
                     else {
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                                empleado.getTarjeta(), "Cuenca",userLoggedIn);
+                                empleado.getTarjeta(), CUENCA,userLoggedIn);
                     }
 
                     gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn,
@@ -403,7 +479,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             empleados = empleadosRepository.findEmpleadoByIdPuestoTamSdm();
 
         }catch (Exception e) {
-            log.error("Error getting list of employees with position id:{}", e);
+            log.error("Error getting list of employees with position id: ", e);
             throw e;
         }
 
@@ -425,13 +501,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             empleados = empleadosRepository.findEmpleadosWithIdRol(idRol);
 
         }catch (Exception e) {
-            log.error("Error getting list of employees with role id:{}",idRol, e);
+            log.error("Error getting list of employees with role id: [{}]",idRol, e);
             throw e;
         }
 
         return empleados;
     }
 
+    /**
+     * Método que obtiene una lista de empleados activos en un rango de fechas a partir del idCia
+     * @param idsCiaEmpleados idsCia de los empleados a comrpobar
+     * @param fechaInicio fecha de inicio del rango
+     * @param fechaFin fecha de fin del rango
+     * @return empleados que estaban activos en el rango de fechas
+     */
     @Override
     public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
         try {
@@ -447,6 +530,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método que obtiene solo los idCia de los empleados asignados a un determinado manager
+     * @param idsCiaManagers idsCia de los managers a comprobar
+     * @return lista de idsCia de los empleados de esos managers
+     */
     @Override
     public List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers) {
         try {
@@ -471,22 +559,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      *                        managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmEmpleados> getAllManager(Boolean managersActive)  {
+    public List<EmpleadosDTO> getAllManager(boolean managersActive)  {
         try {
-            List<EmEmpleados> managers = new ArrayList<>();
-
-            if(Boolean.FALSE.equals(managersActive)){
-                managers.addAll(empleadosRepository.findAllManagers());
-            }else{
-                managers.addAll(empleadosRepository.findAllActiveManagers());
-            }
-
+            List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));
             }
+            return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
 
-            return managers;
-        }catch (Exception e) {
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -501,7 +582,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException{
         try {
-            List<EmEmpleados> auxManagers = this.getAllManager(false);
+            List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
             List<Integer> countEmployees = new ArrayList<>();
 
             for (Integer idCia: empleados
@@ -531,9 +612,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @return empleadosDeManager listado con los empleados del manager
      * @throws IntranetException si el id de algún manager no existe
      */
-    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
+    public List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
             throws IntranetException {
-        List<EmEmpleados> auxManagers = this.getAllManager(false);
+        List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
         List<EmEmpleados> empleadosList;
         EmEmpleados manager2Check;
 
@@ -569,7 +650,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
-        return empleadosList;
+        return empleadosList.stream().map(e -> new EmpleadoManagerSelectorDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager())).collect(Collectors.toList());
     }
 
     /**
@@ -611,13 +692,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<List<EmEmpleados>> mapEmpleados = new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
-            auxManagers=this.getAllManager(false);
+            auxManagers = empleadosRepository.findAllManagers() ;
 
             if(idCiaManagers == null){
                 throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_LIST_NULL);
             }
             if(idCiaManagers.isEmpty()){
-                auxManagers=this.getAllManager(false);
+                auxManagers = empleadosRepository.findAllManagers() ;
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
@@ -630,7 +711,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
             }
-            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
+            empleados = empleadosRepository.findEmpleadoByIdCiaManagerLimited(idCiaMan);
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
             for (Integer id : idCiaMan) {
                 for (EmEmpleados emp : empleados) {
@@ -650,6 +731,112 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
+     * devuelve todos los empleados de los rts seleccionados
+     * @param idCiaRts lista de los ids de los rts, si está vacio devuelve las listas para todos los rts,
+     *                      si el parámetro es null, salta una excepcion
+     * @return lista de todos los empleados de esos rts
+     * @throws IntranetException cuando el id de alguno de los rts no coincide con ningún rts existente
+     */
+    @Override
+    public List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException {
+        try {
+            List<List<Integer>> idProyectos = new ArrayList<>();
+            List<List<EmEmpleados>> empleados = new ArrayList<>();
+            List<EmEmpleados> empleadosFinal = new ArrayList<>();
+            for (Integer idCiaRt: idCiaRts) {
+                idProyectos.add(proyectoService.getProjectsIdsByIdRT(idCiaRt));
+            }
+            for (List<Integer> idProyecto: idProyectos) {
+                empleados.add(proyectoService.getAllEmployeesByProjectsIds(idProyecto));
+            }
+            for (List<EmEmpleados> empleadosList: empleados) {
+                empleadosFinal.addAll(empleadosList);
+            }
+            return empleadosFinal;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que devuelve una lista de empleados según el idCiaManager
+     * @param idCiaManager id del manager
+     * @return Lista de empleados con el mismo idCiaManager
+     */
+    @Override
+    public List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) {
+
+        try {
+            return empleadosRepository.getEmployeeByIdCiaManager(idCiaManager);
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que devuelve una lista de empleados según los manager seleccionados
+     * @param idManagersList una lista con los id de los managers
+     * @return Lista de empleados con el mismo idCiaManager
+     */
+    @Override
+    public List<EmEmpleados> getEmployeesByManagers(List<Integer> idManagersList) {
+
+        try{
+            return empleadosRepository.getEmployeesByManagers(idManagersList);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    /**
+     * Método que devuelve una lista de empleados según los responsables técnicos seleccionados
+     * @param idRTList una lista con los id de los responsable técnicos
+     * @return Lista de empleados con el mismo idCiaManager
+     */
+    @Override
+    public List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList){
+
+        try{
+            return empleadosRepository.getEmployeesByRTList(idRTList);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    /**
+     * Método para saber si el usuario tiene el rol de MANAGER
+     * @return un empleado
+     */
+    public EmEmpleados getManagerUser(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            //Guarda el usuario si es MANAGER
+            List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            if(rolesUser.contains(ROLE_MANAGER.getIdRol())) {
+                EmEmpleados a= empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+                log.info(a);
+                return a;
+
+            }else{
+                return null;
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+    /**
      * Método que crea el excel para descargar con todos los empleados por manager
      * @param idsEmpleadosManager Lista con los IdCia de lo managers que queremos obtener la información
      * @param response respuesta del servidor al crear el excel
@@ -661,7 +848,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
        try{
            List<Integer> idMan;
            List<EmEmpleados> listaEmpleados;
-           List<EmEmpleados> auxManagers=this.getAllManager(false);
+           List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers() ;
 
            if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
                for (Integer idCia: idsEmpleadosManager
@@ -699,19 +886,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param idCiaEmpleado idCia del empleado a modificar dias de vacaciones
      * @param consumedPastDays dias pasado que se quieren RESTAR del contador de dias a pasad
      * @param consumedPresentDays dias presente que se quieren RESTAR del contador de dias presente
+     * @param consumedOverexertionDays dias de sobreesfuerzo que se quieren RESTAR del contador de dias de sobreesfuerzo
      * @param idCiaUsuarioModi idCia del usuarioQ que va a modificar los registros
      * @return EmEmpleado empleado con los campos actualizados si la operacion es correcta
      * @throws IntranetException Si fallan las validaciones
      */
     @Transactional
     @Override
-    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException {
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays,
+                                                  int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException {
         String userLoggedIn = idCiaUsuarioModi == 0 ?
                 empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {}",
-                userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
+        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" +
+                        " consumedOverexertionDays: {}",
+                userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays,consumedOverexertionDays);
 
         try {
             /* Validate input params */
@@ -726,19 +916,24 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     .orElse(0);
             Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado))
                     .orElse(0);
+            Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(idCiaEmpleado))
+                    .orElse(0);
             Integer totalDays = Optional.ofNullable(employee.getDiasVacacionesTotal()).orElse(0);
 
             /* Check the update calling is valid */
             validateVacationDaysUpdate(consumedPastDays, pendingPastDays,
-                    consumedPresentDays, pendingPresentDays, totalDays);
+                    consumedPresentDays, pendingPresentDays,consumedOverexertionDays,pendingOverexertionDays, totalDays);
 
             /* Calculate new value for past and present vacation days */
             Integer updatedPastDays = pendingPastDays - consumedPastDays;
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
+            Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
 
             /* Saving new values in the employee*/
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
+            empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado,updatedOverexertionDays,idCiaUsuarioModi);
+
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
@@ -749,6 +944,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método que devuelve la lista de emplados de un manager
+     * @param idCiaManager idCia del manager
+     * @return lista de empleados del manager
+     */
     public List<Integer> getEmpleadosByManager(Integer idCiaManager){
         List<Integer> listaEmpleados;
         try {
@@ -782,6 +982,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         Integer idPuesto = empleado.getIdPuesto();
         Integer idOficina = empleado.getIdOficina();
         Integer idCiaManager = empleado.getIdCiaManager();
+
+        if(idCiaEmpleado.equals(idCiaManager)){
+            log.error("[{}] Employe can't be his own manager. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EMPLOYEE_EQUALS_MANAGER);
+        }
 
         if(horasSemanales == null){
             log.error("[{}] hours per week is null. Throwing {}",
@@ -867,20 +1073,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
     }
-    private void validateExistingManager(List<Integer> idsCiaManagers, String userLoggedIn) throws IntranetException{
-        List<EmEmpleados> todosManagers= empleadosRepository.findEmpleadosWithIdRol(6);
-        List<Integer> managers=new ArrayList<>();
-        for(EmEmpleados e:todosManagers){
-            managers.add(e.getIdCiaEmpleado());
-        }
-        for(Integer id: idsCiaManagers){
-            if(!managers.contains(id)){
-                log.error("[{}] manager id is not valid. Throwing {}",
-                        userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_ID_MANAGER);
-            }
-        }
-    }
+
 
     /**
      * Método para comprobar que no se solicitan más días de vacaciones de los disponibles
@@ -888,20 +1081,25 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param pendingPastDays entero con los días de vacaciones pendientes antes de la nueva petición
      * @param consumedPresentDays entero con los días de vacaciones consumidos después de la nueva petición
      * @param pendingPresentDays entero con los días de vacaciones pendientes antes de la nueva petición
+     * @param consumedOverexertionDays entero con los dias de sobreesfuerzo consumidos antes de la nueva petición
+     * @param pendingOverexertionDays entero con los días de sobreesfuerzo pendientes antes de la nueva petición
      * @param totalDays entero con el número total de días de vacaciones disponibles
      * @throws IntranetException excepción lanzada cuando el número de días solicitado excede el disponible
      */
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays,
                                             int consumedPresentDays, Integer pendingPresentDays,
+                                            int consumedOverexertionDays, Integer pendingOverexertionDays,
                                             Integer totalDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         int newPastDays = pendingPastDays - consumedPastDays;
         int newPresentDays = pendingPresentDays - consumedPresentDays;
+        int newOverexertionDays = pendingOverexertionDays -consumedOverexertionDays;
 
         if(newPastDays < 0 || newPastDays > totalDays ||
             newPresentDays < 0 || newPresentDays > totalDays ||
-            (newPastDays + newPresentDays) > totalDays){
+                newOverexertionDays<0 || newOverexertionDays > totalDays ||
+            (newPastDays + newPresentDays + newOverexertionDays) > totalDays){
             log.error("[{}] Error calculatign vacacation days. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
@@ -922,5 +1120,208 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             return -1;
         else
             return empleadoPorTarjeta.get(0).getIdCiaEmpleado();
+    }
+
+    ///////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los rts de esos proyectos
+     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre los activos y los inactivos
+     * @return una lista con los rts encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<EmEmpleados> getRtsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects and RTs", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting RTs from active projects",userLoggedIn);
+                    return empleadosRepository.getAllRtsFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting RTs from all projects",userLoggedIn);
+                    return empleadosRepository.getAllRtsFromAllProjects();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting RTs from active projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRtsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting RTs from all projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRtsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los rcs de esos proyectos
+     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre los activos y los inactivos
+     * @return una lista con los rcs encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<EmEmpleados> getRcsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects and RCs", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting RCs from active projects",userLoggedIn);
+                    return empleadosRepository.getAllRcsFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting RCs from all projects",userLoggedIn);
+                    return empleadosRepository.getAllRcsFromAllProjects();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting RCs from active projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRcsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting RCs from all projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRcsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////
+    /**
+     * Busca todos los ids de proyectos en los que el empleado es validador y obtiene los empleados
+     * asignados a esos proyectos.
+     * @param idCiaValidador id cia del empleado validador
+     * @return una lista con los empleados encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidador) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkValidatorPermissions();
+        try {
+            List<Integer> idsProyectos = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+            List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+    /**
+     * Busca todos los ids de proyectos en los que el empleado es responsable comercial y obtiene los empleados
+     * asignados a esos proyectos.
+     * @param idCiaRC id cia del empleado RC
+     * @return una lista con los empleados encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    @Override
+    public List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkRCPermissions();
+        try {
+            List<Integer> idsProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
+            List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
+            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    ///////////////////////////////////////////////CHECKS DE MANAGERS ////////////////////////////////////////////////////////
+
+    /**
+     * Comprueba que un empleado no se asigne de manager de su manager
+     * @param empleado empleado que se va a crear o modificar
+     * @throws IntranetException si el usuario intenta asignarse de manager de su manager
+     */
+    private void checkMangerOfManager(EmEmpleados empleado) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados manager = this.findEmpleadoByIdCia(empleado.getIdCiaManager());
+        if (manager.getIdCiaManager().equals(empleado.getIdCiaEmpleado())){
+            log.error("[{}] - You can not be the manager of your manager", userLoggedIn);
+            throw new IntranetException(ErroresEnum.EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER);
+        }
+    }
+
+    /**
+     * Método que comprueba que un manager exista
+     * @param idCiaManager idCia del manager a comprobar
+     * @throws IntranetException si el manager no existe
+     */
+    private void validateExistingManager(Integer idCiaManager) throws IntranetException{
+        String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
+        List<EmEmpleados> todosManagers= empleadosRepository.findEmpleadosWithIdRol(6);
+        List<Integer> managers=new ArrayList<>();
+        for(EmEmpleados e:todosManagers){
+            managers.add(e.getIdCiaEmpleado());
+        }
+
+        if(!managers.contains(idCiaManager)){
+            log.error("[{}] manager id is not valid. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_ID_MANAGER);
+        }
+
+    }
+    ///////////////////////////////////////////////CHECKS DE PERMISOS ////////////////////////////////////////////////////////
+
+    /** *Método para comprobar si el usuario tiene rol de validador **/
+    private void checkValidatorPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
     }
 }

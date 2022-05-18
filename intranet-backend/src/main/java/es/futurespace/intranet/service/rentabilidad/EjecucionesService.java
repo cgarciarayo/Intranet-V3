@@ -1,33 +1,36 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.dto.rentabilidad.CostePuestosDTO;
+import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.math.BigDecimal;
+import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
 
 public interface EjecucionesService {
 
-    /**
-     * Metodo que vuelva los datos de las tablas de imputaciones en la tabla de ejecucion de rentabilidad
-     * @param fechaInicioRango - fecha de inicio
-     * @param fechaFinRango - fecha de fin
-     * @param idsProyecto - lista con los ids de proyecto
-     */
-//    void integrarIAsRentabilidad(String fechaInicioRango, String fechaFinRango, List<Integer> idsProyecto) throws ParseException;
+    EjecucionesProyectoDTO getEjecucionesByIdProyecto(Integer idProyecto) throws IntranetException;
 
+    CostePuestosDTO getCostePuestos();
 
-    /**
-     * Metodo que integra las ias con la tabla ejecucion semana a semana y realiza los correspondientes calculos
-     */
-    //void integrarIAsRentabilidadSemanal();
+    List<BigDecimal> getCostePuestosMedio(Integer idProyecto);
 
-    /**
-     * Método para consultar el puesto de un empleado en una fecha determinada
-     * @param idCiaEmpleado id cia del empleado por el que se consulta el cambio de categoría
-     * @param fechaActividad fecha por la que se consulta
-     * @return devuelve el puesto del empleado para la fecha consultada
-     */
-//    Long getCategoriaEnFechaIAS (Integer idCiaEmpleado, java.sql.Date fechaActividad);
+    void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
+
+    void updateDistribucionIngresos(Integer idProyecto) throws IntranetException;
+
+    void updateCostesTotales(Integer idProyecto) throws IntranetException;
+
+    List<DistribucionRentabilidadDTO> getAllProjectsExecution(Date fechaInicio, Date fechaFin,
+                                                              List<Integer> idsProjects, List<Integer> idsUnit,
+                                                              List<Integer> idsCostumers);
+
+    void integrarIAsRentabilidad(String fechaInicioRango,
+                                 String fechaFinRango,
+                                 List<Integer> idsProyecto) throws ParseException;
+
 
 }

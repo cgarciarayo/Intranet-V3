@@ -9,7 +9,9 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.*;
 import org.junit.runner.RunWith;
@@ -76,6 +78,9 @@ public class CalendarioServiceImplTest {
 
     @Mock
     private CalendarioVacacionesRepository calendarioVacacionesRepository;
+
+    @Mock
+    private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     @Mock
     private TiposJornadasRepository tiposJornadasRepository;
@@ -1253,7 +1258,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;
@@ -1327,7 +1331,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;
@@ -1486,7 +1489,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;

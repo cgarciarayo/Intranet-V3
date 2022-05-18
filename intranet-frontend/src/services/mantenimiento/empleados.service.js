@@ -9,6 +9,7 @@ export const empleadosService = {
   getEmployeesByIdRol,
   getUserLoggedIn,
   newEmployee,
+  assignManagerToEmployee,
   updateEmployee,
   exportEmpleadosManager,
   getEmployeesByIdCia,
@@ -16,6 +17,16 @@ export const empleadosService = {
   getAllEmpleadosByManager,
   getCountEmpleadoAssigned2Manager,
   getEmpleadosCanBeAssigned2Manager,
+  getRcsFromProjectsByUser,
+  getRtsFromProjectsByUser,
+  getManagerUser,
+  getEmployeeByIdCiaManager,
+  getEmployeeByIdManagerList,
+  getEmployeeByIdRTList,
+  getEmployeesByIdsCia,
+  getUltimoInicio,
+  getEmployeesByIdCiaValidador,
+  getEmployeesByIdCiaRC,
 }
 
 // executes the request to get the logged in employee
@@ -66,6 +77,22 @@ function getAllManagers (activeManagers) {
     url: '/api/empleados/managers',
     params:{
       managersActive: activeManagers,
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all RT, if activeRT is true, then only the non terminated managers are gotten
+// if withRole is true, then only managers with RT role are gotten
+function getAllRT (activeRT) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/rt',
+    params:{
+      activeRT: activeRT,
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -146,6 +173,22 @@ function newEmployee (empleado) {
       diasVacacionesPresente: empleado.diasVacacionesPresente,
       diasVacacionesFuturo: empleado.diasVacacionesFuturo,
       idCiaManager: empleado.idCiaManager}),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
+function assignManagerToEmployee (idCiaEmpleado, idCiaManager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/assignManager',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idCiaManager : idCiaManager,
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -249,4 +292,128 @@ function getEmpleadosCanBeAssigned2Manager(idCiaManager){
     }
   })
 }
+
+//Get rts from project where user participates
+function getRtsFromProjectsByUser(fromActiveProjects) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getRtsFromProjectsByCurrentUser',
+    params:{
+      fromActiveProjects:fromActiveProjects,
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+//Get rcs from project where user participates
+function getRcsFromProjectsByUser(fromActiveProjects) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getRcsFromProjectsByCurrentUser',
+    params:{
+      fromActiveProjects:fromActiveProjects,
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getManagerUser () {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/managerUser',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeeByIdCiaManager(idCiaManager) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/employeeByManager',
+    params:{idCiaManager:idCiaManager},
+    headers: {
+
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getEmployeeByIdManagerList(idManagersList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/managersList',
+    params:{
+      idManagersList: idManagersList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeeByIdRTList(idRTList) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeRT/RTList',
+    params:{
+      idRTList: idRTList.toString()
+    },
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdsCia (empleadosIds) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdsCia',
+    params: {empleadosIds: empleadosIds},
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getUltimoInicio (idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ultimoSesion',
+    params:{idCiaEmpleado:idCiaEmpleado,
+
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getEmployeesByIdCiaValidador (idCiaValidador) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdCiaValidador',
+    params:{ idCiaValidador:idCiaValidador },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdCiaRC (idCiaRC) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdCiaRC',
+    params:{ idCiaRC: idCiaRC },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 

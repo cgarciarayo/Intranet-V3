@@ -13,6 +13,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.enums.RolesEnum;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
@@ -56,6 +58,9 @@ public class ValidadoresServiceImplTest {
     @Mock
     private RolesEmpleadoRepository rolesEmpleadoRepository;
 
+    @Mock
+    private MailSender mailSender;
+
     @InjectMocks
     private ValidadoresServiceImpl validadoresService;
 
@@ -71,6 +76,7 @@ public class ValidadoresServiceImplTest {
         ReflectionTestUtils.setField(validadoresService, "validadoresRepository", validadoresRepository);
         ReflectionTestUtils.setField(validadoresService, "rolesEmpleadoRepository", rolesEmpleadoRepository);
         ReflectionTestUtils.setField(validadoresService, "empleadosRepository", empleadosRepository);
+        ReflectionTestUtils.setField(validadoresService, "mailSender", mailSender);
     }
 
     private void initTestEmployee(){
@@ -100,6 +106,7 @@ public class ValidadoresServiceImplTest {
     private void initTestProject(){
 
         proyectoTest = new PrProyectos();
+        proyectoTest.setIdProyecto(100000);
     }
     private void initTestValidador(){
         EmEmpleados empleadoManager = new EmEmpleados();
@@ -189,6 +196,7 @@ public class ValidadoresServiceImplTest {
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.save(any())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -208,6 +216,7 @@ public class ValidadoresServiceImplTest {
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.save(any())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.saveValidadoresForNewProject(new ArrayList<>(),proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -227,6 +236,7 @@ public class ValidadoresServiceImplTest {
 
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -248,6 +258,7 @@ public class ValidadoresServiceImplTest {
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.save(any())).thenThrow(new NullPointerException());
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -289,6 +300,7 @@ public class ValidadoresServiceImplTest {
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenReturn(validadoresList);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             doNothing().when(validadoresRepository).dischargeValidadorByIdProyectoAndIdCia(proyectoTest.getIdProyecto(),
                     empleadoTest.getIdCiaEmpleado());
             when(validadoresRepository.save(any())).thenReturn(null);
@@ -312,6 +324,7 @@ public class ValidadoresServiceImplTest {
 
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -333,6 +346,7 @@ public class ValidadoresServiceImplTest {
         try {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.save(any())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {
@@ -356,6 +370,7 @@ public class ValidadoresServiceImplTest {
             when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
             when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenReturn(validadoresList);
             when(validadoresRepository.save(any())).thenThrow(new NullPointerException());
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
             validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
 
         } catch (Exception e) {

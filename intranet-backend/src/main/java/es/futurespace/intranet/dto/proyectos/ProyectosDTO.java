@@ -17,7 +17,7 @@ public class ProyectosDTO {
 
     private static final Logger log = LogManager.getLogger(ProyectosDTO.class);
 
-    private PrProyectos proyecto;
+    private FichaProyectoDTO proyecto;
 
     private List<EmEmpleados> validadores;
 
@@ -29,7 +29,7 @@ public class ProyectosDTO {
 
     public ProyectosDTO(){};
 
-    public ProyectosDTO(PrProyectos proyecto, List<EmEmpleados> validadores, List<EmEmpleados> equiposTrabajo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
+    public ProyectosDTO(FichaProyectoDTO proyecto, List<EmEmpleados> validadores, List<EmEmpleados> equiposTrabajo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
         this.proyecto = proyecto;
         this.validadores = validadores;
         this.equiposTrabajo = equiposTrabajo;
@@ -41,11 +41,11 @@ public class ProyectosDTO {
         return log;
     }
 
-    public PrProyectos getProyecto() {
+    public FichaProyectoDTO getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(PrProyectos proyecto) {
+    public void setProyecto(FichaProyectoDTO proyecto) {
         this.proyecto = proyecto;
     }
 

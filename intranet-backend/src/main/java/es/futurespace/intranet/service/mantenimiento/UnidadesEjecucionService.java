@@ -17,6 +17,8 @@ public interface UnidadesEjecucionService {
 
     CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
 
+    List<CtUnidadesEjecucion> getAllUnits();
+
     List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn)throws IntranetException;
 
     List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage(String userLoggedIn) throws IntranetException;
@@ -45,5 +47,7 @@ public interface UnidadesEjecucionService {
     List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange (Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                                      String userLoggedIn);
 
-    List<Integer> getIdUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
+    List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
+
+    List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

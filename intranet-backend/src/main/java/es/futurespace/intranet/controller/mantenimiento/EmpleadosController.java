@@ -1,7 +1,9 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.EmpleadosLoginDTO;
+import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -10,6 +12,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +21,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.sql.Date;
 import java.util.*;
 
@@ -52,10 +54,15 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/loggedIn",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getLoggedInEmployee() {
+    public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
         log.debug("REST request to get the logged in employee");
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        return Optional.ofNullable(empleado)
+        EmpleadosLoginDTO empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
+                empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
+                empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
+                empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesTotal(), empleado.getDiasSobreesfuerzo(),
+                empleado.isVacacionesPasadoNoCaducan());
+        return Optional.of(empleadoDTO)
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -125,6 +132,38 @@ public class EmpleadosController {
         try{
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
             return new ResponseEntity<>(empleado, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Método para obtener una lista de empleados buscados por sus ids Cia
+     * @param empleadosIds Lista de los idCiaEmpleado que se quieren buscar
+     * @return lista de empleados que tienen esos idCia y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/getEmpleadosByIdsCia",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdsCia(@RequestParam List<Integer> empleadosIds) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees with idCia:{}", userLoggedIn, RequestMethod.GET, empleadosIds);
+
+        try{
+            List<EmEmpleados> empleadosList = empleadosService.findEmpleadosByIdsCia(empleadosIds);
+            return new ResponseEntity<>(empleadosList, httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -230,6 +269,50 @@ public class EmpleadosController {
             log.info(LOG_INFO + " update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
             EmEmpleados result = empleadosService.updateEmployee(empleado, userUidCia, userLoggedIn);
+
+            return ResponseEntity.created(new URI("/api/empleado/update" + result.getIdCiaEmpleado()))
+                    .headers(HeaderUtil.createEntityUpdateAlert
+                            (EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                    .body(result);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Método para actualizar los datos de un empleado
+     * @param idCiaEmpleado id cia del empleado a actualizar
+     * @param idCiaManager id cia del nuevo manager del empleado
+     * @return devuelve el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @PostMapping(value = "/empleado/assignManager",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userUidCia == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            log.info(LOG_INFO + " update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
+
+            EmEmpleados result = empleadosService.updateIdCiaManagerEmployee(idCiaEmpleado, idCiaManager, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/api/empleado/update" + result.getIdCiaEmpleado()))
                     .headers(HeaderUtil.createEntityUpdateAlert
@@ -367,7 +450,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/managers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManagers(@RequestParam Boolean managersActive)
+    public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
             throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -379,7 +462,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
-            List<EmEmpleados> managers = empleadosService.getAllManager(managersActive);
+            List<EmpleadosDTO> managers = empleadosService.getAllManager(managersActive);
             return  new ResponseEntity<>(managers,httpStatus);
 
         }catch (IntranetException e) {
@@ -407,7 +490,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/empleadosManagerCanAssign",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmployeesManagerCanAssign(@RequestParam Integer idCiaManager)
+    public ResponseEntity<List<EmpleadoManagerSelectorDTO>> getEmployeesManagerCanAssign(@RequestParam Integer idCiaManager)
             throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -419,7 +502,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get employees that manager with idCia={} can assign", userLoggedIn, RequestMethod.GET, idCiaManager);
 
         try {
-            List<EmEmpleados> empleadosList = empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            List<EmpleadoManagerSelectorDTO> empleadosList = empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
             return  new ResponseEntity<>(empleadosList,httpStatus);
 
         } catch (IntranetException e) {
@@ -517,6 +600,129 @@ public class EmpleadosController {
     }
 
     /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idCiaManager idCia del manager
+     * @return devuelve una lista de empleados con el mismo idCiaManager
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleadosDeManager/employeeByManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)
+            throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees that manager with idCia={}", userLoggedIn, RequestMethod.GET, idCiaManager);
+
+        try {
+            List<EmEmpleados> empleadosList = empleadosService.getEmployeeByIdCiaManager(idCiaManager);
+            return  new ResponseEntity<>(empleadosList,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idManagersList una lista con los id de los managers
+     * @return devuelve una lista de empleados de los managers en la lista
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleadosDeManager/managersList",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByManagerList(@RequestParam List<Integer> idManagersList) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees that managers with idCia´s={}", userLoggedIn, RequestMethod.GET, idManagersList);
+
+        try {
+            List<EmEmpleados> empleadosList = empleadosService.getEmployeesByManagers(idManagersList);
+            return  new ResponseEntity<>(empleadosList,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idRTList una lista con los id de los responsable técnicos
+     * @return devuelve una lista de empleados de los managers en la lista
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleadosDeRT/RTList",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees that RT with idCia´s={}", userLoggedIn, RequestMethod.GET, idRTList);
+
+        try {
+            List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
+            return  new ResponseEntity<>(empleadosList,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
+     * Método para saber si el usuario tiene el rol de MANAGER
+     * @return un empleado
+     * */
+    @GetMapping(value = "/empleadosDeManager/managerUser",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getManagerUser() throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Manager User", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+    /**
      * POST/empleadosdeManager/exportarInforme
      * @param idsEmpleadosManager empleados de manager
      * @return excel con los datos de los empleados que queremos en función de los managers
@@ -558,4 +764,141 @@ public class EmpleadosController {
 
     }
 
+    ///////////////////////////////////////////////////Responsables////////////////////////////////////////////////////
+    /**
+     * GET : obtiene una lista con los RTs de los proyectos a los que tiene acceso el usuario
+     * @return devuelve una lista con todos los RTs
+     */
+    @GetMapping(value = "/empleados/getRtsFromProjectsByCurrentUser",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRtsFromProjectsForCurrentUser(
+            @Param("fromActiveProjects") boolean fromActiveProjects){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return ResponseEntity.ok().body(empleadosService.getRtsFromProjectsByCurrentUser(fromActiveProjects));
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET : obtiene una lista con los RCs de los proyectos a los que tiene acceso el usuario
+     * @return devuelve una lista con todos los RCs
+     */
+    @GetMapping(value = "/empleados/getRcsFromProjectsByCurrentUser",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getRcsFromProjectsForCurrentUser(
+            @Param("fromActiveProjects") boolean fromActiveProjects){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return ResponseEntity.ok().body(empleadosService.getRcsFromProjectsByCurrentUser(fromActiveProjects));
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    ///////////////////////////////////////////////////Selectores////////////////////////////////////////////////////
+
+    /**
+     * Método para obtener una lista de empleados asignados a los proyectos de los que se es validador
+     * @param idCiaValidador Id Cia del empleado validador
+     * @return lista de empleados y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/getEmpleadosByIdCiaValidador",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmpleadosDTO>> getEmpleadosByIdCiaValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees by idCiaValidador:{}", userLoggedIn, RequestMethod.GET, idCiaValidador);
+
+        try{
+            List<EmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaValidador(idCiaValidador);
+            return new ResponseEntity<>(empleadosList, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Método para obtener una lista de empleados asignados a los proyectos de los que se es responsable comercial
+     * @param idCiaRC Id Cia del empleado RC
+     * @return lista de empleados y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/getEmpleadosByIdCiaRC",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmpleadosDTO>> getEmpleadosByIdCiaRC(@RequestParam Integer idCiaRC) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employees by idCiaRC:{}", userLoggedIn, RequestMethod.GET, idCiaRC);
+
+        try{
+            List<EmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaRC(idCiaRC);
+            return new ResponseEntity<>(empleadosList, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 }

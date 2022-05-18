@@ -1,0 +1,322 @@
+<template>
+  <div>
+    <div class="mt-5 pl-5" v-if=this.pageTitle>
+      <h2>{{this.pageTitle}}</h2>
+    </div>
+    <v-form ref="form" lazy-validation>
+      <v-card class="ma-5 card-consultas" tile elevation="1">
+        <v-card-title>
+          <v-row>
+            <v-col cols="12" sm="8">
+              <v-row>
+                <v-col
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="selectedIds.join(', ')"
+                      :label="$t('lEmployees')"
+                      :disabled="empDisabled"
+                      type="text" clearable
+                      readonly
+                      append-icon="mdi-magnify"
+                      @click="openDialogEmpleados"
+                      @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
+                  >
+                  </v-text-field>
+                  <!-- Dialog de seleccion de empleado-->
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                      :empleadoSelected.sync="selectedEmpleados"
+                      :singleSelection="false"
+                      @cancel="dialogEmpleadoSelector = false;"
+                      @save="saveEmpleadoSelector"
+                      class="elevation-2"
+                  />
+                </v-col>
+                <!-- Campo de texto para buscar manager -->
+                <v-col
+                    v-show="isAdmin"
+                    cols="12"
+                    sm="6"
+                    md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      :value="managerSelectedIds"
+                      type="text" clearable
+                      append-icon="mdi-magnify"
+                      :label="$t('lManagers')"
+                      :disabled="manDisabled"
+                      @click="openDialogManager"
+                      @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                  >
+                  </v-text-field>
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                      :empleadoSelected.sync="managerSelected"
+                      :empleadosList.sync="managerList"
+                      :page-title="this.$t('tSelectManagers')"
+                      :singleSelection="false"
+                      :disabled="!selectedIds"
+                      @cancel="dialogManagerSelector = false;"
+                      @save="saveManagerSelector"
+                  >
+                  </empleado-selector>
+                </v-col>
+                <v-col class="pt-0">
+                  <v-checkbox v-model="checkboxValue" :label="$t('lEmployeesPastDaysVacation')"></v-checkbox>
+                </v-col>
+              </v-row>
+            </v-col>
+            <v-col>
+              <v-btn class=" ma-3" right @click="searchVacations" color="primary">{{$t('bSearch')}}</v-btn>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                      class=" ma-3"
+                      right
+                      @click="confirmExport"
+                      v-bind="attrs"
+                      v-on="on"
+                      color="primary"
+                  >{{$t('bExport')}}</v-btn>
+                </template>
+                <span>{{$t('ttExcelExport')}}</span>
+              </v-tooltip>
+            </v-col>
+          </v-row>
+        </v-card-title>
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  v-model="search"
+                  v-if="employeesSelected"
+                  :loading="loading"
+                  :loading-text="$t('lLoading')"
+                  outlined
+                  class="mr-6 text-field-class"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterCiaManagerCode')"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+            <v-data-table v-if="employeesSelected" :headers=headers :items=filteredEmpleados
+                :search="search" sort-by=key>
+              <!-- footer de la tabla-->
+              <template v-slot:[`footer.page-text`]="props">
+                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+              </template>
+            </v-data-table>
+        </v-card-text>
+      </v-card>
+    </v-form>
+  </div>
+</template>
+
+
+<script>
+import empleadoSelector from "@/components/EmpleadoSelector";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+
+export default {
+  name: "ConsultaVacacionesPasadas",
+
+  components: {
+    empleadoSelector,
+  },
+
+  data() {
+    return {
+      //Variables usuario logged
+      idCiaUsserLoggedIn: null,
+      usserLoggedIn: {},
+      rolesEmployee: {},
+      isAdmin: false,
+
+      // Variables para el selector de empleados
+      dialogEmpleadoSelector: false,
+      selectedEmpleados: [],
+      selectedIds: [],
+      empDisabled: false,
+
+      // Variables para el selector de Manager
+      dialogManagerSelector: false,
+      managerSelected: [],
+      managerSelectedIds: [],
+      managerList: [],
+      manDisabled: false,
+
+      // Array que guarda la información con los empleados y sus vacaciones
+      empleadosVacaciones: [],
+
+      // String para filtro de búsqueda
+      search: '',
+
+      // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
+      employeesSelected: false,
+
+      // Lista para la tabla
+      listaEmpleadosVacaciones: null,
+
+
+      // Valor del checkbox
+      checkboxValue: false,
+
+      // Propiedades para el pie de tabla
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+      },
+
+      // Modal para la carga de datos
+      loading: false,
+
+
+      // Headers tabla
+      headers: [
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '150', align: 'left'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '220', align: 'left'},
+        {text: this.$t('lManager'), value: 'manager', width: '220', align: 'left'},
+        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '60', align: 'center'},
+        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '60', align: 'center'},
+      ]
+    }
+  },
+
+  methods: {
+    getUserLogged(){
+    let user = JSON.parse(this.$store.getters.user)
+    this.usserLoggedIn = user
+    this.rolesEmployee = user.roles
+    this.idCiaUsserLoggedIn = user.idCiaEmpleado
+    console.log(this.idCiaUsserLoggedIn)
+    this.checkRolUser()
+    },
+
+    checkRolUser() {
+      for (let i in  this.rolesEmployee) {
+        if (this.rolesEmployee[i].idRol === 1) { //rol de admin
+          this.isAdmin = true
+        }
+      }
+
+    },
+
+    /**
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mete la lista en una variable y sus ids en otra
+     * @param empleados los empleados seleccionados
+     */
+    saveEmpleadoSelector(empleados){
+      this.selectedIds = []
+      this.selectedEmpleados = empleados
+      for(let emp of empleados) {
+        this.selectedIds.push(emp.idCiaEmpleado)
+      }
+      this.dialogEmpleadoSelector = false
+      this.manDisabled = empleados.length !== 0
+      this.checkboxValue = false
+    },
+
+    openDialogEmpleados(){
+      this.dialogEmpleadoSelector = true
+    },
+
+    /**
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mete la lista en una variable y sus ids en otra
+     * @param managers los empleados seleccionados
+     */
+    saveManagerSelector(managers){
+      this.managerSelectedIds = []
+      this.managerSelected = managers
+      for(let mng of managers) {
+        this.managerSelectedIds.push(mng.idCiaEmpleado)
+      }
+      this.dialogManagerSelector = false
+      this.empDisabled = managers.length !== 0;
+    },
+
+    getManagers() {
+      this.managerList = []
+      empleadosService.getAllManagers(true)
+          .then((response) => {
+            this.managerList = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    openDialogManager(){
+      this.getManagers()
+      this.dialogManagerSelector=true
+    },
+
+    searchVacations(){
+      this.loading = true
+      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
+          .then((response) => {
+            this.empleadosVacaciones = [];
+            this.empleadosVacaciones = response.data
+            if(this.empleadosVacaciones.length === 0){
+              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+            } else {
+              this.employeesSelected = true
+            }
+            this.loading = false
+          })
+    },
+
+    confirmExport(){
+      if(this.selectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }else{
+        this.exportConsulta()
+      }
+    },
+
+    exportConsulta(){
+      vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `ConsultaDiasVacacionesPasadas.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+          }).catch((error) => {
+        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+  },
+
+  mounted() {
+    this.getUserLogged()
+  },
+
+  computed: {
+    pageTitle() {
+      return this.$route.meta.title
+    },
+    filteredEmpleados(){
+      return this.empleadosVacaciones.filter((i) => {
+        return !this.checkboxValue || (i.diasVacacionesPasado !== 0);
+      })
+    },
+  },
+}
+</script>

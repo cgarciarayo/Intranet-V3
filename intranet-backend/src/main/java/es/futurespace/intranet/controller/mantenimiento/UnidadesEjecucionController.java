@@ -10,6 +10,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -69,6 +70,27 @@ public class UnidadesEjecucionController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /** método que devuelve la lista con todas las unidades de ejecucion **/
+    @GetMapping(value = "/lista/unidadesEjecucion",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws  IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            List<CtUnidadesEjecucion> unidades = unidadesEjecucionService.getAllUnits();
+            return new ResponseEntity<>(unidades,httpStatus);
+
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
     }
 
@@ -226,13 +248,13 @@ public class UnidadesEjecucionController {
      */
     @GetMapping(value = "/unidadesEjecucionPorEmpleado",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
+    public ResponseEntity<List<CtUnidadesEjecucion>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         log.info(LOG_INFO + " GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Integer> idsUnidadesEjecucion = unidadesEjecucionService.getIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
+            List<CtUnidadesEjecucion> idsUnidadesEjecucion = unidadesEjecucionService.getUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);
@@ -241,6 +263,42 @@ public class UnidadesEjecucionController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET : obtiene una lista con las unidades de ejecución de los proyectos a los que tiene acceso el usuario
+     * @return devuelve una lista con las unidades de ejecución
+     */
+    @GetMapping(value = "/unidadesEjecucionFromProjectsByCurrentUser",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtUnidadesEjecucion>> getEUFromProjectsForCurrentUser(
+            @Param("fromActiveProjects") boolean fromActiveProjects){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return ResponseEntity.ok().body(unidadesEjecucionService.getEUFromProjectsByCurrentUser(fromActiveProjects));
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

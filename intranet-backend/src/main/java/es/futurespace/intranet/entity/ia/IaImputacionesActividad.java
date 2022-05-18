@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.Objects;
 
+@Deprecated
 @Entity
 @Table(name = "IA_IMPUTACIONES_ACTIVIDAD")
 public class IaImputacionesActividad {

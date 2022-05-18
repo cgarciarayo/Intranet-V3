@@ -2,54 +2,58 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
-      hide-overlay
+      max-width="60%"
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
-    <div>
-      <v-card>
-        <div class="pt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              v-model="userTextFilter"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterClients')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card class="pa-5">
+        <v-card-title  v-if=this.pageTitle>
+          <h2>{{this.pageTitle}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-data-table
-              v-model="selectedClient"
-              :headers="headers"
-              :items="clientes"
-              :search="userTextFilter"
-              sort-by="idCliente"
-              item-key ="idCliente"
-              :footer-props="footerProps"
-              :options.sync="pageOptions"
-              :server-items-length="pageOptions.totalItems"
-              :loading="loading"
-              :single-select="true"
-              :loading-text="$t('lLoading')"
-              :no-reults="this.clientes.length===0"
-              :no-data-text="this.$t('tNoDataAvailable')"
-              show-select
-              class="elevation-1"
-              return-object
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
-        </v-container>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
+              <v-data-table
+                  v-model="selectedClient"
+                  :headers="headers"
+                  :items="clientes"
+                  :search="userTextFilter"
+                  sort-by="idCliente"
+                  item-key ="idCliente"
+                  :footer-props="footerProps"
+                  :options.sync="pageOptions"
+                  :server-items-length="pageOptions.totalItems"
+                  :loading="loading"
+                  :single-select="singleSelect"
+                  :loading-text="$t('lLoading')"
+                  :no-reults="this.clientes.length===0"
+                  :no-data-text="this.$t('tNoDataAvailable')"
+                  show-select
+                  class="elevation-1"
+                  return-object
+                  @update:page="this.getClientes"
+              >
+                <!-- footer de la tabla-->
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
+              </v-data-table>
+            </v-flex>
+          </v-layout>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -64,10 +68,8 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>
@@ -81,6 +83,10 @@ export default {
       default: false
     },
     clientSelected: null,
+    singleSelect:{
+      type: Boolean,
+      default: false,
+    }
 
   },
   data () {
@@ -134,7 +140,11 @@ export default {
       this.selectedClient = this.beforeSelectedCliente
     },
     save(){
-      this.$emit('save', this.selectedClient[0])
+      if (this.singleSelect){
+        this.$emit('save', this.selectedClient[0])
+      }else {
+        this.$emit('save', this.selectedClient)
+      }
       this.beforeSelectedCliente = this.selectedClient
     }
   },
@@ -145,22 +155,23 @@ export default {
   },
   watch:{
 
+    clientSelected: function(){
+      if(this.singleSelect) {
+        this.beforeSelectedCliente[0] = this.selectedClient[0] = this.clientSelected
+      }
+      else {
+        this.beforeSelectedCliente = this.selectedClient = this.clientSelected
+      }
+    },
+
     userTextFilter: {
       handler(){
         this.getClientes()
       },
     },
 
-    pageOptions: {
-      handler() {
-        this.getClientes()
-      },
-      deep: true,
-    }
   },
-
-  mounted () {
-    this.selectedClient = this.clientSelected
+  mounted() {
     this.getClientes()
   }
 }

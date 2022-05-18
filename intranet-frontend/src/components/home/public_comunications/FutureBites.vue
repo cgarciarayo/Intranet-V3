@@ -1,19 +1,17 @@
 <template>
-  <v-card class="my-6" elevation="4" tile :loading="this.futureBites.length === 0">
+  <v-card class="my-6 rounded-xl mr-4" elevation="4" tile :loading="this.futureBites.length === 0" color="background3">
     <v-row>
       <v-col>
-        <h1 class="pl-6 py-3">
-          <a style="text-decoration-line: initial;"
-             href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t1">Blog</span><span class="t2"> Future Bites</span></a>
-        </h1>
+        <h2 class="pl-6 py-3">
+          <span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureBites')}} </span>
+        </h2>
       </v-col>
       <v-spacer></v-spacer>
       <v-col class="text-right" id="explore">
         <h3 class="pa-6">
-          <a style="text-decoration-line: initial;"
+          <a :class="{link__dark: isDark, link__light: !isDark}" style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span :class="{link__dark: isDark, link__light: !isDark}" class="text-explora-mas"> {{ $t('tExploreMore')}} </span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
@@ -23,7 +21,7 @@
         <v-col class="col-lg-4 col-md-4" v-for="(key, index) in futureBites" :key="index">
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
-              <v-card id="card"
+              <v-card color="background2" id="card"
                       :href="key.link"
                       :elevation="hover ? 9 : 3"
                       max-width="auto"
@@ -40,8 +38,8 @@
                 </v-card-text>
                 <v-divider class="mx-3"></v-divider>
                 <div class="pa-2 text-center">
-                  <a> {{ key.author }} &bull;</a>
-                  <a> {{ key.date.split('-').reverse().join('-') }} </a>
+                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.author }} &bull;</a>
+                  <a :class="{link__dark: isDark, link__light: !isDark}"> {{ key.date.split('-').reverse().join('-') }} </a>
                 </div>
               </v-card>
             </v-col>
@@ -71,25 +69,15 @@ export default {
         .catch((error) => {
           console.log(error)
         })
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
   }
 }
 </script>
 
 <style scoped>
-#dot {
-  font-style: inherit;
-}
-a {
-  color: black;
-}
-#autor {
-  min-height: 64px;
-}
-#card-title {
-  min-height: 56px;
-}
-#card {
-  border-radius:5px;
-}
 
 </style>

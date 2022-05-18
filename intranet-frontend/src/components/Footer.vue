@@ -1,187 +1,134 @@
 <template>
-  <div>
-<!--    <v-footer id="social-networks" padless dark>-->
-<!--      <v-row>-->
-<!--        <div class="col">-->
-<!--          <v-row>-->
-<!--            <v-spacer></v-spacer>-->
-<!--            <h1>Síguenos en nuestras <strong>Redes Sociales</strong></h1>-->
-<!--            <v-spacer></v-spacer>-->
-<!--          </v-row>-->
-<!--          <v-row>-->
-<!--            <v-spacer></v-spacer>-->
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                class="icon"-->
-<!--                v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"-->
-<!--                :src="require('@/assets/Twitter.png')"-->
-<!--                style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
+    <v-footer padless color="barTool">
 
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"-->
-<!--                  :src="require('@/assets/Linkedin.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
+      <v-col cols="12" sm="12" class="mb-n3">
+        <v-row>
 
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"-->
-<!--                  :src="require('@/assets/Instagram.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
+          <!-- Columna logo future -->
+          <v-col cols="12" md="4" class="my-3 class-justify-center__data">
+            <v-row class="mx-5 imagen-logo__flex" >
+              <v-img v-if="!isDarkTheme" class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo.png')"
+                     :aspect-ratio="27/9" max-width="250px" >
+              </v-img>
+              <v-img v-else class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
+                     :aspect-ratio="27/9" max-width="250px">
+              </v-img>
+            </v-row>
+            <v-row class=" my-3 mx-7">
+              <h5 class="text-cuida" v-if="!isDarkTheme" style="color: #026FC1">Cuidamos de ti, caminamos contigo</h5>
+              <h5 class="text-cuida" v-else style="color: white">Cuidamos de ti, caminamos contigo</h5>
+            </v-row>
+            <v-row class="mx-7">
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon color="socialMediaIconColor">mdi-facebook</v-icon>
+              </v-col>
 
-<!--            <v-col cols="auto">-->
-<!--              <v-img-->
-<!--                  class="icon"-->
-<!--                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"-->
-<!--                  :src="require('@/assets/Youtube.png')"-->
-<!--                  style="width: 40px; height: 40px">-->
-<!--              </v-img>-->
-<!--            </v-col>-->
-<!--            <v-spacer></v-spacer>-->
-<!--          </v-row>-->
-<!--        </div>-->
-<!--      </v-row>-->
-<!--    </v-footer>-->
-    <v-footer padless>
-      <v-row id="ftr-future">
-        <div class="col pa-0">
-          <v-img
-              :src="require('@/assets/Footer_bombilla_FS.png')"
-              style="width: 230px; height: 130px; position: absolute">
-          </v-img>
-        </div>
-        <div class="col pt-5" align="center">
-          <v-img class="logo-future"
-                 :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
-                 style="width: 250px; height: 70px">
-          </v-img>
-        </div>
-        <div class="col  mt-5 mr-3">
-          <v-row class="mr-4">
-            <v-spacer></v-spacer>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="iso-csq-icon mt-2"
-                     :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="ens-icon"
-                     :src="require('@/assets/iso_&_csq_icons/ens.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="sello-pyme-icon"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
-              </v-img>
-            </v-col>
-            <v-col cols="auto">
-              <v-img class="ens-icon"
-                     :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
-              </v-img>
-            </v-col>
-          </v-row>
-        </div>
-      </v-row>
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
+              </v-col>
+
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
+              </v-col>
+
+              <v-col cols="auto" class="pa-3 pt-1">
+                <v-icon  color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
+              </v-col>
+            </v-row>
+          </v-col>
+
+          <!-- Columna info Madrid -->
+          <v-col cols="12" md="3" class="my-4  class-justify-center__data">
+            <v-row>
+              <v-icon color="iconColor">mdi-domain</v-icon>
+              <h4 class="px-3">Madrid</h4>
+            </v-row>
+            <v-row class="mt-5">
+              <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
+            </v-row>
+            <v-row class="my-0">
+              <p class="address">San Sebastián de los Reyes - Madrid.</p>
+            </v-row>
+            <v-row class="my-0">
+              <p class="address">28703</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-2">
+              <p class="address">+34 91 658 66 09</p>
+            </v-row>
+          </v-col>
+
+          <!-- Columna info Cuenca -->
+          <v-col cols="12" md="5" class=" my-4  class-justify-center__data">
+            <v-row>
+              <v-icon color="iconColor">mdi-domain</v-icon>
+              <h4 class="px-3">Cuenca</h4>
+            </v-row>
+            <v-row cols="12" sm="5" class="mt-5">
+              <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-0">
+              <p class="address">Cuenca.</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-0">
+              <p class="address">16004</p>
+            </v-row>
+            <v-row cols="12" sm="5" class="my-2">
+              <p class="address">+34 91 658 66 09</p>
+            </v-row>
+          </v-col>
+
+
+        </v-row>
+      </v-col>
+
+      <v-col cols="12" class="mt-n14">
+        <v-row>
+            <v-col cols="12"   class=" class-justify-center__certifications" style="display: flex; flex-direction: row; justify-content: flex-end">
+              <div >
+
+                <v-img class="iso-csq-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
+                </v-img>
+
+                <v-img class="ens-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/ens.png')">
+                </v-img>
+
+                <v-img class="ens-icon ml-2"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
+                </v-img>
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+                </v-img>
+
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
+                </v-img>
+
+                <v-img class="sello-pyme-icon ml-1"
+                       :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+                </v-img>
+              </div>
+          </v-col>
+        </v-row>
+      </v-col>
+
+      <v-col cols="12" sm="12">
+        <v-row style="display: flex; flex-direction: row; justify-content: space-between">
+          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: left ">
+            <v-text class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+          </v-col>
+          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: center ">
+            <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
+          </v-col>
+          <v-col cols="12" sm="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
+            <v-text class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text>
+          </v-col>
+        </v-row>
+        </v-col>
+
+
     </v-footer>
-    <v-footer padless dark>
-      <v-row id="ftr-intranet-version">
-        <v-col
-            id="copyright"
-          class="text-center ml-3 mr-3"
-          cols="auto">
-          Copyright © {{ new Date().getFullYear() }} — <strong>{{ $t('tIntranet') }}</strong>
-          {{this.version}}
-        </v-col>
-        <v-divider
-            id="divider"
-            vertical class="my-3"></v-divider>
-        <v-col
-            id="support"
-            class="text-center pl-6"
-            cols="auto">
-          Si tienes alguna incidencia, no dudes en
-          <a id="support-link" href="https://reporte.futurespace.es" target="_blank"><strong>reportárnosla</strong></a>
-        </v-col>
-        <v-spacer></v-spacer>
-        <div>
-          <v-row>
-            <v-col cols="auto" class="text-center pl-9 pr-1">
-              <h5>Síguenos en nuestras <strong>Redes Sociales</strong></h5>
-            </v-col>
-            <v-col cols="auto" class="pa-0 pt-1">
-              <v-img
-                  class="social-network-icon"
-                  v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"
-                  :src="require('@/assets/social_networks_icons/Twitter.png')">
-              </v-img>
-            </v-col>
-
-            <v-col cols="auto" class="pa-0 pt-1">
-              <v-img
-                  class="social-network-icon"
-                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"
-                  :src="require('@/assets/social_networks_icons/Linkedin.png')">
-              </v-img>
-            </v-col>
-
-            <v-col cols="auto" class="pa-0 pt-1">
-              <v-img
-                  class="social-network-icon"
-                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"
-                  :src="require('@/assets/social_networks_icons/Instagram.png')">
-              </v-img>
-            </v-col>
-
-            <v-col cols="auto" class="pa-0 pt-1">
-              <v-img
-                  class="social-network-icon"
-                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"
-                  :src="require('@/assets/social_networks_icons/Youtube.png')">
-              </v-img>
-            </v-col>
-          </v-row>
-        </div>
-        <v-spacer></v-spacer>
-
-        <v-col
-          class="text-center"
-          cols="auto"
-        >
-          <v-btn
-            class="mb-1 mr-2"
-            v-scroll="onScroll" small
-            v-show="fab"
-            fab
-            dark
-            fixed
-            bottom
-            right
-            color="primary"
-            @click="toTop">
-            <v-icon>keyboard_arrow_up</v-icon>
-          </v-btn>
-        </v-col>
-      </v-row>
-    </v-footer>
-  </div>
 </template>
 
 <script>
@@ -192,7 +139,6 @@ export default {
   data () {
     return {
       version: String,
-      fab: false
     }
   },
   created () {
@@ -203,25 +149,19 @@ export default {
       .catch(() => {
       })
   },
+  computed:{
+    isDarkTheme(){
+      return this.$vuetify.theme.dark
+    }
+  },
   methods: {
     goTo (link) {
-      window.open(link)
+      window.open(link,'_blank')
     },
-    onScroll (e) {
-      if (typeof window === 'undefined') return
-      const top = window.pageYOffset || e.target.scrollTop || 0
-      this.fab = top > 20
-    },
-    toTop () {
-      this.$vuetify.goTo(0)
-    }
   }
 }
 </script>
 <style scoped>
-/*#social-networks{*/
-/*  background: url("../assets/solcial-networks-background.jpg");*/
-/*}*/
 .social-network-icon :hover{
   cursor: pointer;
 }
@@ -246,28 +186,19 @@ export default {
 }
 .logo-future {
   align-items: center;
+  padding-left: 5px;
+  margin-left: 5px;
 }
-#ftr-future {
-  background-color: #001021;
-  min-height: 130px;
+.text-cuida{
+  font-weight: bold;
+  font-style: italic;
 }
-#ftr-intranet-version {
-  background-color: #00030F;
+.address{
+  font-size: 12px !important;
+  margin-bottom: 1px !important;
 }
-#copyright {
-  font-size: small;
-}
-#support {
-  font-size: small;
-}
-#support-link {
-  color: #FFFFFF;
-}
-#support-link:hover {
-  color: #18a0ff;
-}
-#divider {
-  background-color: #FFFFFF;
+.incidencias{
+  font-size: 14px !important;
 }
 
 </style>

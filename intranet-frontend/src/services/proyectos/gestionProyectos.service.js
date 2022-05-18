@@ -2,22 +2,195 @@ import { AXIOS } from '@/plugins/axios'
 
 export const gestionProyectosService = {
     retrieveProjects,
+    getAllActiveProjects,
+    getParentProjectsLimitedFromProjects,
+    exportProjects,
+    getProjectsIdsByIdRT,
+    getProjectsByIdRT,
+    getProjectsByIdRC,
+    getProjectsByIdsUE,
+    getProjectsByIdValidador,
+    getProjectsByIdManager,
+    getAllEmployeesIdsByProjects,
 }
 
 // executes the request to get all contacts
-function retrieveProjects (filterActive,search,pagination,rol,unidadesEjecucionElegidas,idsCliente) {
+function retrieveProjects (params) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/gestionProyectos/getProyectosPageable',
+        params: {
+            page:params.pagination.page,
+            size:params.pagination.itemsPerPage,
+            sort:params.pagination.sorting,
+            activos: params.activos,
+            unidadesEjecucion: params.unidadesEjecucion.toString(),
+            searchByCode: params.searchByCode,
+            searchByName: params.searchByName,
+            proyectosPadreSelectedIds:params.proyectosPadreSelectedIds.toString(),
+            filterStartDateDesde: params.filterStartDateDesde,
+            filterStartDateHasta: params.filterStartDateHasta,
+            filterEndDateDesde: params.filterEndDateDesde,
+            filterEndDateHasta: params.filterEndDateHasta,
+            estados: params.estados.toString(),
+            clientesSelectedIds: params.clientesSelectedIds.toString(),
+            rtsSelectedIds: params.rtsSelectedIds.toString(),
+            rcsSelectedIds: params.rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: params.filterWarrantyDateDesde,
+            filterWarrantyDateHasta: params.filterWarrantyDateHasta,
+            filterEquipoTrabajo: params.filterEquipoTrabajo,
+            filterOferta: params.filterOferta,
+            filterPedido: params.filterPedido,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
+// Get all active projects
+function getAllActiveProjects(){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getAllActiveProjects',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get parent proyects of active or all proyectos
+function getParentProjectsLimitedFromProjects(fromActiveProjects) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/parentProjectsLimitedFromProjects',
+        params:{
+            fromActiveProjects:fromActiveProjects,
+        },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportProjects (params) {
     return AXIOS({
         method: 'post',
-        url: '/api/gestionProyectos/getProyectosPageable',
-        params: {page:pagination.page,
-                 size:pagination.itemsPerPage,
-                 sort:pagination.sorting,
-                 activos: filterActive,
-                 userTextFilter:search,
-                 rol:rol,
-                idsCliente:idsCliente
+        url: '/api/gestionProyectos/exportProjects',
+        params: {
+            page:params.pagination.page,
+            size:params.pagination.itemsPerPage,
+            sort:params.pagination.sorting,
+            activos: params.activos,
+            unidadesEjecucion: params.unidadesEjecucion.toString(),
+            searchByCode: params.searchByCode,
+            searchByName: params.searchByName,
+            proyectosPadreSelectedIds:params.proyectosPadreSelectedIds.toString(),
+            filterStartDateDesde: params.filterStartDateDesde,
+            filterStartDateHasta: params.filterStartDateHasta,
+            filterEndDateDesde: params.filterEndDateDesde,
+            filterEndDateHasta: params.filterEndDateHasta,
+            estados: params.estados.toString(),
+            clientesSelectedIds: params.clientesSelectedIds.toString(),
+            rtsSelectedIds: params.rtsSelectedIds.toString(),
+            rcsSelectedIds: params.rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: params.filterWarrantyDateDesde,
+            filterWarrantyDateHasta: params.filterWarrantyDateHasta,
+            filterEquipoTrabajo: params.filterEquipoTrabajo,
+            filterOferta: params.filterOferta,
+            filterPedido: params.filterPedido,
         },
-        data: JSON.stringify(unidadesEjecucionElegidas),
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getProjectsIdsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getProjectsIdsByRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getProjectsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getAllProjectsByIdRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getProjectsByIdRC (idRC) {
+  return AXIOS({
+      method: 'get',
+      url: '/api/proyecto/getAllProjectsByIdRC',
+      params: { idCiaRC : idRC },
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+function getProjectsByIdsUE (idsUE) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/proyecto/getAllProjectsByIdsUE',
+    params: {
+      idsUE : idsUE.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getProjectsByIdValidador (idValidador) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/proyecto/getAllProjectsByIdValidador',
+    params: {
+      idCiaValidador : idValidador.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getProjectsByIdManager (idCiaManager) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/proyecto/getAllProjectsByIdManager',
+    params: {
+      idCiaManager : idCiaManager.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getAllEmployeesIdsByProjects (projectsIds) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getAllEmployeesIdsByProjects',
+        params: { projectsIds : projectsIds },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

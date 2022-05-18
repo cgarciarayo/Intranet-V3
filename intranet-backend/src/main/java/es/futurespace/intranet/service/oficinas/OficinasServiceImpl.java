@@ -39,4 +39,16 @@ public class OficinasServiceImpl implements OficinasService {
         }
         return listOficinas;
     }
+
+    @Override
+    public CtOficinas getOfficeById(Integer idOficina) {
+        CtOficinas office;
+        try{
+            office = oficinasRepository.findOfficeById(idOficina);
+        } catch (Exception e) {
+            log.error ("Error getting list of offices", e);
+            throw e;
+        }
+        return office;
+    }
 }

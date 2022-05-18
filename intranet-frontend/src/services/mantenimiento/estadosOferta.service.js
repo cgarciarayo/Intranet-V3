@@ -4,7 +4,8 @@ export const estadosOfertaService = {
     getAllEstadosOferta,
     createEstadoOferta,
     dischargeEstadoOferta,
-    updateEstadoOferta
+    updateEstadoOferta,
+    getEstadoOfertaByName
 }
 
 // executes the request to get all items
@@ -57,3 +58,15 @@ function updateEstadoOferta (estadoOferta) {
         }
     })
 }
+function getEstadoOfertaByName (nombreOferta) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/estadoOferta/nombre',
+        params:{nombreOferta : nombreOferta},
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+

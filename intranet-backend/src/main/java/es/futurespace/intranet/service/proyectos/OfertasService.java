@@ -1,11 +1,14 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -26,13 +29,19 @@ public interface OfertasService {
     ResponseEntity<PrOfertas> crearOfertas(List<PrOfertas> listaOfertas, PanelProyectoDTO proyectoDTO, String userLoggedIn) throws Exception;
 
     // Método que da de baja ofertas en base de datos
-    ResponseEntity<Integer> bajaOfertas(List<Integer> listaIdOfertas, String userLoggedIn) throws Exception;
+    Integer bajaOferta(Integer idOfertas, Date fechaBaja, String userLoggedIn) throws Exception;
+
+    //Método para dar de alta ofertas
+    List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
+
+    // Método que actualiza ofertas
+    PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
 
     // Método para actualizar ofertas
     ResponseEntity<Void> editarOfertas(List<PrOfertas> listaOfertas, String userLoggedIn) throws Exception;
 
     // Método que devuelve el path adaptado a la oferta
-    String parseUrl(PrOfertas oferta, PanelProyectoDTO proyectoDTO);
+    String parseUrl(PrOfertas oferta);
 
     PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
@@ -41,5 +50,7 @@ public interface OfertasService {
     PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
     PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException;
+
+//    ResponseEntity<PrOfertas> actualizarFechaBajaOfertaPorIdOferta(Integer idOferta, Date fechaBaja, String userLoggedIn);
 
 }

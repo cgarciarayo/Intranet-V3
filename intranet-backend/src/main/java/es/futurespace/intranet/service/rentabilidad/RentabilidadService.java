@@ -1,18 +1,30 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.Mail;
-import org.springframework.boot.autoconfigure.context.LifecycleAutoConfiguration;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
+
 public interface RentabilidadService {
+
+    void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException;
+
+    void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
+                                                                 Double rentabilidadInicial,
+                                                                 Double rentabilidadMinimaObjetivo) throws IntranetException;
+
+    BigDecimal ingresosMenosGastos(Integer idProyecto);
+
+    void getProyectosHijosToUpdateProyectoPadre();
+
+
+
 
     /////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////
 //    BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException;
@@ -26,36 +38,36 @@ public interface RentabilidadService {
 //    BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException;
 
 //    BigDecimal updateRentMinObjetivo(Integer idProyecto, BigDecimal rentMinObjetivo, String userLoggedIn) throws IntranetException;
-
-    RtEstadosRentabilidad getEstadosRentabilidadProyecto(Integer idProyecto, String userLoggedIn) throws IntranetException;
-
-    List<Object> getValorOfertaDisponiblePadre(Integer idProyecto) throws IntranetException;
-
-    List<Mail> rentabilidadActualFinalPadre(PanelProyectoDTO proyectoDTO) throws IntranetException;
-
-    List<Mail> saveEstadosRentabilidad(Integer idProyecto, RtEstadosRentabilidad estadosRentabilidad, Boolean cambioEstado, String userLoggedIn) throws IntranetException;
-
-    ////////////////////////////////////////////////EJECUION//////////////////////////////////////////////////////
-
-    List<RtEjecuciones> getEjecuciones(Integer idProyecto, String userLoggedIn) throws IntranetException;
-
-    List<Object[]> periodoFechaFinAmpliada(String fInicio, String fFin);
-
-    List<Object[]> getPeriodoEjecucion(Integer idP);
-
-    List<BigDecimal> getCosteHora(Integer idP);
-
-    void saveRtEjecuciones(List<RtEjecuciones> ejecuciones, Integer idProyecto) throws  IntranetException;
-
-    RtEjecuciones updateDatosEjecucion(Integer idProyecto,  List<RtEjecuciones> datosEjecucion, String userLoggedIn) throws IntranetException;
-
-    void updateGradoAvance(Integer idProyecto, Boolean esPrimerViernes, Date mes) throws IntranetException;
-
-    void deleteRtEjecuciones(List<RtEjecuciones> ejecucionesFront, List<RtEjecuciones> ejecucionesBDD, Integer idPRoyecto) throws IntranetException;
-
-    BigDecimal ingresosMenosGastos(Integer idP);
-
-    void deleteRentabilidad(Integer idProyecto);
+//
+//    RtEstadosRentabilidad getEstadosRentabilidadProyecto(Integer idProyecto, String userLoggedIn) throws IntranetException;
+//
+//    List<Object> getValorOfertaDisponiblePadre(Integer idProyecto) throws IntranetException;
+//
+//    List<Mail> rentabilidadActualFinalPadre(PanelProyectoDTO proyectoDTO) throws IntranetException;
+//
+//    List<Mail> saveEstadosRentabilidad(Integer idProyecto, RtEstadosRentabilidad estadosRentabilidad, Boolean cambioEstado, String userLoggedIn) throws IntranetException;
+//
+//    ////////////////////////////////////////////////EJECUION//////////////////////////////////////////////////////
+//
+//    List<RtEjecuciones> getEjecuciones(Integer idProyecto, String userLoggedIn) throws IntranetException;
+//
+//    List<Object[]> periodoFechaFinAmpliada(String fInicio, String fFin);
+//
+//    List<Object[]> getPeriodoEjecucion(Integer idP);
+//
+//    List<BigDecimal> getCosteHora(Integer idP);
+//
+//    void saveRtEjecuciones(List<RtEjecuciones> ejecuciones, Integer idProyecto) throws  IntranetException;
+//
+//    RtEjecuciones updateDatosEjecucion(Integer idProyecto,  List<RtEjecuciones> datosEjecucion, String userLoggedIn) throws IntranetException;
+//
+//    void updateGradoAvance(Integer idProyecto, Boolean esPrimerViernes, Date mes) throws IntranetException;
+//
+//    void deleteRtEjecuciones(List<RtEjecuciones> ejecucionesFront, List<RtEjecuciones> ejecucionesBDD, Integer idPRoyecto) throws IntranetException;
+//
+//    BigDecimal ingresosMenosGastos(Integer idP);
+//
+//    void deleteRentabilidad(Integer idProyecto);
 
 ///////////////////////////////////////////////////CONSULTA RENTABILIDAD/////////////////////////////////
 //
@@ -78,17 +90,17 @@ public interface RentabilidadService {
 //                                                         List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos);
 //
 //    Boolean projectWithAnalysts(Integer idP);
-
-    /**
-     * Metodo para calcular la rentabilidad de los proyectos padre en funcion del los hijos
-     */
-    void getProyectosHijosToUpdateProyectoPadre();
-
-    //////////////////////////////////////////////VALIDACIONES/////////////////////////////////////////
-
-    void validarEjecuacioRentabilidad(List<RtEjecuciones> tablaEjecucion, PrProyectos proyecto, String trid) throws IntranetException;
-
-    void validarEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad, PrProyectos proyecto, String trid) throws IntranetException;
+//
+//    /**
+//     * Metodo para calcular la rentabilidad de los proyectos padre en funcion del los hijos
+//     */
+//    void getProyectosHijosToUpdateProyectoPadre();
+//
+//    //////////////////////////////////////////////VALIDACIONES/////////////////////////////////////////
+//
+//    void validarEjecuacioRentabilidad(List<RtEjecuciones> tablaEjecucion, PrProyectos proyecto, String trid) throws IntranetException;
+//
+//    void validarEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad, PrProyectos proyecto, String trid) throws IntranetException;
 
 //    void validarOfertaRentabilidad (List<RtEjecuciones> tablaOferta, RtEstadosRentabilidad estadosRentabilidad, PrProyectos proyecto, String trid) throws IntranetException;
 

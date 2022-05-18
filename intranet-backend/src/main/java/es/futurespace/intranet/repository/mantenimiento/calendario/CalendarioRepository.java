@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
-
 import java.sql.Date;
 import java.util.List;
 
@@ -26,7 +25,24 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
             "SET ca.idTipoDia = :idTipoDia, ca.idTipoJornada = :idTipoJornada, ca.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE ca.fechaCalendario = :fechaCalendario")
     void updateByDate(@Param("fechaCalendario") Date fechaCalendario,
-                               @Param("idTipoDia") Integer idTipoDia,
-                               @Param("idTipoJornada") Integer idTipoJornada,
-                               @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                      @Param("idTipoDia") Integer idTipoDia,
+                      @Param("idTipoJornada") Integer idTipoJornada,
+                      @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Query("SELECT ca FROM CaCalendarios ca WHERE ca.idTipoDia IS NOT NULL AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
+    CaCalendarios findFestiveDateBetweenDates(@Param("fechaInicio") java.sql.Date fechaInicio,
+                                              @Param("fechaFin") java.sql.Date fechaFin);
+
+    @Query("SELECT ca.tipoJornada.horas FROM CaCalendarios ca WHERE (ca.fechaCalendario between :fechaInicio and :fechaFin)")
+    List<Float> findWorkingHoursBetweenDates(@Param("fechaInicio") java.sql.Date fechaInicio,
+                                             @Param("fechaFin") java.sql.Date fechaFin);
+
+    /**
+     * Este método devuelve los calendarios de una oficina dentro de un rango de fechas
+     **/
+    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
+            "ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin")
+    List<CaCalendarios> getCalendarsByOfficeAndPeriod(@Param("idOficina") Integer idOficina, @Param("fechaInicio") Date fechaInicio,
+                                                      @Param("fechaFin") Date fechaFin);
+
 }

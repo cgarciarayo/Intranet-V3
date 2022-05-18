@@ -1,56 +1,69 @@
 package es.futurespace.intranet.dto.ia;
 
 import java.util.List;
+import java.util.Objects;
 
 public class ImputacionesMesDTO {
 
-    private Integer idMes;
+    private String month;
 
-    private String nombre;
+    private Integer year;
 
-    private Integer idCiaEmpleado;
+    private List<ImputacionesEstadoYTotalDTO> imputaciones;
 
-    private List<ImputacionesSemanalesDTO> imputacionesMes;
-
-    public Integer getIdMes() {
-        return idMes;
+    public ImputacionesMesDTO() {
     }
 
-    public void setIdMes(Integer idMes) {
-        this.idMes = idMes;
+    public ImputacionesMesDTO(String month, Integer year, List<ImputacionesEstadoYTotalDTO> imputaciones) {
+        this.month = month;
+        this.year = year;
+        this.imputaciones = imputaciones;
     }
 
-    public String getNombre() {
-        return nombre;
+    public String getMonth() {
+        return month;
     }
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
+    public void setMonth(String month) {
+        this.month = month;
     }
 
-    public Integer getIdCiaEmpleado() {
-        return idCiaEmpleado;
+    public Integer getYear() {
+        return year;
     }
 
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
+    public void setYear(Integer year) {
+        this.year = year;
     }
 
-    public List<ImputacionesSemanalesDTO> getImputacionesMes() {
-        return imputacionesMes;
+    public List<ImputacionesEstadoYTotalDTO> getImputaciones() {
+        return imputaciones;
     }
 
-    public void setImputacionesMes(List<ImputacionesSemanalesDTO> imputacionesMes) {
-        this.imputacionesMes = imputacionesMes;
+    public void setImputaciones(List<ImputacionesEstadoYTotalDTO> imputaciones) {
+        this.imputaciones = imputaciones;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ImputacionesMesDTO that = (ImputacionesMesDTO) o;
+        return Objects.equals(getMonth(), that.getMonth()) && Objects.equals(getYear(), that.getYear()) && Objects.equals(getImputaciones(), that.getImputaciones());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getMonth(), getYear(), getImputaciones());
     }
 
     @Override
     public String toString() {
         return "ImputacionesMesDTO{" +
-                "idMes=" + idMes +
-                ", nombre='" + nombre + '\'' +
-                ", idCiaEmpleado='" + idCiaEmpleado + '\'' +
-                ", imputacioneMes=" + imputacionesMes +
+                "month='" + month + '\'' +
+                ", year='" + year + '\'' +
+                ", imputaciones=" + imputaciones +
                 '}';
     }
+
 }

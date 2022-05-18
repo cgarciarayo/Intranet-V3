@@ -4,6 +4,11 @@ export const clientesService = {
     getClientsPageable,
     createCliente,
     updateCliente,
+    getClientesLimited,
+    getClientesLimitedFromProjectsByUser,
+    getClientesByIdProjects,
+    getClientesByRT,
+    getClientesByRC,
 }
 
 function getClientsPageable ( userTextFilter,pageOptions) {
@@ -22,6 +27,65 @@ function getClientsPageable ( userTextFilter,pageOptions) {
     })
 }
 
+//Get all clients in a ClienteLimitedDTO with id, name, cif and country
+function getClientesLimited() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesLimited',
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get all clients in a ClienteLimitedDTO with id, name, cif and country
+function getClientesByIdProjects(idProjects) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesByIdProjects',
+        params:{ idProjects : idProjects.toString()},
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get all clients in a ClienteLimitedDTO with id, name, cif and country
+function getClientesByRT() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesByRT',
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get all clients in a ClienteLimitedDTO with id, name, cif and country
+function getClientesByRC() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesByRC',
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
+//Get clients from project where user participates
+function getClientesLimitedFromProjectsByUser(fromActiveProjects) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesLimitedFromProjectsByUser',
+        params:{
+            fromActiveProjects:fromActiveProjects,
+        },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 
 function createCliente (cliente) {
     return AXIOS({

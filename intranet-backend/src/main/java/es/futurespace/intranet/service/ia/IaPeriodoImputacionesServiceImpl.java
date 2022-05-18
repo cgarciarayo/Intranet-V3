@@ -1,0 +1,388 @@
+package es.futurespace.intranet.service.ia;
+
+import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
+import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
+import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import javafx.util.Pair;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.sql.Date;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+
+@Service
+public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesService {
+
+    private static final Logger log = LogManager.getLogger(IaPeriodoImputacionesServiceImpl.class);
+    private static final Logger errorLog = FsLogManager.getErrorLog();
+    private static final Integer PENDIENTE = 1;
+    private static final Integer VALIDADA = 3;
+    private static final Integer RECHAZADA = 4;
+    private static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
+
+
+    private final IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository;
+
+    private final PeriodoImputacionesRepository periodoImputacionesRepository;
+
+    private final EmpleadosRepository empleadosRepository;
+
+    private final IaImputacionesHorasRepository imputacionesHorasRepository;
+
+    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+
+    private final ProyectoRepository proyectosRepository;
+
+    @Autowired
+    public IaPeriodoImputacionesServiceImpl(IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository,
+                                            PeriodoImputacionesRepository periodoImputacionesRepository, EmpleadosRepository empleadosRepository,
+                                            IaImputacionesHorasRepository imputacionesHorasRepository, ImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            ProyectoRepository proyectosRepository) {
+        this.iaPeriodoImputacionesRepository = iaPeriodoImputacionesRepository;
+        this.periodoImputacionesRepository = periodoImputacionesRepository;
+        this.empleadosRepository = empleadosRepository;
+        this.imputacionesHorasRepository = imputacionesHorasRepository;
+        this.imputacionesProyectosRepository = imputacionesProyectosRepository;
+        this.proyectosRepository = proyectosRepository;
+    }
+
+
+
+
+    private List<IaPeriodoImputaciones> ias;
+
+    @Override
+    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            List<IAsPasadasDTO> list;
+
+            if (estadosIAs.isEmpty()) {
+                ias = iaPeriodoImputacionesRepository.getIAsEmployeeBetween(idCiaEmpleado, fechaInicio, fechaFin);
+                list = this.builderIAPasadaDTO(ias);
+            } else {
+                ias = iaPeriodoImputacionesRepository.getIAsEmployeeDateState(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
+                list = this.builderIAPasadaDTO(ias);
+            }
+
+            return list;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    @Override
+    public List<IaPeriodoImputaciones> getAll() {
+        return iaPeriodoImputacionesRepository.findAll();
+    }
+
+    @Override
+    public List<IaPeriodoImputaciones> getDataWithOutDates(Integer idCiaEmpleado, List<Integer> estadosIAs) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (estadosIAs.isEmpty()) {
+                ias = iaPeriodoImputacionesRepository.findAllIasEmployee(idCiaEmpleado);
+            } else {
+                ias = iaPeriodoImputacionesRepository.getDataWithOutDates(idCiaEmpleado, estadosIAs);
+            }
+
+            return ias;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            if (idEstadoImputacion == null || idEstadoImputacion.get(0) == 7) {
+                ias = periodoImputacionesRepository.getAllIaPeriodoImputacionesFromAdmin(fechaInicio, fechaFin);
+            } else {
+                ias = periodoImputacionesRepository.getAllIaPeriodoImputacionesEstadosFromAdmin(fechaInicio, fechaFin, idEstadoImputacion.get(0));
+            }
+
+            //Lista sobre la que se iran añadiendo los objetos del DTO que se retornará
+            List<ImputacionesProyectoDTO> imputacionesSemanalesDTOList = new ArrayList<>();
+
+            //Bucle para recorrer la lista obtenida de IA periodo imputaciones
+            for (IaPeriodoImputaciones ia : ias) {
+                //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
+                ImputacionesProyectoDTO imputacionesProyectoDTO = new ImputacionesProyectoDTO();
+
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado());
+
+
+                if (ia.getIdEstadoImputacion() == null) {
+                    imputacionesProyectoDTO.setIdEstadoImputacion(6);
+                } else {
+                    imputacionesProyectoDTO.setIdEstadoImputacion(ia.getIdEstadoImputacion());
+                }
+
+
+                //Objeto EmpleadoDTO que generare a raíz de un empleado, para insertarlo en ImputacionPryectosDTO
+                EmpleadosIaDTO empleadosIaDTO = new EmpleadosIaDTO();
+                empleadosIaDTO.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                empleadosIaDTO.setNombre(empleado.getNombre());
+                empleadosIaDTO.setPrimerApellido(empleado.getPrimerApellido());
+                empleadosIaDTO.setSegundoApellido(empleado.getSegundoApellido());
+
+                List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ia.getIdPeriodoImputacion());
+                List<Float> arrayList = new ArrayList<>();
+                for (IaImputacionesProyectos imputacionesProyecto : imputacionesProyectos) {
+                    List<Float> horasProyecto = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
+                    arrayList.addAll(horasProyecto);
+                }
+
+                List<Pair<Float, Integer>> horasImputadas = new ArrayList<>();
+
+                for (Float ih : arrayList) {
+                    horasImputadas.add(new Pair(ih, 0));
+                }
+
+                empleadosIaDTO.setHorasImputadas(horasImputadas);
+
+                imputacionesProyectoDTO.setEmpleados(empleadosIaDTO);
+                imputacionesSemanalesDTOList.add(imputacionesProyectoDTO);
+            }
+
+            return imputacionesSemanalesDTOList;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
+     *
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin    fecha de fin de la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesPendientesValidacion(Date fechaInicio, Date fechaFin) throws IntranetException {
+
+        this.checkRTPermissions();
+
+        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
+        List<String> nombreRoles = new ArrayList<>();
+
+        for (CtRoles rol : roles) {
+            String nombreRol = rol.getNombre();
+            nombreRoles.add(nombreRol);
+        }
+
+//      Definir constantes para los estados de las imputaciones
+        List<Integer> idProyectosRT = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+        List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, 1, idProyectosRT);
+        List<Integer> idImputacionesProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectosRT, 1);
+
+//      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
+        if (nombreRoles.contains("ROLE_MANAGER")){
+
+            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, 1, 0, idEmpleadosManager);
+            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), 1);
+
+            idImputacionesProyectos.addAll(idImputacionesProyectosManager);
+            idProyectosRT.add(0);
+
+        }
+
+
+        Map<Integer, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
+        Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> result = new TreeMap<>();
+
+//      Selecciono los proyectos de los que soy RT y que aparecen en el periodo de imputación
+
+        List<Integer> idProyectosPeriodo = imputacionesProyectosRepository.getIdProyectosImputadosByIdProyecto(idProyectosRT, idImputacionesProyectos);
+
+        for (Integer idProyecto : idProyectosPeriodo) {
+            mapIdEmpleadoImputaciones = new TreeMap<>();
+            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(idProyecto, idImputacionesProyectos);
+
+            for (Integer idEmpleado : idEmpleadosProyecto) {
+
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
+
+                for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
+
+                    ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
+                    ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
+
+                    validacionProyecto.setPeriodoImputacion(validacionPeriodo);
+
+                    validacionHoras.setImputacionProyecto(validacionProyecto);
+                }
+
+                mapIdEmpleadoImputaciones.put(idEmpleado, iaHorasEmpleado);
+            }
+            result.put(idProyecto, mapIdEmpleadoImputaciones);
+        }
+
+        return result;
+    }
+
+    /**
+     * Método para actualizar el estado de las imputaciones a validadas
+     *
+     * @param idImputacionProyecto id de la imputación a un proyecto determinado
+     */
+    @Override
+    public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            Integer numeroRegistros;
+            if (idImputacionProyecto != null) {
+                if (estado) {
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, VALIDADA, null);
+                    checkPeriodValidations(imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto));
+                } else {
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA, comentario);
+                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, PENDIENTE);
+                    log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
+                }
+                log.info("Número de registros actualizados: {} ", numeroRegistros);
+            }
+//           Heemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
+//            en el caso de que todas esten validadas, ese periodo se valide automáticamente o que si se
+//            rechaza el resto de imputaciones de ese periodo vuelvan a pendientes de validar
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     *
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** Método para construir del DTO IAs Pasadas
+     * @param ias un lista de los periodos de imputaciones
+     * @return una lista de DTOs
+     * **/
+    private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias){
+
+        return ias.stream().map(p -> new IAsPasadasDTO( p.getIdCiaEmpleado(),p.getFechaInicio(),
+                                                        p.getFechaFin(), p.getIdEstadoImputacion(),
+                                                        p.getEstadoImputacion().getNombre())).collect(Collectors.toList());
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de manager
+     *
+     * @throws IntranetException cuando no tiene permisos de manager
+     */
+    private void checkManagerPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error(WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
+     *
+     * @throws IntranetException cuando no tiene permisos ni de Jefe Proyecto ni de administrador
+     */
+    private void checkRTPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+
+    /**
+     * Método para actualizar e estado de un periodo de validación
+     *
+     */
+    private void checkPeriodValidations(Integer idPeriodo) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            boolean todosOK = true;
+            List<Integer> estados = imputacionesProyectosRepository.getEstadosImputacionesByIdPeriodo(idPeriodo);
+            for (Integer id : estados){
+                if (!Objects.equals(id, VALIDADA)) {
+                    todosOK = false;
+                    break;
+                }
+            }
+            if (todosOK) {
+                periodoImputacionesRepository.validatePeriodoById(idPeriodo, VALIDADA);
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+}

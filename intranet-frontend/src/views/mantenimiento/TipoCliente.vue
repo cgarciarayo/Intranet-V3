@@ -1,125 +1,68 @@
 <template>
  <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
-    </div>
-  <div class="ma-5" >
-      <v-card tile elevation="4">
-    <!-- Card con el filtro de búsqueda y el botón de alta -->
-    <v-card-title>
-      <v-text-field
-        v-model="search"
-        class="mr-6"
-        append-icon="mdi-magnify"
-        :label="$t('lFilter')"
-        single-line
-        hide-details
-      ></v-text-field>
-      <v-checkbox
-            v-model="filtroActivo"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="getAllTipoCliente"
-          ></v-checkbox>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-        <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="addItem()"
-        >{{ $t('bAdd') }}
-        </v-btn>
-    </v-card-title>
+   <v-card elevation="0" color="background3" class="rounded-xl">
+     <v-row class=" px-10">
+       <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+     </v-row>
+     <v-row class="mb-5 px-10" justify="center">
+       <v-text-field v-model="search" outlined
+                     class="text-field-class mr-6" append-icon="mdi-magnify"
+                     :label="$t('lFilter')">
+       </v-text-field>
+       <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="getAllTipoCliente">
+       </v-checkbox>
+       <v-spacer></v-spacer>
+       <v-spacer></v-spacer>
+       <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
+     </v-row>
+   </v-card>
+   <v-dialog v-model="dialogSave" persistent max-width="500px">
+     <v-form ref="form">
+       <v-card tile>
+         <v-card-title>
+           <h3>{{ itemDialogTitle }}</h3></v-card-title>
+         <v-card-text>
+           <v-container>
+             <v-row justify="space-between">
+               <v-text-field
+                   outlined
+                   class="text-field-class mr-6"
+                   v-model.trim="editedItem.nombre"
+                   :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
+                   :placeholder="$t('lRequiredPlaceholder')"
+                   :label="$t('lName')"
+               ></v-text-field>
+             </v-row>
+           </v-container>
+         </v-card-text>
 
-    <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-    <v-data-table
-      :headers="headers"
-      :items="elements"
-      :search="search"
-      :loading="this.elements.length === 0"
-      :loading-text="$t('lLoading')"
-      sort-by="nombre"
-      :footer-props="footerProps"
-    >
-      <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-      <template v-slot:top>
-          <v-dialog v-model="dialogSave" persistent max-width="500px">
-            <v-form ref="form">
-              <v-card tile>
-                <v-card-title>
-                  <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                <v-card-text>
-                  <v-container>
-                  <v-row justify="space-between">
-                        <v-text-field
-                          v-model.trim="editedItem.nombre"
-                          :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :label="$t('lName')"
-                        ></v-text-field>
-                  </v-row>
-                  </v-container>
-                </v-card-text>
-
-                <v-card-actions>
-                  <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  <v-spacer></v-spacer>
-                </v-card-actions>
-              </v-card>
-            </v-form>
-          </v-dialog>
-      </template>
-
-      <!-- Personalización de columna de acciones con los botones de edición y baja -->
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'primary'"
-              :disabled="!!item.fechaBaja"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="editItem(item)"
-            >
-              mdi-pencil
-            </v-icon>
-          </template>
-          <span>{{ $t('ttEdit') }}</span>
-        </v-tooltip>
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'error'"
-              :disabled="!!item.fechaBaja"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="deleteItem(item)"
-            >
-              mdi-delete
-            </v-icon>
-          </template>
-          <span>{{ $t('ttDeactivate') }}</span>
-        </v-tooltip>
-      </template>
-      <template v-slot:[`footer.page-text`]="props">
-        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-      </template>
-    </v-data-table>
-  </v-card>
+         <v-card-actions>
+           <v-row class="mr-2 mb-3 justify-end">
+             <v-col cols="auto">
+               <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+             </v-col>
+             <v-col cols="auto">
+               <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+             </v-col>
+           </v-row>
+         </v-card-actions>
+       </v-card>
+     </v-form>
+   </v-dialog>
+   <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                     :call-delete="deleteItem" :search="search"></componente-tabla>
   </div>
- </div>
 </template>
 
 <script>
 import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.service'
 import validations from '@/mixins/validations'
+import componenteTabla from "@/components/ComponenteTabla"
 
 export default {
+  components:{
+    componenteTabla,
+  },
   data () {
     return {
       filtroActivo: true,
@@ -174,8 +117,8 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
+        title: this.$t('tDeactivateItem'),
+        text: this.$t('lDeactivateItem'),
         icon: 'question',
         showCancelButton: true,
         cancelButtonText: this.$t('bCancel').toUpperCase(),
@@ -300,46 +243,6 @@ tbody tr:nth-of-type(odd) {
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
    font-size: 18px !important;
-}
-
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
 }
 
 :focus {

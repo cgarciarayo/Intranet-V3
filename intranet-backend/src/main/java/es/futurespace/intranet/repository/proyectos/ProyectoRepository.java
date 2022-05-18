@@ -1,6 +1,10 @@
 package es.futurespace.intranet.repository.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -31,6 +35,77 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT NEW PrProyectos(p.idProyecto, p.nombre, p.idCiaRT) FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findProyectoInfoIAById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
+    List<PrProyectos> findProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idCiaRC= :idCiaRC")
+    List<PrProyectos> findProjectByRC(@Param("idCiaRC") Integer idCiaRC);
+
+    @Query(value="SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRC= :idCiaRC")
+    List<Integer> findIdsProyectoByRC(@Param("idCiaRC") Integer idCiaRC);
+
+    @Query(value="SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
+    List<Integer> findIdsProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN (:idsUE)")
+    List<PrProyectos> findProyectoByUE(@Param("idsUE") List<Integer> idsUE);
+
+    @Query(value="SELECT p.idCiaRT FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
+    Integer findIdCiaRTByidProyecto(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Método para obtener los proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<PrProyectos> findProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los proyectos de los empleados que se es Manager
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)")
+    List<PrProyectos> findProyectosByManager(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los ids de proyectos de los que un empleado es validador
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)")
+    List<Integer> findIdsProyectosByValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Método para obtener los Responsables Técnicos de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables tecnicos
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableTecnico.idCiaEmpleado, p.responsableTecnico.nombre, " +
+            "p.responsableTecnico.primerApellido, p.responsableTecnico.segundoApellido, p.responsableTecnico.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRTsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
+
+    /**
+     * Método para obtener los Responsables Comerciales de los proyectos identificados por su id.
+     * @param idProyectos lista de los ids de los proyectos.
+     * @return lista de responsables comerciales
+     */
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableComercial.idCiaEmpleado, p.responsableComercial.nombre, " +
+            "p.responsableComercial.primerApellido, p.responsableComercial.segundoApellido, p.responsableComercial.email)" +
+            " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
+    List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
@@ -119,6 +194,65 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value = "SELECT ep.idEstadoProyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
     Integer getIdEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT e FROM EmEmpleados e JOIN PrProyectos p ON e.idCiaEmpleado = p.idCiaRT WHERE p.idProyecto = :idProyecto")
+    EmEmpleados getResponsableTecnico(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Método para obtener todos los proyectos activos
+     * @return lista con los proyectos activos
+     */
+    @Query("SELECT new PrProyectos(p.idProyecto, p.nombre, p.fechaInicio, p.fechaFin, p.estadoProyecto.nombre) FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    List<PrProyectos> getAllActiveProjects();
+
+    /**
+     * Método para obtener los ids de los proyectos de los que un empleado es RT o validador
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT DISTINCT p.idProyecto FROM PR_PROYECTOS as p WHERE p.idCiaRT = :idCiaEmpleado UNION ALL " +
+            "SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado AND ISNULL(pv.fechaFin)",
+            nativeQuery = true)
+    List<Integer> findIdProyectosWhereEmployeeIsRTOrValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    ////////////////////////////////////////// Querys para obtener proyectos padre\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    //Devuelve una lista con todos los proyectos padre en objetos PrProyectos con solo los parámetros necesarios
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
+            "FROM PrProyectos as pr_aux)")
+    List<PrProyectos> getAllParentProjectsLimited();
+
+    //Devuelve una lista con todos los proyectos padre de los proyectos que hay activos
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
+            "FROM PrProyectos as pr_aux WHERE pr_aux.idEstadoProyecto IN (3,4,6))")
+    List<PrProyectos> getAllParentProjectsLimitedFromActiveProjects();
+
+    /**
+     * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
+     * proyectos padre de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de proyectos
+     */
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
+            "FROM PrProyectos as pr_aux  " +
+            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE pr_aux.idEstadoProyecto IN (3,4,6) AND (pr_aux.idCiaRT = :idCiaEmpleado" +
+            " OR pr_aux.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado OR " +
+            "cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<PrProyectos> getAllParentProjectsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los proyectos padre de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de proyectos
+     */
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
+            "FROM PrProyectos as pr_aux  " +
+            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE (pr_aux.idCiaRT = :idCiaEmpleado OR pr_aux.idCiaRC = :idCiaEmpleado OR " +
+            "ue.idCiaDirector = :idCiaEmpleado OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<PrProyectos> getAllParentProjectsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -126,21 +260,18 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
  a las unidades de ejecución indicadas
  */
     @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)" +
-            " AND (p.fechaGarantia IS NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin))" +
-            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaGarantia <= :fechaFin))")
+            " AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))" +
+            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))")
     List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio")Date fechaInicio,
                                                                    @Param("fechaFin")Date fechaFin,
                                                                    @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-
-
-
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
-    List<Integer> checkOffers(@Param("idProyecto") Integer idProyecto);
+    Integer checkOffers(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);
@@ -150,6 +281,40 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     //        "WHERE ue.idCiaPM =:idCiaPM)")
     //List<Integer> getAllIdCiaClientFromPM(@Param("idsCliente") List<Integer> idsCliente,
     //                                      @Param("idCiaPM") Integer idCiaPM);
+
+    ///////////////////////////////// Vacaciones ////////////////////////////////////
+
+    @Query(value="SELECT p FROM PrProyectos as p WHERE p.idProyecto IN ( " +
+                    "SELECT DISTINCT pvp.idProyecto FROM VcSolicitudesVacacionesProyecto as pvp " +
+                    "WHERE pvp.idSolicitudVacaciones = :idSolicitudVacaciones)")
+    List<PrProyectos> findByIdSolicitudVacaciones(Integer idSolicitudVacaciones);
+
+                        ///////////////////////////////// Calidad ////////////////////////////////////
+    /**Consulta dinámica con los filtros de la vista de consulta calidad
+     * @param fechaInicio  fecha donde comienza la búsqueda
+     * @param  fechaFin  fecha donde termina la búsqueda
+     * @param idsProjects  lista de ids de proyectos
+     * @param  idsRT  lista con los ids de los responsables técnicos
+     * @return la lista de los proyectos
+     * **/
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin " +
+            "AND ( :#{#idsProjects.isEmpty()} = true OR p.idProyecto IN (:idsProjects)) " +
+            "AND ( :#{#idsRT.isEmpty()} = true OR p.idCiaRT IN (:idsRT)) ")
+    List<PrProyectos> getProyectosCalidad(@Param("fechaInicio") Date fechaInicio,
+                                            @Param("fechaFin") Date fechaFin,
+                                            @Param("idsProjects") List<Integer> idsProjects,
+                                            @Param("idsRT") List<Integer> idsRT);
+
+    @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_OFERTAS WHERE idProyecto = :idProyecto " +
+            "AND importe IS NOT NULL AND importe > 0) THEN 'true' ELSE 'false' END AS tieneOferta",nativeQuery = true)
+    Boolean oferta(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT CASE WHEN EXISTS (SELECT * FROM PR_PEDIDOS WHERE idProyecto = :idProyecto) " +
+            "THEN 'true' ELSE 'false' END AS tienePedido ",nativeQuery = true)
+    Boolean pedido(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
+    PrProyectos findByIdNoRecursive(Integer idProyecto);
 
 
 }

@@ -10,15 +10,61 @@ export default new Vuetify({
         iconfont: 'md'
     },
     theme: {
+        // TODO:
+        // Añadir en vuex variable de control de theme o
+        // acceder al objeto vuetify mediante'this.$vuetify.theme.dark'
+
+        theme: { dark: false},
         options: {
             customProperties: true,
         },
         themes: {
             light: {
-                //Here are the default background colors
-                primary: '#026fc1',
-                secondary: 'transparent',
-                error: '#dc3545'
+                primary: '#026FC1',
+                secondary: '#FFFFFF',//transparent
+                other: '#09CBE3',
+
+                iconColor: '#026FC1',
+                socialMediaIconColor:'#1B1B1B',
+                barTool: '#FFFFFF',
+                barColor: '#001021',
+                background1:'#F3F7FB',
+                background2:'#F6F6F6',
+                background3: '#FFFFFF',
+                backgroundMiEspacio: '#FFFFFF',
+                textColor1: '#1B1B1B',
+                textColor2: '#363740',
+                textColor3: '#C4C4C4',
+
+                accent: '#028CF5',
+                error: '#A4151E',
+                info: '#09CBE3',
+                success: '#06723E',
+                warning: '#DC8102'
+            },
+            dark: {
+                primary: '#026FC1',
+                secondary: '#FFFFFF',//transparent
+                other: '#028CF5',
+
+                iconColor:'#FFFFFF',
+                socialMediaIconColor:'#FFFFFF',
+                barTool:'#132737',
+                barColor: '#132737',
+                background1: '#0A1A26',
+                background2:'#132737',
+                background3:'#204051',
+                background4: '#6998AB',
+                backgroundMiEspacio: '#132737',
+                textColor1: '#CAE8D5',
+                textColor2: '#C4C4C4',
+                textColor3: '#E4E3E3',
+
+                accent: '#028CF5',
+                error: '#A4151E',
+                info: '#09CBE3',
+                success: '#06723E' ,
+                warning: '#DC8102'
             }
         }
     }

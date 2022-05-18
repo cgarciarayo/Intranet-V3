@@ -1,58 +1,43 @@
 <template>
   <div>
     <div class="mt-5 ml-5" v-if=this.pageTitle>
-        <h1>{{this.pageTitle}}</h1>
+        <h2>{{this.pageTitle}}</h2>
     </div>
     <v-card class="ma-5" elevation="4" tile>
       <v-card-title>
-        <v-text-field v-model="search" append-icon="mdi-magnify" single-line :label="$t('lFilter')"></v-text-field>
+        <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
+                      outlined hide-details class="text-field-class mr-6">
+        </v-text-field>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
-        <v-btn
-         right
-         color="primary"
-         @click="editItem(defaultIdOffice)">{{ $t('bAdd') }}</v-btn>
+        <v-btn right color="primary" @click="editItem(defaultIdOffice)">
+          {{ $t('bAdd') }}
+        </v-btn>
       </v-card-title>
-        <v-data-table
-        :headers="headers"
-        :items="documents"
-        :items-per-page="10"
-        :search="search"
-        :loading="this.documents.length === 0"
-        :footer-props="footerProps"
-        sort-by="fechaPublicacion"
-        sort-desc
-        >
+      <v-data-table :headers="headers" :items="documents"
+      :items-per-page="10" :search="search"
+      :loading="this.documents.length === 0" :footer-props="footerProps"
+      sort-by="fechaPublicacion" sort-desc>
           <template v-slot:[`item.fechaModi`]="{ item }">
             <span v-if="item.fechaModi != null">{{new Date(item.fechaModi).toLocaleString()}}</span>
           </template>
-
           <template v-slot:[`item.fechaPublicacion`]="{ item }">
             <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
           </template>
-
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    v-bind="attrs"
-                    class="mr-2"
-                    v-on="on"
-                    @click="editItem(item)"
-                > mdi-pencil </v-icon>
+                <v-icon color="primary" v-bind="attrs" class="mr-2" v-on="on" @click="editItem(item)">
+                  mdi-pencil
+                </v-icon>
               </template>
               <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="error"
-                    v-bind="attrs"
-                    class="mr-2"
-                    v-on="on"
-                    @click="deleteItem(item)"
-                > mdi-delete </v-icon>
+                <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">
+                  mdi-delete
+                </v-icon>
               </template>
               <span>{{ $t('ttDelete') }}</span>
             </v-tooltip>
@@ -63,45 +48,69 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                    <span class="headline">{{ itemDialogTitle }}</span>
+                  </v-card-title>
                   <v-card-text>
                     <v-container>
                       <v-row>
-                        <v-spacer></v-spacer>
                         <v-col cols="auto">
-                          <v-autocomplete
-                            v-model="editedItem.idOficina"
-                            :items="offices"
-                            :item-text="item => item.nombre"
-                            item-value="idOficina"
-                            :label="$t('lOffice')"
-                            append-icon="mdi-office-building-marker-outline"
-                          ></v-autocomplete>
+                          <v-autocomplete outlined   class="text-field-class v-selector-class"
+                            v-model="editedItem.idOficina" :items="offices"
+                            :item-text="item => item.nombre" item-value="idOficina"
+                            :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
+                          </v-autocomplete>
                         </v-col>
-                        <v-spacer></v-spacer>
+                        <v-col cols="auto">
+                          <v-menu
+                              v-model="modalInit"
+                              :close-on-content-click="false"
+                              :nudge-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                          >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  hide-details
+                                  append-icon="event"
+                                  readonly
+                                  v-bind="attrs"
+                                  v-on="on"
+                                  :placeholder="$t('lRequiredPlaceholder')"
+                                  v-model="editedItem.fechaPublicacion"
+                                  :rules="[rules.required]"
+                                  :label="$t('lPublicationDate')">
+                              </v-text-field>
+                            </template>
+                            <v-date-picker
+                                v-model="fechaPublicacion"
+                                locale="es-ES"
+                                @input="dateSelection(fechaPublicacion)"
+                                :first-day-of-week="1"
+                            >
+                            </v-date-picker>
+                          </v-menu>
+                        </v-col>
                         <v-col cols="auto">
                           <v-text-field
-                          v-model="editedItem.fechaPublicacion"
-                          :rules="[rules.required]"
-                          :label="$t('lPublicationDate')"
-                          type="date"
-                          ></v-text-field>
-                        </v-col>
-                        <v-spacer></v-spacer>
-                    </v-row>
-                    <v-row>
-                       <v-col>
-                          <v-text-field
-                            v-model="editedItem.nombre"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :label="$t('lName')"
-                            :placeholder="$t('lRequiredPlaceholder')"
+                              outlined
+                              class="text-field-class  "
+                              clearable
+                              v-model="editedItem.nombre"
+                              :rules="[rules.required,rules.notEmptyText]"
+                              :label="$t('lName')"
+                              :placeholder="$t('lRequiredPlaceholder')"
                           ></v-text-field>
                         </v-col>
                     </v-row>
                     <v-row>
                       <v-col>
                         <v-text-field
+                            outlined
+                            class="text-field-class  "
+                            clearable
                           v-model="editedItem.url"
                           :rules="[rules.required,rules.notEmptyText]"
                           :label="$t('lUrl')"
@@ -111,8 +120,7 @@
                     </v-row>
                     </v-container>
                   </v-card-text>
-
-                  <v-card-actions>
+                  <v-card-actions class="pb-4">
                     <v-spacer></v-spacer>
                       <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
                       <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
@@ -145,6 +153,8 @@ export default {
     return {
       defaultIdOffice: { idOficina: 0 },
       dialogEdit: false,
+      modalInit: false,
+      fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
       editedItem: {},
@@ -255,7 +265,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
-    }
+    },
+    dateSelection(fechaPublicacion){
+      this.modalInit = false
+      this.editedItem.fechaPublicacion = fechaPublicacion
+    },
+
   },
   mounted () {
     this.getDocuments()

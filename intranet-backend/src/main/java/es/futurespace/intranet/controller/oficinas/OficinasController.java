@@ -50,4 +50,28 @@ public class OficinasController {
         }
 
     }
+    @GetMapping(value = "/oficinas/getOficina", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtOficinas> getOfficeById (@RequestParam Integer idOficina)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} -  get office by id {}", userLoggedIn, RequestMethod.GET, idOficina);
+
+        try{
+            CtOficinas oficina = oficinasService.getOfficeById(idOficina);
+            return new ResponseEntity<>(oficina, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
 }

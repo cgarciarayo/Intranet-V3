@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.json.simple.parser.ParseException;
 import org.springframework.http.ResponseEntity;
 
+import javax.mail.MessagingException;
 import java.util.Date;
 import java.util.List;
 
@@ -45,8 +46,8 @@ public interface GestionTarjetasService {
 
     void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia);
 
-    void checkRegisteredCards(String userLogged, Integer userLoggedIdCia);
+    void checkRegisteredCards(String userLogged, Integer userLoggedIdCia) throws MessagingException;
 
-    void getSignsFromRaspberriesAndSaveInDataBase(int userLoggedIdCia, String userLogged) throws IntranetException;
+    void getSignsFromRaspberriesAndSaveInDataBase(int userLoggedIdCia, String userLogged) throws IntranetException, MessagingException;
 
 }

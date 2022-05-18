@@ -231,10 +231,49 @@ status*/
     box-shadow: none !important;
 }
 
+/*Style for confirm buttons in swals in primary color version. Is necessary to specify in the call to the swal*/
+.swal-button-accept-primary:enabled{
+    color: var(--text-button-white) !important;
+    background: var(--blue-primary) !important;
+    font-size: var(--normal-font-size-button) !important;
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-family: Montserrat-Medium,sans-serif !important;
+}
+.swal-button-accept-primary:hover{
+    color: var(--text-button-white) !important;
+    background: var(--blue-mouse-over) !important;
+    font-size: var(--normal-font-size-button) !important;
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-family: Montserrat-Medium,sans-serif !important;
+
+}
+.swal-button-accept-primary:focus{
+    box-shadow: none !important;
+}
+
+.swal-text-area{
+    font-family: Montserrat-Medium,sans-serif;
+    font-size: 15px;
+}
+.swal-text-area:focus{
+    box-shadow: none !important;
+}
+
 /*Style for close button (blade) of FichajeOnline dialog*/
 .button-close-dialog{
 
 }
 .button-close-dialog:hover{
     color: var(--blue-primary) !important;
+}
+
+/*Style for calendar*/
+.calendar .months-container .month-container{
+    min-height: 250px !important;
+}
+
+.calendar{
+    overflow-x: visible;
 }

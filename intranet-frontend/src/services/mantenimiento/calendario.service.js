@@ -9,6 +9,24 @@ export const calendarioService = {
     updateCalendar,
     deleteCalendar,
     updateWorkdayHoursAndVacationDays,
+    getCalendarsByEmployeeAndDates
+}
+
+function getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin){
+  return AXIOS({
+    method: 'get',
+    url: 'api/calendario/empleadoYPeriodo',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+  }
+  })
+
 }
 
 function getCalendarByOfficeAndYear (idOficina, periodo) {

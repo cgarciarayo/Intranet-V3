@@ -20,6 +20,8 @@ public interface TiposActividadService {
 
     List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive);
 
+    List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn);
+
     List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive);
 
     CtTiposActividad getTipoActividad(Integer idTipoActividad, String userLoggedIn) throws IntranetException;

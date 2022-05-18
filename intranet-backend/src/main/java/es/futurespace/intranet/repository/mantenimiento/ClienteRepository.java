@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
@@ -77,4 +78,53 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
                                                @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm) ;
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    //Devuelve una lista con todos los clientes pero en objetos ClienteLimitedDTO
+    @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
+            "cl.pais.nombre) FROM ClClientes cl")
+    List<ClienteLimitedDTO> getAllClientesLimited();
+
+    //Devuelve una lista con los clientes de los proyectos identificados por su id.
+    @Query("SELECT DISTINCT pr.cliente FROM PrProyectos pr WHERE pr.idProyecto IN :idProyectos")
+    List<ClClientes> getClientesByIdProjects(@Param("idProyectos") List<Integer> idProyectos);
+
+    //Devuelve una lista con todos los clientes de los proyectos que hay activos en objetos ClienteLimitedDTO
+    @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
+            "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +
+            "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
+    List<ClienteLimitedDTO> getAllClientesLimitedFromActiveProjects();
+
+    //Devuelve una lista con todos los clientes de todos los proyectos en objetos ClienteLimitedDTO
+    @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
+            "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p)")
+    List<ClienteLimitedDTO> getAllClientesLimitedFromAllProjects();
+
+    /**
+     * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
+     * clientes de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de clientes
+     */
+    @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
+            "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +
+            "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+            "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+            " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<ClienteLimitedDTO> getAllClientsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los clientes de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de clientes
+     */
+    @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
+            "cl.pais.nombre) FROM ClClientes cl WHERE cl.idCliente IN (SELECT p.idCliente FROM PrProyectos as p " +
+            "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+            " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<ClienteLimitedDTO> getAllClientsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

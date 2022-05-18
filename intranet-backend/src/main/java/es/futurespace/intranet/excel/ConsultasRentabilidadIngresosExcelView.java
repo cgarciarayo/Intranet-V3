@@ -1,6 +1,6 @@
 package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
-import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -24,30 +24,30 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
     private static final Logger log = LogManager.getLogger(ConsultasRentabilidadIngresosExcelView.class);
 
     @Autowired
-    private RtEjecucionesRepository rtEjecucionesRepository;
+    private EjecucionesRepository ejecucionesRepository;
 
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
 
 
-        log.info("Excel Distribucion Mensual de Ingresos");
-
-        Sheet sheet = workbook.createSheet("Distribución Mensual de ingresos" );
-
-        List<RtEjecuciones>listaRentabilidadEjecucion = (List<RtEjecuciones>) map.get("rentabilidad");
-
-        List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
-
-        List<Date> listaMesesAux = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
-        Collections.sort(listaMesesAux);
-
-        if(listaRentabilidadEjecucion.isEmpty()){
-            pintarExcelVacio(workbook,workbook.createSheet());
-        }
-        else{
-            setExcelHeader(sheet,workbook, listaMesesAux);
-            setExcelRows(sheet,workbook, listaRentabilidadEjecucion);
-        }
+//        log.info("Excel Distribucion Mensual de Ingresos");
+//
+//        Sheet sheet = workbook.createSheet("Distribución Mensual de ingresos" );
+//
+//        List<RtEjecuciones>listaRentabilidadEjecucion = (List<RtEjecuciones>) map.get("rentabilidad");
+//
+//        List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
+//
+//        List<Date> listaMesesAux = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
+//        Collections.sort(listaMesesAux);
+//
+//        if(listaRentabilidadEjecucion.isEmpty()){
+//            pintarExcelVacio(workbook,workbook.createSheet());
+//        }
+//        else{
+//            setExcelHeader(sheet,workbook, listaMesesAux);
+//            setExcelRows(sheet,workbook, listaRentabilidadEjecucion);
+//        }
 
     }
 
@@ -127,87 +127,87 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
             excelHeader.getCell(j).setCellStyle(style);
 
     }
-
-    private void setExcelRows(Sheet sheet, Workbook workbook, List<RtEjecuciones> listaRentabilidadEjecucion) {
-
-        int fila=1;
-
-        int indice =0;
-
-        // Colores Excel
-
-        CellStyle styleVacio = workbook.createCellStyle();
-        Font fontVacio = workbook.createFont();
-        fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        styleVacio.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
-        styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
-
-        List<Date> listaMeses = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
-        Collections.sort(listaMeses);
-
-        listaMeses = listaMeses.stream().distinct().collect(Collectors.toList());
-
-        List<Integer> listaIdProyectos = lista.stream().map(rtEjecuciones -> rtEjecuciones.getProyecto().getIdProyecto())
-                                                    .distinct().collect(Collectors.toList());
-
-        for(Integer idProyecto: listaIdProyectos){
-
-            indice = 0;
-
-            List<RtEjecuciones> datosProyecto = lista.stream().filter(datos -> datos.getProyecto().getIdProyecto()==idProyecto).collect(Collectors.toList());
-            Row excelRow = sheet.createRow(fila++);
-            Row filasIngresos = sheet.createRow(fila ++);
-            Row filaSeparacion = sheet.createRow(fila ++);
-            excelRow.createCell(0).setCellValue(idProyecto); //* Código Proyecto *//*
-
-            excelRow.createCell(1).setCellValue(datosProyecto.get(0).getProyecto().getNombre()); //* Descripción Proyecto *//*
-            //excelRow.createCell(2).setCellValue(datosProyecto.get(0).getProyecto().getUnidadEjecucion().getNombre()); //* Unidad de ejecución *//*
-            //excelRow.createCell(3).setCellValue(datosProyecto.get(0).getProyecto().getTipodesarrollo().getNombre()); //* Tipo de Desarrollo *//*
-            //excelRow.createCell(4).setCellValue(datosProyecto.get(0).getProyecto().getCliente().getNombre()); //* Cliente *//*
-            excelRow.createCell(5).setCellValue(" Grado de avance (%) "); //* Grado de avance *//*
-
-            filasIngresos.createCell(5).setCellValue(" Ingresos (€) "); //* Ingresos *//*
-
-            filaSeparacion.createCell(0).setCellValue(""); //* Separacion *//*
-
-
-            for(Date mes: listaMeses) {
-                //Estilos
-                CellStyle style = workbook.createCellStyle();
-                DataFormat format = workbook.createDataFormat();
-                style.setDataFormat(HSSFDataFormat.getBuiltinFormat("#,##0.00"));
-
-                RtEjecuciones rtEjecucionesTipo1 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.GRADO_AVANCE.getIdTipoCal() &&
-                        x.getMes().equals(mes)).findFirst().orElse(null);
-
-                RtEjecuciones rtEjecucionesTipo2 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.DISTRIBUCION_INGRESOS.getIdTipoCal() &&
-                        x.getMes().equals(mes)).findFirst().orElse(null);
-
-                if (rtEjecucionesTipo1 !=null) {
-                    Cell cell1= excelRow.createCell(6 + indice);
-                    cell1.setCellStyle(style);
-                    cell1.setCellValue(rtEjecucionesTipo1.getValor().doubleValue());
-                }else{
-                    excelRow.createCell(6 + indice).setCellValue("-");
-                    excelRow.getCell(6 + indice).setCellStyle(styleVacio);
-                }
-
-                if (rtEjecucionesTipo2 !=null) {
-                    Cell cell2= filasIngresos.createCell(6+ indice);
-                    cell2.setCellStyle(style);
-                    cell2.setCellValue(rtEjecucionesTipo2.getValor().doubleValue());
-                }else{
-                    filasIngresos.createCell(6 + indice).setCellValue("-");
-                    filasIngresos.getCell(6 + indice).setCellStyle(styleVacio);
-                }
-
-                indice ++;
-            }
-        }
-    }
+//
+//    private void setExcelRows(Sheet sheet, Workbook workbook, List<RtEjecuciones> listaRentabilidadEjecucion) {
+//
+//        int fila=1;
+//
+//        int indice =0;
+//
+//        // Colores Excel
+//
+//        CellStyle styleVacio = workbook.createCellStyle();
+//        Font fontVacio = workbook.createFont();
+//        fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
+//
+//        styleVacio.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
+//        styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+//
+//        List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
+//
+//        List<Date> listaMeses = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
+//        Collections.sort(listaMeses);
+//
+//        listaMeses = listaMeses.stream().distinct().collect(Collectors.toList());
+//
+//        List<Integer> listaIdProyectos = lista.stream().map(rtEjecuciones -> rtEjecuciones.getIdProyecto())
+//                                                    .distinct().collect(Collectors.toList());
+//
+//        for(Integer idProyecto: listaIdProyectos){
+//
+//            indice = 0;
+//
+//            List<RtEjecuciones> datosProyecto = lista.stream().filter(datos -> datos.getIdProyecto()==idProyecto).collect(Collectors.toList());
+//            Row excelRow = sheet.createRow(fila++);
+//            Row filasIngresos = sheet.createRow(fila ++);
+//            Row filaSeparacion = sheet.createRow(fila ++);
+//            excelRow.createCell(0).setCellValue(idProyecto); //* Código Proyecto *//*
+//
+//            excelRow.createCell(1).setCellValue(datosProyecto.get(0).getProy.getNombre()); //* Descripción Proyecto *//*
+//            //excelRow.createCell(2).setCellValue(datosProyecto.get(0).getProyecto().getUnidadEjecucion().getNombre()); //* Unidad de ejecución *//*
+//            //excelRow.createCell(3).setCellValue(datosProyecto.get(0).getProyecto().getTipodesarrollo().getNombre()); //* Tipo de Desarrollo *//*
+//            //excelRow.createCell(4).setCellValue(datosProyecto.get(0).getProyecto().getCliente().getNombre()); //* Cliente *//*
+//            excelRow.createCell(5).setCellValue(" Grado de avance (%) "); //* Grado de avance *//*
+//
+//            filasIngresos.createCell(5).setCellValue(" Ingresos (€) "); //* Ingresos *//*
+//
+//            filaSeparacion.createCell(0).setCellValue(""); //* Separacion *//*
+//
+//
+//            for(Date mes: listaMeses) {
+//                //Estilos
+//                CellStyle style = workbook.createCellStyle();
+//                DataFormat format = workbook.createDataFormat();
+//                style.setDataFormat(HSSFDataFormat.getBuiltinFormat("#,##0.00"));
+//
+//                RtEjecuciones rtEjecucionesTipo1 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.GRADO_AVANCE.getIdTipoCal() &&
+//                        x.getMes().equals(mes)).findFirst().orElse(null);
+//
+//                RtEjecuciones rtEjecucionesTipo2 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.DISTRIBUCION_INGRESOS.getIdTipoCal() &&
+//                        x.getMes().equals(mes)).findFirst().orElse(null);
+//
+//                if (rtEjecucionesTipo1 !=null) {
+//                    Cell cell1= excelRow.createCell(6 + indice);
+//                    cell1.setCellStyle(style);
+//                    cell1.setCellValue(rtEjecucionesTipo1.getValor().doubleValue());
+//                }else{
+//                    excelRow.createCell(6 + indice).setCellValue("-");
+//                    excelRow.getCell(6 + indice).setCellStyle(styleVacio);
+//                }
+//
+//                if (rtEjecucionesTipo2 !=null) {
+//                    Cell cell2= filasIngresos.createCell(6+ indice);
+//                    cell2.setCellStyle(style);
+//                    cell2.setCellValue(rtEjecucionesTipo2.getValor().doubleValue());
+//                }else{
+//                    filasIngresos.createCell(6 + indice).setCellValue("-");
+//                    filasIngresos.getCell(6 + indice).setCellStyle(styleVacio);
+//                }
+//
+//                indice ++;
+//            }
+//        }
+//    }
 
     private void pintarExcelVacio(Workbook workbook, Sheet hojaExcel) {
         workbook.setSheetName(0, "Consulta vacia");
@@ -215,4 +215,5 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
         filaH.createCell(0).setCellValue("No existen proyectos para los filtros indicados");
         log.debug("Generación vacia.");
     }
+
 }

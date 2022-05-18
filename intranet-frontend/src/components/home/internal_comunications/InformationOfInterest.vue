@@ -1,13 +1,16 @@
 <template>
   <v-card
-      class="my-6"
+      class="my-6 rounded-xl mr-4"
       max-width="auto"
       max-height="auto"
       elevation="4"
+      color="background3"
       tile>
-    <h2 class="px-6 py-3">
-      <span id="t1">Información</span><span id="t2"> de interés</span>
-    </h2>
+      <h2 class="px-6 py-3">
+        <span> {{ $t('tInformation')}} </span>
+      </h2>
+
+
     <div id="divider" style="background-color: #026fc1; height: 4px; width:30%;" class="ml-6"></div>
     <v-list-item-group color="primary" class="">
       <v-list-item
@@ -15,7 +18,7 @@
           target="_blank"
           v-for="(item, i) in documents" :key="i">
         <v-list-item-icon>
-          <v-icon v-if="item.closed">mdi-folder-outline</v-icon>
+          <v-icon v-if="item.closed" color="iconColor">mdi-folder-outline</v-icon>
           <v-icon v-else>mdi-folder-open-outline</v-icon>
         </v-list-item-icon>
         <v-list-item-content>

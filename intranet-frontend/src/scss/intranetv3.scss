@@ -1,0 +1,920 @@
+// Color variables
+
+// theme light
+$primaryColor: #026FC1;
+$secondaryColor: #028CF5;
+$accent: #028CF5;
+$backgroundLight1: #001021;
+$backgroundLight2: #F3F7FB;
+$backgroundLight3: #F6F6F6;
+$backgroundLight4: #FFFFFF;
+$textColorLight1: #1B1B1B;
+$textColorLight2: #363740;
+$textColorLight3: #C4C4C4;
+
+// theme dark especificos
+$backgroundDark1: #0A1A26;
+$backgroundDark2: #132737;
+$backgroundDark3: #204051;
+$backgroundDark4: #6998AB;
+$textColorDark1: #CAE8D5;
+$textColorDark2: #C4C4C4;
+$textColorDark3: #E4E3E3;
+
+// Detalles
+$red: #A4151E;
+$green: #06723E;
+$orange: #DC8102;
+
+// Otros
+$blueGrad1:#024482;
+$blueGrad2:#026FC1;
+$greenGrad1:#51B44E;
+$greenGrad2:#97C04C;
+$white: #FFFFFF;
+$otherColor: #363740;
+
+// legacy - for buttons
+$text-button-white: #FFFFFF;
+$blue-primary: #026fc1;
+$blue-mouse-over: #002844;
+$text-button-cancel:#026fc1;
+$error-button-mouse-over:#f29ea5;
+$error-button-normal:#dc3545;
+$success-button-mouse-over: #99ea9b;
+$warning-button-mouse-over: #f8bc72;
+
+$normal-font-size-button:12px;
+
+//status
+$completada:#2874A6;
+$diferenciaHoras:#C44437;
+$modificada:#AED6F1;
+$rechazada:#F5B7B1;
+$validada:#7DCEA0;
+
+
+
+/*Colours are defined as global variables*/
+// :root {
+  /*For buttons*/
+//   --text-button-white:#FFFFFF;
+//   --blue-primary: #026fc1;
+//   --blue-mouse-over: #002844;
+//   --text-button-cancel:#026fc1;
+//   --error-button-mouse-over:#f29ea5;
+//   --error-button-normal:#dc3545;
+//   --success-button-mouse-over: #99ea9b;
+//   --warning-button-mouse-over: #f8bc72;
+//   --normal-font-size-button:15px;
+// }
+
+/*Font Family configurations*/
+
+//@import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+//$body-font-family: 'Montserrat';
+
+@font-face {
+  font-family: Montserrat-Medium;
+  src: url("../assets/fonts/Montserrat/Montserrat-Medium.ttf");
+  font-style: normal;
+}
+
+.v-application{
+  font-family: Montserrat-Medium,sans-serif;
+  font-size: 15px; // default size
+}
+
+.fullHeigth {
+  height: 100% !important;
+}
+
+h1 {
+    font-size: 50px !important;
+    font-weight: 600;
+}
+
+h2 {
+    font-size: 30px !important;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 20px !important;
+    font-weight: 600;
+}
+h4{
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+p {
+    font-size: 15px !important;
+    font-weight: 300;
+}
+ 
+
+// /*Font size configurations*/
+// h1{
+//   font-size: 30px;
+// }
+// h2{
+//   font-size: 1.5em !important;
+// }
+// h4{
+//   font-weight: normal;
+// }
+// /*Data table rows text*/
+// td{
+//   font-size: 1em !important;
+// }
+// /*Data table rows text*/
+// th{
+
+// }
+
+
+.v-label{
+  font-size: 1em;
+}
+/*Styles for some main menu headings such as "Future Comunica"*/
+.t1{
+  color: black;
+  font-size: 30px;
+}
+.t2{
+  font-size: 30px;
+  color: #026fc1;
+}
+
+.text-explora-mas{
+  font-size: 20px !important;
+}
+
+/*Style for "Explora Mas" buttons*/
+#explore span:hover{
+  color: #002844;
+}
+/*Style for text of cards in main menu*/
+.cards-text-main-page{
+  font-size: 1em;
+  text-align: justify;
+}
+
+/*Style for tex of the username in dashboard*/
+.text-username-main-page{
+  margin-left: 5px;
+  margin-right: 5px;
+  /*max-width: 200px;*/
+  /*text-overflow: ellipsis;*/
+  /*overflow: hidden;*/
+  /*white-space: pre;*/
+}
+
+.menu-items{
+  padding: 0 8px !important;
+}
+
+/*Style for normal button*/
+/*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
+/*The normal style is affected by default settings that have priority, among other things, here you can not select the
+background color, if you need to make changes that have no effect here, it is better to edit the style for the enabled
+status*/
+.v-application .primary{
+  color: $text-button-white !important;
+  font-size: $normal-font-size-button;
+}
+.v-application .primary:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  font-size:$normal-font-size-button;
+}
+
+/*Style for cancel button or anyone in transparent box*/
+/*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
+.v-application .secondary:enabled{
+  color: $text-button-cancel !important;
+  border-color: $blue-primary;
+  border-style: solid !important;
+  border-width: 1px 1px 1px 1px !important;
+  font-size: $normal-font-size-button;
+
+}
+.v-application .secondary:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  font-size: $normal-font-size-button;
+}
+
+.theme--dark.v-application {
+  background-color: $backgroundDark1;
+
+  .theme--dak.v-application .v-slide-group__wrapper {
+    background-color: $backgroundDark3;
+  }
+
+  .primary--text {
+  color: white !important;
+  }
+
+  .theme--dark.v-card {
+    background-color: $backgroundDark2;
+  }
+
+  .v-card__title{
+    background-color: $backgroundDark2;
+  }
+
+  .theme--dark.v-data-table {
+    background-color: $backgroundDark3;
+  }
+
+  .theme--dark.v-tabs>.v-tabs-bar {
+    background-color: $backgroundDark3;
+  }
+
+  .v-list{
+    background-color: $backgroundDark2;
+  }
+
+}
+
+
+
+.theme--light.v-application {
+  background: $backgroundLight2;
+
+  .theme--light.v-application .v-slide-group__wrapper {
+    background-color: $backgroundLight3;
+  }
+
+  .primary--text {
+    color: $blueGrad1 !important;
+  }
+
+  .theme--light.v-card {
+    background-color: $backgroundLight3;
+  }
+
+  .v-card__title{
+    background-color: $backgroundLight3;
+  }
+
+  .theme--light.v-tabs>.v-tabs-bar {
+    background-color: $backgroundLight4;
+  }
+
+
+  .theme--light.v-data-table {
+    background-color: $backgroundLight4;
+  }
+
+}
+
+/*Style for delete button*/
+.v-application .error{
+  color: $text-button-white !important;
+  font-size: $normal-font-size-button;
+}
+.v-application .error:hover{
+  color: $text-button-white !important;
+  background: $error-button-mouse-over !important;
+  font-size: $normal-font-size-button;
+}
+
+/*Style for success button*/
+.v-application .success{
+  color: $text-button-white !important;
+  font-size: $normal-font-size-button;
+}
+.v-application .success:hover{
+  color:$text-button-white !important;
+  background: $success-button-mouse-over !important;
+  font-size: $normal-font-size-button;
+}
+
+/*Style for warning button*/
+.v-application .warning{
+  color:$text-button-white !important;
+  font-size: $normal-font-size-button;
+}
+.v-application .warning:hover{
+  color: $text-button-white !important;
+  background: $warning-button-mouse-over !important;
+  font-size: $normal-font-size-button;
+}
+
+/*Styles for delete and leave confirmation messages*/
+#swal2-title {
+  font-family: Montserrat-Medium,sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 400;
+}
+
+#swal2-content{
+  font-family: Montserrat-Medium,sans-serif !important;
+  font-size: 15px !important;
+}
+
+/*Style for confirm buttons in swals. This is the default style*/
+/*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
+.swal-button-ok:enabled{
+  color: $text-button-white;
+  background: $blue-primary !important;
+  font-size: $normal-font-size-button !important;
+  font-family: Montserrat-Medium,sans-serif !important;
+}
+.swal-button-ok:hover{
+  color:$text-button-white;
+  background: $blue-mouse-over !important;
+  font-size: $normal-font-size-button !important;
+  font-family: Montserrat-Medium,sans-serif !important;
+
+}
+
+/*This is to prevent the button from highlighting if it is in the focus state.*/
+.swal-button-ok:focus{
+  box-shadow: none !important;
+}
+
+/*Style for cancel buttons in swals*/
+.swal-button-cancel:enabled {
+  color: $text-button-cancel;
+  background-color: transparent !important;
+  border-color: $blue-primary !important;
+  border-style: solid !important;
+  border-width: 1px 1px 1px 1px !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-size: $normal-font-size-button !important;
+  font-family: Montserrat-Medium,sans-serif !important;
+}
+
+.swal-button-cancel:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  border-color: $blue-mouse-over !important;
+  border-style: solid !important;
+  border-width: 1px 1px 1px 1px !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-size: $normal-font-size-button!important;
+  font-family: Montserrat-Medium,sans-serif !important;
+}
+.swal-button-cancel:focus{
+  box-shadow: none !important;
+  font-size: $normal-font-size-button;
+}
+
+/*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
+.swal-button-accept:enabled{
+  color:$text-button-white !important;
+  background: $error-button-normal !important;
+  font-size: $normal-font-size-button !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-family: Montserrat-Medium,sans-serif !important;
+}
+.swal-button-accept:hover{
+  color: $text-button-white!important;
+  background: $error-button-mouse-over !important;
+  font-size: $normal-font-size-button !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-family: Montserrat-Medium,sans-serif !important;
+
+}
+.swal-button-accept:focus{
+  box-shadow: none !important;
+}
+
+/*Style for confirm buttons in swals in primary color version. Is necessary to specify in the call to the swal*/
+.swal-button-accept-primary:enabled{
+  color: $text-button-white !important;
+  background: $blue-primary !important;
+  font-size: $normal-font-size-button !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-family: Montserrat-Medium,sans-serif !important;
+}
+.swal-button-accept-primary:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  font-size: $normal-font-size-button !important;
+  min-width: 8.6rem;
+  min-height: 2.45rem;
+  font-family: Montserrat-Medium,sans-serif !important;
+
+}
+.swal-button-accept-primary:focus{
+  box-shadow: none !important;
+}
+
+//Clase para tablas consulta IAS
+
+.class-tables__cell{
+  text-align: center;
+  margin-top: 7px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  th {
+    padding: 0 8px !important;
+  }
+  font-size: 14px !important;
+
+}
+.header-size{
+  span{
+    font-size: 14px !important;
+  }
+}
+.headerDark{
+  background-color: $backgroundDark2 !important;
+}
+.headerLight{
+  background-color: $backgroundLight4 !important;
+}
+/*
+//Colores de listas desplegables
+.theme--dark.v-application .v-list{
+  background-color: $backgroundDark3;
+}
+
+ */
+
+//Ajuste del icono de adjuntar del v-file-input de proyectos
+.adjuntar v-text-field--outlined .v-input__append-outer, .v-text-field--outlined .v-input__prepend-outer {
+  margin-top: 6px !important;
+}
+
+//Tabla web de consulta IAS
+.class-tables{
+  @media (max-width: 1300px) {
+    display: none;
+  }
+}
+
+//Tabla responsiva de consulta IAS
+.class-tables-responsive{
+  display: none;
+  @media (max-width: 1300px) {
+    display: block;
+  }
+}
+
+
+//Boton por defecto global
+.v-btn:not(.v-btn--round).v-size--default {
+  height: 32px;
+  min-width: 64px;
+  font-family: Montserrat-Medium,sans-serif !important;
+  font-size: $normal-font-size-button !important;;
+  border-radius: 6px;
+  padding: 5px 60px;
+}
+//Media query botones
+@media (max-width: 600px) {
+  .v-btn:not(.v-btn--round).v-size--default {
+    padding: 3px 15px !important;
+  }
+}
+//Mi espacio
+//Boton de descargar informe de mi espacio
+.class_descarga_informe{
+  text-transform: none !important;
+}
+@media (max-width: 900px) {
+
+  .class_descarga_informe {
+    padding: 3px 15px !important;
+  }
+}
+//v-card mi espacio
+.background_vcard_miEspacio_light{
+  background-color: $backgroundLight2;
+}
+.background_vcard_miEspacio_dark{
+  background-color: $backgroundDark2;
+}
+
+
+//Formacion Online
+//Botones
+.btn_formacionOnlione_light{
+  background-color: $backgroundLight2 !important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+  }
+}
+
+.btn_formacionOnlione_light:hover{
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
+}
+
+.btn_formacionOnlione_dark{
+  background-color: $backgroundDark3 !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+  }
+}
+
+.btn_formacionOnlione_dark:hover{
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
+}
+
+.class-button-equal {
+  width: 150px;
+  right: 10px;
+
+  @media (max-width: 600px) {
+    padding: 3px 15px !important;
+    width: 100px;
+  }
+}
+
+//Clase para añadir margenes en funcion del tamaño de la pantalla
+.class-add-margin__top{
+  @media (max-width: 600px) {
+    margin-top: 20px !important;
+  }
+}
+
+//Clases para reducir margenes al tratar la responsividad del formulario de gestion de proyectos
+.class-reduce-margin__top{
+  @media (max-width: 960px) {
+    margin-top: -40px !important;
+  }
+}
+.class-delete-margin__top{
+  @media (max-width: 600px) {
+    margin-top: -40px !important;
+  }
+}
+.class-delete-segundo-filtro-margin__top{
+  @media (max-width: 600px) {
+    margin-top: -25px !important;
+  }
+}
+
+//Clases del footer
+.class-justify-center__footer{
+  @media (max-width: 960px) {
+    justify-content: center !important;
+  }
+}
+.class-justify-center__certifications{
+  margin-top: -20px !important;
+  margin-bottom: -20px !important;
+  @media (max-width: 960px) {
+    justify-content: center !important;
+    margin-top: 25px !important;
+  }
+}
+.class-justify-center__data{
+  @media (max-width: 960px) {
+    display: flex;
+    flex-direction: column;
+    align-items: center !important;
+
+  }
+}
+
+.img-logo{
+  @media (max-width: 960px) {
+    width: 300px;
+  }
+}
+
+.imagen-logo__flex{
+  @media (max-width: 960px) {
+    flex-shrink: 0;
+    justify-content: center;
+  }
+}
+
+//v-text-field
+
+.text-field-class .v-input__control .v-input__slot{
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+   .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+  label {
+    margin-top: -12px !important;
+  }
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+
+}
+
+//Select (v-select)
+.v-selector-class .v-input__control .v-input__slot{
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+  .v-select__selections{
+    padding: 0px 2px !important;
+  }
+
+  .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+  label {
+    margin-top: -12px !important;
+  }
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+}
+
+
+
+//Select ( v-autocomplete )
+//Mover el texto del select
+
+.selector-class .v-input__control .v-input__slot  .v-select__slot{
+
+  label {
+    margin-top: -4px !important;
+  }
+  label.v-label--active {
+    margin: 10px 0 0 5px !important;
+  }
+  .v-input__append-inner .v-input__icon {
+    margin-top:5px
+  }
+
+}
+
+
+
+.swal-text-area{
+  font-family: Montserrat-Medium,sans-serif;
+  font-size: 15px;
+}
+.swal-text-area:focus{
+  box-shadow: none !important;
+}
+
+/*Style for close button (blade) of FichajeOnline dialog*/
+.button-close-dialog{
+
+}
+.button-close-dialog:hover{
+  color: $blue-primary !important;
+}
+
+/*Style for calendar*/
+.calendar .months-container .month-container{
+  min-height: 250px !important;
+}
+
+.calendar{
+  overflow-x: visible;
+}
+
+//Home
+
+.link__dark{
+  color: white !important;
+}
+.link__light{
+  color: #C4C4C4 !important;
+}
+.autor__dark{
+  color: white !important;
+}
+.autor__light{
+  color: $primaryColor !important;
+}
+
+
+
+//// ESTILOS POR COMPONENTE
+
+
+.mainMenuScrollBarLight {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundLight1;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #026FC1;
+    border-radius: 30px;
+  }
+}
+.mainMenuScrollBarDark {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundDark2;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #C4C4C4;
+    border-radius: 30px;
+  }
+}
+
+.SigningScrollBarDark {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: $backgroundDark2;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #FFFFFFB3;
+    border-radius: 30px;
+  }
+}
+
+.SigningScrollBarLight {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+  &::-webkit-scrollbar {
+    background-color: white;
+    border-radius: 20px;
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: #026FC1;
+    border-radius: 30px;
+  }
+}
+//ScrollBarHorizontal1 es el scroll de la tabla formato web
+.scrollBarHorizontal1_dark{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: $backgroundDark3;
+      border-radius: 0px;
+      width: 12px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+.scrollBarHorizontal1_light{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      width: 12px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+
+//Scroll bar clases para las tablas responsivas de consulta IAS
+.scrollBarHorizontal2_dark{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: $backgroundDark3;
+      border-radius: 0px;
+      height: 7px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 30px;
+    }
+  }
+}
+
+.scrollBarHorizontal2_light{
+  .v-data-table__wrapper{
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      height: 7px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 30px;
+
+    }
+  }
+}
+
+.rightShadow {
+  box-shadow: 3px 0 10px 8px rgba(0,0,0,.2),0 3px 4px 0 rgba(0,0,0,.14),0 1px 8px 0 rgba(0,0,0,.12)!important;
+}
+
+.menuMovil {
+  display: none;
+}
+.close_list{
+  .v-list{
+    display:none
+  }
+}
+.close_list{
+  display:none;
+
+}
+.menu-barraSuperior{
+  top: 80px !important;
+  right: 20px !important;
+  left: auto !important;
+}
+
+
+// Media Query para los elementos que tienen que ocultarse o mostrarse para el formato responsivo
+@media (max-width: 960px) {
+  .menuMovil {
+    display: block;
+  }
+  .signing{
+    display:none
+  }
+  .close_list{
+
+    display:block
+
+  }
+  .logOut{
+    display: none;
+  }
+  .notifications_btn{
+    display: none;
+  }
+  .messages_btn{
+    display:none;
+  }
+  .signing_btn{
+    display:none;
+  }
+  .avatar_icon{
+    display:none;
+  }
+
+}
+
+
+
+
+

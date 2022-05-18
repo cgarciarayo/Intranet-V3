@@ -60,10 +60,10 @@ public class NavBarController {
     private final SubMenu consultaRC = new SubMenu("consultaRC", "Responsable Comercial", false, "consultas.consultaResponsableCmIA");
     private final SubMenu consultaPL = new SubMenu("consultaPL", "Responsable Técnico", false, "consultas.consultaIA");
     private final SubMenu consultaValidador = new SubMenu("consultaValidador", "Validador", false, "consultas.consultaValidadorIA");
-    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "EmEmpleados", false, "consultas.consultaEmpleadoIA");
+    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "Empleados", false, "consultas.consultaEmpleadoIA");
 
     /*Validacion*/
-    private final SubMenu validacion = new SubMenu("validacion", "Validación", false, "proyectoImputado");
+    private final SubMenu validacionIAs = new SubMenu("validacionIAs", "Validación", false, "proyectoImputado");
 
     /*Administración*/
     private final SubMenu administracion = new SubMenu("administracion", "Administración", false, "listaImputaciones");
@@ -81,10 +81,14 @@ public class NavBarController {
     /*Informe Productividad*/
     private final SubMenu informeProductividad = new SubMenu("informeProductividad", "Informe Productividad", false, "consultas.informeProductividad");
 
+    /*IAs Pasadas*/
+    private final SubMenu IAsPasadas =  new SubMenu("iasPasadas", "IAs Pasadas", false, "iasPasadas");
     /////////////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Solicitudes*/
-    private final SubMenu solicitudVacaciones = new SubMenu("solicitudVacaciones", "Solicitudes", false, "consultasVacaciones");
+    private final SubMenu solicitudVacaciones = new SubMenu("solicitudVacaciones", "Solicitudes", true, "#", "dropdown-submenu ");
+    private final SubMenu solicitudVacacionesEmpleado = new SubMenu("solicitudVacacionesEmpleado", "Empleado", false, "solicitudVacaciones");
+    private final SubMenu solicitudVacacionesAdmin = new SubMenu("solicitudVacacionesAdmin", "Administración", false, "solicitudVacacionesAdmin");
 
     /*Consulta*/
     private final SubMenu consultaVacacionesManager = new SubMenu("consultaVacacionesManager", "Consulta", false, "consultasVacaciones.informeVacacionesManager");
@@ -95,7 +99,9 @@ public class NavBarController {
     private final SubMenu consultasVacacionesAdmin = new SubMenu("consultaVacacionesAdmin", "Administración", false, "consultasVacaciones.informeVacaciones");
     private final SubMenu consultasVacacionesDirector = new SubMenu("consultaVacacionesDirector", "Director", false, "consultasVacaciones.informeVacacionesDirector");
     private final SubMenu consultasVacacionesManager = new SubMenu("consultasVacacionesManager", "Manager", false, "consultasVacaciones.informeVacacionesManager");
-    private final SubMenu consultasVacacionesPLVal = new SubMenu("consultasVacacionesPL_Val", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesPL");
+    private final SubMenu consultasVacacionesRT = new SubMenu("consultaVacacionesRT", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesRT");
+
+    private final SubMenu consultasVacacionesPasadas = new SubMenu("consultasVacacionesPasadas", "Dias Vacaciones Pasadas", false, "consultasVacacionesPasadas");
 
     /*Validación*/
     private final SubMenu validacionVacaciones = new SubMenu("validacionVacaciones", "Validación", false, "vacacionesImputadas");
@@ -107,6 +113,14 @@ public class NavBarController {
     /*Modificación de la Cuenta*/
     private final SubMenu modificacionCuentaBancaria = new SubMenu("modificacionCuentaBancaria", "Cambio Cuenta Bancaria", false, "cuentaBancaria");
 
+    /*Modificación del Domicilio*/
+    private final SubMenu modificacionDomicilio = new SubMenu("modificacionDomicilio", "Cambio Domicilio", false, "domicilios");
+
+    /*Solicitud sobresfuerzo*/
+    private final SubMenu sobreesfuerzo = new SubMenu("sobreesfuerzo", "Sobreesfuerzo", true, "#", "dropdown-submenu");
+    private final SubMenu solicitudSobreesfuerzo = new SubMenu("solicitudSobreesfurzo", "Solicitud Sobreesfuerzo", false, "sobreesfuerzo.solicitudSobreesfurzo");
+    private final SubMenu validacionSobreesfuerzo = new SubMenu("validacionSobreesfurzo", "Validacion Sobreesfuerzo", false, "validacion.Sobreesfurzo");
+    private final SubMenu consultasSobreesfuerzo = new SubMenu("consultaSobreesfuerzo","Consultas Sobreesfuerzo", false, "sobreesfuerzo.consultaSobreesfuerzo");
     /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Proyectos*/
@@ -121,7 +135,6 @@ public class NavBarController {
     private final SubMenu consultasProyectosAdminRentabilidad = new SubMenu("consultasProyectosAdminRentabilidad","Rentabilidad Administración",false,"consultasProyectos-consultasProyectosAdminRentabilidad");
     private final SubMenu consultaRentabilidad = new SubMenu("consultaRentabilidad","Distribución Mensual de Ingresos",false,"consultasProyectos-consultasRentabilidad");
     private final SubMenu consultasProyectosPmTamRentabilidad = new SubMenu("consultasProyectosPmTamRentabilidad","Rentabilidad PM / TAM",false,"consultasProyectos-consultasProyectosPmTamRentabilidad");
-
 
     ////////////////////////////////////////////////////// Comunicación \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -235,10 +248,13 @@ public class NavBarController {
             menuIA.subMenu.add(consultaIA);
         navBar.add(menuIA);
 
+        menuIA.subMenu.add(IAsPasadas);
         menuVacaciones.subMenu.add(solicitudVacaciones);
+        solicitudVacaciones.subOpcion.add(solicitudVacacionesEmpleado);
         navBar.add(menuVacaciones);
 
         menuSolicitudes.subMenu.add(modificacionCuentaBancaria);
+        menuSolicitudes.subMenu.add(modificacionDomicilio);
         navBar.add(menuSolicitudes);
     }
 
@@ -287,13 +303,13 @@ public class NavBarController {
         consultas.subOpcion.add(consultaPL);
         menuIA.subMenu.add(consultas);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
         //Menu Vacaciones
         if (listaRoles.contains(ROLE_MANAGER)) {
-            consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
+            consultasVacaciones.subOpcion.add(consultasVacacionesRT);
             menuVacaciones.subMenu.add(consultasVacaciones);
         } else {
             menuVacaciones.subMenu.add(consultaVacacionesPLVal);
@@ -362,8 +378,15 @@ public class NavBarController {
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaManager);
 
+        // Menu Solicitudes
+        menuSolicitudes.subMenu.add(sobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
+        navBar.add(menuSolicitudes);
+
         if (listaRoles.contains(ROLE_JEFE_PROYECTO))
-            menuIA.subMenu.add(validacion);
+            menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
@@ -373,6 +396,8 @@ public class NavBarController {
             menuVacaciones.subMenu.add(validacionVacaciones);
 
             consultasVacaciones.subOpcion.add(consultasVacacionesManager);
+            consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
+
 
         } else {
             menuVacaciones.subMenu.add(consultaVacacionesManager);
@@ -389,7 +414,7 @@ public class NavBarController {
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaValidador);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
 
         navBar.add(menuIA);
 
@@ -419,7 +444,7 @@ public class NavBarController {
         consultas.subOpcion.add(consultaPL);
         consultas.subOpcion.add(consultaValidador);
 
-        menuIA.subMenu.add(validacion);
+        menuIA.subMenu.add(validacionIAs);
         menuIA.subMenu.add(administracion);
         menuIA.subMenu.add(largoPlazo);
         menuIA.subMenu.add(consultaEstado);
@@ -429,11 +454,15 @@ public class NavBarController {
         navBar.add(menuIA);
 
         // Menu Vacaciones
+        solicitudVacaciones.subOpcion.add(solicitudVacacionesAdmin);
         menuVacaciones.subMenu.add(consultasVacaciones);
         consultasVacaciones.subOpcion.add(consultasVacacionesAdmin);
         consultasVacaciones.subOpcion.add(consultasVacacionesDirector);
         consultasVacaciones.subOpcion.add(consultasVacacionesManager);
-        consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
+        consultasVacaciones.subOpcion.add(consultasVacacionesRT);
+        consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
+
+
 
         menuVacaciones.subMenu.add(validacionVacaciones);
         menuVacaciones.subMenu.add(validacionVacacionesManager);
@@ -471,6 +500,12 @@ public class NavBarController {
 
         navBar.add(menuMantenimiento);
 
+        // Menu Solicitudes
+        menuSolicitudes.subMenu.add(sobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
+        navBar.add(menuSolicitudes);
         // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);
         menuFichaje.subMenu.add(horasTotales);

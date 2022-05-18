@@ -1,7 +1,14 @@
 <template>
   <div>
+
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 pl-5" v-if="this.pageTitle">
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
 
@@ -11,7 +18,7 @@
           <v-spacer></v-spacer>
           <v-col cols="4">
             <!-- Seleccion de MADRID -->
-            <v-card flat align="center">
+            <v-card flat align="center" color="background1">
               <v-hover>
                 <template v-slot:default="{ hover }">
                     <v-img
@@ -31,15 +38,13 @@
                     </v-img>
                 </template>
               </v-hover>
-              <v-card-title class="justify-center">
-                {{ $t('tMadrid') }}
-              </v-card-title>
+              <h3 class="justify-center mt-5">{{ $t('tMadrid') }}</h3>
             </v-card>
           </v-col>
 
           <!-- Seleccion de CUENCA -->
           <v-col cols="4">
-            <v-card flat align="center">
+            <v-card flat align="center" color="background1">
               <v-hover>
                 <template v-slot:default="{ hover }">
                   <v-img
@@ -59,9 +64,7 @@
                   </v-img>
                 </template>
               </v-hover>
-              <v-card-title class="justify-center">
-                {{ $t('tCuenca') }}
-              </v-card-title>
+              <h3 class="justify-center mt-5">{{ $t('tCuenca') }}</h3>
             </v-card>
           </v-col>
           <v-spacer></v-spacer>
@@ -82,6 +85,7 @@
                       <v-row>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaNormal.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -95,6 +99,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaIntensiva.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -108,6 +113,7 @@
                         </v-col>
                         <v-col>
                           <v-text-field
+                              class="text-field-class"
                               :disabled="selectedYear <= new Date().getFullYear()"
                               v-model.number="horasJornadaReducida.currentValue"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -122,6 +128,7 @@
                         <v-col>
                           <v-form ref="formVacationsDays">
                             <v-text-field
+                                class="text-field-class"
                                 :disabled="selectedYear <= new Date().getFullYear()"
                                 v-model.number="diasVacaciones.currentValue"
                                 :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
@@ -160,19 +167,19 @@
                 <v-row justify="start">
                   <v-col md="auto">
                     <v-form ref="formDaySelector">
-                      <v-select
+                      <v-autocomplete
+                          class="text-field-class" outlined
                           v-model="selectedTypeOfDay.currentValue"
                           :items="Object.values(typesOfDay)"
                           :rules="[rules.validations.required]"
                           item-text="nombre"
                           :placeholder="$t('lType')"
                           :label="$t('lTypeOfDay')"
-                          return-object
                           required
-                          prepend-icon="mdi-calendar"
+                          append-icon="mdi-calendar"
                           @change="changeTypeOfDay"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-form>
                   </v-col>
                 </v-row>
@@ -263,6 +270,7 @@ import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from '@/mixins/gestionAvisos.js'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import LoadSpinner from "@/components/LoadSpinner";
 
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
@@ -273,10 +281,14 @@ const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
   components: {
-    Calendar
+    Calendar,
+    LoadSpinner,
   },
   data () {
     return {
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
       calendarKey: 0,
       selectedOffice: null,
       selectedTypeOfDay: {
@@ -494,24 +506,54 @@ export default {
       }
     },
     validateSaveCalendar(){
-      if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
-          || !this.$refs.form.validate()) return
+     if( this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" ||this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
+       mostrarSolicitudConfirmarOperacion('warning', this.$t('tSaveItem'),
+           this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+           this.$t('bCancel').toUpperCase(), this.$t('bAccept').toUpperCase()).then((result) => {
+         if (result.isConfirmed) {
+           if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
+               || !this.$refs.form.validate()) return
 
-      if(this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
-          || this.horasJornadaNormal.defaultValue === null){
-        gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
-        return
-      }
+           if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+               || this.horasJornadaNormal.defaultValue === null) {
+             gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
+             return
+           }
+           if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
+             this.saveVacationData({
+               periodoAplicacion: this.selectedYear,
+               fechaCaducidad: this.fechaCaducidad.currentValue,
+             })
+           } else {
+             this.saveCalendar(this.selectedCalendarItemsList)
+           }
+         } else if (result.isDismissed) {
+           this.closeDelete()
+         }
+       })
+     }
+     else{
+       if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
+           || !this.$refs.form.validate()) return
 
-      if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
-        this.saveVacationData({
-          periodoAplicacion: this.selectedYear,
-          fechaCaducidad: this.fechaCaducidad.currentValue,
-        })
-      }
-      else{
-        this.saveCalendar(this.selectedCalendarItemsList)
-      }
+       if(this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+           || this.horasJornadaNormal.defaultValue === null){
+         gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
+         return
+       }
+
+       if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+         this.saveVacationData({
+           periodoAplicacion: this.selectedYear,
+           fechaCaducidad: this.fechaCaducidad.currentValue,
+         })
+       }
+       else{
+         this.saveCalendar(this.selectedCalendarItemsList)
+       }
+     }
+
+
     },
     validateSaveForm() {
       let tiposJornadasList = null
@@ -638,7 +680,6 @@ export default {
 
               this.$refs.formVacationsDays.resetValidation();
             }
-
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -647,10 +688,13 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
+      this.dialogLoadSpinner = true
+      this.message = 'Procesando cambios en el calendario'
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.dialogLoadSpinner = false
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -738,4 +782,5 @@ export default {
 .calendar table.month td.disabled, .calendar table.month td.disabled:hover {
   color: inherit !important;
 }
+
 </style>

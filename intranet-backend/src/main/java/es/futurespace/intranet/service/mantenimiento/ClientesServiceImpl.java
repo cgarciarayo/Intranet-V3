@@ -1,23 +1,34 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_DIRECTOR;
 
 
 @Service
@@ -32,13 +43,17 @@ public class ClientesServiceImpl implements ClientesService {
 
     private final ProvinciaRepository provinciaRepository;
 
+    private final ProyectoRepository proyectoRepository;
+
     @Autowired
     public ClientesServiceImpl(ClienteRepository clienteRepository,
                                PaisRepository paisRepository,
-                               ProvinciaRepository provinciaRepository){
+                               ProvinciaRepository provinciaRepository,
+                               ProyectoRepository proyectoRepository){
         this.clienteRepository = clienteRepository;
         this.paisRepository = paisRepository;
         this.provinciaRepository = provinciaRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
     /**
@@ -54,8 +69,128 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
+            Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(),userTextFilter);
+            return new PageImpl<>(clientes.getContent().stream().map(cl -> new ClClientes(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getDireccion(), cl.getLocalidad(), cl.getCodigoPostal(), cl.getProvincia(), cl.getPais(), cl.getTelefono1(), cl.getTelefono2(), cl.getFax(), cl.getWeb(), cl.getTipoCliente(), cl.getSector(), cl.getIdCiaEmpleadoTamSdm(), cl.getEmpleadoTAM(), cl.getExCliente())).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
-            return clienteRepository.findClientesPageable(pageable.previousOrFirst(),userTextFilter);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que recupera una lista con todos los clientes en base de datos pero en objetos ClienteLimitedDTO
+     * @return una lista de objetos tipo ClienteLimitedDTO
+     */
+    public List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+
+            return clienteRepository.getAllClientesLimited();
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que recupera una lista con los clientes de los proyectos identificados por su id en un DTO.
+     * @return una lista de objetos tipo ClienteLimitedDTO
+     */
+    public List<ClienteLimitedDTO> getClientesByIdProjectsDTO(List<Integer> idProyectos) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkDirectorOrAdminPermissions();
+        try {
+            List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
+            return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que recupera una lista con los clientes de los proyectos de los que se es RT.
+     * @return una lista de objetos tipo ClienteLimitedDTO
+     */
+    public List<ClienteLimitedDTO> getClientesByRT(Integer idCiaRT) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkRTPermissions();
+        try {
+            List<Integer> idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
+            List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
+            return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que recupera una lista con los clientes de los proyectos de los que se es RC.
+     * @return una lista de objetos tipo ClienteLimitedDTO
+     */
+    public List<ClienteLimitedDTO> getClientesByRC(Integer idCiaRC) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        this.checkRCPermissions();
+        try {
+            List<Integer> idProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
+            List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
+            return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los clientes de esos proyectos
+     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre todos
+     * @return una lista con los clientes encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+        && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+        &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+        &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+        && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects and clients", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting clients from active projects",userLoggedIn);
+                    return clienteRepository.getAllClientesLimitedFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting clients from all projects",userLoggedIn);
+                    return clienteRepository.getAllClientesLimitedFromAllProjects();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting clients from active projects for this user",userLoggedIn);
+                return clienteRepository.getAllClientsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting clients from all projects for this user",userLoggedIn);
+                return clienteRepository.getAllClientsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -86,8 +221,8 @@ public class ClientesServiceImpl implements ClientesService {
                     userLoggedIn,
                     RequestMethod.POST,
                     idCliente);
-
-            return clienteRepository.findByNombreLike(cliente.getNombre());
+            ClClientes cl = clienteRepository.findByNombreLike(cliente.getNombre());
+            return new ClClientes(cl.getIdCliente(),cl.getNombre(),cl.getCif(),cl.getDireccion(),cl.getLocalidad(),cl.getCodigoPostal(),cl.getProvincia(),cl.getPais(),cl.getTelefono1(),cl.getTelefono2(),cl.getFax(),cl.getWeb(),cl.getTipoCliente(),cl.getSector(),cl.getIdCiaEmpleadoTamSdm(),cl.getEmpleadoTAM(),cl.getExCliente());
 
         }
         catch (Exception e){
@@ -121,8 +256,8 @@ public class ClientesServiceImpl implements ClientesService {
             log.info(LOG_INFO + " - updated cliente ",
                     userLoggedIn,
                     RequestMethod.POST);
-
-            return clienteRepository.getOne(cliente.getIdCliente());
+            ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
+            return new ClClientes(cl.getIdCliente(),cl.getNombre(),cl.getCif(),cl.getDireccion(),cl.getLocalidad(),cl.getCodigoPostal(),cl.getProvincia(),cl.getPais(),cl.getTelefono1(),cl.getTelefono2(),cl.getFax(),cl.getWeb(),cl.getTipoCliente(),cl.getSector(),cl.getIdCiaEmpleadoTamSdm(),cl.getEmpleadoTAM(),cl.getExCliente());
         }
         catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -256,6 +391,46 @@ public class ClientesServiceImpl implements ClientesService {
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
+        }
+    }
+
+    /**Método para comprobar si el usuario tiene rol de administrador o de director**/
+    private void checkDirectorOrAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de RT o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de RT ni de administrador
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RT role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
 

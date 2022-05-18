@@ -1,0 +1,32 @@
+package es.futurespace.intranet.repository.solicitudes;
+
+import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import javax.transaction.Transactional;
+import java.sql.Timestamp;
+import java.util.List;
+
+@Repository
+@Transactional
+public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDiasSobreesfuerzo, Integer> {
+
+    /** Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE" )
+    EmDiasSobreesfuerzo getSolicitudSobreesfuerzoById(@Param("idSolicitudSE") Integer idSolicitudSE);
+
+    /** Consulta todas las solicitudes con el estado especificado **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idEstado = :idEstado")
+    List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoByIdEstado(@Param("idEstado") Integer idEstado);
+
+    /** Actualiza los datos de la solicitud **/
+    @Modifying
+    @Query(value = "UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, " +
+            "ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol")
+    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi,  @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,  @Param("idSol") Integer idSol);
+
+}

@@ -1,12 +1,74 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.utils.Mail;
+import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.exception.IntranetException;
+import javafx.util.Pair;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
+import java.sql.Date;
 import java.util.List;
 
 public interface EstadosRentabilidadService {
+
+
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                                           List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                           List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                                       List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                       List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                 List<Integer> idsClientes) throws IntranetException;
+
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                 List<Integer> idsClientes) throws IntranetException;
+
+    EstadoRentabilidadDTO getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException;
+
+    void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
+                           Double rentabilidadMinimaObjetivo) throws IntranetException;
+
+    void updateRentabilidadActualFinal(Integer idProyecto);
+
+    ///////////////////////////////// Calidad ////////////////////////////////////
+    List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT);
+
+    //////////////////////////     EXPORTACIONES A EXCEL    /////////////////////////////////
+
+    ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+                                                  List<Integer> idsProjects, List<Integer> idsUnits,
+                                                  List<Integer> idsRT, List<Integer> idsRC,
+                                                  List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
+
+    ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin,
+                                  Integer idCiaEmpleado,
+                                  List<Integer> idsProjects, List<Integer> idsCliente,
+                                  HttpServletResponse response) throws IntranetException;
+
+    ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin,
+                                  Integer idCiaEmpleado,
+                                  List<Integer> idsProjects, List<Integer> idsCliente,
+                                  HttpServletResponse response) throws IntranetException;
+
+    ModelAndView exportConsultaCalidad(Date fechaInicio, Date fechaFin,
+                                       List<Integer> idsProjects, List<Integer> idsRT,
+                                       List<String> rtNames, List<String> proNames,
+                                       HttpServletResponse response) throws IntranetException;
+
+    ModelAndView getMensualIncomesDistributionExcel(Date fechaInicio,
+                                                    Date fechaFin,
+                                                    List<Integer> idsProjects,
+                                                    List<Integer> idsUnit,
+                                                    List<Integer> idsCostumers,
+                                                    HttpServletResponse response)
+            throws IntranetException;
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

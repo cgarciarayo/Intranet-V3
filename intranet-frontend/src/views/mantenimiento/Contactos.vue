@@ -1,15 +1,16 @@
 <template>
   <div>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="1">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
             v-model="search"
-            class="mr-6"
+            outlined
+            class="text-field-class mr-6"
             append-icon="mdi-magnify"
             :label="$t('lFilter')"
             single-line
@@ -19,7 +20,6 @@
           <v-spacer></v-spacer>
           <v-btn
             right
-            hide-details
             color="primary"
             @click="addItem()"
           >{{ $t('bAdd') }}
@@ -42,12 +42,13 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                    <h3>{{ itemDialogTitle }}</h3></v-card-title>
                     <v-card-text>
                       <v-container>
                         <v-row>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.nombre"
                                 :label="$t('lName')"
                                 type="text"
@@ -55,7 +56,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.primerApellido"
                                 :label="$t('lSurname')"
                                 type="text"
@@ -63,7 +65,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.segundoApellido"
                                 :label="$t('lSecondSurname')"
                                 type="text"
@@ -71,7 +74,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.email"
                                 :label="$t('lEmail')"
                                 type="text"
@@ -81,7 +85,8 @@
                         </v-row>
                         <v-row>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.telefono1"
                                 :rules="[rules.validations.phoneNumber]"
                                 :label="$t('lPhoneNumber1')"
@@ -89,7 +94,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.telefono2"
                                 :rules="[rules.validations.phoneNumber]"
                                 :label="$t('lPhoneNumber2')"
@@ -97,7 +103,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.departamento"
                                 :label="$t('lDepartment')"
                                 type="text"
@@ -105,7 +112,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class"
                                 v-model.trim="editedItem.cargo"
                                 :label="$t('lPosition')"
                                 type="text"
@@ -115,7 +123,8 @@
                         </v-row>
                         <v-row>
                           <v-col cols="3">
-                            <v-autocomplete
+                            <v-autocomplete outlined
+                                            class="text-field-class mr-6"
                                 item-text="nombre"
                                 v-model="editedItem.pais"
                                 :items="paises"
@@ -125,7 +134,8 @@
                             ></v-autocomplete>
                           </v-col>
                           <v-col cols="3">
-                            <v-autocomplete
+                            <v-autocomplete outlined
+                                            class="text-field-class mr-6"
                                 item-text="nombre"
                                 v-model="editedItem.provincia"
                                 :items="provincias"
@@ -135,7 +145,8 @@
                             ></v-autocomplete>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class mr-6"
                                 v-model.trim="editedItem.localidad"
                                 :label="$t('lCity')"
                                 type="text"
@@ -143,7 +154,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="3">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class mr-6"
                                 v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
                                 type="text"
@@ -153,7 +165,8 @@
                         </v-row>
                         <v-row>
                           <v-col cols="5">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class mr-6"
                                 v-model.trim="editedItem.direccion"
                                 :label="$t('lAddress')"
                                 type="text"
@@ -161,7 +174,8 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="7">
-                            <v-text-field
+                            <v-text-field outlined
+                                          class="text-field-class mr-6"
                                 :value="editedItem.cliente !== null ?
                                       editedItem.cliente.nombre
                                     : ''"
@@ -178,10 +192,14 @@
                       </v-container>
                     </v-card-text>
                   <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
+                    <v-row class="mr-2 mb-3 justify-end">
+                      <v-col cols="auto">
+                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                      </v-col>
+                      <v-col cols="auto">
+                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      </v-col>
+                    </v-row>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -200,7 +218,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -215,7 +233,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -487,9 +505,7 @@ export default {
     },
     saveClientSelector(cliente){
       this.dialogListaClientes = false
-      cliente != null ?
-          this.editedItem.cliente = cliente :
-          this.editedItem.cliente = null
+      cliente != null ? this.editedItem.cliente = cliente : this.editedItem.cliente = null
     },
   },
   computed: {

@@ -15,7 +15,6 @@ public class AcMantenimientoFichajes {
 
     @Id
     @Column(name = "idMantenimientoFichajes", nullable = false)
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer idMantenimientoFichajes;
 
     @Column(name = "fechaRegistro", nullable = false)
