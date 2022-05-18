@@ -15,6 +15,9 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.logging.log4j.Logger;
 import org.jsoup.Jsoup;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
@@ -101,6 +104,85 @@ public class FeedReaderService {
             logError.error("feedreader reading posts error", e);
         }
         return posts;
+    }
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
+     * @param pageable - Pageable recibido de front
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category, Pageable pageable) {
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        log.debug(url);
+
+        int totalEntries = 0;
+        int nPostsCategoria = 0;
+        try {
+            CloseableHttpResponse response = makeSecureRequest(url);
+            InputStream stream = null;
+
+            if (response != null) {
+                stream = response.getEntity().getContent();
+            }
+            SyndFeedInput input = new SyndFeedInput();
+
+            SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+            int nPosts = 0;
+            int nPostsAdded = 0;
+            totalEntries = syndFeed.getEntries().size();
+            while (nPosts < totalEntries) {
+
+                String decodedCategory = syndFeed.getEntries().get(nPosts).getCategories().get(0).getName();
+
+                log.debug(decodedCategory);
+
+                if (decodedCategory.equals(category) || category.isEmpty()) {
+
+                    // Contador total categoría
+                    nPostsCategoria++;
+
+                    if (nPostsAdded < pageable.getPageSize() && (nPostsCategoria >= (pageable.getPageNumber() * pageable.getPageSize()))) {
+                        log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(nPosts).getTitle());
+
+                        rssPost = new RssPosts();
+                        rssPost.setTitle(syndFeed.getEntries().get((nPosts)).getTitle());
+                        rssPost.setAuthor(syndFeed.getEntries().get(nPosts).getAuthor());
+
+                        rssPost.setCategory(decodedCategory);
+                        rssPost.setLink(syndFeed.getEntries().get(nPosts).getLink());
+                        decodedDescription = Jsoup.parse(syndFeed.getEntries().get(nPosts).getDescription().getValue()).text();
+                        rssPost.setDesc(decodedDescription);
+
+                        if (syndFeed.getEntries().get(nPosts).getContents().isEmpty()) {
+                            if (url.equals(env.getProperty("rss.public"))) {
+                                rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(nPosts).getLink())));
+                            } else {
+                                rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(nPosts).getUri())));
+                            }
+                        } else {
+                            rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(nPosts).getContents().get(0).getValue()));
+                        }
+
+                        rssPost.setDate(new Date((syndFeed.getEntries().get(nPosts).getPublishedDate()).getTime()));
+                        posts.add(rssPost);
+                        nPostsAdded++;
+                    }
+                }
+                nPosts++;
+            }
+        } catch (Exception e) {
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        return new PageImpl<>(posts, pageable, nPostsCategoria);
     }
 
     /**
