@@ -16,252 +16,250 @@
         </v-text-field>
       </v-row>
     </v-card>
-    <div class="ma-5" >
-      <v-card v-show="vistaSolicitudes" tile elevation="4" color="background2">
-        <v-list v-for="(item,index) in validacion"
-                :key="index" color="background2">
-          <v-list-item
-              v-if="searchFunction(item)"
-          >
-            <v-list-item-content>
-              <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
-                item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
-              </v-list-item-title>
-              <v-data-table
-                  :headers="headers"
-                  :items="item.validacionesVacacionesDTOList"
-                  sort-by="fechaAlta"
-                  :footer-props="footerProps"
-                  show-expand
-                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
-                  mobile-breakpoint="800"
-                  @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
-              >
-                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                  {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
-                </template>
-
-                <template v-slot:[`item.actions`]="{item}">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                          right
-                          hide-details
-                          color="primary"
-                          @click="reviewValidation(item)"
-                          style="margin-right: 6px"
-                      ><v-icon
-                          color="white"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-                        mdi-pencil
-                      </v-icon>{{ $t('tReview') }}
-                      </v-btn>
-                    </template>
-                    <span>{{ $t('tReview') }}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:expanded-item="{ item }">
-                  <td :colspan="headers.length">
-                    <div class="row">
-                      <div class="col m1">
-                        <h3>{{ $t('lVacationPeriods') }}</h3>
-                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                          {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                        </div>
-                      </div>
-                      <div class="col m1">
-                        <h3>{{ $t('lVacationTotalDays') }}</h3>
-                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
-                      </div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                    </div>
-                  </td>
-                </template>
-              </v-data-table>
-            </v-list-item-content>
-          </v-list-item>
-        </v-list>
-      </v-card>
-      <v-card v-show="vistaCalendario" tile color="background2">
-        <v-card-text>
-          <v-row>
-            <v-card-title>
-              <h3>{{tituloRevisionSolicitud}}</h3>
-            </v-card-title>
-          </v-row>
-          <v-row>
-            <v-card-title>
-              <h4>{{this.$t('lOverlap')}}</h4>
-            </v-card-title>
-          </v-row>
-          <v-row>
-            <v-col>
+    <v-card v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-list v-for="(item,index) in validacion"
+              :key="index" color="background2">
+        <v-list-item
+            v-if="searchFunction(item)"
+        >
+          <v-list-item-content>
+            <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
+              item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
+            </v-list-item-title>
             <v-data-table
-
-                :headers="headersSolape"
-                :items="solapesList"
+                :headers="headers"
+                :items="item.validacionesVacacionesDTOList"
+                sort-by="fechaAlta"
                 :footer-props="footerProps"
-                :no-data-text="$t('tNoOverlapsFound')"
-                style="border: none !important;"
                 show-expand
-                item-key="idSolicitudVacaciones"
-                mobile-breakpoint="700"
+                item-key="solicitudesVacaciones.idSolicitudVacaciones"
+                mobile-breakpoint="800"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
-              <template v-slot:[`item.empleado`]="{item}">
-                {{item.empleado.nombre}} {{item.empleado.primerApellido}}
+              <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
               </template>
 
-              <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
-              <template v-slot:[`item.estadoVacaciones`]="{item}">
+              <template v-slot:[`item.actions`]="{item}">
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
-                    <v-chip class="ma-2"
-                            :color="statusColorRenderer(item.estadoVacaciones)"
-                            v-bind="attrs"
-                            v-on="on"
+                    <v-btn
+                        right
+                        hide-details
+                        color="primary"
+                        @click="reviewValidation(item)"
+                        style="margin-right: 6px"
+                    ><v-icon
+                        color="white"
+                        class="mr-2"
+                        v-bind="attrs"
+                        v-on="on"
                     >
-                      {{item.estadoVacaciones.estado}}
-                    </v-chip>
+                      mdi-pencil
+                    </v-icon>{{ $t('tReview') }}
+                    </v-btn>
                   </template>
-                  <span>
-                          {{item.estadoVacaciones.descripcion}}
-                    </span>
+                  <span>{{ $t('tReview') }}</span>
                 </v-tooltip>
               </template>
 
               <template v-slot:expanded-item="{ item }">
-                <td colspan="2">
-
-                  <h3>{{ $t('lVacationPeriods') }}</h3>
-                  <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                    {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
+                <td :colspan="headers.length">
+                  <div class="row">
+                    <div class="col m1">
+                      <h3>{{ $t('lVacationPeriods') }}</h3>
+                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                        {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
+                      </div>
+                    </div>
+                    <div class="col m1">
+                      <h3>{{ $t('lVacationTotalDays') }}</h3>
+                      <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
+                    </div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
                   </div>
                 </td>
-                <td colspan="2">
-                  <div class="col m1"></div>
-                </td>
-                <td>
-                  <v-row>
-                    <v-spacer></v-spacer>
-                    <v-checkbox
-                        v-model="item.showSolape"
-                        @change="changeEmpleadoSeleccionadoSolapes(item)"
-                    ></v-checkbox>
-                    <v-spacer></v-spacer>
-                  </v-row>
-                </td>
-
               </template>
             </v-data-table>
-            </v-col>
-          </v-row>
-          <v-card-subtitle class="ma-4">
-            <v-row>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayRequest') }}
-                <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayRequestPartner') }}
-                <span style="border-color: #F0F081; border-style: solid; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayOverlap') }}
-                <span style="background-color:#85DC6F; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pr-0" align-self="end">
-                {{ $t('lDayFuture') }}
-                <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lDayFestive') }}
-                <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lExpiration') }}
-                <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-              </v-col>
+          </v-list-item-content>
+        </v-list-item>
+      </v-list>
+    </v-card>
+    <v-card v-show="vistaCalendario" elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-card-text>
+        <v-row>
+          <v-card-title>
+            <h3>{{tituloRevisionSolicitud}}</h3>
+          </v-card-title>
+        </v-row>
+        <v-row>
+          <v-card-title>
+            <h4>{{this.$t('lOverlap')}}</h4>
+          </v-card-title>
+        </v-row>
+        <v-row>
+          <v-col>
+          <v-data-table
 
-            </v-row>
-          </v-card-subtitle>
-          <v-row>
-            <Calendar
-                :key="calendarKey"
-                :data-source="dataSourceCalendar"
-                :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear(),0,1)"
-                :max-date="new Date(new Date().getFullYear(),11,31)"
-                :disabled-week-days="[0,6]"
-                render-style="custom"
-                :custom-day-renderer="customDayRenderer"
-            >
-            </Calendar>
-          </v-row>
-          <v-row>
-            <v-card-title style="padding-bottom: 0; padding-top: 0">
-              <h5>{{ this.$t('lDaysPartner') }}</h5>
-            </v-card-title>
-          </v-row>
-          <v-row>
-            <template>
-              <div class="col m4" style="max-width: 700px">
-                <v-select
-                    outlined
-                    class="text-field-class v-selector-class"
-                    v-model="empleadoTWSeleccionado"
-                    :items="empleadosTW"
-                    item-value="empleado.idCiaEmpleado"
-                    :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
-                    :label="$t('lEmployee')"
-                    persistent-hint
-                    return-object
-                    :clearable=true
-                    @click:clear="clearDaysEmpleadoTW"
-                    @change="showDaysEmployeeTW"
-                >
-                </v-select>
-              </div>
+              :headers="headersSolape"
+              :items="solapesList"
+              :footer-props="footerProps"
+              :no-data-text="$t('tNoOverlapsFound')"
+              style="border: none !important;"
+              show-expand
+              item-key="idSolicitudVacaciones"
+              mobile-breakpoint="700"
+              @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
+          >
+            <template v-slot:[`item.empleado`]="{item}">
+              {{item.empleado.nombre}} {{item.empleado.primerApellido}}
             </template>
-          </v-row>
-          <v-row>
-            <v-col>
-            <v-btn
-                class="ma-5"
-                color="secondary"
-                @click="recargarVistaSolicitudes"
-            >
-              {{ $t('bCancel') }}
-            </v-btn>
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-col>
-            <v-btn
-                class="ma-5"
-                color="secondary"
-                @click="confirmarRechazo(empleadoTWSeleccionado)"
-            >
-              {{ $t('bReject') }}
-            </v-btn>
 
-            <v-btn
-                class="ma-5"
-                color="primary"
-                @click="confirmarAceptacion(empleadoTWSeleccionado)"
-            >
-              {{ $t('bValidate') }}
-            </v-btn>
+            <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
+            <template v-slot:[`item.estadoVacaciones`]="{item}">
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-chip class="ma-2"
+                          :color="statusColorRenderer(item.estadoVacaciones)"
+                          v-bind="attrs"
+                          v-on="on"
+                  >
+                    {{item.estadoVacaciones.estado}}
+                  </v-chip>
+                </template>
+                <span>
+                        {{item.estadoVacaciones.descripcion}}
+                  </span>
+              </v-tooltip>
+            </template>
+
+            <template v-slot:expanded-item="{ item }">
+              <td colspan="2">
+
+                <h3>{{ $t('lVacationPeriods') }}</h3>
+                <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                  {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
+                </div>
+              </td>
+              <td colspan="2">
+                <div class="col m1"></div>
+              </td>
+              <td>
+                <v-row>
+                  <v-spacer></v-spacer>
+                  <v-checkbox
+                      v-model="item.showSolape"
+                      @change="changeEmpleadoSeleccionadoSolapes(item)"
+                  ></v-checkbox>
+                  <v-spacer></v-spacer>
+                </v-row>
+              </td>
+
+            </template>
+          </v-data-table>
+          </v-col>
+        </v-row>
+        <v-card-subtitle class="ma-4">
+          <v-row>
+            <v-col class="text-center pa-3" align-self="end">
+              {{  $t('lDayRequest') }}
+              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
             </v-col>
+            <v-col class="text-center pa-3" align-self="end">
+              {{  $t('lDayRequestPartner') }}
+              <span style="border-color: #F0F081; border-style: solid; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pa-3" align-self="end">
+              {{  $t('lDayOverlap') }}
+              <span style="background-color:#85DC6F; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pr-0" align-self="end">
+              {{ $t('lDayFuture') }}
+              <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pl-0 pr-0" align-self="end">
+              {{ $t('lDayFestive') }}
+              <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pl-0 pr-0" align-self="end">
+              {{ $t('lExpiration') }}
+              <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+            </v-col>
+
           </v-row>
-        </v-card-text>
-      </v-card>
-    </div>
+        </v-card-subtitle>
+        <v-row>
+          <Calendar
+              :key="calendarKey"
+              :data-source="dataSourceCalendar"
+              :language="$i18n.locale"
+              :min-date="new Date(new Date().getFullYear(),0,1)"
+              :max-date="new Date(new Date().getFullYear(),11,31)"
+              :disabled-week-days="[0,6]"
+              render-style="custom"
+              :custom-day-renderer="customDayRenderer"
+          >
+          </Calendar>
+        </v-row>
+        <v-row>
+          <v-card-title style="padding-bottom: 0; padding-top: 0">
+            <h5>{{ this.$t('lDaysPartner') }}</h5>
+          </v-card-title>
+        </v-row>
+        <v-row>
+          <template>
+            <div class="col m4" style="max-width: 700px">
+              <v-select
+                  outlined
+                  class="text-field-class v-selector-class"
+                  v-model="empleadoTWSeleccionado"
+                  :items="empleadosTW"
+                  item-value="empleado.idCiaEmpleado"
+                  :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
+                  :label="$t('lEmployee')"
+                  persistent-hint
+                  return-object
+                  :clearable=true
+                  @click:clear="clearDaysEmpleadoTW"
+                  @change="showDaysEmployeeTW"
+              >
+              </v-select>
+            </div>
+          </template>
+        </v-row>
+        <v-row>
+          <v-col>
+          <v-btn
+              class="ma-5"
+              color="secondary"
+              @click="recargarVistaSolicitudes"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
+          </v-col>
+          <v-spacer></v-spacer>
+          <v-col>
+          <v-btn
+              class="ma-5"
+              color="secondary"
+              @click="confirmarRechazo(empleadoTWSeleccionado)"
+          >
+            {{ $t('bReject') }}
+          </v-btn>
+
+          <v-btn
+              class="ma-5"
+              color="primary"
+              @click="confirmarAceptacion(empleadoTWSeleccionado)"
+          >
+            {{ $t('bValidate') }}
+          </v-btn>
+          </v-col>
+        </v-row>
+      </v-card-text>
+    </v-card>
   </div>
 </template>
 
