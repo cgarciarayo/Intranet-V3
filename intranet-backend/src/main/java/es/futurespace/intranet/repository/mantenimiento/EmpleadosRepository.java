@@ -308,12 +308,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE :fechaInicio <= e.fechaBajaCia AND e.fechaBajaCia <= :fechaFin")
   List<EmEmpleados> getDischargedEmployeesBetweenDates(Date fechaInicio, Date fechaFin);
 
-  // Establece el contador de diasVacacionesPasado a 0 a todos los empleado que tengan dias de vacaciones del año anterio
-  // y ademas esos dias caduquen (flag vacacionesPasadoNoCaducan false)
-  @Modifying
-  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado = 0, e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
-          "WHERE e.diasVacacionesPasado > 0 AND e.vacacionesPasadoNoCaducan = false AND e.fechaBajaCia IS null")
-  void resetPastVacationDaysCounterAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
