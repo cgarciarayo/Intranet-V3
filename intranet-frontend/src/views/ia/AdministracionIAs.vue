@@ -102,17 +102,13 @@ export default {
   },
   methods: {
     editItem(item){
-      $router.push({ name: 'iasPasadasEditar', params: item })
+      this.$router.push({ name: 'iasPasadasEditar', params: item })
     },
     parseDate (date) {
       if (date==null || date ==='') return null
 
       return date.split('-').reverse().join('/')
     },
-    metodo() {
-      $router.push({ name: "iasPasadasEditar", params: item });
-    },
-
     searchIAs() {
       this.buscar = true;
       this.itemsIAs = [];
