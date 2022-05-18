@@ -1,19 +1,18 @@
 <template>
 
   <div>
-
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
+      <v-row class=" px-5">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+    </v-card>
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas my-5">
 
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-
-    <div class="ma-5" >
-      <v-container fluid>
         <v-row>
           <v-col cols="12" sm="12" md="9">
 
@@ -24,30 +23,12 @@
                   <v-row>
                     <span>{{ $t('tListRequests') }}</span>
                     <v-icon large>event</v-icon>
-                    <v-spacer></v-spacer>
-                    <v-btn
-                        v-show="isVacationRequestListLoaded"
-                        right
-                        color="primary"
-                        @click="loadVacationCalendar"
-                    >
-                      <span>{{ $t('bRequest') }}</span>
-                    </v-btn>
                   </v-row>
                   <v-row>
-                    <v-col cols="5">
+                    <v-col cols="12">
                       <v-text-field
-                          v-model="search"
-                          class="mr-6"
-                          append-icon="mdi-magnify"
-                          :label="$t('lFilter')"
-                          single-line
-                          hide-details
-                      ></v-text-field>
-                    </v-col>
-
-                    <v-col cols="5">
-                      <v-text-field
+                          class="text-field-class"
+                          outlined
                           :value="selectedId"
                           :label="$t('lEmployees')"
                           type="text"
@@ -66,7 +47,25 @@
                           class="elevation-2"
                       />
                     </v-col>
-
+                    <v-col cols="12">
+                      <v-text-field
+                          v-model="search"
+                          class="text-field-class"
+                          outlined
+                          append-icon="mdi-magnify"
+                          :label="$t('lFilter')"
+                          single-line
+                          hide-details
+                      ></v-text-field>
+                    </v-col>
+                    <v-btn
+                        v-show="isVacationRequestListLoaded"
+                        right
+                        color="primary"
+                        @click="loadVacationCalendar"
+                    >
+                      <span>{{ $t('bRequest') }}</span>
+                    </v-btn>
                   </v-row>
                 </v-container>
               </v-card-title>
@@ -165,8 +164,8 @@
 
             <!-- Card de calendario para solicitar los días de vacaciones -->
             <v-card v-show="isCalendarLoaded" tile>
-              <v-card-title class="justify-center">
-                    <span style="color: black; font-size:3ex" class="ma-4">
+              <v-card-title color="background3" class="justify-center">
+                    <span style="font-size:3ex" class="ma-4">
                       {{ $t('lTypeOfDay')}}
                     </span>
               </v-card-title>
@@ -217,16 +216,18 @@
                   </v-col>
                 </v-row>
                 <v-row>
-                  <v-col class="col-12 text-right">
+                  <v-col class="col-12">
                     <v-btn
-                        class="ma-5"
+                        class="mb-4 mr-3"
+                        right
                         color="secondary"
                         @click="cancelCalendarSelection"
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
                     <v-btn
-                        class="ma-5"
+                        class="mb-4"
+                        right
                         color="primary"
                         @click="saveVacationRequests(idCiaEmpleado)"
                     >
@@ -334,9 +335,9 @@
             </v-card>
           </v-col>
         </v-row>
-      </v-container>
 
-    </div>
+
+    </v-card>
 
   </div>
 
