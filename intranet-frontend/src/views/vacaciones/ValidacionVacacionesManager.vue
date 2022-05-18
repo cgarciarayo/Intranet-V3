@@ -17,7 +17,7 @@
       </v-row>
     </v-card>
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card v-if="validacionManager.length !== 0" elevation="0" color="background3" class="rounded-xl pa-5">
       <v-list v-for="(item,index) in validacionManager"
               :key="index">
         <v-list-item v-if="searchFunction(item)">
@@ -151,6 +151,9 @@ export default {
       vacacionesService.getValidateByManager()
         .then((response) => {
           this.validacionManager = response.data
+          if(this.validacionManager.length === 0){
+            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+          }
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
