@@ -6,19 +6,11 @@
       :progressColor.sync="progressColor"
     />
     <v-form ref="form" lazy-validation>
-      <v-card
-        class="ma-5 pb-5 card-consultas"
-        tile
-        elevation="4"
-        color="background2"
-      >
-      <v-row class="pb-5 ml-1">
-        <div class="mt-5 ml-3" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-      </v-row>
-        <v-card-title>
-          <v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+      <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+      </v-row>  
+      <v-row>
             <!-- Fecha inicio -->
             <v-col cols="6" sm="3" md="3">
               <v-menu
@@ -53,7 +45,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Fecha fin -->
             <v-col cols="6" sm="3" md="3">
               <v-menu
@@ -89,7 +80,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Campo de texto para buscar empleados -->
             <v-col cols="12" sm="6" lg="4">
               <v-text-field
@@ -103,12 +93,7 @@
                 readonly
                 append-icon="mdi-magnify"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="
-                  selectedEmpleados = [];
-                  selectedIds = [];
-                  empleadosIdsYNombres = [];
-                  empDisabled = false;
-                "
+                @click:clear="selectedEmpleados = [];selectedIds = [];empleadosIdsYNombres = [];empDisabled = false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado -->
@@ -134,11 +119,7 @@
                 :label="$t('lProjects')"
                 :disabled="projectDisabled"
                 @click="dialogProyectoSelector = true"
-                @click:clear="
-                  selectedProjects = [];
-                  selectedProjectsIds = [];
-                  projectDisabled = false;
-                "
+                @click:clear="selectedProjects = [];selectedProjectsIds = [];projectDisabled = false"
               >
               </v-text-field>
               <proyecto-selector
@@ -184,7 +165,6 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-        </v-card-title>
         
         <v-card-actions>        
           <!-- Botones de buscar y exportar -->
