@@ -56,7 +56,7 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
                                     class="text-field-class" append-icon="mdi-calendar"
-                                    :value="parseDate(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
+                                    :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
                                     readonly :label="$t('lStartDate')"
                                     :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                     v-bind="attrs" v-on="on">
@@ -229,9 +229,11 @@ import validations from "@/mixins/validations";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {quillEditor} from "vue-quill-editor";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "FormularioAlarmas",
+  mixins:[dateFormatting],
   props: {
     dialog:{type:Boolean},
     editedIndex:{type:Number},

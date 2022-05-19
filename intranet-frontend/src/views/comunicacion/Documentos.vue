@@ -46,7 +46,7 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined class="text-field-class" hide-details  append-icon="event"
                                     readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                    v-model="editedItem.fechaPublicacion" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                                    :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)" :rules="[rules.required]" :label="$t('lPublicationDate')">
                       </v-text-field>
                     </template>
                     <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)"
@@ -107,11 +107,13 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const originView = 'cmDocumentos'
 
 export default {
   name: 'documents',
+  mixins:[dateFormatting],
   components:{
     componenteTabla
   },

@@ -36,8 +36,9 @@
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field outlined
                                   class="text-field-class mt-2" append-icon="mdi-calendar"
-                                  v-model="editedItem.fechaPublicacion"  :placeholder="$t('lRequiredPlaceholder')"
+                                  :placeholder="$t('lRequiredPlaceholder')"
                                   readonly :label="$t('lPublicationDate')"
+                                  :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
                                   v-bind="attrs" v-on="on" :rules="[rules.required]">
                     </v-text-field>
                   </template>
@@ -113,9 +114,11 @@ import { comunicacionService } from '@/services/comunicacion/comunicacion.servic
 import validations from '@/mixins/validations'
 import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: 'videos',
+  mixins:[dateFormatting],
   components:{
     componenteTabla
   },
