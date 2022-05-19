@@ -1,12 +1,13 @@
 <template>
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
     <div>
-      <v-card class="ma-5" title elevation="4" color="background2">
-        <v-row class="mx-2">
+      <v-card class="ma-5 mb-10" title elevation="4" color="background2">
+        <v-row class="mx-2">         
+            <div class="mt-5 ml-5">
+              <h2>{{ this.pageTitle }}</h2>
+            </div>         
+        </v-row>
+        <v-row class="mx-4">
           <!-- Poner fecha de inicio -->
           <v-col cols="6" sm="6" md="2">
             <v-menu
@@ -127,24 +128,26 @@
           </v-col>
         </v-row>
         <v-card-actions>
-          <v-spacer></v-spacer>
-          <!-- Botones de buscar y exportar-->
-            <v-btn
-                color="primary"
-                class=" ma-3"
-                @click="getRentabilidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn
-                color="primary"
-                class=" ma-3"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
+          <v-row class="mx-2">
+            <v-col>
+            <!-- Botones de buscar y exportar-->
+              <v-btn
+                  color="primary"
+                  @click="getRentabilidadProyectos"
+                  :disabled="!fechaInicio || !fechaFin"
+              >
+                {{ $t('bSearch') }}
+              </v-btn>
+              <v-btn
+                  color="primary"
+                  class=" ml-3"
+                  :loading="loadingExcel"
+                  :disabled="!fechaInicio || !fechaFin"
+              >
+                {{ $t('bExport') }}
+              </v-btn>
+              </v-col>
+            </v-row>
         </v-card-actions>
       </v-card>
       <!--TABLA PROYECTOS CON RENTABILIDAD-->

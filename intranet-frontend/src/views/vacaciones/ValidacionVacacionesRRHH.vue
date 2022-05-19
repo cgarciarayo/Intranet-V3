@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-5">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>

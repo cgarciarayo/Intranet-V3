@@ -1,157 +1,143 @@
 <template>
   <div>
-    <v-form ref="form" lazy-validation>
-      <v-card elevation="0" color="background3" class="rounded-xl pa-5">
-        <v-row class=" px-5">
+    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
+      <v-row class=" px-10">
           <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-row>
-        <v-row class=" px-5">
-              <!-- Fecha inicio -->
-              <v-col cols="12" sm="2">
-                <v-menu
-                    class="px-4 ma-4"
-                    ref="menuFechaInicio"
-                    v-model="modalInit"
-                    :close-on-content-click="false"
-                    :nude-right="40"
-                    transition="scale-transition"
-                    offset-y
-                    min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        class="text-field-class"
-                        outlined
-                        :value="formatearFecha(fechaInicio)"
-                        :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-calendar-month"
-                        :label="$t('lStartDate')"
-                        readonly
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                      @input="modalInit = false"
-                      v-model="fechaInicio"
-                      :max="nowDate"
-                      width="300"
-                      locale="es-ES"
-                      :first-day-of-week="1"
+      </v-row>
+      <v-row class="mx-2">
+        <!-- Fecha inicio -->
+           <v-col cols="12" sm="2">
+              <v-menu
+                      class="px-4 ma-4"
+                      ref="menuFechaInicio"
+                      v-model="modalInit"
+                      :close-on-content-click="false"
+                      :nude-right="40"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
                   >
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Fecha fin -->
-              <v-col cols="12" sm="2">
-                <v-menu
-                    ref="menuFechaFin"
-                    v-model="modalFin"
-                    :close-on-content-click="false"
-                    :disabled="!fechaInicio"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        class="text-field-class"
-                        outlined
-                        :value="formatearFecha(fechaFin)"
-                        :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                        append-icon="mdi-calendar-month-outline"
-                        :label="$t('lEndDate')"
-                        :disabled="!fechaInicio"
-                        readonly
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                      @input="modalFin = false"
-                      v-model="fechaFin"
-                      :min="fechaInicio"
-                      width="300"
-                      locale="es-ES"
-                      :first-day-of-week="1"
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                          class="text-field-class"
+                          outlined
+                          :value="setSeparatorToDatePickerDays(fechaInicio)"
+                          :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-calendar-month"
+                          :label="$t('lStartDate')"
+                          readonly
+                          v-bind="attrs"
+                          v-on="on"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                        @input="modalInit = false"
+                        v-model="fechaInicio"
+                        :max="nowDate"
+                        width="300"
+                        locale="es-ES"
+                        :first-day-of-week="1"
+                    >
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+                <v-col cols="12" sm="2">
+                  <v-menu
+                      ref="menuFechaFin"
+                      v-model="modalFin"
+                      :close-on-content-click="false"
+                      :disabled="!fechaInicio"
+                      transition="scale-transition"
+                      offset-y
                   >
-                  </v-date-picker>
-                </v-menu>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                          class="text-field-class"
+                          outlined
+                          :value="setSeparatorToDatePickerDays(fechaFin)"
+                          :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-calendar-month-outline"
+                          :label="$t('lEndDate')"
+                          :disabled="!fechaInicio"
+                          readonly
+                          v-bind="attrs"
+                          v-on="on"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                        @input="modalFin = false"
+                        v-model="fechaFin"
+                        :min="fechaInicio"
+                        width="300"
+                        locale="es-ES"
+                        :first-day-of-week="1"
+                    >
+                    </v-date-picker>
+                  </v-menu>
+                </v-col>
+             <!-- Campo de texto para buscar manager -->
+                <v-col cols="12" sm="4" >
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      :value="managerSelectedIds"
+                      type="text"
+                      clearable
+                      append-icon="mdi-magnify"
+                      :label="$t('lManagers')"
+                      :disabled="!fechaFin"
+                      @click="openDialogManager()"
+                      @click:clear="managerSelected = []; managerSelectedIds = [];empDisabled = false"
+                  >
+                  </v-text-field>
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                      :empleadoSelected.sync="managerSelected"
+                      :empleadosList.sync="managerList"
+                      :page-title="this.$t('tSelectManagers')"
+                      :singleSelection="false"
+                      @cancel="dialogManagerSelector = false"
+                      @save="saveManagerSelector"
+                  >
+                  </empleado-selector>
               </v-col>
-              <!-- Campo de texto para buscar manager -->
-              <v-col cols="12" sm="4" >
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="managerSelectedIds"
-                    type="text"
-                    clearable
-                    append-icon="mdi-magnify"
-                    :label="$t('lManagers')"
-                    :disabled="!fechaFin"
-                    @click="openDialogManager()"
-                    @click:clear="
-                  managerSelected = [];
-                  managerSelectedIds = [];
-                  empDisabled = false;
-                "
-                >
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                    :empleadoSelected.sync="managerSelected"
-                    :empleadosList.sync="managerList"
-                    :page-title="this.$t('tSelectManagers')"
-                    :singleSelection="false"
-                    @cancel="dialogManagerSelector = false"
-                    @save="saveManagerSelector"
-                >
-                </empleado-selector>
-              </v-col>
-              <!-- Campo de texto para buscar responsable técnico -->
+           <!-- Campo de texto para buscar responsable técnico -->
               <v-col cols="12" sm="4">
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="rTSelectedIds"
-                    type="text"
-                    clearable
-                    append-icon="mdi-magnify"
-                    :label="$t('lRoleFilter1')"
-                    :disabled="!fechaFin"
-                    @click="openDialogResponsablesTecnicos"
-                    @click:clear="
-                  rTSelected = [];
-                  rTSelectedIds = [];
-                  (empDisabled = false);
-                "
-                >
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogRTSelector"
-                    :empleadoSelected.sync="rTSelected"
-                    :empleadosList.sync="rTList"
-                    :page-title="this.$t('tSelectRT')"
-                    :singleSelection="false"
-                    @cancel="dialogRTSelector = false"
-                    @save="saveResponsableTecnicosSelector"
-                >
-                </empleado-selector>
-              </v-col>
-        </v-row>
-        <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
-          <v-btn @click="searchStatusValidations" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn class="ml-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
-                {{ $t("bExport") }}
-              </v-btn>
-            </template>
-            <span>{{ $t("ttExcelExport") }}</span>
-          </v-tooltip>
-        </v-row>
-      </v-card>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <!-- tabla con los datos de los estados de managers -->
+                  <v-text-field
+                      class="text-field-class"
+                      outlined
+                      :value="rTSelectedIds"
+                      type="text"
+                      clearable
+                      append-icon="mdi-magnify"
+                      :label="$t('lRoleFilter1')"
+                      :disabled="!fechaFin"
+                      @click="openDialogResponsablesTecnicos"
+                      @click:clear="rTSelected = []; rTSelectedIds = [];(empDisabled = false)"
+                  >
+                  </v-text-field>
+                  <empleado-selector
+                      :dialogEmpleadoSelector.sync="dialogRTSelector"
+                      :empleadoSelected.sync="rTSelected"
+                      :empleadosList.sync="rTList"
+                      :page-title="this.$t('tSelectRT')"
+                      :singleSelection="false"
+                      @cancel="dialogRTSelector = false"
+                      @save="saveResponsableTecnicosSelector"
+                  >
+                  </empleado-selector>
+          </v-col> 
+          
+      </v-row>
+      <v-row class="mx-2">
+        <v-col cols="12">
+           <v-btn @click="searchStatusValidations" color="primary"  :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
+           <v-btn class="ml-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn> 
+        </v-col>
+      </v-row>
+    </v-card>
+    <v-card elevation="0" color="background3" class="rounded-xl">
+      <!-- tabla con los datos de los estados de managers -->
         <v-container fluid v-if="finalManagers" >
 
           <h2>{{ $t("lManagers") }}</h2>
@@ -166,7 +152,7 @@
                 :headers="headersManager"
                 :items="manager.empleados"
                 :footer-props="footerProps"
-                :hide-default-footer="(manager.empleados.length > 10)"
+                :hide-default-footer="(manager.empleados.length > 10 ? false : true)"
                 >
 
                <template v-slot:body="{ items }">
@@ -188,31 +174,27 @@
                   </td>
                 </tr>
                </template>
-
               </v-data-table>
             </v-card>
 
           </v-container>
-
         </v-container>
-
-        <!-- tabla con los datos de los estados de responsables tecnicos -->
+      <!-- tabla con los datos de los estados de responsables tecnicos -->
         <v-container fluid v-if="finalRTs">
 
           <h2>{{ $t("lRoleFilter1s") }}</h2>
 
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
-            <v-card>
+            <v-card >
               <v-card-title>
                   <b>{{ rt.idCiaEmpleado+' - '+rt.nombre }}</b>
               </v-card-title>
-            </v-card>
-
+        
             <v-data-table
                 :headers="headersRT"
                 :items="rt.projects"
                 :footer-props="footerProps"
-                :hide-default-footer="(rt.projects.length > 10)"
+                :hide-default-footer="(rt.projects.length > 10? false : true)"
             >
 
             <template v-slot:body="{ items }">
@@ -230,17 +212,17 @@
                     <div v-else  :class="item[header.value]  ? item[header.value].estado : 'Ninguno'">
                         
                         {{ item[header.value] ? item[header.value].estado : "" }}
-
                     </div>
                   </td>
                 </tr>
                </template>
             </v-data-table>
-          </v-container>
+            </v-card>
 
-        </v-container>
-      </v-card>
-    </v-form>
+          </v-container>
+        </v-container>  
+
+    </v-card> 
   </div>
 </template>
 <script>
@@ -249,9 +231,11 @@ import { imputacionesActividadService } from "../../services/ia/imputacionesActi
 import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "consultaEstadoValidacion",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector
@@ -469,7 +453,7 @@ export default {
     },
 
     confirmExport() {
-      if (this.$refs.form.validate()) {
+      
         this.loading = true
 
         imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
@@ -484,10 +468,10 @@ export default {
           .catch((error) => {
             console.log(error)
           })
-      }
+      
     },
     searchStatusValidations() {
-      if (this.$refs.form.validate()) {
+      
         this.loading = true
         this.finalManagers = false
         this.finalRTs = false
@@ -507,7 +491,7 @@ export default {
           this.getRTStatusValidations()
         }
 
-      }
+      
 
     },
     //Métodos para Managers

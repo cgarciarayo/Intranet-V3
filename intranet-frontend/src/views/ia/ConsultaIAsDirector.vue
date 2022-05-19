@@ -1,14 +1,11 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
-            <v-col cols="12" sm="8">
-              <v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
+        <v-row>    
                 <!-- Fecha inicio -->
                 <v-col cols="12" sm="2">
                   <v-menu
@@ -124,8 +121,6 @@
                   >
                   </empleado-selector>
                 </v-col>
-              </v-row>
-              <v-row>
                 <!-- Campo de texto para buscar responsable técnico -->
                 <v-col cols="12" sm="5">
                   <v-text-field
@@ -171,8 +166,8 @@
                   >
                   </UnidadesEjecucionSelector>
                 </v-col>
-              </v-row>
-            </v-col>
+            </v-row> 
+            <v-row>
             <v-col cols="12" sm="4" align="right">
 
               <!-- Botones de buscar y exportar-->
@@ -190,7 +185,7 @@
               </v-tooltip>
             </v-col>
           </v-row>
-        </v-card-title>
+        
         <v-card-text>
           <v-card class="ma-5 card-consultas" tile elevation="4"
                   v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
@@ -251,7 +246,9 @@
           </v-card>
         </v-card-text>
       </v-card>
+     
     </v-form>
+    
   </div>
 </template>
 

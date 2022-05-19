@@ -1,9 +1,11 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <v-card class="ma-5" elevation="4">
+    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
+      <v-row class=" px-10">
+            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+    </v-card>
+    <v-card elevation="2" color="background3" class="rounded-xl mb-10">
       <v-card-title class="pb-0">
         {{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }}
         {{ this.user.segundoApellido }}
