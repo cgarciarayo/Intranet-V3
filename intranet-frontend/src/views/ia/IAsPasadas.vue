@@ -13,9 +13,9 @@
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field class="text-field-class"
-                          outlined v-model="fechaInicio"
+                          outlined :value="setSeparatorToDatePickerMonths(fechaInicio)"
                           :rules="[rules.val.required]"
-                                    :label="$t('lInitialMonth')" append-icon="mdi-calendar-month-outline" readonly
+                          :label="$t('lInitialMonth')" append-icon="mdi-calendar-month-outline" readonly
                           v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
@@ -38,7 +38,7 @@
                       <v-text-field
                           class="text-field-class"
                           outlined
-                          v-model="fechaFin"
+                          :value="setSeparatorToDatePickerMonths(fechaFin)"
                           :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lFinalMonth')"
@@ -128,8 +128,10 @@
 import validations from "../../mixins/validations";
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default{
+  mixins:[dateFormatting],
   data(){
     return{
       name: 'IAsPasadas',
