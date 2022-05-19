@@ -17,8 +17,7 @@
       </v-row>
     </v-card>
     <v-card v-if="validacion.length !== 0" v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
-      <v-list v-for="(item,index) in validacion"
-              :key="index" color="background2">
+      <v-list v-for="(item,index) in validacion" :key="index" color="background3">
         <v-list-item
             v-if="searchFunction(item)"
         >
@@ -90,14 +89,10 @@
     <v-card v-show="vistaCalendario" elevation="0" color="background3" class="rounded-xl pa-5">
       <v-card-text>
         <v-row>
-          <v-card-title>
             <h3>{{tituloRevisionSolicitud}}</h3>
-          </v-card-title>
         </v-row>
         <v-row>
-          <v-card-title>
             <h4>{{this.$t('lOverlap')}}</h4>
-          </v-card-title>
         </v-row>
         <v-row>
           <v-col>
@@ -230,7 +225,6 @@
           </template>
         </v-row>
         <v-row>
-          <v-col>
           <v-btn
               class="ma-5"
               color="secondary"
@@ -238,9 +232,6 @@
           >
             {{ $t('bCancel') }}
           </v-btn>
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-col>
           <v-btn
               class="ma-5"
               color="secondary"
@@ -248,7 +239,6 @@
           >
             {{ $t('bReject') }}
           </v-btn>
-
           <v-btn
               class="ma-5"
               color="primary"
@@ -256,7 +246,6 @@
           >
             {{ $t('bValidate') }}
           </v-btn>
-          </v-col>
         </v-row>
       </v-card-text>
     </v-card>
