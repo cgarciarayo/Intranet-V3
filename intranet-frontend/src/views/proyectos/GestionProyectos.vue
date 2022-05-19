@@ -463,17 +463,17 @@
           <!--  Formatos de fechas       -->
           <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{
-                item.proyecto.fechaInicio.split('-').reverse().join('/')
+                item.proyecto.fechaInicio.split('-').reverse().join('.')
               }}</span>
           </template>
           <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
             <span v-if="item.proyecto.fechaFin != null">{{
-                item.proyecto.fechaFin.split('-').reverse().join('/')
+                item.proyecto.fechaFin.split('-').reverse().join('.')
               }}</span>
           </template>
           <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
             <span v-if="item.proyecto.fechaGarantia != null">{{
-                item.proyecto.fechaGarantia.split('-').reverse().join('/')
+                item.proyecto.fechaGarantia.split('-').reverse().join('.')
               }}</span>
           </template>
           <!-- Icono de equipo de trabajo-->

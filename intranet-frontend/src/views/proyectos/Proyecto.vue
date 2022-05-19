@@ -257,7 +257,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaIniProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)"
                               :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -295,7 +295,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaFinProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)"
                               :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -332,7 +332,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaGarantiaProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -1027,10 +1027,12 @@ import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
 import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const originView = "Proyecto";
 export default {
   name: "Proyecto",
+  mixins:[dateFormatting],
   components: {
     EmpleadoSelector,
     rentabilidad,
@@ -1772,15 +1774,6 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-    fechaIniProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaInicio)
-    },
-    fechaFinProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaFin)
-    },
-    fechaGarantiaProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaGarantia)
-    }
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
