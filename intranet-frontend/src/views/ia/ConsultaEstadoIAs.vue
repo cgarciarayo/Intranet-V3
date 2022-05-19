@@ -5,310 +5,291 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
+    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
+      <v-row class=" px-10">
+        <v-col cols="auto">
+          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-col>
+      </v-row>
+      <v-row class="px-10" justify="center">
+        <v-form ref="form" lazy-validation>
           <v-row>
             <!-- Fecha inicio -->
             <v-col cols="12" sm="6" md="2">
               <v-menu
-                class="px-4 ma-4"
-                ref="menuFechaInicio"
-                v-model="modalInit"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
+                  class="px-4 ma-4"
+                  ref="menuFechaInicio"
+                  v-model="modalInit"
+                  :close-on-content-click="false"
+                  :nudge-right="40"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    class="text-field-class"
-                    outlined
+                      class="text-field-class"
+                      outlined
 
-                    :value="setSeparatorToDatePickerDays(fechaInicio)"
-                    :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lStartDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      :value="setSeparatorToDatePickerDays(fechaInicio)"
+                      :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                      append-icon="mdi-calendar-month"
+                      :label="$t('lStartDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                  @input="modalInit = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
+                    @input="modalInit = false"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
                 >
                 </v-date-picker>
               </v-menu>
-              <v-chip
-                v-if="this.mostrarFechaInicio"
-                class="text-wrap text-body-2"
-              >
-                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaInicio)[0]) }} a
-                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaInicio)[6]) }}
-              </v-chip>
             </v-col>
 
             <!-- Fecha fin -->
             <v-col cols="12" sm="6" md="2">
               <v-menu
-                v-model="modalFin"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                :disabled="!fechaInicio"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
+                  v-model="modalFin"
+                  :close-on-content-click="false"
+                  :nudge-right="40"
+                  :disabled="!fechaInicio"
+                  transition="scale-transition"
+                  offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="setSeparatorToDatePickerDays(fechaFin)"
-                    :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
+                      class="text-field-class"
+                      outlined
+                      :value="setSeparatorToDatePickerDays(fechaFin)"
+                      :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                  @input="modalFin = false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
+                    @input="modalFin = false"
+                    v-model="fechaFin"
+                    :min="fechaInicio"
+                    width="300"
+                    locale="es-ES"
+                    :first-day-of-week="1"
                 >
                 </v-date-picker>
               </v-menu>
-              <v-chip v-if="this.mostrarFechaFin" class="text-wrap text-body-2">
-                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaFin)[0]) }} a
-                {{ this.formatearFecha(this.getPeriodoByDate(this.fechaFin)[6]) }}
-              </v-chip>
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
             <v-col cols="12" sm="6" md="2">
               <v-text-field
-                class="text-field-class"
-                outlined
-                :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('lEmployees')"
-                :disabled="empDisabled"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogEmpleadoSelector = true"
-                @click:clear="
-                  selectedEmpleados = [];
-                  selectedEmpleadosIds = [];
-                  empleadosIdsYNombres = [];
-                "
+                  class="text-field-class"
+                  outlined
+                  :value="empleadosIdsYNombres.join(', ')"
+                  :label="$t('lEmployees')"
+                  :disabled="empDisabled"
+                  type="text"
+                  clearable
+                  readonly
+                  append-icon="mdi-magnify"
+                  @click="dialogEmpleadoSelector = true"
+                  @click:clear="
+                selectedEmpleados = [];
+                selectedEmpleadosIds = [];
+                empleadosIdsYNombres = [];
+              "
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
               <empleado-selector
-                ref="employeesSelector"
-                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                :empleadoSelected.sync="selectedEmpleados"
-                :singleSelection="false"
-                @cancel="dialogEmpleadoSelector = false"
-                @save="saveEmpleadoSelector"
-                class="elevation-2"
+                  ref="employeesSelector"
+                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                  :empleadoSelected.sync="selectedEmpleados"
+                  :singleSelection="false"
+                  @cancel="dialogEmpleadoSelector = false"
+                  @save="saveEmpleadoSelector"
+                  class="elevation-2"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
             <v-col cols="12" sm="6" md="2">
               <v-text-field
-                class="text-field-class"
-                outlined
-                :value="managersIdsYNombres.join(', ')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                :label="$t('lManagers')"
-                :disabled="manDisabled"
-                @click="
-                  openDialogManager();
-                  rTSelected = [];
-                  rTSelectedIds = [];
-                  rTsIdsYNombres = [];
-                  selectedEmpleados = [];
-                  selectedEmpleadosIds = [];
-                "
-                @click:clear="
-                  managerSelected = [];
-                  managerSelectedIds = [];
-                  managersIdsYNombres = [];
-                  rTDisabled = false;
-                "
+                  class="text-field-class"
+                  outlined
+                  :value="managersIdsYNombres.join(', ')"
+                  type="text"
+                  clearable
+                  readonly
+                  append-icon="mdi-magnify"
+                  :label="$t('lManagers')"
+                  :disabled="manDisabled"
+                  @click="
+                openDialogManager();
+                rTSelected = [];
+                rTSelectedIds = [];
+                rTsIdsYNombres = [];
+                selectedEmpleados = [];
+                selectedEmpleadosIds = [];
+              "
+                  @click:clear="
+                managerSelected = [];
+                managerSelectedIds = [];
+                managersIdsYNombres = [];
+                rTDisabled = false;
+              "
               >
               </v-text-field>
               <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                :empleadoSelected.sync="managerSelected"
-                :empleadosList.sync="managerList"
-                :page-title="this.$t('tSelectManagers')"
-                :singleSelection="false"
-                @cancel="dialogManagerSelector = false; rTDisabled = false"
-                @save="saveManagerSelector"
+                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                  :empleadoSelected.sync="managerSelected"
+                  :empleadosList.sync="managerList"
+                  :page-title="this.$t('tSelectManagers')"
+                  :singleSelection="false"
+                  @cancel="dialogManagerSelector = false; rTDisabled = false"
+                  @save="saveManagerSelector"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
             <v-col cols="12" sm="6" md="2">
               <v-text-field
-                class="text-field-class"
-                outlined
-                :value="rTsIdsYNombres.join(', ')"
-                :label="$t('lRoleFilter1')"
-                :disabled="rTDisabled"
-                @click="
-                  openDialogResponsablesTecnicos();
-                  managerSelected = [];
-                  managerSelectedIds = [];
-                  managersIdsYNombres = [];
-                  selectedEmpleados = [];
-                  selectedEmpleadosIds = [];
-                "
-                @click:clear="
-                  rTSelected = [];
-                  rTSelectedIds = [];
-                  rTsIdsYNombres = [];
-                  manDisabled = false;
-                "
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
+                  class="text-field-class"
+                  outlined
+                  :value="rTsIdsYNombres.join(', ')"
+                  :label="$t('lRoleFilter1')"
+                  :disabled="rTDisabled"
+                  @click="
+                openDialogResponsablesTecnicos();
+                managerSelected = [];
+                managerSelectedIds = [];
+                managersIdsYNombres = [];
+                selectedEmpleados = [];
+                selectedEmpleadosIds = [];
+              "
+                  @click:clear="
+                rTSelected = [];
+                rTSelectedIds = [];
+                rTsIdsYNombres = [];
+                manDisabled = false;
+              "
+                  type="text"
+                  clearable
+                  readonly
+                  append-icon="mdi-magnify"
               >
               </v-text-field>
               <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRTSelector"
-                :empleadoSelected.sync="rTSelected"
-                :empleadosList.sync="rTList"
-                :page-title="this.$t('tSelectRT')"
-                :singleSelection="false"
-                @cancel="dialogRTSelector = false; manDisabled = false"
-                @save="saveResponsableTecnicosSelector"
+                  :dialogEmpleadoSelector.sync="dialogRTSelector"
+                  :empleadoSelected.sync="rTSelected"
+                  :empleadosList.sync="rTList"
+                  :page-title="this.$t('tSelectRT')"
+                  :singleSelection="false"
+                  @cancel="dialogRTSelector = false; manDisabled = false"
+                  @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
             <v-col cols="12" sm="6" md="2">
               <v-select
-                class="text-field-class v-selector-class"
-                outlined
-                :items="estadosImputaciones"
-                :disabled="manDisabled"
-                v-model="estadoSelected"
-                :label="$t('lState')"
+                  class="text-field-class v-selector-class"
+                  outlined
+                  :items="estadosImputaciones"
+                  :disabled="manDisabled"
+                  v-model="estadoSelected"
+                  :label="$t('lState')"
               ></v-select>
             </v-col>
           </v-row>
-          <v-row>
-            <v-col cols="12" class="text-body-2 justify-end">
-              <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
-                  {{ $t("lPending") }}:
-                </v-col>
-                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t("lPendingCeroDaysIAs") }}
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
-                  {{ $t("lRejected") }}:
-                </v-col>
-                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t("lRejectedIAPL") }}
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" class="text-body-2">
-              <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
-                  {{ $t('lCompletada')}}:
-                </v-col>
-                <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
-                  {{ $t('lPendingValidated') }}
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
-                  {{ $t('lModificada')}}:
-                </v-col>
-                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lModifiedIAPending') }}
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" class="text-body-2">
-              <v-row>
-                <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
-                  {{ $t('lValidated') }}:
-                </v-col>
-                <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
-                  {{ $t('lValidatedIAbyValidatorManagerPL')}}
-                </v-col>
-              </v-row>
-            </v-col>
-          </v-row>
+        </v-form>
+      </v-row>
+      <v-card-actions>
+        <!-- Botones de buscar y exportar-->
+        <v-btn
+            class="ma-3"
+            left
+            @click="searchIAs"
+            color="primary"
+            :disabled="!fechaFin || !fechaInicio"
+        >{{ $t("bSearch") }}</v-btn>
 
-        </v-card-title>
-        <v-card-actions>
-          <v-spacer></v-spacer>
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
 
-              <!-- Botones de buscar y exportar-->
-              <v-btn
-                class="ma-3"
                 right
-                @click="searchIAs"
+                :loading="dialogLoadSpinner"
+                @click="confirmExport"
+                v-bind="attrs"
+                v-on="on"
                 color="primary"
                 :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bSearch") }}</v-btn
-              >
+            >{{ $t("bExport") }}</v-btn>
+          </template>
+          <span>{{ $t("ttExcelExport") }}</span>
+        </v-tooltip>
+      </v-card-actions>
+    </v-card>
 
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-
-                    right
-                    :loading="dialogLoadSpinner"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                    >{{ $t("bExport") }}</v-btn
-                  >
-                </template>
-                <span>{{ $t("ttExcelExport") }}</span>
-              </v-tooltip>
-
-        </v-card-actions>
-      </v-card>
-    </v-form>
-    <v-card
-      class="ma-5 card-consultas"
-      tile
-      elevation="4"
-      v-if="employeesSelected"
-    >
+    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-row>
+        <v-col cols="12" class="text-body-2 justify-end">
+          <v-row>
+            <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
+              {{ $t("lPending") }}:
+            </v-col>
+            <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
+              {{ $t("lPendingCeroDaysIAs") }}
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="12" sm="12" md="2" lg="1" class="red--text">
+              {{ $t("lRejected") }}:
+            </v-col>
+            <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
+              {{ $t("lRejectedIAPL") }}
+            </v-col>
+          </v-row>
+        </v-col>
+        <v-col cols="12" class="text-body-2">
+          <v-row>
+            <v-col cols="12" sm="12" md="2" lg="1" class="blue--text">
+              {{ $t('lCompletada')}}:
+            </v-col>
+            <v-col cols="12" sm="12" md="10" lg="11" class="text-left">
+              {{ $t('lPendingValidated') }}
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="12" sm="12" md="2" lg="1"  class="blue--text">
+              {{ $t('lModificada')}}:
+            </v-col>
+            <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
+              {{ $t('lModifiedIAPending') }}
+            </v-col>
+          </v-row>
+        </v-col>
+        <v-col cols="12" class="text-body-2">
+          <v-row>
+            <v-col cols="12" sm="12" md="2" lg="1" class="green--text">
+              {{ $t('lValidated') }}:
+            </v-col>
+            <v-col cols="12" sm="12" md="10" lg="11" class="text-wrap">
+              {{ $t('lValidatedIAbyValidatorManagerPL')}}
+            </v-col>
+          </v-row>
+        </v-col>
+      </v-row>
       <v-data-table :headers="headersFinal" :items="this.empleadosImputaciones">
         <template
           v-slot:body="{ items }"
@@ -901,11 +882,11 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            ("0" + lunes.getDate()).slice(-2) + "/" +
-            ("0" + (lunes.getMonth() + 1)).slice(-2) + "/" +
+            ("0" + lunes.getDate()).slice(-2) + "." +
+            ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
             lunes.getFullYear() +" - " +
-            ("0" + domingo.getDate()).slice(-2) + "/" +
-            ("0" + (domingo.getMonth() + 1)).slice(-2) + "/" +
+            ("0" + domingo.getDate()).slice(-2) + "." +
+            ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
             domingo.getFullYear(),
 
           value: dates[0],
@@ -927,11 +908,11 @@ export default {
         let domingo = new Date(dates[6]);
         let o = {
           text:
-            ("0" + lunes.getDate()).slice(-2) + "/" +
-            ("0" + (lunes.getMonth() + 1)).slice(-2) + "/" +
+            ("0" + lunes.getDate()).slice(-2) + "." +
+            ("0" + (lunes.getMonth() + 1)).slice(-2) + "." +
             lunes.getFullYear() + " - " +
-            ("0" + domingo.getDate()).slice(-2) + "/" +
-            ("0" + (domingo.getMonth() + 1)).slice(-2) + "/" +
+            ("0" + domingo.getDate()).slice(-2) + "." +
+            ("0" + (domingo.getMonth() + 1)).slice(-2) + "." +
             domingo.getFullYear(),
           value: dates[0],
           width: "100",
