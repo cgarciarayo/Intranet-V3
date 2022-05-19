@@ -1,10 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-row class="mb-5 px-10" justify="center">
+      <v-row class="px-5">
         <v-text-field
             outlined
             class="text-field-class"
@@ -13,15 +13,21 @@
             type="text"
             readonly
             append-icon="mdi-magnify"
+            single-line
+            hide-details
             @click="dialogManagerSelector = true"
         >
         </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActives2')" @change="toggleFilterCheckbox">
+      </v-row>
+      <v-row class="px-5">
+        <v-checkbox v-model="filterActive" class="ml-3 mb-5" hide-details :label="$t('lSeeActives2')" @change="toggleFilterCheckbox">
         </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="searchEmployeesAssigned2Manager()">{{$t('bSearch')}}</v-btn>
-        <v-btn append-icon="el-icon-document" style="margin-left: 15px" color="primary" @click="Export()">{{$t('bExport')}}</v-btn>
+      </v-row>
+      <v-row>
+        <v-col class="col-12">
+        <v-btn class="mb-4 mr-3" right color="primary" @click="searchEmployeesAssigned2Manager()">{{$t('bSearch')}}</v-btn>
+        <v-btn class="mb-4 ml-0" right append-icon="el-icon-document" color="primary" @click="Export()">{{$t('bExport')}}</v-btn>
+        </v-col>
       </v-row>
     </v-card>
     <!-- Dialog for manager selection-->
@@ -207,7 +213,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <v-card elevation="0" color="background3" class="rounded-xl" v-model="managerExist">
+    <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist">
         <!--Tabs for each manager's table-->
         <v-tabs v-model="tab" v-if="show" show-arrows>
           <v-tabs-slider></v-tabs-slider>
@@ -221,19 +227,19 @@
             </v-btn>
           </v-tab>
         </v-tabs>
-        <v-tabs-items v-model="tab" >
+        <v-tabs-items v-model="tab" class="rounded-xl mt-5">
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
-            <v-card elevation="0" color="background3" class="rounded-xl">
-                <v-row style="align-items: center" class="pa-5">
+            <v-card elevation="0" color="background3">
+                <v-row class="px-5 py-5">
                   <!--Search field for each manager's table-->
-                  <v-text-field outlined class="text-field-class ml-3" v-model="empleadoSearch" append-icon="mdi-magnify"
+                  <v-text-field outlined class="text-field-class ml-3 mb-5" v-model="empleadoSearch" append-icon="mdi-magnify"
                       :label="$t('lFilterEUCode')">
                   </v-text-field>
-                  <v-spacer></v-spacer>
-                  <v-spacer></v-spacer>
+                </v-row>
+                <v-row>
                   <!--Button to open the employee assignment modal-->
-                  <v-btn :disabled="assignEmployeeButtonDisabled"
-                      color="primary" style="margin-right: 8px" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
+                  <v-btn class="ml-10 mb-15" right :disabled="assignEmployeeButtonDisabled"
+                      color="primary" @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)">
                     {{ $t('bAssignNewEmployee2Manager') }}
                   </v-btn>
                 </v-row>
@@ -251,17 +257,17 @@
               <span class="headline">{{$t('tAssignEmployees')}}</span>
             </v-card-title>
             <v-card-title>
-              <v-text-field
-                  outlined
-                  class="text-field-class mr-6"
-                  v-model="assignSearch"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilterEUCode')"
-                  single-line
-                  hide-details
-              ></v-text-field>
-              <v-spacer></v-spacer>
-              <v-spacer></v-spacer>
+              <v-col class="col-12">
+                <v-text-field
+                    outlined
+                    class="text-field-class ml-0 mb-5"
+                    v-model="assignSearch"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterEUCode')"
+                    single-line
+                    hide-details
+                ></v-text-field>
+              </v-col>
             </v-card-title>
             <v-card-text>
               <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
@@ -292,10 +298,12 @@
               </v-layout>
             </v-card-text>
             <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-              <v-btn color="primary" @click="saveAssignEmployees()">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
+              <v-row>
+                <v-col class="col-12">
+                  <v-btn class="ml-5 mb-4 mr-3" right color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+                  <v-btn class="mb-4" right color="primary" @click="saveAssignEmployees()">{{ $t('bSave') }}</v-btn>
+                </v-col>
+              </v-row>
             </v-card-actions>
           </v-card>
         </v-dialog>
