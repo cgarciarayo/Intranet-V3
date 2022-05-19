@@ -21,7 +21,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="parseDate(fechaInicio)"
+                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
                     append-icon="mdi-calendar-month"
                     :rules="[rules.required]"
                     :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -34,7 +34,7 @@
                   @input="modalInit = false"
                   v-model="fechaInicio"
                   :max="fechaFin"
-                  width="300"
+                  width="375"
                   locale="es-ES"
                   :first-day-of-week="1"
                   type="month"
@@ -55,7 +55,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="parseDate(fechaFin)"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)"
                     :rules="[rules.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -68,7 +68,7 @@
                   @input="modalFin = false"
                   v-model="fechaFin"
                   :min="fechaInicio"
-                  width="300"
+                  width="375"
                   locale="es-ES"
                   :first-day-of-week="1"
                   type="month"
@@ -540,8 +540,10 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
+  mixins:[dateFormatting],
   components: {
     proyectoSelector,
   },

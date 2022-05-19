@@ -14,7 +14,7 @@
                     <v-text-field
                         class="text-field-class"
                         outlined
-                        :value="parseDate(fechaInicio)"
+                        :value="setSeparatorToDatePickerDays(fechaInicio)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month"
                         :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -47,7 +47,7 @@
                     <v-text-field
                         class="text-field-class"
                         outlined
-                        :value="parseDate(fechaFin)"
+                        :value="setSeparatorToDatePickerDays(fechaFin)"
                         :rules="[rules.val.required]"
                         append-icon="mdi-calendar-month-outline"
                         :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -243,9 +243,11 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "ConsultaAdmin",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
