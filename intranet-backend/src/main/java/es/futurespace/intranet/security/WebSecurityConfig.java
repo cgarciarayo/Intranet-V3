@@ -4,6 +4,7 @@ import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTLoginFilter;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,22 +67,23 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
       // configure the ldap authentication
-      auth
-        .ldapAuthentication()
-        .contextSource()
-        .url(ldapUrl + "/" + ldapBaseDN)
-        .managerDn(ldapManagerDN)
-        .managerPassword(ldapManagerPass)
-        .and()
-        .userSearchFilter(userSearchFilter)
-        .userDetailsContextMapper(intranetUserDetailsMapper);
+//      auth
+//        .ldapAuthentication()
+//        .contextSource()
+//        .url(ldapUrl + "/" + ldapBaseDN)
+//        .managerDn(ldapManagerDN)
+//        .managerPassword(ldapManagerPass)
+//        .and()
+//        .userSearchFilter(userSearchFilter)
+//        .userDetailsContextMapper(intranetUserDetailsMapper);
 
-//
-//                auth
-//                        .inMemoryAuthentication()
-//                        .withUser("rheras")
-//                        .password("rheras")
-//                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+      String encodedPassword = new BCryptPasswordEncoder().encode("mgonzalez");
+
+                auth
+                        .inMemoryAuthentication()
+                        .withUser("mgonzalez")
+                        .password(encodedPassword)
+                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
@@ -120,11 +122,13 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       .antMatchers("/api/authenticate").permitAll()
       .antMatchers("/api/account/reset_password/init").permitAll()
       .antMatchers("/api/account/reset_password/finish").permitAll()
-      .antMatchers("/api/**").authenticated()
+      //.antMatchers("/api/**").authenticated()
+      .antMatchers("/api/**").permitAll()
       .antMatchers("/v2/api-docs/**").permitAll()
       .antMatchers("/configuration/security").permitAll()
       .antMatchers("/configuration/ui").permitAll()
-      .antMatchers("/protected/**").authenticated()
+      //.antMatchers("/protected/**").authenticated()
+      .antMatchers("/protected/**").permitAll()
       .and()
       // We filter the api/login requests
       .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),

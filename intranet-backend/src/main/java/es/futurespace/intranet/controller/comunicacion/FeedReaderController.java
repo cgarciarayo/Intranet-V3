@@ -25,6 +25,7 @@ public class FeedReaderController {
     private static final Logger log = LogManager.getLogger(FeedReaderController.class);
     private static final String FEED_INTERNAL = "rss.internal";
     private static final String FEED_RSS_PUBLIC = "rss.public";
+    private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 
     @Inject
     private FeedReaderService feedReaderService;
@@ -37,7 +38,7 @@ public class FeedReaderController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable, String category) {
         try {
-            Page<RssPosts> posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL), category, pageable);
+            Page<RssPosts> posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category, pageable);
             return new ResponseEntity<>(posts,
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
                     HttpStatus.OK);
