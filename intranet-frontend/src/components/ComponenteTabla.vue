@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 px-3" tile color="background3">
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -32,22 +32,18 @@
           </v-btn>
         </v-col>
       </v-row>-->
-      <v-row>
-        <v-col cols="12" sm="6">
-          <v-row>
-            <v-subheader>Filas por página</v-subheader>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-          </v-row>
-        </v-col>
-        <v-col cols="12" sm="6" align="right">
-          <v-row justify="end">
-            <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize" ></v-select>
-          </v-row>
-        </v-col>
+      <v-row class="d-flex flex-row justify-space-between">
+        <v-row class="ml-3">
+          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end">
+          <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
+          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-row>
       </v-row>
-      <v-data-table :headers="headers" :items="elements" :page.sync="page"
+      <v-data-table :headers="headers" :disable-sort="true" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
@@ -188,24 +184,17 @@
       </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
-      <v-row>
-        <v-col cols="12" sm="4">
-          <v-row>
-            <v-subheader>Filas por página</v-subheader>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+      <v-row class="d-flex flex-row justify-space-between">
+          <v-row class="ml-3">
+            <v-subheader class="pr-0">Filas por página</v-subheader>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
-        </v-col>
-        <v-col cols="12" sm="4">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="12" sm="4" align="right">
-          <v-row justify="end">
-            <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+          <v-row class="mr-0 d-flex flex-row justify-end">
+            <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
+            <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+            <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
           </v-row>
-        </v-col>
       </v-row>
     </v-card>
   </div>
