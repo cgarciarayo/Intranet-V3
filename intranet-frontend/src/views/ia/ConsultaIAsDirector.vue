@@ -168,8 +168,7 @@
                 </v-col>
             </v-row> 
              <!-- Botones de buscar y exportar-->
-            <v-row>
-            <v-col cols="12" sm="4" align="right">
+            <v-row class=" px-5">
               <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
@@ -177,7 +176,7 @@
                 </template>
                 <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
-            </v-col>
+            
           </v-row>
         </v-card>
         <v-card-text>

@@ -1,11 +1,11 @@
 <template>
-
   <div>
-    <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
-    <div>
-      <v-card class="ma-5" title elevation="4">
-        <v-card-title>
-          <v-row class="mx-2">
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+      <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
+        
+          <v-row class="mt-7 ml-3 mr-3">
             <!-- Poner fecha de inicio -->
             <v-col cols="6" md="2">
               <v-menu class="px-4 ma-4" v-model="modalFechaIni" :close-on-content-click="false"
@@ -59,13 +59,15 @@
                                  @cancel="dialogRTSelector = false;" @save="saveRTSelector">
               </empleado-selector>
             </v-col>
-            <v-spacer></v-spacer>
-            <v-btn color="primary" class="ma-4" :disabled="!fechaInicio || !fechaFin"
-                   @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
-            <v-btn :disabled="!fechaInicio || !fechaFin"
-                color="primary" class="ma-4">{{ $t('bExport') }}</v-btn>
           </v-row>
-        </v-card-title>
+          <v-row class="ml-0">
+            <v-col>
+              <v-btn color="primary" class="ma-3" :disabled="!fechaInicio || !fechaFin" @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
+              <v-btn :disabled="!fechaInicio || !fechaFin" color="primary" class="ma-3">{{ $t('bExport') }}</v-btn>
+            </v-col>
+          </v-row>
+        </v-card>
+        
         <v-card-text v-if="showDataTableProjects">
           <v-card elevation="0">
             <v-card-title>
@@ -93,10 +95,9 @@
             </v-card-text>
           </v-card>
         </v-card-text>
-      </v-card>
+     
     </div>
-  </div>
-
+  
 </template>
 
 <script>

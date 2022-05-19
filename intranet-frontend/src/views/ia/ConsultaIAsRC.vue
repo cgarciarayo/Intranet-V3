@@ -175,22 +175,17 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-
-        <!-- Botones de buscar y exportar -->
-        <v-card-actions>
           <!-- Botones de buscar y exportar -->
-          <v-row class="ml-2">
-          <v-btn @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
+          <v-row class=" px-5">
+            <v-btn @click="searchIAs" class=" ma-3" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn class= "ml-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-          </v-row>
-        </v-card-actions>
-        
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn class= "ma-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
+              </template>
+              <span>{{$t('ttExcelExport')}}</span>
+            </v-tooltip>
+          </v-row> 
       </v-card>
 
     <v-card

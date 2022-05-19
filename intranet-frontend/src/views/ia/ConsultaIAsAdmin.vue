@@ -158,12 +158,12 @@
               </v-col>
         </v-row>
         <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
-          <v-btn class=" mb-4" right @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">
+          <v-btn class="ma-3" right @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">
             {{$t('bSearch')}}
           </v-btn>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn class=" mb-4 ml-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
+              <v-btn class=" ma-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
                      :disabled="!fechaInicio || !fechaFin">
                 {{$t('bExport')}}
               </v-btn>

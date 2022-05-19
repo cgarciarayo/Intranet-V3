@@ -165,11 +165,11 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-        
-        <v-card-actions>        
+     
           <!-- Botones de buscar y exportar -->
-          <v-row class="ml-2">
+          <v-row class="px-5">
           <v-btn
+              class="ml-3"
               @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
@@ -190,7 +190,7 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
           </v-row>
-        </v-card-actions>
+       
 
       </v-card>
     </v-form>
