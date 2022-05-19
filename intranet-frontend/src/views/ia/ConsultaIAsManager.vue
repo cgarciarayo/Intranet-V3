@@ -10,7 +10,7 @@
         <v-row class="mt-5 ml-5" v-if="this.pageTitle">
           <h2>{{ this.pageTitle }}</h2>
         </v-row>
-        <v-row>
+        <v-row class="mt-7 ml-3 mr-3 ">
           <!-- Fecha inicio -->
           <v-col cols="6" md="2">
             <v-menu
@@ -173,7 +173,8 @@
           </v-col>
 
         </v-row>
-        <v-row>
+        <!-- botones de BUSCAR y EXPORTAR -->
+        <v-row >
         <v-col cols="12" sm="4" align="right">
             <v-btn class=" ma-3" right @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
             <v-tooltip top>

@@ -5,11 +5,11 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-      <v-card class="rounded-xl mb-10 card-consultas" color="background3" tile elevation="0">
-        <v-row class=" px-10">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
         </v-row>
-        <v-row class="mx-2">
+        <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
             <v-col cols="6" md="2">
               <v-menu
@@ -177,12 +177,19 @@
           </v-row>
 
         <!-- Botones de buscar y exportar -->
-        <v-row class="mx-2">
-        <v-col cols="12">
-           <v-btn @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
-           <v-btn class= "ml-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn> 
-        </v-col>
-      </v-row>
+        <v-card-actions>
+          <!-- Botones de buscar y exportar -->
+          <v-row class="ml-2">
+          <v-btn @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn class= "ml-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+          </v-row>
+        </v-card-actions>
         
       </v-card>
 

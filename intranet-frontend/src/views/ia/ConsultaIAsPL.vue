@@ -10,7 +10,7 @@
       <v-row class="mt-5 ml-5" v-if="this.pageTitle">
           <h2>{{ this.pageTitle }}</h2>
       </v-row>  
-      <v-row>
+      <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
             <v-col cols="6" sm="3" md="3">
               <v-menu

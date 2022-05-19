@@ -1,10 +1,11 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}} </h2>
-      <div>
-        <v-card v-if="this.pageTitle === 'IAs Pasadas'" class="my-2 pr-6" title elevation="1" color="background1">
-            <v-card-title>
+
+        <v-card v-if="this.pageTitle === 'IAs Pasadas'" elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+          <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+            <h2>{{ this.pageTitle }}</h2>
+          </v-row>
+
               <v-row class="mx-2">
                 <!-- Poner fecha de inicio -->
                 <v-col  xs="10" sm="5" md="2" class="pb-2">
@@ -89,7 +90,7 @@
                 </div>
 
               </v-row>
-            </v-card-title>
+
             <template v-if="buscar">
               <v-data-table
                   :headers="headers"
@@ -121,8 +122,7 @@
             </template>
         </v-card>
       </div>
-    </div>
-  </div>
+
 </template>
 <script>
 import validations from "../../mixins/validations";

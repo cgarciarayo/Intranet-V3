@@ -5,9 +5,9 @@
         <v-row class="mt-5 ml-5" v-if="this.pageTitle">
           <h2>{{ this.pageTitle }}</h2>
         </v-row>
-        <v-row>    
+        <v-row class="mt-7 ml-3 mr-3 ">
                 <!-- Fecha inicio -->
-                <v-col cols="12" sm="2">
+                <v-col cols="6" md="2">
                   <v-menu
                       class="px-4 ma-4"
                       v-model="modalInit"
@@ -167,25 +167,19 @@
                   </UnidadesEjecucionSelector>
                 </v-col>
             </v-row> 
+             <!-- Botones de buscar y exportar-->
             <v-row>
             <v-col cols="12" sm="4" align="right">
-
-              <!-- Botones de buscar y exportar-->
-              <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">
-                {{ $t("bSearch") }}
-              </v-btn>
+              <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn :disabled="!fechaInicio || !fechaFin"
-                      class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
-                    {{ $t("bExport") }}
-                  </v-btn>
+                  <v-btn :disabled="!fechaInicio || !fechaFin" class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">{{ $t("bExport") }}</v-btn>
                 </template>
                 <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
             </v-col>
           </v-row>
-        
+        </v-card>
         <v-card-text>
           <v-card class="ma-5 card-consultas" tile elevation="4"
                   v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
@@ -245,7 +239,6 @@
             </v-card-text>
           </v-card>
         </v-card-text>
-      </v-card>
      
     </v-form>
     
