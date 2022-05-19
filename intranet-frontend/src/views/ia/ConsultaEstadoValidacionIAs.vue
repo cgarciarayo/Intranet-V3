@@ -1,10 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
+    <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
       <v-row class=" px-10">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+          <div class="my-5" v-if="this.pageTitle"><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-row class="mx-2">
+      <v-row class="mt-7 ml-3 mr-3 ">
         <!-- Fecha inicio -->
            <v-col cols="12" sm="2">
               <v-menu
@@ -129,12 +129,17 @@
           </v-col> 
           
       </v-row>
-      <v-row class="mx-2">
-        <v-col cols="12">
-           <v-btn @click="searchStatusValidations" color="primary"  :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
-           <v-btn class="ml-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn> 
-        </v-col>
-      </v-row>
+      <!-- botones de BUSCAR y EXPORTAR -->
+        <v-row class=" px-5">
+            <v-btn @click="searchStatusValidations" class=" ma-3" color="primary"  :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn class=" ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bExport") }}</v-btn> 
+              </template>
+              <span>{{ $t("ttExcelExport") }}</span>
+            </v-tooltip>
+        </v-row>
+     
     </v-card>
     <v-card elevation="0" color="background3" class="rounded-xl">
       <!-- tabla con los datos de los estados de managers -->

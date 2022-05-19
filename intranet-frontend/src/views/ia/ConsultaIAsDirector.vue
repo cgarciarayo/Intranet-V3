@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-form ref="form" lazy-validation>
-      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
         <v-row class="mt-5 ml-5" v-if="this.pageTitle">
           <h2>{{ this.pageTitle }}</h2>
         </v-row>
