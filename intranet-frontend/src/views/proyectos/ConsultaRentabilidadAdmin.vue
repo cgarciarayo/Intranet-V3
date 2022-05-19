@@ -20,7 +20,7 @@
                     :placeholder="$t('lRequiredPlaceholder')"
                     outlined
                     class="text-field-class mr-6"
-                    :value="parseDate(fechaInicio)"
+                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lInitialMonth')"
@@ -34,6 +34,7 @@
                   v-model="fechaInicio"
                   :max="fechaFin"
                   type="month"
+                  width="375"
                   locale="es-ES"
               >
               </v-date-picker>
@@ -54,7 +55,7 @@
                     :placeholder="$t('lRequiredPlaceholder')"
                     outlined
                     class="text-field-class mr-6"
-                    :value="parseDate(fechaFin)"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lFinalMonth')"
@@ -68,6 +69,7 @@
                   @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
                   v-model="fechaFin"
                   :min="fechaInicio"
+                  width="375"
                   type="month"
                   locale="es-ES"
               >
@@ -381,9 +383,11 @@ import proyectoSelector from "@/components/ProyectoSelector"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: 'consultaRentabilidadAdmin',
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     UnidadesEjecucionSelector,

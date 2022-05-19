@@ -14,13 +14,13 @@
                           min-width="auto" transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
-                                    class="text-field-class" :value="formatearFechaMes(fechaInicio)"
+                                    class="text-field-class" :value="setSeparatorToDatePickerMonths(fechaInicio)"
                                     :rules="[rules.val.required]" append-icon="mdi-calendar-month" :placeholder="$t('lRequiredPlaceholder')"
                                     :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
                     <v-date-picker @input=" modalFechaIni = false" v-model="fechaInicio"
-                                   :max="nowDate" type="month" width="350" locale="es-ES">
+                                   :max="nowDate" type="month" width="375" locale="es-ES">
                     </v-date-picker>
                   </v-menu>
                 </v-col>
@@ -29,13 +29,13 @@
                   <v-menu ref="menuMesFin" v-model="modalFechaFin" :close-on-content-click="false"
                           transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined class="text-field-class" :value="formatearFechaMes(fechaFin)"
+                      <v-text-field outlined class="text-field-class" :value="setSeparatorToDatePickerMonths(fechaFin)"
                                     :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline" :placeholder="$t('lRequiredPlaceholder')"
                                     :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
                     <v-date-picker @input="modalFechaFin=false" v-model="fechaFin" :min="fechaInicio" :max="nowDate"
-                                   type="month" locale="es-ES">
+                                   width="375" type="month" locale="es-ES">
                     </v-date-picker>
                   </v-menu>
                 </v-col>
@@ -124,9 +124,11 @@ import proyectoSelector from "@/components/ProyectoSelector"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
+  mixins:[dateFormatting],
   components: {
     UnidadesEjecucionSelector,
     proyectoSelector,

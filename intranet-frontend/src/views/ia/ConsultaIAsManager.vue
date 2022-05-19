@@ -5,11 +5,11 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
         <v-row>
           <!-- Fecha inicio -->
           <v-col cols="6" md="2">
@@ -172,42 +172,18 @@
             </UnidadesEjecucionSelector>
           </v-col>
 
-
-
-
         </v-row>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <!-- Botones de buscar y exportar -->
-          <div>
-
-            <v-btn
-                class=" ma-3"
-                right
-                @click="searchIAs"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-            >
-
+        <v-row>
+        <v-col cols="12" sm="4" align="right">
+            <v-btn class=" ma-3" right @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    class=" ma-3"
-                    right
-                    :loading="dialogLoadSpinner"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
-                >
+                <v-btn class=" ma-3" right :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
               </template>
               <span>{{ $t("ttExcelExport") }}</span>
             </v-tooltip>
-          </div>
-        </v-card-actions>
+        </v-col>
+        </v-row>
       </v-card>
     </v-form>
     <v-card

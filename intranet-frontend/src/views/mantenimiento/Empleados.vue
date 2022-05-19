@@ -81,7 +81,7 @@
                           outlined
                           class="text-field-class"
                           append-icon="mdi-calendar-month-outline"
-                          :value="calendarRegisterDateFormated" readonly
+                          :value="setSeparatorToDatePickerDays(editedItem.fechaAltaCia)" readonly
                           :label="headers[3].text  + ' ' + $t('lEmployeeJoiningDate') "
                           v-bind="attrs" v-on="on" @click:clear="editedItem.fechaAltaCia=''">
                       </v-text-field>
@@ -116,7 +116,7 @@
                           outlined
                           class="text-field-class"
                           append-icon="mdi-calendar-month-outline"
-                          :value="calendarLeavingDateFormated"
+                          :value="setSeparatorToDatePickerDays(editedItem.fechaBajaCia)"
                           readonly
                           :label="headers[3].text  + ' ' + $t('lEmployeeLeavingDate') "
                           v-bind="attrs" v-on="on" @click:clear="editedItem.fechaBajaCia=''">
@@ -385,7 +385,7 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-row class="mr-2 mb-3 justify-end">
+            <v-row class="ml-2 mb-3">
               <v-col cols="auto">
                 <v-btn color="secondary"
                        @click="dialog = false;
@@ -417,6 +417,7 @@ import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
 import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
 
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
@@ -424,6 +425,7 @@ const originView = 'empleados'
 
 export default {
   name: 'empleados',
+  mixins:[dateFormatting],
   components: {
     componenteTabla,
   },

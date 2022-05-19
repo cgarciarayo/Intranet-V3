@@ -7,9 +7,9 @@
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor">mdi-trello</v-icon></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
-          $t("menu.personalSpace.title")
-        }}</v-list-item-title>
+        <v-list-item-title class="pl-3" style="color:white; ">
+          <txt>{{$t("menu.personalSpace.title") }}</txt>
+        </v-list-item-title>
       </template>
       <!-- IAs -->
       <v-list-item-group>

@@ -1,18 +1,28 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
+      <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
+      <v-row class="px-5">
+        <v-text-field v-model="search" 
+                      outlined
+                      class="text-field-class"
+                      hide-details
+                      single-line 
+                      append-icon="mdi-magnify"
                       :label="$t('lFilter')">
         </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
+      </v-row>
+      <v-row class="px-5">
+        <v-checkbox v-model="filterActive" 
+                    class="ml-3 mb-5" 
+                    hide-details
+                    :label="$t('lSeeActive')" 
+                    @change="toggleFilterCheckbox">
         </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
+      </v-row>
+      <v-row class="px-5">
         <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
       </v-row>
     </v-card>
@@ -50,7 +60,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length != 0"></componente-tabla>
     </div>
 </template>
 
