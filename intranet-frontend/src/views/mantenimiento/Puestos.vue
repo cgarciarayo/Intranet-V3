@@ -1,7 +1,11 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle" :search="search" :filter-active="filterActive"
-                         :filter-active-function="toggleFilterCheckbox" :add-function="addItem">
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="500px">
       <v-form ref="form">
@@ -245,7 +249,8 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox () {
+    toggleFilterCheckbox (filterActive) {
+      this.filterActive=filterActive
       this.getPositions(this.filterActive)
     }
 
