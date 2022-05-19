@@ -14,7 +14,7 @@
                   transition="scale-transition" offset-y min-width="auto">
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class"
-                            :value="parseDate(dateSelected)" :rules="[rules.val.required]"
+                            :value="setSeparatorToDatePickerDays(dateSelected)" :rules="[rules.val.required]"
                             :label="$t('lStartDate')" append-icon="mdi-calendar"
                             v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
               ></v-text-field>
@@ -55,7 +55,10 @@
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+
 export default {
+  mixins:[dateFormatting],
   components:{
     componenteTabla
   },

@@ -35,7 +35,7 @@
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-        {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
+        {{ (new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())).split('/').join('.')}}
       </template>
 
       <template v-slot:[`item.periodosVacaciones`]="{item}">
@@ -146,8 +146,11 @@
 </template>
 
 <script>
+import dateFormatting from "../mixins/dateFormatting";
+
 export default {
   name: "componenteTablaExpandible.vue",
+  mixins:[dateFormatting],
   props:{
     headers:{type:Object, required:true},
     elements:{type:Object, required: true},

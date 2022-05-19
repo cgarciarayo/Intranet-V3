@@ -142,7 +142,7 @@
           </v-tooltip>
         </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
-          <span v-if="item.fechaModi != null">{{new Date(item.fechaModi).toLocaleString()}}</span>
+          <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
         </template>
         <template v-slot:[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
