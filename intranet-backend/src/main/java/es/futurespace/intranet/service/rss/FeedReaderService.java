@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rss;
 
+import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
@@ -120,69 +121,76 @@ public class FeedReaderService {
         String decodedDescription;
         RssPosts rssPost;
 
-        log.debug(url);
-
-        int totalEntries = 0;
-        int nPostsCategoria = 0;
+        int nPosts = 0;
+        int i = (int) Math.ceil((double)(pageable.getPageSize() * pageable.getPageNumber()) / 10);
+        log.debug(i);
+        int totalEntries = (i - 1) * 10;
+        int nEntries = 10;
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category.equals("")) {
+            urlFinal = url + "feed/";
+        }
+        else {
+            urlFinal = url + "category/" + category + "feed/";
+        }
         try {
-            CloseableHttpResponse response = makeSecureRequest(url);
-            InputStream stream = null;
+            CloseableHttpResponse response;
+            while (nEntries == 10) {
+                log.debug(urlFinal + "?paged=" + i);
+                response = makeSecureRequest(urlFinal + "?paged=" + i);
+                InputStream stream = null;
+                if (response != null) {
+                    stream = response.getEntity().getContent();
+                }
+                SyndFeedInput input = new SyndFeedInput();
+                SyndFeed syndFeed = input.build(new XmlReader(stream));
 
-            if (response != null) {
-                stream = response.getEntity().getContent();
-            }
-            SyndFeedInput input = new SyndFeedInput();
+                entries = syndFeed.getEntries();
+                nEntries = entries.size();
+                totalEntries += nEntries;
 
-            SyndFeed syndFeed = input.build(new XmlReader(stream));
+                log.debug(nEntries);
+                log.debug(totalEntries);
+                if (nPosts < 4) {
+                    for (nPosts = 0; nPosts < pageable.getPageSize(); nPosts++) {
 
-            int nPosts = 0;
-            int nPostsAdded = 0;
-            totalEntries = syndFeed.getEntries().size();
-            while (nPosts < totalEntries) {
-
-                String decodedCategory = syndFeed.getEntries().get(nPosts).getCategories().get(0).getName();
-
-                log.debug(decodedCategory);
-
-                if (decodedCategory.equals(category) || category.isEmpty()) {
-
-                    // Contador total categoría
-                    nPostsCategoria++;
-
-                    if (nPostsAdded < pageable.getPageSize() && (nPostsCategoria >= (pageable.getPageNumber() * pageable.getPageSize()))) {
-                        log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(nPosts).getTitle());
+                        entry = entries.get(nPosts);
+                        log.debug("Mostrando artículo: \t{}", entry.getTitle());
 
                         rssPost = new RssPosts();
-                        rssPost.setTitle(syndFeed.getEntries().get((nPosts)).getTitle());
-                        rssPost.setAuthor(syndFeed.getEntries().get(nPosts).getAuthor());
+                        rssPost.setTitle(entry.getTitle());
+                        rssPost.setAuthor(entry.getAuthor());
 
+                        String decodedCategory = entry.getCategories().get(0).getName();
                         rssPost.setCategory(decodedCategory);
-                        rssPost.setLink(syndFeed.getEntries().get(nPosts).getLink());
-                        decodedDescription = Jsoup.parse(syndFeed.getEntries().get(nPosts).getDescription().getValue()).text();
+                        rssPost.setLink(entry.getLink());
+                        decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
                         rssPost.setDesc(decodedDescription);
 
                         if (syndFeed.getEntries().get(nPosts).getContents().isEmpty()) {
                             if (url.equals(env.getProperty("rss.public"))) {
-                                rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(nPosts).getLink())));
+                                rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
                             } else {
-                                rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(nPosts).getUri())));
+                                rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
                             }
                         } else {
-                            rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(nPosts).getContents().get(0).getValue()));
+                            rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
                         }
 
-                        rssPost.setDate(new Date((syndFeed.getEntries().get(nPosts).getPublishedDate()).getTime()));
+                        rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
                         posts.add(rssPost);
-                        nPostsAdded++;
                     }
                 }
-                nPosts++;
+                i++;
             }
         } catch (Exception e) {
             log.error("feedreader reading posts error", e);
             logError.error("feedreader reading posts error", e);
         }
-        return new PageImpl<>(posts, pageable, nPostsCategoria);
+        log.debug(totalEntries);
+        return new PageImpl<>(posts, pageable, totalEntries);
     }
 
     /**
