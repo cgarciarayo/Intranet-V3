@@ -387,13 +387,13 @@
               </v-col>
             </v-row>
           </v-card-subtitle>
-          <v-card-text width="100">
+          <v-card-text class="ma-0 pa-0">
             <v-container
-              class="noMargin"
+              class="ma-0 pa-0"
               :id="nReport.toString()"
               :ref="nReport.toString()"
             >
-              <v-simple-table>
+              <v-simple-table class="ma-0 pa-0">
                 <thead>
                   <tr>
                     <th rowspan="2">{{ $t("lEU") }}</th>
