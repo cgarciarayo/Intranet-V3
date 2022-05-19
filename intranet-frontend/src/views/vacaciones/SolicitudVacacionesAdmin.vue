@@ -10,9 +10,6 @@
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-    </v-card>
-    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas my-5">
-
         <v-row>
           <v-col cols="12" sm="12" md="9">
 
