@@ -133,7 +133,7 @@ public class FeedReaderService {
             urlFinal = url + "feed/";
         }
         else {
-            urlFinal = url + "category/" + category + "feed/";
+            urlFinal = url + "category/" + category + "/feed/";
         }
         try {
             CloseableHttpResponse response;
