@@ -1,5 +1,6 @@
 <template>
   <div>
+    <componente-cabecera :page-title="pageTitle"></componente-cabecera>
     <v-card elevation="0" color="background3" class="rounded-xl pa-5">
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -316,14 +317,16 @@
 
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
-import validations from "@/mixins/validations";
-import componenteTabla from "@/components/ComponenteTabla";
+import validations from "@/mixins/validations"
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 const originView = 'empleadosDeManager'
 export default {
   name: 'empleadosDeManager',
   components:{
     componenteTabla,
+    ComponenteCabecera
   },
   data() {
     return {
