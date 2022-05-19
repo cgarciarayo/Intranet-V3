@@ -1,18 +1,19 @@
 <template>
   <div>
       <v-form ref="form" lazy-validation>
-        <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
-          <v-row class=" px-5">
+        <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 py-5">
+          <v-row>
             <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
           </v-row>
-          <v-row class=" px-5">
+          <v-row>
             <!-- Fecha inicio -->
             <v-col cols="12" md="2">
-              <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
+              <v-menu v-model="modalInit" 
+              :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaInicio)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaInicio)"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"  hide-details
                                 append-icon="mdi-calendar-month" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
@@ -23,11 +24,11 @@
             </v-col>
             <!-- Fecha final -->
             <v-col cols="12" md="2">
-              <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
+              <v-menu v-model="modalFin" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="parseDate(fechaFin)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaFin)"
+                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"  hide-details
                                 append-icon="mdi-calendar-month" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
@@ -38,7 +39,7 @@
             </v-col>
             <!-- Campo de texto para buscar empleados -->
             <v-col cols="12" md="4">
-              <v-text-field :value="selectedIds.join(', ')" :label="$t('lEmployees')"
+              <v-text-field :value="selectedIds.join(', ')" :label="$t('lEmployees')"  hide-details
                             readonly append-icon="mdi-magnify" class="text-field-class" outlined @click="openDialogEmpleados()">
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -48,16 +49,16 @@
                   @save="saveEmpleadoSelector" class="elevation-2"/>
             </v-col>
           </v-row>
-          <v-row class=" px-5">
-            <v-checkbox v-model="desglose" :label="$t('tDailyBreakdown')" hide-details class="mb-4 mt-0"/>
-          </v-row>
-          <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
-            <v-btn class=" mb-4" right @click="searchHorasTotales" color="primary" :disabled="!fechaInicio || !fechaFin">
+          <v-row>
+            <v-checkbox class="mb-5" v-model="desglose" :label="$t('tDailyBreakdown')" hide-details/>
+         </v-row>
+          <v-row> <!-- Botones de buscar y exportar-->
+            <v-btn right @click="searchHorasTotales" color="primary" :disabled="!fechaInicio || !fechaFin">
               {{$t('bSearch')}}
             </v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn class=" mb-4 ml-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
+                <v-btn class="ml-3" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
                        :disabled="!fechaInicio || !fechaFin">
                   {{$t('bExport')}}
                 </v-btn>
@@ -66,7 +67,7 @@
             </v-tooltip>
           </v-row>
         </v-card>
-        <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
+        <v-card elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
           <v-card-text v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
             <v-tabs v-model="tab">
@@ -140,6 +141,8 @@ import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+
 const DAY_FUTURE          = 0
 const DAY_FESTIVE         = 1
 const MARRIAGE            = 2
@@ -156,7 +159,7 @@ const INCONGRUENTE  = 'Incongruente'
 
 export default {
   name: "ConsultaHorasTotales",
-
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     componenteTabla,
@@ -226,11 +229,6 @@ export default {
     }
   },
   methods: {
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
