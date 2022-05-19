@@ -1,19 +1,20 @@
 <template>
   <div>
       <v-form ref="form" lazy-validation>
-        <v-card elevation="0" color="background3" class="rounded-xl card-consultas mb-10">
-          <v-row class="mx-2">
-            <div class="mt-5 ml-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
+          <v-row>
+            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
           </v-row>
-          <v-row class="mx-4">
+          <v-row>
             <!-- Fecha inicio -->
             <v-col cols="6" md="3">
-              <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
+              <v-menu v-model="modalInit" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaInicio)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-event" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
+                                append-icon="mdi-calendar-month" :label="$t('lStartDate')"
+                                readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
                 <v-date-picker @input="modalInit = false" v-model="fechaInicio"
@@ -23,12 +24,12 @@
             </v-col>
             <!-- Fecha final -->
             <v-col cols="6" md="3">
-              <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
+              <v-menu v-model="modalFin" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaFin)"
                                 :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-event" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
+                                append-icon="mdi-calendar-month" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
                 </template>
                 <v-date-picker @input="modalFin = false" v-model="fechaFin"
@@ -49,32 +50,29 @@
                   @save="saveEmpleadoSelector" class="elevation-2"/>
             </v-col>
           </v-row>
-          <v-row class="mx-4"> <!-- Botones de buscar y exportar-->
-          <v-col>
-            <v-btn
-                class="mb-3 mr-4" right  @click="searchHorasTotales" color="primary" >
+          <v-row> <!-- Botones de buscar y exportar-->
+            <v-btn  @click="searchHorasTotales" color="primary" >
               {{$t('bSearch')}}
             </v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn class=" mb-3" right  @click="confirmExport" v-bind="attrs" v-on="on" color="primary" >
+                <v-btn class="ml-3"  @click="confirmExport" v-bind="attrs" v-on="on" color="primary" >
                   {{$t('bExport')}}
                 </v-btn>
               </template>
               <span>{{$t('ttExcelExport')}}</span>
             </v-tooltip>
-            </v-col>
           </v-row>
         </v-card>
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5">
-            <v-row class="pt-5 px-5">
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
+            <v-row>
               <v-text-field v-model="search" v-if="employeesSelected"
                             :loading="loading" :loading-text="$t('lLoading')"
-                            class="mr-6 text-field-class" append-icon="mdi-magnify"
+                            class="mt-5 mx-6 text-field-class" append-icon="mdi-magnify"
                             :label="$t('lFilterCiaCode')" outlined>
               </v-text-field>
             </v-row>
-          <componente-tabla v-if="employeesSelected" :elements="listaFinal" :headers="headersFinal" :search="search"></componente-tabla>
+          <componente-tabla :elements="listaFinal" :headers="headersFinal" :search="search"></componente-tabla>
         </v-card>
       </v-form>
     </div>
