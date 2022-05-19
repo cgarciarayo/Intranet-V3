@@ -5,13 +5,11 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <v-col cols="auto">
-          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-col>
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
+      <v-row class=" px-5">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-row class="px-10" justify="center">
+      <v-row class="px-5" justify="center">
         <v-form ref="form" lazy-validation>
           <v-row>
             <!-- Fecha inicio -->
@@ -216,7 +214,7 @@
       <v-card-actions>
         <!-- Botones de buscar y exportar-->
         <v-btn
-            class="ma-3"
+            class="mr-3"
             left
             @click="searchIAs"
             color="primary"
@@ -226,8 +224,7 @@
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-btn
-
-                right
+                left
                 :loading="dialogLoadSpinner"
                 @click="confirmExport"
                 v-bind="attrs"
