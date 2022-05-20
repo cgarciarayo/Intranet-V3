@@ -97,31 +97,31 @@
             </template>
 
             <template v-slot:[`item.L`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
 
@@ -301,6 +301,7 @@
           <template v-slot:[`item.L`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.L)"
               @blur="valueOr0(item)"
               v-model="item.L"
@@ -316,6 +317,7 @@
           <template v-slot:[`item.M`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.M)"
               @blur="valueOr0(item)"
               v-model="item.M"
@@ -331,6 +333,7 @@
           <template v-slot:[`item.X`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.X)"
               @blur="valueOr0(item)"
               v-model="item.X"
@@ -346,6 +349,7 @@
           <template v-slot:[`item.J`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.J)"
               @blur="valueOr0(item)"
               v-model="item.J"
@@ -361,6 +365,7 @@
           <template v-slot:[`item.V`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.V)"
               @blur="valueOr0(item)"
               v-model="item.V"
@@ -376,6 +381,7 @@
           <template v-slot:[`item.S`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.S)"
               @blur="valueOr0(item)"
               v-model="item.S"
@@ -391,6 +397,7 @@
           <template v-slot:[`item.D`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.D)"
               @blur="valueOr0(item)"
               v-model="item.D"
