@@ -349,7 +349,7 @@ import {
 import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
-  name: "ConsultaRT",
+  name: "ConsultaPL",
   mixins:[dateFormatting],
 
   components: {
