@@ -1,12 +1,12 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
+    
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 mb-5 pb-3 card-formValidacionIA" tile elevation="4">
-        <v-card-title>
-          <v-row>
+      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+            <h2>{{ this.pageTitle }}</h2>
+          </v-row>
+          <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
             <v-col
                 cols="6"
@@ -50,9 +50,9 @@
               </label>
             </v-col>
           </v-row>
-        </v-card-title>
-        <v-row>
-          <div class="mb-5 mt-4 ml-4">
+        
+        <v-row class="mt-7 ml-3 mr-3 ">
+          <div >
             <h2>{{ $t('lValidatorProject') }}</h2>
           </div>
         </v-row>
