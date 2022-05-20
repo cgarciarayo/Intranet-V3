@@ -801,7 +801,8 @@ const messages = {
           title: "Consults",
           holidays: "Holidays",
           IAs: "AIs",
-          projects: "Cost effectiveness"
+          projects: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         }
       },
       validatorsSpace: {
@@ -814,7 +815,8 @@ const messages = {
         consults: {
           title: "Consults",
           IAs: "AIs",
-          costEffectiveness: "Cost effectiveness"
+          costEffectiveness: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         }
       },
       managers: {
@@ -833,7 +835,8 @@ const messages = {
         consults: {
           title: "Consults",
           holidays: "Holidays",
-          costEffectiveness: "Cost effectiveness"
+          costEffectiveness: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         },
 
       },

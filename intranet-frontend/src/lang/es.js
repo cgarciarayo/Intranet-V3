@@ -807,7 +807,8 @@ const messages = {
           title: "Consultas",
           holidays: "Vacaciones",
           IAs: "IAs",
-          projects: "Rentabilidad"
+          projects: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         }
       },
       validatorsSpace: {
@@ -820,7 +821,8 @@ const messages = {
         consults: {
           title: "Consultas",
           IAs: "IAs",
-          costEffectiveness: "Rentabilidad"
+          costEffectiveness: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         }
       },
       managers: {
@@ -839,7 +841,8 @@ const messages = {
         consults: {
           title: "Consultas",
           holidays: "Vacaciones",
-          costEffectiveness: "Rentabilidad"
+          costEffectiveness: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         },
 
       },
