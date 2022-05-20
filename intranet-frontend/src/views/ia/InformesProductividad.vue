@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 mx-3 py-5 mt-10">
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 mx-3 py-5">
       <v-form ref="form">
         <v-row>
           <v-col>
