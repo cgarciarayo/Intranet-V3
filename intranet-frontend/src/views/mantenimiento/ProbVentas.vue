@@ -1,31 +1,13 @@
 
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="px-5">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class" 
-                      append-icon="mdi-magnify"
-                      hide-details
-                      single-line
-                      :label="$t('lFilter')">
-        </v-text-field>
-      </v-row>
-      <v-row class="px-5">
-        <v-checkbox v-model="filterActive" 
-                    class="ml-3 mb-5" 
-                    hide-details
-                    :label="$t('lSeeActive')" 
-                    @change="toggleFilterCheckbox">
-        </v-checkbox>
-      </v-row>
-      <v-row class="px-5">
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="500px">
       <v-form ref="form">
         <v-card tile>
@@ -61,7 +43,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length != 0"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -69,9 +51,12 @@
 import { probVentasService } from '@/services/mantenimiento/probVentas.service'
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -265,7 +250,8 @@ export default {
     /**
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
-    toggleFilterCheckbox () {
+    toggleFilterCheckbox (filterActive) {
+      this.filterActive=filterActive
       this.getProbVentas(this.filterActive)
     },
     /**
