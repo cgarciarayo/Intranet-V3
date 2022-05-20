@@ -95,6 +95,30 @@
                 </v-list-item-title>
               </v-list-item-content>
             </v-list-item>
+            <v-list-item v-if="callDelete"
+              @click="confirmarDelete(item)"
+              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                      item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'">
+              <v-list-item-content>
+                <v-list-item-title> 
+                  <v-tooltip top>
+                    <template v-slot:activator="{ on, attrs }">
+                        <v-icon
+                              color="error"
+                              class="mr-2"
+                              v-bind="attrs"
+                              v-on="on"
+                              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                                          item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'" >
+                          mdi-delete                         
+                        </v-icon>
+                        <span>{{ $t('ttCancelRequest') }}</span>
+                    </template>
+                    <span>{{ $t('ttCancelRequest') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>   
           </v-list>
         </v-menu>
       </template>
@@ -158,6 +182,7 @@ export default {
     loading:{type: Boolean},
     callAccept:{type:Function},
     callReject:{type:Function},
+    callDelete:{type:Function},
   },
   data(){
     return{
@@ -173,7 +198,10 @@ export default {
     },
     confirmarValidate(item){
       this.callAccept(item)
-    }
+    },
+    confirmarDelete(item){
+      this.callDelete(item)
+    },
 
   }
 }
