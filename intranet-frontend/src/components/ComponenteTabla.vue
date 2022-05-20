@@ -47,7 +47,7 @@
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
-                    :no-data-text="this.$t('tNoDataAvailable')">
+                    :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <template v-slot:[`item.idCiaDirector`]="{ item }">
           <template v-if="item.empleadoDirector">
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
@@ -209,6 +209,7 @@ export default {
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
+    itemClass:{type:String},
   },
   data() {
     return {
