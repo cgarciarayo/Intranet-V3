@@ -43,7 +43,7 @@
                     :max="fechaFin"
                     locale="es-ES"
                     :first-day-of-week="1"
-                    @input="modalInit = false"
+                    @input="modalInit = false; dateSelection(fechaInicio)"
                 ></v-date-picker>
 
               </v-menu>
@@ -59,47 +59,74 @@
                 this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)-1]}}
               </label>
             </v-col>
-
-            <v-col class = "text-right">
-              <v-btn
-                  class="mr-n2 mt-3 class-button-equal"
-                  hide-details
-                  color="primary"
-                  @click="dateSelection(fechaInicio)"
-              >{{ $t('bSearch') }}
-              </v-btn>
-            </v-col>
           </v-row>
 
         </v-card-title>
+
         <v-row>
-          <div class="mb-5 mt-4 ml-4" v-if="mostrarIAs">
-            <h2>{{ $t('lValidatorProject') }}</h2>
+            <v-btn
+                class="class-button-equal ml-9"
+                hide-details
+                color="primary"
+                :disabled="disableSearch"
+                @click="getIAs"
+            >{{ $t('bSearch') }}
+            </v-btn>
+        </v-row>
+
+        <v-row>
+          <div class="mb-5 mt-4 ml-4"
+               v-if="mostrarIAs">
+            <h2 v-show="showIAs">{{ $t('lValidatorProject') }}</h2>
           </div>
         </v-row>
+
         <v-card
-            class="ma-5 pb-2 card-formValidacionIA" tile elevation="4"
+            v-show="showIAs"
+            class="ma-5 pb-2 card-formValidacionIA"
+            tile elevation="4"
             v-for="(item,i) in iasItems" :key="i">
-          <v-row>
-            <h3>{{ createStringProject(item,i) }}</h3>
-              <v-col class = "text-right">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                          @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
-                      >
-                        mdi-pencil
-                      </v-icon>
-                    </template>
-                    <span>{{ $t('tEmployeesWithoutIA') }}</span>
-                  </v-tooltip>
-              </v-col>
+
+          <v-row class="d-flex flex-row justify-space-between">
+            <h3 class="mt-2">
+              {{ createStringProject(item,i) }}
+            </h3>
+
+            <div>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+                  >
+                    info
+                  </v-icon>
+                </template>
+                <span>{{ $t('tEmployeesWithoutIA') }}</span>
+              </v-tooltip>
+
+
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click= "loadIAsCard(i)"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                </template>
+                <span>{{ $t('tSeeImputations') }}</span>
+              </v-tooltip>
+            </div>
           </v-row>
+
           <v-card
-            v-for="(obj,e) in item" :key="e">
+            v-for="(obj,e) in item" :key="e"
+            v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
             <h4>{{createStringEmployee(obj,e)}}</h4>
 
             <v-data-table
@@ -113,7 +140,6 @@
                 :loading="showLoading">
             </v-data-table>
             <v-row>
-              <v-spacer></v-spacer>
               <v-btn
                   class="ma-5"
                   color="secondary"
@@ -137,15 +163,54 @@
 
         <v-row>
           <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
-            <h2>{{ $t('lModifiedIAs') }}</h2>
+            <h2 v-show="showIAs">{{ $t('lModifiedIAs') }}</h2>
           </div>
         </v-row>
         <v-card
+            v-show="showIAs"
             class="ma-5 pb-2 card-formValidacionIA" tile elevation="4"
-            v-for="(item,i) in iasRechazadasItems" :key="i">
-          <h3>{{ createStringProject(item,i) }}</h3>
+            v-for="(item,i) in iasRechazadasItems" :key="i"
+        >
+          <v-row class="d-flex flex-row justify-space-between">
+
+          <h3 class="mt-2">
+            {{ createStringProject(item,i) }}
+          </h3>
+
+            <div>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+                  >
+                    info
+                  </v-icon>
+                </template>
+                <span>{{ $t('tEmployeesWithoutIA') }}</span>
+              </v-tooltip>
+
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click= "loadIAsCard(i)"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                </template>
+                <span>{{ $t('tSeeImputations') }}</span>
+              </v-tooltip>
+            </div>
+          </v-row>
           <v-card
-              v-for="(obj,e) in item" :key="e">
+              v-for="(obj,e) in item" :key="e"
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded"
+          >
             <h4>{{createStringEmployee(obj,e)}}</h4>
 
             <v-data-table
@@ -159,7 +224,6 @@
                 :loading="showLoading">
             </v-data-table>
             <v-row>
-              <v-spacer></v-spacer>
               <v-btn
                   class="ma-5"
                   color="secondary"
@@ -175,7 +239,6 @@
                 {{ $t('bValidate') }}
               </v-btn>
             </v-row>
-
 
           </v-card>
         </v-card>
@@ -303,6 +366,13 @@ export default{
       mostrarIAs: false,
       mostrarIAsRechazadas: false,
 
+      isIAsLoaded: false,
+      idProjectSelected: null,
+      disableSearch: false,
+      showIAs: false,
+      user: {},
+      roles: [],
+
       // Spinner de carga
       dialogLoadSpinner: false,
       message: null,
@@ -371,10 +441,10 @@ export default{
   },
   methods: {
     dateSelection(date){
+
       let fecha = new Date(date)
       let fechas = []
       let laborablesEntreFechas = 0
-      let fechaLimite = new Date();
       let hoy = new Date();
       hoy = hoy.toISOString().split('T')[0]
       let idOficina = JSON.parse(this.$store.getters.user).oficina.idOficina;
@@ -388,31 +458,32 @@ export default{
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
       this.fechas = fechas
 
-      // if (fechas[6] < hoy) {
-      //   imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
-      //     laborablesEntreFechas = response.data
-      //
-      //
-      //   }).catch((error) => {
-      //     gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-      //         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-      //   })
-      // }
-      // fechaLimite.setDate(fechaLimite.getDate()-laborablesEntreFechas);
-      // fechaLimite = fechaLimite.toISOString().split('T')[0]
-      // if (fechas[6] >= fechaLimite){
-        this.getIAs()
-      //}
+      this.showIAs = false
 
-      //else{
-      //  gestionarAvisos('warning', this.$t('tInfoAlert'),"Han pasado más de 4 días laborables desde el final del período")
-      //}
+      if(!this.roles.includes("ROLE_ADMIN")) {
 
+        if (fechas[6] < hoy) {
+          imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
+            laborablesEntreFechas = response.data
+            if (laborablesEntreFechas > 4) {
+              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'))
+              this.disableSearch = true
+            } else {
+              this.disableSearch = false
+            }
+
+          }).catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+        }
+      }
 
     },
 
     getIAs(){
-      this.showLoading=true
+      this.showIAs = true
+      this.showLoading = true
       imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2).then((response) => {
         imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5).then((responseRejectedIAs) => {
           this.iasItems = response.data
@@ -508,6 +579,13 @@ export default{
 
       return newArray
     },
+
+    loadIAsCard(idProyecto){
+
+      this.idProjectSelected = idProyecto
+      this.isIAsLoaded = this.isIAsLoaded === false;
+    },
+
     loadDaysOnTable(){
       this.imputacionHeaders[1].text = "L - " + this.fechas[0].split('-')[2]
       this.imputacionHeaders[2].text = "M - " + this.fechas[1].split('-')[2]
@@ -574,8 +652,16 @@ export default{
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
+    },
+    userRoles(){
+      this.user = JSON.parse(this.$store.getters.user);
+      this.user.roles.forEach((rol, index)=>{
+        this.roles[index] = rol.nombre
+      });
     }
   },
+
+
   computed: {
     pageTitle () {
       return this.$route.meta.title;
@@ -585,6 +671,7 @@ export default{
     this.dateSelection(new Date())
     let today = new Date();
     this.fechaInicio = today.toISOString().split('T')[0]
+    this.userRoles()
 
   }
 }

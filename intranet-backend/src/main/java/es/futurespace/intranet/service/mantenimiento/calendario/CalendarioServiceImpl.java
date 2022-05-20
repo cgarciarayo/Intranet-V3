@@ -5,20 +5,19 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CtTiposDia;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
-import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.vacaciones.VacacionesAuxService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -28,6 +27,7 @@ import java.time.LocalDate;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
@@ -49,22 +49,18 @@ public class CalendarioServiceImpl implements CalendarioService {
     private final CalendarioRepository calendarioRepository;
     private final TiposJornadasRepository tiposJornadasRepository;
     private final CalendarioVacacionesRepository calendarioVacacionesRepository;
-    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
-    private final VacacionesAuxService vacacionesAuxService;
+    private final PeriodosVacacionesRepository periodosVacacionesRepository;
 
 
     @Autowired
     public CalendarioServiceImpl(CalendarioRepository calendarioRepository,
                                  TiposJornadasRepository tiposJornadasRepository,
                                  CalendarioVacacionesRepository vacacionesDatosGeneralesRepository,
-                                 SolicitudesVacacionesRepository solicitudesVacacionesRepository,
-                                 @Lazy VacacionesAuxService vacacionesAuxService) {
+                                 PeriodosVacacionesRepository periodosVacacionesRepository) {
         this.calendarioRepository = calendarioRepository;
         this.tiposJornadasRepository = tiposJornadasRepository;
         this.calendarioVacacionesRepository = vacacionesDatosGeneralesRepository;
-        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
-        this.vacacionesAuxService = vacacionesAuxService;
-
+        this.periodosVacacionesRepository = periodosVacacionesRepository;
     }
 
 
@@ -594,7 +590,7 @@ public class CalendarioServiceImpl implements CalendarioService {
     }
 
     /**
-     * Devuelve los dias laborables de una oficina entre dos fechas
+     * Devuelve los dias laborables de una oficina entre dos fechas, teniendo en cuenta los días de vacaciones solicitados por el empleado loggeado
      *
      * @param fechaInicio fecha de inicio de búsqueda
      * @param fechaFin    fecha de fin de búsqueda
@@ -604,14 +600,30 @@ public class CalendarioServiceImpl implements CalendarioService {
      */
     public Integer findWorkingDaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
         validateIdOffice(idOficina, userLoggedIn);
         validateDates(fechaInicio, fechaFin, userLoggedIn);
 
+        int diasVacaciones = 0;
+
+
         try {
-            Integer workingDays = calendarioRepository.findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina);
+            Integer workingDays = calendarioRepository.findWorkingDaysBetweenDates(fechaInicio, fechaFin);
+
+            //Busco si el empleado tiene días de vacaciones solicitados para extender la fecha límite
+            List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findPeticionesByDateAndByEmployees(userUidCia, fechaInicio, fechaFin);
+
+            for (VcPeriodosVacaciones periodo : periodosVacaciones){
+                long diff = periodo.getFechaFin().getTime() - periodo.getFechaInicio().getTime();
+                int diasPeriodo = (int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) +1;
+
+                diasVacaciones += diasPeriodo;
+
+            }
 
             log.info("[{}] Obtained {} Festive or future days between {} and {}", userLoggedIn, workingDays, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
-            return workingDays;
+            return workingDays - diasVacaciones;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

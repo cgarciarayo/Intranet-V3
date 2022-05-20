@@ -29,11 +29,10 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
                       @Param("idTipoJornada") Integer idTipoJornada,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    @Query("SELECT COUNT (ca) FROM CaCalendarios ca WHERE ca.idTipoDia IS NULL AND ca.tipoJornada.idOficina = :idOficina" +
+    @Query("SELECT COUNT (ca) FROM CaCalendarios ca WHERE ca.idTipoDia IS NULL" +
             " AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
     Integer findWorkingDaysBetweenDates(@Param("fechaInicio") java.sql.Date fechaInicio,
-                                              @Param("fechaFin") java.sql.Date fechaFin,
-                                              @Param("idOficina") Integer idOficina);
+                                              @Param("fechaFin") java.sql.Date fechaFin);
 
     @Query("SELECT ca.tipoJornada.horas FROM CaCalendarios ca WHERE (ca.fechaCalendario between :fechaInicio and :fechaFin)")
     List<Float> findWorkingHoursBetweenDates(@Param("fechaInicio") java.sql.Date fechaInicio,
