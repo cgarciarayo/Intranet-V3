@@ -4,7 +4,7 @@
       <BarraHerramientas  :user="user" :menu="menu" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
     </v-container>
-    <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
+    <v-container fluid class="pa-1 ma-0 pt-4  fullHeigth">
       <v-navigation-drawer 
         :class="{'pt-6': true, 'rightShadow': elevatedMenuBar }" 
         v-model="drawer" 

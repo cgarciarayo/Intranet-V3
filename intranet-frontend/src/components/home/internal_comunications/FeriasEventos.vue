@@ -14,9 +14,8 @@
             <v-col class="px-6" cols="12" sm="6" md="3"  v-for="(key, index) in futureBites" :key="index">
 
                   <v-card class="my-0 px-0 py-0 rounded-lg d-flex flex-column "
-                          color="background3" id="card"
+                          color="backgroundMiEspacio"
                           :href="key.link"
-
                           target="_blank"
                           height="100%"
                   >
