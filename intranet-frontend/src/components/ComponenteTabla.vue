@@ -43,7 +43,7 @@
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
-      <v-data-table :headers="headers" :disable-sort="true" :items="elements" :page.sync="page"
+      <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
