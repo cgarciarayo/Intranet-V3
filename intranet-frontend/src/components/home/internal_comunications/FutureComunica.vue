@@ -38,18 +38,18 @@
       <v-card  color="backgroundMiEspacio" max-width="auto" max-height="auto" class="rounded-lg" elevation="1" height="100%">
         <v-img :src="communications.img" height="320px"/>
         <div class="pa-2" style="height: auto">
-          <v-row class="mt-3 d-flex flex-row justify-start">
+          <v-row class="mt-4 d-flex flex-row justify-start">
             <v-row class="ml-1">
               <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
               <v-text style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date.split('-').reverse().join('-') }}</v-text>
 
             <v-row class="ml-3 mr-3" :href="communications.link" target="_blank">
               <v-icon size="15px" class="mb-5 mr-1 ml-3"  :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
-              <v-text style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" class="pl-1">{{ communications.author }}</v-text>
+              <p class="pt-3 pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</p>
               </v-row>
             </v-row>
           </v-row>
-          <h3 class="px-2 pt-n4" style="font-weight: 0;
+          <h3 class="px-2 pt-4" style="font-weight: 0;
                           overflow: hidden;
                              text-overflow: ellipsis;
                              display: -webkit-box;
@@ -82,18 +82,18 @@
               <v-divider class="mx-3"></v-divider>
 
               <div class="pa-2" style="height: 260px">
-                <v-row class="pt-5 d-flex flex-row justify-start">
+                <v-row class="pt-8 d-flex flex-row justify-start">
                   <v-row class="ml-1">
                     <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
                     <p style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date.split('-').reverse().join('-') }}</p>
 
                   <v-row class="ml-3 mr-3" :href="key.link">
                     <v-icon size="15px" class="mb-5 mr-1 ml-3" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
-                    <p style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</p>
+                    <p class="pt-3" style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</p>
                   </v-row>
                   </v-row>
                 </v-row>
-                <h3 class="px-2 pt-n4" style="font-weight: 0;
+                <h3 class="px-2 pt-4" style="font-weight: 0;
                           overflow: hidden;
                              text-overflow: ellipsis;
                              display: -webkit-box;
