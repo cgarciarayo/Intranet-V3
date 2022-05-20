@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 mx-3 py-5">
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 mx-3 py-5 mt-10">
       <v-form ref="form">
         <v-row>
           <v-col>
@@ -355,15 +355,17 @@
     </v-card>
      <div v-if="this.productivityReports.length > 0">
         <v-card
+          
           elevation="0" color="background3"
           v-for="(report, nReport) in productivityReports"
           :key="report.empleado.idCiaEmpleado"
-          class=" mt-5 mx-3"
+          class="rounded-xl mt-5 mx-3"
         >
-          <v-card-title xlass="card-consultas">
+          <span xlass="card-consultas">
+            <h3 class="pl-3 pt-3">
             {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
-            {{ getSurnames(report.empleado) }}
-          </v-card-title>
+            {{ getSurnames(report.empleado) }} </h3>
+          </span>
           <v-card-subtitle class="pt-7">
             <v-row >
               <v-col cols="auto" class="ml-4 text-right">
@@ -387,13 +389,13 @@
               </v-col>
             </v-row>
           </v-card-subtitle>
-          <v-card-text class="ma-0 pa-0">
-            <v-container
+          <v-card-text width="100" class="ma-0 pa-0">
+            <v-container fluid
               class="ma-0 pa-0"
               :id="nReport.toString()"
               :ref="nReport.toString()"
             >
-              <v-simple-table class="ma-0 pa-0">
+              <v-simple-table width="100" class="ma-0 pa-0">
                 <thead>
                   <tr>
                     <th rowspan="2">{{ $t("lEU") }}</th>
