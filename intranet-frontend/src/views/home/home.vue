@@ -1,5 +1,5 @@
 <template>
-  <div class="my-10">
+  <div class="pl-2">
     <future-benefits></future-benefits>
     <mi-espacio></mi-espacio>
     <v-row class="py-0 my-0">
