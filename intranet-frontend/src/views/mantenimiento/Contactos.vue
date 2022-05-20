@@ -207,6 +207,7 @@
             <!-- Dialog de seleccion de clientes-->
             <clientsSelector :dialogListaClientes.sync="dialogListaClientes"
                              :clientSelected.sync="editedItem.cliente"
+                             :singleSelect.sync="singleSelect"
                              @cancel="cancelClientSelector"
                              @save="saveClientSelector"
                              class="elevation-2" />
@@ -282,6 +283,7 @@ export default {
       dialogSave: false,
       dialogListaClientes: false,
       search: '',
+      singleSelect: true,
       rules:{
         validations: validations,
         length30ValidationMax: value => {
