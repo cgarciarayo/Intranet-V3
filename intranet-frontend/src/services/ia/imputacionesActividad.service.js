@@ -34,6 +34,7 @@ export const imputacionesActividadService = {
   validateIA,
   getEmployeesWithoutIA,
   sendReminderEmail,
+  sendRejectedWarningEmail,
   findWorkingDaysBetweenDates
 }
 
@@ -601,6 +602,24 @@ function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
       idProyecto: idProyecto,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/enviarEmailAvisoRechazo',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      motivoRechazo: motivoRechazo
     },
     headers: {
       'Content-Type': 'application/json',

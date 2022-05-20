@@ -43,6 +43,7 @@ public class EmailService {
     private static final String LOG_MAIL_ASSIGMENT_NOTIFICATION = "[{}] Preparing to send assigment notice[{}]";
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER = "[{}] Preparing to send activity allocation reminder email [{}]";
+    private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REJECT = "[{}] Preparing to send activity allocation reject email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
@@ -630,10 +631,10 @@ public class EmailService {
     }
 
     /**
-     * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
+     * Envia correos correspondientes al recordatorio de rellenar una IA
      *
      * @param trId identificador de la operacion
-     * @param emp empleado al que se le va a enciar el email
+     * @param emp empleado al que se le va a enviar el email
      * @param proyecto  proyecto al que no ha imputado el empleado
      * @param fechaInicio  fecha de inicio del período de imputación
      * @param fechaFin  fecha de fin del período de imputación
@@ -646,6 +647,28 @@ public class EmailService {
         log.debug(LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER, trId, to);
         MailBean mailBean = MailTemplateLoader.generateBody(trId,
                 new TagRecordatorioIAPL(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    /**
+     * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
+     *
+     * @param trId identificador de la operacion
+     * @param emp empleado al que se le va a enviar el email
+     * @param proyecto  proyecto al que ha imputado el empleado
+     * @param fechaInicio  fecha de inicio del período de imputación
+     * @param fechaFin  fecha de fin del período de imputación
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void emailAvisoRechazoIA(String trId,EmEmpleados emp, PrProyectos proyecto,
+                                            String fechaInicio, String fechaFin, String motivoRechazo) throws MessagingException {
+
+        List<String> to = Collections.singletonList(emp.getEmail());
+        log.debug(LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagRechazoIA(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin, motivoRechazo));
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
         mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);

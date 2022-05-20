@@ -143,7 +143,7 @@
               <v-btn
                   class="ma-5"
                   color="secondary"
-                  @click="rejectIA(obj, false)"
+                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
               >
                 {{ $t('bReject') }}
               </v-btn>
@@ -227,7 +227,7 @@
               <v-btn
                   class="ma-5"
                   color="secondary"
-                  @click="rejectIA(obj, false)"
+                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
               >
                 {{ $t('bReject') }}
               </v-btn>
@@ -275,7 +275,7 @@
                               class="mr-2"
                               v-bind="attrs"
                               v-on="on"
-                              @click="enviarCorreo(item.idCiaEmpleado, idProyectoSeleccionado, fechas[0], fechas[6])"
+                              @click="enviarCorreoRecordatorio(item.idCiaEmpleado, idProyectoSeleccionado, fechas[0], fechas[6])"
                           >
                             info
                           </v-icon>
@@ -484,6 +484,7 @@ export default{
     getIAs(){
       this.showIAs = true
       this.showLoading = true
+      this.isIAsLoaded = false
       imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2).then((response) => {
         imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5).then((responseRejectedIAs) => {
           this.iasItems = response.data
@@ -606,12 +607,13 @@ export default{
       })
     },
 
-    rejectIA(ia, estado){
+    rejectIA(ia, estado, fechaInicio, fechaFin){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
           this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.validateIA(ia, estado, result.value)
+          this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
         }
       })
 
@@ -642,7 +644,7 @@ export default{
       })
     },
 
-    enviarCorreo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
+    enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       this.message = 'Enviando Email'
       this.dialogLoadSpinner = true
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
@@ -653,6 +655,18 @@ export default{
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
+
+    enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
+      this.message = 'Enviando Email'
+      this.dialogLoadSpinner = true
+      imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo).then(() => {
+        this.dialogLoadSpinner = false
+      }).catch((error) => {
+        gestionarErrores(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+
     userRoles(){
       this.user = JSON.parse(this.$store.getters.user);
       this.user.roles.forEach((rol, index)=>{

@@ -1230,4 +1230,36 @@ public class ImputacionesActividadController {
 
     }
 
+    /**
+     * /** Método que envía un correo de aviso a un empleado al que se le ha rechazo una imputación
+     **/
+    @GetMapping(value = "/ia/enviarEmailAvisoRechazo", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> enviarEmailAvisoRechazo(@RequestParam Integer idCiaEmpleado,
+                                                              @RequestParam Integer idProyecto,
+                                                              @RequestParam String fechaInicio,
+                                                              @RequestParam String fechaFin,
+                                                              @RequestParam String motivoRechazo) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleadoLoggeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+            emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
 }

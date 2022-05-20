@@ -287,7 +287,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 log.info("Número de registros actualizados: {} ", numeroRegistros);
             }
 //           Heemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
-//            en el caso de que todas esten validadas, ese periodo se valide automáticamente o que si se
+//            en el caso de que todas estén validadas, ese periodo se valide automáticamente o que si se
 //            rechaza el resto de imputaciones de ese periodo vuelvan a pendientes de validar
 
         } catch (Exception e) {
