@@ -1,25 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <v-col cols="auto">
-          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="center">
-        <v-col cols="12">
-          <v-text-field v-model="search" outlined
-                        class="text-field-class" append-icon="mdi-magnify"
-                        :label="$t('lFilter')">
-          </v-text-field>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="left">
-        <v-col cols="auto">
-          <v-btn right color="primary" @click="dialogAssignRoles = true">{{ $t('bAdd') }}</v-btn>
-        </v-col>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :add-function="addItem"
+                          :flag-search="true">
+    </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
       <v-card tile>
@@ -127,9 +112,12 @@
 import { rolesService } from '@/services/mantenimiento/roles.service'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -173,6 +161,9 @@ export default {
     this.getRoles()
   },
   methods: {
+    addItem (){
+      this.dialogAssignRoles = true
+    },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
