@@ -1,25 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <v-col cols="auto">
-          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="center">
-        <v-col cols="12">
-          <v-text-field v-model="search" outlined
-                        class="text-field-class" append-icon="mdi-magnify"
-                        :label="$t('lFilter')">
-          </v-text-field>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="left">
-        <v-col cols="auto">
-          <v-btn right color="primary" @click="editItem(defaultIdOffice)">{{ $t('bAdd') }}</v-btn>
-        </v-col>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search" 
+                          :flag-search="true"
+                          :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogEdit" persistent max-width="40%">
       <v-form ref="form">
         <v-card tile>
@@ -58,7 +43,6 @@
                   <v-text-field
                       outlined
                       class="text-field-class  "
-                      readonly
                       clearable
                       v-model="editedItem.nombre"
                       :rules="[rules.required,rules.notEmptyText]"
@@ -72,7 +56,6 @@
                   <v-text-field
                       outlined
                       class="text-field-class  "
-                      readonly
                       clearable
                       v-model="editedItem.url"
                       :rules="[rules.required,rules.notEmptyText]"
@@ -108,6 +91,7 @@ import validations from '@/mixins/validations'
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 const originView = 'cmDocumentos'
 
@@ -115,7 +99,8 @@ export default {
   name: 'documents',
   mixins:[dateFormatting],
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -176,6 +161,9 @@ export default {
         }
         this.$refs.form.reset()
       }
+    },
+    addItem () {
+      this.editItem(this.editedItem)
     },
     editItem (item) {
       this.editedIndex = this.documents.indexOf(item)
