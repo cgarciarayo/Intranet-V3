@@ -196,7 +196,7 @@
       </v-card-subtitle>
       <v-row>
         <v-text-field
-            class="text-field-class mr-6"
+            class="text-field-class mx-3"
             outlined
             v-model="search"
             v-if="employeesSelected"
