@@ -1,37 +1,16 @@
 
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class=" px-5">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="px-5">
-          <v-text-field v-model="search" outlined
-                        class="text-field-class" 
-                        append-icon="mdi-magnify"
-                        :label="$t('lFilter')"
-                        single-line
-                        hide-details>
-          </v-text-field>
-      </v-row>
-      <v-row class="px-5">
-          <v-checkbox 
-          v-model="filterActive" 
-          class="ml-3 mb-5" 
-          hide-details
-          :label="$t('lSeeActive')" 
-          @change="toggleFilterCheckbox">
-          </v-checkbox>
-      </v-row>
-      <v-row class="px-5">
-          <v-btn right color="primary" @click="openCloseDialog()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :add-function="addItem"
+                          :flag-search="true">
+    </componente-cabecera>
     <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
                         :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
                         :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length != 0"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -47,11 +26,13 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
     formularioAlarmas,
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data() {
 
@@ -102,6 +83,9 @@ export default {
     }
   },
   methods: {
+    addItem () {
+      this.openCloseDialog()
+    },
     openCloseDialog(){
       if(this.dialog === true){
         this.alarmSend= {}
