@@ -77,18 +77,17 @@
                   >
                   </v-autocomplete>
                 </v-col>
-                <v-spacer></v-spacer>
-                <!-- Boton -->
-                <div class="mt-3">
+              </v-row>
+               <!-- Boton -->
+              <v-row class="mx-2">
                   <v-btn
-
+                      class="ma-3"
                       hide-details
                       color="primary"
                       @click="searchIAs"
                   >{{ $t('bSearch') }}
                   </v-btn>
-                </div>
-
+                
               </v-row>
         </v-card>
         <v-card v-if="buscar" elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
