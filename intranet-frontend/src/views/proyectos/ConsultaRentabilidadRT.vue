@@ -426,7 +426,6 @@ export default {
       }
     },
     editItem(item) {
-      debugger
       let idProyectoEdit = item.codigo.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
     },
