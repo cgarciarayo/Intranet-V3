@@ -13,7 +13,7 @@
         <v-form ref="form" lazy-validation>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-menu
                   class="px-4 ma-4"
                   ref="menuFechaInicio"
@@ -51,7 +51,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-menu
                   v-model="modalFin"
                   :close-on-content-click="false"
@@ -88,7 +88,7 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -120,7 +120,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -159,7 +159,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar responsable técnico -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -198,7 +198,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo desplegable para seleccionar un estado de imputación -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="2" lg="3">
               <v-select
                   class="text-field-class v-selector-class"
                   outlined

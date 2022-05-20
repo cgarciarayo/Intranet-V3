@@ -6,7 +6,7 @@
       </v-row>
       <v-row class="mt-7 ml-3 mr-3 ">
         <!-- Fecha inicio -->
-           <v-col cols="12" sm="2">
+           <v-col cols="12" sm="6" lg="3">
               <v-menu
                       class="px-4 ma-4"
                       ref="menuFechaInicio"
@@ -41,7 +41,7 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col cols="12" sm="2">
+                <v-col cols="12" sm="6" lg="3">
                   <v-menu
                       ref="menuFechaFin"
                       v-model="modalFin"
@@ -76,7 +76,7 @@
                   </v-menu>
                 </v-col>
              <!-- Campo de texto para buscar manager -->
-                <v-col cols="12" sm="4" >
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       class="text-field-class"
                       outlined
@@ -102,7 +102,7 @@
                   </empleado-selector>
               </v-col>
            <!-- Campo de texto para buscar responsable técnico -->
-              <v-col cols="12" sm="4">
+              <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       class="text-field-class"
                       outlined

@@ -11,7 +11,7 @@
         </v-row>
         <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-menu
                 v-model="modalInit"
                 :close-on-content-click="false"
@@ -46,7 +46,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -82,7 +82,7 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col cols="6" md="3">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined
@@ -114,7 +114,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
-            <v-col cols="6" md="3">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined
@@ -143,7 +143,7 @@
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined

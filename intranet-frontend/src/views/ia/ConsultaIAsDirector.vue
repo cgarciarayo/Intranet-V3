@@ -7,7 +7,7 @@
         </v-row>
         <v-row class="mt-7 ml-3 mr-3 ">
                 <!-- Fecha inicio -->
-                <v-col cols="6" md="2">
+                <v-col cols="12" sm="6" lg="3">
                   <v-menu
                       class="px-4 ma-4"
                       v-model="modalInit"
@@ -42,7 +42,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Fecha fin -->
-                <v-col cols="12" sm="2" >
+                <v-col cols="12" sm="6" lg="3" >
                   <v-menu
                       v-model="modalFin"
                       :close-on-content-click="false"
@@ -75,7 +75,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Campo de texto para buscar empleados -->
-                <v-col cols="12" sm="3">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -99,7 +99,7 @@
                   </empleado-selector>
                 </v-col>
                 <!-- Campo de texto para buscar manager -->
-                <v-col cols="12" sm="3">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -122,7 +122,7 @@
                   </empleado-selector>
                 </v-col>
                 <!-- Campo de texto para buscar responsable técnico -->
-                <v-col cols="12" sm="5">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -145,7 +145,7 @@
                   </empleado-selector>
                 </v-col>
                 <!-- Campo de texto para buscar unidad de ejecución -->
-                <v-col cols="6" sm="5">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
