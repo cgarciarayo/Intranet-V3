@@ -54,7 +54,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 
 </template>

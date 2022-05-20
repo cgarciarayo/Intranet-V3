@@ -88,7 +88,7 @@
     </v-form>
   </v-dialog>
   <componente-tabla :elements="videos" :headers="headers" :call-edit="editItem"
-                    :call-delete="deleteItem" :search="search" v-if="videos.lenght != 0"></componente-tabla>
+                    :call-delete="deleteItem" :search="search" v-if="videos.lenght !== 0"></componente-tabla>
 </div>
 </template>
 

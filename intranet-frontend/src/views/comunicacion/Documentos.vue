@@ -80,7 +80,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="documents" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="documents.length != 0"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="documents.length !== 0"></componente-tabla>
   </div>
 </template>
 
