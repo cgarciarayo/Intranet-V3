@@ -1,25 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <v-col cols="auto">
-          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="center">
-        <v-col cols="12">
-          <v-text-field v-model="search" outlined
-                        class="text-field-class" append-icon="mdi-magnify"
-                        :label="$t('lFilter')">
-          </v-text-field>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="left">
-        <v-col cols="auto">
-          <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-        </v-col>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="1000px">
       <v-form ref="form">
         <v-card tile>
@@ -187,13 +172,13 @@
       </v-form>
     </v-dialog>
     <!-- Dialog de seleccion de clientes-->
-    <clientsSelector :dialogListaClientes.sync="dialogListaClientes"
+    <ClientsSelector :dialogListaClientes.sync="dialogListaClientes"
                      :clientSelected.sync="editedItem.cliente"
                      @cancel="cancelClientSelector"
                      @save="saveClientSelector"
                      class="elevation-2" />
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length != 0"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -203,12 +188,14 @@ import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
 import validations from '@/mixins/validations'
 import ClientsSelector from '@/components/ClientsSelector.vue'
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   name: 'contactos',
   components: {
     ClientsSelector,
     componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
