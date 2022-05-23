@@ -4,7 +4,6 @@ import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
@@ -39,7 +38,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     private static final Logger log = LogManager.getLogger(IaPeriodoImputacionesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final Integer PENDIENTE = 1;
+    private static final Integer COMPLETADA = 2;
     private static final Integer VALIDADA = 3;
     private static final Integer RECHAZADA = 4;
     private static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
@@ -76,7 +75,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     private List<IaPeriodoImputaciones> ias;
 
     @Override
-    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) throws IntranetException {
+    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -281,7 +280,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
-                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, PENDIENTE);
+                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, COMPLETADA);
                     log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
                 }
                 log.info("Número de registros actualizados: {} ", numeroRegistros);
