@@ -1,19 +1,17 @@
 <template>
-  <div class="mx-6 rounded-xl mr-4">
-    <v-row>
-      <v-col cols="auto">
-        <h2 class="pl-6 py-3">
-          <span> {{ $t('tDiscoverMore')}} </span>
-        </h2>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col  cols="auto" class="text-right">
-        <v-menu  id="menu" offset-y v-model="menuOpened">
-          <template v-slot:activator="{ on, attrs }">
-            <h3 class="pa-6">
+    <v-row class="d-flex flex-row justify-center ">
+      <v-col cols="12" class="py-0 my-0">
+        <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
+          <v-row>
+            <h2 class="pl-10 py-3 mx-5" ><span>{{ $t('tDiscoverMore')}}</span></h2>
+            <v-spacer></v-spacer>
+            <v-col  cols="auto" class="text-right">
+              <v-menu  id="menu" offset-y v-model="menuOpened">
+                <template v-slot:activator="{ on, attrs }">
+                  <h3 class="pa-6">
               <span class="text-explora-mas"
-                v-bind="attrs"
-                v-on="on"
+                    v-bind="attrs"
+                    v-on="on"
               >{{ $t('tExploreMore')}}
                 <v-list-item-icon class="ma-0">
                   <v-icon
@@ -26,66 +24,65 @@
                       v-else>mdi-chevron-right</v-icon>
                 </v-list-item-icon>
               </span>
-            </h3>
-          </template>
-          <v-list>
-            <v-list-item :href="item.url" target="_blank"
-                         v-for="(item, index) in items"
-                         :key="index"
-            >
-              <v-list-item-title>
-                <v-icon>{{ item.icon }}</v-icon>
-                {{ item.title }}</v-list-item-title>
-            </v-list-item>
-          </v-list>
-        </v-menu>
+                  </h3>
+                </template>
+                <v-list>
+                  <v-list-item :href="item.url" target="_blank"
+                               v-for="(item, index) in items"
+                               :key="index"
+                  >
+                    <v-list-item-title>
+                      <v-icon>{{ item.icon }}</v-icon>
+                      {{ item.title }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </v-col>
+          </v-row>
+          <v-row>
+            <p class="pl-10 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
+          </v-row>
+          <v-row>
+              <div v-for="(key, index) in coverVideo" :key="index" class="row">
+                <div class="col-lg-6 col-md-6 px-15 my-3 mx-2">
+                  <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center">
+                    <iframe title="Home cover video"
+                            height="100%"
+                            width="100%"
+                            :src="key.url.replace('watch?v=', 'embed/')"
+                            marginwidth="0"
+                            marginheight="0"
+                            frameborder="0"
+                            allow="autoplay; encrypted-media"
+                            allowfullscreen>
+                    </iframe>
+                  </v-responsive>
+                </div>
+                <div class="col-lg-4 col-md-4 px-10">
+                  <h2>{{ key.nombre }}</h2>
+                  <p class="mt-6">{{ key.descripcion }}</p>
+                </div>
+              </div>
+              <v-slide-group multiple show-arrows class="my-3">
+                <v-slide-item v-for="(key, index) in videos" :key="index" class="row">
+                  <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center ma-2">
+                    <iframe title="Home cover video"
+                            height="100%"
+                            width="100%"
+                            :src="key.url.replace('watch?v=', 'embed/')"
+                            marginwidth="0"
+                            marginheight="0"
+                            frameborder="0"
+                            allow="autoplay; encrypted-media"
+                            allowfullscreen>
+                    </iframe>
+                  </v-responsive>
+                </v-slide-item>
+              </v-slide-group>
+          </v-row>
+        </v-card>
       </v-col>
     </v-row>
-    <div id="divider" style="background-color:#026fc1; height: 3.5px; width:12.5%;" class="ml-6"></div>
-    <template>
-      <div v-for="(key, index) in coverVideo" :key="index" class="row">
-        <div class="col-lg-6 col-md-6 px-10 my-3">
-          <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center">
-            <iframe title="Home cover video"
-              height="100%"
-              width="100%"
-              :src="key.url.replace('watch?v=', 'embed/')"
-              marginwidth="0"
-              marginheight="0"
-              frameborder="0"
-              allow="autoplay; encrypted-media"
-              allowfullscreen>
-            </iframe>
-          </v-responsive>
-        </div>
-        <div class="col-lg-6 col-md-6 px-10">
-          <h2>
-            {{ key.nombre }}
-          </h2>
-          <p class="mt-6">
-            {{ key.descripcion }}
-          </p>
-        </div>
-      </div>
-      <v-divider class="mx-10"></v-divider>
-      <v-slide-group multiple show-arrows class="my-3">
-        <v-slide-item v-for="(key, index) in videos" :key="index" class="row">
-            <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center ma-2">
-              <iframe title="Home cover video"
-                      height="100%"
-                      width="100%"
-                      :src="key.url.replace('watch?v=', 'embed/')"
-                      marginwidth="0"
-                      marginheight="0"
-                      frameborder="0"
-                      allow="autoplay; encrypted-media"
-                      allowfullscreen>
-              </iframe>
-            </v-responsive>
-        </v-slide-item>
-      </v-slide-group>
-    </template>
-  </div>
 </template>
 
 <script>
