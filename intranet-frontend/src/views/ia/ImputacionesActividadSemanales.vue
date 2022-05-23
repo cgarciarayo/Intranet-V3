@@ -267,7 +267,7 @@
                       hide-default-footer
         >
           <template v-slot:[`item.idProyecto`]="{ item }">
-            <v-text-field outlined v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)" @blur="setProjectTextField(item)" class="input-number" hide-details dense value="0" align="center">
+            <v-text-field outlined v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()" @blur="setProjectTextField(item)" class="input-number" hide-details dense value="0" align="center">
               <template v-slot:append-outer>
                 <v-icon color="primary" @click="openProyectoSelector(item)">
                   mdi-magnify
@@ -834,6 +834,15 @@ export default {
       this.idProyectoInput = id
     },
     setProjectTextField(item) {
+      console.log(item.idProyecto)
+      if (item.idProyecto.toString() === "0") {
+        this.rows.splice(
+            this.rows.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyecto0}, true, true)
+        );
+        return
+      }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
         (result) => {
           if (result.data) {
@@ -855,7 +864,6 @@ export default {
             result.data.proyecto.idEstado = 2
             item.idProyecto = this.idProyectoInput
           }
-          this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
       }, (reason) => {
         console.log(reason)
@@ -864,6 +872,14 @@ export default {
       })
     },
     setProjectTextFieldRechazada(item) {
+      if (item.idProyecto.toString() === "0") {
+        this.rowsRechazada.splice(
+            this.rowsRechazada.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyecto0}, true, true)
+        );
+        return
+      }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
         (result) => {
           if (result.data) {
@@ -885,7 +901,6 @@ export default {
             result.data.proyecto.idEstado = 2
             item.idProyecto = this.idProyectoInput
           }
-          this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
       }, (reason) => {
         console.log(reason)
