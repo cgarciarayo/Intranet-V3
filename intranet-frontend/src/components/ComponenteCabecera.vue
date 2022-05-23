@@ -37,7 +37,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagFinalMoth">
+        <v-col cols="12" sm="3" v-if="flagFinalMonth">
           <!--          Filtro por fecha FIN desde-->
           <v-menu
               class="px-4 ma-4"
@@ -57,7 +57,7 @@
               </v-text-field>
             </template>
             <v-date-picker
-                @input="calendarFinalMonth"
+                @input="calendarFinalMonth = false"
                 v-if="calendarFinalMonth"
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
@@ -131,6 +131,13 @@
         </v-col>
       </v-row>
       <v-row>
+        <v-col cols="12" sm="3" v-if="flagSelectorProject">
+          <!--    Filtro por proyectos-->
+          <v-text-field class="text-field-class v-selector-class mt-4 " outlined :value="selectedProyectoId.join(', ')"
+                                :label="$t('tGestionProyectosProyecto')"  type="text" readonly
+                                append-icon="search" @click="dialogProyectoSelector = true">
+            </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class mt-4 "
@@ -415,6 +422,12 @@
         @save="saveClienteSelector"
         class="elevation-2"
     />
+    <proyecto-selector 
+                :dialog-proyecto-selector.sync="dialogProyectoSelector" 
+                :proyecto-selected.sync="selectedProyecto"
+                @cancel="dialogProyectoSelector = false"
+                @save="saveProyectoSelector"
+                  />
   </div>
 
 </template>
@@ -425,13 +438,15 @@ import empleadoSelector from "@/components/EmpleadoSelector"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
+import proyectoSelector from "@/components/ProyectoSelector"
 
 export default {
   name: "ComponenteCabecera.vue",
   components:{
     UnidadesEjecucionSelector,
     empleadoSelector,
-    ClientesSelectorWithFrontPagination
+    ClientesSelectorWithFrontPagination,
+    proyectoSelector
   },
   props:{
     pageTitle:{type: String, required: true},
@@ -447,6 +462,7 @@ export default {
     flagOffer:{type:Boolean},
     flagPedido:{type:Boolean},
     flagUE:{type:Boolean},
+    flagSelectorProject: {type:Boolean},
     flagRC:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
@@ -457,7 +473,7 @@ export default {
     flagInitalDateBetween:{type:Boolean},
     flagFinalDateBetween:{type:Boolean},
     flagInitialMonth:{type:Boolean},
-    flagFinalMoth:{type:Boolean},
+    flagFinalMonth:{type:Boolean},
     flagInitialDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
@@ -499,6 +515,10 @@ export default {
         {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
+      //Filtra por proyectos
+      dialogProyectoSelector: false,
+      selectedProyectoId: [],
+      selectedProyecto: null,
       //Filtra por estado
       estadosSelected:[],
       //Filtra por responsable Comercial
@@ -581,6 +601,18 @@ export default {
      */
     openDialogManager(){
       this.$emit('dialogSelector')
+    },
+    /**
+     * Guarda los proyectos seleccionados
+     * @param proyectos
+     */
+    saveProyectoSelector(proyectos) {
+      this.selectedProyectoId = [];
+      this.selectedProyecto = proyectos;
+      for (let pr of proyectos) {
+        this.selectedProyectoId.push(pr.idProyecto);
+      }
+      this.dialogProyectoSelector = false;
     },
     /**
      * Guarda las unidades de ejecución seleccionadas
