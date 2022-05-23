@@ -206,7 +206,7 @@
               {{ item.rentabilidadInicial + '%'}}
           </template>
 
-          <template v-slot:[`item.actions`]>
+          <template v-slot:[`item.actions`]="{item}">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -214,6 +214,7 @@
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
+                    @click="editItem(item)"
                 >
                   mdi-pencil
                 </v-icon>
@@ -244,7 +245,7 @@
             :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.actions`]>
+          <template v-slot:[`item.actions`]="{item}">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -252,6 +253,7 @@
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
+                    @click="editItem(item)"
                 >
                   mdi-pencil
                 </v-icon>
@@ -422,6 +424,10 @@ export default {
       else {
         return ""
       }
+    },
+    editItem(item) {
+      let idProyectoEdit = item.codigo.toString();
+      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
     },
 
     saveProyectoSelector(proyectos){
