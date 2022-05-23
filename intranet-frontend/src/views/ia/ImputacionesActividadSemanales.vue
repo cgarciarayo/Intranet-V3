@@ -97,31 +97,31 @@
             </template>
 
             <template v-slot:[`item.L`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
 
@@ -267,7 +267,7 @@
                       hide-default-footer
         >
           <template v-slot:[`item.idProyecto`]="{ item }">
-            <v-text-field outlined v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)" @blur="setProjectTextField(item)" class="input-number" hide-details dense value="0" align="center">
+            <v-text-field outlined v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()" @blur="setProjectTextField(item)" class="input-number" hide-details dense value="0" align="center">
               <template v-slot:append-outer>
                 <v-icon color="primary" @click="openProyectoSelector(item)">
                   mdi-magnify
@@ -301,6 +301,7 @@
           <template v-slot:[`item.L`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.L)"
               @blur="valueOr0(item)"
               v-model="item.L"
@@ -316,6 +317,7 @@
           <template v-slot:[`item.M`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.M)"
               @blur="valueOr0(item)"
               v-model="item.M"
@@ -331,6 +333,7 @@
           <template v-slot:[`item.X`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.X)"
               @blur="valueOr0(item)"
               v-model="item.X"
@@ -346,6 +349,7 @@
           <template v-slot:[`item.J`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.J)"
               @blur="valueOr0(item)"
               v-model="item.J"
@@ -361,6 +365,7 @@
           <template v-slot:[`item.V`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.V)"
               @blur="valueOr0(item)"
               v-model="item.V"
@@ -376,6 +381,7 @@
           <template v-slot:[`item.S`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.S)"
               @blur="valueOr0(item)"
               v-model="item.S"
@@ -391,6 +397,7 @@
           <template v-slot:[`item.D`]="{ item }">
             <v-text-field
               @input="sumaFila(item)"
+              @focus="$event.target.select()"
               @keypress="onlyForCurrency($event, item.D)"
               @blur="valueOr0(item)"
               v-model="item.D"
@@ -827,6 +834,15 @@ export default {
       this.idProyectoInput = id
     },
     setProjectTextField(item) {
+      console.log(item.idProyecto)
+      if (item.idProyecto.toString() === "0") {
+        this.rows.splice(
+            this.rows.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyecto0}, true, true)
+        );
+        return
+      }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
         (result) => {
           if (result.data) {
@@ -848,7 +864,6 @@ export default {
             result.data.proyecto.idEstado = 2
             item.idProyecto = this.idProyectoInput
           }
-          this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
       }, (reason) => {
         console.log(reason)
@@ -857,6 +872,14 @@ export default {
       })
     },
     setProjectTextFieldRechazada(item) {
+      if (item.idProyecto.toString() === "0") {
+        this.rowsRechazada.splice(
+            this.rowsRechazada.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyecto0}, true, true)
+        );
+        return
+      }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
         (result) => {
           if (result.data) {
@@ -878,7 +901,6 @@ export default {
             result.data.proyecto.idEstado = 2
             item.idProyecto = this.idProyectoInput
           }
-          this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
           this.dialogProyectoSelector = false
       }, (reason) => {
         console.log(reason)
@@ -1004,7 +1026,7 @@ export default {
           item[0].actividad = this.proyecto0.activities[2]
           item[0].activities = [this.proyecto0.activities[2]]
         }
-        if (result.data.idCiaRT === this.user[0].idCiaEmpleado) {
+        if (result.data.idCiaRT === this.user.idCiaEmpleado) {
           item[0].idEstado = 3
         } else {
           item[0].idEstado = 5
