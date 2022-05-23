@@ -1,81 +1,74 @@
 <template>
-  <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
-        <!-- Form para mostrar Cuenta Bancaria Anterior -->
-            <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
-              <v-card tile>
-                <v-card-text>
-                  <v-container>
+      <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+        <v-row class="pb-5">
+          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-row>
+        <v-row>
+          <!-- Form para mostrar Cuenta Bancaria Anterior -->
+          <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
                   <v-row justify="space-between">
-                      <v-col cols="12" md="1" >
-                        <v-text-field
-                          v-model.trim="actualBankAccount.countryCode"
-                           type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="1">
-                        <v-text-field
+                    <v-col cols="12" md="1" >
+                      <v-text-field v-model.trim="actualBankAccount.countryCode" type="text" outlined
+                                    class="text-field-class"></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="1">
+                      <v-text-field outlined
+                          class="text-field-class"
                           v-model.number="actualBankAccount.controlDigit"
                           type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field outlined
+                                    class="text-field-class"
                           v-model.number="actualBankAccount.bankCode"
                           type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field outlined
+                                    class="text-field-class"
                           v-model.number="actualBankAccount.bankOfficeCode"
                           type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field outlined
+                                    class="text-field-class"
                           v-model.number="actualBankAccount.bankControlDigit"
                           type="text"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="4">
-                        <v-text-field
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                      <v-text-field outlined
+                                    class="text-field-class"
                           v-model.number="actualBankAccount.bankAccountNumber"
                           type="text"
-                        ></v-text-field>
-                      </v-col>
+                      ></v-text-field>
+                    </v-col>
                   </v-row>
-                  </v-container>
-                </v-card-text>
-              </v-card>
-            </v-form>
+          </v-form>
 
-            <!-- Form  para introducir la nueva Cuenta Bancaria-->
-            <v-form ref="formNuevaCuenta" v-model="isValid">
-              <v-card tile >
-                <v-card-text>
-                  <v-container>
+          <!-- Form  para introducir la nueva Cuenta Bancaria-->
+          <v-form ref="formNuevaCuenta" v-model="isValid">
                   <v-row justify="space-between">
-                      <v-col cols="12" md="1" >
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                    <v-col cols="12" md="1" >
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.countryCode"
                           :rules="[rules.validations.required,rules.validations.alphanumeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lCountryCode')"
-                           type="text"
-                           counter="2"
-                           :maxlength="2"
-                           :disabled="true"
-                           ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="1">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                          type="text"
+                          counter="2"
+                          :maxlength="2"
+                          :disabled="true"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="1">
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.controlDigit"
                           :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lControlDigit')"
@@ -83,12 +76,12 @@
                           counter="2"
                           :maxlength="2"
                           :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.bankCode"
                           :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
                           :label="$t('lBankCode')"
@@ -96,12 +89,12 @@
                           counter="4"
                           :maxlength="4"
                           :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.bankOfficeCode"
                           :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
                           :label="$t('lBankOfficeCode')"
@@ -109,12 +102,12 @@
                           counter="4"
                           :maxlength="4"
                           :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="2">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="2">
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.bankControlDigit"
                           :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
                           :label="$t('lControlDigit')"
@@ -122,12 +115,12 @@
                           counter="2"
                           :maxlength="2"
                           :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
-                      <v-col cols="12" md="4">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
+                      ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
                           v-model.trim="newBankAccount.bankAccountNumber"
                           :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
                           :label="$t('lAccountNumber')"
@@ -135,43 +128,16 @@
                           counter="10"
                           :maxlength="10"
                           :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
+                      ></v-text-field>
+                    </v-col>
                   </v-row>
-                  </v-container>
-                </v-card-text>
-                <!-- Boton solicitud cambio-->
+          </v-form>
+        </v-row>
+        <v-card-actions>
+          <v-btn class="mr-3" right color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+        </v-card-actions>
 
-
-                <v-card-actions>
-                <v-spacer></v-spacer>
-                  <v-btn class="mr-3" right color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
-                </v-card-actions>
-
-
-
-              </v-card>
-            </v-form>
-
-          <!-- overlay and loading -->
-          <v-dialog v-model="overlay" fullscreen full-width>
-            <v-overlay :value="overlay"></v-overlay>
-            <v-container fluid fill-height >
-              <v-layout justify-center align-center>
-                <v-progress-circular
-                  indeterminate color="primary">
-                </v-progress-circular>
-              </v-layout>
-            </v-container>
-          </v-dialog>
-
-            <!-- Footer -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
       </v-card>
-    </div>
-  </div>
 </template>
 
 <script>
@@ -346,3 +312,12 @@ export default {
   }
 }
 </script>
+<style scoped>
+.cabeceraStyle{
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-bottom: 20px;
+  padding-top: 20px;
+  margin: 10px;
+}
+</style>
