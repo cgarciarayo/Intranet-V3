@@ -37,6 +37,7 @@ public class AlarmaServiceImpl implements AlarmaService{
     public AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
         log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
+        alarma.setEstado(false);
         if(camposNoNulos(alarma)) {
             log.error("[{}] Alarma tiene campos nulos, lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
@@ -54,6 +55,7 @@ public class AlarmaServiceImpl implements AlarmaService{
         }
         alarma.setEstado(true);
         alarma.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        alarma.setFechaAlta(new java.sql.Date(System.currentTimeMillis()));
         AlAlarmas result = alarmasRepository.saveAndFlush(alarma);
         alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
         log.debug("[{}] alarma con id {} creada", userLoggedIn, alarma.getIdAlarma());
@@ -221,16 +223,24 @@ public class AlarmaServiceImpl implements AlarmaService{
     }
 
     private boolean camposNoNulos(AlAlarmas alarma) {
-        return (
-                alarma.getNombre() == null
-                        || alarma.getDescripcion() == null
-                        || alarma.getPeriodicidad() == null
-                        || alarma.getTipoNotificacion() == null
-                        || alarma.getConsulta() == null
-                        || alarma.getAsunto() == null
-                        || alarma.getPlantilla() == null
-                        || alarma.getEstado() == null
-                        || alarma.getTipoAlarma() == null);
+        if (alarma.getTipoAlarma()) {
+            return (alarma.getNombre() == null
+                    || alarma.getDescripcion() == null
+                    || alarma.getPeriodicidad() == null
+                    || alarma.getTipoNotificacion() == null
+                    || alarma.getConsulta() == null
+                    || alarma.getAsunto() == null
+                    || alarma.getPlantilla() == null
+                    || alarma.getEstado() == null
+                    || alarma.getTipoAlarma() == null);
+        }
+        else {
+            return (alarma.getNombre() == null
+                    || alarma.getDescripcion() == null
+                    || alarma.getAsunto() == null
+                    || alarma.getPlantilla() == null
+                    || alarma.getTipoAlarma() == null);
+        }
     }
 
     private boolean isFechaNotPosteriorALaActual(Date fechaInicio){
