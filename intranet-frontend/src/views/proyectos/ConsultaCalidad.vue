@@ -1,72 +1,13 @@
 <template>
   <div>
-      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas pa-5 mb-10">
-      <v-row class="mt-5 ml-5" v-if="this.pageTitle">
-          <h2>{{ this.pageTitle }}</h2>
-        </v-row>
-        
-          <v-row class="mt-7 ml-3 mr-3">
-            <!-- Poner fecha de inicio -->
-            <v-col cols="12" sm="6" lg="2">
-              <v-menu class="px-4 ma-4" v-model="modalFechaIni" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-calendar-month" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-
-                <v-date-picker @input="modalFechaIni = false" v-model="fechaInicio" :max="fechaFin" width="375" locale="es-ES" type="month">
-                </v-date-picker>
-
-              </v-menu>
-            </v-col>
-            <!-- Fecha final -->
-            <v-col cols="12" sm="6" lg="2">
-              <v-menu class="px-4 ma-4" v-model="modalFechaFin" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaFin)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-calendar-month" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker @input="modalFechaFin = false" v-model="fechaFin" :min="fechaInicio" width="375" locale="es-ES" type="month">
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Text-field para buscar Proyecto -->
-            <v-col cols="12" sm="6" lg="2">
-              <v-text-field
-                  class="text-field-class" outlined
-                  :value="selectedProyectoId.join(', ')" :label="$t('tGestionProyectosProyecto')"
-                  type="text" clearable readonly append-icon="search"
-                  @click="dialogProyectoSelector = true" @click:clear="selectedProyectoId=[], selectedProyecto=[]">
-              </v-text-field>
-              <proyecto-selector
-                  :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
-                  @cancel="dialogProyectoSelector=false" @save="saveProyectoSelector"/>
-            </v-col>
-            <!-- Text-field para buscar RT -->
-            <v-col  cols="12"  sm="6" lg="2">
-              <v-text-field class="text-field-class" outlined :value="selectedRTId.join(', ')"
-                            type="text" append-icon="mdi-magnify" :label="$t('lRoleFilter1')" @click="dialogRTSelector = true"
-                            @click:clear="selectedRTId=[], selectedRT=[]">
-              </v-text-field>
-              <empleado-selector :dialogEmpleadoSelector.sync="dialogRTSelector" :empleadoSelected.sync="selectedRT"
-                                 :empleadosList.sync="responsableTecnico" :page-title="this.$t('tSelectRT')" :singleSelection="false"
-                                 @cancel="dialogRTSelector = false;" @save="saveRTSelector">
-              </empleado-selector>
-            </v-col>
-          </v-row>
-          <v-row class="ml-0">
-            <v-col>
-              <v-btn color="primary" class="ma-3" :disabled="!fechaInicio || !fechaFin" @click="getCalidadProyectos">{{ $t('bSearch') }}</v-btn>
-              <v-btn :disabled="!fechaInicio || !fechaFin" color="primary" class="ma-3">{{ $t('bExport') }}</v-btn>
-            </v-col>
-          </v-row>
-        </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :flag-initial-month="true"
+                         :flag-final-month="true"
+                         :flag-selector-project="true"
+                         :flag-r-t="true"
+                         :search-function="getCalidadProyectos"
+                         :export-function="true">
+    </componente-cabecera>      
         
         <v-card-text v-if="showDataTableProjects">
           <v-card elevation="0">
@@ -103,19 +44,17 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import proyectoSelector from "@/components/ProyectoSelector"
-import empleadoSelector from "@/components/EmpleadoSelector"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
 
   name: 'consultasProyectosCalidad',
   mixins: [dateFormatting],
   components: {
-    empleadoSelector,
-    proyectoSelector
+    ComponenteCabecera
   },
   data() {
     return {
@@ -170,10 +109,11 @@ export default {
   },
   methods: {
 
-    getCalidadProyectos(){
+    getCalidadProyectos(filterStartMonth,filterFinalMonth,rtsSelectedIds,selectedProyectoId ){
+      
         this.dialogLoadSpinner = true
         this.message = this.$t('lSearching')
-      consultasRentabilidadService.getCalidadProyectos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedRTId)
+      consultasRentabilidadService.getCalidadProyectos(filterStartMonth+ '-01', filterFinalMonth + '-31',selectedProyectoId, rtsSelectedIds)
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
@@ -192,23 +132,8 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-
-    parseDate (date) {
-      if (date==null || date ==='') return null
-      return date.split('-').reverse().join('/')
-    },
-
     clicked(value) {
       this.expanded.push(value)
-    },
-
-    saveProyectoSelector(proyectos){
-      this.selectedProyectoId = []
-      this.selectedProyecto = proyectos
-      for (let pr of proyectos) {
-        this.selectedProyectoId.push(pr.idProyecto)
-      }
-      this.dialogProyectoSelector = false
     },
 
     getResponsableTecnico() {
@@ -222,19 +147,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
 
-          },
-    
-    saveRTSelector(responsablesTecnicos){
-      this.selectedRTId = []
-      this.selectedRT = responsablesTecnicos
-      for (let rt of responsablesTecnicos) {
-        this.selectedRTId.push(rt.idCiaEmpleado)
-      }
-      this.dialogRTSelector = false
-    },
-
-    
-
+          },   
   },
   computed: {
 
