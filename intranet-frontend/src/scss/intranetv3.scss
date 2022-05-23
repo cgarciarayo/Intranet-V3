@@ -937,6 +937,26 @@ status*/
 
 }
 
+//Menu lateral
+
+.menuLateralHoverDark{
+  .v-list-item--link:hover{
+    background-color: rgb(32,64,81,50%);
+  }
+  .v-list-item--active{
+    background-color: rgb(32,64,81,50%);
+  }
+}
+
+.menuLateralHoverLight{
+  .v-list-item--link:hover{
+    background-color: rgb(2,111,193,50%);
+  }
+  .v-list-item--active{
+    background-color: rgb(2,111,193,50%);
+  }
+}
+
 
 
 

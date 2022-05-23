@@ -1,8 +1,8 @@
 <template>
   <!-- User's options -->
-  <v-list>
+  <v-list :class="{menuLateralHoverDark: isDark, menuLateralHoverLight: !isDark}">
     <!-- Menu mi espacio -->
-    <v-list-group style="color:white" no-action>
+    <v-list-group style="color:white" no-action color="background4">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor">mdi-trello</v-icon></v-list-item-icon
@@ -922,6 +922,11 @@ export default {
       }
     },
   },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
+  },
   beforeUpdate() {
     this.getRoles();
     this.getDocumentation();
@@ -938,4 +943,5 @@ export default {
 .v-list-item__icon i {
   color: white !important;
 }
+
 </style>

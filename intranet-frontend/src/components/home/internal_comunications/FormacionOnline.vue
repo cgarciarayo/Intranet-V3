@@ -24,7 +24,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TrainingCheck.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"
                        v-on:click= "goTo(linkToCheque)">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
@@ -46,7 +46,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "goTo(linkToFolder)">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
@@ -67,7 +67,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.OnlineCourses.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}">
                   {{ $t("home.OnlineLearning.OnlineCourses.btn") }}
                 </v-btn>
@@ -88,7 +88,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TechnologyNews.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"  href="https://www.futurespace.es/blog-future-bites">
                   {{ $t("home.OnlineLearning.TechnologyNews.btn") }}
                 </v-btn>

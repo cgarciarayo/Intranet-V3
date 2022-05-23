@@ -899,7 +899,7 @@ const messages = {
                 contact:'Contacto',
                 clients:'Clientes',
                 offertStatus:'Estados Ofertas',
-                projectsStatus:'Estados projectos',
+                projectsStatus:'Estados proyectos',
                 probability:'Probabilidad',
                 stalls:'Puestos',
                 roles:'Roles',
