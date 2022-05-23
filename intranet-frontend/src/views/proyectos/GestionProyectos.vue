@@ -1,548 +1,42 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <div class="ma-5">
-      <v-card tile elevation="4">
-
-
-          <v-row class="ml-3 mr-3">
-
-              <v-col cols="12" sm="6" md="3">
-              <!--    Filtro por unidades de ejecución-->
-              <v-text-field outlined
-                            class="text-field-class v-selector-class mt-4 " :value="unidadesEjecucionSelectedIds"
-                            type="text" clearable
-                            append-icon="mdi-magnify"
-                            :label="$t('lEU')"
-                            @click="dialogEUSelector=true"
-                            @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
-              ></v-text-field>
-              <UnidadesEjecucionSelector
-                  outlined
-                  class="text-field-class"
-                  :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
-                  :unidadesSelected.sync="unidadesEjecucionSelected"
-                  :unidades-ejecucion-list.sync="unidadesEjecucionList"
-                  :singleSelection="false"
-                  @cancel="dialogEUSelector=false"
-                  @save="saveEUSelector"
-              >
-              </UnidadesEjecucionSelector>
-
-                <!--          Filtro por responsables técnico-->
-                <v-text-field outlined
-                              class="text-field-class"
-                              v-if="rtFilterActive"
-                              :value="rtsSelectedIds"
-                              type="text" clearable
-                              append-icon="mdi-magnify"
-                              :label="$t('lRoleFilter1')"
-
-                              @click="dialogRTsSelector=true"
-                              @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
-                >
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogRTsSelector"
-                    :empleadoSelected.sync="rtsSelected"
-                    :empleadosList.sync="rtsList"
-                    :page-title="this.$t('tSelectRT')"
-                    :singleSelection="false"
-                    @cancel="dialogRTsSelector = false;"
-                    @save="saveRTsSelector"
-                >
-                </empleado-selector>
-
-              </v-col>
-
-              <v-col cols=12 sm="6" md="3" class="class-delete-margin__top">
-                <!--          Filtros por responsables comerciales-->
-                <v-text-field outlined
-                              class="text-field-class mt-4"
-                              v-if="rcFilterActive"
-                              :value="rcsSelectedIds"
-                              type="text" clearable
-                              append-icon="mdi-magnify"
-                              :label="$t('lRoleFilter2')"
-
-                              @click="dialogRCsSelector=true"
-                              @click:clear="rcsSelected=[]; rcsSelectedIds=[]"
-                >
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogRCsSelector"
-                    :empleadoSelected.sync="rcsSelected"
-                    :empleadosList.sync="rcsList"
-                    :page-title="this.$t('tSelectRC')"
-                    :singleSelection="false"
-                    @cancel="dialogRCsSelector = false;"
-                    @save="saveRCsSelector"
-                >
-                </empleado-selector>
-
-                <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" clearable
-                              :label="headers[0].text " append-icon="mdi-magnify">
-                </v-text-field>
-
-              </v-col>
-
-
-          <v-col cols=12 sm="6" md="3" class="class-reduce-margin__top" >
-
-            <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-4 " type="text" clearable
-                          :label="headers[1].text" append-icon="mdi-magnify">
-            </v-text-field>
-
-            <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" clearable
-                          :label="headers[2].text " append-icon="mdi-magnify">
-            </v-text-field>
-
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="proyectosPadreSelectedModal"
-                :proyectosList.sync="proyectosPadreList"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
-                :singleSelection="false"
-            />
-
-          </v-col>
-
-
-          <v-col cols=12 sm="6" md="3" class="class-reduce-margin__top">
-
-            <v-autocomplete  outlined
-                             class="text-field-class v-selector-class mt-4 "
-                v-model="estadosSelected" type="text" clearable
-                            :items="estadosProyecto"
-                            multiple
-                            item-text="nombre"
-                            item-value="idEstadoProyecto"
-                            :label="$t('lState')">
-            </v-autocomplete>
-
-            <v-text-field
-                outlined
-                class="text-field-class  "
-                :value="clientesSelectedFilter"
-                @click="dialogListaClientes=true"
-                readonly
-                clearable
-                :label="headers[7].text"
-                @click:clear="clientesSelectedFilter=[];clientesSelectedModal=[]"
-                append-icon="mdi-magnify"
-            >
-            </v-text-field>
-
-            <ClientesSelectorWithFrontPagination
-                :dialogListaClientes.sync="dialogListaClientes"
-                :clientSelected.sync="clientesSelectedModal"
-                :clientesList.sync="clientesAll"
-                :singleSelect="false"
-                :only-clients-of-active-projects="filterActive"
-                @cancel="dialogListaClientes = false"
-                @save="saveClienteSelector"
-                class="elevation-2"
-            />
-
-          </v-col>
-
-
-          </v-row>
-
-
-          <v-row class="mt-n2 mr-3 ml-3">
-          <v-col cols="12" sm="12" md="7" lg="7" xl="9">
-            <v-row>
-
-          <v-col cols="12" sm="4" md="4">
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarStartDateStartActive"
-                ref="menuStartDateStart"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly
-                              :label="headers[3].text  + ' ' + $t('lFrom') "
-                              v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''"
-                              >
-
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarStartDateStartActive = false"
-                  v-if="calendarStartDateStartActive"
-                  v-model="filterStartDateDesde"
-                  :max="filterStartDateHasta"
-                  width="300"
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarStartDateEndActive"
-                ref="menuStartDateEnd"
-                :close-on-content-click="false"
-
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
-                              :label="headers[3].text  + ' ' + $t('lTo') "
-                              v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarStartDateEndActive=false"
-                  v-if="calendarStartDateEndActive"
-                  v-model="filterStartDateHasta"
-                  :min="filterStartDateDesde"
-                  width="300"
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-
-
-
-
-          </v-col>
-
-          <v-col cols="12" sm="4" md="4" class="class-delete-segundo-filtro-margin__top">
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarEndDateStartActive"
-                ref="menuEndDateStart"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateDesde)" readonly
-                              :label="headers[4].text  + ' ' + $t('lFrom') "
-                              v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
-
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarEndDateStartActive=false"
-                  v-if="calendarEndDateStartActive"
-                  v-model="filterEndDateDesde"
-                  :max="filterEndDateHasta"
-                  width="300"
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarEndDateEndActive"
-                ref="menuEndDateEnd"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateHasta)" readonly
-                              :label="headers[4].text  + ' ' + $t('lTo') "
-                              v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
-
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarEndDateEndActive"
-                  v-if="calendarEndDateEndActive"
-                  v-model="filterEndDateHasta"
-                  :min="filterEndDateDesde"
-                  width="300"
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-
-          <v-col cols="12" sm="4" md="4" class="class-delete-segundo-filtro-margin__top">
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarWarrantyDateStartActive"
-                ref="menuWarrantyDateStart"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)" readonly
-                              :label="headers[5].text  + ' ' + $t('lFrom') "
-                              v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''">
-
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarWarrantyDateStartActive = false"
-                  v-if="calendarWarrantyDateStartActive"
-                  v-model="filterWarrantyDateDesde"
-                  :max="filterWarrantyDateHasta"
-                  width="300"
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-
-              </v-date-picker>
-            </v-menu>
-
-            <v-menu
-                class="px-4 ma-4"
-                v-model="calendarWarrantyDateEndActive"
-                ref="menuWarrantyDateEnd"
-                :close-on-content-click="false"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class"
-                              append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateHasta)"
-
-                              :label="headers[5].text  + ' ' + $t('lTo') "
-                              v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''">
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarWarrantyDateEndActive = false"
-                  v-if="calendarWarrantyDateEndActive"
-                  v-model="filterWarrantyDateHasta"
-                  :min="filterWarrantyDateDesde"
-                  width="300"
-
-                  locale="es-ES"
-                  first-day-of-week="1"
-              >
-
-              </v-date-picker>
-            </v-menu>
-
-          </v-col>
-          </v-row>
-          </v-col>
-          <v-col cols="12" sm="12" md="5" lg="5" xl="3" class="mt-n2">
-            <v-row>
-              <v-col cols="6" sm="8" md="6" lg="8">
-          <div class="mt-n4" >
-            <div>
-              <v-checkbox class="mb-4" v-model="filterEquipoTrabajo"
-                hide-details :label="$t('tWorkTeam')">
-              </v-checkbox>
-            </div>
-            <div >
-              <v-checkbox class="mb-4" v-model="filterOferta"
-                        hide-details :label="$t('lOffer')">
-              </v-checkbox>
-            </div>
-            <div >
-              <v-checkbox class="mb-4" v-model="filterPedido"
-                        hide-details :label="$t('lOrder')">
-              </v-checkbox>
-            </div>
-            <div >
-              <v-checkbox
-                  class="mb-4" v-model="filterActive"
-                  hide-details :label="$t('lSeeActives2')"
-                  @change="toggleFilterCheckbox">
-              </v-checkbox>
-            </div>
-           </div>
-              </v-col>
-
-
-          <v-col cols="6" sm="4" md="6" lg="4"  class="mt-n2 mr-n5" style="display: flex; flex-direction: column; align-items: flex-end">
-
-
-              <v-btn
-                  class="mr-n2 mt-3 class-button-equal"
-                  hide-details
-                  color="primary"
-                  @click="clickSearchButton"
-              >{{ $t('bSearch') }}
-              </v-btn>
-              <v-btn
-                  class="mr-n2 mt-3 class-button-equal"
-                  hide-details
-                  color="primary"
-                  @click="addItem()"
-              >{{ $t('bAdd') }}
-              </v-btn>
-
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-
-                  <v-btn
-
-                      class="mr-n2 mt-3 class-button-equal"
-                      right
-                      :loading="loadingExcel"
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                  >{{ $t('bExport') }}
-                  </v-btn>
-
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-
-            </v-col>
-            </v-row>
-          </v-col>
-
-
-
-          </v-row>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table
-            :headers="headers"
-            :items="projectsItems"
-            :loading-text="$t('lLoading')"
-            :no-data-text="$t('tNoDataFound')"
-            :footer-props="footerProps"
-            :options.sync="optionsTable"
-            :server-items-length="optionsTable.totalItems"
-            :loading="showLoading"
-            mobile-breakpoint="800"
-            @update:page="this.getProjects"
-            @update:items-per-page="this.getProjects"
-            @update:sort-by="this.getProjects"
-            @update:sort-desc="this.getProjects">
-
-
-          <!--  Formatos de fechas       -->
-          <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
-            <span v-if="item.proyecto.fechaInicio != null">{{
-                item.proyecto.fechaInicio.split('-').reverse().join('.')
-              }}</span>
-          </template>
-          <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
-            <span v-if="item.proyecto.fechaFin != null">{{
-                item.proyecto.fechaFin.split('-').reverse().join('.')
-              }}</span>
-          </template>
-          <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
-            <span v-if="item.proyecto.fechaGarantia != null">{{
-                item.proyecto.fechaGarantia.split('-').reverse().join('.')
-              }}</span>
-          </template>
-          <!-- Icono de equipo de trabajo-->
-          <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tieneEquipoTrabajo === true">mdi-account-group</v-icon>
-            </span>
-          </template>
-          <!--  Icono de oferta       -->
-          <template v-slot:[`item.tieneOferta`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tieneOferta === true">mdi-file-word</v-icon>
-            </span>
-          </template>
-          <!-- Icono de Pedido         -->
-          <template v-slot:[`item.tienePedido`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tienePedido === true">mdi-file-excel</v-icon>
-            </span>
-          </template>
-          <!-- Accion edición -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="!!item.fechaBaja"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('tEditProyect') }}</span>
-            </v-tooltip>
-          </template>
-          <template v-slot:[`footer.page-text`]="props">
-            {{ props.pageStart }}-{{ props.pageStop }} {{ $t('lFooterOf') }} {{ props.itemsLength }}
-          </template>
-        </v-data-table>
-      </v-card>
-    </div>
+    <componente-cabecera :page-title="pageTitle"
+                         :flag-filter-active="true"
+                         :flag-offer="true"
+                         :flag-pedido="true"
+                         :flag-work-team="true"
+                         :add-function="addItem"
+                         :export-function="confirmExport"
+                         :search-function="clickSearchButton"
+                         :flag-u-e="true"
+                         :flag-r-c="true"
+                         :flag-name="true"
+                         :flag-status="true"
+                         :flagRT="true"
+                         :flag-code="true"
+                         :flag-origin-project="true"
+                         :flag-cliente="true"
+                         :flag-inital-date-between="true"
+                         :flag-final-date-between="true"
+                         :flag-waranty-date-between="true"
+                         :estados="estadosProyecto"
+    ></componente-cabecera>
+    <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
-import empleadoSelector from "@/components/EmpleadoSelector";
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
-import {clientesService} from "@/services/mantenimiento/clientes.service";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
-import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
-import proyectoSelector from "@/components/ProyectoSelector";
-import dateFormatting from "../../mixins/dateFormatting";
-
+import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
+import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos"
+import componenteCabecera from "@/components/ComponenteCabecera"
+import componenteTabla from "@/components/ComponenteTabla"
 
 export default {
   name: 'gestionProyectos',
-  mixins:[dateFormatting],
   components:{
-    UnidadesEjecucionSelector,
-    ClientesSelectorWithFrontPagination,
-    empleadoSelector,
-    proyectoSelector,
+    componenteCabecera,
+    componenteTabla
   },
   data() {
     return {
@@ -556,171 +50,25 @@ export default {
       },
       projectsItems: [],
       filterActive: true,
-      filterOptions: [],
-      editedItem: {
-        proyecto: {
-          idProyecto: -1
-        }
-      },
-      showLoading:false,
-      //Para el selector de proyectos
-      dialogProyectoSelector:false,
-      proyectosPadreSelectedFilter:[],
-      proyectosPadreSelectedModal:[],
-      proyectosPadreList: [],
-      //Para el modal de seleccionar unidades de ejecución
-      dialogEUSelector:false,
-      unidadesEjecucionSelected: [],
-      unidadesEjecucionSelectedIds:[],
-      unidadesEjecucionList:[],
-      //Para el modal de seleccionar RTs
-      rtFilterActive:false,
-      rtsSelected:[],
-      rtsSelectedIds:[],
-      rtsList:[],
-      dialogRTsSelector:false,
-      //Para el modal de filtrar por RC
-      rcFilterActive:false,
-      rcsSelected:[],
-      rcsSelectedIds:[],
-      rcsList:[],
-      dialogRCsSelector:false,
-      //Para el modal de filtro por clientes
-      clientesAll:[],
-      clientesSelectedModal:[],
-      clientesSelectedFilter:[],
-      dialogListaClientes: false,
+      editedItem: {proyecto: {idProyecto: -1,},},
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
-      //Variables para los filtros de búsqueda
-      filterMultiStatus: true,
-      filterStartDateDesde:'',
-      filterStartDateHasta:'',
-      filterEndDateDesde:'',
-      filterEndDateHasta:'',
-      filterWarrantyDateDesde:'',
-      filterWarrantyDateHasta:'',
-      filterEquipoTrabajo: false,
-      filterOferta:false,
-      filterPedido:false,
-      //
-      calendarStartDateStartActive:false,
-      calendarStartDateEndActive:false,
-      calendarEndDateStartActive:false,
-      calendarEndDateEndActive:false,
-      calendarWarrantyDateStartActive:false,
-      calendarWarrantyDateEndActive:false,
       estadosProyecto: [],
-      estadosSelected:[],
-      searchVariableByCode: '',
-      searchVariableByName: '',
-      loadingExcel: false,
-
       headers: [
-        {
-          text: this.$t('lCode'),
-          value: 'proyecto.idProyecto',
-          align: 'center',
-          sortable: true,
-          filterable: true,
-          width: '5%'
-        },
-        {
-          text: this.$t('lName'),
-          value: 'proyecto.nombre',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '15%'
-        },
-        {
-          text: this.$t('lCodeFather'),
-          value: 'proyecto.proyectoPadre.idProyecto',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lStartDate'),
-          value: 'proyecto.fechaInicio',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lEndDate'),
-          value: 'proyecto.fechaFin',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lWarrantyDate'),
-          value: 'proyecto.fechaGarantia',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lState'),
-          value: 'proyecto.estadoProyecto.nombre',
-          align: 'start',
-          sortable: false,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lClient'),
-          value: 'proyecto.cliente.nombre',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '10%'
-        },
-        {
-          text: this.$t('lTeam'),
-          value: 'tieneEquipoTrabajo',
-          align: 'center',
-          sortable: false,
-          filterable: false,
-          width: '5%'
-        },
-        {
-          text: this.$t('lOffer'),
-          value: 'tieneOferta',
-          align: 'center',
-          sortable: false,
-          filterable: false,
-          width: '5%'
-        },
-        {
-          text: this.$t('lOrder'),
-          value: 'tienePedido',
-          align: 'center',
-          sortable: false,
-          filterable: false,
-          width: '5%'
-        },
-        {
-          text: this.$t('lActions'),
-          value: 'actions',
-          align: 'center',
-          sortable: false,
-          filterable: false,
-          width: '5%'
-        }
+        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'start', sortable: false, filterable: true, width: '10%'},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%'},
+        {text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%'},
+        {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20]
-      },
-      defaultProject: {
-        idProyecto: -1
-      }
+      defaultProject: {idProyecto: -1}
     }
   },
   methods: {
@@ -734,9 +82,10 @@ export default {
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
       console.log(this.$router.currentRoute.fullPath)
     },
-    getProjects() {
+
+    getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+    status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido) {
       this.projectsItems = []
-      this.showLoading = true
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page-1
@@ -744,24 +93,24 @@ export default {
         this.waitingForProjects=true
         let params = {
           pagination:optionsAux,
-          activos: this.filterActive,
-          unidadesEjecucion: this.unidadesEjecucionSelectedIds.toString(),
-          searchByCode: this.searchVariableByCode,
-          searchByName: this.searchVariableByName,
-          proyectosPadreSelectedIds:this.proyectosPadreSelectedFilter,
-          filterStartDateDesde: this.filterStartDateDesde,
-          filterStartDateHasta: this.filterStartDateHasta,
-          filterEndDateDesde: this.filterEndDateDesde,
-          filterEndDateHasta: this.filterEndDateHasta,
-          estados: this.estadosSelected.toString(),
-          clientesSelectedIds: this.clientesSelectedFilter.toString(),
-          rtsSelectedIds: this.rtsSelectedIds.toString(),
-          rcsSelectedIds: this.rcsSelectedIds.toString(),
-          filterWarrantyDateDesde: this.filterWarrantyDateDesde,
-          filterWarrantyDateHasta: this.filterWarrantyDateHasta,
-          filterEquipoTrabajo: this.filterEquipoTrabajo,
-          filterOferta: this.filterOferta,
-          filterPedido: this.filterPedido,
+          activos: filterActive,
+          unidadesEjecucion: UE.toString(),
+          searchByCode: code,
+          searchByName: name,
+          proyectosPadreSelectedIds:originProject,
+          filterStartDateDesde: startDateInitial,
+          filterStartDateHasta: starDateFinal,
+          filterEndDateDesde: finalDateInitial,
+          filterEndDateHasta: finalDateFinal,
+          estados: status.toString(),
+          clientesSelectedIds: clientesSelectedIds.toString(),
+          rtsSelectedIds: rtsSelectedIds.toString(),
+          rcsSelectedIds: rcsSelectedIds.toString(),
+          filterWarrantyDateDesde: warantyDateInitial,
+          filterWarrantyDateHasta: warantyDateFinal,
+          filterEquipoTrabajo: filterEquipoTrabajo,
+          filterOferta: filterOferta,
+          filterPedido: filterPedido,
         }
         gestionProyectosService.retrieveProjects(params)
             .then((response) => {
@@ -769,18 +118,18 @@ export default {
               this.projectsItems = response.data.content
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
-              this.showLoading=false
+
             })
             .catch((error) => {
               this.waitingForProjects=false
                 gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-              this.showLoading=false
             })
       }
     },
-    confirmExport(){
 
+    confirmExport(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+                  status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
       if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
           this.rtsSelectedIds.toString().length == 0 &&
           this.rcsSelectedIds.toString().length == 0 &&
@@ -864,127 +213,18 @@ export default {
           })
     },
 
-    //Antiguamente se utilizaba un selector de proyectos para el filtro por proyecto padre, por razones técnicas el
-    //componente ya no es adecuado para la tarea y no se puede usar, asi que se ha sustituido por un campo de texto normal
-    //Dejo las funciones por si en un futuro alguien quiere volver a implementar un selector de proyectos para filtrar
-    //por proyecto padre
-    getProyectosPadre() {
-      this.proyectosPadreList = []
-      gestionProyectosService.getParentProjectsLimitedFromProjects(this.filterActive)
-          .then((response) => {
-            this.proyectosPadreList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    getClientes() {
-      this.clientesAll = []
-        clientesService.getClientesLimitedFromProjectsByUser(this.filterActive)
-            .then((response) => {
-              this.clientesAll = response.data
-            })
-            .catch((error) => {
-                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
-    },
-    getResponsablesTecnicos() {
-      this.rtsList = []
-      empleadosService.getRtsFromProjectsByUser(this.filterActive)
-          .then((response) => {
-            this.rtsList = response.data
-            this.rtFilterActive = this.rtsList.length > 1;
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    getResponsablesComerciales() {
-      this.rcsList = []
-      empleadosService.getRcsFromProjectsByUser(this.filterActive)
-          .then((response) => {
-            this.rcsList = response.data
-            this.rcFilterActive = this.rcsList.length > 1;
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    getUnidadesEjecucion() {
-      this.rcsList = []
-      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(this.filterActive)
-          .then((response) => {
-            this.unidadesEjecucionList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    saveClienteSelector(clienteList) {
-      this.dialogListaClientes = false
-      this.clientesSelectedFilter = []
-
-      for(let cliente of clienteList){
-        this.clientesSelectedFilter.push(cliente.idCliente)
-      }
-
-    },
-    saveRTsSelector(empleados){
-      this.rtsSelectedIds = []
-      this.rtsSelected = empleados
-      for(let emp of empleados) {
-        this.rtsSelectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogRTsSelector = false
-    },
-    saveRCsSelector(empleados){
-      this.rcsSelectedIds = []
-      this.rcsSelected = empleados
-      for(let emp of empleados) {
-        this.rcsSelectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogRCsSelector = false
-    },
-    saveEUSelector(unidades){
-      this.unidadesEjecucionSelectedIds = []
-      this.unidadesEjecucionSelected = unidades
-      for(let eu of unidades) {
-        this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
-      }
-      this.dialogEUSelector = false
-    },
-    saveProyectoSelector(proyectos){
-      this.dialogProyectoSelector= false
-      this.proyectosPadreSelectedFilter = []
-
-      for(let proyectoPadre of proyectos){
-        this.proyectosPadreSelectedFilter.push(proyectoPadre.idProyecto)
-      }
-    },
     toggleFilterCheckbox() {
       this.estadosSelected = []
       this.getProjects()
       this.getEstadosProyecto()
-      this.getClientes()
-      this.getResponsablesTecnicos()
-      this.getResponsablesComerciales()
-      this.getUnidadesEjecucion()
-      this.getProyectosPadre()
     },
 
-    clickSearchButton(){
-      this.getProjects()
+    clickSearchButton(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+                      status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
+      console.log('ue:' + UE.toString())
+      this.getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+          status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido)
       this.getClientes()
-    },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
     },
     sorting() {
       if (this.optionsTable.sortBy.length === 1 && this.optionsTable.sortDesc.length === 1) {
@@ -994,42 +234,19 @@ export default {
       }
     }
   },
-  computed: {
-    pageTitle() {
-      return this.$route.meta.title
-    },
-    filterStartDateDesdeFormatted(){
-      return this.parseDate(this.filterStartDateDesde)
-    },
-    filterStartDateHastaFormatted(){
-      return this.parseDate(this.filterStartDateHasta)
-    },
-    filterEndDateDesdeFormatted(){
-      return this.parseDate(this.filterEndDateDesde)
-    },
-    filterEndDateHastaFormatted(){
-      return this.parseDate(this.filterEndDateHasta)
-    },
-    filterWarrantyDateDesdeFormatted(){
-      return this.parseDate(this.filterWarrantyDateDesde)
-    },
-    filterWarrantyDateHastaFormatted(){
-      return this.parseDate(this.filterWarrantyDateHasta)
-    },
-  },
+
   mounted() {
     this.getEstadosProyecto()
-    this.getProjects()
-    this.getClientes()
-    this.getResponsablesTecnicos()
-    this.getResponsablesComerciales()
-    this.getUnidadesEjecucion()
-    // this.getProyectosPadre()
+    this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+        '',
+        '','','','', false,false,false)
   },
   created() {
     window.addEventListener('keyup', (e) => {
       if (e.origin!==null && e.key === 'Enter') {
-        this.getProjects()
+        this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+            '',
+            '','','','', false,false,false)
       }
     });
   },

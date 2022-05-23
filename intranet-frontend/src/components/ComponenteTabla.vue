@@ -45,7 +45,7 @@
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                    :loading="this.elements.length === 0" class="elevation-0"
+                    :loading="this.elements.length === 0" class="elevation-0 table"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <template v-slot:[`item.idCiaDirector`]="{ item }">
@@ -159,6 +159,40 @@
             {{item.nombreEstado}}
           </v-chip>
         </template>
+        <!--  Formatos de fechas       -->
+        <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
+            <span v-if="item.proyecto.fechaInicio != null">{{
+                item.proyecto.fechaInicio.split('-').reverse().join('.')
+              }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
+            <span v-if="item.proyecto.fechaFin != null">{{
+                item.proyecto.fechaFin.split('-').reverse().join('.')
+              }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
+            <span v-if="item.proyecto.fechaGarantia != null">{{
+                item.proyecto.fechaGarantia.split('-').reverse().join('.')
+              }}</span>
+        </template>
+        <!-- Icono de equipo de trabajo-->
+        <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tieneEquipoTrabajo === true">mdi-account-group</v-icon>
+            </span>
+        </template>
+        <!--  Icono de oferta       -->
+        <template v-slot:[`item.tieneOferta`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tieneOferta === true">mdi-file-word</v-icon>
+            </span>
+        </template>
+        <!-- Icono de Pedido         -->
+        <template v-slot:[`item.tienePedido`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tienePedido === true">mdi-file-excel</v-icon>
+            </span>
+        </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -201,6 +235,9 @@
 </template>
 
 <script>
+import {alarmaService} from "@/services/mantenimiento/alarma.service";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+
 export default {
   name: "ComponenteTabla",
   props:{
@@ -288,6 +325,30 @@ export default {
       }
       return salida;
     },
+    /**
+     * Metodo que cambia el estado de la alarma en la BBDD
+     */
+    changeEstado(item) {
+      //console.log('Estado alarma', item.estado)
+      alarmaService
+          .updateAlarma(item)
+          .then(() => {
+            this.getAlarms(this.filterActive);
+            gestionarAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lEditAlert")
+            );
+          })
+          .catch((error) => {
+            gestionarErrores(
+                error,
+                "error",
+                this.$t("tErrorAlert"),
+                this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            );
+          });
+    },
   }
 }
 </script>
@@ -295,6 +356,9 @@ export default {
 <style scoped>
 .selectSize {
   max-width: 75px;
+}
+.v-data-table .v-data-table-header tr th {
+  font-size: 24px !important;
 }
 
 </style>
