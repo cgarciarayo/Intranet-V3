@@ -204,7 +204,6 @@ export default {
         bankAccountNumber: ''
       },
       isValid: true,
-      overlay: false
     }
   },
   methods: {
@@ -235,16 +234,13 @@ export default {
     },
     sendNewAccount () {
       this.encryptedNewBankAccount = Encrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.decryptedNewBankAccount)
-      this.overlay = true
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
-        .then((response) => {
+        .then(() => {
           this.getActualAccount()
-          this.overlay = false
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
         })
         .catch((error) => {
           console.log(error)
-          this.overlay = false
           gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
