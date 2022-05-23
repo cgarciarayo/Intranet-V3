@@ -941,19 +941,19 @@ status*/
 
 .menuLateralHoverDark{
   .v-list-item--link:hover{
-    background-color: rgb(32,64,81,50%);
+    background-color: rgb(32,64,81,0.2);
   }
   .v-list-item--active{
-    background-color: rgb(32,64,81,50%);
+    background-color: rgb(32,64,81,0.2);
   }
 }
 
 .menuLateralHoverLight{
   .v-list-item--link:hover{
-    background-color: rgb(2,111,193,50%);
+    background-color: rgb(2,111,193,0.2);
   }
   .v-list-item--active{
-    background-color: rgb(2,111,193,50%);
+    background-color: rgb(2,111,193,0.2);
   }
 }
 
