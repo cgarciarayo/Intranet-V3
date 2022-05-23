@@ -395,8 +395,8 @@
         </v-col>
       </v-row>
       <v-row>
-        <v-btn v-if="searchFunction" class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
-        <v-btn v-if="exportFunction" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
+        <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
       </v-row>
     </v-card>
@@ -578,7 +578,7 @@ export default {
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
-          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
+          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
       }
       else{
         this.searchFunction()
