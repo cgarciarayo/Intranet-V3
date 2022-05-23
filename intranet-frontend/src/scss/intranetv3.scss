@@ -699,6 +699,7 @@ status*/
   }
   label.v-label--active {
     margin: 10px 0 0 5px !important;
+    margin: 10px 0 0 5px !important;
   }
   .v-input__append-inner .v-input__icon {
     margin-top:5px
@@ -941,10 +942,10 @@ status*/
 
 .menuLateralHoverDark{
   .v-list-item--link:hover{
-    background-color: rgb(32,64,81,0.2);
+    background-color: rgb(32,64,81,0.5);
   }
   .v-list-item--active{
-    background-color: rgb(32,64,81,0.2);
+    background-color: rgb(32,64,81,0.5);
   }
 }
 
