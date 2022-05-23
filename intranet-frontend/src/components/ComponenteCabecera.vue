@@ -8,6 +8,129 @@
         <v-text-field v-model="search" outlined class="text-field-class" append-icon="mdi-magnify" :label="$t('lFilter')"></v-text-field>
       </v-row>
       <v-row>
+        <v-col cols="12" sm="3" v-if="flagInitialMonth">
+          <!--          Filtro por fecha inicio desde-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarInitialMonth"
+              ref="menuStartDateEnd"
+              :close-on-content-click="false"
+              min-width="auto"
+              transition="scale-transition"
+              offset-y
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartMonth)" readonly
+                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarInitialMonth=false"
+                v-if="calendarInitialMonth"
+                v-model="filterStartMonth"
+                :min="filterFinalMonth"
+                width="300" type="month"
+                locale="es-ES">
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagFinalMoth">
+          <!--          Filtro por fecha FIN desde-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarFinalMonth"
+              ref="menuEndDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalMonth)" readonly
+                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on">
+
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFinalMonth"
+                v-if="calendarFinalMonth"
+                v-model="filterFinalMonth"
+                :min="filterStartMonth"
+                width="300"
+                locale="es-ES" type="month">
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagInitialDate">
+          <!--          Filtro por fecha Garantia desde-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarStartDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
+                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarStartDate = false"
+                v-if="calendarStartDate"
+                v-model="filterInitialDate"
+                :min="filterFinalDate"
+                width="300"
+
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagFinalDate">
+          <!--          Filtro por fecha Garantia desde-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarFinalDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalDate)"
+                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFinalDate = false"
+                v-if="calendarFinalDate"
+                v-model="filterFinalDate"
+                :min="filterInitialDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+      </v-row>
+      <v-row>
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class mt-4 "
@@ -333,6 +456,10 @@ export default {
     flagCliente:{type:Boolean},
     flagInitalDateBetween:{type:Boolean},
     flagFinalDateBetween:{type:Boolean},
+    flagInitialMonth:{type:Boolean},
+    flagFinalMoth:{type:Boolean},
+    flagInitialDate:{type:Boolean},
+    flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     estados:{type:Object},
     list:{type:Object}
@@ -398,6 +525,16 @@ export default {
       calendarWarrantyDateEndActive:false,
       filterWarrantyDateDesde:'',
       filterWarrantyDateHasta:'',
+      //Filta por mes:
+      filterStartMonth:'',
+      filterFinalMonth:'',
+      filterInitialDate:'',
+      filterFinalDate:'',
+      calendarInitialMonth:false,
+      calendarFinalMonth:false,
+      calendarStartDate:false,
+      calendarFinalDate:false,
+
     }
   },
   methods:{
