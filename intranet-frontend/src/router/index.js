@@ -73,13 +73,13 @@ import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo";
 Vue.use(VueRouter)
 
 const routes = [
+  // {
+  //   path: '/',
+  //   name: 'Login',
+  //   component: Login
+  // },
   {
     path: '/',
-    name: 'Login',
-    component: Login
-  },
-  {
-    path: '/intranet',
     name: 'Dashboard',
     component: Dashboard,
     children: [
