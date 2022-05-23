@@ -46,14 +46,16 @@
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-chip class="ma-2"
-                    color="primary"
+                    :color="statusColorRenderer(item.solicitudesVacaciones.estadoVacaciones)"
                     v-bind="attrs"
                     v-on="on"
             >
               {{item.solicitudesVacaciones.estadoVacaciones.estado}}
             </v-chip>
           </template>
-          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
+          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
+          <br>
+                        {{item.validadoresRestantesString}}</span>
         </v-tooltip>
       </template>
       <template slot="item.actions" slot-scope="{item}">
@@ -172,6 +174,24 @@
 <script>
 import dateFormatting from "../mixins/dateFormatting";
 
+/* Constantes de calendario */
+const DIA_CADUCIDAD = "Caducidad"
+const DIA_FUTURE = "Dia Future"
+const DIA_FESTIVO = "Dia Festivo"
+const DIA_SELECCIONADO = "Seleccionado"
+
+/* Constantes comunes */
+const PAST = "Pasado"
+const PRESENT = "Presnte"
+const DAY_SELECTED = "Seleccionado"
+
+const ESTADO_PENDIENTE = "Pendiente"
+const ESTADO_RECHAZADA = "Rechazada"
+const ESTADO_VALIDADA = "Validada"
+const ESTADO_CANCELADA = "Cancelada"
+const ESTADO_DISFRUTADA = "Disfrutada"
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+
 export default {
   name: "componenteTablaExpandible.vue",
   mixins:[dateFormatting],
@@ -202,6 +222,16 @@ export default {
     confirmarDelete(item){
       this.callDelete(item)
     },
+    statusColorRenderer: function (status){
+      switch (status.estado){
+        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
+        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
+        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
+        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
+        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
+        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
+      }
+    }
 
   }
 }
