@@ -187,7 +187,6 @@
             </v-tooltip>
           </v-row> 
       </v-card>
-
     <v-card
       class="ma-5 card-consultas class-tables"
       style="padding-bottom: 12px !important;"
@@ -239,6 +238,7 @@
         <v-data-table
           v-if="dateSelected"
           :headers="headersFinal"
+          :disable-sort="false"
           :items="value"
            class="fluid-table"
           :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
@@ -375,9 +375,10 @@
 
 
     <v-container fluid>
-      <v-data-table
-
+<!--       <v-data-table
+          v-if="dateSelected"
           :headers="headers"
+          :disable-sort="false"
           :items="itemsTable"
           :expanded="expanded"
           item-key="empleados"
@@ -407,10 +408,11 @@
 
         </template>
 
-      </v-data-table>
+      </v-data-table> -->
+      <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs>
     </v-container>
     </v-card>
-
+<!--     <ComponenteTablaConsultaIAs :headers="headersFinal" :itemsTable="item"></ComponenteTablaConsultaIAs> -->
   </div>
 </template>
 <script>
@@ -418,6 +420,8 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs"
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
@@ -429,7 +433,7 @@ import {
 import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
-  name: "ConsultaRT",
+  name: "ConsultaRC",
   mixins:[dateFormatting],
 
   components: {
@@ -437,13 +441,15 @@ export default {
     proyectoSelector,
     UnidadesEjecucionSelector,
     LoadSpinner,
+/*     ComponenteTablaConsultaIAs, */
+    ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
     return {
 
       headers: [
         {
-          text: 'Codigo proyecto',
+          text: 'Código',
           align: 'start',
           sortable: false,
           value: 'idProyecto',
@@ -786,7 +792,7 @@ export default {
 
 
     },
-    objectoDeplegable(array){
+/*     objectoDeplegable(array){
 
       let listDesplegable = []
 
@@ -824,7 +830,7 @@ export default {
       console.log(listDesplegable)
       return listDesplegable
 
-    },
+    }, */
     onExpand({ item, value }) {
       console.log(item, value);
     },

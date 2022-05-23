@@ -228,7 +228,7 @@
             <v-btn
                 v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
                 class="ma-5"
-                color="error"
+                color="primary"
                 @click="validateDeleteCalendar"
             >
               {{ $t('ttDelete') }}

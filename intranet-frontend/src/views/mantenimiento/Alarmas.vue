@@ -134,30 +134,7 @@ export default {
         }
       });
     },
-    /**
-     * Metodo que cambia el estado de la alarma en la BBDD
-     */
-    changeEstado(item) {
-      //console.log('Estado alarma', item.estado)
-      alarmaService
-        .updateAlarma(item)
-        .then(() => {
-          this.getAlarms(this.filterActive);
-          gestionarAvisos(
-            "success",
-            this.$t("tOkAlert"),
-            this.$t("lEditAlert")
-          );
-        })
-        .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
-    },
+
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */

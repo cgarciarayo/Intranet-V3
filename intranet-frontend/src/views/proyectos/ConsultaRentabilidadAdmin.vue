@@ -1,23 +1,23 @@
 <template>
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
-    <div>
-      <v-card class="ma-5" title elevation="4">
-        <v-row class="mx-2">
+    
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+        <v-row class="mt-5 ml-5">         
+              <h2>{{ this.pageTitle }}</h2>        
+        </v-row>
+        <v-row class="mt-7 ml-3 mr-3 ">
           <!-- Poner fecha de inicio -->
-          <v-col cols="6" sm="3">
+          <v-col cols="12" sm="6" lg="3">
             <v-menu
                 ref="menuMesInicio"
                 v-model="modalFechaIni"
                 :close-on-content-click="false"
                 transition="scale-transition"
-                offset-y min-width="auto">
+                offset-y 
+                min-width="auto">
               <template v-slot:activator="{ on, attrs }">
                 <v-text-field
-                    :placeholder="$t('lRequiredPlaceholder')"
+                   :placeholder="$t('lRequiredPlaceholder')"
                     outlined
                     class="text-field-class mr-6"
                     :value="setSeparatorToDatePickerMonths(fechaInicio)"
@@ -41,7 +41,7 @@
             </v-menu>
           </v-col>
           <!-- Fecha final -->
-          <v-col cols="6" sm="3">
+          <v-col cols="12" sm="6" lg="3">
             <v-menu
                 ref="menuMesFin"
                 v-model="modalFechaFin"
@@ -77,7 +77,7 @@
             </v-menu>
           </v-col>
           <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class mr-6"
@@ -102,7 +102,7 @@
             </UnidadesEjecucionSelector>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class mr-6"
@@ -124,7 +124,7 @@
           </v-col>
 
           <!-- Text-field para buscar RT -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class mr-6"
@@ -148,7 +148,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar RC -->
-          <v-col cold="12" sm="6" md="3">
+          <v-col cold="12" sm="6" md="3" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class mr-6"
@@ -172,7 +172,7 @@
             </empleado-selector>
           </v-col>
           <!-- Text-field para buscar Cliente -->
-          <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3" lg="3">
             <v-text-field
                 outlined
                 class="text-field-class mr-6"
@@ -195,29 +195,29 @@
             />
           </v-col>
         </v-row>
-        <v-card-actions>
           <!-- Botones de buscar y exportar-->
-          <v-spacer></v-spacer>
+          <v-row class=" ml-3 mr-3 ">
             <v-btn
                 color="primary"
-                class="ma-4"
+                class="ma-3"
                 @click="getRentabilidadProyectos"
                 :disabled="!fechaInicio || !fechaFin"
             >
               {{ $t('bSearch') }}
             </v-btn>
             <v-btn
+                class="ma-3"
                 color="primary"
                 :loading="loadingExcel"
                 :disabled="!fechaInicio || !fechaFin"
             >
               {{ $t('bExport') }}
             </v-btn>
-        </v-card-actions>
+        </v-row>
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 mb-10"  tile elevation="4" v-if="showProyectosRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -295,7 +295,7 @@
       </v-card>
 
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 mb-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -332,8 +332,7 @@
           </template>
         </v-data-table>
       </v-card>
-    </div>
-
+    
     <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
     <v-dialog
         v-model="dialogInfoLeyendaEstado"
@@ -368,6 +367,8 @@
         </v-card>
       </div>
     </v-dialog>
+
+    
   </div>
 
 
@@ -481,29 +482,29 @@ export default {
       loadingExcel: false,
 
       headersProyectoRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: true, filterable: true, width: '11%' },
-        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '8%' },
+        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: false, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: false, filterable: true, width: '11%' },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '2%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '5%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '5%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],

@@ -1,15 +1,12 @@
 <template>
-
   <div>
-    <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
-    <div>
-      <v-card class="ma-5" title elevation="1">
-        <v-card-text class="py-0">
-          <v-row class="mx-2">
-            <v-col cols="12" sm="8" class="pb-0">
-              <v-row class="mx-2">
+       <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+        <v-row class="mt-5 ml-5">         
+              <h2>{{ this.pageTitle }}</h2>      
+          </v-row> 
+          <v-row class="mt-7 ml-3 mr-3">
+            <v-col cols="12" sm="6" md="3" lg="3">
                 <!-- Poner fecha de inicio -->
-                <v-col cols="12" sm="2">
                   <v-menu ref="menuMesInicio" v-model="modalFechaIni" :close-on-content-click="false"
                           min-width="auto" transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
@@ -25,7 +22,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Fecha final -->
-                <v-col cols="12" sm="2">
+                <v-col cols="12" sm="6" md="3" lg="3">
                   <v-menu ref="menuMesFin" v-model="modalFechaFin" :close-on-content-click="false"
                           transition="scale-transition" offset-y>
                     <template v-slot:activator="{ on, attrs }">
@@ -40,7 +37,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Text-field para buscar Unidad de Ejecución -->
-                <v-col cols="12" sm="3">
+                <v-col ccols="12" sm="6" md="3" lg="3">
                   <v-text-field
                       class="text-field-class"
                       outlined :value="selectedUEId.join(', ')"  :label="$t('lEU')"
@@ -51,7 +48,7 @@
                                              :singleSelection="false" @cancel="dialogUESelector = false" @save="saveUESelector">
                   </UnidadesEjecucionSelector>
                 </v-col>
-                <v-col cols="12" sm="2">
+                <v-col cols="12" sm="6" md="3" lg="3">
                   <v-text-field class="text-field-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
                                 append-icon="search" @click="dialogProyectoSelector = true">
@@ -61,7 +58,7 @@
                   />
                 </v-col>
                 <!-- Text-field para buscar Cliente -->
-                <v-col cols="12" sm="2">
+                <v-col cols="12" sm="6" md="3" lg="3">
                   <v-text-field :value="selectedClienteId.join(', ')"
                                 class="text-field-class" outlined :label="$t('lClient')"
                                 type="text" readonly append-icon="mdi-magnify" @click="dialogClienteSelector = true">
@@ -71,17 +68,16 @@
                                                        @save="saveClienteSelector"/>
                 </v-col>
               </v-row>
-            </v-col>
-            <v-col class="pb-0" >
-              <v-row class="d-flex flex-row justify-end mr-6 mt-4">
-                <v-btn color="primary" @click="getRentabilidadProyectos" class="mr-4" :disabled="!fechaInicio || !fechaFin">{{ $t('bSearch') }}</v-btn>
-                <v-btn color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t('bExport') }}</v-btn>
+            <!-- BOTONES -->
+              <v-row class="ml-3 mr-3">
+                <v-btn color="primary" @click="getRentabilidadProyectos" class="ma-3" :disabled="!fechaInicio || !fechaFin">{{ $t('bSearch') }}</v-btn>
+                <v-btn color="primary" class="ma-3" :disabled="!fechaInicio || !fechaFin">{{ $t('bExport') }}</v-btn>
               </v-row>
-            </v-col>
-          </v-row>
-        </v-card-text>
-        <v-card-text>
-          <v-card fluid v-if="showDataTableProjects" elevation="0">
+       </v-card>
+
+       <v-card v-if="showDataTableProjects" class="rounded-xl">
+        <v-card-text >
+          <v-card fluid  elevation="0">
             <v-card-title>
               <v-text-field class="text-field-class" v-model="search" append-icon="mdi-magnify" outlined
                             :label="$t('lConsultsFilter')"
@@ -112,7 +108,7 @@
         </v-card-text>
       </v-card>
     </div>
-  </div>
+ 
 
 </template>
 

@@ -7,7 +7,7 @@
         
           <v-row class="mt-7 ml-3 mr-3">
             <!-- Poner fecha de inicio -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="2">
               <v-menu class="px-4 ma-4" v-model="modalFechaIni" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
@@ -23,7 +23,7 @@
               </v-menu>
             </v-col>
             <!-- Fecha final -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="2">
               <v-menu class="px-4 ma-4" v-model="modalFechaFin" :close-on-content-click="false"
                       :nude-right="40" transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
@@ -37,7 +37,7 @@
               </v-menu>
             </v-col>
             <!-- Text-field para buscar Proyecto -->
-            <v-col cols="12" sm="4" md="2">
+            <v-col cols="12" sm="6" lg="2">
               <v-text-field
                   class="text-field-class" outlined
                   :value="selectedProyectoId.join(', ')" :label="$t('tGestionProyectosProyecto')"
@@ -49,7 +49,7 @@
                   @cancel="dialogProyectoSelector=false" @save="saveProyectoSelector"/>
             </v-col>
             <!-- Text-field para buscar RT -->
-            <v-col  cols="12" sm="4" md="2">
+            <v-col  cols="12"  sm="6" lg="2">
               <v-text-field class="text-field-class" outlined :value="selectedRTId.join(', ')"
                             type="text" append-icon="mdi-magnify" :label="$t('lRoleFilter1')" @click="dialogRTSelector = true"
                             @click:clear="selectedRTId=[], selectedRT=[]">

@@ -1,25 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <v-col cols="auto">
-          <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="center">
-        <v-col cols="12">
-          <v-text-field v-model="userTextFilter" outlined
-                        class="text-field-class" append-icon="mdi-magnify"
-                        :label="$t('lFilter')">
-          </v-text-field>
-        </v-col>
-      </v-row>
-      <v-row class="px-10" justify="left">
-        <v-col cols="auto">
-          <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-        </v-col>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="userTextFilter"
+                         :flag-search="true"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="80%">
       <v-form ref="form">
         <v-card tile>
@@ -231,7 +216,7 @@
         class="elevation-2"
     />
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :search="userTextFilter" v-if="elements.length != 0"></componente-tabla>
+                      :search="userTextFilter" v-if="elements.length !== 0"></componente-tabla>
 
   </div>
 </template>
@@ -245,6 +230,7 @@ import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 const originView = 'selectorEmpleadosByPuesto'
 
@@ -253,7 +239,8 @@ export default {
   name: 'clientes',
   components: {
     empleadoByPuestoSelector,
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
 
 

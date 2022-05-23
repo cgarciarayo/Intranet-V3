@@ -1,13 +1,13 @@
 <template>
   <div>
-    <div class="mt-5 ml-5"><h2>{{ this.pageTitle }}</h2></div>
-    <div>
-      <v-card class="ma-5" title elevation="1">
-        <v-row class="mx-2">
-          <v-col cols="12" sm="8">
-            <v-row>
+    
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+        <v-row class="mt-5 ml-5">         
+              <h2>{{ this.pageTitle }}</h2>        
+        </v-row>
+        <v-row class="mt-7 ml-3 mr-3">
               <!-- Poner fecha de inicio -->
-              <v-col cols="12" sm="2" >
+              <v-col cols="12" sm="6" lg="3" >
                 <v-menu
                     ref="menuMesInicio"
                     v-model="modalFechaIni"
@@ -41,7 +41,7 @@
                 </v-menu>
               </v-col>
               <!-- Fecha final -->
-              <v-col cols="12" sm="2"  >
+              <v-col cols="12" sm="6" lg="3"  >
                 <v-menu
                     ref="menuMesFin"
                     v-model="modalFechaFin"
@@ -75,7 +75,7 @@
                 </v-menu>
               </v-col>
               <!-- Text-field para buscar Unidad de Ejecución -->
-              <v-col cols="12" sm="4" >
+              <v-col cols="12" sm="6" md="3" lg="3" >
                 <v-text-field
                     outlined
                     class="text-field-class"
@@ -96,7 +96,7 @@
                 </UnidadesEjecucionSelector>
               </v-col >
               <!-- Text-field para buscar Proyecto -->
-              <v-col cols="12" sm="4" >
+              <v-col cols="12" sm="6" md="3" lg="3" >
                 <v-text-field
                     outlined
                     class="text-field-class"
@@ -114,11 +114,9 @@
                     @cancel="dialogProyectoSelector=false"
                     @save="saveProyectoSelector"
                 />
-              </v-col>
-            </v-row>
-            <v-row>
+              </v-col>  
               <!-- Text-field para buscar RT -->
-              <v-col cols="12" sm="4">
+              <v-col cols="12" sm="6" md="3" lg="3">
                 <v-text-field
                     outlined
                     class="text-field-class"
@@ -140,7 +138,7 @@
                 </empleado-selector>
               </v-col>
               <!-- Text-field para buscar RC -->
-              <v-col cols="12" sm="4">
+              <v-col cols="12" sm="6" md="3" lg="3">
                 <v-text-field
                     outlined
                     class="text-field-class"
@@ -162,7 +160,7 @@
                 </empleado-selector>
               </v-col>
               <!-- Text-field para buscar Cliente -->
-              <v-col cols="12" sm="4">
+              <v-col cols="12" sm="6" lg="3">
                 <v-text-field
                     outlined
                     class="text-field-class"
@@ -182,27 +180,17 @@
                     @save="saveClienteSelector"
                 />
               </v-col>
-            </v-row>
-          </v-col>
-          <v-col cols="12" sm="4" align="right">
-            <v-btn :disabled="!fechaFin || !fechaInicio"
-                color="primary"
-                class="ma-4 btns-fichajes"
-                @click="getRentabilidadProyectos">
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn :disabled="!fechaFin || !fechaInicio"
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel">
-              {{ $t('bExport') }}
-            </v-btn>
-          </v-col>
+          </v-row>
+
+          <v-row class=" ml-3 mr-3">
+            <v-btn :disabled="!fechaFin || !fechaInicio" color="primary" class="ma-3 btns-fichajes" @click="getRentabilidadProyectos">{{ $t('bSearch') }}</v-btn>
+
+            <v-btn :disabled="!fechaFin || !fechaInicio" color="primary" class="btns-fichajes ma-3" :loading="loadingExcel">{{ $t('bExport') }}</v-btn>
         </v-row>
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 mb-10" tile elevation="4" v-if="showProyectosRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -277,7 +265,7 @@
       </v-card>
 
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 mb-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -314,8 +302,7 @@
           </template>
         </v-data-table>
       </v-card>
-    </div>
-
+    
     <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
     <v-dialog
         v-model="dialogInfoLeyendaEstado"
