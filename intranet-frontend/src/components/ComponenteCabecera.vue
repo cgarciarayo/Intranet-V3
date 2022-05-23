@@ -578,7 +578,12 @@ export default {
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
-          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
+          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
+
+      }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
+
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
+
       }
       else{
         this.searchFunction()

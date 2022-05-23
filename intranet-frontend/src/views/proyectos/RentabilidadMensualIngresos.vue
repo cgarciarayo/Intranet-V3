@@ -1,78 +1,17 @@
 <template>
   <div>
        <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
-        <v-row class="mt-5 ml-5">         
-              <h2>{{ this.pageTitle }}</h2>      
-          </v-row> 
-          <v-row class="mt-7 ml-3 mr-3">
-            <v-col cols="12" sm="6" md="3" lg="3">
-                <!-- Poner fecha de inicio -->
-                  <v-menu ref="menuMesInicio" v-model="modalFechaIni" :close-on-content-click="false"
-                          min-width="auto" transition="scale-transition" offset-y>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined
-                                    class="text-field-class" :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                                    :rules="[rules.val.required]" append-icon="mdi-calendar-month" :placeholder="$t('lRequiredPlaceholder')"
-                                    :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
-                      </v-text-field>
-                    </template>
-                    <v-date-picker @input=" modalFechaIni = false" v-model="fechaInicio"
-                                   :max="nowDate" type="month" width="375" locale="es-ES">
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Fecha final -->
-                <v-col cols="12" sm="6" md="3" lg="3">
-                  <v-menu ref="menuMesFin" v-model="modalFechaFin" :close-on-content-click="false"
-                          transition="scale-transition" offset-y>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined class="text-field-class" :value="setSeparatorToDatePickerMonths(fechaFin)"
-                                    :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline" :placeholder="$t('lRequiredPlaceholder')"
-                                    :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
-                      </v-text-field>
-                    </template>
-                    <v-date-picker @input="modalFechaFin=false" v-model="fechaFin" :min="fechaInicio" :max="nowDate"
-                                   width="375" type="month" locale="es-ES">
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Text-field para buscar Unidad de Ejecución -->
-                <v-col ccols="12" sm="6" md="3" lg="3">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined :value="selectedUEId.join(', ')"  :label="$t('lEU')"
-                      type="text" append-icon="mdi-magnify" @click="dialogUESelector = true">
-                  </v-text-field>
-                  <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                                             :unidadesSelected.sync="selectedUE" :unidadesEjecucionList.sync="unidadesEjecucion"
-                                             :singleSelection="false" @cancel="dialogUESelector = false" @save="saveUESelector">
-                  </UnidadesEjecucionSelector>
-                </v-col>
-                <v-col cols="12" sm="6" md="3" lg="3">
-                  <v-text-field class="text-field-class" outlined :value="selectedProyectoId.join(', ')"
-                                :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                append-icon="search" @click="dialogProyectoSelector = true">
-                  </v-text-field>
-                  <proyecto-selector :dialog-proyecto-selector.sync="dialogProyectoSelector" :proyecto-selected.sync="selectedProyecto"
-                                     @cancel="dialogProyectoSelector = false" @save="saveProyectoSelector"
-                  />
-                </v-col>
-                <!-- Text-field para buscar Cliente -->
-                <v-col cols="12" sm="6" md="3" lg="3">
-                  <v-text-field :value="selectedClienteId.join(', ')"
-                                class="text-field-class" outlined :label="$t('lClient')"
-                                type="text" readonly append-icon="mdi-magnify" @click="dialogClienteSelector = true">
-                  </v-text-field>
-                  <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogClienteSelector"
-                                                       :clientSelected.sync="selectedCliente" :singleSelect="false" @cancel="dialogClienteSelector = false"
-                                                       @save="saveClienteSelector"/>
-                </v-col>
-              </v-row>
-            <!-- BOTONES -->
-              <v-row class="ml-3 mr-3">
-                <v-btn color="primary" @click="getRentabilidadProyectos" class="ma-3" :disabled="!fechaInicio || !fechaFin">{{ $t('bSearch') }}</v-btn>
-                <v-btn color="primary" class="ma-3" :disabled="!fechaInicio || !fechaFin">{{ $t('bExport') }}</v-btn>
-              </v-row>
+        <componente-cabecera
+                            :pageTitle="this.pageTitle"
+                            :flagInitialMonth="true"
+                            :flagFinalMonth="true"
+                            :flagSelectorProject="true"
+                            :flagUE="true"
+                            :flagCliente="true"
+                            :searchFunction="getRentabilidadProyectos"
+                            :exportFunction="confirmExport">
+
+        </componente-cabecera>
        </v-card>
 
        <v-card v-if="showDataTableProjects" class="rounded-xl">
@@ -115,24 +54,21 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
   mixins:[dateFormatting],
   components: {
-    UnidadesEjecucionSelector,
-    proyectoSelector,
-    ClientesSelectorWithFrontPagination,
+    ComponenteCabecera
   },
   data() {
     return {
-      //fecha de hoy para limitar date-pikcers
+
+         //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
@@ -219,36 +155,25 @@ export default {
      return result.format(value)
     },
 
-    getRentabilidadProyectos() {
-      consultasRentabilidadService
-        .getDistribucionMensualIngresos(
-          this.fechaInicio + "-01",
-          this.fechaFin + "-31",
-          this.selectedProyectoId,
-          this.selectedUEId,
-          this.selectedClienteId
-        )
+    getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId,unidadesEjecucionSelectedIds,clientesSelectedFilter) {
+
+      consultasRentabilidadService.getDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
           if (this.itemsProjects.length !== 0) {
             this.showDataTableProjects = true;
           } else {
-            gestionarAvisos(
-              "warning",
-              this.$t("tInfoAlert"),
-              this.$t("lNoDataProfitability")
-            );
+            gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
           }
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
+          gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
         });
+    },
+
+    confirmExport(){
+
     },
 
     clicked(value) {
