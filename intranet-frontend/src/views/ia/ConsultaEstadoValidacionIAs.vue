@@ -6,7 +6,7 @@
       </v-row>
       <v-row class="mt-7 ml-3 mr-3 ">
         <!-- Fecha inicio -->
-           <v-col cols="12" sm="6" lg="3">
+           <v-col cols="12" sm="6" lg="2">
               <v-menu
                       class="px-4 ma-4"
                       ref="menuFechaInicio"
@@ -41,7 +41,7 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col cols="12" sm="6" lg="3">
+                <v-col cols="12" sm="6" lg="2">
                   <v-menu
                       ref="menuFechaFin"
                       v-model="modalFin"
@@ -76,7 +76,7 @@
                   </v-menu>
                 </v-col>
              <!-- Campo de texto para buscar manager -->
-                <v-col cols="12" sm="6" lg="3">
+                <v-col cols="12" sm="6" lg="2">
                   <v-text-field
                       class="text-field-class"
                       outlined
@@ -102,7 +102,7 @@
                   </empleado-selector>
               </v-col>
            <!-- Campo de texto para buscar responsable técnico -->
-              <v-col cols="12" sm="6" lg="3">
+              <v-col cols="12" sm="6" lg="2">
                   <v-text-field
                       class="text-field-class"
                       outlined
@@ -130,7 +130,7 @@
           
       </v-row>
       <!-- botones de BUSCAR y EXPORTAR -->
-        <v-row class=" px-5">
+        <v-row class="ml-3 mr-3">
             <v-btn @click="searchStatusValidations" class=" ma-3" color="primary"  :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
