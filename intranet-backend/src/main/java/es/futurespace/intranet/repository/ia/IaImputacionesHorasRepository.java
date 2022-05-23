@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 @Repository
@@ -206,4 +207,14 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<IaImputacionesHoras> imputacionesProyectoActivoByFechaInicio(@Param("fInicioRent") Date fInicioRent, @Param("idsPadres") List<Integer> idsPadres,
                                                                       @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
                                                                       @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango);
+
+    /**
+     * Consulta los empleados que han imputado en una fecha y un proyecto determinado
+     **/
+    @Query(value = "SELECT DISTINCT ia.imputacionProyecto.periodoImputacion.idCiaEmpleado FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.proyecto.idProyecto = :idProyecto" +
+                        " AND ia.imputacionProyecto.periodoImputacion.fechaInicio = :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin = :fechaFin")
+    List<Integer> getIdCiaEmpleadosByPeriodAndProject(@Param("idProyecto") Integer idProyecto,
+                                                      @Param("fechaInicio") Date fechaInicio,
+                                                      @Param("fechaFin") Date fechaFin);
+
 }
