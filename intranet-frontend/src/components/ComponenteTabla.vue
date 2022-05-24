@@ -177,12 +177,6 @@
                 item.proyecto.fechaGarantia.split('-').reverse().join('.')
               }}</span>
         </template>
-        <!-- Icono de equipo de trabajo-->
-        <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tieneEquipoTrabajo === true">mdi-account-group</v-icon>
-            </span>
-        </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
             <span style="color: #026FC1">
@@ -191,15 +185,9 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tieneOferta === true">mdi-file-word</v-icon>
-            </span>
-        </template>
-        <!-- Icono de Pedido         -->
-        <template v-slot:[`item.tienePedido`]="{ item }">
-            <span>
-               <v-icon color="blue" v-if="item.tienePedido === true">mdi-file-excel</v-icon>
-            </span>
+          <span><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+            <span><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+          <span><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
         </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">

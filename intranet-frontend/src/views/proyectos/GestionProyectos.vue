@@ -63,9 +63,7 @@ export default {
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '10%'},
         {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '2%'},
-        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '6%'},
-        { value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '2%'},
+        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: false, filterable: false, width: '10%'},
         { value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       defaultProject: {idProyecto: -1}
