@@ -58,14 +58,20 @@ public class PrEquiposTrabajo implements Serializable{
     @Column(name="dedicacion", length = 3)
     private Integer dedicacion;
 
+    @Column(name="fechaInicio")
+    private Date fechaInicio;
+
+    @Column(name="fechaFin")
+    private Date fechaFin;
+
     public PrEquiposTrabajo() { }
 
     public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, Integer dedicacion){
-
         this.idEquipoTrabajo=idEquipoTrabajo;
         this.empleado = new EmEmpleados(empleado.getIdCiaEmpleado(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail());
         this.dedicacion=dedicacion;
     }
+
     public PrEquiposTrabajo (PrEquiposTrabajo cmproyectosEmpleados){
         this.idEquipoTrabajo = cmproyectosEmpleados.idEquipoTrabajo;
         this.empleado = cmproyectosEmpleados.empleado;
@@ -117,6 +123,14 @@ public class PrEquiposTrabajo implements Serializable{
 
     public void setDedicacion(Integer dedicacion){this.dedicacion=dedicacion;}
 
+    public Date getFechaInicio() { return fechaInicio; }
+
+    public void setFechaInicio(Date fechaInicio) { this.fechaInicio = fechaInicio; }
+
+    public Date getFechaFin() { return fechaFin; }
+
+    public void setFechaFin(Date fechaFin) { this.fechaFin = fechaFin; }
+
     public String toString(){
 
         return "EmpleadosProyecto{"+
@@ -127,6 +141,8 @@ public class PrEquiposTrabajo implements Serializable{
                 ",fecha alta=" +fechaAlta+
                 ",idCiaUsuarioModi=" +idCiaUsuarioModi+
                 ",fechaModi=" + fechaModi+
+                ",fechaInicio=" + fechaInicio+
+                ",fechaFin=" + fechaFin+
                 ",porcentaje=" +dedicacion+
                 "}";
     }
@@ -134,7 +150,7 @@ public class PrEquiposTrabajo implements Serializable{
     @Override
     public int hashCode() {
         return Objects.hash(getIdEquipoTrabajo(), getEmpleado(), getProyecto(), getIdCiaUsuarioAlta(),
-                getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion());
+                getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion(), getFechaAlta(),getFechaFin());
     }
 
     @Override
@@ -148,6 +164,8 @@ public class PrEquiposTrabajo implements Serializable{
                 getFechaAlta().equals(that.getFechaAlta()) &&
                 getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
                 getFechaModi().equals(that.getFechaModi()) &&
+                getFechaInicio().equals(that.getFechaInicio()) &&
+                getFechaFin().equals(that.getFechaFin()) &&
                 getIdCiaUsuarioModi().equals(that.getIdCiaUsuarioModi()) &&
                 getDedicacion().equals(that.getDedicacion());
     }

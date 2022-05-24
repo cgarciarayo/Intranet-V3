@@ -244,12 +244,13 @@
                       <!--fecha inicio-->
                       <v-col cols="12" md="3">
                         <v-menu
+                          class="px-4 ma-4"
                           ref="fechaInicio"
                           v-model="fechaInicioDialog"
                           :close-on-content-click="false"
                           transition="scale-transition"
+                          :nude-right="40"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -267,27 +268,26 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
-                              class="mt-4"
                               :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES"
                               @input="fechaInicioDialog = false"
+                              width="350"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
                     <v-col cols="12" md="3">
                       <v-menu
+                          class="px-4 ma-4"
                           ref="fechaFin"
                           v-model="fechaFinDialog"
                           :close-on-content-click="false"
+                          :nude-right="40"
                           transition="scale-transition"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -305,26 +305,25 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaFin"
-                              class="mt-4"
                               locale="es-ES"
                               :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
                               @input="fechaFinDialog = false"
+                              width="350"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
                     <v-col cols="12" md="3">
                       <v-menu
+                          class="px-4 ma-4"
                           ref="fechaGarantia"
                           v-model="fechaGarantiaDialog"
                           :close-on-content-click="false"
+                          :nude-right="40"
                           transition="scale-transition"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -341,15 +340,13 @@
                               :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
-                        <v-row justify="center">
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               locale="es-ES"
-                              class="mt-4"
                               :min="proyectoDTO.proyecto.fechaFin"
                               @input="fechaGarantiaDialog = false"
+                              width="350"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                   </v-row>
@@ -604,15 +601,89 @@
                               <v-card>
                                 <h2 class="pt-5 ml-5">{{ $t("tWorkTeam") }}</h2>
                                 <v-card-title>
-                                  <v-text-field
-                                    outlined
-                                    class="text-field-class"
-                                    v-model="workTeamSearch"
-                                    append-icon="mdi-magnify"
-                                    :label="$t('lFilterCiaCode')"
-                                    single-line
-                                    hide-details
-                                  ></v-text-field>
+                                  <!--<v-form ref="formFechasEmpleado"> -->
+                                  <v-row>
+                                    <v-col>
+                                      <v-text-field
+                                        outlined
+                                        class="text-field-class"
+                                        v-model="workTeamSearch"
+                                        append-icon="mdi-magnify"
+                                        :label="$t('lFilterCiaCode')"
+                                        single-line
+                                        hide-details
+                                      ></v-text-field>
+                                    </v-col>
+                                   <!-- fecha inicio empleado -->
+                                    <v-col cols="12" sm = "3" md="3">
+                                      <v-menu
+                                        class="px-4 ma-4"
+                                        ref="fechaInicio"
+                                        v-model="fechaInicioEmDialog"
+                                        :close-on-content-click="false"
+                                        :nude-right="40"
+                                        transition="scale-transition"
+                                        offset-y
+                                        min-width="auto"
+                                      >
+                                        <template v-slot:activator="{ on, attrs }">
+                                          <v-text-field
+                                            outlined
+                                            class="text-field-class"
+                                            :value = "fechaInicioFormated"
+                                            :label="$t('lStartDate')"
+                                            append-icon="mdi-calendar"
+                                            readonly
+                                            v-bind="attrs"
+                                            v-on="on"
+                                          ></v-text-field>
+                                        </template>
+                                          <v-date-picker
+                                            v-model="fechaInicioEm"
+                                            :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
+                                            :max ="proyectoDTO.proyecto.fechaFin"
+                                            width="350"
+                                            locale="es-ES"
+                                            @input="fechaInicioEmDialog = false"
+                                        ></v-date-picker>
+                                    </v-menu>
+                                    </v-col>
+                                     <!-- fecha fin empleado -->
+                                    <v-col cols="12" sm = "3" md="3">
+                                        <v-menu
+                                            ref="fechaFin"
+                                            v-model="fechaFinEmDialog"
+                                            :close-on-content-click="false"
+                                            :nude-right="40"
+                                            transition="scale-transition"
+                                            offset-y
+                                            min-width="auto"
+                                          >
+                                            <template v-slot:activator="{ on, attrs }">
+                                              <v-text-field
+                                                outlined
+                                                class="text-field-class"
+                                                :value = "fechaFinFormated"
+                                                :label="$t('lEndDate')"
+                                                append-icon="mdi-calendar"
+                                                readonly
+                                                v-bind="attrs"
+                                                v-on="on"
+                                              ></v-text-field>
+                                            </template>
+                                              <v-date-picker
+                                                v-model="fechaFinEm"
+                                                locale="es-ES"
+                                                :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
+                                                :max ="proyectoDTO.proyecto.fechaFin"
+                                                width="350"
+                                                @input="fechaFinEmDialog = false"
+                                            ></v-date-picker>
+                                        </v-menu>
+                                    </v-col>
+
+                                  </v-row>
+                                  <!--</v-form> -->
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
                                 </v-card-title>
@@ -629,6 +700,7 @@
                                   >
                                   </v-data-table>
                                 </v-container>
+
                                 <v-card-actions>
                                   <v-spacer></v-spacer>
                                   <v-btn
@@ -1081,6 +1153,7 @@ export default {
 
       proyectoDTO: {
         equiposTrabajo: [],
+        empleadosEquipo:[],
         ofertas: null,
         pedidos: null,
         validadores: [],
@@ -1147,6 +1220,10 @@ export default {
       workTeamSelected: [],
       workTeam: [],
       workTeamSearch: "",
+      fechaInicioEmDialog : false,
+      fechaFinEmDialog: false,
+      fechaInicioEm: "",
+      fechaFinEm:"",
 
       //Variables de DOCUMENTACIÓN
       offers: [],
@@ -1206,6 +1283,8 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       ordersHeaders: [
@@ -1283,7 +1362,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
-            this.workTeam = this.proyectoDTO.equiposTrabajo
+            this.workTeam = this.proyectoDTO.empleadosEquipo
             this.workTeamSelected = this.workTeam
             this.offers = response.data.ofertas
             this.orders = this.proyectoDTO.pedidos
@@ -1435,17 +1514,21 @@ export default {
             empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
         if (indexRT!==-1){
           this.proyectoDTO.equiposTrabajo.splice(indexRT,1)
+          this.proyectoDTO.empleadosEquipo.splice(indexRT,1)
         }
       }
       this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
       if (this.proyectoDTO.equiposTrabajo===null){
         this.proyectoDTO.equiposTrabajo = []
+        this.proyectoDTO.empleadosEquipo = []
       }
       if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
         indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT===-1){
           this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+          this.proyectoDTO.empleadosEquipo.push(this.responsablesTecnicos.find(empleado =>
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
         }
       }
@@ -1492,9 +1575,37 @@ export default {
     },
 
     saveWorkTeam() {
+      for(const empleado of this.workTeamSelected){
+        let emAux = empleado
+        let indexEmSelected = this.proyectoDTO.equiposTrabajo.findIndex(empleadoE =>
+        empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
+        )
+         if (indexEmSelected===-1){
+        emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
+        emAux.fechaFin = this.parseDate(this.fechaFinEm)
+        this.proyectoDTO.empleadosEquipo.push(emAux)
+        this.proyectoDTO.equiposTrabajo.push(emAux)
+        }
+      }
+      if(this.proyectoDTO.empleadosEquipo.length!=this.workTeamSelected){
+        for(const empleado of this.proyectoDTO.empleadosEquipo){
+        let emAux = empleado
+        let indexEmSelected = this.workTeamSelected.findIndex(empleadoE =>
+        empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
+        )
+         if (indexEmSelected===-1){
+           let indexE = this.proyectoDTO.equiposTrabajo.findIndex(e =>
+                    e.idCiaEmpleado === emAux.idCiaEmpleado
+           )
+              this.proyectoDTO.empleadosEquipo.splice(indexE,1)
+              this.proyectoDTO.equiposTrabajo.splice(indexE,1)
+         }
 
-      this.workTeam = this.workTeamSelected
-      this.proyectoDTO.equiposTrabajo = this.workTeam
+        }
+      }
+
+      this.workTeam = this.proyectoDTO.empleadosEquipo
+
       if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
         let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
@@ -1503,9 +1614,10 @@ export default {
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
         }
       }
-
       this.workTeamDialog = false
       this.workTeamSearch = ''
+      this.fechaInicioEm = ''
+      this.fechaFinEm=''
     },
     cancelWorkTeam() {
       this.workTeamDialog = false
@@ -1785,7 +1897,6 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-
 
   },
   computed: {
