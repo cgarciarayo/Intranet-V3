@@ -385,6 +385,8 @@
           <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
+      </v-row>
+      <v-row>
         <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
