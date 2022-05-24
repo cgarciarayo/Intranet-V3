@@ -10,7 +10,7 @@
     </componente-cabecera>      
         
         <v-card-text v-if="showDataTableProjects">
-          <v-card elevation="0">
+          <v-card elevation="0" class="rounded-xl">
             <v-card-title>
               <v-text-field class="text-field-class"
                             outlined v-model="search" append-icon="mdi-magnify"

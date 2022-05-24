@@ -591,7 +591,7 @@ export default {
         //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
-          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
+          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
         //Distribución Mensual de Ingresos
       }else if(this.viewDistribucionMI){
 
