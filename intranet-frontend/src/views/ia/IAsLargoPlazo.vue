@@ -1,112 +1,108 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="1">
-        <v-card-title>
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col cols="6" md="4">
-              <v-menu
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :nudge-right="40"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
+        <v-row class=" px-5">
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-row>
+        <v-row class=" px-5">
+          <!-- Fecha inicio -->
+          <v-col cols="6" md="4">
+            <v-menu
+                v-model="modalInit"
+                :close-on-content-click="false"
+                :nudge-right="40"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                    class="text-field-class"
+                    outlined
+                    :value="setSeparatorToDatePickerDays(fechaInicio)"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lStartDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                  @input="modalInit = false"
+                  v-model="fechaInicio"
+                  :max="fechaFin"
+                  :allowed-dates="maxFechaIni"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
               >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="parseDate(fechaInicio)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lStartDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalInit = false"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    :allowed-dates="maxFechaIni"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Fecha fin -->
-            <v-col cols="6" md="4">
-              <v-menu
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :nudge-right="40"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Fecha fin -->
+          <v-col cols="6" md="4">
+            <v-menu
+                v-model="modalFin"
+                :close-on-content-click="false"
+                :nudge-right="40"
+                transition="scale-transition"
+                offset-y
+                min-width="auto"
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                    class="text-field-class"
+                    outlined
+                    :value="setSeparatorToDatePickerDays(fechaFin)"
+                    :rules="[rules.val.required]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lEndDate')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                  @input="modalFin = false"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
+                  :allowed-dates="minFechaFin"
+                  width="300"
+                  locale="es-ES"
+                  :first-day-of-week="1"
               >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="parseDate(fechaFin)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lEndDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalFin = false"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    :allowed-dates="minFechaFin"
-                    width="300"
-                    locale="es-ES"
-                    :first-day-of-week="1"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Campo de texto para buscar empleados -->
-            <v-col cols="12" md="4">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="empleadosIdsYNombres.join(', ')"
-                  :label="$t('lEmployees')"
-                  :disabled="false"
-                  type="text"
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="dialogEmpleadoSelector = true">
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado -->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="true"
-                  @cancel="dialogEmpleadoSelector = false"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              >
-              </empleado-selector>
-            </v-col>
-          </v-row>
-        </v-card-title>
-        <v-card-text>
-          <v-card class="ma-5" elevation="0">
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Campo de texto para buscar empleados -->
+          <v-col cols="12" md="4">
+            <v-text-field
+                class="text-field-class"
+                outlined
+                :value="empleadosIdsYNombres.join(', ')"
+                :label="$t('lEmployees')"
+                :disabled="false"
+                type="text"
+                readonly
+                append-icon="mdi-magnify"
+                @click="dialogEmpleadoSelector = true">
+            </v-text-field>
+            <!-- Dialog de seleccion de empleado -->
+            <empleado-selector
+                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                :empleadoSelected.sync="selectedEmpleados"
+                :singleSelection="true"
+                @cancel="dialogEmpleadoSelector = false"
+                @save="saveEmpleadoSelector"
+                class="elevation-2"
+            >
+            </empleado-selector>
+          </v-col>
+        </v-row>
+      </v-card>
+      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas my-5 px-0 pb-5">
             <v-card-title class="pb-0">
               {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
             </v-card-title>
@@ -130,7 +126,6 @@
                       :error="item.actividadNull" @change="item.actividadNull = false"
                   ></v-autocomplete>
                 </template>
-
                 <template v-slot:[`item.Horas`]="{ item }">
                   <v-text-field class="text-field-class" outlined
                       @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.Horas)"
@@ -139,7 +134,6 @@
                       value="0" align="center">
                   </v-text-field>
                 </template>
-
                 <template v-slot:[`item.actions`]="{ item }">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -159,7 +153,6 @@
                     <span>{{ $t("bDeleteRow") }}</span>
                   </v-tooltip>
                 </template>
-
                 <template v-slot:[`body.append`]="{ headers, items }">
                   <tr style="text-align: center">
                     <td v-for="(header, i) in headers" :key="i">
@@ -179,10 +172,7 @@
                 @cancel="dialogProyectoSelector = false"
                 @save="saveProyectoSelector"
                 class="elevation-2"/>
-          </v-card>
-        </v-card-text>
         <v-card-actions>
-          <v-spacer></v-spacer>
           <v-btn right color="primary" class="ml-4" @click="saveIALargoPlazo()"
           >{{ this.$t("bSave") }}
           </v-btn>
@@ -209,9 +199,12 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
+import createSeparator from "../../mixins/dateFormatting";
 
 export default {
   name: "largoPlazo",
+  mixins: [createSeparator],
+
 
   components: {
     empleadoSelector,
@@ -597,6 +590,7 @@ export default {
     isEnabled() {
       return this.rows.length > 1;
     },
+
   },
   mounted() {
     Date.prototype.GetDaysOfWeek = function() {

@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
+  <v-card class="mt-6 pt-2  mr-4 rounded-xl"  elevation="1" color="background3">
 
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
@@ -32,9 +32,10 @@
           </v-menu>
       </v-col>
     </v-row>
-    <v-row no-gutters justify="center" class="pl-10 pr-10 mt-0 pb-10">
+    <v-row no-gutters justify="center" class="px-6 mt-0 pb-5">
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" style="border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;">
           <v-row class="justify-center">
             <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
                          stroke-linecap="round" :gradient="['#026FC1']" class="px-6"></v-sparkline>
@@ -48,7 +49,7 @@
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
             <v-row class="ma-0 pa-0 group">
-              <v-col cols="12" sm="6" md="12" class="columnasIAs rounded-bl-lg pa-0" align="center">
+              <v-col cols="12" sm="6" md="6" class="columnasIAs border_right rounded-bl-lg pa-0" align="center">
                 <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y>
                   <template v-slot:activator="{ on:menu, attrs }">
                     <v-list-item v-bind="attrs" v-on={...menu}>
@@ -69,7 +70,7 @@
                       </v-list>
                 </v-menu>
               </v-col>
-              <v-col cols="12" sm="6" md="12" class=" py-0 px-0 rounded-br-lg columnasIAs" align="center">
+              <v-col cols="12" sm="6" md="6" class=" py-0 px-0 rounded-br-lg columnasIAs" align="center">
                 <v-list-item link :to="{ name: 'semanalIA' }">
                   <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor"> mdi-square</v-icon></v-list-item-icon>
                   <v-list-item-title>{{ $t("home.mySpace.IA.pending")}}</v-list-item-title>
@@ -82,7 +83,8 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" style="border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;">
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
@@ -99,13 +101,13 @@
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
           <v-row class="ma-0 pa-0 group">
-            <v-col cols="12" sm="6" md="12" class="pa-0 rounded-bl-lg columnasIAs" align="center">
+            <v-col cols="12" sm="6" md="6" class="pa-0 rounded-bl-lg columnasIAs border_right" align="center">
               <v-list-item link :href="conciliationMeasures" target="_blank">
                 <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                 <v-list-item-title>{{$t("documents.options.conciliationMeasures") }}</v-list-item-title>
               </v-list-item>
             </v-col>
-            <v-col cols="12" sm="6" md="12" class="pa-0 rounded-br-lg columnasIAs"  align="center">
+            <v-col cols="12" sm="6" md="6" class="pa-0 rounded-br-lg columnasIAs"  align="center">
               <v-list-item link :href="comunicacionInterna" target="_blank">
                 <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
                 <v-list-item-title>{{$t("documents.options.viewMore") }}</v-list-item-title>
@@ -116,7 +118,8 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" style="border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <div style="position: relative; left: 0; top: 0;">
@@ -132,13 +135,13 @@
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
           <v-row class="ma-0 pa-0 group">
-            <v-col cols="12" sm="6" md="12" class="py-0 px-0 rounded-bl-lg columnasIAs"  align="center">
+            <v-col cols="12" sm="6" md="6" class="py-0 px-0 rounded-bl-lg columnasIAs border_right"  align="center">
               <v-list-item link :href="calendar" target="_blank">
                 <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                 <v-list-item-title>{{ $t("documents.options.calendar")}}</v-list-item-title>
               </v-list-item>
             </v-col>
-            <v-col cols="12" sm="6" md="12" class=" px-0 rounded-br-lg columnasIAs py-0"  align="center">
+            <v-col cols="12" sm="6" md="6" class=" px-0 rounded-br-lg columnasIAs py-0"  align="center">
               <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
                 <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                 <v-list-item-title>{{ $t("home.mySpace.Holidays.request")}}</v-list-item-title>
@@ -149,7 +152,8 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="2">
+        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="0" style="border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">
@@ -164,7 +168,7 @@
           <v-spacer></v-spacer>
           <v-card-actions class="max-0 px-0 pb-0 justify-end">
             <v-row class="ma-0 pa-0 group">
-              <v-col cols="12" sm="6" md="12" class="py-0 px-0 rounded-bl-lg columnasIAs"  align="center">
+              <v-col cols="12" sm="6" md="6" class="py-0 px-0 rounded-bl-lg columnasIAs border_right"  align="center">
                 <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y>
                   <template v-slot:activator="{ on:menu, attrs }">
                     <v-list-item  v-bind="attrs" v-on={...menu}>
@@ -185,7 +189,7 @@
                       </v-list>
                 </v-menu>
               </v-col>
-              <v-col cols="12" sm="6" md="12" class=" pa-0 rounded-br-lg columnasIAs" align="center">
+              <v-col cols="12" sm="6" md="6" class=" pa-0 rounded-br-lg columnasIAs" align="center">
                 <v-list-item link :href="permisos" target="_blank">
                   <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                   <v-list-item-title>{{ $t("home.mySpace.Request.permissions")}}</v-list-item-title>
@@ -304,6 +308,12 @@ export default {
 <style lang="scss">
 .columnasIAs{
   background-color: rgba(2, 111, 193, 0.1);
-  border: solid 1px #C0BCBCBA !important;
+
 }
+@media(min-width: 600px){
+  .border_right{
+    border-right: solid 1px #C0BCBCBA !important;
+  }
+}
+
 </style>

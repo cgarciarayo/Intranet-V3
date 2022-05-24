@@ -1,13 +1,15 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <v-card class="ma-5" elevation="4" tile>
+    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 mx-3 py-5">
       <v-form ref="form">
+        <v-row>
+          <v-col>
+           <div class="my-5" v-if="this.pageTitle"><h2>{{ this.pageTitle }}</h2></div>
+        </v-col>
+        </v-row>
         <div class="mx-4 pt-4">
           <v-row>
-            <v-col cols="12" sm="6" md="4">
+            <v-col cols="12" sm="4">
               <v-menu
                 class="px-4 ma-4"
                 v-model="modalInit"
@@ -21,7 +23,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="parseDate(fechaInicio)"
+                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
                     append-icon="mdi-calendar-month"
                     :rules="[rules.required]"
                     :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -34,7 +36,7 @@
                   @input="modalInit = false"
                   v-model="fechaInicio"
                   :max="fechaFin"
-                  width="300"
+                  width="375"
                   locale="es-ES"
                   :first-day-of-week="1"
                   type="month"
@@ -43,7 +45,7 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-            <v-col cols="12" sm="6" md="4">
+            <v-col cols="12" sm="4">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -55,7 +57,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="parseDate(fechaFin)"
+                    :value="setSeparatorToDatePickerMonths(fechaFin)"
                     :rules="[rules.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -68,7 +70,7 @@
                   @input="modalFin = false"
                   v-model="fechaFin"
                   :min="fechaInicio"
-                  width="300"
+                  width="375"
                   locale="es-ES"
                   :first-day-of-week="1"
                   type="month"
@@ -77,7 +79,7 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-            <v-col cols="12" sm="6" md="4">
+            <v-col cols="12" sm="4">
               <v-checkbox
                 v-model="withActivity"
                 :label="$t('lWithActivity')"
@@ -86,12 +88,9 @@
               >
               </v-checkbox>
             </v-col>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
           </v-row>
           <v-row>
-            <v-col>
+            <v-col cols="12" md="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -103,7 +102,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col>
+            <v-col cols="12" md="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -115,7 +114,7 @@
               >
               </v-text-field>
             </v-col>
-            <v-col>
+            <v-col cols="12" md="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -126,7 +125,7 @@
                 :disabled="!activeFilters"
               ></v-text-field>
             </v-col>
-            <v-col>
+            <v-col cols="12" md="3">
               <v-text-field
                 outlined
                 class="text-field-class"
@@ -322,53 +321,53 @@
       </v-dialog>
 
       <v-card-actions>
-        <v-row class="text-right">
-          <v-col>
-            <v-btn
-              color="primary"
-              min-width="122.73"
-              type="reset"
-              class="px-3 ma-3"
-              right
-              @click="resetForm()"
-            >
-              {{ $t("bReset") }}
-            </v-btn>
-            <v-btn
-              color="primary"
-              class="px-3 ma-3"
-              right
-              @click="getProductivityReport()"
-            >
-              {{ $t("bConsult") }}
-            </v-btn>
-            <v-btn
-              color="primary"
-              right
-              class="px-3 ma-3"
-              :min-width="122.73"
-              @click="confirmExport()"
-            >
-              {{ $t("bExport") }}
-            </v-btn>
+        <v-row>
+          <v-col cols="auto" >
+              <v-btn
+                color="primary"
+                type="reset"             
+                @click="resetForm()"
+              >
+                {{ $t("bReset") }}
+              </v-btn>
+          </v-col>
+          <v-col cols="auto">
+              <v-btn
+                color="primary"           
+                @click="getProductivityReport()"
+              >
+                {{ $t("bConsult") }}
+              </v-btn>
+          </v-col>
+          <v-col cols="auto" >
+              <v-btn
+                color="primary" 
+                @click="confirmExport()"
+              >
+                {{ $t("bExport") }}
+              </v-btn>
           </v-col>
         </v-row>
       </v-card-actions>
 
-      <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
-      <div class="pa-5" v-if="this.productivityReports.length > 0">
+     
+     
+    </v-card>
+     <div v-if="this.productivityReports.length > 0">
         <v-card
+          
+          elevation="0" color="background3"
           v-for="(report, nReport) in productivityReports"
           :key="report.empleado.idCiaEmpleado"
-          class="ma-5"
+          class="rounded-xl mt-5 mx-3"
         >
-          <v-card-title class="pb-1">
+          <span xlass="card-consultas">
+            <h3 class="pl-3 pt-3">
             {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
-            {{ getSurnames(report.empleado) }}
-          </v-card-title>
-          <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
-          <v-card-subtitle>
-            <v-row class="text-right" style="width: 100%">
+            {{ getSurnames(report.empleado) }} </h3>
+          </span>
+          <v-card-subtitle class="pt-7">
+            <v-row >
               <v-col cols="auto" class="ml-4 text-right">
                 <span class="font-weight-bold">P</span> - {{ $t("lPending") }}
               </v-col>
@@ -390,13 +389,13 @@
               </v-col>
             </v-row>
           </v-card-subtitle>
-          <v-card-text>
-            <v-container
-              class="noMargin"
+          <v-card-text width="100" class="ma-0 pa-0">
+            <v-container fluid
+              class="ma-0 pa-0"
               :id="nReport.toString()"
               :ref="nReport.toString()"
             >
-              <v-simple-table>
+              <v-simple-table width="100" class="ma-0 pa-0">
                 <thead>
                   <tr>
                     <th rowspan="2">{{ $t("lEU") }}</th>
@@ -524,7 +523,6 @@
           </v-card-text>
         </v-card>
       </div>
-    </v-card>
   </div>
 </template>
 
@@ -540,8 +538,10 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
+  mixins:[dateFormatting],
   components: {
     proyectoSelector,
   },

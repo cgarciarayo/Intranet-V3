@@ -1,89 +1,16 @@
 
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if="this.pageTitle"><h2>{{ this.pageTitle }}</h2></div>
-    <div class="ma-5">
-      <v-card tile elevation="1" color="background2">
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field class="text-field-class mr-6" outlined v-model="search" append-icon="mdi-magnify"
-            :label="$t('lAlarmFilter')" single-line hide-details></v-text-field>
-          <v-checkbox class="mb-4" v-model="filterActive" hide-details :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
-          </v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-              <v-btn right hide-details color="primary" @click="openCloseDialog()">{{ $t("bAdd") }}</v-btn>
-        </v-card-title>
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table color="background2" :headers="headers" :items="elements" :search="search"
-                      :loading="this.elements.length === 0" :loading-text="$t('lLoading')" sort-by="nombre" :footer-props="footerProps">
-          <!-- Personalizacion columna tipo alarma-->
-          <template v-slot:[`item.tipoAlarma`]="{ item }">
-            <v-container>
-              {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
-            </v-container>
-          </template>
-          <!-- personalizacion de columna periodicidad-->
-          <template v-slot:[`item.periodicidad`]="{ item }">
-            <v-container>
-              {{ item.tipoAlarma ? item.periodicidad : 0 }}
-            </v-container>
-          </template>
-          <!-- personalizacion de columna tipo notificacion-->
-          <template v-slot:[`item.tipoNotificacion`]="{ item }">
-            <v-container>
-              {{item.tipoAlarma ? item.tipoNotificacion : $t("lNotificationTypeEmailSent") }}
-            </v-container>
-          </template>
-          <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
-          <template v-slot:[`item.estado`]="{ item }">
-            <v-row>
-              <v-col>
-                <span class="switch-estado">OFF</span>
-              </v-col>
-              <v-switch
-                :disabled="!!item.fechaBaja"
-                v-model="item.estado"
-                @change="changeEstado(item)"
-              >
-              </v-switch>
-              <v-col>
-                <span class="switch-estado">ON</span>
-              </v-col>
-            </v-row>
-          </template>
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon :color="item.fechaBaja ? 'secondary' : 'primary'" :disabled="!!item.fechaBaja"
-                  class="mr-2" v-bind="attrs"
-                  v-on="on" @click="editItem(item)">
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t("ttModify") }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja ? 'secondary' : 'error'" :disabled="!!item.fechaBaja" class="mr-2" v-bind="attrs" v-on="on" @click="deleteItem(item)">
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t("ttDeactivate") }}</span>
-            </v-tooltip>
-          </template>
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{ props.pageStart }}-{{ props.pageStop }} {{ $t("lFooterOf") }} {{ props.itemsLength }}
-          </template>
-        </v-data-table>
-        <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
-        :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
-        :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
-      </v-card>
-    </div>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :add-function="addItem"
+                          :flag-search="true">
+    </componente-cabecera>
+    <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
+                        :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
+                        :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -98,10 +25,14 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
-    formularioAlarmas
+    formularioAlarmas,
+    componenteTabla,
+    ComponenteCabecera
   },
   data() {
 
@@ -117,10 +48,6 @@ export default {
       plantillaEventEdit: "",
       elements: [],
       search: "",
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [5, 10, 20, {text: this.$t("lAll"), value: -1},],
-      },
       editedIndex: -1,
       editedAlarm: {
         idAlarma: -1,
@@ -145,17 +72,20 @@ export default {
       },
       headers: [
         {text: this.$t("lName"), value: "nombre", align: "start"},
-        {text: this.$t("lDescription"), value: "descripcion"},
+        {text: this.$t("lDescription"), value: "descripcion" , width: "15%"},
         {text: this.$t("lAlarmType"), value: "tipoAlarma"},
         {text: this.$t("lPeriodicity"), value: "periodicidad", width: "12%", align: "center"},
         {text: this.$t("lNotificationType"), value: "tipoNotificacion", width: "12%"},
         {text: this.$t("lState"), value: "estado", align: "center", width: "15%", sortable: false,},
-        {text: this.$t("lActions"), value: "actions", align: "right", sortable: false, filterable: false},
+        { value: "actions", align: "center", sortable: false, filterable: false},
       ],
       alarmSend:{}
     }
   },
   methods: {
+    addItem () {
+      this.openCloseDialog()
+    },
     openCloseDialog(){
       if(this.dialog === true){
         this.alarmSend= {}
@@ -204,30 +134,7 @@ export default {
         }
       });
     },
-    /**
-     * Metodo que cambia el estado de la alarma en la BBDD
-     */
-    changeEstado(item) {
-      //console.log('Estado alarma', item.estado)
-      alarmaService
-        .updateAlarma(item)
-        .then(() => {
-          this.getAlarms(this.filterActive);
-          gestionarAvisos(
-            "success",
-            this.$t("tOkAlert"),
-            this.$t("lEditAlert")
-          );
-        })
-        .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
-    },
+
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */

@@ -10,7 +10,7 @@
           <p class="pl-10 mx-5">{{ $t("home.OnlineLearning.subtitle")}}</p>
         </v-row>
 
-        <v-row class="pl-6 pr-6 pb-7 pt-6" >
+        <v-row class="px-6 pb-7 pt-6" >
           <v-col cols="12" md="6" lg="3" class="pt-sm-7">
             <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column"  elevation="1"  height="100%" color="background2">
               <v-row class="justify-center mt-n8">
@@ -24,7 +24,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TrainingCheck.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"
                        v-on:click= "goTo(linkToCheque)">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
@@ -46,7 +46,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "goTo(linkToFolder)">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
@@ -67,7 +67,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.OnlineCourses.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}">
                   {{ $t("home.OnlineLearning.OnlineCourses.btn") }}
                 </v-btn>
@@ -88,7 +88,7 @@
               <v-row class="text-center">
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.TechnologyNews.subtitle")}}</p>
               </v-row>
-              <v-row class="justify-center align-end pb-4 pt-2">
+              <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"  href="https://www.futurespace.es/blog-future-bites">
                   {{ $t("home.OnlineLearning.TechnologyNews.btn") }}
                 </v-btn>

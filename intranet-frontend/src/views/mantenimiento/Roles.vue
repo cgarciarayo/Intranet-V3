@@ -1,19 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="dialogAssignRoles = true">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :add-function="addItem"
+                          :flag-search="true">
+    </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
       <v-card tile>
@@ -113,7 +104,7 @@
 
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                       :search="search"></componente-tabla>
+                       :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -121,9 +112,12 @@
 import { rolesService } from '@/services/mantenimiento/roles.service'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -152,14 +146,14 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '40%' },
-        { text: this.$t('lRoles'), value: 'roles', align: 'start', sortable: false, filterable: false, width: '35%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left',  sortable: true, filterable: true, width: '40%' },
+        { text: this.$t('lRoles'), value: 'roles', align: 'left', sortable: false, filterable: false, width: '35%' },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '80%' },
       ]
     }
   },
@@ -167,6 +161,9 @@ export default {
     this.getRoles()
   },
   methods: {
+    addItem (){
+      this.dialogAssignRoles = true
+    },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)

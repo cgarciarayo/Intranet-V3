@@ -1,11 +1,10 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
-    <div class="ma-5">
-      <v-card tile elevation="4">
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+      <v-row class="pb-5">
+        <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl">
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
         <template>
           <v-tabs v-model="tabs" centered>
@@ -22,7 +21,7 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomHabitual" lazy-validation>
-              <v-card flat>
+              <v-card flat elevation="0" color="background3" class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row>
@@ -114,7 +113,7 @@
           <!-- FORMULARIO DOMICILIO PROVISIONAL -->
           <v-tab-item>
             <v-form ref="formDomProvisional" lazy-validation>
-              <v-card flat>
+              <v-card flat elevation="0" color="background3" class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row>
@@ -165,7 +164,7 @@
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="calendarIniDateFormated"
+                              :value="setSeparatorToDatePickerDays(editedProvisonal.fechaInicio)"
                               :rules="[rules.validations.required]"
                               append-icon="mdi-calendar-month"
                               :label="$t('lStartDate')"
@@ -177,6 +176,7 @@
                           <v-date-picker
                               @input="modalInit = false"
                               v-model="editedProvisonal.fechaInicio"
+
                               :max="editedProvisonal.fechaFin"
                               full-width
                               locale="es-ES"
@@ -200,7 +200,7 @@
                             <v-text-field
                                 outlined
                                 class="text-field-class"
-                                :value="calendarEndDateFormated"
+                                :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
                                 append-icon="mdi-calendar-month"
                                 :label="$t('lEndDate')"
                                 :disabled="!editedProvisonal.fechaInicio"
@@ -273,14 +273,12 @@
             </v-form>
           </v-tab-item>
         </v-tabs-items>
-
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn color="secondary" @click="cancelForm" >{{ $t('bCancel') }}</v-btn>
-          <v-btn color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
-        </v-card-actions>
       </v-card>
-    </div>
+      <v-card-actions>
+        <v-btn color="secondary" @click="cancelForm" >{{ $t('bCancel') }}</v-btn>
+        <v-btn color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
+      </v-card-actions>
+    </v-card>
   </div>
 </template>
 
@@ -289,11 +287,13 @@ import validations from "@/mixins/validations";
 import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos.js";
 import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const DOMICILIO_HABITUAL = 0
 const DOMICILIO_PROVISIONAL = 1
 
 export default {
+  mixins:[dateFormatting],
   data () {
     return {
       modalInit: false,
@@ -474,24 +474,12 @@ export default {
               })
         }
     },
-    parseDate (date) {
-      if (date == null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
-
 
   },
 
   computed: {
     pageTitle () {
       return this.$route.meta.title
-    },
-    calendarIniDateFormated(){
-      return this.parseDate(this.editedProvisonal.fechaInicio)
-    },
-    calendarEndDateFormated(){
-      return this.parseDate(this.editedProvisonal.fechaFin)
     },
   },
 
@@ -501,3 +489,12 @@ export default {
   }
 }
 </script>
+<style scoped>
+.cabeceraStyle{
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-bottom: 20px;
+  padding-top: 20px;
+  margin: 10px;
+}
+</style>

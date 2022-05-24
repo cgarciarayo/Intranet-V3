@@ -14,9 +14,9 @@
 export default {
   name: 'App',
 
-  data: () => {
+  // data: () => {
 
-  },
+  // },
 
   mounted() {
     const theme = localStorage.getItem("theme");

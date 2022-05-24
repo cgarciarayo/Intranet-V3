@@ -1,19 +1,10 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="userTextFilter" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="userTextFilter"
+                         :flag-search="true"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="80%">
       <v-form ref="form">
         <v-card tile>
@@ -225,7 +216,7 @@
         class="elevation-2"
     />
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :search="userTextFilter"></componente-tabla>
+                      :search="userTextFilter" v-if="elements.length !== 0"></componente-tabla>
 
   </div>
 </template>
@@ -239,6 +230,7 @@ import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 const originView = 'selectorEmpleadosByPuesto'
 
@@ -247,7 +239,8 @@ export default {
   name: 'clientes',
   components: {
     empleadoByPuestoSelector,
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
 
 
@@ -323,13 +316,13 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%'},
-        {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: false, filterable: false, width: '20%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lSector'),value: 'sector.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'left', sortable: false, filterable: false, width: '20%'},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       empleados: [],
       selectedEmpleado: [{}],

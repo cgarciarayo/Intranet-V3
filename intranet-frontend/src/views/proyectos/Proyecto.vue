@@ -5,6 +5,7 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+
     <div class="mt-5 ml-5">
       <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
     </div>
@@ -251,13 +252,14 @@
                           transition="scale-transition"
                           :nude-right="40"
                           offset-y
+                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaIniProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaInicio)"
                               :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -268,14 +270,17 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
+                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
+                              class="mt-4"
                               :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES"
                               @input="fechaInicioDialog = false"
                               width="350"
                           ></v-date-picker>
+                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
@@ -288,13 +293,14 @@
                           :nude-right="40"
                           transition="scale-transition"
                           offset-y
+                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaFinProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaFin)"
                               :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -305,13 +311,16 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
+                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaFin"
+                              class="mt-4"
                               locale="es-ES"
                               :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
                               @input="fechaFinDialog = false"
                               width="350"
                           ></v-date-picker>
+                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
@@ -324,13 +333,14 @@
                           :nude-right="40"
                           transition="scale-transition"
                           offset-y
+                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                               outlined
                               class="text-field-class"
-                              :value="fechaGarantiaProyectoFormatted"
+                              :value="setSeparatorToDatePickerDays(proyectoDTO.proyecto.fechaGarantia)"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
@@ -340,13 +350,16 @@
                               :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
+                        <v-row justify="center">
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               locale="es-ES"
+                              class="mt-4"
                               :min="proyectoDTO.proyecto.fechaFin"
                               @input="fechaGarantiaDialog = false"
                               width="350"
                           ></v-date-picker>
+                        </v-row>
                       </v-menu>
                     </v-col>
                   </v-row>
@@ -1103,10 +1116,12 @@ import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} f
 import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const originView = "Proyecto";
 export default {
   name: "Proyecto",
+  mixins:[dateFormatting],
   components: {
     EmpleadoSelector,
     rentabilidad,
@@ -1245,11 +1260,11 @@ export default {
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%'},
-        {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'center', filterable: true, width: '15%'},
-        {text: this.$t('lVersion'), value: 'numeroVersion', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lRevision'), value: 'numeroRevision', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lState'), value: 'nombre', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
+        {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '15%'},
+        {text: this.$t('lVersion'), value: 'numeroVersion', align: 'left', sortable: false, width: '15%'},
+        {text: this.$t('lRevision'), value: 'numeroRevision', align: 'left', sortable: false, width: '15%'},
+        {text: this.$t('lState'), value: 'nombre', align: 'left', sortable: false, width: '15%'},
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
@@ -1274,7 +1289,7 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
+        { value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       workTeamHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%'},
@@ -1283,6 +1298,7 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
         {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
@@ -1290,7 +1306,7 @@ export default {
       ordersHeaders: [
         {text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%'},
         {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '45%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -1355,6 +1371,7 @@ export default {
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
       this.proyectoDTO.proyecto.proyectoPadre.nombre = this.selectProyectoPadre.nombre
+      this.dialogProyectoSelector = false
     },
 
     getProjectInfo() {
@@ -1372,6 +1389,7 @@ export default {
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
           })
           .catch((error) => {
+            console.log(error)
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -1487,6 +1505,7 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      console.log(this.offersStatus)
     },
     getSonsProjects(){
       if(this.$route.params.id===undefined){
@@ -1495,6 +1514,7 @@ export default {
       }
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
+          //console.log(response.data)
           this.sonProject =  response.data
         })
         .catch((error) => {
@@ -1685,6 +1705,8 @@ export default {
           this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
           this.offerSelected.empleadoResponsableComercial.segundoApellido
       this.offerDialog = true
+      console.log(this.nombreEmpleado)
+      console.log(this.offerSelected)
     },
     saveOffer(numeroVersion, numeroRevision, idEstadoOferta) {
       this.offerSelected.numeroVersion = parseInt(numeroVersion)
@@ -1700,6 +1722,7 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
 
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
+                    console.log(this.offerSelected)
                     this.offerDialog = false;
                     this.getProjectInfo()
                     gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
@@ -1740,6 +1763,9 @@ export default {
             }
           })
 
+          console.log(this.offers[i])
+          this.offers.splice(i,1)
+          this.offers.push()
         }
       }
       this.proyectoDTO.ofertas=this.offers
@@ -1897,6 +1923,7 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
+
 
   },
   computed: {

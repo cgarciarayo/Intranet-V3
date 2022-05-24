@@ -1,22 +1,12 @@
 <template>
   <div>
-    <!-- Card con el filtro de búsqueda, el botón de alta, y checkbox -->
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="getAllTiposDesarrollo">
-        </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="getAllTiposDesarrollo"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
         <v-card tile>
@@ -54,7 +44,7 @@
     </v-dialog>
       <componente-tabla :elements="elements" :headers="headers" :search="search"
                         :call-edit="editItem"
-                        :call-delete="deleteItem"></componente-tabla>
+                        :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
     </div>
 </template>
 
@@ -63,10 +53,12 @@ import { tipoDesarrolloService } from '@/services/mantenimiento/tiposDesarrollo.
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
     componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -91,8 +83,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
       ],
       defaultPosition: {
         idTipoDesarrollo: -1,
@@ -143,11 +135,12 @@ export default {
     },
     saveItemConfirm () {
       if (this.validate()) {
-        this.addTipoDesarrollo()
+        this.addTipoDesarrollo(this.filterActive)
         this.close()
       }
     },
-    getAllTiposDesarrollo () {
+    getAllTiposDesarrollo (filterActive) {
+      this.filterActive=filterActive
       tipoDesarrolloService.getAllTiposDesarrollo(this.filterActive)
           .then((response) => {
             this.elements = response.data
@@ -160,7 +153,7 @@ export default {
     dischargeTipoDesarrollo () {
       tipoDesarrolloService.dischargeTipoDesarrollo(this.editedItem.idTipoDesarrollo)
           .then(() => {
-            this.getAllTiposDesarrollo()
+            this.getAllTiposDesarrollo(this.filterActive)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
@@ -168,11 +161,12 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    addTipoDesarrollo () {
+    addTipoDesarrollo (filterActive) {
+      this.filterActive=filterActive
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
             .then(() => {
-              this.getAllTiposDesarrollo()
+              this.getAllTiposDesarrollo(this.filterActive)
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
@@ -182,7 +176,7 @@ export default {
       } else {
         tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
             .then(() => {
-              this.getAllTiposDesarrollo()
+              this.getAllTiposDesarrollo(this.filterActive)
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
@@ -209,7 +203,7 @@ export default {
     }
   },
   mounted () {
-    this.getAllTiposDesarrollo()
+    this.getAllTiposDesarrollo(this.filterActive)
   }
 }
 </script>

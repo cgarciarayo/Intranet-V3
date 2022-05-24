@@ -92,8 +92,8 @@ export default {
       defaultUnidad: [],
       afterSelectionUnidad: [],
       headers: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'center', sortable: true, filterable: true },
-        { text: this.$t('lName'), value: 'nombre', align: 'center', sortable: true, filterable: true},
+        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'left', sortable: true, filterable: true },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
       ],
       optionsTable: {
         sortBy: ['idUnidadEjecucion'],

@@ -1,16 +1,13 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
-            <v-col cols="12" sm="8">
-              <v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
+        <v-row class="mt-7 ml-3 mr-3 ">
                 <!-- Fecha inicio -->
-                <v-col cols="12" sm="2">
+                <v-col cols="12" sm="6" lg="3">
                   <v-menu
                       class="px-4 ma-4"
                       v-model="modalInit"
@@ -24,7 +21,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="parseDate(fechaInicio)"
+                          :value="setSeparatorToDatePickerDays(fechaInicio)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month"
                           :label="$t('lStartDate')"
@@ -45,7 +42,7 @@
                   </v-menu>
                 </v-col>
                 <!-- Fecha fin -->
-                <v-col cols="12" sm="2" >
+                <v-col cols="12" sm="6" lg="3" >
                   <v-menu
                       v-model="modalFin"
                       :close-on-content-click="false"
@@ -57,7 +54,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="parseDate(fechaFin)"
+                          :value="setSeparatorToDatePickerDays(fechaFin)"
                           :rules="[rules.val.required]"
                           append-icon="mdi-calendar-month-outline"
                           :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
@@ -74,14 +71,11 @@
                         locale="es-ES"
                         :first-day-of-week="1"
                     >
-                      <v-spacer></v-spacer>
-                      <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                      <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                     </v-date-picker>
                   </v-menu>
                 </v-col>
                 <!-- Campo de texto para buscar empleados -->
-                <v-col cols="12" sm="3">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -105,7 +99,7 @@
                   </empleado-selector>
                 </v-col>
                 <!-- Campo de texto para buscar manager -->
-                <v-col cols="12" sm="3">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -127,10 +121,8 @@
                   >
                   </empleado-selector>
                 </v-col>
-              </v-row>
-              <v-row>
                 <!-- Campo de texto para buscar responsable técnico -->
-                <v-col cols="12" sm="5">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -153,7 +145,7 @@
                   </empleado-selector>
                 </v-col>
                 <!-- Campo de texto para buscar unidad de ejecución -->
-                <v-col cols="6" sm="5">
+                <v-col cols="12" sm="6" lg="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -174,26 +166,19 @@
                   >
                   </UnidadesEjecucionSelector>
                 </v-col>
-              </v-row>
-            </v-col>
-            <v-col cols="12" sm="4" align="right">
-
-              <!-- Botones de buscar y exportar-->
-              <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">
-                {{ $t("bSearch") }}
-              </v-btn>
+            </v-row> 
+             <!-- Botones de buscar y exportar-->
+            <v-row class=" px-5">
+              <v-btn class=" ma-3" @click="searchIAs" color="primary" :disabled="!fechaInicio || !fechaFin">{{ $t("bSearch") }}</v-btn>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn :disabled="!fechaInicio || !fechaFin"
-                      class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">
-                    {{ $t("bExport") }}
-                  </v-btn>
+                  <v-btn :disabled="!fechaInicio || !fechaFin" class="ma-3" @click="confirmExport" v-bind="attrs" v-on="on" color="primary">{{ $t("bExport") }}</v-btn>
                 </template>
                 <span>{{ $t("ttExcelExport") }}</span>
               </v-tooltip>
-            </v-col>
+            
           </v-row>
-        </v-card-title>
+        </v-card>
         <v-card-text>
           <v-card class="ma-5 card-consultas" tile elevation="4"
                   v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
@@ -253,8 +238,9 @@
             </v-card-text>
           </v-card>
         </v-card-text>
-      </v-card>
+     
     </v-form>
+    
   </div>
 </template>
 
@@ -270,9 +256,11 @@ import {
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
 import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "ConsultaAdmin",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,

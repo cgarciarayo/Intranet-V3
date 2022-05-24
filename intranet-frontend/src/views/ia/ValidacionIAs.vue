@@ -1,19 +1,12 @@
 <template>
   <div>
 
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
-    />
-
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 mb-5 pb-3 card-formValidacionIA" tile elevation="4">
-        <v-card-title>
-          <v-row>
+      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+            <h2>{{ this.pageTitle }}</h2>
+          </v-row>
+          <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
             <v-col
                 cols="6"
@@ -29,7 +22,7 @@
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
 
-                      :value="fechaInicioFormatted"
+                      :value="setSeparatorToDatePickerDays(fechaInicio)"
                       :label="$t('tImputationDate')"
                       append-icon="mdi-calendar"
                       class="text-field-class"
@@ -61,6 +54,10 @@
               </label>
             </v-col>
           </v-row>
+
+        <v-row class="mt-7 ml-3 mr-3 ">
+          <div >
+            <h2>{{ $t('lValidatorProject') }}</h2>
 
         </v-card-title>
 
@@ -314,10 +311,12 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacionConTextArea,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 
 export default{
   name: "ValidacionIAs",
+  mixins:[dateFormatting],
   components: {
     LoadSpinner
   },
@@ -388,6 +387,8 @@ export default{
           text: this.$t('lCode'),
           value: 'idCiaEmpleado',
           align: 'center',
+          value: 'item.idCiaEmpleado',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '15%'
@@ -396,12 +397,16 @@ export default{
           text: this.$t('lName'),
           value: 'nombre',
           align: 'start',
+          value: 'item.nombre',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '15%'
         },
         {
           text: this.$t('lSurname'),
+          value: 'item.primerApellido',
+          align: 'left',
           value: 'primerApellido',
           align: 'start',
           sortable: true,
@@ -409,6 +414,9 @@ export default{
           width: '15%'
         },
         {
+          text: this.$t('lActivity'),
+          value: 'item.nombre',
+          align: 'left',
           text: this.$t('lSecondSurname'),
           value: 'segundoApellido',
           align: 'start',
@@ -428,15 +436,15 @@ export default{
 
       imputacionHeaders: [
         { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
-        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'center' },
-        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'center' },
-        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'center' },
-        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'center' },
-        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'center' },
-        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'center' },
-        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
-        { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' },
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' },
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' },
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' },
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left' },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left' },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' },
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' },
+        { text: '', value: 'actions', sortable: false, width: '6%', align: 'right' }
       ],
     }
   },
@@ -512,6 +520,7 @@ export default{
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
+      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -600,6 +609,7 @@ export default{
     },
     validateIA(ia, estado, comentario){
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
+        console.log("Imputación validada")
         this.getIAs()
         gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
       }).catch((error) => {
@@ -632,11 +642,6 @@ export default{
       let imputacionProyecto = Object(imputacion).imputacionProyecto
       let imputacionPeriodo = Object(imputacionProyecto).periodoImputacion
       return id + " - " + imputacionPeriodo.nombre + " " + imputacionPeriodo.primerApellido
-    },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
     },
 
 
@@ -687,9 +692,6 @@ export default{
     pageTitle () {
       return this.$route.meta.title;
     },
-    fechaInicioFormatted(){
-      return this.parseDate(this.fechaInicio)
-    }
   },
   mounted() {
     this.dateSelection(new Date())

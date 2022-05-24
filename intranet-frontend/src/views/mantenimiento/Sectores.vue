@@ -1,21 +1,12 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
-        </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
         <v-card tile>
@@ -50,7 +41,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
     </div>
 </template>
 
@@ -59,9 +50,12 @@ import { sectoresService } from '@/services/mantenimiento/sectores.service'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -86,8 +80,8 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '70%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '70%' },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
       ],
       defaultSector: {
         nombre: '',
@@ -195,8 +189,9 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox () {
-      this.getSector()
+    toggleFilterCheckbox (filterActive) {
+      this.filterActive=filterActive
+      this.getSector(this.filterActive)
     },
   },
   computed: {
@@ -208,7 +203,7 @@ export default {
     }
   },
   mounted () {
-    this.getSector()
+    this.getSector(this.filterActive)
   }
 }
 </script>

@@ -5,12 +5,12 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-row>
+    <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
+        <v-row class="mt-7 ml-3 mr-3 ">
           <!-- Fecha inicio -->
           <v-col cols="6" md="2">
             <v-menu
@@ -26,7 +26,7 @@
                 <v-text-field
                   outlined
                   class="text-field-class"
-                  :value="parseDate(fechaInicio)"
+                  :value="setSeparatorToDatePickerDays(fechaInicio)"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month"
                   :label="$t('lStartDate')"
@@ -61,7 +61,7 @@
                 <v-text-field
                   outlined
                   class="text-field-class"
-                  :value="parseDate(fechaFin)"
+                  :value="setSeparatorToDatePickerDays(fechaFin)"
                   :rules="[rules.val.required]"
                   append-icon="mdi-calendar-month-outline"
                   :label="$t('lEndDate')"
@@ -172,42 +172,17 @@
             </UnidadesEjecucionSelector>
           </v-col>
 
-
-
-
         </v-row>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <!-- Botones de buscar y exportar -->
-          <div>
-
-            <v-btn
-                class=" ma-3"
-                right
-                @click="searchIAs"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-            >
-
+        <!-- botones de BUSCAR y EXPORTAR -->
+        <v-row class=" px-5">
+            <v-btn class=" ma-3" right @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    class=" ma-3"
-                    right
-                    :loading="dialogLoadSpinner"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
-                >
+                <v-btn class=" ma-3" right :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
               </template>
               <span>{{ $t("ttExcelExport") }}</span>
             </v-tooltip>
-          </div>
-        </v-card-actions>
+        </v-row>
       </v-card>
     </v-form>
     <v-card
@@ -355,9 +330,11 @@ import {
   gestionarAvisos,
   mostrarSolicitudConfirmarOperacion,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "consultaManager",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,

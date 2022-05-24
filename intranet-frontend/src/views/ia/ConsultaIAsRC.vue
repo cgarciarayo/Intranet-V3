@@ -5,15 +5,13 @@
       :message.sync="message"
       :progressColor.sync="progressColor"
     />
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
-          <v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
+        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+          <h2>{{ this.pageTitle }}</h2>
+        </v-row>
+        <v-row class="mt-7 ml-3 mr-3 ">
             <!-- Fecha inicio -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-menu
                 v-model="modalInit"
                 :close-on-content-click="false"
@@ -26,7 +24,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="fechaInicioFormatted"
+                    :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month"
                     :label="$t('lStartDate')"
@@ -48,7 +46,7 @@
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-menu
                 v-model="modalFin"
                 :close-on-content-click="false"
@@ -61,7 +59,7 @@
                   <v-text-field
                     class="text-field-class"
                     outlined
-                    :value="fechaFinFormatted"
+                    :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]"
                     append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')"
@@ -84,7 +82,7 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col cols="6" md="3">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined
@@ -116,7 +114,7 @@
               </empleado-selector>
             </v-col>
             <!-- Campo de texto para buscar proyecto -->
-            <v-col cols="6" md="3">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined
@@ -145,7 +143,7 @@
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="6" md="2">
+            <v-col cols="12" sm="6" lg="3">
               <v-text-field
                 class="text-field-class"
                 outlined
@@ -177,43 +175,18 @@
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-
-        </v-card-title>
-
-        <!-- Botones de buscar y exportar -->
-        <div>
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn
-                class="ma-3"
-                right
-                @click="searchIAs"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{ $t("bSearch") }}</v-btn
-            >
+          <!-- Botones de buscar y exportar -->
+          <v-row class=" px-5">
+            <v-btn @click="searchIAs" class=" ma-3" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
 
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    class=" ma-3"
-                    right
-                    :loading="dialogLoadSpinner"
-                    @click="confirmExport"
-                    v-bind="attrs"
-                    v-on="on"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                >{{ $t("bExport") }}</v-btn
-                >
+                <v-btn class= "ma-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
               </template>
-              <span>{{ $t("ttExcelExport") }}</span>
-            </v-tooltip></v-card-actions>
-
-        </div>
+              <span>{{$t('ttExcelExport')}}</span>
+            </v-tooltip>
+          </v-row> 
       </v-card>
-    </v-form>
-
     <v-card
       class="ma-5 card-consultas class-tables"
       style="padding-bottom: 12px !important;"
@@ -265,6 +238,7 @@
         <v-data-table
           v-if="dateSelected"
           :headers="headersFinal"
+          :disable-sort="false"
           :items="value"
            class="fluid-table"
           :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
@@ -401,9 +375,10 @@
 
 
     <v-container fluid>
-      <v-data-table
-
+<!--       <v-data-table
+          v-if="dateSelected"
           :headers="headers"
+          :disable-sort="false"
           :items="itemsTable"
           :expanded="expanded"
           item-key="empleados"
@@ -429,19 +404,15 @@
                   :class="[estadoImputaciones[i.state], isDark? {row_dark} : {row_light}]">{{i.horas}}</td>
             </v-simple-table>
 
-
-
-
-
-
           </td>
 
         </template>
 
-      </v-data-table>
+      </v-data-table> -->
+      <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs>
     </v-container>
     </v-card>
-
+<!--     <ComponenteTablaConsultaIAs :headers="headersFinal" :itemsTable="item"></ComponenteTablaConsultaIAs> -->
   </div>
 </template>
 <script>
@@ -449,6 +420,8 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs"
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
@@ -457,23 +430,27 @@ import {
   mostrarSolicitudConfirmarOperacion,
   gestionarAvisos,
 } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
-  name: "ConsultaRT",
+  name: "ConsultaRC",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
     proyectoSelector,
     UnidadesEjecucionSelector,
     LoadSpinner,
+/*     ComponenteTablaConsultaIAs, */
+    ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
     return {
 
       headers: [
         {
-          text: 'Codigo proyecto',
-          align: 'start',
+          text: 'Código',
+          align: 'left',
           sortable: false,
           value: 'idProyecto',
         },
@@ -630,7 +607,7 @@ export default {
     },
 
     searchIAs() {
-      if (this.$refs.form.validate()) {
+      
         this.loading = true;
         this.message = this.$t("lPerformingSearch");
         imputacionesActividadService
@@ -657,7 +634,7 @@ export default {
             }
             this.loading = false;
           });
-      }
+      
     },
 
     horasTotales() {
@@ -703,7 +680,7 @@ export default {
     },
 
     exportConsulta() {
-      if (this.$refs.form.validate()) {
+      
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
         imputacionesActividadService
@@ -737,7 +714,7 @@ export default {
             );
             this.dialogLoadSpinner = false;
           });
-      }
+      
     },
     createObject(data){
 
@@ -815,7 +792,7 @@ export default {
 
 
     },
-    objectoDeplegable(array){
+/*     objectoDeplegable(array){
 
       let listDesplegable = []
 
@@ -853,29 +830,18 @@ export default {
       console.log(listDesplegable)
       return listDesplegable
 
-    },
+    }, */
     onExpand({ item, value }) {
       console.log(item, value);
     },
     clicked (value) {
       this.expanded.push(value)
     },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
   },
 
   computed: {
     pageTitle() {
       return this.$route.meta.title;
-    },
-    fechaInicioFormatted(){
-      return this.parseDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.parseDate(this.fechaFin)
     },
     isDark(){
       return this.$vuetify.theme.dark;
