@@ -41,18 +41,18 @@
           <v-col cols="12" md="3" class="my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3">Madrid</h4>
+              <h4 class="px-3 mt-1">Madrid</h4>
             </v-row>
             <v-row class="mt-5">
               <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
             </v-row>
-            <v-row class="my-0">
+            <v-row >
               <p class="address">San Sebastián de los Reyes - Madrid.</p>
             </v-row>
-            <v-row class="my-0">
+            <v-row >
               <p class="address">28703</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-2">
+            <v-row cols="12" sm="5" >
               <p class="address">+34 91 658 66 09</p>
             </v-row>
           </v-col>
@@ -61,15 +61,15 @@
           <v-col cols="12" md="5" class=" my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3">Cuenca</h4>
+              <h4 class="px-3 mt-1">Cuenca</h4>
             </v-row>
             <v-row cols="12" sm="5" class="mt-5">
               <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-0">
+            <v-row cols="12" sm="5">
               <p class="address">Cuenca.</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-0">
+            <v-row cols="12" sm="5">
               <p class="address">16004</p>
             </v-row>
             <v-row cols="12" sm="5" class="my-2">
