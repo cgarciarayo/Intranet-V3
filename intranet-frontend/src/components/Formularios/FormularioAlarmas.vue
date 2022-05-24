@@ -414,6 +414,7 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then(() => {
+              this.openCloseDialog()
               gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"))
             })
             .catch((error) => {
