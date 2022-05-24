@@ -324,16 +324,16 @@ export default {
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
-        {value: 'actions', align: 'center', sortable: false, filterable: false, width:'350px'},
-        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width:'350px'},
+        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
       ],
 
       headersSolape: [
         { text: this.$t('lCodeRequest'), value: 'idSolicitudVacaciones',align: 'left'},
         { text: this.$t('lEmployee'), value:'empleado', align: 'left'},
-        { text: this.$t('lState'), value:'estadoVacaciones', align: 'center'},
+        { text: this.$t('lState'), value:'estadoVacaciones', align: 'left'},
         { text: this.$t('tProjects'), value: 'idProyectos', align: 'left'},
-        { text: this.$t('lPeriods'), value: 'data-table-expand',align: 'center', sortable: false, filterable: false },
+        { text: this.$t('lPeriods'), value: 'data-table-expand',align: 'left', sortable: false, filterable: false },
       ],
       estadosVacaciones:{
         pendientePL:{

@@ -377,7 +377,7 @@ const currentYear = new Date().getFullYear();
         horasTotal: [],
         userLoggedInRoles: [],
         element: [],
-        headers: [{value: 'name', sortable: false, align: 'center'}],
+        headers: [{value: 'name', sortable: false, align: 'left'}],
         items:[],
         fechas:[],
         puestos: [],

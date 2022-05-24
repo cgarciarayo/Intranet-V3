@@ -82,7 +82,7 @@ export default {
       },
       headers: [
         { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%' },
-        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProbVentas: {
         idProbabilidadesVentas: -1,

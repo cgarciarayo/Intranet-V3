@@ -252,7 +252,7 @@ export default {
         { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: true, filterable: true, width: '11%' },
         { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
@@ -264,7 +264,7 @@ export default {
         { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       // Listas de proyectos

@@ -125,7 +125,7 @@ export default {
         {text: this.$t('lDescription'), value: 'descripcion', align: 'left', width: '40%'},
         {text: this.$t('lKey'), value: 'clave', align: 'left', filterable: true, width: '30%'},
         {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%'},
-        //{, value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%'}
+        //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
         idValores: -1,

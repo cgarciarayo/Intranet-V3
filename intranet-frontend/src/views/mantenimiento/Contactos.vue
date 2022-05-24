@@ -262,7 +262,7 @@ export default {
         { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '45%' },
-        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
         idContacto:-1,

@@ -198,11 +198,11 @@ export default{
         { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' },
         { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' },
         { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' },
-        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'center' },
-        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'center' },
-        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
-        { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left' },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left' },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' },
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' },
+        { text: '', value: 'actions', sortable: false, width: '6%', align: 'right' }
       ],
     }
   },

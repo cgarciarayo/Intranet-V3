@@ -208,10 +208,10 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 3, align: 'center'},
-        {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 1, align: 'center'},
-        {text: this.$t('lState'), value: 'key.estado', width: 4, align: 'center'},
-        {text: this.$t('lActivityAllocation'), value: 'value', width: 4, align: 'center'},
+        {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 3, align: 'left'},
+        {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 1, align: 'left'},
+        {text: this.$t('lState'), value: 'key.estado', width: 4, align: 'left'},
+        {text: this.$t('lActivityAllocation'), value: 'value', width: 4, align: 'left'},
       ],
 
       // Properties for the footer of the data table

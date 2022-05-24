@@ -121,11 +121,11 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'center', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'center', sortable: true, filterable: true, width: 'auto' }
+        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto' }
       ],
     }
   },

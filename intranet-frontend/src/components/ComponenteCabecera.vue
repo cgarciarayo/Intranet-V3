@@ -500,7 +500,7 @@ export default {
       searchVariableByCode:'',
       proyectosPadreSelectedFilter:'',
       headers: [
-        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'},
+        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, width: '5%'},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
         {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
@@ -508,10 +508,10 @@ export default {
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '10%'},
         {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%'},
-        {text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%'},
-        {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
-        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'left', sortable: false, filterable: false, width: '5%'},
+        {text: this.$t('lOffer'), value: 'tieneOferta', align: 'left', sortable: false, filterable: false, width: '5%'},
+        {text: this.$t('lOrder'), value: 'tienePedido', align: 'left', sortable: false, filterable: false, width: '5%'},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       //Filtra por proyectos
       dialogProyectoSelector: false,

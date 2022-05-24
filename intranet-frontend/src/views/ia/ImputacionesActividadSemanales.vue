@@ -579,8 +579,8 @@ export default {
         { text: 'V', value: 'V', sortable: false, width: '%', align: 'center' },
         { text: 'S', value: 'S', sortable: false, width: '%', align: 'center' },
         { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'center' },
-        { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' },
+        { text: '', value: 'actions', sortable: false, width: '6%', align: 'right' }
       ],
       rows: [],
       rowsBeginning: [],

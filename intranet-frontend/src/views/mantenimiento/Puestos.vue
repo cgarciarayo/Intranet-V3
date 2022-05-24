@@ -99,7 +99,7 @@ export default {
         { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '30%' },
         { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '30%', type: 'checkbox'},
-        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '20%' }
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {
         costeHora: null,

@@ -1166,11 +1166,11 @@ export default {
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%'},
-        {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'center', filterable: true, width: '15%'},
+        {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '15%'},
         {text: this.$t('lVersion'), value: 'numeroVersion', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lRevision'), value: 'numeroRevision', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lState'), value: 'nombre', align: 'left', sortable: false, width: '15%'},
-        {value: 'actions', align: 'center', sortable: false, width: '10%'}
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
@@ -1195,7 +1195,7 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        { value: 'actions', align: 'center', sortable: false, width: '10%'}
+        { value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       workTeamHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%'},
@@ -1204,12 +1204,12 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
-        {value: 'actions', align: 'center', sortable: false, width: '10%'}
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       ordersHeaders: [
         {text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%'},
         {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '45%'},
-        {value: 'actions', align: 'center', sortable: false, width: '10%'}
+        {value: 'actions', align: 'right', sortable: false, width: '10%'}
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

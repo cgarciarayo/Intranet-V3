@@ -84,7 +84,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '70%' },
-        { value: 'actions', align: 'center', filterable: false, width: '30%' }
+        { value: 'actions', align: 'right', filterable: false, width: '30%' }
       ],
       defaultTypeClient: {
         idTipoCliente: -1,

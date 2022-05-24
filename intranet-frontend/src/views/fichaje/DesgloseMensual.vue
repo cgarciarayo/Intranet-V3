@@ -250,7 +250,7 @@ export default {
           text: x.key,
           value: x.key,
           width: '145',
-          align: 'center',
+          align: 'left',
         }
         header.push(o)
       })

@@ -378,7 +378,7 @@ export default {
         { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '25%'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
         { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', sortable: false, width: '20%' },
-        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
         { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
 
       ],
