@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-card elevation="0" class="rounded-xl mt-5 mr-3 px-3" tile color="background3">
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -33,7 +33,7 @@
         </v-col>
       </v-row>-->
       <v-row class="d-flex flex-row justify-space-between">
-        <v-row class="ml-3">
+        <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">Filas por página</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
@@ -45,7 +45,8 @@
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                    :loading="this.elements.length === 0" class="elevation-0"
+                    :loading="this.elements.length === 0" class="elevation-0 table mt-3 mb-3"
+                    :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <template v-slot:[`item.idCiaDirector`]="{ item }">
@@ -53,6 +54,7 @@
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
           </template>
         </template>
+
         <template v-slot:[`item.idCiaPM`]="{ item }">
           <template v-if="item.empleadoPM">
             {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
@@ -108,6 +110,7 @@
             </v-col>
             <v-switch
                 :disabled="!!item.fechaBaja"
+                inset
                 v-model="item.estado"
                 @change="changeEstado(item)"
             >
@@ -216,7 +219,7 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5">
+    <v-card color="background1" elevation="0" class="px-5 pt-3">
       <v-row class="d-flex flex-row justify-space-between">
           <v-row class="ml-3">
             <v-subheader class="pr-0">Filas por página</v-subheader>
@@ -348,6 +351,11 @@ export default {
             );
           });
     },
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
   }
 }
 </script>

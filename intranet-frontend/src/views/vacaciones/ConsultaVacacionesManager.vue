@@ -481,14 +481,14 @@ export default {
         text: this.$t('hCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
       }
       header.push(p)
       let q = {
         text: this.$t('hFullName'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(q)
@@ -496,7 +496,7 @@ export default {
         text: this.$t('hManager'),
         value: 'manager',
         width: '220',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(r)
@@ -504,7 +504,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(s)

@@ -374,7 +374,7 @@ export default {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
       }
       header.push(p)
       let q = {
@@ -397,7 +397,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(s)

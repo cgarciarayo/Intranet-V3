@@ -162,7 +162,7 @@ export default{
         {
           text: this.$t('lCode'),
           value: 'item.idCiaEmpleado',
-          align: 'center',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '5%'
@@ -170,7 +170,7 @@ export default{
         {
           text: this.$t('lName'),
           value: 'item.nombre',
-          align: 'start',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '15%'
@@ -178,7 +178,7 @@ export default{
         {
           text: this.$t('lSurname'),
           value: 'item.primerApellido',
-          align: 'start',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '15%'
@@ -186,7 +186,7 @@ export default{
         {
           text: this.$t('lActivity'),
           value: 'item.nombre',
-          align: 'start',
+          align: 'left',
           sortable: true,
           filterable: true,
           width: '15%'
@@ -194,10 +194,10 @@ export default{
       ],
       imputacionHeaders: [
         { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
-        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'center' },
-        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'center' },
-        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'center' },
-        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'center' },
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' },
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' },
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' },
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' },
         { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'center' },
         { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'center' },
         { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'center' },

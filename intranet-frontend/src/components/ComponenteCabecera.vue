@@ -385,9 +385,13 @@
           <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
+      </v-row>
+      <v-row>
         <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
+        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3">{{ $t('bAddTemporaryCard') }}</v-btn>
+        <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
       </v-row>
     </v-card>
     <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
@@ -442,6 +446,8 @@ export default {
     pageTitle:{type: String, required: true},
     search:{type: String},
     filterActiveFunction:{type: Function},
+    addTarjInvFunction:{type: Function},
+    addTarjEmpFunction:{type: Function},
     addFunction:{type: Function},
     searchFunction:{type:Function},
     exportFunction:{type:Function},
@@ -493,13 +499,13 @@ export default {
       proyectosPadreSelectedFilter:'',
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'start', sortable: false, filterable: true, width: '10%'},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '10%'},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
@@ -555,6 +561,12 @@ export default {
       this.getResponsablesTecnicos()
       this.getClientes()
     },
+    addTarjEmp(){
+      this.addTarjEmpFunction()
+    },
+    addTarjInv(){
+      this.addTarjInvFunction()
+    },
     addItem(){
       this.addFunction()
     },
@@ -567,17 +579,20 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
+        //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
-
+        //Rentabilidad Admin
       }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
 
-      this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-      
-      }  else if (this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject &&this.flagRT && this.flagRC && this.flagCliente && this.flagUE){ //Consulta rentabilidad
-            this.searchFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedProyectoId, this.rtsSelectedIds, this.rcsSelectedIds,this.clientesSelectedFilter,this.unidadesEjecucionSelectedIds)
-      
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
+
+      } //Rentabilidad RT y RC
+      else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagCliente){
+
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
+
       }
       else{
         this.searchFunction()
