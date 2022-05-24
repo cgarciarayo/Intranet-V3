@@ -120,7 +120,7 @@ const messages = {
   lEmailTemplate: 'Plantilla del E-mail',
   lEmployees: 'Empleados',
   lEmployee: 'Empleado',
-  lGuests: 'Inivitados',
+  lGuests: 'Invitados',
   lEmployeeCompleteName: 'Nombre Completo Empleado',
   lEmployeesForManagerFilter: 'Filtrar por nombre o código de Mánager',
   lEmployeeJoiningDate: 'Fecha de Alta',
