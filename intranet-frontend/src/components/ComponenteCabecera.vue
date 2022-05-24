@@ -390,6 +390,8 @@
         <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
+        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3">{{ $t('bAddTemporaryCard') }}</v-btn>
+        <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
       </v-row>
     </v-card>
     <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
@@ -444,6 +446,8 @@ export default {
     pageTitle:{type: String, required: true},
     search:{type: String},
     filterActiveFunction:{type: Function},
+    addTarjInvFunction:{type: Function},
+    addTarjEmpFunction:{type: Function},
     addFunction:{type: Function},
     searchFunction:{type:Function},
     exportFunction:{type:Function},
@@ -470,7 +474,9 @@ export default {
     flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     estados:{type:Object},
-    list:{type:Object}
+    list:{type:Object},
+    //VISTAS
+    viewRentDirectorYAdmin: {type: Boolean}
   },
   data(){
     return{
@@ -557,6 +563,12 @@ export default {
       this.getResponsablesTecnicos()
       this.getClientes()
     },
+    addTarjEmp(){
+      this.addTarjEmpFunction()
+    },
+    addTarjInv(){
+      this.addTarjInvFunction()
+    },
     addItem(){
       this.addFunction()
     },
@@ -569,17 +581,25 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
+
+        }else if(this.viewRentDirectorYAdmin){
+
+          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
+
+        //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
-
+        //Rentabilidad Admin
       }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
 
-      this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-      
-      }  else if (this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject &&this.flagRT && this.flagRC && this.flagCliente && this.flagUE){ //Consulta rentabilidad
-            this.searchFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedProyectoId, this.rtsSelectedIds, this.rcsSelectedIds,this.clientesSelectedFilter,this.unidadesEjecucionSelectedIds)
-      
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
+
+      } //Rentabilidad RT y RC
+      else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagCliente){
+
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
+
       }
       else{
         this.searchFunction()

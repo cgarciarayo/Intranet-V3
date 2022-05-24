@@ -1,5 +1,5 @@
 <template>
-  <v-card elevation="0" tile color="background2" class="rounded-xl mr-4" height="290px"  v-show="show">
+  <v-card elevation="1" tile color="background2" class="rounded-xl mr-4" height="290px"  v-show="show">
     <v-img :src="require('../../../assets/Banner-Corporate.png')" height="290px">
       <v-row justify="center">
         <v-col cols="auto">

@@ -21,7 +21,7 @@
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <Footer id="ftr" class="ma-0 pa-0"></Footer>
+        <Footer id="ftr" class="ma-0 pa-0 ml-n5"></Footer>
       </main>
     </v-container>
     <v-btn
@@ -130,10 +130,11 @@ export default {
 }
 
 #ftr {
-  width: 100%;
+  width: 102%;
   position: relative;
   bottom: 0;
   left: 0;
+  padding-top: 20px !important;
 }
 
 </style>

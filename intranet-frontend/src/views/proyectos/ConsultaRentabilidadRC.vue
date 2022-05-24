@@ -2,145 +2,17 @@
   <div>
     <div>
       <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
-          <v-row class="mt-5 ml-5">         
-              <h2>{{ this.pageTitle }}</h2>      
-          </v-row> 
-        <v-row class="mt-7 ml-3 mr-3">
-          <!-- Poner fecha de inicio -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  locale="es-ES"
-                  width="375"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha final -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="setSeparatorToDatePickerMonths(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  type="month"
-                  locale="es-ES"
-                  width="375"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="search"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
-            >
-            </v-text-field>
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
-            />
-          </v-col>
-          <!-- Text-field para buscar Cliente -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedClienteId"
-                :label="$t('lClient')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogClienteSelector = true"
-                @click:clear="selectedCliente=[], selectedClienteId=[]"
-            >
-            </v-text-field>
-            <ClientesSelectorWithFrontPagination
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                :clientesList.sync="clientes"
-                :singleSelect="false"
-                @cancel="dialogClienteSelector = false"
-                @save="saveClienteSelector"
-            />
-          </v-col>
-        </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-row class=" ml-3 mr-3">     
-              <v-btn
-                  color="primary"
-                  class="btns-fichajes ma-3"
-                  @click="getRentabilidadProyectos"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bSearch') }}
-              </v-btn>
-              <v-btn
-                  color="primary"
-                  class="ma-3 btns-fichajes"
-                  :loading="loadingExcel"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bExport') }}
-              </v-btn>
-          </v-row>
-        
+        <componente-cabecera
+                            :pageTitle="this.pageTitle"
+                            :flagInitialMonth="true"
+                            :flagFinalMonth="true"
+                            :flagSelectorProject="true"
+                            :flagCliente="true"
+                            :searchFunction="getRentabilidadProyectos"
+                >
+
+        </componente-cabecera>
+
       </v-card>
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
       <v-card class=" rounded-xl mt-10" tile elevation="4" v-if="showProyectosRentabilidad">
@@ -295,11 +167,10 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import proyectoSelector from "@/components/ProyectoSelector"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import {clientesService} from "@/services/mantenimiento/clientes.service";
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
 
@@ -307,8 +178,7 @@ export default {
   mixins:[dateFormatting],
 
   components: {
-    proyectoSelector,
-    ClientesSelectorWithFrontPagination,
+    ComponenteCabecera,
   },
   data() {
     return {
@@ -317,14 +187,7 @@ export default {
         val: validations
       },
 
-      // Initial and final Month
-      fechaInicio: '',
-      fechaFin: '',
-      // Validation variable
-      validFechas: false,
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
+
       //id employee RC
       idCiaEmpleado: null,
       // Listas de proyectos
@@ -352,26 +215,12 @@ export default {
         {estado: this.$t('lMedium'), significado: this.$t('lMediumRent')},
         {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
-      //Dialogs
-      dialogInfoLeyendaEstado: false,
-      dialogProyectoSelector: false,
-      dialogClienteSelector: false,
 
-      //Selected Data in the dialogs
-      selectedProyecto: null,
-      selectedCliente: null,
-
-      //Selected data in form
-      selectedProyectoId: [],
-      selectedClienteId: [],
-      // String for searching
-      search: '',
 
       // Model of the excel loading
       loadingExcel: false,
 
-      // Array of customers
-      clientes: [],
+
 
       headersProyectoRentabilidad: [
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
@@ -418,18 +267,9 @@ export default {
       this.dialogProyectoSelector = false
     },
 
-    saveClienteSelector(clientes){
-      this.selectedClienteId = []
-      this.selectedCliente = clientes
-      for (let cl of clientes) {
-        this.selectedClienteId.push(cl.idCliente)
-      }
-      this.dialogClienteSelector = false
-    },
+    getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId, clientesSelectedFilter) {
 
-
-    getRentabilidadProyectos() {
-      consultasRentabilidadService.getRentabilidadRC(this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClienteId)
+      consultasRentabilidadService.getRentabilidadRC(filterStartMonth + '-01', filterFinalMonth+ '-31', this.idCiaEmpleado, selectedProyectoId, clientesSelectedFilter)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.key
             this.showProyectosRentabilidad = response.data.key.length != 0

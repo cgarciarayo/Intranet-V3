@@ -1,31 +1,11 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="px-5">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class"
-                      append-icon="mdi-magnify" :label="$t('lFilter')">
-        </v-text-field>
-      </v-row>
-      <v-card-actions>
-        <v-btn
-            class="mr-3"
-            left
-            color="primary"
-            @click="addTarjetaEmpleado()"
-        >{{ $t('bAddTemporaryCard') }}
-        </v-btn>
-        <v-btn
-            left
-            color="primary"
-            @click="addTarjetaInvitado()"
-        >{{ $t('bAddGuestCard') }}
-        </v-btn>
-      </v-card-actions>
-    </v-card>
+    <componente-cabecera  :page-title="this.pageTitle"
+                          :search="search"
+                          :add-tarj-emp-function="addTarjetaEmpleado"
+                          :add-tarj-inv-function="addTarjetaInvitado"
+                          :flag-search="true">
+    </componente-cabecera>
 
     <!-- Carga de dialog para alta de usuario externo-->
     <v-dialog v-model="dialogAltaTarjetaInvitado" persistent max-width="40%">
@@ -514,7 +494,7 @@
       </v-form>
     </v-dialog>
 
-    <v-card elevation="0" color="background3" class="rounded-xl">
+    <v-card elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab>{{ $t('lEmployees') }}</v-tab>
@@ -543,6 +523,7 @@ import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import dateFormatting from "@/mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
 
 const originView = 'empleados';
 
@@ -553,6 +534,7 @@ export default {
   components: {
     empleadoSelector,
     componenteTabla,
+    ComponenteCabecera,
   },
 
   data(){
