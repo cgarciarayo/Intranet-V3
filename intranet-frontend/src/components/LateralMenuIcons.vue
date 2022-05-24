@@ -421,12 +421,14 @@
             $t("menu.others.projectLeader.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item
-          link
-          :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }"
-        >
+        <v-list-item link :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.projects")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.projectLeader.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -479,6 +481,11 @@
           $t("menu.personalSpace.consults.comercialResponsable")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.comercialResponsable.consults.qualityProject")
+          }}</v-list-item-title>
+        </v-list-item>
     </v-list-group>
     <!-- Managers -->
     <v-list-group style="color:white" no-action v-if="isManager">
@@ -548,12 +555,14 @@
             $t("menu.others.directors.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item
-          link
-          :to="{ name: 'consultasProyectosDirectorRentabilidad' }"
-        >
+        <v-list-item link :to="{ name: 'consultasProyectosDirectorRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.costEffectiveness")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.directors.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>

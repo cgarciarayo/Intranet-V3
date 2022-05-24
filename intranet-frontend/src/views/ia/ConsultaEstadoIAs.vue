@@ -308,7 +308,10 @@
       elevation="4"
       v-if="employeesSelected"
     >
-      <v-data-table :headers="headersFinal" :items="this.empleadosImputaciones">
+      <v-data-table
+        :headers="headersFinal"
+        :items="this.empleadosImputaciones"
+        :footer-props=footerProps>
         <template
           v-slot:body="{ items }"
           :estadosColor="this.estadosColor"
