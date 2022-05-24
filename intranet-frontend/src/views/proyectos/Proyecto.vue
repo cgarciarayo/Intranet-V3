@@ -628,7 +628,7 @@
                                           <v-text-field
                                             outlined
                                             class="text-field-class"
-                                            v-model="fechaInicioEm"
+                                            :value = "fechaInicioFormated"
                                             :label="$t('lStartDate')"
                                             append-icon="mdi-calendar"
                                             readonly
@@ -661,7 +661,7 @@
                                               <v-text-field
                                                 outlined
                                                 class="text-field-class"
-                                                v-model="fechaFinEm"
+                                                :value = "fechaFinFormated"
                                                 :label="$t('lEndDate')"
                                                 append-icon="mdi-calendar"
                                                 readonly
@@ -1499,17 +1499,21 @@ export default {
             empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
         if (indexRT!==-1){
           this.proyectoDTO.equiposTrabajo.splice(indexRT,1)
+          this.proyectoDTO.empleadosEquipo.splice(indexRT,1)
         }
       }
       this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
       if (this.proyectoDTO.equiposTrabajo===null){
         this.proyectoDTO.equiposTrabajo = []
+        this.proyectoDTO.empleadosEquipo = []
       }
       if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
         indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT===-1){
           this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+          this.proyectoDTO.empleadosEquipo.push(this.responsablesTecnicos.find(empleado =>
               empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
         }
       }
@@ -1556,15 +1560,14 @@ export default {
     },
 
     saveWorkTeam() {
-      //if(this.$refs.formFechasEmpleado.validate()){
       for(const empleado of this.workTeamSelected){
         let emAux = empleado
         let indexEmSelected = this.proyectoDTO.equiposTrabajo.findIndex(empleadoE =>
         empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
         )
          if (indexEmSelected===-1){       
-        emAux.fechaInicio = this.fechaInicioEm
-        emAux.fechaFin = this.fechaFinEm
+        emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
+        emAux.fechaFin = this.parseDate(this.fechaFinEm)
         this.proyectoDTO.empleadosEquipo.push(emAux)
         this.proyectoDTO.equiposTrabajo.push(emAux)       
         }
@@ -1600,7 +1603,6 @@ export default {
       this.workTeamSearch = ''
       this.fechaInicioEm = ''
       this.fechaFinEm=''
-    //}
     },
     cancelWorkTeam() {
       this.workTeamDialog = false
@@ -1871,13 +1873,23 @@ export default {
         this.now=[this.year, this.month, this.day].join('-')
 
     },
+    parseDate (date) {
+      if (date==null || date ==='') return null
 
+      return date.split('-').reverse().join('/')
+    },
 
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
+    fechaInicioFormated(){
+      return this.parseDate(this.fechaInicioEm)
+    },
+    fechaFinFormated(){
+      return this.parseDate(this.fechaFinEm)
+    }
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')

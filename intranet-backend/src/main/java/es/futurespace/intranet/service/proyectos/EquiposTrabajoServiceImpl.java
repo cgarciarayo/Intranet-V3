@@ -22,6 +22,8 @@ import org.springframework.stereotype.Service;
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.text.DateFormat;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
@@ -195,14 +197,20 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
 
-    /**Método para formatear las fechas **/
-    private Date formatString(String fecha){
-        if(fecha.isEmpty()){
+    /**Método para cambiar de String fecha en formato dd/MM/yyyy a sql.Date **/
+    private Date formatString(String fecha) {
+        if(fecha==null || fecha.isEmpty()){
             return null;
         }
         else {
-            Date result = Date.valueOf(fecha);
-            return result;
+            DateFormat sourceFormat = new SimpleDateFormat("dd/MM/yyyy");
+            try {
+                Date r = new Date(sourceFormat.parse(fecha).getTime());
+                return r;
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return null;
+            }
         }
     }
 
