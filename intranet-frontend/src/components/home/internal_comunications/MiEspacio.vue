@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mt-6 pt-2  mr-4 rounded-xl"  elevation="1" color="background3">
+  <v-card class="mt-6 pt-2  mr-4 rounded-xl"  elevation="0" color="background3">
 
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
@@ -34,7 +34,7 @@
     </v-row>
     <v-row no-gutters justify="center" class="px-6 mt-0 pb-5">
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="1">
           <v-row class="justify-center">
             <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
                          stroke-linecap="round" :gradient="['#026FC1']" class="px-6"></v-sparkline>
@@ -82,7 +82,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="1">
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
@@ -116,7 +116,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="2">
+        <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="1">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <div style="position: relative; left: 0; top: 0;">
@@ -149,7 +149,7 @@
         </v-card>
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="2">
+        <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="1">
           <v-spacer></v-spacer>
           <v-row class="justify-center pt-5">
             <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">
