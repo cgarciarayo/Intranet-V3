@@ -58,8 +58,9 @@
         <v-row class="mt-7 ml-3 mr-3 ">
           <div >
             <h2>{{ $t('lValidatorProject') }}</h2>
+          </div>
+        </v-row>
 
-        </v-card-title>
 
         <v-row>
             <v-btn
@@ -317,9 +318,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 export default{
   name: "ValidacionIAs",
   mixins:[dateFormatting],
-  components: {
-    LoadSpinner
-  },
+
   data() {
     return {
 
@@ -385,8 +384,7 @@ export default{
       empleadosHeaders:[
         {
           text: this.$t('lCode'),
-          value: 'idCiaEmpleado',
-          align: 'center',
+
           value: 'item.idCiaEmpleado',
           align: 'left',
           sortable: true,
@@ -395,8 +393,6 @@ export default{
         },
         {
           text: this.$t('lName'),
-          value: 'nombre',
-          align: 'start',
           value: 'item.nombre',
           align: 'left',
           sortable: true,
@@ -407,8 +403,7 @@ export default{
           text: this.$t('lSurname'),
           value: 'item.primerApellido',
           align: 'left',
-          value: 'primerApellido',
-          align: 'start',
+
           sortable: true,
           filterable: true,
           width: '15%'
@@ -417,9 +412,6 @@ export default{
           text: this.$t('lActivity'),
           value: 'item.nombre',
           align: 'left',
-          text: this.$t('lSecondSurname'),
-          value: 'segundoApellido',
-          align: 'start',
           sortable: true,
           filterable: true,
           width: '15%'
