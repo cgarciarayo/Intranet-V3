@@ -1,8 +1,6 @@
 <template>
   <div>
     
-      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
-
         <componente-cabecera
                   :viewRentDirectorYAdmin="true"
                   :pageTitle="this.pageTitle"
@@ -18,11 +16,9 @@
               >
 
         </componente-cabecera>
-        
-      </v-card>
-
+  
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="rounded-xl card-consultas pa-5 mb-10"  tile elevation="4" v-if="showProyectosRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 ma-3"  tile elevation="4" v-if="showProyectosRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -100,7 +96,7 @@
       </v-card>
 
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="rounded-xl card-consultas pa-5 mb-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 ma-3" tile elevation="4" v-if="showProyectosSinRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
           <v-spacer></v-spacer>

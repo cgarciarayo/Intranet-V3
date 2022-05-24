@@ -1,6 +1,6 @@
 <template>
   <div>
-       <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+      
         <componente-cabecera
                             :pageTitle="this.pageTitle"
                             :viewDistribucionMI="true"
@@ -13,9 +13,8 @@
                             :exportFunction="confirmExport">
 
         </componente-cabecera>
-       </v-card>
-
-       <v-card v-if="showDataTableProjects" class="rounded-xl">
+      
+       <v-card v-if="showDataTableProjects" class="rounded-xl ma-3">
         <v-card-text >
           <v-card fluid  elevation="0">
             <v-card-title>

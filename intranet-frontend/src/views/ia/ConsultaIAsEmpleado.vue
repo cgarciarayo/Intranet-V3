@@ -198,6 +198,7 @@ import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEje
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "ConsultaEmpleado",
