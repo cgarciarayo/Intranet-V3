@@ -139,7 +139,7 @@ export default {
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width:'350px'},
-        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
+        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
 
       ],
     }

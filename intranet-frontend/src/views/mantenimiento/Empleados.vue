@@ -456,7 +456,7 @@ export default {
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '15%' },
         { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '25%' },
         { text: this.$t('lEmail'), value: 'email', sortable: false, align: 'left', width: '25%' },
-        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'center', width: '20%' },
+        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
       ],
       holidaysDaysTitle: '',

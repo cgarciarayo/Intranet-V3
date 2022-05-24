@@ -386,16 +386,16 @@ export default {
         { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: true, filterable: true, width: '11%' },
         { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'left', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '2%'  },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '8%' },
         { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '5%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '5%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],

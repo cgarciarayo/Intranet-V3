@@ -258,11 +258,11 @@ export default {
         pais: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'start', sortable: true, filterable: true, width: '45%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '15%' },
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '45%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
         idContacto:-1,

@@ -600,22 +600,22 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
       headersEmployees: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', align: 'left', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
 
       headersGuestCards: [
-        { text: this.$t('lCode'), value: 'idUsuario', align: 'start', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lDescription'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: '10%' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lDescription'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
             
       dialogAltaTarjetaInvitado: false,

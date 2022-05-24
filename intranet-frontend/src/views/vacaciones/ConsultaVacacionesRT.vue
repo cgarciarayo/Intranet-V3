@@ -553,7 +553,7 @@ export default {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
         sortable: false
       }
       header.push(p)
@@ -577,7 +577,7 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false
       }
       header.push(s)
