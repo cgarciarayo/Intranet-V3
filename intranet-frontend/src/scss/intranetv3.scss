@@ -969,7 +969,34 @@ status*/
   }
 }
 
+.theme--dark.v-pagination .v-pagination__item{
+  background-color: $backgroundDark3;
+  color: white;
+}
+.theme--light.v-pagination .v-pagination__item{
+  background-color: white;
+  color: black;
+}
 
+.theme--dark.v-pagination .v-pagination__navigation {
+  background-color: $backgroundDark3;
+}
 
+.headerTablaDark th span{
+  display: flex;
+  justify-content: start !important;
+  align-items: center !important;
+  font-size: 15px !important;
+  color: white;
+}
+.headerTablaLight th span{
+  display: flex;
+  justify-content: start !important;
+  align-items: start !important;
+  font-size: 15px !important;
+  color: black;
+}
 
-
+.v-data-table .v-data-table-header th.sortable.active .v-data-table-header__icon .v-icon {
+  display: none !important;
+}
