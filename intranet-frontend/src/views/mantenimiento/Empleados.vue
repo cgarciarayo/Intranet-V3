@@ -307,7 +307,7 @@
                             v-model="decryptedActualBankAccountSliced"
                             :label="$t('lBankAccountNumber')"
                             append-icon="mdi-bank-outline"
-                            disabled
+                            :disabled="!isAdmin"
                         ></v-text-field>
                       </v-col>
                       <v-col cols="12" sm="1" class="mt-4" >
@@ -343,7 +343,7 @@
                           v-model="editedItem.diasVacacionesPasado"
                           :label="pastHolidaysDaysTitle"
                           type="number"
-                          disabled="true"
+                          :disabled="!isAdmin"
                           min="0"
                         >
                         </v-text-field>
@@ -368,7 +368,7 @@
                             type="number"
                             min="0"
                             item-value="diasVacacionesPresente"
-                            disabled="true"
+                            :disabled="!isAdmin"
                         >
                         </v-text-field>
                       </v-col>
@@ -381,7 +381,7 @@
                             :label="futureHolidaysDaysTitle"
                             type="number"
                             min="0"
-                            disabled="true"
+                            :disabled="!isAdmin"
                         >
                         </v-text-field>
                       </v-col>
@@ -459,6 +459,8 @@ export default {
   name: 'empleados',
   data () {
     return {
+      isAdmin: false,
+      rolesEmployee: null,
       calendarRegisterDate: false,
       calendarLeavingDate: false,
       bankAccountNumberIsEmpty: true,
@@ -640,12 +642,27 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
+
+    checkRolUser() {
+      for (let i in  this.rolesEmployee) {
+        if (this.rolesEmployee[i].idRol === 1) { //rol de admin
+          this.isAdmin = true
+        }
+      }
+
+    },
+
+    getUserLoggedRoles(){
+      this.rolesEmployee = JSON.parse(this.$store.getters.user).roles
+      this.checkRolUser()
+    },
   },
   mounted () {
     this.getEmployees(this.filterActive)
     this.getManagers()
     this.getPositions()
     this.getOffices()
+    this.getUserLoggedRoles()
   }
 }
 </script>
