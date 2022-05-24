@@ -89,8 +89,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '40%' }
       ],
       defaultPosition: {
         idEstadoOferta: -1,

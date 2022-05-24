@@ -166,8 +166,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProjectType: {
         idTipoProyecto: -1,

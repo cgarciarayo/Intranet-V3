@@ -450,7 +450,7 @@ export default {
       headers: [
         {
           text: 'Código',
-          align: 'start',
+          align: 'left',
           sortable: false,
           value: 'idProyecto',
         },

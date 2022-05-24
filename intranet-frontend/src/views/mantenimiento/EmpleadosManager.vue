@@ -178,10 +178,12 @@
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
             <v-card elevation="0" color="background3">
                 <v-row class="mx-5">
-                  <!--Search field for each manager's table-->
-                  <v-text-field outlined class="text-field-class ml-3 mb-5" v-model="empleadoSearch" append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')">
-                  </v-text-field>
+                  <v-col cols="12" sm="6">
+                    <!--Search field for each manager's table-->
+                    <v-text-field outlined class="text-field-class ml-3" v-model="empleadoSearch" append-icon="mdi-magnify"
+                                  :label="$t('lFilterEUCode')">
+                    </v-text-field>
+                  </v-col>
                 </v-row>
                 <v-row class="mx-10">
                   <!--Button to open the employee assignment modal-->
@@ -190,9 +192,9 @@
                     {{ $t('bAssignNewEmployee2Manager') }}
                   </v-btn>
                 </v-row>
+              <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"
+                                :search="empleadoSearch"></componente-tabla>
             </v-card>
-            <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"
-                              :search="empleadoSearch"></componente-tabla>
           </v-tab-item>
         </v-tabs-items>
         <!-- Dialog to assign employees to a manager-->
@@ -311,32 +313,30 @@ export default {
 
       //Headers of data table for employees assigned to a manager
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '20%'},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '20%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '20%'},
-        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '25%'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '20%'},
+        {text: this.$t('lEmail'), value: 'email', align: 'left', sortable: false, filterable: false, width: '25%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '16%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '16%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'start', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manNombre', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '16%' },
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '16%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'left', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lNameManager'), value: 'manNombre', align: 'left', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
       ],
       managerSearch:'',
       //Headers of data table for select managers to search
       selectManagersHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '13%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '17%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '20%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '20%'},
-        {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'start', sortable: false, filterable: false, width: '15%'},
-        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'start', sortable: false, filterable: false, width: '15%'},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '13%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '17%' },
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '20%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '20%'},
+        {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'left', sortable: false, filterable: false, width: '15%'},
+        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'left', sortable: false, filterable: false, width: '15%'},
       ],
 
     }

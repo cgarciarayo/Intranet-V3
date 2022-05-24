@@ -31,7 +31,7 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :min="filterFinalMonth"
+                :max="filterFinalMonth"
                 width="300" type="month"
                 locale="es-ES">
             </v-date-picker>
@@ -129,25 +129,23 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-      </v-row>
-      <v-row>
         <v-col cols="12" sm="3" v-if="flagSelectorProject">
           <!--    Filtro por proyectos-->
-          <v-text-field class="text-field-class v-selector-class mt-4 " outlined :value="selectedProyectoId.join(', ')"
+          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
                                 append-icon="search" @click="dialogProyectoSelector = true">
             </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
-          <v-text-field outlined class="text-field-class v-selector-class mt-4 "
+          <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
                         :label="$t('lEU')" @click="openDialogSelector">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
-          <v-text-field outlined class="text-field-class mt-4" :diabled="rcFilterActive" :value="rcsSelectedIds" type="text"
+          <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedIds" type="text"
                         append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="dialogRCsSelector=true">
           </v-text-field>
         </v-col>
@@ -164,8 +162,6 @@
                            multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')">
           </v-autocomplete>
         </v-col>
-      </v-row>
-      <v-row>
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :disabled="rcsList.length ===0" :value="rtsSelectedIds"
@@ -192,8 +188,6 @@
 
 
         </v-col>
-      </v-row>
-      <v-row>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
@@ -272,8 +266,6 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-      </v-row>
-      <v-row>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
           <v-menu
@@ -370,7 +362,7 @@
           </v-menu>
         </v-col>
       </v-row>
-      <v-row v-if="flagSelector">
+      <v-row v-if="flagSelector" class="pt-0">
         <v-text-field outlined class="text-field-class"
                       :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
                       readonly append-icon="mdi-magnify" @click="openDialogManager">
@@ -503,13 +495,13 @@ export default {
       proyectosPadreSelectedFilter:'',
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'start', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'start', sortable: false, filterable: true, width: '10%'},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '10%'},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
@@ -577,12 +569,19 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
+        //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
+          
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
-
+        //Rentabilidad Admin
       }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
+
+      } //Rentabilidad RT y RC
+      else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagCliente){
+
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
 
       }
       else{

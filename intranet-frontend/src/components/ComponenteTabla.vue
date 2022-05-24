@@ -45,7 +45,7 @@
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                    :loading="this.elements.length === 0" class="elevation-0 table"
+                    :loading="this.elements.length === 0" class="elevation-0"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <template v-slot:[`item.idCiaDirector`]="{ item }">
@@ -53,7 +53,6 @@
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
           </template>
         </template>
-
         <template v-slot:[`item.idCiaPM`]="{ item }">
           <template v-if="item.empleadoPM">
             {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
@@ -109,6 +108,7 @@
             </v-col>
             <v-switch
                 :disabled="!!item.fechaBaja"
+                inset
                 v-model="item.estado"
                 @change="changeEstado(item)"
             >
@@ -131,7 +131,7 @@
         <template v-slot:[`item.nombre`]="{ item }">
           <v-tooltip max-width="50%" top>
             <template v-slot:activator="{ on, attrs }">
-              <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
+              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
             </template>
             <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
             <span top v-else>{{ $t('lNoVideoDescription')}}</span>
@@ -357,8 +357,9 @@ export default {
 .selectSize {
   max-width: 75px;
 }
-.v-data-table .v-data-table-header tr th {
-  font-size: 24px !important;
+.v-data-table  .v-data-table__wrapper table thead tr th{
+  font-size: 14px!important;
 }
+
 
 </style>

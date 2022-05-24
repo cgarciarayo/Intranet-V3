@@ -1167,9 +1167,9 @@ export default {
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%'},
         {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'center', filterable: true, width: '15%'},
-        {text: this.$t('lVersion'), value: 'numeroVersion', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lRevision'), value: 'numeroRevision', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lState'), value: 'nombre', align: 'center', sortable: false, width: '15%'},
+        {text: this.$t('lVersion'), value: 'numeroVersion', align: 'left', sortable: false, width: '15%'},
+        {text: this.$t('lRevision'), value: 'numeroRevision', align: 'left', sortable: false, width: '15%'},
+        {text: this.$t('lState'), value: 'nombre', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       headers: [

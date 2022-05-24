@@ -124,7 +124,7 @@ export default {
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
       headers:[
-        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start',filterable: false, sortable:false},
+        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'left',filterable: false, sortable:false},
         { text: this.$t('lEndPause'), value: 'fechaFin',filterable: false,sortable:false }
       ],
     }
