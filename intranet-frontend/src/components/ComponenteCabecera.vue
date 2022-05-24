@@ -151,13 +151,13 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
-          <v-text-field v-model="searchVariableByName" outlined class="text-field-class mt-4 " type="text"
+          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
                         :label="headers[1].text" append-icon="mdi-magnify">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagStatus">
           <!-- Filtro por Estado -->
-          <v-autocomplete  outlined class="text-field-class v-selector-class mt-4 "
+          <v-autocomplete  outlined class="text-field-class v-selector-class"
                            v-model="estadosSelected" type="text"  :items="estados"
                            multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')">
           </v-autocomplete>
