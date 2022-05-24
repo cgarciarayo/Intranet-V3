@@ -569,17 +569,20 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
+        //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
-
+        //Rentabilidad Admin
       }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
 
-      this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-      
-      }  else if (this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject &&this.flagRT && this.flagRC && this.flagCliente && this.flagUE){ //Consulta rentabilidad
-            this.searchFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedProyectoId, this.rtsSelectedIds, this.rcsSelectedIds,this.clientesSelectedFilter,this.unidadesEjecucionSelectedIds)
-      
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
+
+      } //Rentabilidad RT y RC
+      else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagCliente){
+
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
+
       }
       else{
         this.searchFunction()
