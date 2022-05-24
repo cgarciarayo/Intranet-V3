@@ -213,9 +213,7 @@ export default {
         if (this.esManager) {
           this.retrieveProyectosByManager()
         }
-      }else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
-        if (this.esDirector)
-          this.elements = this.proyectosList
+      
       }else{
         this.retrieveProyectos()
       }

@@ -2,191 +2,22 @@
   <div>
     
       <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
-        <v-row class="mt-5 ml-5">         
-              <h2>{{ this.pageTitle }}</h2>        
-        </v-row>
-        <v-row class="mt-7 ml-3 mr-3">
-              <!-- Poner fecha de inicio -->
-              <v-col cols="12" sm="6" lg="3" >
-                <v-menu
-                    ref="menuMesInicio"
-                    v-model="modalFechaIni"
-                    :close-on-content-click="false"
-                    :return-value.sync="fechaInicio"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                        :rules="[rules.val.required]"
-                        append-icon="mdi-calendar-month"
-                        :label="$t('lInitialMonth')"
-                        readonly :placeholder="$t('lRequiredPlaceholder')"
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                      @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                      v-model="fechaInicio"
-                      :max="fechaFin"
-                      width="375"
-                      type="month"
-                      locale="es-ES"
-                  >
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Fecha final -->
-              <v-col cols="12" sm="6" lg="3"  >
-                <v-menu
-                    ref="menuMesFin"
-                    v-model="modalFechaFin"
-                    :close-on-content-click="false"
-                    :return-value.sync="fechaFin"
-                    transition="scale-transition"
-                    offset-y
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        outlined
-                        class="text-field-class"
-                        :value="setSeparatorToDatePickerMonths(fechaFin)"
-                        :rules="[rules.val.required]"
-                        append-icon="mdi-calendar-month-outline"
-                        :label="$t('lFinalMonth')"
-                        readonly :placeholder="$t('lRequiredPlaceholder')"
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                      @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                      v-model="fechaFin"
-                      :min="fechaInicio"
-                      width="375"
-                      type="month"
-                      locale="es-ES"
-                  >
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Text-field para buscar Unidad de Ejecución -->
-              <v-col cols="12" sm="6" md="3" lg="3" >
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="selectedUEId"
-                    :label="$t('lEU')"
-                    type="text"
-                    append-icon="mdi-magnify"
-                    @click="dialogUESelector = true">
-                </v-text-field>
-                <UnidadesEjecucionSelector
-                    :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                    :unidadesSelected.sync="selectedUE"
-                    :unidadesEjecucionList.sync="unidadesEjecucion"
-                    :singleSelection="false"
-                    @cancel="dialogUESelector=false"
-                    @save="saveUESelector"
-                >
-                </UnidadesEjecucionSelector>
-              </v-col >
-              <!-- Text-field para buscar Proyecto -->
-              <v-col cols="12" sm="6" md="3" lg="3" >
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="selectedProyectoId.join(', ')"
-                    :label="$t('tGestionProyectosProyecto')"
-                    type="text"
-                    readonly
-                    append-icon="mdi-magnify"
-                    @click="dialogProyectoSelector = true">
-                </v-text-field>
-                <proyecto-selector
-                    :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                    :proyecto-selected.sync="selectedProyecto"
-                    :proyectos-list.sync="proyectos"
-                    @cancel="dialogProyectoSelector=false"
-                    @save="saveProyectoSelector"
-                />
-              </v-col>  
-              <!-- Text-field para buscar RT -->
-              <v-col cols="12" sm="6" md="3" lg="3">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="selectedRTId"
-                    type="text"
-                    append-icon="mdi-magnify"
-                    :label="$t('lRoleFilter1')"
-                    @click="dialogRTSelector = true">
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogRTSelector"
-                    :empleadoSelected.sync="selectedRT"
-                    :empleadosList.sync="responsableTecnico"
-                    :page-title="this.$t('tSelectRT')"
-                    :singleSelection="false"
-                    @cancel="dialogRTSelector = false;"
-                    @save="saveRTSelector"
-                >
-                </empleado-selector>
-              </v-col>
-              <!-- Text-field para buscar RC -->
-              <v-col cols="12" sm="6" md="3" lg="3">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="selectedRCId"
-                    type="text"
-                    append-icon="mdi-magnify"
-                    :label="$t('lRoleFilter2')"
-                    @click="dialogRCSelector = true">
-                </v-text-field>
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogRCSelector"
-                    :empleadoSelected.sync="selectedRC"
-                    :empleadosList.sync="responsableComercial"
-                    :page-title="this.$t('tSelectRC')"
-                    :singleSelection="false"
-                    @cancel="dialogRCSelector = false;"
-                    @save="saveRCSelector"
-                >
-                </empleado-selector>
-              </v-col>
-              <!-- Text-field para buscar Cliente -->
-              <v-col cols="12" sm="6" lg="3">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="selectedClienteId"
-                    :label="$t('lClient')"
-                    type="text"
-                    readonly
-                    append-icon="mdi-magnify"
-                    @click="dialogClienteSelector = true">
-                </v-text-field>
-                <ClientesSelectorWithFrontPagination
-                    :dialogListaClientes.sync="dialogClienteSelector"
-                    :clientSelected.sync="selectedCliente"
-                    :clientesList.sync="clientes"
-                    :singleSelect="false"
-                    @cancel="dialogClienteSelector = false"
-                    @save="saveClienteSelector"
-                />
-              </v-col>
-          </v-row>
 
-          <v-row class=" ml-3 mr-3">
-            <v-btn :disabled="!fechaFin || !fechaInicio" color="primary" class="ma-3 btns-fichajes" @click="getRentabilidadProyectos">{{ $t('bSearch') }}</v-btn>
+        <componente-cabecera
+                  :viewRentDirectorYAdmin="true"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialMonth="true"
+                  :flagFinalMonth="true"
+                  :flagSelectorProject="true"
+                  :flagUE="true"
+                  :flagRT="true"
+                  :flagRC="true"
+                  :flagCliente="true"
+                  :searchFunction="getRentabilidadProyectos"
+                  >
+                  
+                  </componente-cabecera>
 
-            <v-btn :disabled="!fechaFin || !fechaInicio" color="primary" class="btns-fichajes ma-3" :loading="loadingExcel">{{ $t('bExport') }}</v-btn>
-        </v-row>
       </v-card>
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
@@ -345,25 +176,15 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import empleadoSelector from "@/components/EmpleadoSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
-import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service";
-import {proyectoService} from "@/services/proyectos/proyecto.service";
-import {clientesService} from "@/services/mantenimiento/clientes.service";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: 'consultaRentabilidadDirector',
   mixins:[dateFormatting],
   components: {
-    empleadoSelector,
-    UnidadesEjecucionSelector,
-    proyectoSelector,
-    ClientesSelectorWithFrontPagination,
+    ComponenteCabecera,
   },
   data() {
     return {
@@ -372,17 +193,7 @@ export default {
         val: validations
       },
 
-      // Initial and final Month
-      fechaInicio: '',
-      fechaFin: '',
-
-      // Validation variable
-      validFechas: false,
-
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
-
+     
       buscar: false,
       element: [],
       idRol: null,
@@ -410,36 +221,7 @@ export default {
         {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
 
-      //Dialogs
-      dialogInfoLeyendaEstado: false,
-      dialogUESelector: false,
-      dialogRTSelector: false,
-      dialogRCSelector: false,
-      dialogProyectoSelector: false,
-      dialogClienteSelector: false,
-
-      //Selected Data in the dialogs
-      selectedUE: [],
-      selectedProyecto: [],
-      selectedCliente: [],
-      selectedRC: [],
-      selectedRT: [],
-
-      //Selected data in form
-      selectedIds: [],
-      selectedUEId: [],
-      selectedRCId: [],
-      selectedRTId: [],
-      selectedProyectoId: [],
-      selectedClienteId: [],
-
-      //Data from back-end
-      unidadesEjecucion: [],
-      responsableComercial: [],
-      responsableTecnico: [],
-      proyectos: [],
-      clientes: [],
-
+      
       //Filtros proyectos activos
       projectsFilterValueRentabilidad: true,
       projectsFilterValueSinRentabilidad: false,
@@ -496,98 +278,15 @@ export default {
     }
   },
   methods: {
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
+    
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
     },
 
-    saveUESelector(unidadesEjecucion){
-      this.selectedUE = unidadesEjecucion
-      this.selectedUEId = unidadesEjecucion.map(x => x.idUnidadEjecucion)
-      this.dialogUESelector = false
-    },
-
-    saveProyectoSelector(proyectos){
-      this.selectedProyecto = proyectos
-      this.selectedProyectoId = proyectos.map(x => x.idProyecto)
-      this.dialogProyectoSelector = false
-    },
-
-    saveRTSelector(responsablesTecnicos){
-      this.selectedRT = responsablesTecnicos
-      this.selectedRTId = responsablesTecnicos.map(x => x.idCiaEmpleado)
-      this.dialogRTSelector = false
-    },
-
-    saveRCSelector(responsablesComerciales){
-      this.selectedRC = responsablesComerciales
-      this.selectedRCId = responsablesComerciales.map(x => x.idCiaEmpleado)
-      this.dialogRCSelector = false
-    },
-
-    saveClienteSelector(clientes){
-      this.selectedCliente = clientes
-      this.selectedClienteId = clientes.map(x => x.idCliente)
-      this.dialogClienteSelector = false
-    },
-
-    getEU() {
-      this.unidadesEjecucion = []
-      unidadesEjecucionService.getListEUByEmployee()
-          .then((response) => {
-            this.unidadesEjecucion = response.data
-            if(this.unidadesEjecucion.length != 0){
-              let idsUE = this.unidadesEjecucion.map(element => element.idUnidadEjecucion)
-              this.getProyectos(idsUE)
-            }
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    getProyectos(idsUE){
-      gestionProyectosService.getProjectsByIdsUE(idsUE)
-        .then((response) => {
-          this.proyectos = response.data
-          if(this.proyectos.length != 0){
-            let idProyectos = this.proyectos.map(element => element.idProyecto)
-            this.getRTs(idProyectos)
-            this.getRCs(idProyectos)
-            this.getClientes(idProyectos)
-          }
-        })
-    },
-
-    getRTs(idProyectos){
-      proyectoService.getRTsByIdProjects(idProyectos)
-        .then(response => {
-          this.responsableTecnico = response.data
-        })
-    },
-
-    getRCs(idProyectos){
-      proyectoService.getRCsByIdProjects(idProyectos)
-        .then(response => {
-          this.responsableComercial = response.data
-        })
-    },
-
-    getClientes(idProyectos){
-      clientesService.getClientesByIdProjects(idProyectos)
-        .then(response => {
-          this.clientes = response.data
-        })
-    },
-
-    getRentabilidadProyectos() {
-        consultasRentabilidadService.getRentabilidadDirector(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+    getRentabilidadProyectos(filterStartMonth, filterFinalMonth,selectedProyecto, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
+          
+        consultasRentabilidadService.getRentabilidadDirector( filterStartMonth+'-01', filterFinalMonth+'-31', selectedProyecto,unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
         .then((response) => {
           this.itemsProyectoRentabilidad = response.data.key
           this.showProyectosRentabilidad = response.data.key.length != 0

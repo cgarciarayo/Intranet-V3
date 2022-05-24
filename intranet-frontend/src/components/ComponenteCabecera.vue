@@ -474,7 +474,9 @@ export default {
     flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     estados:{type:Object},
-    list:{type:Object}
+    list:{type:Object},
+    //VISTAS
+    viewRentDirectorYAdmin: {type: Boolean}
   },
   data(){
     return{
@@ -579,6 +581,11 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
+
+        }else if(this.viewRentDirectorYAdmin){
+
+          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
+
         //Calidad proyecto
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
