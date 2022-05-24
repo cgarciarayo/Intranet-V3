@@ -374,7 +374,7 @@ export default {
 
       headersSemanal: [
         {
-          text: this.$t("lCode"),
+          text: this.$t("hProjectCode"),
           value: "idProyecto",
           sortable: false,
           align: "Left",

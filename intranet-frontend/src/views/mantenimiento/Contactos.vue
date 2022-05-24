@@ -207,7 +207,7 @@
             <!-- Dialog de seleccion de clientes-->
             <clientsSelector :dialogListaClientes.sync="dialogListaClientes"
                              :clientSelected.sync="editedItem.cliente"
-                             :singleSelect.sync="singleSelect"
+                             single-select
                              @cancel="cancelClientSelector"
                              @save="saveClientSelector"
                              class="elevation-2" />
@@ -218,8 +218,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="!item.fechaBaja"
+                  color="primary"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -233,8 +232,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                  :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="!item.fechaBaja"
+                  color="error"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -268,6 +266,7 @@ import {contactosService} from '@/services/mantenimiento/contactos.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
 import validations from '@/mixins/validations'
 import ClientsSelector from '@/components/ClientsSelector.vue'
+import { mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -283,7 +282,6 @@ export default {
       dialogSave: false,
       dialogListaClientes: false,
       search: '',
-      singleSelect: true,
       rules:{
         validations: validations,
         length30ValidationMax: value => {
@@ -317,7 +315,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idContacto:-1,
+        idContacto: null,
         nombre:'',
         primerApellido: '',
         segundoApellido: '',
@@ -344,7 +342,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
-        idContacto:-1,
+        idContacto: null,
         nombre:'',
         primerApellido: '',
         segundoApellido: '',
@@ -377,20 +375,13 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItemDefinitely'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion(
+        "question",
+        this.$t("tDeactivateItem"),
+        this.$t("lDeactivateItem"),
+        this.$t("bCancel").toUpperCase(),
+        this.$t("bDeactivate").toUpperCase()
+      ).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -453,7 +444,7 @@ export default {
         })
     },
     sendContact () {
-      if (this.editedItem.idContacto=== -1) {
+      if (this.editedItem.idContacto === null) {
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
@@ -507,7 +498,12 @@ export default {
     },
     saveClientSelector(cliente){
       this.dialogListaClientes = false
-      cliente != null ? this.editedItem.cliente = cliente : this.editedItem.cliente = null
+      if (cliente != null){
+        this.editedItem.cliente = cliente
+      }
+        else{
+        this.editedItem.cliente = null
+      }
     },
   },
   computed: {

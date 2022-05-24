@@ -581,19 +581,7 @@ export default {
       rules: validations,
       withActivity: false,
       colspanTotal: 6,
-      totalColumna: [
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0, 0, 0],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-      ],
+      totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
         "items-per-page-options": [

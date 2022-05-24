@@ -5,10 +5,15 @@ import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
+import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -40,17 +45,29 @@ public class ImputacionesActividadController {
 
     private final EmpleadosService empleadosService;
 
+    private final EmpleadosRepository empleadosRepository;
+
+    private final ProyectoRepository proyectoRepository;
+
     private final CtEstadosImputacionesService ctEstadosImputacionesService;
 
     private final IaPeriodoImputacionesService iaPeriodoImputacionesService;
 
+    private final IaImputacionesHorasService iaImputacionesHorasService;
+
+    private final EmailService emailService;
+
     @Autowired
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,
-                                           CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService) {
+                                           EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository, CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService, IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService) {
         this.imputacionesActividadService = imputacionesActividadService;
         this.empleadosService = empleadosService;
+        this.empleadosRepository = empleadosRepository;
+        this.proyectoRepository = proyectoRepository;
         this.ctEstadosImputacionesService = ctEstadosImputacionesService;
         this.iaPeriodoImputacionesService = iaPeriodoImputacionesService;
+        this.iaImputacionesHorasService = iaImputacionesHorasService;
+        this.emailService = emailService;
     }
 
     /**
@@ -855,42 +872,6 @@ public class ImputacionesActividadController {
         }
     }
 
-    /**
-     * Metodo que devuelve el ModelAndView del Excel de las consultas de validador
-     *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
-     * @param fechaInicio           fecha de inicio de la consulta
-     * @param fechaFin              fecha de fin de la consulta
-     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
-     * @param response              El response entity
-     * @return The modelAndView of the Excel
-     */
-    @PostMapping(value = "/ia/consultas/validador/exportarInforme",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaIAsValidadorExcel(@RequestParam(required = false) List<Integer> idEmpleadoList,
-                                                     @RequestParam java.sql.Date fechaInicio,
-                                                     @RequestParam java.sql.Date fechaFin,
-                                                     @RequestParam(required = false) List<Integer> idProyectoList,
-                                                     @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
-                                                     HttpServletResponse response) {
-
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        try {
-            log.info("[{}] {} - Get activity allocation excel request query Validator", userLogged, RequestMethod.POST);
-
-            checkCurrentUser(userLogged);
-
-            return imputacionesActividadService.exportConsultaValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList, response);
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
-        }
-    }
-
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1135,7 +1116,8 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = "/ia/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
-                                                                                                       @RequestParam java.sql.Date fechaFin) throws IntranetException {
+                                                                                                                @RequestParam java.sql.Date fechaFin,
+                                                                                                                @RequestParam Integer idEstadoImputacion) throws IntranetException {
 
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -1146,7 +1128,7 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidacion(fechaInicio, fechaFin);
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -1193,6 +1175,97 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
+    }
+
+    /**
+     * /** Consulta empleados que no han imputado esta semana a un proyecto pero sí en las dos anteriores
+     **/
+    @GetMapping(value = "/ia/empleadosSinImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosSinImputacion(@RequestParam Integer idProyecto,
+                                                                       @RequestParam String fechaInicio,
+                                                                       @RequestParam String fechaFin) throws IntranetException {
+
+
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            List<EmEmpleados> empleadosSinImputacion = iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin);
+            return new ResponseEntity<>(empleadosSinImputacion, httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
+    /**
+     * /** Método que envía un correo al empleado que seleccione el PL para recordarle realizar una imputación
+     **/
+    @GetMapping(value = "/ia/enviarEmailRecordatorio", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> enviarEmailRecordatorio(@RequestParam Integer idCiaEmpleado,
+                                                              @RequestParam Integer idProyecto,
+                                                              @RequestParam String fechaInicio,
+                                                              @RequestParam String fechaFin) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleadoLoggeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+            emailService.emailRecordatorioRellenarIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin);
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
+    /**
+     * /** Método que envía un correo de aviso a un empleado al que se le ha rechazo una imputación
+     **/
+    @GetMapping(value = "/ia/enviarEmailAvisoRechazo", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> enviarEmailAvisoRechazo(@RequestParam Integer idCiaEmpleado,
+                                                              @RequestParam Integer idProyecto,
+                                                              @RequestParam String fechaInicio,
+                                                              @RequestParam String fechaFin,
+                                                              @RequestParam String motivoRechazo) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleadoLoggeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+            emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
     }
 
 }

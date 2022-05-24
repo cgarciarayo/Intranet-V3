@@ -115,6 +115,7 @@ const messages = {
   lEmail: 'Email',
   lEmailColumn: 'Columna del Email',
   lEmailRequired: 'Email Requerido',
+  lEmailSent: 'Email Enviado Correctamente',
   lEmailTemplate: 'Plantilla del E-mail',
   lEmployees: 'Empleados',
   lEmployee: 'Empleado',
@@ -210,6 +211,7 @@ const messages = {
   lInvalidUrl: 'URL Inválida',
   lKey: 'Clave',
   lLeavingDate: 'Fecha de baja',
+  lLimitDateValidateIA: 'Ha pasado la fecha límite para validar este período',
   lLoading: 'Cargando... Por favor, espere',
   lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
   lDataError: 'No hay datos para exportar',
@@ -237,6 +239,7 @@ const messages = {
   lModificada: 'Modificada',
   lModificado: 'Modificado',
   lModifiedIA: 'IA Modificada',
+  lModifiedIAs: 'IAs Modificadas',
   lModifiedProject: 'Proyecto Modificado',
   lName: 'Nombre',
   lNameManager: 'Nombre Mánager',
@@ -461,6 +464,7 @@ const messages = {
   tEditVideo: 'Editar Vídeo',
   tEjecutionData: 'Datos de ejecución',
   tEmployeesMaintenance: 'Mantenimiento Empleados',
+  tEmployeesWithoutIA: 'Empleados que no han imputado al proyecto',
   tError: 'Se ha producido un error',
   tErrorProject: 'El proyecto con el código',
   tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
@@ -502,6 +506,7 @@ const messages = {
   tInformation: 'Información de interés',
   tAllToolsatOnlyClick: 'Todas tus herramientas de trabajo en un solo clik',
   tLargoPlazo: 'Administración IAs a Largo Plazo',
+  tLackOfIAWarning: 'Avisar de falta de imputación',
   tLegendProfitabilityProject: 'Leyenda de la Rentabilidad de un proyecto',
   tListRequests: 'Listado solicitudes',
   lLinkJenkins: 'Ir a Jenkins',
@@ -590,6 +595,7 @@ const messages = {
   tSaveChanges: 'Guardar cambios',
   tSaveIA: 'IA enviada',
   tSaveItem: 'Guardar el registro',
+  tSeeImputations: 'Ver Imputaciones',
   tSelectClient: 'Seleccionar Cliente',
   tSelectProject: 'Seleccionar Proyecto',
   tSelectEmployee: 'Seleccionar Empleado',
@@ -668,6 +674,7 @@ const messages = {
   bDeleteRow: 'Eliminar Fila',
   bAssignNewEmployee2Manager: 'Asignar',
   bCancel: 'Cancelar',
+  bClose: 'Cerrar',
   bConfirm: 'Confirmar',
   bConnect: 'Conexión',
   bDeactivate: 'Dar de baja',
@@ -807,7 +814,8 @@ const messages = {
           title: "Consultas",
           holidays: "Vacaciones",
           IAs: "IAs",
-          projects: "Rentabilidad"
+          projects: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         }
       },
       validatorsSpace: {
@@ -820,7 +828,8 @@ const messages = {
         consults: {
           title: "Consultas",
           IAs: "IAs",
-          costEffectiveness: "Rentabilidad"
+          costEffectiveness: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         }
       },
       managers: {
@@ -839,7 +848,8 @@ const messages = {
         consults: {
           title: "Consultas",
           holidays: "Vacaciones",
-          costEffectiveness: "Rentabilidad"
+          costEffectiveness: "Rentabilidad",
+          qualityProject: 'Calidad proyecto'
         },
 
       },
