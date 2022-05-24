@@ -476,7 +476,9 @@ export default {
     estados:{type:Object},
     list:{type:Object},
     //VISTAS
-    viewRentDirectorYAdmin: {type: Boolean}
+    viewRentDirectorYAdmin: {type: Boolean},
+    viewRentRTyRC: {type: Boolean},
+    viewDistribucionMI: {type: Boolean},
   },
   data(){
     return{
@@ -590,13 +592,13 @@ export default {
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyecto)
-        //Rentabilidad Admin
-      }else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagUE && this.flagCliente){
+        //Distribución Mensual de Ingresos
+      }else if(this.viewDistribucionMI){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
 
       } //Rentabilidad RT y RC
-      else if(this.flagInitialMonth && this.flagFinalMonth && this.flagSelectorProject && this.flagCliente){
+      else if(this.viewRentRTyRC){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
 

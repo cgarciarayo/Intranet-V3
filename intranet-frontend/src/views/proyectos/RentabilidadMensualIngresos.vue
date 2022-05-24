@@ -3,6 +3,7 @@
        <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
         <componente-cabecera
                             :pageTitle="this.pageTitle"
+                            :viewDistribucionMI="true"
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
@@ -75,38 +76,8 @@ export default {
         val: validations,
       },
 
-      // Initial and final Month
-      fechaInicio: "",
-      fechaFin: "",
-
-      // Validation variable
-      validFechas: false,
-
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
-
       //Modals of expanded data
       expanded: [],
-
-      //Dialogs
-      dialogUESelector: false,
-      dialogProyectoSelector: false,
-      dialogClienteSelector: false,
-
-      //Selected Data in the dialogs
-      selectedUE: null,
-      selectedProyecto: null,
-      selectedCliente: null,
-
-      //Selected data in form
-      selectedIds: [],
-      selectedUEId: [],
-      selectedProyectoId: [],
-      selectedClienteId: [],
-
-      //Data from back-end
-      unidadesEjecucion: [],
 
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
@@ -145,10 +116,6 @@ export default {
     };
   },
   methods: {
-    formatearFechaMes(date) {
-      if (date==null || date ==='') return null
-      return date.split('-').reverse().join('/')
-    },
 
     formatterEuro(value) {
      let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
@@ -215,43 +182,6 @@ export default {
       return list;
     },
 
-    saveUESelector(unidadesEjecucion) {
-      this.selectedUE = unidadesEjecucion;
-      this.selectedUEId = unidadesEjecucion.map((x) => x.idUnidadEjecucion);
-      this.dialogUESelector = false;
-    },
-
-    saveProyectoSelector(proyectos) {
-      this.selectedProyectoId = [];
-      this.selectedProyecto = proyectos;
-      for (let pr of proyectos) {
-        this.selectedProyectoId.push(pr.idProyecto);
-      }
-      this.dialogProyectoSelector = false;
-    },
-
-    saveClienteSelector(clientes) {
-      this.selectedClienteId = [];
-      this.selectedCliente = clientes;
-      for (let cl of clientes) {
-        if (cl.idCliente !== undefined)
-          this.selectedClienteId.push(cl.idCliente);
-      }
-      this.dialogClienteSelector = false;
-    },
-
-    getEU() {
-      this.unidadesEjecucion = [];
-      let filteredActive = true;
-      unidadesEjecucionService
-        .getEU(filteredActive)
-        .then((response) => {
-          this.unidadesEjecucion = response.data;
-        })
-        .catch((error) => {
-          gestionarErrores(error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
-        });
-    },
   },
   computed: {
     pageTitle() {

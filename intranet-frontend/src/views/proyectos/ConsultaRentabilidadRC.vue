@@ -4,6 +4,7 @@
       <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
         <componente-cabecera
                             :pageTitle="this.pageTitle"
+                            :viewRentRTyRC="true"
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
