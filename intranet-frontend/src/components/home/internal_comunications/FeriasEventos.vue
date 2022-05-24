@@ -16,6 +16,7 @@
                   <v-card class=" px-0 py-0 rounded-lg d-flex flex-column v_card_border"
                           elevation="0"
                           style="border: 0.5px solid #c4c4c4 !important;"
+                          :style="borderStyleObject"
                           color="backgroundMiEspacio"
                           :href="key.link"
                           target="_blank"
@@ -76,6 +77,15 @@ export default{
   computed:{
     isDark(){
       return this.$vuetify.theme.dark;
+    },
+  
+    borderStyleObject() {
+      let color = this.isDark ? 'transparent !important' : '#c4c4c4 !important'
+      return {
+        borderColor: color,
+        borderStyle: 'solid !important',
+        borderWidth: '0.5px !important'
+      }
     }
   },
   mounted () {

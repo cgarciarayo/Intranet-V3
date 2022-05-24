@@ -76,7 +76,8 @@
           <v-col class="mb-6">
             <v-card   color="backgroundMiEspacio"
               max-width="auto" height="100%" class="rounded-lg"
-                     target="_blank" elevation="0" style="border: 0.5px solid #c4c4c4 !important;">
+                     target="_blank" elevation="0" style="border: 0.5px solid #c4c4c4 !important;"
+                     :style="borderStyleObject">
               <v-img :src="key.img" :aspect-ratio="16/9"  height="167px"/>
 
               <v-divider class="mx-3"></v-divider>
@@ -145,6 +146,15 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+
+    borderStyleObject() {
+      let color = this.isDark ? 'transparent !important' : '#c4c4c4 !important'
+      return {
+        borderColor: color,
+        borderStyle: 'solid !important',
+        borderWidth: '0.5px !important'
+      }
     }
   },
   mounted () {

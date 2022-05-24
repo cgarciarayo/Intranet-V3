@@ -1298,7 +1298,7 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
-        {value: 'actions', align: 'right', sortable: false, width: '10%'}
+        {value: 'actions', align: 'right', sortable: false, width: '10%'},
         {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
