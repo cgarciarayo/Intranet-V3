@@ -116,7 +116,7 @@ export default {
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: '20%' },
         { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: '20%' },
         { text: this.$t('lUrl'), value: 'url', sortable: false,width: '10%',align:'left'},
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%'}
+        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%'}
       ],
       rules: validations,
       offices: [],

@@ -606,7 +606,7 @@ export default {
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
+        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
 
       headersGuestCards: [
@@ -615,7 +615,7 @@ export default {
         { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lDescription'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t(''), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
             
       dialogAltaTarjetaInvitado: false,

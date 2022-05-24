@@ -102,7 +102,7 @@ export default {
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
       { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'left' },
-      { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' },
+      {value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' },
       { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
     ],
 

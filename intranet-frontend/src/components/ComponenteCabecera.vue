@@ -505,7 +505,7 @@ export default {
         {text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       //Filtra por proyectos
       dialogProyectoSelector: false,

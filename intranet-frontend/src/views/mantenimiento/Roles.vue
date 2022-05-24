@@ -149,7 +149,7 @@ export default {
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'left',  sortable: true, filterable: true, width: '40%' },
         { text: this.$t('lRoles'), value: 'roles', align: 'left', sortable: false, filterable: false, width: '35%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },

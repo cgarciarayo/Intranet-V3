@@ -77,7 +77,7 @@ export default {
         {text: this.$t("lPeriodicity"), value: "periodicidad", width: "12%", align: "center"},
         {text: this.$t("lNotificationType"), value: "tipoNotificacion", width: "12%"},
         {text: this.$t("lState"), value: "estado", align: "center", width: "15%", sortable: false,},
-        {text: this.$t("lActions"), value: "actions", align: "center", sortable: false, filterable: false},
+        { value: "actions", align: "center", sortable: false, filterable: false},
       ],
       alarmSend:{}
     }

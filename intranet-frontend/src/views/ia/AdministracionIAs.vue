@@ -97,7 +97,7 @@ export default {
         {text: this.$t("lEmployee"), value: "nombre", align: "center", sortable: true, filterable: true, width: "35%",},
         {text: this.$t("lHours"), value: "horas", align: "center", sortable: true, filterable: true, width: "10%",},
         {text: this.$t("lState"), value: "nombreEstado", align: "center", sortable: true, filterable: true, width: "20%",},
-        {text: this.$t("lActions"), value: "actions", align: "center", sortable: false, filterable: false, width: "20%",},
+        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",},
       ],
       itemsIAs: [],
       objectDataTable: [],

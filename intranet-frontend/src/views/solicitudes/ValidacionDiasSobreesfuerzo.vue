@@ -113,7 +113,7 @@ export default {
         { text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable:false },
         { text: this.$t('hApplicant'), value: 'justificacion', width: '220', align: 'left', filterable:false },
         { text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable:false },
-        { text: this.$t('lActions'), value: 'acciones', width: '270', align: 'center', filterable:false }
+        {value: 'acciones', width: '270', align: 'center', filterable:false }
       ],
 
       estadosSolicitudes:{

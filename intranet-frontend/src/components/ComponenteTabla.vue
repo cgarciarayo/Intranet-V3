@@ -182,6 +182,12 @@
             </span>
         </template>
         <!--  Icono de oferta       -->
+        <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
+            <span style="color: #026FC1">
+               {{item.proyecto.idProyecto}}
+            </span>
+        </template>
+        <!--  Icono de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
             <span>
                <v-icon color="blue" v-if="item.tieneOferta === true">mdi-file-word</v-icon>

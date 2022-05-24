@@ -316,7 +316,7 @@ export default {
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%'},
         {text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '20%'},
         {text: this.$t('lEmail'), value: 'email', align: 'left', sortable: false, filterable: false, width: '25%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [

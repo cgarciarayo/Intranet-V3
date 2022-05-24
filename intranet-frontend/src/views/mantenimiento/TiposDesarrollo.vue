@@ -84,7 +84,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '40%' }
+        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '40%' }
       ],
       defaultPosition: {
         idTipoDesarrollo: -1,

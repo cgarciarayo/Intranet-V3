@@ -78,7 +78,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '70%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '30%' }
+        {  value: 'actions', align: 'center', sortable: false, filterable: false, width: '30%' }
       ],
       defaultEstadosProyecto: {
         idEstadoProyecto: -1,

@@ -119,7 +119,7 @@ export default {
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: '15%' },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
+        { value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%' }
       ],
       rules: validations,
       search: '',

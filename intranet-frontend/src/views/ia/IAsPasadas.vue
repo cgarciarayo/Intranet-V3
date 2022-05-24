@@ -143,7 +143,7 @@ export default{
         { text: this.$t('lStartDate'), value: 'fechaInicio', sortable: true, filterable: true},
         { text: this.$t('lEndDate'), value: 'fechaFin',  sortable: true, filterable: true },
         { text: this.$t('lState'), value: 'estadoImputacion', sortable: true, filterable: true},
-        { text: this.$t('lActions'), value: 'actions', sortable: false, filterable: false,align:'center'}
+        {  value: 'actions', sortable: false, filterable: false,align:'center'}
 
       ],
       itemsIAs:[],
