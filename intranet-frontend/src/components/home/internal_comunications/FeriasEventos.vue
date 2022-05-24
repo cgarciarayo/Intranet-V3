@@ -13,7 +13,9 @@
           <v-row class="px-6 pb-6 d-flex flex-row justify-center">
             <v-col class="px-6" cols="12" sm="6" md="3"  v-for="(key, index) in futureBites" :key="index">
 
-                  <v-card class=" px-0 py-0 rounded-lg d-flex flex-column "
+                  <v-card class=" px-0 py-0 rounded-lg d-flex flex-column v_card_border"
+                          elevation="0"
+                          style="border: 0.5px solid #c4c4c4 !important;"
                           color="backgroundMiEspacio"
                           :href="key.link"
                           target="_blank"

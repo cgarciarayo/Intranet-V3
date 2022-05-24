@@ -35,7 +35,7 @@
     </v-row>
 
     <v-row justify="center" class="px-13 my-5">
-      <v-card  color="backgroundMiEspacio" max-width="auto" max-height="auto" class="rounded-lg" elevation="1" height="100%">
+      <v-card  color="backgroundMiEspacio" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
         <v-img :src="communications.img" height="320px"/>
         <div class="pa-2" style="height: auto">
           <v-row class="mt-4 d-flex flex-row justify-start">
@@ -72,11 +72,11 @@
 
     <v-row no-gutters justify="center" class="px-7 ma-0">
       <v-col cols="12" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
-        <v-hover v-slot:default="{ hover }">
+
           <v-col class="mb-6">
-            <v-card   color="backgroundMiEspacio"  :elevation="hover ? 9 : 1"
+            <v-card   color="backgroundMiEspacio"
               max-width="auto" height="100%" class="rounded-lg"
-                     target="_blank">
+                     target="_blank" elevation="0" style="border: 0.5px solid #c4c4c4 !important;">
               <v-img :src="key.img" :aspect-ratio="16/9"  height="167px"/>
 
               <v-divider class="mx-3"></v-divider>
@@ -116,7 +116,7 @@
 
             </v-card>
           </v-col>
-        </v-hover>
+
       </v-col>
     </v-row>
   </v-card>
