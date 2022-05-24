@@ -12,6 +12,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -98,6 +100,9 @@ public class ContactosServiceImpl implements ContactosService {
 
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+            // Añade fecha de alta del contacto
+            ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
             return contactosRepository.save(ctContactos);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

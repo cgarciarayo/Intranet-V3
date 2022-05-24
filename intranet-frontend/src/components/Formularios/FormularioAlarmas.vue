@@ -397,13 +397,14 @@ export default {
       this.dirtyTextField = false
     },
     /**
-     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
+     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se está en la ventana de guardar o de editar
      */
     sendAlarm() {
       this.editedAlarm.fechaInicio = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio);
-      if (this.editedAlarm.idAlarma === -1) {
+      if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
+              this.openCloseDialog()
               gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"));
             })
             .catch((error) => {
@@ -413,6 +414,7 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then(() => {
+              this.openCloseDialog()
               gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"))
             })
             .catch((error) => {
