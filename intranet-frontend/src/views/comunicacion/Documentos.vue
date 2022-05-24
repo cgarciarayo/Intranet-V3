@@ -111,11 +111,11 @@ export default {
       editedIndex: -1,
       editedItem: {},
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: true },
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: true },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: true },
-        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false },
-        { text: this.$t('lUrl'), value: 'url', sortable: false },
+        { text: this.$t('lName'), value: 'nombre', sortable: true, width: '15%' },
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: true,width: '10%' },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: true,width: '20%' },
+        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false,width: '20%' },
+        { text: this.$t('lUrl'), value: 'url', sortable: false,width: '10%'},
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       rules: validations,
