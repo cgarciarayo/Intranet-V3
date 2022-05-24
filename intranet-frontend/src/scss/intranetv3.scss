@@ -135,6 +135,10 @@ p {
     font-weight: 300;
 }
  
+// elevation shadows
+.v-application .container main .elevation-1{
+  box-shadow: 0 3px 6px -2px rgba(0,0,0,.12) !important;
+}
 
 // /*Font size configurations*/
 // h1{
@@ -513,11 +517,18 @@ status*/
   }
 }
 //v-card mi espacio
-.background_vcard_miEspacio_light{
-  background-color: $backgroundLight2;
+.miEspacio-cards {
+  border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;
 }
-.background_vcard_miEspacio_dark{
-  background-color: $backgroundDark2;
+.backgroundMiEspacio{
+  .background_vcard_miEspacio_light{
+    background-color: $backgroundLight2;
+  }
+  .background_vcard_miEspacio_dark{
+    background-color: $backgroundDark2;
+  }
+
 }
 
 

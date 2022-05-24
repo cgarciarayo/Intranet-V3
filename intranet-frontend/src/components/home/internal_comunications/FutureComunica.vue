@@ -1,5 +1,5 @@
 <template>
-  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="0" tile color="background3">
+  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="1" tile color="background3">
     <v-row>
       <v-col>
       <h2 class="pl-10 py-3" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2>
