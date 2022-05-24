@@ -390,6 +390,8 @@
         <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
+        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3">{{ $t('bAddTemporaryCard') }}</v-btn>
+        <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
       </v-row>
     </v-card>
     <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
@@ -444,6 +446,8 @@ export default {
     pageTitle:{type: String, required: true},
     search:{type: String},
     filterActiveFunction:{type: Function},
+    addTarjInvFunction:{type: Function},
+    addTarjEmpFunction:{type: Function},
     addFunction:{type: Function},
     searchFunction:{type:Function},
     exportFunction:{type:Function},
@@ -556,6 +560,12 @@ export default {
       this.getResponsablesTecnicos()
       this.getResponsablesTecnicos()
       this.getClientes()
+    },
+    addTarjEmp(){
+      this.addTarjEmpFunction()
+    },
+    addTarjInv(){
+      this.addTarjInvFunction()
     },
     addItem(){
       this.addFunction()
