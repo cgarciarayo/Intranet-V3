@@ -108,6 +108,7 @@
             </v-col>
             <v-switch
                 :disabled="!!item.fechaBaja"
+                inset
                 v-model="item.estado"
                 @change="changeEstado(item)"
             >
