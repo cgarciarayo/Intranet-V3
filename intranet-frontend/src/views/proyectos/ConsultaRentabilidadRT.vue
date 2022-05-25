@@ -9,6 +9,7 @@
                             :flagSelectorProject="true"
                             :flagCliente="true"
                             :searchFunction="getRentabilidadProyectos"
+                            :exportFunction="confirmExport"
                   >
 
         </componente-cabecera>
@@ -287,32 +288,32 @@ export default {
           })
     },
 
-    confirmExport() {
+    confirmExport(filterStartMonth, filterFinalMonth, selectedProyectoId, clientesSelectedFilter) {
 
-      if (this.fechaInicio && this.fechaFin) {
+      if (filterStartMonth && filterFinalMonth) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta();
+            this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, clientesSelectedFilter)
           }
         })
       } else {
-        this.exportConsulta()
+        this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, clientesSelectedFilter)
       }
     },
 
-    exportConsulta(){
+    exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, clientesSelectedFilter){
       this.loading = true
         this.message = this.$t("lSearching");
 
-        consultasRentabilidadService.exportRentabilidadRTExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClienteId)
+        consultasRentabilidadService.exportRentabilidadRTExcel(filterStartMonth + '-01', filterFinalMonth + '-31', this.idCiaEmpleado, selectedProyectoId, clientesSelectedFilter)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `RentabilidadResponsableTecnico ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            link.setAttribute("download", `RentabilidadResponsableTecnico ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })

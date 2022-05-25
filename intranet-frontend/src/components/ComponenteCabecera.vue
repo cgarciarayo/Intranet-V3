@@ -620,6 +620,10 @@ export default {
 
         this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
 
+      }else if(this.viewRentRTyRC){
+
+        this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
+
       }else{
         this.exportFunction()
       }
