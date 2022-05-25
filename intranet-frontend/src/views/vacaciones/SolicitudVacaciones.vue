@@ -599,25 +599,7 @@ export default {
     },
 
     fetchUserVacationData(idCiaEmpleado) {
-      if (idCiaEmpleado === -1){
-        let user = JSON.parse(this.$store.getters.user)
-        this.diasVacacionesPasado = user.diasVacacionesPasado
-        this.diasVacacionesPresente = user.diasVacacionesPresente
-        this.diasVacacionesSobreEsfuerzo = user.diasSobreesfuerzo
-        this.diasVacacionesTotal = user.diasVacacionesTotal
-        this.diasVacacionesPasadoTotal = user.diasVacacionesPasado
-        this.diasVacacionesPresenteTotal = user.diasVacacionesPresente
-        this.diasVacacionesSobreEsfuerzoTotal = user.diasSobreesfuerzo
-        this.diasVacacionesPasadoCaducan = !user.vacacionesPasadoNoCaducan
 
-        if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
-            this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
-            || this.diasVacacionesTotal < 0 ){
-          gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
-        }
-      }
-
-      else{
         empleadosService.getEmployeesByIdCia(idCiaEmpleado)
             .then((response) => {
               this.diasVacacionesPasado = response.data.diasVacacionesPasado
@@ -640,7 +622,7 @@ export default {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
-      }
+
 
     },
 
@@ -754,7 +736,12 @@ export default {
         case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
         case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
       }
-    }
+    },
+
+    getUserIdCia(){
+      this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
+    },
+
   },
   computed: {
     pageTitle: function () {
@@ -763,9 +750,10 @@ export default {
   },
   created () {
     this.fetchVacationRequests(-1)
-    this.fetchUserVacationData(-1)
+    this.fetchUserVacationData(JSON.parse(this.$store.getters.user).idCiaEmpleado)
     this.fetchVacationCalendar(-1)
     this.getAdminUser()
+    this.getUserIdCia()
   },
 
 }
