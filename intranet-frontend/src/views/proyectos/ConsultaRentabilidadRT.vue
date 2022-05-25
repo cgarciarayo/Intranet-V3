@@ -157,6 +157,11 @@
                   class="elevation-1"
                   style="margin: 5px"
               >
+              <template v-slot:[`item.estado`]="{ item }">
+                  <v-chip :color="getColor(item.estado)" dark>
+                    {{ item.estado }}
+                  </v-chip>
+                </template>
             </v-data-table>
           </v-card-text>
         </v-card>

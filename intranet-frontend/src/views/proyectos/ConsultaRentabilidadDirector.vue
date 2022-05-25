@@ -196,6 +196,7 @@ export default {
       buscar: false,
       element: [],
       idRol: null,
+      dialogInfoLeyendaEstado: false,
       roles: [
         { id: 1, nombre: this.$t('lRoleFilter5') },
         { id: 2, nombre: this.$t('lRoleFilter3') },
