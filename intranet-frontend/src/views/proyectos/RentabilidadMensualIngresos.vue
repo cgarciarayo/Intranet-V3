@@ -53,7 +53,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
@@ -138,7 +138,39 @@ export default {
         });
     },
 
-    confirmExport(){
+    confirmExport(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter ){
+        
+      if ( filterStartMonth && filterFinalMonth) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta(filterStartMonth,filterFinalMonth,  selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter);
+          }
+        })
+      } else {
+        this.exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+      }
+
+    },
+
+    exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter){
+      this.loading = true
+        this.message = this.$t("lSearching");
+
+        consultasRentabilidadService.exportDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `DistribucionMensual de Ingresos ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+          })
+          .catch((error) => {
+            console.log(error)
+          })
 
     },
 
