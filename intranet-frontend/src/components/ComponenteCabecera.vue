@@ -479,6 +479,7 @@ export default {
     viewRentDirectorYAdmin: {type: Boolean},
     viewRentRTyRC: {type: Boolean},
     viewDistribucionMI: {type: Boolean},
+    viewCalidad: {type: Boolean},
   },
   data(){
     return{
@@ -554,6 +555,9 @@ export default {
       calendarFinalMonth:false,
       calendarStartDate:false,
       calendarFinalDate:false,
+      //lista de nombres
+      selectedRTname: [],
+      selectedProName: [],
 
     }
   },
@@ -589,7 +593,7 @@ export default {
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
 
         //Calidad proyecto
-      }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagRT&&this.flagSelectorProject){
+      }else if(this.viewCalidad){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
         //Distribución Mensual de Ingresos
@@ -624,6 +628,10 @@ export default {
 
         this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
 
+      }else if(this.viewCalidad){
+          
+          this.exportFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId, this.selectedRTname, this.selectedProName)
+
       }else{
         this.exportFunction()
       }
@@ -643,6 +651,11 @@ export default {
     saveProyectoSelector(proyectos) {
       this.selectedProyectoId = [];
       this.selectedProyecto = proyectos;
+
+      this.selectedProName = proyectos.map(function(pro) {
+        return `${pro.idProyecto} - ${pro.nombre}`
+      })
+
       for (let pr of proyectos) {
         this.selectedProyectoId.push(pr.idProyecto);
       }
@@ -710,6 +723,10 @@ export default {
     saveRTsSelector(empleados){
       this.rtsSelectedIds = []
       this.rtsSelected = empleados
+      this.selectedRTname =  this.rtsSelected.map(function(rt) {
+        return rt.nombre+' '+rt.primerApellido+' '+rt.segundoApellido
+      } )
+
       for(let emp of empleados) {
         this.rtsSelectedIds.push(emp.idCiaEmpleado)
       }

@@ -1,12 +1,13 @@
 <template>
   <div>
     <componente-cabecera :page-title="pageTitle"
+                         :viewCalidad="true"
                          :flag-initial-month="true"
                          :flag-final-month="true"
                          :flag-selector-project="true"
                          :flag-r-t="true"
-                         :search-function="getCalidadProyectos"
-                         :export-function="true">
+                         :searchFunction="getCalidadProyectos"
+                         :exportFunction="confirmExport">
     </componente-cabecera>
 
         <v-card-text v-if="showDataTableProjects">
@@ -43,7 +44,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import dateFormatting from "../../mixins/dateFormatting";
@@ -60,20 +61,10 @@ export default {
     return {
       // Rules of validation
       rules: {val: validations},
-      // Initial and final Month
-      fechaInicio: '',
-      fechaFin: '',
+      
       // Validation variable
       validFechas: false,
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
-      //Dialogs
-      dialogProyectoSelector: false,
-      dialogRTSelector: false,
-      //Selected Data in the dialogs
-      selectedProyecto: null,
-      selectedRT: null,
+      
       //Selected data in form
       selectedRTId: [],
       selectedProyectoId: [],
@@ -85,15 +76,15 @@ export default {
       itemsProjects: [],
       //lista de responsables técnicos
       responsableTecnico : [],
-
+     
       //headers
       headers: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '20%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '15%'},
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '15%'},
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '10%'},
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '20%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '15%'},
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '15%'},
         { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '11%' },
         { text: this.$t('lOffer'), value: 'oferta', align: 'left', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lOrder'), value: 'pedido', align: 'left', sortable: false, filterable: true, width: '7%' },
         
@@ -109,11 +100,11 @@ export default {
   },
   methods: {
 
-    getCalidadProyectos(filterStartMonth,filterFinalMonth,rtsSelectedIds,selectedProyectoId ){
+    getCalidadProyectos(filterStartMonth, filterFinalMonth, rtsSelectedIds, selectedProyectoId ){
 
         this.dialogLoadSpinner = true
         this.message = this.$t('lSearching')
-      consultasRentabilidadService.getCalidadProyectos(filterStartMonth+ '-01', filterFinalMonth + '-31',selectedProyectoId, rtsSelectedIds)
+      consultasRentabilidadService.getCalidadProyectos(filterStartMonth+ '-01', filterFinalMonth + '-31', selectedProyectoId, rtsSelectedIds)
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
@@ -132,6 +123,41 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
+     confirmExport(filterStartMonth,filterFinalMonth ,rtsSelectedIds, selectedProyectoId, selectedRTname, selectedProName) {
+
+      if (filterStartMonth && filterFinalMonth) {
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        then((result) => {
+
+          if (result.isConfirmed) {
+            this.exportConsulta(filterStartMonth, filterFinalMonth, rtsSelectedIds, selectedProyectoId, selectedRTname, selectedProName)
+          }
+        })
+      } else {
+        this.exportConsulta(filterStartMonth, filterFinalMonth, rtsSelectedIds, selectedProyectoId, selectedRTname, selectedProName)
+      }
+    },
+
+    exportConsulta(filterStartMonth, filterFinalMonth, rtsSelectedIds, selectedProyectoId, selectedRTname, selectedProName){
+      this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel");
+        
+        consultasRentabilidadService.exportCalidadExcel(filterStartMonth + '-01', filterFinalMonth + '-31', selectedProyectoId, rtsSelectedIds , selectedRTname, selectedProName)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `Calidad Proyecto ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+            this.dialogLoadSpinner = false
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+
     clicked(value) {
       this.expanded.push(value)
     },
