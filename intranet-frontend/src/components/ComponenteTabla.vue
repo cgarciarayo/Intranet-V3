@@ -37,7 +37,7 @@
           <v-subheader class="pr-0">Filas por página</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
-        <v-row class="mr-0 d-flex flex-row justify-end">
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
           <p class="mb-0 mt-3 pr-0">Ir a la página</p>
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
@@ -213,7 +213,7 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5 pt-3">
+    <v-card color="background1" elevation="0" class="px-5 ">
       <v-row class="d-flex flex-row justify-space-between">
           <v-row class="ml-3">
             <v-subheader class="pr-0">Filas por página</v-subheader>

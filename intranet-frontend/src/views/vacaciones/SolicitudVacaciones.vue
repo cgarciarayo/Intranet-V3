@@ -6,25 +6,21 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-    </v-card>
     <v-row>
       <v-col cols="12" sm="12" md="9">
             <!-- Card del listado de solicitud de vacaciones -->
             <v-card v-show="!isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile>
-              <v-card-title style="font-size:3ex">
-                <v-container fluid>
-                  <v-row>
-                    <span>{{ $t('tListRequests') }}</span>
-                    <v-icon large>event</v-icon>
-                  </v-row>
-                </v-container>
-              </v-card-title>
+              <v-row class="ml-5">
+                <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+              </v-row>
+
+              <v-row class="ml-5">
+                <span>{{ $t('tListRequests') }}</span>
+                <v-icon>event</v-icon>
+              </v-row>
+
                   <v-row class="mx-2">
-                    <v-col cols="12" sm="6">
+                    <v-col cols="12">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -38,22 +34,26 @@
 
                   </v-row>
 
-              <v-card-text>
-                <componente-tabla-expandible :elements="vacationRequestsList"
-                                             :call-delete="cancelVacationRequestDialog" :headers="headers"
-                                             :search="search" :loading="!isVacationRequestListLoaded">
-                </componente-tabla-expandible>
-              </v-card-text>
               <v-card-actions>
-              <v-row>
-                <v-col class="col-12">
-                  <v-btn class="mt-3 mx-2" right color="primary" @click="loadVacationCalendar">
+                <v-row>
+
+                  <v-btn class="ml-5 mb-2" right color="primary" @click="loadVacationCalendar">
                     <span>{{ $t('bRequest') }}</span>
                   </v-btn>
-                </v-col>
-              </v-row>
+
+                </v-row>
               </v-card-actions>
+
+
+
             </v-card>
+
+
+            <componente-tabla-expandible v-show="!isCalendarLoaded" :elements="vacationRequestsList"
+                                           :call-delete="cancelVacationRequestDialog" :headers="headers"
+                                           :search="search" :loading="!isVacationRequestListLoaded">
+            </componente-tabla-expandible>
+
 
             <!-- Card de calendario para solicitar los días de vacaciones -->
             <v-card v-show="isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile>
