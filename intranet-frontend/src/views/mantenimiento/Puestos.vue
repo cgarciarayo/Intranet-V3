@@ -1,21 +1,12 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="toggleFilterCheckbox">
-        </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="500px">
       <v-form ref="form">
         <v-card tile>
@@ -63,7 +54,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 
 </template>
@@ -72,11 +63,13 @@
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
-import componenteTabla from "@/components/ComponenteTabla";
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -94,10 +87,6 @@ export default {
         },
 
       },
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       editedIndex: -1,
       editedItem: {
         costeHora: null,
@@ -107,10 +96,10 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'center', sortable: false, filterable: false, width: '30%' },
-        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'center', width: '30%', type: 'checkbox'},
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
+        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '30%' },
+        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '30%', type: 'checkbox'},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {
         costeHora: null,
@@ -260,7 +249,8 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox () {
+    toggleFilterCheckbox (filterActive) {
+      this.filterActive=filterActive
       this.getPositions(this.filterActive)
     }
 

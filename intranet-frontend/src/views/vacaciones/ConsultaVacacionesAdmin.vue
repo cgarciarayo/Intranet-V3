@@ -1,19 +1,14 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-
-          <v-row class="d-flex flex-row justify-space-between">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
+      <v-row class="px-5">
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+      <v-row class="px-5">
+        <v-form ref="form" lazy-validation>
+          <v-row>
             <!-- Fecha inicio -->
-            <v-col
-              cols="12"
-              sm="6"
-              md="6"
-              lg="2">
+            <v-col cols="12" sm="6" md="6" lg="2">
               <v-menu
                   class="px-4 ma-4"
                   v-model="modalInit"
@@ -26,7 +21,7 @@
                   <v-text-field
                       class="text-field-class"
                       outlined
-                      :value="parseDate(fechaInicio)"
+                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
@@ -39,7 +34,7 @@
                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -47,11 +42,7 @@
               </v-menu>
             </v-col>
             <!-- Fecha fin -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="6"
-                lg="2">
+            <v-col cols="12" sm="6" md="6" lg="2">
               <v-menu
                   v-model="modalFin"
                   :close-on-content-click="false"
@@ -63,7 +54,7 @@
                   <v-text-field
                       class="text-field-class"
                       outlined
-                      v-model="fechaFin"
+                      :value="setSeparatorToDatePickerMonths(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')" :placeholder="$t('lRequiredPlaceholder')"
@@ -76,7 +67,7 @@
                     @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -85,11 +76,7 @@
             </v-col>
 
             <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="6"
-                lg="3">
+            <v-col cols="12" sm="6" md="6" lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -113,11 +100,7 @@
               />
             </v-col>
             <!-- Campo de texto para buscar manager -->
-            <v-col
-                cols="12"
-                sm="6"
-                md="6"
-                lg="3">
+            <v-col cols="12" sm="6" md="6" lg="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -141,11 +124,7 @@
               >
               </empleado-selector>
             </v-col>
-            <v-col
-                cols="12"
-                sm="6"
-                md="6"
-                lg="2">
+            <v-col cols="12" sm="6" md="6" lg="2">
               <v-autocomplete
                   outlined
                   class="text-field-class"
@@ -157,87 +136,78 @@
               </v-autocomplete>
             </v-col>
           </v-row>
+        </v-form>
+      </v-row>
+      <v-card-actions>
+        <!-- Botones de buscar y exportar-->
+        <v-btn
+            class="mr-3"
+            left
+            @click="searchVacations"
+            color="primary"
+            :disabled="!fechaFin || !fechaInicio"
+        >{{$t('bSearch')}}</v-btn>
 
-            <v-row class="d-flex flex-row justify-end">
-            <v-col >
-              <v-row class="d-flex flex-row justify-end">
-
-                <!-- Botones de buscar y exportar-->
-                <v-btn
-                    class=" ma-3"
-                    right
-                    @click="searchVacations"
-                    color="primary"
-                    :disabled="!fechaFin || !fechaInicio"
-                >{{$t('bSearch')}}</v-btn>
-
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        class=" ma-3 mr-4"
-                        right
-                        :loading="dialogLoadSpinner"
-                        @click="confirmExport"
-                        v-bind="attrs"
-                        v-on="on"
-                        color="primary"
-                        :disabled="!fechaFin || !fechaInicio"
-                    >{{$t('bExport')}}</v-btn>
-                  </template>
-                  <span>{{$t('ttExcelExport')}}</span>
-                </v-tooltip>
-              </v-row>
-            </v-col>
-            </v-row>
-
-
-        <v-card-subtitle v-if="employeesSelected">
-          <!-- Leyendas de tipos de estado de solicitudes -->
-          <v-row>
-            <v-col class="text-center">
-              {{  $t('lPending') }}
-              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lCancelled') }}
-              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lValidated') }}
-              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lRejected') }}
-              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyed') }}
-              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyedPending') }}
-              <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+                left
+                :loading="dialogLoadSpinner"
+                @click="confirmExport"
+                v-bind="attrs"
+                v-on="on"
+                color="primary"
+                :disabled="!fechaFin || !fechaInicio"
+            >{{$t('bExport')}}</v-btn>
+          </template>
+          <span>{{$t('ttExcelExport')}}</span>
+        </v-tooltip>
+      </v-card-actions>
+    </v-card>
+    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
+      <v-card-subtitle >
+        <!-- Leyendas de tipos de estado de solicitudes -->
         <v-row>
-          <div class="col">
+          <v-col class="text-center">
+            {{  $t('lPending') }}
+            <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{  $t('lCancelled') }}
+            <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lValidated') }}
+            <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lRejected') }}
+            <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lEnjoyed') }}
+            <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t('lEnjoyedPending') }}
+            <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
+          </v-col>
+        </v-row>
+      </v-card-subtitle>
+      <v-row>
         <v-text-field
-            class="text-field-class mr-6"
+            class="text-field-class mx-3"
             outlined
             v-model="search"
             v-if="employeesSelected"
-           
+
             append-icon="mdi-magnify"
             :label="$t('lFilterCiaCode')"
             single-line
-            hide-details
-           ></v-text-field>
-          </div>
-              <div class="col m1"></div>
-             <div class="col m1"></div>
-        </v-row>
-        <v-row>
+            hide-details>
+        </v-text-field>
+      </v-row>
+      <v-row>
         <v-data-table
             v-if="employeesSelected"
             :headers=headersFinal
@@ -271,9 +241,8 @@
         <template v-slot:[`footer.page-text`]="props">
           {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
         </template>
-        </v-row>
-      </v-card>
-    </v-form>
+      </v-row>
+    </v-card>
   </div>
 </template>
 
@@ -284,6 +253,7 @@ import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -294,6 +264,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ConsultaVacacionesAdmin",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
@@ -543,7 +514,7 @@ export default {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
       }
       header.push(p)
       let q = {
@@ -566,7 +537,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(s)

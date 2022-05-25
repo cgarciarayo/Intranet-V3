@@ -1,22 +1,12 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-        <v-checkbox v-model="filterActive" class="mb-4 mt-0"
-                    :label="$t('lSeeActive')" @change="retrieveEstadosOferta">
-        </v-checkbox>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :flag-search="true"
+                          :search="search" 
+                          :flag-filter-active="true"
+                          :filter-active-function="retrieveEstadosOferta" 
+                          :add-function="addItem">
+    </componente-cabecera>
     <v-dialog v-model="dialogSave"
               persistent
               max-width="35%">
@@ -56,7 +46,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -65,10 +55,12 @@ import { estadosOfertaService } from '@/services/mantenimiento/estadosOferta.ser
 import validations from '@/mixins/validations'
 import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -97,8 +89,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
       ],
       defaultPosition: {
         idEstadoOferta: -1,
@@ -154,7 +146,8 @@ export default {
         this.close()
       }
     },
-    retrieveEstadosOferta () {
+    retrieveEstadosOferta (filterActive) {
+      this.filterActive=filterActive
       estadosOfertaService.getAllEstadosOferta(this.filterActive)
           .then((response) => {
             this.elements = response.data
@@ -180,7 +173,7 @@ export default {
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
-              this.retrieveEstadosOferta()
+              this.retrieveEstadosOferta(this.filterActive)
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
@@ -217,7 +210,7 @@ export default {
     }
   },
   mounted () {
-    this.retrieveEstadosOferta()
+    this.retrieveEstadosOferta(this.filterActive)
   }
 }
 </script>

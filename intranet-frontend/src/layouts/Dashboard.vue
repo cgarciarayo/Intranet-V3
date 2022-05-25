@@ -4,7 +4,7 @@
       <BarraHerramientas  :user="user" :menu="menu" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
     </v-container>
-    <v-container fluid class="pa-0 ma-0 pt-4 mt-16 fullHeigth">
+    <v-container fluid class="pa-1 ma-0 pt-16  fullHeigth">
       <v-navigation-drawer 
         :class="{'pt-6': true, 'rightShadow': elevatedMenuBar }" 
         v-model="drawer" 
@@ -21,7 +21,7 @@
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <Footer id="ftr" class="ma-0 pa-0"></Footer>
+        <Footer id="ftr" class="ma-0 pa-0 ml-n5"></Footer>
       </main>
     </v-container>
     <v-btn
@@ -130,10 +130,11 @@ export default {
 }
 
 #ftr {
-  width: 100%;
+  width: 102%;
   position: relative;
   bottom: 0;
   left: 0;
+  padding-top: 20px !important;
 }
 
 </style>

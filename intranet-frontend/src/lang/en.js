@@ -108,6 +108,7 @@ const messages = {
   lEmailColumn: 'Email Column',
   lEmailRequired: 'Required Email',
   lEmailTemplate: 'E-mail Template',
+  lEmailSent: 'Email Correctly Sent',
   lEmployees: 'Employees',
   lEmployee: 'Employee',
   lGuests: 'Guests',
@@ -202,6 +203,7 @@ const messages = {
   lInvalidUrl: 'Invalid URL',
   lKey: 'Key',
   lLeavingDate: 'Leaving Date',
+  lLimitDateValidateIA: 'Limit date exceeded to validate this period',
   lLoading: 'Loading... Please wait',
   lLoginError: 'User or pass wrong, try again',
   lDataError: 'No data to export',
@@ -229,11 +231,13 @@ const messages = {
   lModificada: 'Modified',
   lModificado: 'Modified',
   lModifiedIA: 'Modified IA',
+  lModifiedIAs: 'Rejected IAs',
   lModifiedProject: 'Modified Project',
   lName: 'Name',
   lNameManager: 'Nombre Manager',
   lNoDataProfitability: 'There are no profitability data for the query made',
   lNoHolidays: 'There are no holiday request for the selected days',
+  lNoHolidaysValidation: 'There are no vacation requests to validate',
   lNoIAs: 'There are no activity allocations for the selected days',
   lNoNegativeValue: 'Negative value not allowed',
   lNoSobreesfuerzoValidation: 'There are no overexertion requests to validate',
@@ -322,7 +326,6 @@ const messages = {
   lSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates?',
   lAlertSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates? If there are any requests for vacations on this day they will be canceled',
   lSavingProject: 'Saving Project',
-  lSearching: 'Searching',
   lSector: 'Sector',
   lSendIA: 'Once the imputation has been sent, you will not be able to modify it',
   lSee: 'See',
@@ -453,10 +456,9 @@ const messages = {
   tEditVideo: 'Edit Video',
   tEjecutionData: 'Ejecution Data',
   tEmployeesMaintenance: 'Employees Maintenance',
+  tEmployeesWithoutIA: 'Employees who have not allocated to the project',
   tError: 'An error has ocurred',
-  tErrorProject: 'The project with code',
-  tErrordoesNotExistOrNotFound: 'does not exist or is not active',
-  tErrorAlert: 'Error',
+    tErrorAlert: 'Error',
   tErrorProject: 'The project with code',
   tErrordoesNotExistOrNotFound: 'does not exist or not is active',
   tExport: 'Export',
@@ -482,8 +484,6 @@ const messages = {
   tImputationDate: 'Imputation date',
   tImputationReject: 'Imputation Reject',
   tChangeAddressRequest: '',
-  tIAsAdmin: 'Activity Allocations Administration',
-  tIAsPasadas: 'Past Activity Allocations',
   tInfoAlert: 'Info',
   tIntranet: 'Future Space',
   tWorkSpace: 'Work Space',
@@ -496,6 +496,7 @@ const messages = {
   tInformation: 'Information of interest',
   tAllToolsatOnlyClick: 'All your work tools in a single click',
   tLargoPlazo: 'Long-Term IAs Administration',
+  tLackOfIAWarning: 'Warn of lack of allocation',
   tLegendProfitabilityProject: 'Legend of the Profitability of a project',
   tListRequests: 'List of requests',
   lLinkJenkins: 'Go to Jenkins',
@@ -584,6 +585,7 @@ const messages = {
   tSaveChanges: 'Save changes',
   tSaveIA: 'AI saved',
   tSaveItem: 'Save the record',
+  tSeeImputations: 'See Imputations',
   tSelectClient: 'Select Client',
   tSelectProject: 'Select Project',
   tSelectEmployee: 'Select Employee',
@@ -662,6 +664,7 @@ const messages = {
   bDeleteRow: 'Delete Row',
   bAssignNewEmployee2Manager: 'Assign',
   bCancel: 'Cancel',
+  bClose: 'Close',
   bConfirm: 'Confirm',
   bConnect: 'Connection',
   bDeactivate: 'Deactivate',
@@ -801,7 +804,8 @@ const messages = {
           title: "Consults",
           holidays: "Holidays",
           IAs: "AIs",
-          projects: "Cost effectiveness"
+          projects: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         }
       },
       validatorsSpace: {
@@ -814,7 +818,8 @@ const messages = {
         consults: {
           title: "Consults",
           IAs: "AIs",
-          costEffectiveness: "Cost effectiveness"
+          costEffectiveness: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         }
       },
       managers: {
@@ -833,7 +838,8 @@ const messages = {
         consults: {
           title: "Consults",
           holidays: "Holidays",
-          costEffectiveness: "Cost effectiveness"
+          costEffectiveness: "Cost effectiveness",
+          qualityProject: 'Quality Project'
         },
 
       },

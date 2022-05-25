@@ -1,21 +1,12 @@
 <template>
  <div>
-   <v-card elevation="0" color="background3" class="rounded-xl">
-     <v-row class=" px-10">
-       <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-     </v-row>
-     <v-row class="mb-5 px-10" justify="center">
-       <v-text-field v-model="search" outlined
-                     class="text-field-class mr-6" append-icon="mdi-magnify"
-                     :label="$t('lFilter')">
-       </v-text-field>
-       <v-checkbox v-model="filterActive" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="getAllTipoCliente">
-       </v-checkbox>
-       <v-spacer></v-spacer>
-       <v-spacer></v-spacer>
-       <v-btn right color="primary" @click="addItem()">{{ $t('bAdd') }}</v-btn>
-     </v-row>
-   </v-card>
+  <componente-cabecera  :page-title="pageTitle"
+                        :search="search"
+                        :flag-search="true"
+                        :flag-filter-active="true"
+                        :filter-active-function="getAllTipoCliente"
+                        :add-function="addItem">
+  </componente-cabecera>
    <v-dialog v-model="dialogSave" persistent max-width="500px">
      <v-form ref="form">
        <v-card tile>
@@ -50,7 +41,7 @@
      </v-form>
    </v-dialog>
    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                     :call-delete="deleteItem" :search="search"></componente-tabla>
+                     :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -58,10 +49,12 @@
 import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.service'
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   components:{
     componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -90,8 +83,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '70%' },
+        { value: 'actions', align: 'right', filterable: false, width: '30%' }
       ],
       defaultTypeClient: {
         idTipoCliente: -1,
@@ -149,16 +142,17 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      this.deleteTipocliente()
+      this.deleteTipocliente(this.filtroActivo)
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        this.addTipoCliente()
+        this.addTipoCliente(this.filtroActivo)
         this.close()
       }
     },
-    getAllTipoCliente () {
+    getAllTipoCliente (filtroActivo) {
+      this.filtroActivo=filtroActivo
       tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
@@ -167,21 +161,23 @@ export default {
           this.showErrorMessage()
         })
     },
-    deleteTipocliente () {
+    deleteTipocliente (filtroActivo) {
+      this.filtroActivo=filtroActivo
       tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
         .then(() => {
-          this.getAllTipoCliente()
+          this.getAllTipoCliente(this.filtroActivo)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch(() => {
           this.showErrorMessage()
         })
     },
-    addTipoCliente () {
+    addTipoCliente (filtroActivo) {
+      this.filtroActivo=filtroActivo
       if (this.editedItem.idTipoCliente === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
-            this.getAllTipoCliente()
+            this.getAllTipoCliente(this.filtroActivo)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch(() => {
@@ -190,7 +186,7 @@ export default {
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
-            this.getAllTipoCliente()
+            this.getAllTipoCliente(this.filtroActivo)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
           .catch(() => {
@@ -230,7 +226,7 @@ export default {
     }
   },
   mounted () {
-    this.getAllTipoCliente()
+    this.getAllTipoCliente(this.filtroActivo)
   }
 }
 </script>

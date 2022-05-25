@@ -466,6 +466,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                   "WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<Integer> getAllIdCiaEmpleadoActive();
 
+  //Obtiene el nombre y apellidos de un empleado por su idCia
+  @Query(value = "Select new EmEmpleados(e.nombre, e.primerApellido, e.segundoApellido) " +
+          "from EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado")
+  EmEmpleados getEmployeeNameByidCia( @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
   @Query("SELECT e.idPuesto FROM EmEmpleados e WHERE e.idCiaEmpleado=:idCiaEmpleado")
   public Integer findTipoCategoria(@Param("idCiaEmpleado")Integer idCiaEmpleado);
 

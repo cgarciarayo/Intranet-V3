@@ -56,7 +56,7 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
                                     class="text-field-class" append-icon="mdi-calendar"
-                                    :value="parseDate(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
+                                    :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
                                     readonly :label="$t('lStartDate')"
                                     :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                     v-bind="attrs" v-on="on">
@@ -229,9 +229,11 @@ import validations from "@/mixins/validations";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {quillEditor} from "vue-quill-editor";
+import dateFormatting from "../../mixins/dateFormatting";
 
 export default {
   name: "FormularioAlarmas",
+  mixins:[dateFormatting],
   props: {
     dialog:{type:Boolean},
     editedIndex:{type:Number},
@@ -397,13 +399,14 @@ export default {
       this.dirtyTextField = false
     },
     /**
-     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
+     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se está en la ventana de guardar o de editar
      */
     sendAlarm() {
       this.editedAlarm.fechaInicio = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio);
-      if (this.editedAlarm.idAlarma === -1) {
+      if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
+              this.openCloseDialog()
               gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"));
             })
             .catch((error) => {
@@ -413,6 +416,7 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then(() => {
+              this.openCloseDialog()
               gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"))
             })
             .catch((error) => {

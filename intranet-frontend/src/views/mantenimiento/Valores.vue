@@ -1,30 +1,12 @@
 <template>
   <div>
-      <v-card elevation="0" color="background3" class="rounded-xl">
-          <v-row class=" px-10">
-            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-          </v-row>
-          <v-row class="mb-5 px-10" justify="center">
-            <v-text-field v-model="search" outlined
-                class="text-field-class mr-6" append-icon="mdi-magnify"
-                :label="$t('lFilerValores')">
-            </v-text-field>
-            <v-checkbox v-model="filtroActivo" class="mb-4 mt-0" :label="$t('lSeeActive')" @change="getAllValues">
-            </v-checkbox>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-          </v-row>
-
-          <!--<v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn> -->
-      </v-card>
-
-      <componente-tabla :elements="elements" :headers="headers" :search="search"></componente-tabla>
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :flag-filter-active="true"
+                         :filter-active-function="getAllValues">
+    </componente-cabecera>
+      <componente-tabla :elements="elements" :headers="headers" :search="search" v-if="elements.length !== 0"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">
@@ -105,11 +87,13 @@ import validations from '@/mixins/validations'
 import { valoresService } from "@/services/mantenimiento/valores.service";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    ComponenteCabecera
   },
   data() {
     return {
@@ -137,11 +121,11 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        {text: this.$t('lType'), value: 'tipo', align: 'center', width: '30%'},
-        {text: this.$t('lDescription'), value: 'descripcion', align: 'start', width: '40%'},
-        {text: this.$t('lKey'), value: 'clave', align: 'start', filterable: true, width: '30%'},
-        {text: this.$t('lValue'), value: 'valor', align: 'start', sortable: false, filterable: false, width: '30%'},
-        //{text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '10%'}
+        {text: this.$t('lType'), value: 'tipo', align: 'left', width: '30%'},
+        {text: this.$t('lDescription'), value: 'descripcion', align: 'left', width: '40%'},
+        {text: this.$t('lKey'), value: 'clave', align: 'left', filterable: true, width: '30%'},
+        {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%'},
+        //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
         idValores: -1,
@@ -212,7 +196,8 @@ export default {
         this.close()
       }
     },
-    getAllValues () {
+    getAllValues (filtroActivo) {
+      this.filtroActivo=filtroActivo
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
@@ -288,7 +273,7 @@ export default {
     }
   },
   mounted () {
-    this.getAllValues()
+    this.getAllValues(this.filtroActivo)
   }
 }
 </script>

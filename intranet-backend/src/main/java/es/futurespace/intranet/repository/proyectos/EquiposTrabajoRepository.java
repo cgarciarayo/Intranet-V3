@@ -4,6 +4,7 @@ package es.futurespace.intranet.repository.proyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -29,6 +30,9 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
             "pe.empleado.segundoApellido, pe.empleado.email, pe.empleado.oficina, pe.empleado.puesto) " +
             "FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
     List<EmEmpleados> getEmpleadosDelProyectoById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value= "SELECT pr FROM PrEquiposTrabajo pr WHERE pr.idProyecto = :idProyecto")
+    List <PrEquiposTrabajo> getEquiposTrabajoById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT pe.proyecto.idProyecto FROM PrEquiposTrabajo pe " +
             "GROUP BY pe.proyecto.idProyecto HAVING count(pe.empleado.idEmpleado)>1")

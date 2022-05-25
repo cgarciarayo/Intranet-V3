@@ -104,6 +104,73 @@ public class FeedReaderService {
     }
 
     /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param numPosts - Número de posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public List<RssPosts> readEventosYNoticias(String url, int numPosts) {
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        try {
+            int nPost = 0;
+            int page = 1;
+            while (nPost < numPosts) {
+                CloseableHttpResponse response = makeSecureRequest(url + "?paged=" + page);
+                InputStream stream = null;
+
+                if (response != null){
+                    stream = response.getEntity().getContent();
+                }
+                SyndFeedInput input = new SyndFeedInput();
+
+                int i = 0;
+                SyndFeed syndFeed = input.build(new XmlReader(stream));
+                while (syndFeed.getEntries().size() > i && nPost < numPosts) {
+                    String decodedCategory = syndFeed.getEntries().get(i).getCategories().get(0).getName();
+                    if (!decodedCategory.equals("Eventos y Noticias")) {
+                        i++;
+                        continue;
+                    }
+                    log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(i).getTitle());
+                    rssPost = new RssPosts();
+                    rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
+                    rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
+
+                    rssPost.setCategory(decodedCategory);
+                    rssPost.setLink(syndFeed.getEntries().get(i).getLink());
+                    decodedDescription = Jsoup.parse(syndFeed.getEntries().get(i).getDescription().getValue()).text();
+                    rssPost.setDesc(decodedDescription);
+
+                    if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                        if(url.equals(env.getProperty("rss.public"))){
+                            rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(i).getLink())));
+                        }else{
+                            rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(i).getUri())));
+                        }
+                    } else{
+                        rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(i).getContents().get(0).getValue()));
+                    }
+
+                    rssPost.setDate(new Date((syndFeed.getEntries().get(i).getPublishedDate()).getTime()));
+                    posts.add(rssPost);
+                    nPost++;
+                    i++;
+                }
+                page++;
+            }
+        } catch (Exception e){
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        return posts;
+    }
+
+    /**
      * Método utilizado para extraer las imágenes que se ven en cada uno de los posts
      * @param uri - Uri de la página donde esta contenida la imagen (el post en si)
      * @return String con la url de la imagen

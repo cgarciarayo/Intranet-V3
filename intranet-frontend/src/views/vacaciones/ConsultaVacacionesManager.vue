@@ -30,7 +30,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="parseDate(fechaInicio)"
+                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -43,7 +43,7 @@
                     @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -67,7 +67,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="parseDate(fechaFin)"
+                      :value="setSeparatorToDatePickerMonths(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -80,7 +80,7 @@
                     @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
-                    width="300"
+                    width="375"
                     type="month"
                     locale="es-ES"
                 >
@@ -260,6 +260,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -270,6 +271,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ConsultaVacacionesManager",
+  mixins:[dateFormatting],
 
   components: {
     empleadoSelector,
@@ -479,14 +481,14 @@ export default {
         text: this.$t('hCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
       }
       header.push(p)
       let q = {
         text: this.$t('hFullName'),
         value: 'nombreCompleto',
         width: '220',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(q)
@@ -494,7 +496,7 @@ export default {
         text: this.$t('hManager'),
         value: 'manager',
         width: '220',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(r)
@@ -502,7 +504,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false,
       }
       header.push(s)

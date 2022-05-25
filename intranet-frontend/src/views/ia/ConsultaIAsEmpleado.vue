@@ -1,21 +1,20 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
+
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas"
-        tile elevation="1" color="background2">
-        <v-card-title>
-          <v-row>
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
+          <v-row class="mt-5 ml-5" v-if="this.pageTitle">
+            <h2>{{ this.pageTitle }}</h2>
+          </v-row>
+          <v-row class="mt-7 ml-3 mr-3">
             <!-- Fecha inicio -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="3">
               <v-menu class="px-4 ma-4"
                 v-model="modalInit" :close-on-content-click="false"
                 :nude-right="40" transition="scale-transition"
                 offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="formatearFecha(fechaInicio)"
+                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaInicio)"
                     :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                     append-icon="mdi-calendar-month" :label="$t('lStartDate')" readonly v-bind="attrs" v-on="on">
                   </v-text-field>
@@ -26,13 +25,13 @@
               </v-menu>
             </v-col>
             <!-- Fecha fin -->
-            <v-col cols="12" sm="6" md="2">
+            <v-col cols="12" sm="6" md="3">
               <v-menu
                 v-model="modalFin" :close-on-content-click="false" :disabled="!fechaInicio"
                 transition="scale-transition" offset-y min-width="auto">
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
-                    class="text-field-class" outlined :value="formatearFecha(fechaFin)"
+                    class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaFin)"
                     :rules="[rules.val.required]" append-icon="mdi-calendar-month-outline"
                     :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                     :disabled="!fechaInicio" readonly v-bind="attrs" v-on="on">
@@ -60,7 +59,7 @@
               </proyecto-selector>
             </v-col>
             <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="12" sm="6" md="4">
+            <v-col cols="12" sm="6" md="3">
               <v-text-field class="text-field-class"
                 outlined
                 :value="executionUnitSelectedIds"
@@ -78,23 +77,19 @@
                 @save="saveEUSelector"/>
             </v-col>
           </v-row>
-          <v-spacer></v-spacer>
+
           <!-- Botones de buscar y exportar-->
-          <v-btn class=" mb-5" right @click="searchIAs"
-            color="primary" :disabled="!fechaFin || !fechaInicio">
-            {{ $t("bSearch") }}
-          </v-btn>
+          <v-row class=" px-5">
+            <v-btn class=" ma-3" right @click="searchIAs" color="primary" :disabled="!fechaFin || !fechaInicio"> {{ $t("bSearch") }}</v-btn>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn class="ml-3 mb-5" right
-                @click="exportConsulta" v-bind="attrs"
-                v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">
-                {{ $t("bExport") }}
-              </v-btn>
+              <v-btn class="ma-3" right @click="exportConsulta" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
             </template>
             <span>{{ $t("ttExcelExport") }}</span>
           </v-tooltip>
-        </v-card-title>
+          </v-row>
+      </v-card>
+      <v-card  elevation="0" color="background3" class="rounded-xl">
         <v-card-subtitle v-if="dateSelected">
           <!-- Leyendas de tipos de estado de imputaciones -->
           <v-row>
@@ -172,8 +167,7 @@
               </td>
               <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)"
                   :key="i"
-                  :class="(checkDiferencia(totalImputado[header.value],horasJornada[header.value])) ? '' : 'Diferencia '"
-
+                  class="Diferencia "
               >
                 {{ totalImputado[header.value] ? totalImputado[header.value] : 0 }}
               </td>
@@ -203,9 +197,12 @@ import { imputacionesActividadService } from "../../services/ia/imputacionesActi
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "ConsultaEmpleado",
+  mixins:[dateFormatting],
 
   components: {
     proyectoSelector,
@@ -276,24 +273,6 @@ export default {
     };
   },
   methods: {
-    checkDiferencia(total, horas) {
-      if (total == null) {
-        total = 0
-      }
-      if (horas == null) {
-        horas = 0
-      }
-      return total === horas
-    },
-    formatearFecha(date) {
-      if (date) {
-        let fecha = date.toString().split("-")
-        return fecha[2] + "/" + fecha[1] + "/" + fecha[0]
-      }
-      else {
-        return ""
-      }
-    },
     getUnidadesEjecucion() {
       unidadesEjecucionService
         .getAllUnits()

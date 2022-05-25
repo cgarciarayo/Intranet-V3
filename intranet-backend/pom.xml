@@ -201,7 +201,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <arguments>
-                        <argument>--spring.profiles.active=prod</argument>
+                        <argument>--spring.profiles.active=dev</argument>
                     </arguments>
                     <finalName>intranetv3</finalName>
                 </configuration>

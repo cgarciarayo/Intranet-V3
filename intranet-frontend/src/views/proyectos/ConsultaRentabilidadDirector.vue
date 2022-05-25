@@ -1,234 +1,26 @@
 <template>
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
-    <div>
-      <v-card class="ma-5" title elevation="4">
-        <v-row class="mx-2">
-          <!-- Poner fecha de inicio -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="formatearFechaMes(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="nowDate"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha final -->
-          <v-col cols="12" sm="6" md="3" lg="2">
-            <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    :value="formatearFechaMes(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  :max="nowDate"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedUEId"
-                :label="$t('lEU')"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                @click="dialogUESelector = true"
-                @click:clear="selectedUEId=[], selectedUE=[]"
-
-            >
-            </v-text-field>
-            <UnidadesEjecucionSelector
-                :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                :unidadesSelected.sync="selectedUE"
-                :unidadesEjecucionList.sync="unidadesEjecucion"
-                :singleSelection="false"
-                @cancel="dialogUESelector=false"
-                @save="saveUESelector"
-            >
-            </UnidadesEjecucionSelector>
-          </v-col >
-          <!-- Text-field para buscar Proyecto -->
-          <v-col cols="12" sm="6" md="2" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
-            >
-            </v-text-field>
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                :proyectos-list.sync="proyectos"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
-            />
-          </v-col>
-
-          <!-- Text-field para buscar RT -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedRTId"
-                type="text" clearable
-                append-icon="mdi-magnify"
-                :label="$t('lRoleFilter1')"
-                @click="dialogRTSelector = true"
-                @click:clear="selectedRTId=[], selectedRT=[]"
-            >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRTSelector"
-                :empleadoSelected.sync="selectedRT"
-                :empleadosList.sync="responsableTecnico"
-                :page-title="this.$t('tSelectRT')"
-                :singleSelection="false"
-                @cancel="dialogRTSelector = false;"
-                @save="saveRTSelector"
-            >
-            </empleado-selector>
-          </v-col>
-          <!-- Text-field para buscar RC -->
-          <v-col cols="12" sm="6" md="4" lg="2">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedRCId"
-                type="text" clearable
-                append-icon="mdi-magnify"
-                :label="$t('lRoleFilter2')"
-                @click="dialogRCSelector = true"
-                @click:clear="selectedRCId=[], selectedRC=[]"
-            >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRCSelector"
-                :empleadoSelected.sync="selectedRC"
-                :empleadosList.sync="responsableComercial"
-                :page-title="this.$t('tSelectRC')"
-                :singleSelection="false"
-                @cancel="dialogRCSelector = false;"
-                @save="saveRCSelector"
-            >
-            </empleado-selector>
-          </v-col>
-          <!-- Text-field para buscar Cliente -->
-          <v-col cols="12" sm="6" md="4" lg="3">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                :value="selectedClienteId"
-                :label="$t('lClient')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogClienteSelector = true"
-                @click:clear="selectedCliente=[], selectedClienteId=[]"
-            >
-            </v-text-field>
-            <ClientesSelectorWithFrontPagination
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                :clientesList.sync="clientes"
-                :singleSelect="false"
-                @cancel="dialogClienteSelector = false"
-                @save="saveClienteSelector"
-            />
-          </v-col>
-
-        </v-row>
-
-          <v-card-actions class="mr-3">
-
-            <!-- Botones de buscar y exportar-->
-            <v-spacer></v-spacer>
-
-              <v-btn
-                  color="primary"
-                  class="ma-4 btns-fichajes"
-                  @click="getRentabilidadProyectos"
-                  :disabled="!fechaInicio || !fechaFin"
-              >
-                {{ $t('bSearch') }}
-              </v-btn>
-              <v-btn
-                  color="primary"
-                  class="btns-fichajes"
-                  :loading="loadingExcel"
-                  :disabled="!fechaInicio || !fechaFin"
-                  @click="confirmExport"
-              >
-                {{ $t('bExport') }}
-              </v-btn>
-
-          </v-card-actions>
 
 
+        <componente-cabecera
+                  :viewRentDirectorYAdmin="true"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialMonth="true"
+                  :flagFinalMonth="true"
+                  :flagSelectorProject="true"
+                  :flagUE="true"
+                  :flagRT="true"
+                  :flagRC="true"
+                  :flagCliente="true"
+                  :searchFunction="getRentabilidadProyectos"
+                  :exportFunction="confirmExport"
+                  >
 
-      </v-card>
+                  </componente-cabecera>
+
 
       <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 ma-3" tile elevation="4" v-if="showProyectosRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -303,7 +95,7 @@
       </v-card>
 
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
+      <v-card class="rounded-xl card-consultas pa-5 ma-3" tile elevation="4" v-if="showProyectosSinRentabilidad">
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
           <v-spacer></v-spacer>
@@ -340,7 +132,6 @@
           </template>
         </v-data-table>
       </v-card>
-    </div>
 
     <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
     <v-dialog
@@ -384,47 +175,28 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import empleadoSelector from "@/components/EmpleadoSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
-import {gestionProyectosService} from "@/services/proyectos/gestionProyectos.service";
-import {proyectoService} from "@/services/proyectos/proyecto.service";
-import {clientesService} from "@/services/mantenimiento/clientes.service";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: 'consultaRentabilidadDirector',
+  mixins:[dateFormatting],
   components: {
-    empleadoSelector,
-    UnidadesEjecucionSelector,
-    proyectoSelector,
-    ClientesSelectorWithFrontPagination,
+    ComponenteCabecera,
   },
   data() {
     return {
-      //fecha de hoy para limitar date-pikcers
-      nowDate: new Date().toISOString().slice(0, 10),
       // Rules of validation
       rules: {
         val: validations
       },
 
-      // Initial and final Month
-      fechaInicio: '',
-      fechaFin: '',
-
-      // Validation variable
-      validFechas: false,
-
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
 
       buscar: false,
       element: [],
       idRol: null,
+      dialogInfoLeyendaEstado: false,
       roles: [
         { id: 1, nombre: this.$t('lRoleFilter5') },
         { id: 2, nombre: this.$t('lRoleFilter3') },
@@ -449,35 +221,6 @@ export default {
         {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
       ],
 
-      //Dialogs
-      dialogInfoLeyendaEstado: false,
-      dialogUESelector: false,
-      dialogRTSelector: false,
-      dialogRCSelector: false,
-      dialogProyectoSelector: false,
-      dialogClienteSelector: false,
-
-      //Selected Data in the dialogs
-      selectedUE: [],
-      selectedProyecto: [],
-      selectedCliente: [],
-      selectedRC: [],
-      selectedRT: [],
-
-      //Selected data in form
-      selectedIds: [],
-      selectedUEId: [],
-      selectedRCId: [],
-      selectedRTId: [],
-      selectedProyectoId: [],
-      selectedClienteId: [],
-
-      //Data from back-end
-      unidadesEjecucion: [],
-      responsableComercial: [],
-      responsableTecnico: [],
-      proyectos: [],
-      clientes: [],
 
       //Filtros proyectos activos
       projectsFilterValueRentabilidad: true,
@@ -497,31 +240,31 @@ export default {
       loadingExcel: false,
 
       headersProyectoRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '9%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '8%' },
-        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: false, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: false, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: false, filterable: true, width: '11%' },
-        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '8%' },
+        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: false, filterable: true, width: '5%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '2%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '8%' },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '5%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       // Listas de proyectos
@@ -536,103 +279,14 @@ export default {
   },
   methods: {
 
-    formatearFechaMes(date) {
-      if (date) {
-        let fecha = date.toString().split("-")
-        return fecha[1] + "/" + fecha[0]
-      }
-      else {
-        return ""
-      }
-    },
-
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
     },
 
-    saveUESelector(unidadesEjecucion){
-      this.selectedUE = unidadesEjecucion
-      this.selectedUEId = unidadesEjecucion.map(x => x.idUnidadEjecucion)
-      this.dialogUESelector = false
-    },
+    getRentabilidadProyectos(filterStartMonth, filterFinalMonth,selectedProyecto, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
 
-    saveProyectoSelector(proyectos){
-      this.selectedProyecto = proyectos
-      this.selectedProyectoId = proyectos.map(x => x.idProyecto)
-      this.dialogProyectoSelector = false
-    },
-
-    saveRTSelector(responsablesTecnicos){
-      this.selectedRT = responsablesTecnicos
-      this.selectedRTId = responsablesTecnicos.map(x => x.idCiaEmpleado)
-      this.dialogRTSelector = false
-    },
-
-    saveRCSelector(responsablesComerciales){
-      this.selectedRC = responsablesComerciales
-      this.selectedRCId = responsablesComerciales.map(x => x.idCiaEmpleado)
-      this.dialogRCSelector = false
-    },
-
-    saveClienteSelector(clientes){
-      this.selectedCliente = clientes
-      this.selectedClienteId = clientes.map(x => x.idCliente)
-      this.dialogClienteSelector = false
-    },
-
-    getEU() {
-      this.unidadesEjecucion = []
-      unidadesEjecucionService.getListEUByEmployee()
-          .then((response) => {
-            this.unidadesEjecucion = response.data
-            if(this.unidadesEjecucion.length != 0){
-              let idsUE = this.unidadesEjecucion.map(element => element.idUnidadEjecucion)
-              this.getProyectos(idsUE)
-            }
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    getProyectos(idsUE){
-      gestionProyectosService.getProjectsByIdsUE(idsUE)
-        .then((response) => {
-          this.proyectos = response.data
-          if(this.proyectos.length != 0){
-            let idProyectos = this.proyectos.map(element => element.idProyecto)
-            this.getRTs(idProyectos)
-            this.getRCs(idProyectos)
-            this.getClientes(idProyectos)
-          }
-        })
-    },
-
-    getRTs(idProyectos){
-      proyectoService.getRTsByIdProjects(idProyectos)
-        .then(response => {
-          this.responsableTecnico = response.data
-        })
-    },
-
-    getRCs(idProyectos){
-      proyectoService.getRCsByIdProjects(idProyectos)
-        .then(response => {
-          this.responsableComercial = response.data
-        })
-    },
-
-    getClientes(idProyectos){
-      clientesService.getClientesByIdProjects(idProyectos)
-        .then(response => {
-          this.clientes = response.data
-        })
-    },
-
-    getRentabilidadProyectos() {
-        consultasRentabilidadService.getRentabilidadDirector(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+        consultasRentabilidadService.getRentabilidadDirector( filterStartMonth+'-01', filterFinalMonth+'-31', selectedProyecto,unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
         .then((response) => {
           this.itemsProyectoRentabilidad = response.data.key
           this.showProyectosRentabilidad = response.data.key.length != 0
@@ -647,32 +301,32 @@ export default {
         })
     },
 
-    confirmExport() {
+   confirmExport(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
 
-      if (this.selectedIds.length === 0) {
+      if (filterStartMonth && filterFinalMonth) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta();
+            this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter);
           }
         })
       } else {
-        this.exportConsulta()
+        this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter)
       }
     },
 
-    exportConsulta(){
+    exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter){
       this.loading = true
         this.message = this.$t("lSearching");
-        
-        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+
+        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `RentabilidadDirector ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            link.setAttribute("download", `RentabilidadDirector ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })

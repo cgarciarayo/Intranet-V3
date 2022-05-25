@@ -1,4 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -11,9 +12,9 @@ import java.util.List;
 
 public interface EquiposTrabajoService {
 
-    void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
+    void saveEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
 
-    void updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
+    void updateEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException;
 
     List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String currentUserLogin) throws IntranetException;
 

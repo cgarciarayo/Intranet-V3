@@ -1,8 +1,8 @@
 <template>
-  <div class="my-10">
+  <div class="pl-2">
     <future-benefits></future-benefits>
     <mi-espacio></mi-espacio>
-    <v-row class="py-0 my-0">
+    <v-row class="mt-2">
       <v-col class="col-lg-9">
         <future-comunica></future-comunica>
       </v-col>
@@ -11,17 +11,18 @@
       </v-col>
     </v-row>
 
-    <formacion-online></formacion-online>
+    <formacion-online class="mt-n5"></formacion-online>
 
 
 
-    <v-row>
+    <v-row class="mt-8">
       <v-col>
         <more-about-us></more-about-us>
       </v-col>
     </v-row>
-    <future-space-tools></future-space-tools>
-    <ferias-eventos></ferias-eventos>
+
+    <future-space-tools class="mt-12"></future-space-tools>
+    <ferias-eventos class="mt-3"></ferias-eventos>
   </div>
 </template>
 

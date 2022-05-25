@@ -106,14 +106,14 @@ export default {
       search: '',
 
       headers:[
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'center' },
-        { text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'center'  },
-        { text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'center', filterable:false },
-        { text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'center', filterable:false },
-        { text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'center', filterable:false },
-        { text: this.$t('hApplicant'), value: 'justificacion', width: '220', align: 'center', filterable:false },
-        { text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'center', filterable:false },
-        { text: this.$t('lActions'), value: 'acciones', width: '270', align: 'center', filterable:false }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left' },
+        { text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left'  },
+        { text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable:false },
+        { text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable:false },
+        { text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable:false },
+        { text: this.$t('hApplicant'), value: 'justificacion', width: '220', align: 'left', filterable:false },
+        { text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable:false },
+        {value: 'acciones', width: '270', align: 'right', filterable:false }
       ],
 
       estadosSolicitudes:{

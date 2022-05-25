@@ -6,13 +6,11 @@
         :progressColor.sync="progressColor"
     />
 
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4" color="background2">
-        <v-card-title>
-
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
+        <v-row class=" px-5">
+          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        </v-row>
           <v-row>
             <!-- Fecha inicio -->
             <v-col
@@ -30,7 +28,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="fechaInicioFormatted"
+                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month"
                       :label="$t('lInitialMonth')"
@@ -67,7 +65,7 @@
                   <v-text-field
                       outlined
                       class="text-field-class"
-                      :value="fechaFinFormatted"
+                      :value="setSeparatorToDatePickerMonths(fechaFin)"
                       :rules="[rules.val.required]"
                       append-icon="mdi-calendar-month-outline"
                       :label="$t('lFinalMonth')"
@@ -164,9 +162,7 @@
 
 
           </v-row>
-        </v-card-title>
         <v-card-actions>
-          <v-spacer></v-spacer>
           <!-- Botones de buscar y exportar-->
 
           <v-btn
@@ -282,6 +278,9 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
+import dateFormatting from "../../mixins/dateFormatting";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -292,6 +291,7 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "consultaVacacionesRT",
+  mixins:[dateFormatting],
   components: {
     empleadoSelector,
     proyectoSelector,
@@ -562,7 +562,7 @@ export default {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
-        align: 'center',
+        align: 'left',
         sortable: false
       }
       header.push(p)
@@ -586,7 +586,7 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
-        align: 'center',
+        align: 'left',
         sortable: false
       }
       header.push(s)

@@ -44,7 +44,7 @@ $error-button-normal:#dc3545;
 $success-button-mouse-over: #99ea9b;
 $warning-button-mouse-over: #f8bc72;
 
-$normal-font-size-button:12px;
+$normal-font-size-button:14px;
 
 //status
 $completada:#2874A6;
@@ -71,17 +71,39 @@ $validada:#7DCEA0;
 
 /*Font Family configurations*/
 
-//@import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+//@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,600;1,700;1,800;1,900&display=swap');
 //$body-font-family: 'Montserrat';
 
 @font-face {
   font-family: Montserrat-Medium;
-  src: url("../assets/fonts/Montserrat/Montserrat-Medium.ttf");
+  src: url("../assets/fonts/Montserrat/Montserrat-VariableFont_wght.ttf");
   font-style: normal;
 }
 
+@font-face {
+  font-family: Montserrat-SemiBold;
+  src: url("../assets/fonts/Montserrat/Montserrat-SemiBold.ttf");
+  font-style: normal
+}
+
+.menu-title-bold {
+  font-family: Montserrat-SemiBold, sans-serif;
+  font-weight: 100 !important;
+  font-size: 14px !important; // default size
+}
+
+.menu-title-medium {
+  font-family: Montserrat-Medium, sans-serif;
+  font-weight: 300 !important;
+  font-size: 14px !important; // default size
+}
+
+.v-list-item__title {
+  font-size: 14px !important;
+}
+
 .v-application{
-  font-family: Montserrat-Medium,sans-serif;
+  font-family: Montserrat-Medium, sans-serif;
   font-size: 15px; // default size
 }
 
@@ -113,6 +135,10 @@ p {
     font-weight: 300;
 }
  
+// elevation shadows
+.v-application .container main .elevation-1{
+  box-shadow: 0 3px 6px -2px rgba(0,0,0,.12) !important;
+}
 
 // /*Font size configurations*/
 // h1{
@@ -222,7 +248,7 @@ status*/
   }
 
   .v-card__title{
-    background-color: $backgroundDark2;
+    background-color: $backgroundDark3;
   }
 
   .theme--dark.v-data-table {
@@ -257,7 +283,7 @@ status*/
   }
 
   .v-card__title{
-    background-color: $backgroundLight3;
+    background-color: $backgroundLight4;
   }
 
   .theme--light.v-tabs>.v-tabs-bar {
@@ -471,6 +497,7 @@ status*/
   font-size: $normal-font-size-button !important;;
   border-radius: 6px;
   padding: 5px 60px;
+  text-transform: none !important;
 }
 //Media query botones
 @media (max-width: 600px) {
@@ -490,11 +517,18 @@ status*/
   }
 }
 //v-card mi espacio
-.background_vcard_miEspacio_light{
-  background-color: $backgroundLight2;
+.miEspacio-cards {
+  border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;
 }
-.background_vcard_miEspacio_dark{
-  background-color: $backgroundDark2;
+.backgroundMiEspacio{
+  .background_vcard_miEspacio_light{
+    background-color: $backgroundLight2;
+  }
+  .background_vcard_miEspacio_dark{
+    background-color: $backgroundDark2;
+  }
+
 }
 
 
@@ -675,6 +709,7 @@ status*/
     margin-top: -4px !important;
   }
   label.v-label--active {
+    margin: 10px 0 0 5px !important;
     margin: 10px 0 0 5px !important;
   }
   .v-input__append-inner .v-input__icon {
@@ -914,7 +949,54 @@ status*/
 
 }
 
+//Menu lateral
 
+.menuLateralHoverDark{
+  .v-list-item--link:hover{
+    background-color: rgb(32,64,81,0.5);
+  }
+  .v-list-item--active{
+    background-color: rgb(32,64,81,0.5);
+  }
+}
 
+.menuLateralHoverLight{
+  .v-list-item--link:hover{
+    background-color: rgb(2,111,193,0.2);
+  }
+  .v-list-item--active{
+    background-color: rgb(2,111,193,0.2);
+  }
+}
 
+.theme--dark.v-pagination .v-pagination__item{
+  background-color: $backgroundDark3;
+  color: white;
+}
+.theme--light.v-pagination .v-pagination__item{
+  background-color: white;
+  color: black;
+}
 
+.theme--dark.v-pagination .v-pagination__navigation {
+  background-color: $backgroundDark3;
+}
+
+.headerTablaDark th span{
+  display: flex;
+  justify-content: start !important;
+  align-items: center !important;
+  font-size: 15px !important;
+  color: white;
+}
+.headerTablaLight th span{
+  display: flex;
+  justify-content: start !important;
+  align-items: start !important;
+  font-size: 15px !important;
+  color: black;
+}
+
+.v-data-table .v-data-table-header th.sortable.active .v-data-table-header__icon .v-icon {
+  display: none !important;
+}
