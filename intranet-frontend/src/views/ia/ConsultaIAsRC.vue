@@ -375,7 +375,7 @@
 
 
     <v-container fluid>
-<!--       <v-data-table
+      <v-data-table
           v-if="dateSelected"
           :headers="headers"
           :disable-sort="false"
@@ -408,8 +408,8 @@
 
         </template>
 
-      </v-data-table> -->
-      <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs>
+      </v-data-table>
+<!--       <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs> -->
     </v-container>
     </v-card>
 <!--     <ComponenteTablaConsultaIAs :headers="headersFinal" :itemsTable="item"></ComponenteTablaConsultaIAs> -->
@@ -420,8 +420,8 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
-import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs"
+/* import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs" */
+/* import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs" */
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
@@ -442,7 +442,7 @@ export default {
     UnidadesEjecucionSelector,
     LoadSpinner,
 /*     ComponenteTablaConsultaIAs, */
-    ComponenteTablaResponsivaConsultaIAs,
+/*     ComponenteTablaResponsivaConsultaIAs, */
   },
   data() {
     return {
