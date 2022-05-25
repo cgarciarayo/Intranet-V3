@@ -4,6 +4,7 @@
                           :search="search"
                           :add-tarj-emp-function="addTarjetaEmpleado"
                           :add-tarj-inv-function="addTarjetaInvitado"
+                          :filter-search-function="filterSearchFunction"
                           :flag-search="true">
     </componente-cabecera>
 
@@ -183,39 +184,39 @@
               <v-row>
                 <v-col cols="6">
                   <v-menu
-                    v-model="modalInicioEditInvitado"
-                    :close-on-content-click="false"
-                    :nudge-right="40"
-                    :disabled="disablefechaAltaTarjeta"
-                    transition="scale-transition"
-                    offset-y
-                    min-width="auto"
+                      v-model="modalInicioEditInvitado"
+                      :close-on-content-click="false"
+                      :nudge-right="40"
+                      :disabled="disablefechaAltaTarjeta"
+                      transition="scale-transition"
+                      offset-y
+                      min-width="auto"
                   >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                        class="text-field-class"
-                        outlined
-                        :value="setSeparatorToDatePickerDays(editedTarInv.fechaAltaTarjeta)"
-                        :rules="[rules.val.required]"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :disabled="disablefechaAltaTarjeta"
-                        append-icon="event"
-                        :label="$t('lEmployeeJoiningDate')"
-                        readonly
-                        v-bind="attrs"
-                        v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                      @input="modalInicioEditInvitado = false"
-                      v-model="editedTarInv.fechaAltaTarjeta"
-                      :max="editedTarInv.fechaBajaTarjeta"
-                      width="300"
-                      locale="es-ES"
-                      :first-day-of-week="1"
-                  >
-                  </v-date-picker>
-                </v-menu>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-text-field
+                          class="text-field-class"
+                          outlined
+                          :value="setSeparatorToDatePickerDays(editedTarInv.fechaAltaTarjeta)"
+                          :rules="[rules.val.required]"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :disabled="disablefechaAltaTarjeta"
+                          append-icon="event"
+                          :label="$t('lEmployeeJoiningDate')"
+                          readonly
+                          v-bind="attrs"
+                          v-on="on"
+                      ></v-text-field>
+                    </template>
+                    <v-date-picker
+                        @input="modalInicioEditInvitado = false"
+                        v-model="editedTarInv.fechaAltaTarjeta"
+                        :max="editedTarInv.fechaBajaTarjeta"
+                        width="300"
+                        locale="es-ES"
+                        :first-day-of-week="1"
+                    >
+                    </v-date-picker>
+                  </v-menu>
                 </v-col>
 
                 <v-col cols="6" class="">
@@ -307,28 +308,28 @@
                 </v-col>
               </v-row>
               <v-row>
-                  <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on">
-                        <v-checkbox class="mt-0 ml-3" v-model="newTarEmp.accesoCPD"
-                                    :label="$t('lAccessCPD')" :disabled="newTarEmp.procedencia === 'Cuenca'"
-                                    append-icon="mdi-server-security" style="width: fit-content">
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
-                  </v-tooltip>
-                  <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on">
-                        <v-checkbox class="mt-0 ml-5" v-model="newTarEmp.accesoAlmacen"
-                                    :label="$t('lAccessAlmacen')" :disabled="newTarEmp.procedencia === 'Cuenca'"
-                                    append-icon="mdi-warehouse"  style="width: fit-content">
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
-                  </v-tooltip>
+                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                  <template v-slot:activator="{ on }">
+                    <div v-on="on">
+                      <v-checkbox class="mt-0 ml-3" v-model="newTarEmp.accesoCPD"
+                                  :label="$t('lAccessCPD')" :disabled="newTarEmp.procedencia === 'Cuenca'"
+                                  append-icon="mdi-server-security" style="width: fit-content">
+                      </v-checkbox>
+                    </div>
+                  </template>
+                  <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+                </v-tooltip>
+                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                  <template v-slot:activator="{ on }">
+                    <div v-on="on">
+                      <v-checkbox class="mt-0 ml-5" v-model="newTarEmp.accesoAlmacen"
+                                  :label="$t('lAccessAlmacen')" :disabled="newTarEmp.procedencia === 'Cuenca'"
+                                  append-icon="mdi-warehouse"  style="width: fit-content">
+                      </v-checkbox>
+                    </div>
+                  </template>
+                  <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+                </v-tooltip>
               </v-row>
               <v-row>
                 <v-col class= "text-center pa-3 e red--text" >
@@ -470,8 +471,8 @@
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="editedTarEmp.accesoAlmacen"
-                          :label="$t('lAccessAlmacen')" :disabled="editedTarEmp.procedencia === 'Cuenca'"
-                          append-icon="mdi-warehouse" style="width: fit-content">
+                                  :label="$t('lAccessAlmacen')" :disabled="editedTarEmp.procedencia === 'Cuenca'"
+                                  append-icon="mdi-warehouse" style="width: fit-content">
                       </v-checkbox>
                     </div>
                   </template>
@@ -495,21 +496,21 @@
     </v-dialog>
 
     <v-card elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
-        <v-tabs v-model="tab" show-arrows>
-          <v-tabs-slider></v-tabs-slider>
-          <v-tab>{{ $t('lEmployees') }}</v-tab>
-          <v-tab>{{ $t('lGuests') }}</v-tab>
-        </v-tabs>
-        <v-tabs-items v-model="tab" >
-          <v-tab-item>
-            <componente-tabla :elements="Cards" :headers="headersEmployees" :call-edit="editItemEmpleado"
-                              :search="search" :call-delete="deleteEmployeeCardItem"
-                              :item-class="itemTextColor"></componente-tabla>
-          </v-tab-item>
-          <v-tab-item>
-            <componente-tabla :elements="GuestCards" :headers="headersGuestCards" :call-edit="editItemTarjetaInvitado"
-                              :search="search" :call-delete="deleteExternalUserCardItem"></componente-tabla>
-          </v-tab-item>
+      <v-tabs v-model="tab" show-arrows>
+        <v-tabs-slider></v-tabs-slider>
+        <v-tab>{{ $t('lEmployees') }}</v-tab>
+        <v-tab>{{ $t('lGuests') }}</v-tab>
+      </v-tabs>
+      <v-tabs-items v-model="tab" >
+        <v-tab-item>
+          <componente-tabla :elements="Cards" :headers="headersEmployees" :call-edit="editItemEmpleado"
+                            :search="search" :call-delete="deleteEmployeeCardItem"
+                            :item-class="itemTextColor"></componente-tabla>
+        </v-tab-item>
+        <v-tab-item>
+          <componente-tabla :elements="GuestCards" :headers="headersGuestCards" :call-edit="editItemTarjetaInvitado"
+                            :search="search" :call-delete="deleteExternalUserCardItem"></componente-tabla>
+        </v-tab-item>
       </v-tabs-items>
     </v-card>
   </div>
@@ -563,7 +564,7 @@ export default {
         tarjetaControlAcceso: null,
         tipoTarjeta: null,
       },
-      
+
       raspberryCards: [],
       GuestCards: [],
       Cards: [],
@@ -599,7 +600,7 @@ export default {
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
         { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
-            
+
       dialogAltaTarjetaInvitado: false,
       dialogEditTarjetaInvitado: false,
       dialogAltaTarjetaEmpleado: false,
@@ -627,371 +628,375 @@ export default {
     }
   },
 
- methods: {
+  methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
+
     // FUNCIONES OBTENCION TARJETAS //
-   getAllEmployeeCards () {
-     gestionTarjetasService.retrieveEmployeeCards()
-         .then((response) => {
-           this.employeeCards = response.data
+    getAllEmployeeCards () {
+      gestionTarjetasService.retrieveEmployeeCards()
+          .then((response) => {
+            this.employeeCards = response.data
 
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         });
-     gestionTarjetasService.retrieveRaspberryCards()
-         .then((response) => {
-           this.raspberryCards = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          });
+      gestionTarjetasService.retrieveRaspberryCards()
+          .then((response) => {
+            this.raspberryCards = response.data
 
-           for(let row of this.employeeCards) {
-             this.Cards.push({
-               ...row,
-               ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
-             );
-           }
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         });
-   },
+            for(let row of this.employeeCards) {
+              this.Cards.push({
+                ...row,
+                ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
+              );
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          });
+    },
 
-   getGuestCards(){
-     gestionTarjetasService.retrieveGestCards()
-         .then((response) => {
-           this.GuestCards = response.data
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
-   
-   // FUNCIONES SELECTOR EMPLEADOS //
-   openDialogEmpleados(){
-     this.selectedId = []
-     this.dialogEmpleadoSelector = true
-   },
-   
-   saveEmpleadoSelector(empleados){
-     this.selectedId = []
-     if (typeof empleados[0].idCiaEmpleado !== "undefined") {
-       empleadosService.getEmployeesByIdCia(empleados[0].idCiaEmpleado)
-           .then((response) => {
-             this.employee = response.data
-             if (this.employee.tarjeta != null) {
-               this.newTarEmp.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
-                   + this.employee.segundoApellido + " (" + this.employee.tarjeta + ")"
-             } else {
-               this.newTarEmp.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
-                   + this.employee.segundoApellido
-             }
-           })
-       this.selectedId.push(empleados[0].idCiaEmpleado + ' - ' + empleados[0].nombre + ' ' + empleados[0].primerApellido + ' ' + empleados[0].segundoApellido)
-       this.newTarEmp.idCiaEmpleado = empleados[0].idCiaEmpleado
-     }
-     this.dialogEmpleadoSelector = false
-   },
+    getGuestCards(){
+      gestionTarjetasService.retrieveGestCards()
+          .then((response) => {
+            this.GuestCards = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
-   // FUNCIONES NUEVA TARJETA INVITADO //
-   addTarjetaInvitado (item) {
-     this.editedIndex = this.GuestCards.indexOf(item)
-     this.newTarInv = Object.assign({}, item)
-     this.dialogAltaTarjetaInvitado = true
-   },
+    // FUNCIONES SELECTOR EMPLEADOS //
+    openDialogEmpleados(){
+      this.selectedId = []
+      this.dialogEmpleadoSelector = true
+    },
 
-   saveTarjetaInvitado(){
-     if (this.$refs.formAltaInvitado.validate()) {
-       this.saveGuestCards()
-       this.closeTarjetaInvitado()
-     }
-   },
+    saveEmpleadoSelector(empleados){
+      this.selectedId = []
+      if (typeof empleados[0].idCiaEmpleado !== "undefined") {
+        empleadosService.getEmployeesByIdCia(empleados[0].idCiaEmpleado)
+            .then((response) => {
+              this.employee = response.data
+              if (this.employee.tarjeta != null) {
+                this.newTarEmp.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
+                    + this.employee.segundoApellido + " (" + this.employee.tarjeta + ")"
+              } else {
+                this.newTarEmp.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
+                    + this.employee.segundoApellido
+              }
+            })
+        this.selectedId.push(empleados[0].idCiaEmpleado + ' - ' + empleados[0].nombre + ' ' + empleados[0].primerApellido + ' ' + empleados[0].segundoApellido)
+        this.newTarEmp.idCiaEmpleado = empleados[0].idCiaEmpleado
+      }
+      this.dialogEmpleadoSelector = false
+    },
 
-   closeTarjetaInvitado(){
-     this.dialogAltaTarjetaInvitado = false
-     this.disablefechaAltaTarjeta=true
-     this.disablefechaBajaTarjeta= true
-     this.newTarInv = Object.assign({}, {})
-     this.editedIndex = -1
-     this.$refs.formAltaInvitado.reset()
-   },
+    // FUNCIONES NUEVA TARJETA INVITADO //
+    addTarjetaInvitado (item) {
+      this.editedIndex = this.GuestCards.indexOf(item)
+      this.newTarInv = Object.assign({}, item)
+      this.dialogAltaTarjetaInvitado = true
+    },
 
-   saveGuestCards() {
-     gestionTarjetasService.createGuestCards(this.newTarInv)
-         .then(() => {
-           this.getGuestCards()
-           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
+    saveTarjetaInvitado(){
+      if (this.$refs.formAltaInvitado.validate()) {
+        this.saveGuestCards()
+        this.closeTarjetaInvitado()
+      }
+    },
 
+    closeTarjetaInvitado(){
+      this.dialogAltaTarjetaInvitado = false
+      this.disablefechaAltaTarjeta=true
+      this.disablefechaBajaTarjeta= true
+      this.newTarInv = Object.assign({}, {})
+      this.editedIndex = -1
+      this.$refs.formAltaInvitado.reset()
+    },
 
-   // FUNCIONES EDITAR TARJETA INVITADO //
-   editItemTarjetaInvitado (item) {
-     this.editedIndex = this.GuestCards.indexOf(item)
-     this.editedTarInv = Object.assign({}, item)
-     this.dialogEditTarjetaInvitado = true
-     this.disableTarjeta=true
-     this.disableProcedencia=true
-     this.disablefechaBajaTarjeta = this.editedTarInv.fechaBajaTarjeta == null;
-     this.disablefechaAltaTarjeta=true;
-     this.editedTarInv.fechaAltaTarjeta=this.formatDate(this.editedTarInv.fechaAltaTarjeta);
-     this.editedTarInv.fechaBajaTarjeta=this.formatDate(this.editedTarInv.fechaBajaTarjeta);
-   },
-
-   updateTarjetaInvitado(){
-     if (this.$refs.formEditarInvitado.validate()) {
-       this.updateGuestCards()
-       this.closeUpdateTarjetaInvitado()
-     }
-   },
-
-   closeUpdateTarjetaInvitado(){
-     this.dialogEditTarjetaInvitado = false
-     this.disablefechaAltaTarjeta=true
-     this.disablefechaBajaTarjeta= true
-     this.editedTarInv = Object.assign({}, {})
-     this.editedIndex = -1
-     this.$refs.formEditarInvitado.reset()
-   },
-
-   updateGuestCards(){
-     gestionTarjetasService.updateGuestCard(this.editedTarInv)
-         .then(() => {
-           this.getGuestCards()
-           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
-
-   
-   // FUNCIONES NUEVA TARJETA EMPLEADO //
-   addTarjetaEmpleado (item) {
-     this.selectedId = []
-     this.dialogAltaTarjetaEmpleado = true
-     this.checksCPDAlmacenDisabled = !(this.newTarEmp.idOficina === 1 || this.newTarEmp.idOficina === 0);
-   },
-   
-   saveTarjetaEmpleado(editedItem){
-     if (this.$refs.formAltaEmpleado.validate()) {
-       this.saveTemporaryEmployeeCards(editedItem)
-       this.closeTarjetaEmpleado()
-     }
-   },
-
-   closeTarjetaEmpleado(){
-     this.dialogAltaTarjetaEmpleado = false
-     this.disablefechaAltaTarjeta=true
-     this.disablefechaBajaTarjeta= true
-     this.newTarEmp = Object.assign({}, {})
-     this.editedIndex = -1
-     this.$refs.formAltaEmpleado.reset()
-   },
-
-   saveTemporaryEmployeeCards(editedItem) {
-     if (editedItem.accesoCPD == null){
-       editedItem.accesoCPD = false
-     }
-     if (editedItem.accesoAlmacen == null){
-       editedItem.accesoAlmacen = false
-     }
-     gestionTarjetasService.createTemporaryEmployeeCards(editedItem)
-         .then(() => {
-           this.updateView()
-           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
-
-   
-   // FUNCIONES EDITAR TARJETA EMPLEADO //
-   editItemEmpleado (item) {
-     this.editedIndex = this.Cards.indexOf(item)
-     this.editedTarEmp = Object.assign({}, item)
-     this.dialogEditTarjetaEmpleado = true
-     this.editedTarEmp.fechaAltaTarjeta = this.formatDate(this.editedTarEmp.fechaAltaTarjeta);
-     this.checksCPDAlmacenDisabled = !(this.editedTarEmp.idOficina === 1 || this.editedTarEmp.idOficina === 0);
-   },
-
-   updateTarjetaEmpleado () {
-     if (this.$refs.formEditarEmpleado.validate()) {
-       this.updateCard()
-       this.closeUpdateTarjetaEmpleado()
-     }
-   },
-   
-   closeUpdateTarjetaEmpleado(){
-     this.dialogEditTarjetaEmpleado = false
-     this.disablefechaAltaTarjeta=true
-     this.disablefechaBajaTarjeta= true
-     this.editedTarEmp = Object.assign({}, {})
-     this.editedIndex = -1
-     this.$refs.formEditarEmpleado.reset()
-   },
-
-   updateCard () {
-     gestionTarjetasService.updateEmployeeCard(this.editedTarEmp)
-         .then(() => {
-           this.$refs.formEditarEmpleado.reset()
-           this.dialogEditTarjetaEmpleado = false
-           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
-           this.updateView()
-         })
-         .catch((error) => {
-           gestionarErrores(error,'error',this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
+    saveGuestCards() {
+      gestionTarjetasService.createGuestCards(this.newTarInv)
+          .then(() => {
+            this.getGuestCards()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
 
-   // FUNCIONES BORRADO TARJETA INVITADO //
-   deleteExternalUserCardItem (item) {
-     this.editedIndex = this.GuestCards.indexOf(item)
-     this.editedTarInv = Object.assign({}, item)
-     mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-         this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
-       if (result.isConfirmed) {
-         this.deleteExternalUserCardConfirm()
-       } else if (result.isDismissed) {
-         this.closeDelete()
-       }
-     })
-   },
+    // FUNCIONES EDITAR TARJETA INVITADO //
+    editItemTarjetaInvitado (item) {
+      this.editedIndex = this.GuestCards.indexOf(item)
+      this.editedTarInv = Object.assign({}, item)
+      this.dialogEditTarjetaInvitado = true
+      this.disableTarjeta=true
+      this.disableProcedencia=true
+      this.disablefechaBajaTarjeta = this.editedTarInv.fechaBajaTarjeta == null;
+      this.disablefechaAltaTarjeta=true;
+      this.editedTarInv.fechaAltaTarjeta=this.formatDate(this.editedTarInv.fechaAltaTarjeta);
+      this.editedTarInv.fechaBajaTarjeta=this.formatDate(this.editedTarInv.fechaBajaTarjeta);
+    },
 
-   deleteExternalUserCardConfirm () {
-     this.deleteExternalUserCard()
-     this.closeDelete()
-   },
+    updateTarjetaInvitado(){
+      if (this.$refs.formEditarInvitado.validate()) {
+        this.updateGuestCards()
+        this.closeUpdateTarjetaInvitado()
+      }
+    },
 
-   deleteExternalUserCard(){
-     gestionTarjetasService.deleteExternalUserCards(this.editedTarInv.idUsuario)
-         .then(() => {
-           this.getGuestCards()
-           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
+    closeUpdateTarjetaInvitado(){
+      this.dialogEditTarjetaInvitado = false
+      this.disablefechaAltaTarjeta=true
+      this.disablefechaBajaTarjeta= true
+      this.editedTarInv = Object.assign({}, {})
+      this.editedIndex = -1
+      this.$refs.formEditarInvitado.reset()
+    },
 
-   // FUNCIONES BORRADO TARJETA EMPLEADO //
-   deleteEmployeeCardItem (item) {
-     this.editedIndex = this.Cards.indexOf(item)
-     this.editedTarEmp = Object.assign({}, item)
-     mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-         this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
-       if (result.isConfirmed) {
-         this.deleteEmployeeCardConfirm()
-       } else if (result.isDismissed) {
-         this.closeDelete()
-       }
-     })
-   },
-
-   deleteEmployeeCardConfirm () {
-     this.deleteEmployeeCards()
-     this.closeDelete()
-   },
-
-   deleteEmployeeCards(){
-     gestionTarjetasService.deleteEmployeeCards(this.editedTarEmp.idCiaEmpleado)
-         .then(() => {
-           this.updateView()
-           gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-         })
-         .catch((error) => {
-           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-         })
-   },
-
-   closeDelete () {
-     this.editedTarEmp = Object.assign({}, {})
-     this.editedIndex = -1
-   },
+    updateGuestCards(){
+      gestionTarjetasService.updateGuestCard(this.editedTarInv)
+          .then(() => {
+            this.getGuestCards()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
 
-   updateView(){
-     this.Cards = []
-     this.getAllEmployeeCards()
-   },
+    // FUNCIONES NUEVA TARJETA EMPLEADO //
+    addTarjetaEmpleado (item) {
+      this.selectedId = []
+      this.dialogAltaTarjetaEmpleado = true
+      this.checksCPDAlmacenDisabled = !(this.newTarEmp.idOficina === 1 || this.newTarEmp.idOficina === 0);
+    },
 
-   itemTextColor (item) {
-     if (item.tarjetaControlAcceso !== item.tarjeta) {
-       return "textColor";
-     }
-   },
+    saveTarjetaEmpleado(editedItem){
+      if (this.$refs.formAltaEmpleado.validate()) {
+        this.saveTemporaryEmployeeCards(editedItem)
+        this.closeTarjetaEmpleado()
+      }
+    },
 
-   changeOffice(){
-     if (this.editedTarEmp.procedencia === 'Cuenca'){
-       this.editedTarEmp.accesoAlmacen = false
-       this.editedTarEmp.accesoCPD = false
-     }
-     if (this.newTarEmp.procedencia === 'Cuenca'){
-       this.newTarEmp.accesoAlmacen = false
-       this.newTarEmp.accesoCPD = false
-     }
-   },
+    closeTarjetaEmpleado(){
+      this.dialogAltaTarjetaEmpleado = false
+      this.disablefechaAltaTarjeta=true
+      this.disablefechaBajaTarjeta= true
+      this.newTarEmp = Object.assign({}, {})
+      this.editedIndex = -1
+      this.$refs.formAltaEmpleado.reset()
+    },
 
-   tipoTarjetaChangeAdd(){
-     if(this.newTarInv.tipoTarjeta === 'Permanente') {
-       this.disablefechaAltaTarjeta = false
-       this.disablefechaBajaTarjeta = true
-       this.disableTarjeta= false
-       this.disableDescripcion =false
-       this.newTarInv.fechaBajaTarjeta=null
-     }
-     else {
-       this.disablefechaBajaTarjeta = false
-       this.disablefechaAltaTarjeta = false
-       this.disableTarjeta= false
-       this.disableDescripcion =false
-     }
-   },
+    saveTemporaryEmployeeCards(editedItem) {
+      if (editedItem.accesoCPD == null){
+        editedItem.accesoCPD = false
+      }
+      if (editedItem.accesoAlmacen == null){
+        editedItem.accesoAlmacen = false
+      }
+      gestionTarjetasService.createTemporaryEmployeeCards(editedItem)
+          .then(() => {
+            this.updateView()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
-   tipoTarjetaChangeEdit(){
-     if(this.editedTarInv.tipoTarjeta === 'Permanente') {
-       this.disablefechaAltaTarjeta = true
-       this.disablefechaBajaTarjeta = true
-       this.disableDescripcion = false
-       this.editedTarInv.fechaBajaTarjeta=null
-     }
-     else {
-       this.disableDescripcion = false
-       this.disablefechaBajaTarjeta = false
-       this.disablefechaAltaTarjeta = true
-     }
-   },
 
-   formatDate(date){
-     if(date != null) {
-       this.d = new Date(date);
-       this.month = '' + (this.d.getMonth() + 1);
-       this.day = '' + this.d.getDate();
-       this.year = this.d.getFullYear();
-       if (this.month.length < 2) {
-         this.month = '0' + this.month;
-       }
-       if (this.day.length < 2) {
-         this.day = '0' + this.day;
-       }
-       return [this.year, this.month, this.day].join('-');
-     }
-     else{
-       return null;
-     }
-   },
- },
+    // FUNCIONES EDITAR TARJETA EMPLEADO //
+    editItemEmpleado (item) {
+      this.editedIndex = this.Cards.indexOf(item)
+      this.editedTarEmp = Object.assign({}, item)
+      this.dialogEditTarjetaEmpleado = true
+      this.editedTarEmp.fechaAltaTarjeta = this.formatDate(this.editedTarEmp.fechaAltaTarjeta);
+      this.checksCPDAlmacenDisabled = !(this.editedTarEmp.idOficina === 1 || this.editedTarEmp.idOficina === 0);
+    },
+
+    updateTarjetaEmpleado () {
+      if (this.$refs.formEditarEmpleado.validate()) {
+        this.updateCard()
+        this.closeUpdateTarjetaEmpleado()
+      }
+    },
+
+    closeUpdateTarjetaEmpleado(){
+      this.dialogEditTarjetaEmpleado = false
+      this.disablefechaAltaTarjeta=true
+      this.disablefechaBajaTarjeta= true
+      this.editedTarEmp = Object.assign({}, {})
+      this.editedIndex = -1
+      this.$refs.formEditarEmpleado.reset()
+    },
+
+    updateCard () {
+      gestionTarjetasService.updateEmployeeCard(this.editedTarEmp)
+          .then(() => {
+            this.$refs.formEditarEmpleado.reset()
+            this.dialogEditTarjetaEmpleado = false
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.updateView()
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+
+    // FUNCIONES BORRADO TARJETA INVITADO //
+    deleteExternalUserCardItem (item) {
+      this.editedIndex = this.GuestCards.indexOf(item)
+      this.editedTarInv = Object.assign({}, item)
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.deleteExternalUserCardConfirm()
+        } else if (result.isDismissed) {
+          this.closeDelete()
+        }
+      })
+    },
+
+    deleteExternalUserCardConfirm () {
+      this.deleteExternalUserCard()
+      this.closeDelete()
+    },
+
+    deleteExternalUserCard(){
+      gestionTarjetasService.deleteExternalUserCards(this.editedTarInv.idUsuario)
+          .then(() => {
+            this.getGuestCards()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    // FUNCIONES BORRADO TARJETA EMPLEADO //
+    deleteEmployeeCardItem (item) {
+      this.editedIndex = this.Cards.indexOf(item)
+      this.editedTarEmp = Object.assign({}, item)
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.deleteEmployeeCardConfirm()
+        } else if (result.isDismissed) {
+          this.closeDelete()
+        }
+      })
+    },
+
+    deleteEmployeeCardConfirm () {
+      this.deleteEmployeeCards()
+      this.closeDelete()
+    },
+
+    deleteEmployeeCards(){
+      gestionTarjetasService.deleteEmployeeCards(this.editedTarEmp.idCiaEmpleado)
+          .then(() => {
+            this.updateView()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    closeDelete () {
+      this.editedTarEmp = Object.assign({}, {})
+      this.editedIndex = -1
+    },
+
+
+    updateView(){
+      this.Cards = []
+      this.getAllEmployeeCards()
+    },
+
+    itemTextColor (item) {
+      if (item.tarjetaControlAcceso !== item.tarjeta) {
+        return "textColor";
+      }
+    },
+
+    changeOffice(){
+      if (this.editedTarEmp.procedencia === 'Cuenca'){
+        this.editedTarEmp.accesoAlmacen = false
+        this.editedTarEmp.accesoCPD = false
+      }
+      if (this.newTarEmp.procedencia === 'Cuenca'){
+        this.newTarEmp.accesoAlmacen = false
+        this.newTarEmp.accesoCPD = false
+      }
+    },
+
+    tipoTarjetaChangeAdd(){
+      if(this.newTarInv.tipoTarjeta === 'Permanente') {
+        this.disablefechaAltaTarjeta = false
+        this.disablefechaBajaTarjeta = true
+        this.disableTarjeta= false
+        this.disableDescripcion =false
+        this.newTarInv.fechaBajaTarjeta=null
+      }
+      else {
+        this.disablefechaBajaTarjeta = false
+        this.disablefechaAltaTarjeta = false
+        this.disableTarjeta= false
+        this.disableDescripcion =false
+      }
+    },
+
+    tipoTarjetaChangeEdit(){
+      if(this.editedTarInv.tipoTarjeta === 'Permanente') {
+        this.disablefechaAltaTarjeta = true
+        this.disablefechaBajaTarjeta = true
+        this.disableDescripcion = false
+        this.editedTarInv.fechaBajaTarjeta=null
+      }
+      else {
+        this.disableDescripcion = false
+        this.disablefechaBajaTarjeta = false
+        this.disablefechaAltaTarjeta = true
+      }
+    },
+
+    formatDate(date){
+      if(date != null) {
+        this.d = new Date(date);
+        this.month = '' + (this.d.getMonth() + 1);
+        this.day = '' + this.d.getDate();
+        this.year = this.d.getFullYear();
+        if (this.month.length < 2) {
+          this.month = '0' + this.month;
+        }
+        if (this.day.length < 2) {
+          this.day = '0' + this.day;
+        }
+        return [this.year, this.month, this.day].join('-');
+      }
+      else{
+        return null;
+      }
+    },
+  },
 
   computed: {
     itemDialogTitleTarjetaInvitado() {

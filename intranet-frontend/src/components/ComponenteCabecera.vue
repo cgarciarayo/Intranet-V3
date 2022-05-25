@@ -5,7 +5,8 @@
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-row v-if="flagSearch">
-        <v-text-field v-model="search" outlined class="text-field-class" append-icon="mdi-magnify" :label="$t('lFilter')"></v-text-field>
+        <v-text-field v-model="search" outlined class="text-field-class" append-icon="mdi-magnify" :label="$t('lFilter')"
+        @input="filterSearchFunction"></v-text-field>
       </v-row>
       <v-row>
         <v-col cols="12" sm="3" v-if="flagInitialMonth">
@@ -445,6 +446,7 @@ export default {
   props:{
     pageTitle:{type: String, required: true},
     search:{type: String},
+    filterSearchFunction:{type: Function},
     filterActiveFunction:{type: Function},
     addTarjInvFunction:{type: Function},
     addTarjEmpFunction:{type: Function},
@@ -562,6 +564,10 @@ export default {
     }
   },
   methods:{
+    searchFilterFunction(){
+      this.filterSearchFunction(this.search)
+    },
+
     toggleFilterCheckbox(){
       this.filterActiveFunction(this.filterActive)
       this.getUnidadesEjecucion()
