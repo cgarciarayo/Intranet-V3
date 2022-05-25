@@ -298,6 +298,7 @@ const messages = {
   lRechazado: 'Rejected',
   lRejected: 'Rejected',
   lRejectedIA: 'Rejected IA',
+  lRejectedIAs: 'Rejected IAs',
   lRentability: '% Rentability',
   lRequired: 'Required field',
   lRequiredPlaceholder: 'Required',

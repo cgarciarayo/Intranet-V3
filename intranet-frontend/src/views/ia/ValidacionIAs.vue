@@ -55,11 +55,7 @@
             </v-col>
           </v-row>
 
-        <v-row class="mt-7 ml-3 mr-3 ">
-          <div >
-            <h2>{{ $t('lValidatorProject') }}</h2>
-          </div>
-        </v-row>
+
 
 
         <v-row>
@@ -74,95 +70,8 @@
         </v-row>
 
         <v-row>
-          <div class="mb-5 mt-4 ml-4"
-               v-if="mostrarIAs">
-            <h2 v-show="showIAs">{{ $t('lValidatorProject') }}</h2>
-          </div>
-        </v-row>
-
-        <v-card
-            v-show="showIAs"
-            class="ma-5 pb-2 card-formValidacionIA"
-            tile elevation="4"
-            v-for="(item,i) in iasItems" :key="i">
-
-          <v-row class="d-flex flex-row justify-space-between">
-            <h3 class="mt-2">
-              {{ createStringProject(item,i) }}
-            </h3>
-
-            <div>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                      class="mr-4 mt-2"
-                      v-bind="attrs"
-                      v-on="on"
-                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
-                  >
-                    info
-                  </v-icon>
-                </template>
-                <span>{{ $t('tEmployeesWithoutIA') }}</span>
-              </v-tooltip>
-
-
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                      class="mr-4 mt-2"
-                      v-bind="attrs"
-                      v-on="on"
-                      @click= "loadIAsCard(i)"
-                  >
-                    mdi-pencil
-                  </v-icon>
-                </template>
-                <span>{{ $t('tSeeImputations') }}</span>
-              </v-tooltip>
-            </div>
-          </v-row>
-
-          <v-card
-            v-for="(obj,e) in item" :key="e"
-            v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-            <h4>{{createStringEmployee(obj,e)}}</h4>
-
-            <v-data-table
-                class="pa-4 mb-7"
-                v-if="mostrarIAs"
-                :headers="imputacionHeaders"
-                :items="loadData(obj)"
-                hide-default-footer
-                :loading-text="$t('lLoading')"
-                :no-data-text="$t('tNoDataFound')"
-                :loading="showLoading">
-            </v-data-table>
-            <v-row>
-              <v-btn
-                  class="ma-5"
-                  color="secondary"
-                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
-              >
-                {{ $t('bReject') }}
-              </v-btn>
-              <v-btn
-                  class="ma-5"
-                  color="primary"
-                  @click="validateIA(obj, true, '')"
-              >
-                {{ $t('bValidate') }}
-              </v-btn>
-            </v-row>
-
-          </v-card>
-        </v-card>
-
-
-
-        <v-row>
           <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
-            <h2 v-show="showIAs">{{ $t('lModifiedIAs') }}</h2>
+            <h2 v-show="showIAs">{{ $t('lRejectedIAs') }}</h2>
           </div>
         </v-row>
         <v-card
@@ -215,6 +124,91 @@
             <v-data-table
                 class="pa-4 mb-7"
                 v-if="mostrarIAsRechazadas"
+                :headers="imputacionHeaders"
+                :items="loadData(obj)"
+                hide-default-footer
+                :loading-text="$t('lLoading')"
+                :no-data-text="$t('tNoDataFound')"
+                :loading="showLoading">
+            </v-data-table>
+            <v-row>
+              <v-btn
+                  class="ma-5"
+                  color="secondary"
+                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
+              >
+                {{ $t('bReject') }}
+              </v-btn>
+              <v-btn
+                  class="ma-5"
+                  color="primary"
+                  @click="validateIA(obj, true, '')"
+              >
+                {{ $t('bValidate') }}
+              </v-btn>
+            </v-row>
+
+          </v-card>
+        </v-card>
+
+        <v-row>
+          <div class="mb-5 mt-4 ml-4"
+               v-if="mostrarIAs">
+            <h2 v-show="showIAs">{{ $t('lValidatorProject') }}</h2>
+          </div>
+        </v-row>
+
+        <v-card
+            v-show="showIAs"
+            class="ma-5 pb-2 card-formValidacionIA"
+            tile elevation="4"
+            v-for="(item,i) in iasItems" :key="i">
+
+          <v-row class="d-flex flex-row justify-space-between">
+            <h3 class="mt-2">
+              {{ createStringProject(item,i) }}
+            </h3>
+
+            <div>
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+                  >
+                    info
+                  </v-icon>
+                </template>
+                <span>{{ $t('tEmployeesWithoutIA') }}</span>
+              </v-tooltip>
+
+
+              <v-tooltip top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-2"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click= "loadIAsCard(i)"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                </template>
+                <span>{{ $t('tSeeImputations') }}</span>
+              </v-tooltip>
+            </div>
+          </v-row>
+
+          <v-card
+              v-for="(obj,e) in item" :key="e"
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+            <h4>{{createStringEmployee(obj,e)}}</h4>
+
+            <v-data-table
+                class="pa-4 mb-7"
+                v-if="mostrarIAs"
                 :headers="imputacionHeaders"
                 :items="loadData(obj)"
                 hide-default-footer
