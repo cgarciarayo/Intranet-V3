@@ -12,6 +12,7 @@
                   :flagRC="true"
                   :flagCliente="true"
                   :searchFunction="getRentabilidadProyectos"
+                  :exportFunction="confirmExport"
 
               >
 
@@ -177,7 +178,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
+import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
@@ -313,7 +314,7 @@ export default {
 
     getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
 
-      consultasRentabilidadService.getRentabilidadProyectos( filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
+      consultasRentabilidadService.getRentabilidadAdmin( filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.key
             this.showProyectosRentabilidad = response.data.key.length != 0
@@ -340,32 +341,32 @@ export default {
      return result.format(value)
     },
 
-    confirmExport() {
+    confirmExport(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
 
-      if (this.selectedIds.length === 0) {
+      if (filterStartMonth && filterFinalMonth) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta();
+            this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter);
           }
         })
       } else {
-        this.exportConsulta()
+        this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter)
       }
     },
 
-    exportConsulta(){
+    exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter){
       this.loading = true
         this.message = this.$t("lSearching");
 
-        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `RentabilidadAdmin ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            link.setAttribute("download", `RentabilidadAdmin ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })
