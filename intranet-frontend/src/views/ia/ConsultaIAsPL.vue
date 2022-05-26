@@ -139,7 +139,6 @@
 </template>
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
