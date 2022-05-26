@@ -1,6 +1,5 @@
 <template>
-  <v-card class="mt-6 pt-2  mr-4 rounded-xl"  elevation="1" color="background3">
-
+  <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
@@ -34,14 +33,14 @@
     </v-row>
     <v-row no-gutters justify="center" class="px-6 mt-0 pb-5">
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-
           <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject" >
-            <v-row class="justify-center">
-              <v-sparkline auto-draw :value="value" :smooth="16" :line-width="3"
-                           stroke-linecap="round" :gradient="['#026FC1']" class="px-6"></v-sparkline>
+            <v-row class="justify-center mt-1">
+              <v-div style="position: relative; left: 0; top: 0;">
+                <v-img  :src="require('../../../assets/graph.png')"></v-img>
+              </v-div>
             </v-row>
-            <v-row class="justify-center mt-n4" >
-              <h3 class="pb-0 px-3" align="center">{{ $t("menu.personalSpace.menuIA.title")}}</h3>
+            <v-row class="justify-center mt-3" >
+              <h3 class="pb-0 px-2" align="center">{{ $t("menu.personalSpace.menuIA.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
               <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.IA.subtitle")}}</p>
@@ -81,20 +80,18 @@
               </v-row>
             </v-card-actions>
           </v-card>
-
       </v-col>
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-
           <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject">
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
             <v-row class="justify-center pt-5">
               <v-div style="position: relative; left: 0; top: 0;">
-                <v-img  :src="require('../../../assets/Documentos.png')" width="60px"></v-img>
+                <v-img  :src="require('../../../assets/Documentos.png')" width="64px"></v-img>
               </v-div>
             </v-row>
-            <v-row class="justify-center">
-              <h3 class="py-2" align="center">{{$t("documents.title") }}</h3>
+            <v-row class="justify-center pt-2">
+              <h3 class="pt-1" align="center">{{$t("documents.title") }}</h3>
             </v-row>
             <v-row class="justify-center">
               <p class="pt-0 mt-0 mb-2 px-3" align="center">{{$t("documents.subtitle") }}</p>
@@ -124,11 +121,11 @@
             <v-spacer></v-spacer>
             <v-row class="justify-center pt-5">
               <div style="position: relative; left: 0; top: 0;">
-                <v-img  :src="require('../../../assets/mundo.png')" width="50px"></v-img>
+                <v-img  :src="require('../../../assets/mundo.png')" width="45px"></v-img>
               </div>
             </v-row>
-            <v-row class="justify-center">
-              <h3 class="py-2" align="center">{{ $t("home.mySpace.Holidays.title")}}</h3>
+            <v-row class="justify-center pt-2">
+              <h3 class="pt-1" align="center">{{ $t("home.mySpace.Holidays.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
               <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.Holidays.subtitle")}}</p>
@@ -157,11 +154,11 @@
           <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="0" :style="borderStyleObject">
             <v-spacer></v-spacer>
             <v-row class="justify-center pt-5">
-              <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="75px">
+              <v-img  :src="require('../../../assets/Solicitudes.png')" alt="Left image" max-width="65px">
               </v-img>
             </v-row>
-            <v-row class="justify-center">
-              <h3 class="py-2 justify-end" align="center">{{ $t("home.mySpace.Request.title")}}</h3>
+            <v-row class="justify-center pt-2">
+              <h3 class="pt-1 justify-end" align="center">{{ $t("home.mySpace.Request.title")}}</h3>
             </v-row>
             <v-row class="justify-center">
               <p class="pt-0 mt-0 mb-2 px-3" align="center">{{ $t("home.mySpace.Request.subtitle")}}</p>

@@ -86,6 +86,18 @@ $validada:#7DCEA0;
   font-style: normal
 }
 
+@font-face {
+  font-family: Montserrat-Bold;
+  src: url("../assets/fonts/Montserrat/Montserrat-Bold.ttf");
+  font-style: bold;
+}
+
+@font-face {
+  font-family: Montserrat-ExtraBold;
+  src: url("../assets/fonts/Montserrat/Montserrat-ExtraBold.ttf");
+  font-style: bold;
+}
+
 .menu-title-bold {
   font-family: Montserrat-SemiBold, sans-serif;
   font-weight: 100 !important;
@@ -112,22 +124,35 @@ $validada:#7DCEA0;
 }
 
 h1 {
-    font-size: 50px !important;
-    font-weight: 600;
+  font-size: 50px !important;
+  font-family: "Montserrat-ExtraBold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
 }
 
 h2 {
-    font-size: 30px !important;
-    font-weight: 600;
+  font-size: 25px !important;
+  font-family: "Montserrat-ExtraBold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
 }
 
 h3 {
-    font-size: 20px !important;
-    font-weight: 600;
-}
-h4{
-  font-size: 12px !important;
+  font-size: 20px !important;
+  font-family: "Montserrat-Bold";
   font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
+}
+
+h4 {
+font-size: 12px !important;
+font-family: "Montserrat-SemiBold";
+font-weight: 600;
+letter-spacing: -0.2px;
+line-height: 1.2em;
 }
 
 p {
