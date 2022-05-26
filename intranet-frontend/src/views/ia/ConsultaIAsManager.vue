@@ -14,7 +14,6 @@
                   :exportFunction="confirmExport"
                   />
 
-    
     <v-card
       class="ma-5 card-consultas"
       tile
@@ -151,7 +150,6 @@
 
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
 import { gestionarErrores, gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';

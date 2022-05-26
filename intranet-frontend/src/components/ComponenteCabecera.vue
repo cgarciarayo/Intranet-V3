@@ -625,6 +625,7 @@ export default {
       dialogManagerSelector: false,
       managerSelected: [],
       managerSelectedIds: [],
+      managersNames: [],
       managerList: [],
       manDisabled: false,
        //Estado de vacaciones:
@@ -893,9 +894,14 @@ export default {
     saveManagerSelector(managers){
       this.managerSelectedIds = []
       this.managerSelected = managers
+      this.managersNames = []
+
+
       for(let mng of managers) {
         this.managerSelectedIds.push(mng.idCiaEmpleado)
+        this.managersNames.push(mng.nombre + " " + mng.primerApellido)
       }
+
       this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
       },
