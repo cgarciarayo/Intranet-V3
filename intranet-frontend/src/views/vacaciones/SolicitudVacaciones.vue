@@ -34,15 +34,14 @@
 
                   </v-row>
 
-              <v-card-actions>
-                <v-row>
+                <v-row class="ml-5 pb-5">
 
-                  <v-btn class="ml-5 mb-2" right color="primary" @click="loadVacationCalendar">
+                  <v-btn  right color="primary" @click="loadVacationCalendar">
                     <span>{{ $t('bRequest') }}</span>
                   </v-btn>
 
                 </v-row>
-              </v-card-actions>
+
 
 
 
