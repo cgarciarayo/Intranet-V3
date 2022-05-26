@@ -144,6 +144,15 @@
                         :label="$t('lEU')" @click="openDialogSelector">
           </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
+          <!--    Filtros por empleados   -->
+          <v-text-field outlined class="text-field-class" :value="emplolyeesNames.join(', ')"
+                :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
+                readonly append-icon="mdi-magnify"
+                @click="dialogEmpleadoSelector = true"
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];empDisabled = false">
+              </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedIds" type="text"
@@ -407,6 +416,10 @@
         :empleadosList.sync="rtsList" :page-title="this.$t('tSelectRT')" :singleSelection="false"
         @cancel="dialogRTsSelector = false;" @save="saveRTsSelector">
     </empleado-selector>
+    <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
+                :singleSelection="false" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
+                class="elevation-2">
+    </empleado-selector>
     <ClientesSelectorWithFrontPagination
         :dialogListaClientes.sync="dialogListaClientes"
         :clientSelected.sync="clientesSelectedModal"
@@ -461,6 +474,7 @@ export default {
     flagPedido:{type:Boolean},
     flagUE:{type:Boolean},
     flagSelectorProject: {type:Boolean},
+    flagSelectorEmployee: {type:Boolean},
     flagRC:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
@@ -490,6 +504,12 @@ export default {
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,
+      //Empleados
+      empDisabled: false,
+      emplolyeesNames: [],
+      selectedIdsEmployees: [],
+      selectedEmpleados: [],
+      dialogEmpleadoSelector: false,
       //Unidades de ejecución
       unidadesEjecucionSelectedIds:[],
       dialogEUSelector:false,
@@ -764,6 +784,22 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    /**
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
+     * Mete la lista en una variable y sus ids en otra
+     * @param empleados los empleados seleccionados
+     */
+    saveEmpleadoSelector(empleados) {
+      this.selectedIdsEmployees = [];
+      this.emplolyeesNames = [];
+      this.selectedEmpleados = empleados;
+      for (let emp of empleados) {
+        this.selectedIdsEmployees.push(emp.idCiaEmpleado);
+        this.emplolyeesNames.push(emp.nombre + " " + emp.primerApellido);
+      }
+      this.dialogEmpleadoSelector = false;
+    },
+
     saveClienteSelector(clienteList) {
       this.dialogListaClientes = false
       this.clientesSelectedFilter = []
