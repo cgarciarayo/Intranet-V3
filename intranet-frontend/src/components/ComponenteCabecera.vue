@@ -196,6 +196,7 @@
               @click="dialogListaClientes=true" readonly :label="headers[7].text" append-icon="mdi-magnify">
           </v-text-field>
          </v-col>
+         <!--          Filtros por Manager-->
         <v-col cols="12" sm="3" v-if="flagManagers">
               <v-text-field
                   class="text-field-class"
@@ -442,12 +443,13 @@
                 :singleSelection="false" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
-        <empleado-selector
+    <empleado-selector
           :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
           :empleadosList.sync="managerList" :page-title="this.$t('tSelectManagers')"
           :singleSelection="false" :disabled="!selectedIdsEmployees"
           @cancel="dialogManagerSelector = false;" @save="saveManagerSelector">
-        </empleado-selector>
+    </empleado-selector>
+
     <ClientesSelectorWithFrontPagination
         :dialogListaClientes.sync="dialogListaClientes"
         :clientSelected.sync="clientesSelectedModal"
@@ -854,6 +856,7 @@ export default {
         this.emplolyeesNames.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false;
+      this.manDisabled = empleados.length !== 0;
     },
 
     saveClienteSelector(clienteList) {
