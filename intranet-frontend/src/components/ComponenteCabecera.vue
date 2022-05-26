@@ -195,8 +195,30 @@
           <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter"
               @click="dialogListaClientes=true" readonly :label="headers[7].text" append-icon="mdi-magnify">
           </v-text-field>
-
-
+         </v-col>
+        <v-col cols="12" sm="3" v-if="flagManagers">
+              <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="managerSelectedIds"
+                  type="text"
+                  append-icon="mdi-magnify"
+                  :label="$t('lManagers')"
+                  :disabled="manDisabled"
+                  @click="openDialogManagerConsultaVacacionesAdmin()"
+              >
+              </v-text-field>
+        </v-col>
+                  <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
+            <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="selectEstadoVacaciones"
+              :items="itemsEstadoVacaciones"
+              item-text="estado"
+              :label="$t('lState')"
+              >
+            </v-autocomplete>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
@@ -420,6 +442,12 @@
                 :singleSelection="false" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
+        <empleado-selector
+          :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
+          :empleadosList.sync="managerList" :page-title="this.$t('tSelectManagers')"
+          :singleSelection="false" :disabled="!selectedIdsEmployees"
+          @cancel="dialogManagerSelector = false;" @save="saveManagerSelector">
+        </empleado-selector>
     <ClientesSelectorWithFrontPagination
         :dialogListaClientes.sync="dialogListaClientes"
         :clientSelected.sync="clientesSelectedModal"
@@ -447,6 +475,13 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/ProyectoSelector"
+
+const ESTADO_PENDIENTE = "Pendiente"
+const ESTADO_RECHAZADA = "Rechazada"
+const ESTADO_VALIDADA = "Validada"
+const ESTADO_CANCELADA = "Cancelada"
+const ESTADO_DISFRUTADA = "Disfrutada"
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ComponenteCabecera.vue",
@@ -489,8 +524,11 @@ export default {
     flagInitialDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
+    flagEstadosVacaciones:{type:Boolean},
+    flagManagers:{type:Boolean},
     estados:{type:Object},
     list:{type:Object},
+    itemsEstadoVacaciones:{type:Object},
     //VISTAS
     viewRentDirectorYAdmin: {type: Boolean},
     viewRentRTyRC: {type: Boolean},
@@ -581,7 +619,14 @@ export default {
       //lista de nombres
       selectedRTname: [],
       selectedProName: [],
-
+      //Filtrar por managers:
+      dialogManagerSelector: false,
+      managerSelected: [],
+      managerSelectedIds: [],
+      managerList: [],
+      manDisabled: false,
+       //Estado de vacaciones:
+      selectEstadoVacaciones:'',
     }
   },
   methods:{
@@ -639,7 +684,12 @@ export default {
         this.searchFunction(this.filterInitialDate, this.filterFinalDate, this.selectedProyectoId, this.unidadesEjecucionSelectedIds)
 
       
-      }else{
+      }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
+        
+        this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
+      
+      }      
+      else{
         this.searchFunction()
       }
     },
@@ -669,7 +719,13 @@ export default {
           
           this.exportFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId, this.selectedRTname, this.selectedProName)
 
-      }else{
+      }
+      else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
+        
+          this.exportFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
+      
+      }      
+      else{
         this.exportFunction()
       }
 
@@ -820,6 +876,29 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    getManagers() {
+    this.managerList = []
+    empleadosService.getAllManagers(true)
+      .then((response) => {
+        this.managerList = response.data
+        })
+      .catch((error) => {
+        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+    saveManagerSelector(managers){
+      this.managerSelectedIds = []
+      this.managerSelected = managers
+      for(let mng of managers) {
+        this.managerSelectedIds.push(mng.idCiaEmpleado)
+      }
+      this.dialogManagerSelector = false
+      this.empDisabled = managers.length !== 0;
+      },
+      openDialogManagerConsultaVacacionesAdmin(){
+      this.dialogManagerSelector=true
+      },
     //Metodo para los date pickers en los que se selecciona el dia
     setSeparatorToDatePickerDays(date){
       if (date==null || date ==='') return null
@@ -844,6 +923,7 @@ export default {
     this.getResponsablesComerciales()
     this.getResponsablesTecnicos()
     this.getClientes()
+    this.getManagers() 
   }
 }
 </script>
