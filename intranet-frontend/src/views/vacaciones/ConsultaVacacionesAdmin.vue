@@ -1,169 +1,18 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class="px-5">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="px-5">
-        <v-form ref="form" lazy-validation>
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-menu
-                  class="px-4 ma-4"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :nude-right="40"
-                  transition="scale-transition"
-                  offset-y min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                   @input="modalInit = false"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha fin -->
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-menu
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :nude-right="40"
-                  transition="scale-transition"
-                  offset-y min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="setSeparatorToDatePickerMonths(fechaFin)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')" :placeholder="$t('lRequiredPlaceholder')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalFin = false"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
+    <componente-cabecera
+                  :pageTitle="this.pageTitle"
+                  :flagInitialMonth="true"
+                  :flagFinalMonth="true"
+                  :flagSelectorEmployee="true"
+                  :flagEstadosVacaciones="true"
+                  :flagManagers="true"
+                  :estados = "estadosVacaciones"
+                  :itemsEstadoVacaciones="estadosArray"
+                  :searchFunction="searchVacations"
+                  :exportFunction="confirmExport">
+    </componente-cabecera>
 
-            <!-- Campo de texto para buscar empleados -->
-            <v-col cols="12" sm="6" md="6" lg="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="selectedIds.join(', ')"
-                  :label="$t('lEmployees')"
-                  :disabled="empDisabled"
-                  type="text"
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
-            </v-col>
-            <!-- Campo de texto para buscar manager -->
-            <v-col cols="12" sm="6" md="6" lg="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="managerSelectedIds"
-                  type="text"
-                  append-icon="mdi-magnify"
-                  :label="$t('lManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager()"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  :disabled="!selectedIds"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
-              >
-              </empleado-selector>
-            </v-col>
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-autocomplete
-                  outlined
-                  class="text-field-class"
-                  v-model="selectEstado"
-                  :items="estadosArray"
-                  item-text="estado"
-                  :label="$t('lState')"
-              >
-              </v-autocomplete>
-            </v-col>
-          </v-row>
-        </v-form>
-      </v-row>
-      <v-card-actions>
-        <!-- Botones de buscar y exportar-->
-        <v-btn
-            class="mr-3"
-            left
-            @click="searchVacations"
-            color="primary"
-            :disabled="!fechaFin || !fechaInicio"
-        >{{$t('bSearch')}}</v-btn>
-
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-                left
-                :loading="dialogLoadSpinner"
-                @click="confirmExport"
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{$t('bExport')}}</v-btn>
-          </template>
-          <span>{{$t('ttExcelExport')}}</span>
-        </v-tooltip>
-      </v-card-actions>
-    </v-card>
     <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
       <v-card-subtitle >
         <!-- Leyendas de tipos de estado de solicitudes -->
@@ -206,7 +55,7 @@
             single-line
             hide-details>
         </v-text-field>
-      </v-row>
+      </v-row> -->
       <v-row>
         <v-data-table
             v-if="employeesSelected"
@@ -248,12 +97,12 @@
 
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -267,7 +116,7 @@ export default {
   mixins:[dateFormatting],
 
   components: {
-    empleadoSelector,
+    ComponenteCabecera,
   },
   data() {
     return {
@@ -397,66 +246,11 @@ export default {
     }
   },
   methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-      this.manDisabled = empleados.length !== 0;
-    },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param managers los empleados seleccionados
-     */
-    saveManagerSelector(managers){
-      this.managerSelectedIds = []
-      this.managerSelected = managers
-      for(let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
-      }
-      this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
-    },
-
-    getResponsablesTecnicos() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    openDialogManager(){
-      this.dialogManagerSelector=true
-    },
-
-    searchVacations(){
-      if(this.$refs.form.validate()) {
+    
+    searchVacations(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectEstadoVacaciones,managerSelectedIds){   
         this.loading = true
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        if(typeof selectEstadoVacaciones === "undefined") selectEstadoVacaciones = ""
+        vacacionesService.getVacationRequestQueryAdmin(selectedIdsEmployees.toString(), managerSelectedIds.toString(), filterStartMonth + '-01', filterFinalMonth + '-31', selectEstadoVacaciones)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -467,10 +261,15 @@ export default {
               }
               this.loading = false
             })
-      }
     },
 
-    confirmExport(){
+    confirmExport(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectEstadoVacaciones,managerSelectedIds ){
+      this.fechaInicio = filterStartMonth
+      this.fechaFin = filterFinalMonth
+      this.selectedIds = selectedIdsEmployees
+      this.selectEstado = selectEstadoVacaciones
+      this.managerSelectedIds = managerSelectedIds
+
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
@@ -482,8 +281,8 @@ export default {
         this.exportConsulta()
       }
     },
+
     exportConsulta(){
-      if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = this.$t('lProcessingExcel')
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
@@ -501,7 +300,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           this.dialogLoadSpinner = false
         })
-      }
     },
   },
   computed: {
@@ -615,9 +413,6 @@ export default {
       return lista;
     }
   },
-  mounted() {
-    this.getResponsablesTecnicos()
-  }
 }
 </script>
 
