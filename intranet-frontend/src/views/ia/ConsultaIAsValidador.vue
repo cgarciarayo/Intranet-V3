@@ -3,7 +3,6 @@
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
-                  :viewIAsEmpleado="true"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
                   :flagSelectorEmployee="true"

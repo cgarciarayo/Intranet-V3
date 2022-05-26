@@ -903,7 +903,7 @@ export default {
       }
 
       this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
+      //this.empDisabled = managers.length !== 0;
       },
       openDialogManagerConsultaVacacionesAdmin(){
       this.dialogManagerSelector=true

@@ -4,7 +4,6 @@
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
-                  :viewIAsEmpleado="true"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
                   :flagManagers="true"
@@ -107,15 +106,10 @@ export default {
       // Variables para el selector de Responsable Técnico
       rTSelectedIds: [],
       rTsIdsYNombres: [],
-      rTList: [],
-      rTDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
-      dialogEUSelector: false,
       unidadesEjecucionSelected: [],
       unidadesEjecucionSelectedIds: [],
-      unidadesEjecucionList: [],
-      uEDisabled: false,
 
       estadoImputaciones: [
         "white",
@@ -133,24 +127,13 @@ export default {
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
 
-      // String para filtro de búsqueda
-      search: "",
-
       // Reglas de validación
       rules: {
         val: validations,
       },
 
       // Propiedades para el pie de tabla
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [
-          5,
-          10,
-          20,
-          { text: this.$t("lAll"), value: "-1" },
-        ],
-      },
+      footerProps: { "items-per-page-text": this.$t("lRowsPerPage"), "items-per-page-options": [ 5, 10, 20, { text: this.$t("lAll"), value: "-1" } ] },
 
       // Modal para la carga de datos
       loading: false,
