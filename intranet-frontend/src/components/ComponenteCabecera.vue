@@ -210,7 +210,7 @@
               >
               </v-text-field>
         </v-col>
-                  <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
+         <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
             <v-autocomplete
               outlined
               class="text-field-class"
@@ -394,6 +394,9 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagEmpleadosVacacionesPasadas">
+          <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="pt-0 mt-0 ml-0"></v-checkbox>
+        </v-col>
       </v-row>
       <v-row v-if="flagSelector" class="pt-0">
         <v-text-field outlined class="text-field-class"
@@ -528,6 +531,7 @@ export default {
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
+    flagEmpleadosVacacionesPasadas:{type:Boolean},
     estados:{type:Object},
     list:{type:Object},
     itemsEstadoVacaciones:{type:Object},
@@ -630,6 +634,8 @@ export default {
       manDisabled: false,
        //Estado de vacaciones:
       selectEstadoVacaciones:'',
+      // Checkbox empleados vacaciones pasadas
+      filterEmpleadosVacacionesPasadas: false,
     }
   },
   methods:{
@@ -639,6 +645,7 @@ export default {
 
     toggleFilterCheckbox(){
       this.filterActiveFunction(this.filterActive)
+      this.filterActiveFunction(this.filterEmpleadosVacacionesPasadas)
       this.getUnidadesEjecucion()
       this.getResponsablesTecnicos()
       this.getResponsablesTecnicos()
@@ -691,7 +698,11 @@ export default {
         
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
       
-      }      
+      }else if(this.flagSelectorEmployee&&this.flagManagers&&this.flagEmpleadosVacacionesPasadas){
+
+        this.searchFunction(this.selectedIdsEmployees, this.managerSelectedIds)
+
+      }
       else{
         this.searchFunction()
       }
@@ -727,7 +738,12 @@ export default {
         
           this.exportFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
       
-      }      
+      }
+      else if(this.flagSelectorEmployee&&this.flagManagers&&this.flagEmpleadosVacacionesPasadas){
+
+        this.exportFunction(this.selectedIdsEmployees, this.managerSelectedIds)
+
+      }
       else{
         this.exportFunction()
       }
@@ -903,7 +919,7 @@ export default {
       }
 
       this.dialogManagerSelector = false
-      //this.empDisabled = managers.length !== 0;
+      this.empDisabled = managers.length !== 0;
       },
       openDialogManagerConsultaVacacionesAdmin(){
       this.dialogManagerSelector=true

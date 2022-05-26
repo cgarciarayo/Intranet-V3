@@ -1,100 +1,20 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="1">
-        <v-card-title>
-          <v-row>
-            <v-col cols="12" sm="8">
-              <v-row>
-                <v-col
-                    cols="12"
-                    sm="6"
-                    md="3">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      :value="selectedIds.join(', ')"
-                      :label="$t('lEmployees')"
-                      :disabled="empDisabled"
-                      type="text" clearable
-                      readonly
-                      append-icon="mdi-magnify"
-                      @click="openDialogEmpleados"
-                      @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
-                  >
-                  </v-text-field>
-                  <!-- Dialog de seleccion de empleado-->
-                  <empleado-selector
-                      :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                      :empleadoSelected.sync="selectedEmpleados"
-                      :singleSelection="false"
-                      @cancel="dialogEmpleadoSelector = false;"
-                      @save="saveEmpleadoSelector"
-                      class="elevation-2"
-                  />
-                </v-col>
-                <!-- Campo de texto para buscar manager -->
-                <v-col
-                    v-show="isAdmin"
-                    cols="12"
-                    sm="6"
-                    md="3">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      :value="managerSelectedIds"
-                      type="text" clearable
-                      append-icon="mdi-magnify"
-                      :label="$t('lManagers')"
-                      :disabled="manDisabled"
-                      @click="openDialogManager"
-                      @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
-                  >
-                  </v-text-field>
-                  <empleado-selector
-                      :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                      :empleadoSelected.sync="managerSelected"
-                      :empleadosList.sync="managerList"
-                      :page-title="this.$t('tSelectManagers')"
-                      :singleSelection="false"
-                      :disabled="!selectedIds"
-                      @cancel="dialogManagerSelector = false;"
-                      @save="saveManagerSelector"
-                  >
-                  </empleado-selector>
-                </v-col>
-                <v-col class="pt-0">
-                  <v-checkbox v-model="checkboxValue" :label="$t('lEmployeesPastDaysVacation')"></v-checkbox>
-                </v-col>
-              </v-row>
-            </v-col>
-            <v-col>
-              <v-btn class=" ma-3" right @click="searchVacations" color="primary">{{$t('bSearch')}}</v-btn>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                      class=" ma-3"
-                      right
-                      @click="confirmExport"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                  >{{$t('bExport')}}</v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card-title>
-        <v-card-text>
+    <componente-cabecera
+                  :pageTitle="this.pageTitle"
+                  :flagSelectorEmployee="true"
+                  :flagManagers="true"
+                  :flagEmpleadosVacacionesPasadas="true"
+                  :filter-active-function="toggleFilterCheckbox"
+                  :searchFunction="searchVacations"
+                  :exportFunction="confirmExport">
+    </componente-cabecera>
+
+      <v-card v-if="employeesSelected" class="ma-5 card-consultas" tile elevation="1">
           <v-row>
             <v-col cols="12" sm="6">
               <v-text-field
                   v-model="search"
-                  v-if="employeesSelected"
                   :loading="loading"
                   :loading-text="$t('lLoading')"
                   outlined
@@ -104,31 +24,30 @@
               ></v-text-field>
             </v-col>
           </v-row>
-            <v-data-table v-if="employeesSelected" :headers=headers :items=filteredEmpleados
+            <v-data-table :headers=headers :items=filteredEmpleados
                 :search="search" sort-by=key>
               <!-- footer de la tabla-->
               <template v-slot:[`footer.page-text`]="props">
                 {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
               </template>
             </v-data-table>
-        </v-card-text>
       </v-card>
-    </v-form>
+
   </div>
 </template>
 
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   name: "ConsultaVacacionesPasadas",
 
   components: {
-    empleadoSelector,
+    ComponenteCabecera
   },
 
   data() {
@@ -208,61 +127,9 @@ export default {
 
     },
 
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-      this.manDisabled = empleados.length !== 0
-      this.checkboxValue = false
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param managers los empleados seleccionados
-     */
-    saveManagerSelector(managers){
-      this.managerSelectedIds = []
-      this.managerSelected = managers
-      for(let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
-      }
-      this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
-    },
-
-    getManagers() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    openDialogManager(){
-      this.getManagers()
-      this.dialogManagerSelector=true
-    },
-
-    searchVacations(){
+    searchVacations(selectedIdsEmployees, managerSelectedIds){
       this.loading = true
-      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
+      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, selectedIdsEmployees.toString(), managerSelectedIds.toString())
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
@@ -275,8 +142,10 @@ export default {
           })
     },
 
-    confirmExport(){
-      if(this.selectedIds.length===0){
+    confirmExport(selectedIdsEmployees,managerSelectedIds){
+      this.selectedIds = selectedIdsEmployees
+      this.managerSelectedIds = managerSelectedIds
+      if(selectedIdsEmployees.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
@@ -302,6 +171,10 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
+    toggleFilterCheckbox (filterEmpleadosVacacionesPasadas) {
+      this.checkboxValue=filterEmpleadosVacacionesPasadas
+    },
+
   },
 
   mounted() {
