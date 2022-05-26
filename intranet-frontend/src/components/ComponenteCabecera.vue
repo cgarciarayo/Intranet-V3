@@ -482,6 +482,7 @@ export default {
     viewRentRTyRC: {type: Boolean},
     viewDistribucionMI: {type: Boolean},
     viewCalidad: {type: Boolean},
+    viewIAsEmpleado: {type: Boolean},
   },
   data(){
     return{
@@ -593,7 +594,7 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-
+                    ////////////// VISTAS RENTABILIDAD //////////////////
         }else if(this.viewRentDirectorYAdmin){
 
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
@@ -602,6 +603,7 @@ export default {
       }else if(this.viewCalidad){
           
           this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
+
         //Distribución Mensual de Ingresos
       }else if(this.viewDistribucionMI){
 
@@ -611,9 +613,13 @@ export default {
       else if(this.viewRentRTyRC){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
+                    ////////////// VISTAS IAS //////////////////
+      }else if(this.viewIAsEmpleado){
 
-      }
-      else{
+        this.searchFunction(this.filterInitialDate, this.filterFinalDate, this.selectedProyectoId, this.unidadesEjecucionSelectedIds)
+
+      
+      }else{
         this.searchFunction()
       }
     },
