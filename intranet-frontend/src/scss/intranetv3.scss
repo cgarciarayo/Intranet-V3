@@ -997,6 +997,6 @@ status*/
   color: black;
 }
 
-.v-data-table .v-data-table-header th.sortable.active .v-data-table-header__icon .v-icon {
-  display: none !important;
+.theme--dark.v-tabs-items{
+  background-color: $backgroundDark3;
 }

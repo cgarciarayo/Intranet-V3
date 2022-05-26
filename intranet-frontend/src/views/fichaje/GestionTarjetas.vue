@@ -1009,7 +1009,7 @@ export default {
 
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
 
   created(){
