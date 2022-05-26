@@ -14,7 +14,7 @@
                   :exportFunction="confirmExport"
                   />
 
-          <v-card class="ma-5 card-consultas" tile elevation="4"
+          <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
                   v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
             <v-card-title>
               {{ key }} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}

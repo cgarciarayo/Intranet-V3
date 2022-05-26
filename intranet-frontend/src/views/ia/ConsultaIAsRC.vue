@@ -14,11 +14,7 @@
                   :exportFunction="confirmExport"
                   />
       
-    <v-card
-      class="ma-5 card-consultas class-tables"
-      style="padding-bottom: 12px !important;"
-      tile
-      elevation="4"
+    <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
       v-for="(value, key, index) in this.empleadosImputaciones"
       :key="value.index"
     >

@@ -15,7 +15,7 @@
 
     </componente-cabecera>
 
-      <v-card  elevation="0" color="background3" class="rounded-xl">
+      <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
         <v-card-subtitle v-if="dateSelected">
           <!-- Leyendas de tipos de estado de imputaciones -->
           <v-row>

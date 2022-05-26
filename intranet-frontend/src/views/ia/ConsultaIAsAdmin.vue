@@ -14,12 +14,12 @@
                   :exportFunction="confirmExport"
                   />
     
-    <v-card elevation="0" color="background3" class="rounded-xl  card-consultas mt-5 px-0"
+    <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
        v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
       <v-card-title>
         {{ key }} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
       </v-card-title>
-      <v-card-subtitle class="pt-5">
+      <v-card-subtitle >
         <!-- Leyendas de tipos de estado de imputaciones -->
         <v-row>
           <v-col class="text-center">{{ $t("lPending") }}<span style="background-color:#cfd8dc; padding-left:19px; margin-left:5px"></span></v-col>
