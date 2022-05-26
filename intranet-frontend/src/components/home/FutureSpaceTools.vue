@@ -1,11 +1,12 @@
 <template>
     <v-card elevation="1" tile color="background3" class="rounded-xl mr-4">
-      <v-row>
-          <h2 class="pl-12 py-3 mx-5" ><span> {{ $t('tWorkSpace')}} </span></h2></v-row>
-        <v-row>
-          <p class="pl-12 mx-5"> {{ $t('tAllToolsatOnlyClick')}} </p>
-        </v-row>
-      <v-row class="cardsStyle justify-space-around pl-2 pr-10" >
+      <v-row class="mx-6 pt-6">
+        <h2 class="mx-5"><span> {{ $t('tWorkSpace')}} </span></h2>
+      </v-row>
+      <v-row class="mx-6 pt-5">
+        <p class="mx-5"> {{ $t('tAllToolsatOnlyClick')}} </p>
+      </v-row>
+      <v-row class="cardsStyle justify-space-around pl-5 pr-10" >
         <v-col cols="12" sm="6" md="4" lg="2">
           <v-card class="my-3 px-5 mx-6 py-1 logo-card" color="background1" elevation="0" >
             <v-tooltip bottom>

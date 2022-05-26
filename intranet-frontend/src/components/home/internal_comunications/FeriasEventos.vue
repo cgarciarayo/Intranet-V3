@@ -1,13 +1,12 @@
 <template>
-
-  <v-row>
-    <v-col cols="12" class="py-0 ">
-      <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
+  <v-row class="">
+    <v-col cols="12" class="py-0">
+      <v-card class="mt-6 pt-6 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
         <v-row>
-          <h2 class="pl-10 py-3 mx-5" ><span>{{ $t("home.FeriasEventos.title")}}</span></h2>
+          <h2 class="pl-8 py-3 mx-5" ><span>{{ $t("home.FeriasEventos.title")}}</span></h2>
         </v-row>
         <v-row>
-          <p class="pl-10 mx-5">{{ $t("home.FeriasEventos.subtitle")}}</p>
+          <p class="pl-8 mx-5">{{ $t("home.FeriasEventos.subtitle")}}</p>
         </v-row>
 
           <v-row class="px-6 pb-6 d-flex flex-row justify-center">

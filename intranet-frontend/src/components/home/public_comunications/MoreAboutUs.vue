@@ -1,14 +1,14 @@
 <template>
-    <v-row class="d-flex flex-row justify-center ">
+    <v-row class="d-flex flex-row justify-center">
       <v-col cols="12" class="py-0 my-0">
         <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
           <v-row>
-            <h2 class="pl-10 py-3 mx-5" ><span>{{ $t('tDiscoverMore')}}</span></h2>
+            <h2 class="pl-10 pt-8 mx-5" ><span>{{ $t('tDiscoverMore')}}</span></h2>
             <v-spacer></v-spacer>
-            <v-col  cols="auto" class="text-right">
+            <v-col cols="auto" class="text-right pb-1">
               <v-menu  id="menu" offset-y v-model="menuOpened">
                 <template v-slot:activator="{ on, attrs }">
-                  <h3 class="pa-6">
+                  <h3 class="pa-6 pb-3">
               <span class="text-explora-mas"
                     v-bind="attrs"
                     v-on="on"
