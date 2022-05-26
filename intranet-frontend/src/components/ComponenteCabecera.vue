@@ -32,7 +32,8 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :max="filterFinalMonth"
+                :min="filterFinalMonth"
+                :max="nowDate"
                 width="300" type="month"
                 locale="es-ES">
             </v-date-picker>
@@ -62,6 +63,7 @@
                 v-if="calendarFinalMonth"
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
+                :max="nowDate"
                 width="300"
                 locale="es-ES" type="month">
             </v-date-picker>
@@ -89,7 +91,7 @@
                 @input="calendarStartDate = false"
                 v-if="calendarStartDate"
                 v-model="filterInitialDate"
-                :min="filterFinalDate"
+                :max="nowDate"
                 width="300"
 
                 locale="es-ES"
@@ -122,6 +124,7 @@
                 v-if="calendarFinalDate"
                 v-model="filterFinalDate"
                 :min="filterInitialDate"
+                :max="nowDate"
                 width="300"
                 locale="es-ES"
                 first-day-of-week="1"
@@ -422,9 +425,9 @@
           </v-checkbox>
         </v-col>
       </v-row>
-      <v-row>
-        <v-btn v-if="searchFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
-        <v-btn v-if="exportFunction" :disabled="(flagInitialMonth && !filterStartMonth||flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
+      <v-row class="ml-0">
+        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
         <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3">{{ $t('bAddTemporaryCard') }}</v-btn>
         <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
@@ -540,10 +543,11 @@ export default {
     viewRentRTyRC: {type: Boolean},
     viewDistribucionMI: {type: Boolean},
     viewCalidad: {type: Boolean},
-    viewIAsEmpleado: {type: Boolean},
   },
   data(){
     return{
+      //fecha de hoy para limitar date-pikcers
+      nowDate: new Date().toISOString().slice(0, 10),
       filterActive:true,
       filterEquipoTrabajo:false,
       filterOferta:false,
@@ -688,12 +692,7 @@ export default {
       else if(this.viewRentRTyRC){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
-                    ////////////// VISTAS IAS //////////////////
-      }else if(this.viewIAsEmpleado){
-
-        this.searchFunction(this.filterInitialDate, this.filterFinalDate, this.selectedProyectoId, this.unidadesEjecucionSelectedIds)
-
-      
+                    
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
         
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
