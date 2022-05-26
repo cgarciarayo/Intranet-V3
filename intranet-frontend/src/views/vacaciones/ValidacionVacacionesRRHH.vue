@@ -1,21 +1,11 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class=" px-5">
-        <v-text-field
-            class="text-field-class mr-6"
-            outlined
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-        ></v-text-field>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true">
+    </componente-cabecera>    
+
     <v-card elevation="0" color="background3" class="rounded-xl pa-5">
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
@@ -64,12 +54,14 @@ import {
 } from "@/mixins/gestionAvisos";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 import validations from "@/mixins/validations";
 
 export default {
   name: 'ValidacionVacacionesRRHH',
   components:{
-    componenteTablaExpandible
+    componenteTablaExpandible,
+    ComponenteCabecera
   },
  data () {
   return {
@@ -111,7 +103,9 @@ export default {
 },
 
 methods: {
-
+    filterSearchFunction(search) {
+      this.search = search
+    },
   getValidateByRRHH () {
     this.validacionRRHH = []
     this.loading =true
