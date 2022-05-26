@@ -2,6 +2,7 @@
   <div>
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
+                          :filter-search-function="filterSearchFunction"
                           :add-function="addItem"
                           :flag-search="true">
     </componente-cabecera>
@@ -161,6 +162,9 @@ export default {
     this.getRoles()
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem (){
       this.dialogAssignRoles = true
     },

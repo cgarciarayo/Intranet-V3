@@ -3,6 +3,7 @@
     <componente-cabecera :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
@@ -116,6 +117,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },

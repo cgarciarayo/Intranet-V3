@@ -3,6 +3,7 @@
     <componente-cabecera :page-title="pageTitle"
                          :search="userTextFilter"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="80%">
@@ -331,6 +332,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem() {
       this.editItem(this.editedItem)
     },

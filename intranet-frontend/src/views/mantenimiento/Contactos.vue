@@ -2,6 +2,7 @@
   <div>
     <componente-cabecera :page-title="pageTitle"
                          :search="search"
+                         :filter-search-function="filterSearchFunction"
                          :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
@@ -290,6 +291,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },

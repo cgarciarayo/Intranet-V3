@@ -3,6 +3,7 @@
   <componente-cabecera  :page-title="pageTitle"
                         :flag-search="true"
                         :search="search"
+                        :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
   <v-dialog v-model="dialogEdit" persistent max-width="45%">
@@ -136,6 +137,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getVideos () {
       const originView = 'cmVideos'
 
