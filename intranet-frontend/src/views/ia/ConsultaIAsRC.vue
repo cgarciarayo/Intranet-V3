@@ -1,192 +1,19 @@
 <template>
   <div>
-    <LoadSpinner
-      :dialogLoadSpinner.sync="dialogLoadSpinner"
-      :message.sync="message"
-      :progressColor.sync="progressColor"
-    />
-      <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
-          <h2>{{ this.pageTitle }}</h2>
-        </v-row>
-        <v-row class="mt-7 ml-3 mr-3 ">
-            <!-- Fecha inicio -->
-            <v-col cols="12" sm="6" lg="3">
-              <v-menu
-                v-model="modalInit"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="setSeparatorToDatePickerDays(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lStartDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  @input="modalInit = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Fecha fin -->
-            <v-col cols="12" sm="6" lg="3">
-              <v-menu
-                v-model="modalFin"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="setSeparatorToDatePickerDays(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                  @input="modalFin = false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Campo de texto para buscar empleados -->
-            <v-col cols="12" sm="6" lg="3">
-              <v-text-field
-                class="text-field-class"
-                outlined
-                :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('lEmployees')"
-                :disabled="empDisabled"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogEmpleadoSelector = true"
-                @click:clear="
-                  selectedEmpleados = [];
-                  selectedIds = [];
-                  empleadosIdsYNombres = [];
-                  empDisabled = false;
-                "
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado -->
-              <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                :empleadoSelected.sync="selectedEmpleados"
-                :singleSelection="false"
-                @cancel="dialogEmpleadoSelector = false"
-                @save="saveEmpleadoSelector"
-                class="elevation-2"
-              >
-              </empleado-selector>
-            </v-col>
-            <!-- Campo de texto para buscar proyecto -->
-            <v-col cols="12" sm="6" lg="3">
-              <v-text-field
-                class="text-field-class"
-                outlined
-                :value="selectedProjectsIds"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                :label="$t('lProjects')"
-                :disabled="projectDisabled"
-                @click="dialogProyectoSelector = true"
-                @click:clear="
-                  selectedProjects = [];
-                  selectedProjectsIds = [];
-                  projectDisabled = false;
-                "
-              >
-              </v-text-field>
-              <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProjects"
-                :page-title="this.$t('tSelectProject')"
-                @cancel="dialogProyectoSelector = false"
-                @save="saveProyectoSelector"
-                class="elevation-2"
-              >
-              </proyecto-selector>
-            </v-col>
-            <!-- Campo de texto para buscar unidad de ejecución -->
-            <v-col cols="12" sm="6" lg="3">
-              <v-text-field
-                class="text-field-class"
-                outlined
-                :value="executionUnitSelectedIds"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                :label="$t('lEU')"
-                :disabled="executionUnitDisabled"
-                @click="dialogUnidadEjecucionSelector = true"
-                @click:clear="
-                  executionUnitSelected = [];
-                  executionUnitSelectedIds = [];
-                  executionUnitDisabled = false;
-                "
-              >
-              </v-text-field>
-              <unidades-ejecucion-selector
-                :dialogUnidadesEjecucionSelector.sync="
-                  dialogUnidadEjecucionSelector
-                "
-                :unidadesSelected.sync="executionUnitSelected"
-                :unidadesEjecucionList.sync="executionUnitList"
-                :page-title="this.$t('tSelectExecutionUnit')"
-                :singleSelection="false"
-                @cancel="dialogUnidadEjecucionSelector = false"
-                @save="saveUnidadEjecucionSelector"
-              >
-              </unidades-ejecucion-selector>
-            </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar -->
-          <v-row class=" px-5">
-            <v-btn @click="searchIAs" class=" ma-3" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bSearch") }}</v-btn>
-
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn class= "ma-3" :loading="dialogLoadSpinner" @click="confirmExport" v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">{{ $t("bExport") }}</v-btn>
-              </template>
-              <span>{{$t('ttExcelExport')}}</span>
-            </v-tooltip>
-          </v-row> 
-      </v-card>
+    
+    <componente-cabecera
+                  ref="componenteCabecera"
+                  :pageTitle="this.pageTitle"
+                  :viewIAsEmpleado="true"
+                  :flagInitialDate="true"
+                  :flagFinalDate="true"
+                  :flagSelectorEmployee="true"
+                  :flagSelectorProject="true"
+                  :flagUE="true"
+                  :searchFunction="searchIAs"
+                  :exportFunction="confirmExport"
+                  />
+      
     <v-card
       class="ma-5 card-consultas class-tables"
       style="padding-bottom: 12px !important;"
@@ -242,8 +69,6 @@
           :items="value"
            class="fluid-table"
           :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-
-
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
@@ -416,31 +241,20 @@
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
-import proyectoSelector from "@/components/ProyectoSelector";
-import LoadSpinner from "@/components/LoadSpinner";
-/* import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs" */
-/* import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs" */
+
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
-import {
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-  gestionarAvisos,
-} from "@/mixins/gestionAvisos";
+import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "ConsultaRC",
   mixins:[dateFormatting],
 
   components: {
-    empleadoSelector,
-    proyectoSelector,
-    UnidadesEjecucionSelector,
-    LoadSpinner,
+    ComponenteCabecera,
 /*     ComponenteTablaConsultaIAs, */
 /*     ComponenteTablaResponsivaConsultaIAs, */
   },
@@ -467,50 +281,21 @@ export default {
       dataImputacionesAuxiliar:[],
       selected: false,
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
 
       total: {},
-
-      // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
-
       // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
-      selectedIds: [],
+      selectedIdsEmployees: [],
       empleadosIdsYNombres: [],
-      empDisabled: false,
-
       // Variables para el selector de proyecto
-      dialogProyectoSelector: false,
-      selectedProjects: [],
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
-      dialogUnidadEjecucionSelector: false,
-      executionUnitSelected: [],
       executionUnitSelectedIds: [],
-      executionUnitList: [],
-      executionUnitDisabled: false,
 
       estadoImputaciones: [
         "background2",
@@ -536,98 +321,29 @@ export default {
       // Modal para la carga de datos
       loading: false,
 
-      // Modal de la carga del excel
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: "blue",
     };
   },
   methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados) {
-      this.selectedIds = [];
-      this.empleadosIdsYNombres = [];
-      this.selectedEmpleados = empleados;
-      for (let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado);
-        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
-      }
-      this.dialogEmpleadoSelector = false;
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de proyectos devuelve una lista.
-     * Mete la lista en una variable y sus ids en otra
-     * @param proyectos los proyectos seleccionados
-     */
-    saveProyectoSelector(proyectos) {
-      this.selectedProjectsIds = [];
-      this.selectedProjects = proyectos;
-      for (let pro of proyectos) {
-        this.selectedProjectsIds.push(pro.idProyecto);
-      }
-      this.dialogProyectoSelector = false;
-    },
-
-    /**
-     * Mét0do que devuelve todas las unidades de ejecución.
-     */
-    getUnidadesEjecucion() {
-      unidadesEjecucionService
-        .getAllUnits()
-        .then((response) => {
-          this.executionUnitList = response.data;
-        })
-        .catch((error) => {
-          gestionarErrores(
-            error,
-            "error",
-            this.$t("lErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
-     * Mete la lista en una variable y sus ids en otra
-     * @param unidadesEjecucion las unidades de ejecución seleccionadas
-     */
-    saveUnidadEjecucionSelector(unidadesEjecucion) {
-      this.executionUnitSelectedIds = [];
-      this.executionUnitSelected = unidadesEjecucion;
-      for (let ue of unidadesEjecucion) {
-        this.executionUnitSelectedIds.push(ue.idUnidadEjecucion);
-      }
-      this.dialogUnidadEjecucionSelector = false;
-    },
-
+ 
     searchIAs() {
       
         this.loading = true;
         this.message = this.$t("lPerformingSearch");
-        imputacionesActividadService
-          .getActivityAllocationRequestQueryRC(
-            this.selectedIds.toString(),
-            this.fechaInicio,
-            this.fechaFin,
-            this.selectedProjectsIds.toString(),
-            this.executionUnitSelectedIds.toString()
-          )
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.selectedProjectsIds = this.$refs.componenteCabecera.selectedProyectoId
+        this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+
+        imputacionesActividadService.getActivityAllocationRequestQueryRC( this.selectedIdsEmployees.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.executionUnitSelectedIds.toString() )
           .then((response) => {
-            this.empleadosImputaciones = [];
+            this.empleadosImputaciones = []
             this.createObject(response.data)
-            this.empleadosImputaciones = response.data;
+            this.empleadosImputaciones = response.data
+
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"));
             } else {
               this.dateSelected = true;
               this.horasTotales();
@@ -662,7 +378,7 @@ export default {
     },
 
     confirmExport() {
-      if (this.selectedIds.length === 0) {
+      
         mostrarSolicitudConfirmarOperacion(
           "question",
           this.$t("tExportIAs"),
@@ -674,18 +390,16 @@ export default {
             this.exportConsulta();
           }
         });
-      } else {
-        this.exportConsulta();
-      }
+      
     },
 
     exportConsulta() {
       
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
-        imputacionesActividadService
-          .exportIAsConsultaRC(
-            this.selectedIds.toString(),
+
+        imputacionesActividadService.exportIAsConsultaRC(
+            this.selectedIdsEmployees.toString(),
             this.fechaInicio,
             this.fechaFin,
             this.selectedProjectsIds.toString(),
@@ -696,22 +410,13 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute(
-              "download",
-              "IAsConsultaRC" + this.fechaInicio + "-" + this.fechaFin + ".xlsx"
+            link.setAttribute("download", "IAsConsultaRC" + this.fechaInicio +" "+ this.fechaFin +".xlsx"
             );
             document.body.appendChild(link);
             link.click();
           })
           .catch((error) => {
-            gestionarErrores(
-              error,
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t(
-                "e" + error.response.headers["x-intranetbaseapp-errorkey"]
-              )
-            );
+            gestionarErrores( error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"] ))
             this.dialogLoadSpinner = false;
           });
       
@@ -742,10 +447,7 @@ export default {
 
         headerFechas.forEach( function (fecha){
 
-
-
           //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
-
 
           if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
 
@@ -764,7 +466,6 @@ export default {
             imputacionesAuxiliar.push(imputacionAuxiliar)
             imputaciones.push(imputacion)
 
-
           }else{
 
             const day = fecha.value
@@ -776,11 +477,7 @@ export default {
             object[[day]] = {horas: 0, state: 0}
             imputaciones.push(imputacion)
 
-
           }
-
-
-
 
 
         })
@@ -790,47 +487,8 @@ export default {
         }
       }
 
-
     },
-/*     objectoDeplegable(array){
 
-      let listDesplegable = []
-
-      Object.values(array).forEach(function(imputacionProject){
-        console.log(imputacionProject)
-        imputacionProject.forEach(function(imputacion){
-
-          let ob = {
-
-            idProyecto: imputacion.idProyecto,
-            nombrePro: imputacion.nombreProyecto,
-            unidadEjecucion: imputacion.unidadEjecucion,
-            actividad: imputacion.empleados.actividad,
-            idCiaEmpleado: imputacion.empleados.idCiaEmpleado,
-            nombreEmple : imputacion.empleados.nombre+" "+imputacion.empleados.primerApellido+" "+imputacion.empleados.segundoApellido,
-            total: imputacion.empleados.horasTotales
-          }
-
-          let fechasAplanadas = imputacion.empleados.fechaImputacion.flat()
-          let horasMapeadas = imputacion.empleados.horasImputadas.map(n => n.value)
-
-          for(let i = 0; i < fechasAplanadas.length; i++){
-
-            ob[fechasAplanadas[i]] = {
-              text: fechasAplanadas[i],
-              value: fechasAplanadas[i],
-              horas: horasMapeadas[i]
-            }
-          }
-          listDesplegable.push(ob)
-        })
-
-
-      })
-      console.log(listDesplegable)
-      return listDesplegable
-
-    }, */
     onExpand({ item, value }) {
       console.log(item, value);
     },
@@ -915,9 +573,7 @@ export default {
     },
   },
 
-  created() {
-    this.getUnidadesEjecucion();
-  },
+
 };
 </script>
 <style scoped>
