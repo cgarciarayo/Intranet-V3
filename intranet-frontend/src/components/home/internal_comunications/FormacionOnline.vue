@@ -33,7 +33,7 @@
             </v-card>
           </v-col>
 
-          <v-col cols="12" md="6" lg="3" class="pt-sm-7">
+          <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
             <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column margin_card2"  elevation="1" height="100%" color="background2">
               <v-row class="justify-center mt-n8">
                 <v-div style="position: relative; left: 0; top: 0;">
@@ -54,7 +54,7 @@
             </v-card>
           </v-col>
 
-          <v-col cols="12" md="6" lg="3" class="pt-sm-7">
+          <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
             <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column"  elevation="1" height="100%" color="background2">
               <v-row class="justify-center mt-n8">
                 <v-div style="position: relative; left: 0; top: 0;">
@@ -75,7 +75,7 @@
             </v-card>
           </v-col>
 
-          <v-col cols="12" md="6" lg="3" class="pt-sm-7">
+          <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
             <v-card class="my-0 px-0 ml-3 mr-3 py-0 mr-3 rounded-lg d-flex flex-column"  elevation="1"  height="100%" color="background2">
               <v-row class="justify-center mt-n8">
                 <v-div style="position: relative; left: 0; top: 0;">
