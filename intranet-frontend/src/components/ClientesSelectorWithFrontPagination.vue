@@ -24,27 +24,15 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-data-table
-              v-model="selectedClient"
-              :headers="headers"
-              :items="clientes"
-              :search="userTextFilter"
-              sort-by="idCliente"
-              item-key ="idCliente"
-              :footer-props="footerProps"
-              :single-select="singleSelect"
-              :loading-text="$t('lLoading')"
-              :loading="loading"
-              :no-data-text="this.$t('tNoDataAvailable')"
-              show-select
-              class="elevation-1"
-          >
-
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="clientes"
+                  :search="userTextFilter"
+                  :item-key="itemKey"
+                  :selection="singleSelect"
+                  @saveObjects="saveClientes">
+          </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -67,9 +55,13 @@
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
 
 export default {
   name:'ClientesSelectorWithFrontPagination',
+  components:{
+    componenteTablaSelecable
+  },
   props: {
     dialogListaClientes: {
       type: Boolean,
@@ -101,6 +93,7 @@ export default {
       clientes: [],
       userTextFilter: '',
       loading:false,
+      itemKey: 'idCliente',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -133,6 +126,10 @@ export default {
     cancel(){
       this.$emit('cancel')
       this.selectedClient = this.beforeSelectedCliente
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveClientes(clientes){
+      this.selectedClient = clientes
     },
     save(){
       if (this.singleSelect){

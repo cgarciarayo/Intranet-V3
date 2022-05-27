@@ -26,31 +26,15 @@
           </v-row>
           <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
             <v-flex style="overflow: auto">
-              <v-data-table
-                  v-model="selectedClient"
-                  :headers="headers"
-                  :items="clientes"
-                  :search="userTextFilter"
-                  sort-by="idCliente"
-                  item-key ="idCliente"
-                  :footer-props="footerProps"
-                  :options.sync="pageOptions"
-                  :server-items-length="pageOptions.totalItems"
-                  :loading="loading"
-                  :single-select="singleSelect"
-                  :loading-text="$t('lLoading')"
-                  :no-reults="this.clientes.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  show-select
-                  class="elevation-1"
-                  return-object
-                  @update:page="this.getClientes"
-              >
-                <!-- footer de la tabla-->
-                <template v-slot:[`footer.page-text`]="props">
-                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                </template>
-              </v-data-table>
+              <!-- Componente tabla del selector -->
+              <componente-tabla-selecable
+                      :headers="headers"
+                      :elements="clientes"
+                      :search="userTextFilter"
+                      :item-key="itemKey"
+                      :selection="singleSelect"
+                      @saveObjects="saveClientes">
+              </componente-tabla-selecable>
             </v-flex>
           </v-layout>
         </v-card-text>
@@ -74,9 +58,13 @@
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
+import componenteTablaSelecable from './componenteTablaSelecable.vue'
 
 export default {
   name:'clienteSelector',
+  components:{
+    componenteTablaSelecable
+  },
   props: {
     dialogListaClientes: {
       type: Boolean,
@@ -93,6 +81,7 @@ export default {
     return {
       clientes: [],
       userTextFilter: '',
+      itemKey: 'idCliente',
       pageOptions: {
         page:1,
         itemsPerPage:10,
@@ -138,6 +127,10 @@ export default {
     cancel(){
       this.$emit('cancel')
       this.selectedClient = this.beforeSelectedCliente
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveClientes(clientes){
+      this.selectedClient = clientes
     },
     save(){
       if (this.singleSelect){

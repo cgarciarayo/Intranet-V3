@@ -25,31 +25,14 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-data-table
-              v-model="selectedProyecto"
-              :headers="headers"
-              :items="elements"
-              :loading="this.elements.length === 0"
-              :single-select="singleSelection"
-              show-select
-              class="elevation-1"
-              :search="search"
-              :footer-props="footerProps"
-              item-key="idProyecto"
-              return-object
-              style="margin: 5px"
-          >
-            <template slot="item.fechaInicio" slot-scope="{ item }">
-              {{ (item.fechaInicio).split('-').reverse().join('/') }}
-            </template>
-            <template v-if="item.fechaFin !== null" slot="item.fechaFin" slot-scope="{ item }">
-              {{ (item.fechaFin).split('-').reverse().join('/') }}
-            </template>
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="elements"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  @saveObjects="saveProyectos">
+          </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions class="pb-5 pr-5">
           <v-spacer></v-spacer>
@@ -67,9 +50,13 @@
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
 
 export default {
   name:'proyectoSelector',
+  components: {
+    componenteTablaSelecable
+  },
   props: {
     dialogProyectoSelector: {
       type: Boolean,
@@ -111,6 +98,7 @@ export default {
       emptySelection: [{}],
       search: '',
       filterActive: true,
+      itemKey: 'idProyecto',
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -181,6 +169,10 @@ export default {
     cancel() {
       this.$emit('cancel')
       this.selectedProyecto = this.afterSelectionProyecto
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveProyectos(proyectos){
+      this.selectedProyecto = proyectos
     },
     save() {
       this.$emit('save', this.selectedProyecto)

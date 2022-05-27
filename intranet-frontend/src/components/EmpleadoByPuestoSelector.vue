@@ -25,24 +25,15 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-data-table
-              v-model="selectedEmpleado"
-              :headers="headers"
-              :items="empleados"
-              :single-select="singleSelection"
-              show-select
-              class="elevation-1"
-              :search="search"
-              :custom-filter="filterSearch"
-              :footer-props="footerProps"
-              item-key="idCiaEmpleado"
-              return-object
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="empleados"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  @saveObjects="saveEmpleados">
+          </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -65,11 +56,15 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+import componenteTablaSelecable from './componenteTablaSelecable.vue'
 
 const originView = 'selectorEmpleadosByPuesto'
 
 export default {
   name:'empleadoByPuestoSelector',
+  components:{
+    componenteTablaSelecable
+  },  
   props: {
     dialogEmpleadoByPuestoSelector: {
       type: Boolean,
@@ -88,6 +83,7 @@ export default {
     return {
       empleados: [],
       search: '',
+      itemKey: 'idCiaEmpleado',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -120,7 +116,10 @@ export default {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
-
+    /**Almacena los elementos traídos desde el hijo */
+    saveEmpleados(empleados){
+      this.selectedEmpleado = empleados
+    },
     save(){
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado[0])
