@@ -13,9 +13,9 @@
                   />
   
        <!-- tabla con los datos de los estados de managers -->
-        <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalManagers" >
-          <v-row>
-            <div  class="mt-7 mb-5 ml-6"><h2>{{ $t("lManagers") }}</h2></div>
+        <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5" fluid v-if="finalManagers" >
+          <v-row class="pa-6" justify="center">
+            <div><h2>{{ $t("lManagers") }}</h2></div>
           </v-row>
           <v-container fluid v-for="(manager,i) in this.listaFinalManagers" :key="i">
             <v-card>
@@ -24,7 +24,6 @@
               </v-card-title>
 
               <v-data-table
-              
                 :headers="headersManager"
                 :items="manager.empleados"
                 :footer-props="footerProps"
@@ -56,9 +55,9 @@
           </v-container>
         </v-card>
       <!-- tabla con los datos de los estados de responsables tecnicos -->
-        <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalRTs">
-            <v-row >
-                <div  class="mt-7 mb-5 ml-6"><h2>{{ $t("lRoleFilter1s") }}</h2></div>
+        <v-card  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalRTs">
+            <v-row class="pa-6" justify="center">
+                <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
             </v-row>
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
             <v-card >
@@ -67,6 +66,7 @@
               </v-card-title>
         
             <v-data-table
+                class="tabla"
                 :headers="headersRT"
                 :items="rt.projects"
                 :footer-props="footerProps"
