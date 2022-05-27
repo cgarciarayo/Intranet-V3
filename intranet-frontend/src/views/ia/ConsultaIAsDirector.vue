@@ -149,7 +149,7 @@ export default {
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
-         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
+        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
         this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
