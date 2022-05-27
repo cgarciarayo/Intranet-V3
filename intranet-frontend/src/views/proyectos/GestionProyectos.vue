@@ -2,6 +2,7 @@
   <div>
     <componente-cabecera :page-title="pageTitle"
                          :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
@@ -211,9 +212,13 @@ export default {
           })
     },
 
-    toggleFilterCheckbox() {
+    toggleFilterCheckbox(filterActive) {
+      this.filterActive=filterActive
       this.estadosSelected = []
-      this.getProjects()
+      //this.getProjects()
+      this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+            '',
+            '','','','', false,false,false)
       this.getEstadosProyecto()
     },
 
@@ -232,7 +237,11 @@ export default {
       }
     }
   },
-
+  computed: {
+        pageTitle () {
+      return this.$route.meta.title
+    }
+  },
   mounted() {
     this.getEstadosProyecto()
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
