@@ -1,7 +1,7 @@
 <template>
   <div>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
-      <v-row class="pb-5">
+      <v-row class="mt-5 mb-5 ml-0">
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-row v-if="flagSearch">
@@ -451,7 +451,7 @@
         @cancel="dialogRTsSelector = false;" @save="saveRTsSelector">
     </empleado-selector>
     <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                :singleSelection="false" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
+                :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
     <empleado-selector
@@ -545,6 +545,7 @@ export default {
     itemsEstadoVacaciones:{type:Object},
     flagNameEmployee: {type: Boolean},
     user: {type:Object},
+    flagSingleSelection: {type: Boolean},
     //VISTAS
     viewRentDirectorYAdmin: {type: Boolean},
     viewRentRTyRC: {type: Boolean},
