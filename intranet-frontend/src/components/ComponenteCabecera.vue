@@ -8,6 +8,11 @@
         <v-text-field v-model="search" outlined class="text-field-class" append-icon="mdi-magnify" :label="$t('lFilter')"
         @input="filterSearchFunction"></v-text-field>
       </v-row>
+      <v-row v-if="flagNameEmployee" class="pb-5">
+        <v-card-title class="pb-0">
+            {{ user.idCiaEmpleado }} - {{user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
+          </v-card-title>
+      </v-row>
       <v-row>
         <v-col cols="12" sm="3" v-if="flagInitialMonth">
           <!--          Filtro por fecha inicio desde-->
@@ -538,6 +543,8 @@ export default {
     estados:{type:Object},
     list:{type:Object},
     itemsEstadoVacaciones:{type:Object},
+    flagNameEmployee: {type: Boolean},
+    user: {type:Object},
     //VISTAS
     viewRentDirectorYAdmin: {type: Boolean},
     viewRentRTyRC: {type: Boolean},
