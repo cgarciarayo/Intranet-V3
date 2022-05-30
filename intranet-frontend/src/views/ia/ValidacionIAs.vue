@@ -1,49 +1,15 @@
 <template>
   <div>
-
-    <v-form ref="form" lazy-validation>
-      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10">
-        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
-            <h2>{{ this.pageTitle }}</h2>
-          </v-row>
-          <v-row class="mt-7 ml-3 mr-3 ">
-            <!-- Fecha inicio -->
-            <v-col
-                cols="6"
-                md="3">
-              <v-menu
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :nudge-right="40"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-
-                      :value="setSeparatorToDatePickerDays(fechaInicio)"
-                      :label="$t('tImputationDate')"
-                      append-icon="mdi-calendar"
-                      class="text-field-class"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                      outlined
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    locale="es-ES"
-                    :first-day-of-week="1"
-                    @input="modalInit = false; dateSelection(fechaInicio)"
-                ></v-date-picker>
-
-              </v-menu>
-            </v-col>
-            <v-col cols="6"
-                   md="6">
+        <componente-cabecera
+                  ref="componenteCabecera"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialDate="true"
+                  :searchFunction="getIAs"
+                  />
+      
+      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+        <v-row>
+          <v-col cols="6" md="6">
 
               <span>{{ $t('lPeriodAllocationIs') }}: </span>
               <label>
@@ -54,21 +20,6 @@
               </label>
             </v-col>
           </v-row>
-
-
-
-
-        <v-row>
-            <v-btn
-                class="class-button-equal ml-9"
-                hide-details
-                color="primary"
-                :disabled="disableSearch"
-                @click="getIAs"
-            >{{ $t('bSearch') }}
-            </v-btn>
-        </v-row>
-
         <v-row>
           <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
             <h2 v-show="showIAs">{{ $t('lRejectedIAs') }}</h2>
@@ -279,7 +230,6 @@
                   </v-data-table>
 
                 </v-col>
-
               </v-flex>
             </v-layout>
 
@@ -292,29 +242,30 @@
 
         </v-dialog>
 
-
       </v-card>
-    </v-form>
+  
   </div>
 </template>
 <script>
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionConTextArea,
-} from "@/mixins/gestionAvisos";
+import { gestionarAvisos,  gestionarErrores, mostrarSolicitudConfirmarOperacionConTextArea } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 
 export default{
   name: "ValidacionIAs",
   mixins:[dateFormatting],
 
+  components: {
+    ComponenteCabecera
+  },
+
   data() {
     return {
+      //current day
+      today : new Date(),
 
       iasItems: [],
       iasRechazadasItems: [],
@@ -679,12 +630,14 @@ export default{
       return this.$route.meta.title;
     },
   },
-  mounted() {
+  created(){
     this.dateSelection(new Date())
-    let today = new Date();
-    this.fechaInicio = today.toISOString().split('T')[0]
     this.userRoles()
-
+  },
+  mounted() {
+    
+      this.$refs.componenteCabecera.filterInitialDate = this.today.toISOString().split('T')[0]
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
   }
 }
 </script>
