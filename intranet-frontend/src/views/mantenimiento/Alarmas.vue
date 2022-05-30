@@ -10,7 +10,8 @@
     <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
                         :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
                         :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem" 
+                      :viewAlarm="true"
                       :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>

@@ -2,6 +2,7 @@
   <div>
 
         <componente-cabecera
+                  ref="componenteCabecera"
                   :viewRentDirectorYAdmin="true"
                   :pageTitle="this.pageTitle"
                   :flagInitialMonth="true"
@@ -13,166 +14,32 @@
                   :flagCliente="true"
                   :searchFunction="getRentabilidadProyectos"
                   :exportFunction="confirmExport"
+                />
 
-              >
+        <componente-leyenda-rentabilidad 
+                        v-if="showProyectosRentabilidad" />
 
-        </componente-cabecera>
+      <!-- TABLA PROYECTOS CON RENTABILIDAD-->
+          <componente-tabla
+                  v-if="showProyectosRentabilidad"
+                  :elements="filteredProjectsRentabilidad"
+                  :headers="headersProyectoRentabilidad"
+                  :flagTitleWithRent="true"
+                  :cardTitle="$t('tProjectsWithProfitabilityData')"
+                  :call-edit="editItem" 
+               />
 
-      <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="rounded-xl card-consultas pa-5 ma-3"  tile elevation="4" v-if="showProyectosRentabilidad">
-        <v-card-title style="font-size:3ex">
-          <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
-          <v-spacer></v-spacer>
-          <v-checkbox
-              v-model="projectsFilterValueRentabilidad"
-              :label="$t('lSeeActives2')"
-          >
-          </v-checkbox>
-        </v-card-title>
-        <v-card-subtitle>
-          <v-card-subtitle>
-            <v-row>
-              <v-col class="text-center">
-                {{  this.rent.baja }}
-                <span style="background-color:#F44336; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{  this.rent.media }}
-                <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{ this.rent.buena }}
-                <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-icon @click="dialogInfoLeyendaEstado=true">
-                mdi-help
-              </v-icon>
-            </v-row>
-          </v-card-subtitle>
-
-        </v-card-subtitle>
-        <v-data-table
-            class="tabla"
-            :headers="headersProyectoRentabilidad"
-            :items="filteredProjectsRentabilidad"
-            sort-by="proyecto.idProyecto"
-            :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.valorOferta`]="{ item}">
-            {{ formatterEuro(item.valorOferta) }}
-          </template>
-
-          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
-              {{ item.rentabilidadMinimaObjetivo + '%'}}
-          </template>
-
-          <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
-            <v-chip :color="getColor(item.rentabilidad)" dark>
-              {{ item.rentabilidadActualFinal + '%'}}
-            </v-chip>
-          </template>
-
-          <template v-slot:[`item.rentabilidadInicial`]="{ item }">
-              {{ item.rentabilidadInicial + '%'}}
-          </template>
-
-          <template v-slot:[`item.actions`]="{item}">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('tEditProyect') }}</span>
-            </v-tooltip>
-          </template>
-        </v-data-table>
-      </v-card>
-
+      
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="rounded-xl card-consultas pa-5 ma-3" tile elevation="4" v-if="showProyectosSinRentabilidad">
-        <v-card-title style="font-size:3ex">
-          <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
-          <v-spacer></v-spacer>
-          <v-checkbox
-              v-model="projectsFilterValueSinRentabilidad"
-              :label="$t('lSeeActives2')"
-          >
-          </v-checkbox>
-        </v-card-title>
-
-        <v-data-table
-            class="tabla"
-            :headers="headersProyectoSinRentabilidad"
-            :items="filteredProjectsSinRentabilidad"
-            sort-by="proyecto.idProyecto"
-            :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.actions`]="{item}">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('tEditProyect') }}</span>
-            </v-tooltip>
-          </template>
-        </v-data-table>
-      </v-card>
-
-    <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
-    <v-dialog
-        v-model="dialogInfoLeyendaEstado"
-        max-width="1000px"
-        overlay-opacity="0"
-        transition="dialog-bottom-transition">
-      <div>
-        <v-card>
-          <v-card-title>
-          <div class="mt-5 pl-5">
-            <h2>{{ $t('tLegendProfitabilityProject') }}</h2>
-          </div>
-          </v-card-title>
-          <v-card-text>
-            <v-data-table
-                  :headers="headersLeyenda"
-                  :items="itemsLeyenda"
-                  disable-pagination
-                  disable-filtering
-                  disable-sort
-                  hide-default-footer
-                  class="elevation-1"
-                  style="margin: 5px"
-              >
-                <template v-slot:[`item.estado`]="{ item }">
-                  <v-chip :color="getColor(item.estado)" dark>
-                    {{ item.estado }}
-                  </v-chip>
-                </template>
-            </v-data-table>
-          </v-card-text>
-        </v-card>
-      </div>
-    </v-dialog>
-
-
+      <componente-tabla
+                  v-if="showProyectosSinRentabilidad"
+                  :elements="filteredProjectsSinRentabilidad"
+                  :headers="headersProyectoSinRentabilidad"
+                  :flagTitleWithoutRent="true"
+                  :cardTitle="$t('tProjectsWithoutProfitabilityData')"
+                  :call-edit="editItem"
+                />  
   </div>
-
 
 </template>
 
@@ -182,12 +49,18 @@ import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion }
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteLeyendaRentabilidad from "../../components/Proyectos/ComponenteLeyendaRentabilidad"
 
 export default {
   name: 'consultaRentabilidadAdmin',
   mixins:[dateFormatting],
   components: {
     ComponenteCabecera,
+    componenteTabla,
+    ComponenteLeyendaRentabilidad,
+    
+    
   },
   data() {
     return {
@@ -196,7 +69,9 @@ export default {
         val: validations
       },
 
-
+      //fechas
+      fechaInicio: '',
+      fechaFin: '',
 
       buscar: false,
       idRol: null,
@@ -206,26 +81,6 @@ export default {
         { id: 3, nombre: this.$t('lRoleFilter4') },
       ],
 
-      // Leyenda estado rentabilidad
-      rent: {
-        baja: "R.A.F <= %R.I - %R.I*20%",
-        media: "R.A.F < %R.I - %R.I*10%",
-        buena: "R.A.F >= %R.I - %R.I*10%"
-      },
-
-      // Info tabla leyenda estado
-      headersLeyenda:[
-        { text: this.$t('lColour'), value: 'estado', align: 'left', width: '10%'  },
-        { text: this.$t('lMeaning'), value: 'significado', align: 'left', width: '40%' },
-      ],
-      itemsLeyenda:[
-        {estado: this.$t('lGood'), significado: this.$t('lGoodRent')},
-        {estado: this.$t('lMedium'), significado: this.$t('lMediumRent')},
-        {estado: this.$t('lLow'), significado: this.$t('lLowRent')}
-      ],
-
-      //Dialogs
-      dialogInfoLeyendaEstado: false,
       dialogUESelector: false,
       dialogRTSelector: false,
       dialogRCSelector: false,
@@ -312,14 +167,23 @@ export default {
     },
 
 
-    getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
+    getRentabilidadProyectos() {
 
-      consultasRentabilidadService.getRentabilidadAdmin( filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedUEId = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.selectedRCId = this.$refs.componenteCabecera.rcsSelected
+      this.selectedRTId = this.$refs.componenteCabecera.rtsSelectedIds
+      this.selectedClienteId = this.$refs.componenteCabecera.clientesSelectedFilter
+      
+      consultasRentabilidadService.getRentabilidadAdmin( this.fechaInicio+ '-01', this.fechaFin+ '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
             this.itemsProyectoRentabilidad = response.data.key
             this.showProyectosRentabilidad = response.data.key.length != 0
             this.itemsProyectoSinRentabilidad = response.data.value
             this.showProyectosSinRentabilidad = response.data.value.length != 0
+
             if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
               gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
           })
@@ -329,44 +193,32 @@ export default {
           })
     },
 
-    getColor (estado) {
-      if (estado === 'Baja') return 'red'
-      else if (estado === 'Media') return 'yellow'
-      else return 'green'
-    },
+    confirmExport() {
 
-    formatterEuro(value) {
-     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
-
-     return result.format(value)
-    },
-
-    confirmExport(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter) {
-
-      if (filterStartMonth && filterFinalMonth) {
+      if (this.fechaInicio && this.fechaFin) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter);
+            this.exportConsulta();
           }
         })
       } else {
-        this.exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter)
+        this.exportConsulta()
       }
     },
 
-    exportConsulta(filterStartMonth, filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, rcsSelected, rtsSelectedIds, clientesSelectedFilter){
+    exportConsulta(){
       this.loading = true
         this.message = this.$t("lSearching");
 
-        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(filterStartMonth+ '-01', filterFinalMonth+ '-31', selectedProyectoId, unidadesEjecucionSelectedIds, rtsSelectedIds, rcsSelected, clientesSelectedFilter)
+        consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel(this.fechaInicio+ '-01', this.fechaFin+ '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `RentabilidadAdmin ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
+            link.setAttribute("download", `RentabilidadAdmin ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })

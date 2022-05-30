@@ -1,6 +1,27 @@
 <template>
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+
+      <!-- Cabeceras para Proyectos con Rentabilidad -->
+      <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
+          <span><bold>{{ cardTitle }} </bold></span>
+          <v-spacer></v-spacer>
+          <v-checkbox
+              v-model="$parent.projectsFilterValueRentabilidad"
+              :label="$t('lSeeActives2')"
+          >
+          </v-checkbox>
+        </v-card-title>
+        <!-- Cabeceras para Proyectos con Sin Rentabilidad -->
+        <v-card-title v-if="flagTitleWithoutRent" style="font-size:3ex" class="pt-5">
+          <span><bold>{{ cardTitle }} </bold></span>
+          <v-spacer></v-spacer>
+          <v-checkbox
+              v-model="$parent.projectsFilterValueSinRentabilidad"
+              :label="$t('lSeeActives2')"
+          >
+          </v-checkbox>
+        </v-card-title>
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -66,11 +87,23 @@
               <br>
             </span>
         </template>
-        <template v-slot:item.conRentabilidad="{ item }">
-            <span>
-               <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
-            </span>
-        </template>
+        <!------------- slots para rentabilidad ------------------->
+        <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
+
+          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+              {{ item.rentabilidadMinimaObjetivo + '%'}}
+          </template>
+
+          <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+            <v-chip :color="getColor(item.rentabilidad)" dark>
+              {{ item.rentabilidadActualFinal + '%'}}
+            </v-chip>
+          </template>
+        <template v-slot:[`item.rentabilidadInicial`]="{ item }">
+              {{ item.rentabilidadInicial + '%'}}
+          </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
@@ -81,9 +114,8 @@
             : ''}}
         </template>
         <template v-slot:[`item.cliente`]="{item}">
-          {{item.cliente != null ?
-            item.cliente.nombre
-            : ''}}
+          {{item.cliente != null ? item.cliente.nombre : ''}}
+          {{ item.cliente ? item.cliente : ''}}
         </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
@@ -103,9 +135,9 @@
           </v-container>
         </template>
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
-        <template v-slot:[`item.estado`]="{ item }">
-          <v-row>
-            <v-col>
+        <template v-if="viewAlarm" v-slot:[`item.estado`]="{ item }">
+          <v-row >
+            <v-col >
               <span class="switch-estado">OFF</span>
             </v-col>
             <v-switch
@@ -243,6 +275,10 @@ export default {
     callDelete:{type:Function},
     search:{type:String},
     itemClass:{type:String},
+    viewAlarm: {type: Boolean},
+    flagTitleWithRent: {type: Boolean},
+    flagTitleWithoutRent: {type: Boolean},
+    cardTitle: {type: String},
   },
   data() {
     return {
@@ -287,6 +323,19 @@ export default {
     }
   },
   methods:{
+
+    getColor (estado) {
+      if (estado === 'Baja') return 'red'
+      else if (estado === 'Media') return 'yellow'
+      else return 'green'
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
+    },
+
     colorStates(item){
       switch (item.estadoImputacion.idEstadoImputacion) {
         case 1:
@@ -349,7 +398,7 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
-    }
+    },
   }
 }
 </script>
