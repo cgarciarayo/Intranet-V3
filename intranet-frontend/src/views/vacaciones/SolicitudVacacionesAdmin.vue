@@ -6,36 +6,12 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row>
-        <v-col cols="12">
-           <v-text-field
-              class="text-field-class"
-              outlined
-              :value="selectedId"
-              :label="$t('lEmployees')"
-              type="text"
-              readonly
-              append-icon="mdi-magnify"
-              @click="openDialogEmpleados()"
-              v-show="empleadoAdmin"
-              >
-              </v-text-field>
-              <empleado-selector
-              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-              :empleadoSelected.sync="selectedEmpleados"
-              :singleSelection="true"
-              @cancel="dialogEmpleadoSelector = false;"
-              @save="saveEmpleadoSelector"
-              class="elevation-2"
-              />
-          </v-col>
-      </v-row>
-      </v-card>
-
+    
+    <componente-cabecera  :page-title="pageTitle" 
+                          :flag-selector-employee="true"
+                          :flag-single-selection="true"
+                          @saveEmpleados="saveEmpleadoSelector">
+    </componente-cabecera>
             <!-- Card del listado de solicitud de vacaciones -->
                     <v-row>
           <v-col cols="12" sm="12" md="9">
@@ -249,10 +225,10 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import EmpleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -278,13 +254,12 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
-    EmpleadoSelector,
     componenteTablaExpandible,
+    ComponenteCabecera
   },
   data () {
     return {
       dialogLoadSpinner: false,
-      dialogEmpleadoSelector: false,
       selectedId: [],
       selectedEmpleados: [],
       empleadoAdmin: false,
@@ -526,11 +501,6 @@ export default {
       this.diasVacacionesPresente = this.diasVacacionesPresenteTotal
       this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
     getAdminUser(){
       proyectoService.getAdminUser().then((response) => {
         this.empleadoAdmin = response.data
@@ -551,7 +521,6 @@ export default {
         this.fetchUserVacationData(empleados[0].idCiaEmpleado)
         this.fetchVacationCalendar(empleados[0].idCiaEmpleado)
       }
-      this.dialogEmpleadoSelector = false
     },
 
     saveVacationRequests(idCiaEmpleado){

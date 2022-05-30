@@ -880,6 +880,9 @@ export default {
       }
       this.dialogEmpleadoSelector = false;
       this.manDisabled = empleados.length !== 0;
+
+      /**Para los casos en los que haya que retornar al padre los empleados seleccionados */
+      this.$emit('saveEmpleados', this.selectedEmpleados)
     },
 
     saveClienteSelector(clienteList) {
