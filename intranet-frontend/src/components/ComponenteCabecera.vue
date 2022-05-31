@@ -633,8 +633,6 @@ export default {
     flagNameEmployee: {type: Boolean},
     user: {type:Object},
     flagSingleSelection: {type: Boolean},
-    //VISTAS
-    viewDistribucionMI: {type: Boolean},
   },
   data(){
     return{
@@ -799,12 +797,7 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-
-        //Distribución Mensual de Ingresos
-      }else if(this.viewDistribucionMI){
-
-        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-             
+     
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
         
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
@@ -828,10 +821,6 @@ export default {
             this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
             this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
       
-      }else if(this.viewDistribucionMI){
-
-        this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-
       }else if(this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
           this.exportFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
       }

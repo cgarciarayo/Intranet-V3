@@ -4,7 +4,6 @@
         <componente-cabecera
                             ref="componenteCabecera"
                             :pageTitle="this.pageTitle"
-                            :viewDistribucionMI="true"
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
