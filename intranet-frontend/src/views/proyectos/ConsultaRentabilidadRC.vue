@@ -120,7 +120,7 @@ export default {
   methods: {
 
     getRentabilidadProyectos() {
-
+      //establecemos los valores accediendo a las variables del componente
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId

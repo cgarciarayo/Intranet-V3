@@ -545,8 +545,6 @@ export default {
     user: {type:Object},
     flagSingleSelection: {type: Boolean},
     //VISTAS
-    viewRentDirectorYAdmin: {type: Boolean},
-    viewRentRTyRC: {type: Boolean},
     viewDistribucionMI: {type: Boolean},
     viewCalidad: {type: Boolean},
   },
@@ -679,11 +677,7 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-                    ////////////// VISTAS RENTABILIDAD //////////////////
-        }else if(this.viewRentDirectorYAdmin){
-
-          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
-
+       
         //Calidad proyecto
       }else if(this.viewCalidad){
           
@@ -693,12 +687,7 @@ export default {
       }else if(this.viewDistribucionMI){
 
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-
-      } //Rentabilidad RT y RC
-      else if(this.viewRentRTyRC){
-
-        this.searchFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
-                    
+             
       }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
         
         this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
@@ -722,17 +711,9 @@ export default {
             this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
             this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
       
-      }else if(this.viewRentDirectorYAdmin){
-
-          this.exportFunction(this.filterStartMonth,this.filterFinalMonth,this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.rcsSelected, this.rtsSelectedIds, this.clientesSelectedFilter)
-
       }else if(this.viewDistribucionMI){
 
         this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-
-      }else if(this.viewRentRTyRC){
-
-        this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.clientesSelectedFilter)
 
       }else if(this.viewCalidad){
           
