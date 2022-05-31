@@ -5,7 +5,7 @@
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-row v-if="flagSearch">
-        <v-text-field v-model="search" outlined class="text-field-class" append-icon="mdi-magnify" :label="$t('lFilter')"
+        <v-text-field v-model="search" outlined class="text-field-class ml-3" append-icon="mdi-magnify" :label="$t('lFilter')"
         @input="filterSearchFunction"></v-text-field>
       </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
@@ -37,6 +37,7 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
+                :min="filterFinalMonth"
                 :max="nowDate"
                 width="300" type="month"
                 locale="es-ES">
@@ -153,7 +154,7 @@
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
-                        :label="$t('lEU')" @click="openDialogSelector">
+                        :label="$t('lEU')" @click="openDialogUE">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
@@ -168,7 +169,7 @@
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedIds" type="text"
-                        append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="dialogRCsSelector=true">
+                        append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="openDialogRC">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
@@ -186,9 +187,9 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->
-          <v-text-field outlined class="text-field-class" :disabled="rcsList.length ===0" :value="rtsSelectedIds"
+          <v-text-field outlined class="text-field-class" :value="rtsSelectedIds"
                         type="text"  append-icon="mdi-magnify"
-                        :label="$t('lRoleFilter1')" @click="dialogRTsSelector=true">
+                        :label="$t('lRoleFilter1')" @click="openDialogRT">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
@@ -205,7 +206,7 @@
         <v-col cols="12" sm="3" v-if="flagCliente">
           <!--          Filtros por Cliente-->
           <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter"
-              @click="dialogListaClientes=true" readonly :label="headers[7].text" append-icon="mdi-magnify">
+              @click="openDialogCliente" readonly :label="headers[7].text" append-icon="mdi-magnify">
           </v-text-field>
          </v-col>
          <!--          Filtros por Manager-->
@@ -218,7 +219,7 @@
                   append-icon="mdi-magnify"
                   :label="$t('lManagers')"
                   :disabled="manDisabled"
-                  @click="openDialogManagerConsultaVacacionesAdmin()"
+                  @click="openDialogSelectorManager"
               >
               </v-text-field>
         </v-col>
@@ -232,6 +233,12 @@
               :label="$t('lState')"
               >
             </v-autocomplete>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelector">
+        <v-text-field outlined class="text-field-class"
+                      :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
+                      readonly append-icon="mdi-magnify" @click="openDialogManager">
+        </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
@@ -456,30 +463,30 @@
         <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
       </v-row>
     </v-card>
-    <UnidadesEjecucionSelector :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+    <UnidadesEjecucionSelector v-if="flagUE" :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                                :unidadesSelected.sync="unidadesEjecucionSelected" :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
     </UnidadesEjecucionSelector>
-    <empleado-selector :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
+    <empleado-selector v-if="flagRC" :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
         :empleadosList.sync="rcsList" :page-title="this.$t('tSelectRC')" :singleSelection="false"
         @cancel="dialogRCsSelector = false;" @save="saveRCsSelector">
     </empleado-selector>
-    <empleado-selector :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
+    <empleado-selector v-if="flagRT" :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
         :empleadosList.sync="rtsList" :page-title="this.$t('tSelectRT')" :singleSelection="false"
         @cancel="dialogRTsSelector = false;" @save="saveRTsSelector">
     </empleado-selector>
-    <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
+    <empleado-selector v-if="flagSelectorEmployee" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
                 :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
-    <empleado-selector
+    <empleado-selector v-if="flagManagers"
           :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
           :empleadosList.sync="managerList" :page-title="this.$t('tSelectManagers')"
           :singleSelection="false" :disabled="!selectedIdsEmployees"
           @cancel="dialogManagerSelector = false;" @save="saveManagerSelector">
     </empleado-selector>
 
-    <ClientesSelectorWithFrontPagination
+    <ClientesSelectorWithFrontPagination v-if="flagCliente"
         :dialogListaClientes.sync="dialogListaClientes"
         :clientSelected.sync="clientesSelectedModal"
         :clientesList.sync="clientesAll"
@@ -489,7 +496,7 @@
         @save="saveClienteSelector"
         class="elevation-2"
     />
-    <proyecto-selector 
+    <proyecto-selector v-if="flagSelectorProject"
                 :dialog-proyecto-selector.sync="dialogProyectoSelector" 
                 :proyecto-selected.sync="selectedProyecto"
                 @cancel="dialogProyectoSelector = false"
@@ -897,14 +904,19 @@ export default {
     /**
      * Abre el dialogo selector de unidades de ejecucion
      */
-    openDialogSelector(){
+    openDialogUE(){
+      if(this.flagFilterActive){
+        this.getUnidadesEjecucion(this.filterActive)
+      }else{
+        this.getUnidadesEjecucion(false)
+      }
       this.dialogEUSelector=true
     },
     /**
      * Obtiene las unidades de ejecución
      */
-    getUnidadesEjecucion() {
-      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(this.filterActive)
+    getUnidadesEjecucion(filterActive) {
+      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(filterActive)
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -922,12 +934,20 @@ export default {
       }
       this.dialogRCsSelector = false
     },
+    openDialogRC(){
+      if(this.flagFilterActive){
+        this.getResponsablesComerciales(this.filterActive)
+      }else{
+        this.getResponsablesComerciales(false)
+      }
+      this.dialogRCsSelector=true
+    },
     /**
      * Obtiene los responsables comerciales
      */
-    getResponsablesComerciales() {
+    getResponsablesComerciales(filterActive) {
       this.rcsList = []
-      empleadosService.getRcsFromProjectsByUser(this.filterActive)
+      empleadosService.getRcsFromProjectsByUser(filterActive)
           .then((response) => {
             this.rcsList = response.data
             this.rcFilterActive = this.rcsList.length > 1;
@@ -953,12 +973,20 @@ export default {
       }
       this.dialogRTsSelector = false
     },
+    openDialogRT(){
+      if(this.flagFilterActive){
+        this.getResponsablesTecnicos(this.filterActive)
+      }else{
+        this.getResponsablesTecnicos(false)
+      }
+      this.dialogRTsSelector=true
+    },
     /**
      * Obtiene responsables técnicos
      */
-    getResponsablesTecnicos() {
+    getResponsablesTecnicos(filterActive) {
       this.rtsList = []
-      empleadosService.getRtsFromProjectsByUser(this.filterActive)
+      empleadosService.getRtsFromProjectsByUser(filterActive)
           .then((response) => {
             this.rtsList = response.data
             this.rtFilterActive = this.rtsList.length > 1;
@@ -997,9 +1025,17 @@ export default {
       }
 
     },
-    getClientes() {
+    openDialogCliente(){
+      if(this.flagFilterActive){
+        this.getClientes(this.filterActive)
+      }else{
+        this.getClientes(false)
+      }
+      this.dialogListaClientes=true
+    },
+    getClientes(filterActive) {
       this.clientesAll = []
-      clientesService.getClientesLimitedFromProjectsByUser(this.filterActive)
+      clientesService.getClientesLimitedFromProjectsByUser(filterActive)
           .then((response) => {
             this.clientesAll = response.data
           })
@@ -1033,7 +1069,8 @@ export default {
       this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
       },
-      openDialogManagerConsultaVacacionesAdmin(){
+      openDialogSelectorManager(){
+      this.getManagers()
       this.dialogManagerSelector=true
       },
       getActivities(fechaInicio, fechaFin) {
@@ -1076,16 +1113,8 @@ export default {
               : date.getMonth() + 1) +
           "." +
           date.getFullYear();
-    }
-
+    },
   },
-  mounted() {
-    this.getUnidadesEjecucion()
-    this.getResponsablesComerciales()
-    this.getResponsablesTecnicos()
-    this.getClientes()
-    this.getManagers() 
-  }
 }
 </script>
 

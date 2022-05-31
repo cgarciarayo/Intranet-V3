@@ -1,5 +1,14 @@
 <template>
   <div>
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search"
+                          :filter-search-function="filterSearchFunction"
+                          :flag-filter-active="true"
+                          :filter-active-function="toggleFilterCheckbox"
+                          :flag-search="true"
+                          :add-function="addItem">
+    </componente-cabecera>
+    <!--
     <v-card elevation="0" color="background3" class="rounded-xl  pa-5">
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -23,23 +32,21 @@
             :label="$t('lSeeActives2')"
             @change="toggleFilterCheckbox"
         ></v-checkbox>      </v-row>
-      <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
+      <v-row class=" px-5">
         <v-btn right color="primary"
             @click="editItem(defaultEmployee); getHolidaysTitles(); idCiaEditable = true;
             isEditEmployee = false">
           {{ $t('bAdd') }}
         </v-btn>
       </v-row>
-    </v-card>
+    </v-card>-->
     <v-dialog v-model="dialog" persistent max-width="78%">
       <v-form ref="form">
         <v-card tile>
           <v-card-title>
             <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
           <v-card-text>
-
             <v-container>
-
               <v-row>
                 <v-col cols="12" sm="6" md="4">
                   <v-text-field
@@ -67,9 +74,7 @@
                       min="0"
                   ></v-text-field>
                 </v-col>
-
                 <v-col cols="12" sm="6" md="2">
-
                   <v-menu
                       class="px-4 ma-4"
                       v-model="calendarRegisterDate"
@@ -97,14 +102,8 @@
                     >
                     </v-date-picker>
                   </v-menu>
-
-
                 </v-col>
-
-
-
                 <v-col cols="12" sm="6" md="2">
-
                   <v-menu
                       class="px-4 ma-4"
                       v-model="calendarLeavingDate"
@@ -134,9 +133,7 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-
               </v-row>
-
               <v-row>
                 <v-col cols="12" sm="4" md="4">
                   <v-text-field
@@ -418,6 +415,7 @@ import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mi
 import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
@@ -428,6 +426,7 @@ export default {
   mixins:[dateFormatting],
   components: {
     componenteTabla,
+    ComponenteCabecera
   },
   data () {
     return {
@@ -481,13 +480,16 @@ export default {
       return this.$route.meta.title
     },
     calendarRegisterDateFormated(){
-      return this.parseDate(this.editedItem.fechaAltaCia)
+      return setSeparatorToDatePickerDays(this.editedItem.fechaAltaCia)
     },
     calendarLeavingDateFormated(){
-      return this.parseDate(this.editedItem.fechaBajaCia)
+      return setSeparatorToDatePickerDays(this.editedItem.fechaBajaCia)
     },
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getEmployees (active) {
       empleadosService.getAllEmployees(active, originView)
           .then((response) => {
@@ -564,8 +566,13 @@ export default {
         }
       }
     },
-    toggleFilterCheckbox () {
+    toggleFilterCheckbox (filterActive) {
+      this.filterActive = filterActive
       this.getEmployees(this.filterActive)
+    },
+    addItem () {
+      this.editedItem = this.defaultEmployee
+      this.editItem(this.editedItem)
     },
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)
@@ -611,11 +618,12 @@ export default {
         this.editedItem.accesoAlmacen = false
       }
     },
+    /*
     parseDate (date) {
       if (date==null || date ==='') return null
 
       return date.split('-').reverse().join('/')
-    },
+    },*/
 
     checkRolUser() {
       for (let i in  this.rolesEmployee) {
