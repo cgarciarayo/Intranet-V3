@@ -2,6 +2,7 @@
   <div>
 
         <componente-cabecera
+                            ref="componenteCabecera"
                             :pageTitle="this.pageTitle"
                             :viewDistribucionMI="true"
                             :flagInitialMonth="true"
@@ -10,9 +11,8 @@
                             :flagUE="true"
                             :flagCliente="true"
                             :searchFunction="getRentabilidadProyectos"
-                            :exportFunction="confirmExport">
-
-        </componente-cabecera>
+                            :exportFunction="confirmExport"
+                            />
 
        <v-card v-if="showDataTableProjects" class="rounded-xl ma-3">
         <v-card-text >
@@ -52,9 +52,8 @@
 </template>
 
 <script>
-import validations from '@/mixins/validations'
+
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
@@ -67,25 +66,21 @@ export default {
   },
   data() {
     return {
-
-         //fecha de hoy para limitar date-pikcers
-      nowDate: new Date().toISOString().slice(0, 10),
-      // Rules of validation
-      rules: {
-        val: validations,
-      },
-
+      //fechas
+      fechaInicio: '',
+      fechaFin: '',
+      //IDs seleccionados
+      selectedProyectoId: [],
+      selectedUEIds: [],
+      selectedClientsIds: [],
       //Modals of expanded data
       expanded: [],
-
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
-
       // String for searching
       search: "",
       // Listas de proyectos
       itemsProjects: [],
-
       //headers
       headers: [
         {text: this.$t("lCode"), value: "code", align: "left", sortable: true, filterable: true, width: "10%",},
@@ -121,9 +116,15 @@ export default {
      return result.format(value)
     },
 
-    getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId,unidadesEjecucionSelectedIds,clientesSelectedFilter) {
+    getRentabilidadProyectos() {
 
-      consultasRentabilidadService.getDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
@@ -138,33 +139,33 @@ export default {
         });
     },
 
-    confirmExport(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter ){
+    confirmExport( ){
         
-      if ( filterStartMonth && filterFinalMonth) {
+      if ( this.fechaInicio && this.fechaFin) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta(filterStartMonth,filterFinalMonth,  selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter);
+            this.exportConsulta();
           }
         })
       } else {
-        this.exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+        this.exportConsulta()
       }
 
     },
 
-    exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter){
+    exportConsulta(){
       this.loading = true
         this.message = this.$t("lSearching");
 
-        consultasRentabilidadService.exportDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `DistribucionMensual de Ingresos ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
+            link.setAttribute("download", `DistribucionMensual de Ingresos ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })
@@ -219,8 +220,6 @@ export default {
       return this.$route.meta.title;
     },
   },
-  mounted() {
-    this.getEU();
-  },
+  
 };
 </script>
