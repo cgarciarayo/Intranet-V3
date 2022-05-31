@@ -143,6 +143,12 @@
                                 append-icon="search" @click="dialogProyectoSelector = true">
             </v-text-field>
         </v-col>
+        <!-- Checkbox para seleccionar actividad-->
+        <v-col cols="12" sm="3" v-if="flagSelectorActividad">
+          <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
+          :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
+          </v-checkbox>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
@@ -403,6 +409,18 @@
         <v-col cols="12" sm="3" v-if="flagEmpleadosVacacionesPasadas">
           <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="pt-0 mt-0 ml-0"></v-checkbox>
         </v-col>
+        <!-- Filtra por actividad -->
+        <v-col cols="12" sm="3" v-if="flagSelectorActividad">
+          <v-text-field
+                outlined
+                class="text-field-class"
+                :label="$t('lActivity')"
+                v-model="activitiesIdsSelected"
+                append-icon="mdi-magnify"
+                @click="openActivitySelector()"
+                :disabled="!withActivity">
+              </v-text-field>
+        </v-col>
       </v-row>
       <v-row v-if="flagSelector" class="pt-0">
         <v-text-field outlined class="text-field-class"
@@ -429,6 +447,8 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
+        <v-btn v-if="flagReset" class="mb-4 mr-3" right color="primary" @click="reset">{{$t('bReset')}}</v-btn>
+        <v-btn v-if="consultFunction" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
@@ -475,12 +495,71 @@
                 @cancel="dialogProyectoSelector = false"
                 @save="saveProyectoSelector"
                   />
+    <!-- Dialog selector de actividad-->
+    <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
+        <v-card tile>
+          <v-card-title>
+            <h2>{{ $t("tSelectActivity") }}</h2>
+          </v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row justify="space-between">
+                <v-col cols="12" md="6">
+                  <v-text-field
+                    v-model="activitiesSearch"
+                    outlined
+                    class="text-field-class mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterEUCode')"
+                    single-line
+                    hide-details
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+              <v-row justify="space-between">
+                <v-col cols="12" md="12">
+                  <v-data-table
+                    v-model="activitiesSelected"
+                    fixed-header
+                    disable-pagination
+                    :headers="activitiesHeaders"
+                    height="35vh"
+                    :hide-default-footer="true"
+                    :items="activities"
+                    item-key="idTipoActividad"
+                    :search="activitiesSearch"
+                    :loading="this.activities.length === 0"
+                    :loading-text="$t('lLoading')"
+                    show-select
+                    :single-select="false"
+                    sort-by="idTipoActividad"
+                  ></v-data-table>
+                </v-col>
+              </v-row>
+            </v-container>
+          </v-card-text>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+              $t("bCancel")
+            }}</v-btn>
+            <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
+              $t("tAssign")
+            }}</v-btn>
+            <v-spacer></v-spacer>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
   </div>
 
 </template>
 <script>
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
+import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
+
 import empleadoSelector from "@/components/EmpleadoSelector"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
@@ -512,6 +591,7 @@ export default {
     addFunction:{type: Function},
     searchFunction:{type:Function},
     exportFunction:{type:Function},
+    consultFunction:{type:Function},
     flagSearch:{type:Boolean},
     flagFilterActive:{type:Boolean},
     flagSelector:{type:Boolean},
@@ -537,7 +617,9 @@ export default {
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
+    flagSelectorActividad:{type:Boolean},
     flagEmpleadosVacacionesPasadas:{type:Boolean},
+    flagReset:{type:Boolean},
     estados:{type:Object},
     list:{type:Object},
     itemsEstadoVacaciones:{type:Object},
@@ -547,6 +629,7 @@ export default {
     //VISTAS
     viewDistribucionMI: {type: Boolean},
     viewCalidad: {type: Boolean},
+    viewInformeProd: {type: Boolean},
   },
   data(){
     return{
@@ -590,6 +673,24 @@ export default {
         {text: this.$t('lOffer'), value: 'tieneOferta', align: 'left', sortable: false, filterable: false, width: '5%'},
         {text: this.$t('lOrder'), value: 'tienePedido', align: 'left', sortable: false, filterable: false, width: '5%'},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+      ],
+      activitiesHeaders: [
+        {
+          text: this.$t("lCode"),
+          value: "idTipoActividad",
+          align: "start",
+          sortable: true,
+          filterable: true,
+          width: "20%",
+        },
+        {
+          text: this.$t("lName"),
+          value: "nombre",
+          align: "start",
+          sortable: true,
+          filterable: true,
+          width: "80%",
+        },
       ],
       //Filtra por proyectos
       dialogProyectoSelector: false,
@@ -644,6 +745,13 @@ export default {
       selectEstadoVacaciones:'',
       // Checkbox empleados vacaciones pasadas
       filterEmpleadosVacacionesPasadas: false,
+      //Filtra por actividad
+      activitiesFilterDialog: false,
+      activities: [],
+      activitiesSearch: "",
+      activitiesSelected: [],
+      activitiesIdsSelected: [],
+      withActivity: false,
     }
   },
   methods:{
@@ -652,12 +760,21 @@ export default {
     },
 
     toggleFilterCheckbox(){
-      this.filterActiveFunction(this.filterActive)
-      this.filterActiveFunction(this.filterEmpleadosVacacionesPasadas)
-      this.getUnidadesEjecucion()
-      this.getResponsablesTecnicos()
-      this.getResponsablesTecnicos()
-      this.getClientes()
+      if (this.flagSelectorActividad){
+
+        this.filterActiveFunction(this.withActivity)
+
+      }
+      else if (this.flagEmpleadosVacacionesPasadas){
+
+        this.filterActiveFunction(this.filterEmpleadosVacacionesPasadas)
+
+      }
+      else{
+
+       this.filterActiveFunction(this.filterActive)
+
+      }
     },
     addTarjEmp(){
       this.addTarjEmpFunction()
@@ -719,6 +836,8 @@ export default {
           
           this.exportFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId, this.selectedRTname, this.selectedProName)
 
+      }else if(this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
+          this.exportFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
       }
       else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
         
@@ -735,7 +854,22 @@ export default {
       }
 
     },
+  /**
+   *
+   */
+  consult(){
+    this.consultFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
+  },
+  reset(){
+    if (this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
 
+      this.filterStartMonth=this.filterFinalMonth=""
+      this.selectedIdsEmployees=this.selectedProyectoId=this.unidadesEjecucionSelectedIds=this.activitiesIdsSelected=this.emplolyeesNames=[]
+      this.withActivity = false
+      this.filterActiveFunction(this.withActivity)
+
+    }
+  },
     /**
      * Abrir el diálogo de manager
      */
@@ -913,6 +1047,30 @@ export default {
       openDialogManagerConsultaVacacionesAdmin(){
       this.dialogManagerSelector=true
       },
+      getActivities(fechaInicio, fechaFin) {
+      tipoActividadService
+        .getAllActiveActivityTypesOnDateRange(fechaInicio +'-01', fechaFin +'-31')
+        .then((response) => {
+          console.log(response);
+          this.activities = response.data;
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+      openActivitySelector(){
+        this.getActivities(this.filterStartMonth,this.filterFinalMonth)
+        this.activitiesFilterDialog=true
+      },
+      saveActivitySelector(act) {
+      this.activitiesIdsSelected = [];
+      this.activitiesSelected = act;
+      for (let activity of act) {
+            this.activitiesIdsSelected.push(activity.idTipoActividad);
+      }
+      this.activitiesFilterDialog = false;
+    },
+
     //Metodo para los date pickers en los que se selecciona el dia
     setSeparatorToDatePickerDays(date){
       if (date==null || date ==='') return null
