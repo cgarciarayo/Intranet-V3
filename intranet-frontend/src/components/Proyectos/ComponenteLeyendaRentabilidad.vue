@@ -53,8 +53,6 @@
           </v-card-text>
         </v-card>
       </div>
-
-      
     </v-dialog>
 
   </v-card> 

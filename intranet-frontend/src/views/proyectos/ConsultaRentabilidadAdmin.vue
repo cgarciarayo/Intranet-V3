@@ -3,7 +3,6 @@
 
         <componente-cabecera
                   ref="componenteCabecera"
-                  :viewRentDirectorYAdmin="true"
                   :pageTitle="this.pageTitle"
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
@@ -152,11 +151,6 @@ export default {
       // Listas de proyectos
       itemsProyectoRentabilidad: [],
       itemsProyectoSinRentabilidad: [],
-
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
     }
   },
   methods: {
