@@ -8,38 +8,6 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <!--
-    <v-card elevation="0" color="background3" class="rounded-xl  pa-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class=" px-5">
-        <v-text-field
-            class="text-field-class"
-            outlined
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-        ></v-text-field>
-      </v-row>
-      <v-row class=" px-5">
-        <v-checkbox
-            class="ml-3 mb-5"
-            v-model="filterActive"
-            hide-details
-            :label="$t('lSeeActives2')"
-            @change="toggleFilterCheckbox"
-        ></v-checkbox>      </v-row>
-      <v-row class=" px-5">
-        <v-btn right color="primary"
-            @click="editItem(defaultEmployee); getHolidaysTitles(); idCiaEditable = true;
-            isEditEmployee = false">
-          {{ $t('bAdd') }}
-        </v-btn>
-      </v-row>
-    </v-card>-->
     <v-dialog v-model="dialog" persistent max-width="78%">
       <v-form ref="form">
         <v-card tile>

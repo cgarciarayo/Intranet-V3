@@ -1,69 +1,15 @@
 <template>
   <div>
       <v-form ref="form" lazy-validation>
-        <v-card elevation="0" color="background3" class="rounded-xl  card-consultas px-10 py-5">
-          <v-row>
-            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-          </v-row>
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col cols="6" md="3">
-              <v-menu v-model="modalInit" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaInicio)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-calendar-month" :label="$t('lStartDate')"
-                                readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker @input="modalInit = false" v-model="fechaInicio"
-                               :max="fechaFin" width="300" locale="es-ES" :first-day-of-week="1">
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha final -->
-            <v-col cols="6" md="3">
-              <v-menu v-model="modalFin" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerDays(fechaFin)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-calendar-month" :label="$t('lEndDate')" readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker @input="modalFin = false" v-model="fechaFin"
-                               :min="fechaInicio" width="300" locale="es-ES" :first-day-of-week="1">
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Campo de texto para buscar empleados -->
-            <v-col cols="6" md="4">
-              <v-text-field :value="selectedIds.join(', ')"  :label="$t('lEmployees')"
-                            readonly append-icon="mdi-magnify" @click="openDialogEmpleados()"
-                            class="text-field-class" outlined>
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false" @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector" class="elevation-2"/>
-            </v-col>
-          </v-row>
-          <v-row> <!-- Botones de buscar y exportar-->
-            <v-btn  @click="searchHorasTotales" color="primary" >
-              {{$t('bSearch')}}
-            </v-btn>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn class="ml-3"  @click="confirmExport" v-bind="attrs" v-on="on" color="primary" >
-                  {{$t('bExport')}}
-                </v-btn>
-              </template>
-              <span>{{$t('ttExcelExport')}}</span>
-            </v-tooltip>
-          </v-row>
-        </v-card>
+        <componente-cabecera  ref="componenteCabecera"
+                              :page-title="pageTitle"
+                              :flag-initial-date="true"
+                              :flag-final-date="true"
+                              :flag-selector-employee="true"
+                              :export-function="confirmExport"
+                              :search-function="searchHorasTotales"
+                              >
+        </componente-cabecera>
         <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
             <v-row>
               <v-text-field v-model="search" v-if="employeesSelected"
@@ -79,19 +25,21 @@
 </template>
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
+//import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 
 export default {
   name: "DesgloseMensual",
   mixins:[dateFormatting],
   components: {
-    empleadoSelector,
-    componenteTabla
+    //empleadoSelector,
+    componenteTabla,
+    ComponenteCabecera
   },
   data() {
     return {
@@ -134,6 +82,10 @@ export default {
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
     searchHorasTotales(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
       if(this.$refs.form.validate()) {
 
         this.loading = true
@@ -166,6 +118,8 @@ export default {
     },
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
@@ -184,6 +138,10 @@ export default {
      * y que este devuelve la exportación a excel
      */
     exportHorasTotales(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
       if(this.$refs.form.validate()) {
         consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
