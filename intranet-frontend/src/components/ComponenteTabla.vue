@@ -22,6 +22,17 @@
           >
           </v-checkbox>
         </v-card-title>
+        <!-- Cabecera para el input de búsqueda -->
+        <v-card-title v-if="flagSearch" >
+            <v-text-field class="text-field-class"
+                          outlined v-model="search" 
+                          append-icon="mdi-magnify"
+                          :label="$t('ttSearchByNameOrCode')" 
+                          single-line 
+                          hide-details
+                          >
+            </v-text-field>
+        </v-card-title>
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -103,7 +114,15 @@
           </template>
         <template v-slot:[`item.rentabilidadInicial`]="{ item }">
               {{ item.rentabilidadInicial + '%'}}
-          </template>
+        </template>
+        <template v-slot:[`item.oferta`]="{ item }">
+            <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
+            <v-icon v-else color="orange">mdi-minus-circle</v-icon>
+        </template>
+        <template v-slot:[`item.pedido`]="{ item }">
+            <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
+            <v-icon v-else color="orange">mdi-minus-circle</v-icon>
+        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
@@ -279,6 +298,7 @@ export default {
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
     cardTitle: {type: String},
+    flagSearch: {type: Boolean},
   },
   data() {
     return {

@@ -27,8 +27,7 @@
                   :cardTitle="$t('tProjectsWithProfitabilityData')"
                   :call-edit="editItem" 
                />
-
-      
+                 
       <!--TABLA PROYECTOS SIN RENTABILIDAD-->
       <componente-tabla
                   v-if="showProyectosSinRentabilidad"
