@@ -628,8 +628,6 @@ export default {
     flagSingleSelection: {type: Boolean},
     //VISTAS
     viewDistribucionMI: {type: Boolean},
-    viewCalidad: {type: Boolean},
-    viewInformeProd: {type: Boolean},
   },
   data(){
     return{
@@ -794,11 +792,6 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-       
-        //Calidad proyecto
-      }else if(this.viewCalidad){
-          
-          this.searchFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId)
 
         //Distribución Mensual de Ingresos
       }else if(this.viewDistribucionMI){
@@ -831,10 +824,6 @@ export default {
       }else if(this.viewDistribucionMI){
 
         this.exportFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId, this.unidadesEjecucionSelectedIds, this.clientesSelectedFilter)
-
-      }else if(this.viewCalidad){
-          
-          this.exportFunction(this.filterStartMonth,this.filterFinalMonth,this.rtsSelectedIds,this.selectedProyectoId, this.selectedRTname, this.selectedProName)
 
       }else if(this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
           this.exportFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
