@@ -2,7 +2,8 @@
   <div>
     <load-spinner 
             :dialogLoadSpinner="dialogLoadSpinner"
-            :message="message"/>
+            :message="message"
+            />
 
         <componente-cabecera
                             ref="componenteCabecera"
@@ -49,7 +50,6 @@
         </v-card-text>
       </v-card>
     </div>
-
 
 </template>
 
