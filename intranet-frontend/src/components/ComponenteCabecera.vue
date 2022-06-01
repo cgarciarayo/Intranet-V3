@@ -439,12 +439,6 @@
           ></v-select>
         </v-col>
       </v-row>
-      <v-row v-if="flagSelector" class="pt-0">
-        <v-text-field outlined class="text-field-class"
-                      :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
-                      readonly append-icon="mdi-magnify" @click="openDialogManager">
-        </v-text-field>
-      </v-row>
       <v-row class="pt-0">
         <v-col cols="12" sm="2" v-if="flagFilterActive">
           <v-checkbox v-model="filterActive" :label="$t('lSeeActive')" @change="toggleFilterCheckbox" class="pt-0 mt-0 ml-0">
