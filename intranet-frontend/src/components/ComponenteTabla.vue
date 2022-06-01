@@ -242,9 +242,24 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-          <span><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
-            <span><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
-          <span><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+            </template>
+            <span>{{ $t("ttTeam") }}</span>
+          </v-tooltip> 
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+            </template>
+            <span>{{ $t("ttOffer") }}</span>
+          </v-tooltip>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+            </template>
+              <span>{{ $t("ttOrder") }}</span>
+          </v-tooltip>
         </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
