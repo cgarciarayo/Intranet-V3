@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :export-function="Export"
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
@@ -512,8 +513,8 @@ export default {
     toggle (isSelected, select, e) {
       select(!isSelected)
     },
-    toggleFilterCheckbox (filtroActivo,idCiaSelectedManagers) {
-      this.filterActive=filtroActivo
+    toggleFilterCheckbox (idCiaSelectedManagers) {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.idCiaSelectedManagersList=idCiaSelectedManagers
       let i = -1
       let selectedManagers = JSON.parse(JSON.stringify(this.idCiaSelectedManagersList))
