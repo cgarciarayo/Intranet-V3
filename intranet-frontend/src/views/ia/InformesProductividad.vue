@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -191,23 +195,24 @@
 <script>
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
+import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   mixins:[dateFormatting],
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    LoadSpinner,
   },
   name: "informeProductividad",
 
   data() {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       activitiesIdsSelected: [],
       employeesIdsCiaSelected: [],
       executionUnitsIdsSelected: [],
@@ -311,14 +316,17 @@ export default {
         });
     },
     exportConsulta() {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t("lProcessingExcel");
+
       this.fechaInicioAux = this.$refs.componenteCabecera.filterStartMonth + '-01'
       this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth + '-31'
       this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
       this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
       this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
       this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
-      this.dialogLoadSpinner = true;
-      this.message = this.$t("lProcessingExcel");
+      
       let consulta = {
         fechaInicio: this.fechaInicioAux,
         fechaFin: this.fechaFinAux,
@@ -329,23 +337,16 @@ export default {
         idsTiposActividad: this.activitiesIdsSelected.toString(),
       };
       if (typeof this.selectEstado === "undefined") this.selectEstado = "";
-      imputacionesActividadService
-        .exportIAsInformeProductividad(consulta)
+
+      imputacionesActividadService.exportIAsInformeProductividad(consulta)
         .then((response) => {
           this.dialogLoadSpinner = false;
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement("a");
+          const url = window.URL.createObjectURL(new Blob([response.data]))
+          const link = document.createElement("a")
           link.href = url;
-          link.setAttribute(
-            "download",
-            "IAsInformeProductividad" +
-              this.fechaInicioAux +
-              "-" +
-              this.fechaFinAux +
-              ".xlsx"
-          );
-          document.body.appendChild(link);
-          link.click();
+          link.setAttribute("download","IAsInformeProductividad" + this.fechaInicioAux +"-"+ this.fechaFinAux +".xlsx")
+          document.body.appendChild(link)
+          link.click()
         })
         .catch((error) => {
           gestionarErrores(
@@ -358,10 +359,15 @@ export default {
         });
     },
     getProductivityReport() {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
         this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
         this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
         this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
         this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
+
         let consulta = {
           fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
           fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
@@ -372,18 +378,23 @@ export default {
           idsTiposActividad: this.activitiesIdsSelected.toString(),
         };
 
-        imputacionesActividadService
-          .getProductivityReports(consulta)
+        imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
             console.log(response);
-            this.productivityReports = response.data;
+            this.productivityReports = response.data
+
             if (response.data.length === 0) {
-              gestionarAvisos("warning", this.$t("tNoDataFound"));
+              this.dialogLoadSpinner = false
+              gestionarAvisos("warning", this.$t("tNoDataFound"))
+              
+            }else{
+              this.dialogLoadSpinner = false
             }
           })
           .catch((error) => {
             gestionarAvisos("warning", this.$t("tNoDataFound"));
-            console.log(error);
+            console.log(error)
+            this.dialogLoadSpinner = false
           });
 
     },
