@@ -133,8 +133,8 @@
             : ''}}
         </template>
         <template v-slot:[`item.cliente`]="{item}">
-          {{item.cliente != null ? item.cliente.nombre : ''}}
-          {{ item.cliente ? item.cliente : ''}}
+          
+          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
         </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
@@ -299,6 +299,7 @@ export default {
     flagTitleWithoutRent: {type: Boolean},
     cardTitle: {type: String},
     flagSearch: {type: Boolean},
+    flagClientRent: {type: Boolean},
   },
   data() {
     return {

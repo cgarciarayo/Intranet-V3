@@ -21,6 +21,7 @@
                   :elements="filteredProjectsRentabilidad"
                   :headers="headersProyectoRentabilidad"
                   :flagTitleWithRent="true"
+                  :flagClientRent="true"
                   :cardTitle="$t('tProjectsWithProfitabilityData')"
                   :call-edit="editItem" 
                    />
@@ -31,6 +32,7 @@
                   :elements="filteredProjectsSinRentabilidad"
                   :headers="headersProyectoSinRentabilidad"
                   :flagTitleWithoutRent="true"
+                  :flagClientRent="true"
                   :cardTitle="$t('tProjectsWithoutProfitabilityData')"
                   :call-edit="editItem"
                  />
