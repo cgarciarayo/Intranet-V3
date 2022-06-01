@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
 
         <componente-cabecera
                             ref="componenteCabecera"
@@ -47,7 +51,6 @@
       </v-card>
     </div>
 
-
 </template>
 
 <script>
@@ -56,12 +59,14 @@ import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} f
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
   mixins:[dateFormatting],
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    LoadSpinner
   },
   data() {
     return {
@@ -76,6 +81,9 @@ export default {
       expanded: [],
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
+      //Spinner
+      dialogLoadSpinner : false,
+      message : '',
       // String for searching
       search: "",
       // Listas de proyectos
@@ -116,6 +124,9 @@ export default {
     },
 
     getRentabilidadProyectos() {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
 
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
@@ -129,8 +140,10 @@ export default {
           this.itemsProjects = response.data;
           if (this.itemsProjects.length !== 0) {
             this.showDataTableProjects = true;
+            this.dialogLoadSpinner = false
           } else {
             gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
+            this.dialogLoadSpinner = false
           }
         })
         .catch((error) => {
@@ -156,8 +169,9 @@ export default {
     },
 
     exportConsulta(){
-      this.loading = true
-        this.message = this.$t("lSearching");
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
 
         consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
           .then((response) => {
@@ -167,9 +181,12 @@ export default {
             link.setAttribute("download", `DistribucionMensual de Ingresos ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
+
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             console.log(error)
+            this.dialogLoadSpinner = false
           })
 
     },

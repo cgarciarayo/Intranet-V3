@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
@@ -256,8 +257,8 @@ export default {
           this.directores = response.data
         })
     },
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getEU(this.filterActive)
     },
   },

@@ -1,7 +1,8 @@
 
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
@@ -254,8 +255,8 @@ export default {
     /**
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getProbVentas(this.filterActive)
     },
     /**

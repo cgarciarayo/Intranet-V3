@@ -779,7 +779,7 @@ export default {
     },
 
     toggleFilterCheckbox(){
-       this.filterActiveFunction(this.filterActive)
+       this.filterActiveFunction()
     },
     addTarjEmp(){
       this.addTarjEmpFunction()

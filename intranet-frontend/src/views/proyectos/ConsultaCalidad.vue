@@ -1,15 +1,19 @@
 <template>
   <div>
-
+    <load-spinner
+          :dialogLoadSpinner="loading"
+          :message="message"
+          />
+          
     <componente-cabecera 
-                          ref="componenteCabecera"
-                         :page-title="pageTitle"
-                         :flag-initial-month="true"
-                         :flag-final-month="true"
-                         :flag-selector-project="true"
-                         :flag-r-t="true"
-                         :searchFunction="getCalidadProyectos"
-                         :exportFunction="confirmExport"
+                    ref="componenteCabecera"
+                    :page-title="pageTitle"
+                    :flag-initial-month="true"
+                    :flag-final-month="true"
+                    :flag-selector-project="true"
+                    :flag-r-t="true"
+                    :searchFunction="getCalidadProyectos"
+                    :exportFunction="confirmExport"
                 />
 
         <componente-tabla 
@@ -20,17 +24,17 @@
                       :flagSearch="true"
                       />
 
-    </div>
-
+  </div>
 </template>
 
 <script>
-import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
-import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+
+import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
+import { consultasRentabilidadService } from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
 
@@ -39,11 +43,11 @@ export default {
   components: {
     ComponenteCabecera,
     componenteTabla,
+    LoadSpinner,
     
   },
   data() {
     return {
-      
       // fechas
       fechaInicio: '',
       fechaFin: '',
@@ -52,6 +56,9 @@ export default {
       selectedProyectoId: [],
       selectedRTname: [],
       selectedProName: [],
+      //LoadSpinner
+      loading: false,
+      message: '',
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
       // String for searching
@@ -76,9 +83,9 @@ export default {
   methods: {
 
     getCalidadProyectos(){
-
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lSearching')
+      //activamos el LoadSpinner
+      this.loading = true
+      this.message = this.$t('lPerformingSearch')
 
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
@@ -92,11 +99,11 @@ export default {
           this.itemsProjects = []
           this.itemsProjects = response.data
           if(this.itemsProjects.length != 0){
-            this.dialogLoadSpinner = false
+            this.loading = false
             this.showDataTableProjects = true
           }else{
             gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
-            this.dialogLoadSpinner = false
+            this.loading = false
             this.showDataTableProjects = false
           }
 
@@ -109,13 +116,12 @@ export default {
      confirmExport() {
 
       if (this.fechaInicio && this.fechaFin) {
+        
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase())
+        .then((result) => {
 
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
-        then((result) => {
-
-          if (result.isConfirmed) {
-            this.exportConsulta()
-          }
+          if (result.isConfirmed) this.exportConsulta()
+    
         })
       } else {
         this.exportConsulta()
@@ -124,7 +130,7 @@ export default {
 
     exportConsulta(){
 
-      this.dialogLoadSpinner = true
+      this.loading = true
       this.message = this.$t("lProcessingExcel");
         
         consultasRentabilidadService.exportCalidadExcel(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
@@ -135,10 +141,11 @@ export default {
             link.setAttribute("download", `Calidad Proyecto ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
-            this.dialogLoadSpinner = false
+            this.loading = false
           })
           .catch((error) => {
             console.log(error)
+            this.loading = false
           })
     },
 

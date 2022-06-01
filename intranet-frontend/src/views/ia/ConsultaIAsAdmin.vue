@@ -290,8 +290,8 @@ export default {
         let currenDate =
           inicio.getDate() < 10 ? "0" + inicio.getDate() : inicio.getDate();
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
-          value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
+          value: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           width: "100",
           align: "center",
           sortable: false,

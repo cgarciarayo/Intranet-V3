@@ -4,8 +4,8 @@
                         ref="componenteCabecera"
                         :pageTitle="this.pageTitle"
                         :flagInitialDate="true"
-                        :flagStatus="true"
-                        :estados="estadosNecesarios"
+                        :flagEstadosImputaciones="true"
+                        :estadosImputaciones="estadosIAsSelect"
                         :searchFunction="searchIAs"
                          />
 
@@ -72,6 +72,7 @@ export default {
       selectedEstadoIAs: [],
       estadoSelected: "",
       estadosNecesarios: [],
+      estadosIAsSelect: [],
 
       buscar: false,
       headers: [
@@ -103,7 +104,7 @@ export default {
       let params = {
         fechaInicio: this.fechas[0],
         fechaFin: this.fechas[6],
-        estadosIAs: this.calculateId(this.$refs.componenteCabecera.estadosSelected[0]),
+        estadosIAs: this.calculateId(this.$refs.componenteCabecera.estadoSelected),
       };
 
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
@@ -252,7 +253,15 @@ export default {
             nombre: "Todos",
           }
           this.estadosNecesarios.push(todos);
-          console.log(this.estadosNecesarios)
+      
+          // listado de estados de las IAs que se muestra en el select
+          let listado = [];
+
+          this.estadosNecesarios.forEach(function(estadoIA) {
+            console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
+            listado.push(estadoIA.nombre)   
+          })
+          this.estadosIAsSelect = listado
         })
         .catch((error) => {
           console.log(error);
