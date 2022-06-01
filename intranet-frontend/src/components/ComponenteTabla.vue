@@ -178,8 +178,14 @@
            </v-icon>
         </span>
         </template>
-        <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('-') }}</span>
+        <template v-slot:[`item.fechaInicio`]="{ item }">
+          <span v-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
+        </template>
+        <template v-slot:[`item.fechaFin`]="{ item }">
+          <span v-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
+        </template>
+        <template v-slot:[`item.fechaGarantia`]="{ item }">
+          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.nombre`]="{ item }">
           <v-tooltip max-width="50%" top>
@@ -193,9 +199,9 @@
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
         </template>
-        <!-- <template v-slot:[`item.fechaPublicacion`]="{ item }">
+        <template v-slot:[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
-        </template> -->
+        </template> 
         <template v-slot:[`item.horaFichaje`]="{item}">
           {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
@@ -205,7 +211,7 @@
           }}
         </template>
         <template v-slot:[`item.fechaBajaCia`]="{ item }">
-          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('/') }}</span>
+          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('.') }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
           <v-chip class="ma-2" :color="colorStates(item)">
