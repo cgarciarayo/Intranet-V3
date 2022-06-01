@@ -1,6 +1,7 @@
 <template>
   <div>
     <componente-cabecera
+                  ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
                   :flagSelectorEmployee="true"
                   :flagManagers="true"
@@ -39,7 +40,6 @@
 
 <script>
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 
@@ -59,17 +59,10 @@ export default {
       isAdmin: false,
 
       // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
       selectedIds: [],
-      empDisabled: false,
 
       // Variables para el selector de Manager
-      dialogManagerSelector: false,
-      managerSelected: [],
       managerSelectedIds: [],
-      managerList: [],
-      manDisabled: false,
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: [],
@@ -83,7 +76,6 @@ export default {
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
 
-
       // Valor del checkbox
       checkboxValue: false,
 
@@ -95,7 +87,6 @@ export default {
 
       // Modal para la carga de datos
       loading: false,
-
 
       // Headers tabla
       headers: [
@@ -127,9 +118,9 @@ export default {
 
     },
 
-    searchVacations(selectedIdsEmployees, managerSelectedIds){
+    searchVacations(){
       this.loading = true
-      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, selectedIdsEmployees.toString(), managerSelectedIds.toString())
+      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString())
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
@@ -142,10 +133,10 @@ export default {
           })
     },
 
-    confirmExport(selectedIdsEmployees,managerSelectedIds){
-      this.selectedIds = selectedIdsEmployees
-      this.managerSelectedIds = managerSelectedIds
-      if(selectedIdsEmployees.length===0){
+    confirmExport(){
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.managerSelectedIds =  this.$refs.componenteCabecera.managerSelectedIds
+      if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
@@ -171,8 +162,8 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
-    toggleFilterCheckbox (filterEmpleadosVacacionesPasadas) {
-      this.checkboxValue=filterEmpleadosVacacionesPasadas
+    toggleFilterCheckbox () {
+      this.checkboxValue=this.$refs.componenteCabecera.filterEmpleadosVacacionesPasadas
     },
 
   },

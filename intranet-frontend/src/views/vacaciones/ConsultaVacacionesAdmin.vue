@@ -1,6 +1,7 @@
 <template>
   <div>
     <componente-cabecera
+                  ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
@@ -99,7 +100,6 @@
 <script>
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -124,22 +124,11 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
-      // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
-
       // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
       selectedIds: [],
-      empDisabled: false,
 
       // Variables para el selector de Manager
-      dialogManagerSelector: false,
-      managerSelected: [],
       managerSelectedIds: [],
-      managerList: [],
-      manDisabled: false,
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
@@ -247,10 +236,11 @@ export default {
   },
   methods: {
     
-    searchVacations(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectEstadoVacaciones,managerSelectedIds){   
+    searchVacations(){
         this.loading = true
-        if(typeof selectEstadoVacaciones === "undefined") selectEstadoVacaciones = ""
-        vacacionesService.getVacationRequestQueryAdmin(selectedIdsEmployees.toString(), managerSelectedIds.toString(), filterStartMonth + '-01', filterFinalMonth + '-31', selectEstadoVacaciones)
+        if(typeof this.$refs.componenteCabecera.selectEstadoVacaciones === "undefined") this.$refs.componenteCabecera.selectEstadoVacaciones = ""
+        vacacionesService.getVacationRequestQueryAdmin(this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString(),
+          this.$refs.componenteCabecera.filterStartMonth + '-01', this.$refs.componenteCabecera.filterFinalMonth + '-31', this.$refs.componenteCabecera.selectEstadoVacaciones)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -263,12 +253,8 @@ export default {
             })
     },
 
-    confirmExport(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectEstadoVacaciones,managerSelectedIds ){
-      this.fechaInicio = filterStartMonth
-      this.fechaFin = filterFinalMonth
-      this.selectedIds = selectedIdsEmployees
-      this.selectEstado = selectEstadoVacaciones
-      this.managerSelectedIds = managerSelectedIds
+    confirmExport(){
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
 
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
@@ -283,23 +269,27 @@ export default {
     },
 
     exportConsulta(){
-        this.dialogLoadSpinner = true
-        this.message = this.$t('lProcessingExcel')
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
-            .then((response) => {
-              this.dialogLoadSpinner = false
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.dialogLoadSpinner = false
-        })
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+      if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+      vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+          .then((response) => {
+            this.dialogLoadSpinner = false
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+          }).catch((error) => {
+        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.dialogLoadSpinner = false
+      })
     },
   },
   computed: {
@@ -386,7 +376,6 @@ export default {
           }
           let contadorTotal = 0;
           emp.value.forEach(function (validacionVacacionesDTO) {
-
             validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)

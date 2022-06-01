@@ -188,7 +188,7 @@
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedIds"
-                        type="text"  append-icon="mdi-magnify"
+                        type="text"  append-icon="mdi-magnify" :disabled="rtDisabled"
                         :label="$t('lRoleFilter1')" @click="openDialogRT">
           </v-text-field>
         </v-col>
@@ -428,6 +428,16 @@
                 :disabled="!withActivity">
               </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagEstadosImputaciones">
+          <v-select
+            class="text-field-class v-selector-class"
+            outlined
+            :items="estadosImputaciones"
+            :disabled="manDisabled"
+            v-model="estadoSelected"
+            :label="$t('lState')"
+          ></v-select>
+        </v-col>
       </v-row>
       <v-row v-if="flagSelector" class="pt-0">
         <v-text-field outlined class="text-field-class"
@@ -479,7 +489,7 @@
         :empleadosList.sync="rtsList" :page-title="this.$t('tSelectRT')" :singleSelection="false"
         @cancel="dialogRTsSelector = false;" @save="saveRTsSelector">
     </empleado-selector>
-    <empleado-selector v-if="flagSelectorEmployee" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
+    <empleado-selector v-if="flagSelectorEmployee" ref="employeesSelector" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
                 :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
@@ -638,6 +648,9 @@ export default {
     user: {type:Object},
     flagSingleSelection: {type: Boolean},
     flagDesglose:{type:Boolean},
+    //Estados imputaciones
+    flagEstadosImputaciones: {type: Boolean},
+    estadosImputaciones:{type:Array},
   },
   data(){
     return{
@@ -707,12 +720,13 @@ export default {
       selectedProyecto: null,
       //Filtra por estado
       estadosSelected:[],
-      //Filtra por responsable Comercial
+      //Filtra por responsable técnico
       rtFilterActive:false,
       rtsSelectedIds:[],
       dialogRTsSelector:false,
       rtsSelected:[],
       rtsList:[],
+      rtDisabled: false,
       //Filtra por cliente
       clientesSelectedFilter:[],
       dialogListaClientes:false,
@@ -761,6 +775,8 @@ export default {
       activitiesSelected: [],
       activitiesIdsSelected: [],
       withActivity: false,
+      //Estados de imputaciones
+      estadoSelected: "Todos",
     }
   },
   methods:{
@@ -769,21 +785,7 @@ export default {
     },
 
     toggleFilterCheckbox(){
-      if (this.flagSelectorActividad){
-
-        this.filterActiveFunction(this.withActivity)
-
-      }
-      else if (this.flagEmpleadosVacacionesPasadas){
-
-        this.filterActiveFunction(this.filterEmpleadosVacacionesPasadas)
-
-      }
-      else{
-
        this.filterActiveFunction(this.filterActive)
-
-      }
     },
     addTarjEmp(){
       this.addTarjEmpFunction()
@@ -803,14 +805,6 @@ export default {
         this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
         this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
         this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-     
-      }else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
-        
-        this.searchFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
-      
-      }else if(this.flagSelectorEmployee&&this.flagManagers&&this.flagEmpleadosVacacionesPasadas){
-
-        this.searchFunction(this.selectedIdsEmployees, this.managerSelectedIds)
 
       }
       else{
@@ -826,21 +820,10 @@ export default {
             this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
             this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
             this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-      
-      }else if(this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
-          this.exportFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
-      }
-      else if(this.flagInitialMonth&&this.flagFinalMonth&&this.flagSelectorEmployee&&this.flagEstadosVacaciones&&this.flagManagers) {
-        
-          this.exportFunction(this.filterStartMonth, this.filterFinalMonth,this.selectedIdsEmployees,this.selectEstadoVacaciones,this.managerSelectedIds)
-      
-      }
-      else if(this.flagSelectorEmployee&&this.flagManagers&&this.flagEmpleadosVacacionesPasadas){
-
-        this.exportFunction(this.selectedIdsEmployees, this.managerSelectedIds)
 
       }
       else{
+
         this.exportFunction()
       }
 
@@ -967,6 +950,17 @@ export default {
         this.rtsSelectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogRTsSelector = false
+
+      if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
+        if(this.rtsSelectedIds.length !== 0){
+          this.$refs.employeesSelector.retrieveEmployeesByIdRTList(this.rtsSelectedIds)
+          this.manDisabled = true
+        } else {
+          this.$refs.employeesSelector.retrieveEmpleados()
+          this.manDisabled = false
+        }
+      }
+
     },
     openDialogRT(){
       if(this.flagFilterActive){
@@ -981,15 +975,32 @@ export default {
      */
     getResponsablesTecnicos(filterActive) {
       this.rtsList = []
-      empleadosService.getRtsFromProjectsByUser(filterActive)
+      if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
+        let idRolResponsableTecnico = 5;
+        empleadosService
+          .getEmployeesByIdRol(idRolResponsableTecnico)
           .then((response) => {
-            this.rtsList = response.data
-            this.rtFilterActive = this.rtsList.length > 1;
+            this.rtsList = response.data;
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+            gestionarErrores(
+              error,
+              "error",
+              this.$t("tErrorAlert"),
+              this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            );
+          });
+      } else{
+        empleadosService.getRtsFromProjectsByUser(filterActive)
+            .then((response) => {
+              this.rtsList = response.data
+              this.rtFilterActive = this.rtsList.length > 1;
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+    }
     },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
@@ -1063,6 +1074,16 @@ export default {
 
       this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
+      if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
+        if(this.managerSelectedIds.length !== 0){
+          this.$refs.employeesSelector.retrieveEmployeesByidManagersList(this.managerSelectedIds)
+          this.rtDisabled = true
+        } else {
+          this.$refs.employeesSelector.retrieveEmpleados()
+          this.rtDisabled = false
+          }
+        this.empDisabled=false
+      }
       },
       openDialogSelectorManager(){
       this.getManagers()
