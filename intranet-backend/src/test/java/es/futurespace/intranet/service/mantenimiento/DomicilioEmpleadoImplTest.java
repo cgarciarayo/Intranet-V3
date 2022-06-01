@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -7,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+
+import java.sql.Date;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -18,8 +21,9 @@ class DomicilioEmpleadoImplTest {
 
     @InjectMocks
     private DomicilioEmpleadoImpl service;
-
+    private Integer userUidCia;
     private EmDomiciliosEmpleado domicilio, domicilioNull;
+    private DomicilioDTO domActu;
 
     @BeforeEach
     void setUp() {
@@ -35,19 +39,55 @@ class DomicilioEmpleadoImplTest {
         domicilio.setDireccion("Av de valdelasfuentes 34");
         domicilio.setLocalidad("Sanse");
 
-    }
+        userUidCia = 9197;
+        Date fecha = new Date(System.currentTimeMillis());
+        domActu = new DomicilioDTO(2,9187,"Rigoberto House","28701",fecha,fecha,79,9,1,"Madrid");
 
+
+
+    }
+    /** TEST's DEL METODO getProvisional **/
     @Test
-    void getProvisional() {
+    void testGetProvisional() {
 
         when(repository.getProvisionalAdress(domicilio.getIdCiaEmpleado())).thenReturn(domicilio);
         assertNotNull(service.getProvisional(domicilio.getIdCiaEmpleado()));
     }
 
     @Test
-    void getProvisionalNull() {
+    void testGetProvisionalNull() {
 
         when(repository.getProvisionalAdress(domicilio.getIdCiaEmpleado())).thenReturn(null);
         assertNull(service.getProvisional(domicilio.getIdCiaEmpleado()));
     }
+    /** TEST's DEL METODO getHabitual **/
+    @Test
+    void testGetHabitual() {
+
+        when(repository.getHabitualAdress(domicilio.getIdCiaEmpleado())).thenReturn(domicilio);
+        assertNotNull(service.getHabitual(domicilio.getIdCiaEmpleado()));
+    }
+
+    @Test
+    void testGetHabitualNull() {
+
+        when(repository.getHabitualAdress(domicilio.getIdCiaEmpleado())).thenReturn(null);
+        assertNull(service.getHabitual(domicilio.getIdCiaEmpleado()));
+    }
+
+    /** TEST's DEL METODO update **/
+
+    @Test
+    void testUpdate() {
+
+        repository.save(domicilio);
+        service.update(domActu,userUidCia);
+        assertEquals("Rigoberto House",domActu.getDireccion());
+    }
+
+    /** TEST's DEL METODO newAdress **/
+
+    /** TEST's DEL METODO getAllAdress **/
+
+    /** TEST's DEL METODO getAll **/
 }
