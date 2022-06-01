@@ -20,6 +20,7 @@
               </label>
             </v-col>
           </v-row>
+      </v-card>
         <v-row>
           <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
             <h2 v-show="showIAs">{{ $t('lRejectedIAs') }}</h2>
@@ -242,8 +243,6 @@
 
         </v-dialog>
 
-      </v-card>
-  
   </div>
 </template>
 <script>
@@ -431,6 +430,8 @@ export default{
       this.showIAs = true
       this.showLoading = true
       this.isIAsLoaded = false
+      this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
+
       imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2).then((response) => {
         imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5).then((responseRejectedIAs) => {
           this.iasItems = response.data
