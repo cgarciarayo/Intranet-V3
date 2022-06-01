@@ -19,7 +19,7 @@ class DomicilioEmpleadoImplTest {
     @InjectMocks
     private DomicilioEmpleadoImpl service;
 
-    private EmDomiciliosEmpleado domicilio;
+    private EmDomiciliosEmpleado domicilio, domicilioNull;
 
     @BeforeEach
     void setUp() {
@@ -34,6 +34,7 @@ class DomicilioEmpleadoImplTest {
         domicilio.setCodigoPostal("28701");
         domicilio.setDireccion("Av de valdelasfuentes 34");
         domicilio.setLocalidad("Sanse");
+
     }
 
     @Test
@@ -41,5 +42,12 @@ class DomicilioEmpleadoImplTest {
 
         when(repository.getProvisionalAdress(domicilio.getIdCiaEmpleado())).thenReturn(domicilio);
         assertNotNull(service.getProvisional(domicilio.getIdCiaEmpleado()));
+    }
+
+    @Test
+    void getProvisionalNull() {
+
+        when(repository.getProvisionalAdress(domicilio.getIdCiaEmpleado())).thenReturn(null);
+        assertNull(service.getProvisional(domicilio.getIdCiaEmpleado()));
     }
 }
