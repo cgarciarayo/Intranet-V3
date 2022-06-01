@@ -1,6 +1,7 @@
 <template>
   <div>
     <componente-cabecera
+                  ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
@@ -207,7 +208,6 @@ export default {
 
   data() {
     return {
-
       activitiesIdsSelected: [],
       employeesIdsCiaSelected: [],
       executionUnitsIdsSelected: [],
@@ -247,11 +247,6 @@ export default {
     },
   },
   methods: {
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
     getEstadoClass(estado) {
       let color;
       switch (estado) {
@@ -302,7 +297,7 @@ export default {
       }
       return s;
     },
-    confirmExport(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectedProyectoId,unidadesEjecucionSelectedIds,activitiesIdsSelected) {
+    confirmExport() {
         mostrarSolicitudConfirmarOperacion(
           "question",
           this.$t("tExportIAs"),
@@ -311,17 +306,17 @@ export default {
           this.$t("bExport").toUpperCase()
         ).then((result) => {
           if (result.isConfirmed) {
-            this.fechaInicioAux = filterStartMonth + '-01'
-            this.fechaFinAux = filterFinalMonth + '-31'
-            this.employeesIdsCiaSelected = selectedIdsEmployees || [];
-            this.projectsIdsSelected = selectedProyectoId || [];
-            this.executionUnitsIdsSelected = unidadesEjecucionSelectedIds || [];
-            this.activitiesIdsSelected = activitiesIdsSelected || [];
             this.exportConsulta();
           }
         });
     },
     exportConsulta() {
+      this.fechaInicioAux = this.$refs.componenteCabecera.filterStartMonth + '-01'
+      this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth + '-31'
+      this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
+      this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
+      this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+      this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
       this.dialogLoadSpinner = true;
       this.message = this.$t("lProcessingExcel");
       let consulta = {
@@ -362,14 +357,14 @@ export default {
           this.dialogLoadSpinner = false;
         });
     },
-    getProductivityReport(filterStartMonth,filterFinalMonth,selectedIdsEmployees,selectedProyectoId,unidadesEjecucionSelectedIds,activitiesIdsSelected) {
-        this.employeesIdsCiaSelected = selectedIdsEmployees || [];
-        this.projectsIdsSelected = selectedProyectoId || [];
-        this.executionUnitsIdsSelected = unidadesEjecucionSelectedIds || [];
-        this.activitiesIdsSelected = activitiesIdsSelected || [];
+    getProductivityReport() {
+        this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
+        this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
+        this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+        this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
         let consulta = {
-          fechaInicio: filterStartMonth + '-01',
-          fechaFin: filterFinalMonth +'-31',
+          fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
+          fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
           idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
           idsProyectos: this.projectsIdsSelected.toString(),
           idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
@@ -392,8 +387,8 @@ export default {
           });
 
     },
-    toggleCheckbox (withActivity) {
-      this.withActivity=withActivity
+    toggleCheckbox () {
+      this.withActivity=this.$refs.componenteCabecera.withActivity
     },
     getSurnames(empleado) {
       let apellidos = empleado.primerApellido;
