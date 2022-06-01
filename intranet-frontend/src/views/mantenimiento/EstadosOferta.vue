@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera  :page-title="pageTitle" 
+    <componente-cabecera  ref="componenteCabecera"
+                          :page-title="pageTitle" 
                           :flag-search="true"
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
@@ -150,8 +151,8 @@ export default {
         this.close()
       }
     },
-    retrieveEstadosOferta (filterActive) {
-      this.filterActive=filterActive
+    retrieveEstadosOferta () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       estadosOfertaService.getAllEstadosOferta(this.filterActive)
           .then((response) => {
             this.elements = response.data

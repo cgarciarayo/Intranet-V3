@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
@@ -143,8 +144,8 @@ export default {
         this.close()
       }
     },
-    getAllTiposDesarrollo (filterActive) {
-      this.filterActive=filterActive
+    getAllTiposDesarrollo () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       tipoDesarrolloService.getAllTiposDesarrollo(this.filterActive)
           .then((response) => {
             this.elements = response.data

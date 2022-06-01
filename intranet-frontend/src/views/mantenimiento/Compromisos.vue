@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera  :page-title="pageTitle" 
+    <componente-cabecera  ref="componenteCabecera"
+                          :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
                           :flag-filter-active="true"
@@ -198,8 +199,8 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getCommitments(this.filterActive)
     },
   },

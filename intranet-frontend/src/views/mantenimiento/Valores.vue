@@ -1,6 +1,7 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
@@ -200,8 +201,8 @@ export default {
         this.close()
       }
     },
-    getAllValues (filtroActivo) {
-      this.filtroActivo=filtroActivo
+    getAllValues () {
+      this.filtroActivo=this.$refs.componenteCabecera.filterActive
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
