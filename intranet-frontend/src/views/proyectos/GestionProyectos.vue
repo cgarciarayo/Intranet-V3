@@ -63,8 +63,8 @@ export default {
         {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, class: 'limit-size', cellClass: 'prueba', filterable: true },
-        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: false, filterable: false},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 },
+        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: false,filterable: false},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       defaultProject: {idProyecto: -1}
@@ -261,13 +261,5 @@ export default {
 </script>
 
 <style>
-
-.prueba {
-  background-color: lime;
-}
-.limit-size {
-   width: 160px !important;
-}
-
 
 </style>

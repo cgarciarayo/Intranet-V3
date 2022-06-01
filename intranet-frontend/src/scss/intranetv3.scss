@@ -1025,3 +1025,20 @@ status*/
 .theme--dark.v-tabs-items{
   background-color: $backgroundDark3;
 }
+
+
+// CELDAS TRUNCADAS & TOOLTIPS
+
+.truncate-config {
+  max-width: 270px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.table-tooltip {
+  padding: 2px 6px;
+  margin: -10px 0 0 10px;
+  color: $textColorLight2;
+  background-color: $backgroundLight4;
+  opacity: 1 !important;
+}

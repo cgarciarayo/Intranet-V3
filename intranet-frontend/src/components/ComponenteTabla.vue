@@ -212,6 +212,28 @@
             {{item.nombreEstado}}
           </v-chip>
         </template>
+        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+          <v-tooltip
+            bottom
+            open-delay="200"
+            close-dealy="200"
+            content-class="table-tooltip"
+            :disabled="item.proyecto.cliente.nombre.length < 20"
+          >
+            <template v-slot:activator="{ on, attr }">
+              <span
+                  v-bind="attr"
+                  v-on="on"
+              >
+                <span>{{ item.proyecto.cliente.nombre }}</span>
+              </span>
+            </template>  
+            <span>{{ item.proyecto.cliente.nombre }}</span>  
+          </v-tooltip>
+
+
+
+        </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{
