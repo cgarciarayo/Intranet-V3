@@ -11,7 +11,7 @@ import org.mockito.MockitoAnnotations;
 
 import java.sql.Date;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
 
 class DomicilioEmpleadoImplTest {
@@ -86,6 +86,12 @@ class DomicilioEmpleadoImplTest {
     }
 
     /** TEST's DEL METODO newAdress **/
+    @Test
+    void testNewAddress(){
+        repository.save(domicilio);
+        when(repository.getOne(domicilio.getIdCiaEmpleado())).thenReturn(domicilio);
+        assertEquals(domicilio, repository.getOne(domicilio.getIdCiaEmpleado()));
+    }
 
     /** TEST's DEL METODO getAllAdress **/
 
