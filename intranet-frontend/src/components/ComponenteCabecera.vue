@@ -452,6 +452,10 @@
           <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
+        <v-col cols="12" sm="2"  v-if="flagDesglose">
+          <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
+          </v-checkbox>
+        </v-col>
       </v-row>
       <v-row class="ml-0">
         <v-btn v-if="flagReset" class="mb-4 mr-3" right color="primary" @click="reset">{{$t('bReset')}}</v-btn>
@@ -633,6 +637,7 @@ export default {
     flagNameEmployee: {type: Boolean},
     user: {type:Object},
     flagSingleSelection: {type: Boolean},
+    flagDesglose:{type:Boolean},
   },
   data(){
     return{
@@ -642,6 +647,7 @@ export default {
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,
+      desglose:false,
       //Empleados
       empDisabled: false,
       emplolyeesNames: [],

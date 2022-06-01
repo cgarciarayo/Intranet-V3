@@ -47,10 +47,6 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
-      // Modals of time
-      modalInit: false,
-      modalFin: false,
-
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
