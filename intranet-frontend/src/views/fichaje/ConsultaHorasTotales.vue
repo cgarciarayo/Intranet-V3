@@ -39,13 +39,17 @@
                   <v-row  class="pa-5">
                     <h3>Horas trabajadas por mes:</h3>
                   </v-row>
-                  <componente-tabla :elements="listaFinal" :headers="headersFinal"></componente-tabla>
+                  <componente-tabla :elements="listaFinal" :headers="headersFinal"/>
                   <!-- data table con meses de cada empleado-->
                   <!-- data table con dias de cada empleado-->
                   <v-card elevation="0" v-if = showDes>
                     <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
-                    <v-data-table :headers="headers" :items="items.tiempoDia" :loading="items.length === 0"
-                                  :loading-text="$t('lLoading')" sort-by="fechaJornada" :footer-props="footerProps">
+                    <v-data-table :headers="headers" 
+                                  :items="items.tiempoDia" 
+                                  :loading="items.length === 0"
+                                  :loading-text="$t('lLoading')" 
+                                  sort-by="fechaJornada" 
+                                  :footer-props="footerProps">
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
                       <template v-slot:[`item.key.fechaJornada`]="{item}">
                         {{ new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString().split('/').join('.') }}
