@@ -140,11 +140,12 @@ export default {
           this.itemsProjects = response.data;
           if (this.itemsProjects.length !== 0) {
             this.showDataTableProjects = true;
-            this.dialogLoadSpinner = false
+            
           } else {
             gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
             this.dialogLoadSpinner = false
           }
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
           gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));

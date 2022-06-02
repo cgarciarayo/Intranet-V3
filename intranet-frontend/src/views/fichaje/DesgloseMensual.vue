@@ -165,9 +165,10 @@ export default {
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
+              this.dialogLoadSpinner = false
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
               console.log(error)
-              this.dialogLoadSpinner = false
+              
         })
       }
     },

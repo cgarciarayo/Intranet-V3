@@ -193,12 +193,10 @@ export default {
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-
       // Reglas de validación
       rules: {
         val: validations,
       },
-      
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -233,7 +231,6 @@ export default {
              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
 
             } else {
-              this.dialogLoadSpinner = false
               this.dateSelected = true
               this.horasTotales()
             }
@@ -290,7 +287,6 @@ export default {
             this.unidadesEjecucionSelectedIds.toString()
           )
           .then((response) => {
-            this.dialogLoadSpinner = false
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url

@@ -205,8 +205,9 @@ export default {
               
             })
             .catch((error) => {
-              gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
               this.dialogLoadSpinner = false
+              gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
+              
         });
       }
     },

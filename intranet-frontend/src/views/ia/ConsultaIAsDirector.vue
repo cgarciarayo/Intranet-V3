@@ -176,16 +176,16 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
-            this.dialogLoadSpinner = false
-
+            
             if (Object.values(this.empleadosImputaciones).length === 0) {
+              this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
 
             } else {
-              this.dialogLoadSpinner = false
               this.employeesSelected = true;
               this.horasTotales();
             }
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
