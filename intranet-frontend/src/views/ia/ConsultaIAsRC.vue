@@ -13,234 +13,27 @@
                   :searchFunction="searchIAs"
                   :exportFunction="confirmExport"
                   />
-      
-    <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
-      v-for="(value, key, index) in this.empleadosImputaciones"
-      :key="value.index"
-    >
-      <v-card-title>
-        {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
-        {{ value[0].cliente }}
-      </v-card-title>
-      <v-card-subtitle>
-        <!-- Leyendas de tipos de estado de imputaciones -->
-        <v-row>
-          <v-col align="end">
-            {{ $t("lDifferentCalculatedHours") }}
-            <span
-              style="background-color:#C44437; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lModificada") }}
-            <span
-              style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lCompletada") }}
-            <span
-              style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lRejected") }}
-            <span
-              style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lValidated") }}
-            <span
-              style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-        </v-row>
-      </v-card-subtitle>
 
-        <v-data-table
-          v-if="dateSelected"
-          :headers="headersFinal"
-          :disable-sort="false"
-          :items="value"
-           class="fluid-table"
-          :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.index">
-              <td
-                v-for="header in headersFinal"
-                class=" headcol centrar_texto pt-3 pb-3"
-                :key="header.index"
-              >
-                <div v-if="header.value === 'idCiaEmpleado'" class="pl-4">
-                  {{ item.empleados.idCiaEmpleado }}
-                </div>
-                <div v-else-if="header.value === 'empleados'" class="pl-4">
-                  {{
-                    item.empleados.nombre +
-                      " " +
-                      item.empleados.primerApellido +
-                      " " +
-                      item.empleados.segundoApellido
-                  }}
-                </div>
-                <div v-else-if="header.value === 'unidadEjecucion'" class="pl-4">
-                  {{ item.unidadEjecucion }}
-                </div>
-                <div v-else-if="header.value === 'actividad'" class="pl-4">
-                  {{ item.empleados.actividad }}
-                </div>
-                <div v-else-if="header.value === 'total'" class="pl-4">
-                  {{ item.empleados.horasTotales }}
-                </div>
-                <div style="text-align: center"
-                  v-else-if="
-                    item.empleados.fechaImputacion.includes(header.value)
-                  "
-                  :class="
-                    estadoImputaciones[
-                      item.empleados.horasImputadas[
-                        item.empleados.fechaImputacion.indexOf(header.value)
-                      ].value
-                    ]
-                  "
-                >
-                  {{
-                    item.empleados.horasImputadas[
-                      item.empleados.fechaImputacion.indexOf(header.value)
-                    ].key
-                  }}
-                </div>
-                <div style="text-align: center" v-else>
-                  0
-                </div>
-              </td>
-            </tr>
-            <tr class="text-center header totalcol">
-              <td colspan="4">
-                <b class="pl-4">{{ $t("lTotalHoursCalculated") }}</b>
-              </td>
-              <td
-                v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-                :key="i"
-                class="Diferencia pt-3 pb-3"
-              >
-                <div v-if="header.value === 'total'" class="pl-4 pt-3 pb-3">
-                  {{ total[index]["total"] }}
-                </div>
-                <div style="text-align: center"
-                  v-else-if="Object.keys(total[index]).includes(header.value)"
-                >
-                  {{ total[index][header.value] }}
-                </div>
-                <div style="text-align: center" v-else>
-                  0
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-
-    </v-card>
-
-    <v-card
-        class="ma-5 class-tables-responsive"
-        tile
-        elevation="4"
-        v-for="(value, key) in this.empleadosImputaciones"
-        :key="value.index">
-
-      <v-card-title>
-        {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
-        {{ value[0].cliente }}
-      </v-card-title>
-      <v-card-subtitle>
-        <!-- Leyendas de tipos de estado de imputaciones -->
-        <v-row>
-          <v-col align="end">
-            {{ $t("lDifferentCalculatedHours") }}
-            <span
-                style="background-color:#C44437; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lModificada") }}
-            <span
-                style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lCompletada") }}
-            <span
-                style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lRejected") }}
-            <span
-                style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lValidated") }}
-            <span
-                style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-        </v-row>
-      </v-card-subtitle>
-
-
-    <v-container fluid>
-      <v-data-table
-          v-if="dateSelected"
-          :headers="headers"
-          :disable-sort="false"
-          :items="itemsTable"
-          :expanded="expanded"
-          item-key="empleados"
-          show-expand
-          class="elevation-1"
-          @click:row="clicked"
-          mobile-breakpoint="830"
-          @item-expanded="onExpand"
-      >
-
-        <template v-slot:expanded-item="{headers, item}" >
-
-          <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
-
-            <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
-              <v-data-table-header
-                  class="header-size"
-                  :class="{headerDark: isDark ,headerLight: !isDark}"
-              :headers="headersFinal.slice(5)">
-              </v-data-table-header>
-
-              <td v-for="(i) in Object.values(item).slice(5)" :key="i.index" class="class-tables__cell"
-                  :class="[estadoImputaciones[i.state], isDark? {row_dark} : {row_light}]">{{i.horas}}</td>
-            </v-simple-table>
-
-          </td>
-
-        </template>
-
-      </v-data-table>
-<!--       <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs> -->
-    </v-container>
-    </v-card>
-<!--     <ComponenteTablaConsultaIAs :headers="headersFinal" :itemsTable="item"></ComponenteTablaConsultaIAs> -->
+    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
+    <ComponenteTablaResponsivaConsultaIAs :headersFinal="this.headersFinal" :injectedItems="this.empleadosImputaciones"
+    :itemsMapped="this.dataTable" :horasImputadas="this.imputacionHorasProyectos"></ComponenteTablaResponsivaConsultaIAs>
   </div>
 </template>
 <script>
-
+import empleadoSelector from "@/components/EmpleadoSelector";
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
+import LoadSpinner from "@/components/LoadSpinner";
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs"
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
+import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
+import {
+  gestionarErrores,
+  mostrarSolicitudConfirmarOperacion,
+  gestionarAvisos,
+} from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
@@ -250,8 +43,8 @@ export default {
 
   components: {
     ComponenteCabecera,
-/*     ComponenteTablaConsultaIAs, */
-/*     ComponenteTablaResponsivaConsultaIAs, */
+    ComponenteTablaConsultaIAs,
+   ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
     return {
@@ -273,9 +66,22 @@ export default {
       itemsTable: [],
       expanded: [],
       dataImputaciones:[],
-      dataImputacionesAuxiliar:[],
       selected: false,
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -316,6 +122,10 @@ export default {
       // Modal para la carga de datos
       loading: false,
 
+
+      dataTable: [],
+      sumasTotales: 0,
+      imputacionHorasProyectos:[]
     };
   },
   methods: {
@@ -365,7 +175,9 @@ export default {
               ? imp.empleados.horasTotales
               : suma["total"] + imp.empleados.horasTotales;
           });
+          console.log(suma.total)
           pro[index] = suma;
+
         }
       });
       this.total = pro;
@@ -450,21 +262,19 @@ export default {
 
             const hora = array[i][j].empleados.horasImputadas[index].key
             const estado = array[i][j].empleados.horasImputadas[index].value
-            const day = fecha.value
+            const day =  fecha.value
 
             const imputacion = {[day]: hora}
             const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
 
             object[[day]] = {horas: hora, state: estado}
 
-            console.log(imputacionAuxiliar)
             imputacionesAuxiliar.push(imputacionAuxiliar)
             imputaciones.push(imputacion)
 
           }else{
 
             const day = fecha.value
-
             const imputacion = {[day]: 0}
 
             const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
@@ -473,15 +283,22 @@ export default {
             imputaciones.push(imputacion)
 
           }
-
-
         })
+          this.sumasTotales = this.sumasTotales + object.total
+          console.log(this.sumasTotales)
           this.dataImputaciones.push(imputaciones)
-        this.itemsTable.push(object)
-          this.dataImputacionesAuxiliar.push(imputacionesAuxiliar)
-        }
-      }
+          this.itemsTable.push(object)
 
+        }
+        const imputacionTotalProyecto = {
+          actividad: "Hotas totales calculadas",
+          total: this.sumasTotales}
+        this.itemsTable.push(imputacionTotalProyecto)
+        this.imputacionHorasProyectos.push(imputacionTotalProyecto)
+        this.dataTable.push(this.itemsTable)
+        this.itemsTable=[]
+        this.sumasTotales = 0
+      }
     },
 
     onExpand({ item, value }) {
@@ -555,10 +372,11 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          class: ["pt-3"]
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
