@@ -12,7 +12,7 @@ import java.sql.Date;
 
 import static org.mockito.Mockito.when;
 
-public class EmDatosSesionServiceImplTest extends TestCase {
+class EmDatosSesionServiceImplTest extends TestCase {
 
     @Mock
     private EmDatosSesionRepository emDatosSesionRepository;
@@ -30,17 +30,9 @@ public class EmDatosSesionServiceImplTest extends TestCase {
     }
 
     @Test
-    public void testGetUltimoInicioSesion() {
+    void testGetUltimoInicioSesion() {
         Date auxDate = new Date(System.currentTimeMillis());
         when(emDatosSesionRepository.getUltimoInicioSesion(idCiaEmpleado)).thenReturn(auxDate);
         assertEquals(auxDate, serviceEmDatosSesion.getUltimoInicioSesion(idCiaEmpleado));
-    }
-
-    @Test
-    public void testUpdateUltimaFecha() {
-    }
-
-    @Test
-    public void testPrimeraIncorporacion() {
     }
 }
