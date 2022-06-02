@@ -146,6 +146,9 @@ export default {
   methods: {
    
     searchIAs() {
+      //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedEmpleadosIds = this.$refs.componenteCabecera.selectedIdsEmployees
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
@@ -153,10 +156,7 @@ export default {
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
         this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
-        //activamos el LoadSpinner
-        this.dialogLoadSpinner = true
-        this.message = this.$t('lPerformingSearch')
-      
+        
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
             this.selectedEmpleadosIds.toString(),
             this.fechaInicio,
@@ -167,16 +167,16 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
-            this.dialogLoadSpinner = false
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
               this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs") )
             } else {
-              this.dialogLoadSpinner = false
+              
               this.employeesSelected = true;
               this.horasTotales();
             }
+            this.dialogLoadSpinner = false
           });
       
     },
@@ -222,11 +222,11 @@ export default {
 
     exportConsulta() {
 
-        this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
-        this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
-
         this.dialogLoadSpinner = true
         this.message = this.$t('lProcessingExcel')
+
+        this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
+        this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
       
         imputacionesActividadService.exportIAsConsultaAdmin(
             this.selectedEmpleadosIds.toString(),

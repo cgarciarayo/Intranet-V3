@@ -16,9 +16,8 @@
                   :flagReset="true"
                   :filterActiveFunction="toggleCheckbox"
                   :consultFunction="getProductivityReport"
-                  :exportFunction="confirmExport">
-
-    </componente-cabecera>
+                  :exportFunction="confirmExport"
+                  />
      <div v-if="this.productivityReports.length > 0">
         <v-card
           
@@ -392,9 +391,10 @@ export default {
             }
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarAvisos("warning", this.$t("tNoDataFound"));
             console.log(error)
-            this.dialogLoadSpinner = false
+            
           });
 
     },

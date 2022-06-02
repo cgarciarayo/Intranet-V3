@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -140,6 +144,7 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "ConsultaPL",
@@ -147,6 +152,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    LoadSpinner,
   },
   data() {
     return {
@@ -176,6 +182,9 @@ export default {
       
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       
     }
   },
@@ -183,8 +192,8 @@ export default {
    
     searchIAs() {
       
-        this.loading = true;
-        this.message = this.$t("lPerformingSearch");
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lPerformingSearch")
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
@@ -198,14 +207,15 @@ export default {
             this.empleadosImputaciones = response.data;
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
-
+              
+              this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
 
             } else {
               this.dateSelected = true
               this.horasTotales()
             }
-            this.loading = false
+            this.dialogLoadSpinner = false
           });
       
     },
@@ -237,16 +247,12 @@ export default {
 
     confirmExport() {
       if (this.selectedIdsEmployees.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
+
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"), this.$t("bCancel").toUpperCase(), this.$t("bExport").toUpperCase())
+        .then((result) => {
+
+          if (result.isConfirmed) this.exportConsulta()
+          
         });
       } else {
         this.exportConsulta();
@@ -254,10 +260,11 @@ export default {
     },
 
     exportConsulta() {
-      
-        this.message = this.$t("lProcessingExcel");
-        imputacionesActividadService
-          .exportIAsConsultaRT(
+
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel")
+
+        imputacionesActividadService.exportIAsConsultaRT(
             this.selectedIdsEmployees.toString(),
             this.fechaInicio,
             this.fechaFin,
@@ -266,27 +273,21 @@ export default {
           )
           .then((response) => {
            
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement("a");
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
             link.href = url;
-            link.setAttribute(
-              "download",
-              "IAsConsultaRT" + this.fechaInicio + "-" + this.fechaFin + ".xlsx"
-            );
+            link.setAttribute("download","IAsConsultaRT" + this.fechaInicio + "-" + this.fechaFin + ".xlsx")
             document.body.appendChild(link);
-            link.click();
+            link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            gestionarErrores(
-              error,
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t(
-                "e" + error.response.headers["x-intranetbaseapp-errorkey"]
-              )
-            );
+
+            this.dialogLoadSpinner = false
+            gestionarErrores(error,"error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            console.log(error)
             
-          });
+          })
       
     },
   },

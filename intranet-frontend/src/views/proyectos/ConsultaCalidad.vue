@@ -98,19 +98,20 @@ export default {
         .then( response => {
           this.itemsProjects = []
           this.itemsProjects = response.data
+
           if(this.itemsProjects.length != 0){
-            this.loading = false
             this.showDataTableProjects = true
           }else{
-            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
             this.loading = false
             this.showDataTableProjects = false
+            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
           }
+          this.loading = false
 
         })
         .catch(error => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.loading = false
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
      confirmExport() {
