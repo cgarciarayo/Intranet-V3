@@ -13,7 +13,7 @@
                   />
   
        <!-- tabla con los datos de los estados de managers -->
-        <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5" fluid v-if="finalManagers" >
+        <v-card  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalManagers" >
           <v-row class="pa-6" justify="center">
             <div><h2>{{ $t("lManagers") }}</h2></div>
           </v-row>

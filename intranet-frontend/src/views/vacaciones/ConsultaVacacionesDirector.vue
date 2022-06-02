@@ -10,6 +10,7 @@
               outlined
               class="text-field-class mr-6"
               v-model="search"
+              :value="selectedEmpleadosNombres.join(',')"
               v-if="employeesSelected"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
@@ -199,6 +200,7 @@ export default {
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
+      selectedEmpleadosNombres: [],
       selectedIds: [],
 
       // Array que guarda la información con los empleados y sus vacaciones
@@ -307,8 +309,10 @@ export default {
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
       this.selectedEmpleados = empleados
+      this.selectedEmpleadosNombres = []
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
+        this.selectedEmpleadosNombres.push(emp.nombre + " " + emp.primerApellido)
       }
       this.dialogEmpleadoSelector = false
     },

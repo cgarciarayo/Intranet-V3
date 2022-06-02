@@ -6,7 +6,7 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true" :flag-selector="true"
-                         :list="idCiaSelectedManagersList" @dialogSelector="dialogSelector">
+                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector">
     </componente-cabecera>
     <!--Dialogo para obtener los managers-->
     <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
@@ -303,6 +303,7 @@ export default {
       assignSearch: "",
       empleadoSearch:"",
       idCiaSelectedManagersList:[],
+      nameSelectedManagersList: [],
 
       downloadLoading: false,
       managerExist: false,
@@ -651,6 +652,7 @@ export default {
       if (this.managerSelected.length !== 0) {
         for (let manager of this.managerSelected) {
           this.idCiaSelectedManagersList.push(manager.idCiaEmpleado)
+          this.nameSelectedManagersList.push(manager.nombre + " " + manager.primerApellido)
         }
       }
       this.dialogManagerSelector = false

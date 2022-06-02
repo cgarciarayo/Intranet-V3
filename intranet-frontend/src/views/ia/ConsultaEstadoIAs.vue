@@ -22,7 +22,7 @@
     </componente-cabecera>
     </v-form>
 
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
       <v-row>
         <v-col cols="12" class="text-body-2 justify-end">
           <v-row>

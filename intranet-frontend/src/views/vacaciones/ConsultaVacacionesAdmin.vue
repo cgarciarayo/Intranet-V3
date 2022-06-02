@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -11,10 +15,10 @@
                   :estados = "estadosVacaciones"
                   :itemsEstadoVacaciones="estadosArray"
                   :searchFunction="searchVacations"
-                  :exportFunction="confirmExport">
-    </componente-cabecera>
+                  :exportFunction="confirmExport"
+                  />
 
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
       <v-card-subtitle >
         <!-- Leyendas de tipos de estado de solicitudes -->
         <v-row>
@@ -50,13 +54,12 @@
             outlined
             v-model="search"
             v-if="employeesSelected"
-
             append-icon="mdi-magnify"
             :label="$t('lFilterCiaCode')"
             single-line
             hide-details>
         </v-text-field>
-      </v-row> -->
+      </v-row>
       <v-row>
         <v-data-table
             v-if="employeesSelected"
@@ -64,6 +67,7 @@
             :items=listaFinal
             :search="search"
             sort-by=key
+            :footer-props="footerProps"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.idCiaEmpleado">
@@ -96,13 +100,13 @@
   </div>
 </template>
 
-
 <script>
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -117,6 +121,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    LoadSpinner
   },
   data() {
     return {
@@ -125,7 +130,7 @@ export default {
       fechaFin: '',
 
       // Variables para el selector de empleados
-      selectedIds: [],
+      selectedIdsEmployees: [],
 
       // Variables para el selector de Manager
       managerSelectedIds: [],
@@ -225,9 +230,6 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
 
-      // Modal para la carga de datos
-      loading: false,
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -237,19 +239,32 @@ export default {
   methods: {
     
     searchVacations(){
-        this.loading = true
+
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
+      this.loading = true
         if(typeof this.$refs.componenteCabecera.selectEstadoVacaciones === "undefined") this.$refs.componenteCabecera.selectEstadoVacaciones = ""
-        vacacionesService.getVacationRequestQueryAdmin(this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString(),
-          this.$refs.componenteCabecera.filterStartMonth + '-01', this.$refs.componenteCabecera.filterFinalMonth + '-31', this.$refs.componenteCabecera.selectEstadoVacaciones)
+
+        vacacionesService.getVacationRequestQueryAdmin(this.selectedIdsEmployees.toString(), this.managerSelectedIds.toString(),
+          this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
               if(this.empleadosVacaciones.length === 0){
+                this.dialogLoadSpinner = false
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
               } else {
                 this.employeesSelected = true
+                this.dialogLoadSpinner = false
               }
-              this.loading = false
+              this.dialogLoadSpinner = false
             })
     },
 
@@ -269,12 +284,10 @@ export default {
     },
 
     exportConsulta(){
-      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
-      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
-      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
+
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
       vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
           .then((response) => {

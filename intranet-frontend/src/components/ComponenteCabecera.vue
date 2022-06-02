@@ -37,7 +37,6 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :min="filterFinalMonth"
                 :max="nowDate"
                 width="300" type="month"
                 locale="es-ES">
@@ -168,7 +167,7 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
-          <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedIds" type="text"
+          <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
                         append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="openDialogRC">
           </v-text-field>
         </v-col>
@@ -187,7 +186,7 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->
-          <v-text-field outlined class="text-field-class" :value="rtsSelectedIds"
+          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  append-icon="mdi-magnify" :disabled="rtDisabled"
                         :label="$t('lRoleFilter1')" @click="openDialogRT">
           </v-text-field>
@@ -214,7 +213,7 @@
               <v-text-field
                   class="text-field-class"
                   outlined
-                  :value="managerSelectedIds"
+                  :value="managersNames.join(', ')"
                   type="text"
                   append-icon="mdi-magnify"
                   :label="$t('lManagers')"
@@ -671,6 +670,7 @@ export default {
       rcsSelectedIds:[],
       dialogRCsSelector:false,
       rcsSelected:[],
+      rcsSelectedNames: [],
       rcsList:[],
       //Filtra por nombre y código y proyecto padre
       searchVariableByName: '',
@@ -719,6 +719,7 @@ export default {
       rtsSelectedIds:[],
       dialogRTsSelector:false,
       rtsSelected:[],
+      rtsSelectedNames: [],
       rtsList:[],
       rtDisabled: false,
       //Filtra por cliente
@@ -901,8 +902,10 @@ export default {
     saveRCsSelector(empleados){
       this.rcsSelectedIds = []
       this.rcsSelected = empleados
+      this.rcsSelectedNames = []
       for(let emp of empleados) {
         this.rcsSelectedIds.push(emp.idCiaEmpleado)
+        this.rcsSelectedNames.push(emp.nombre + " " + emp.primerApellido)
       }
       this.dialogRCsSelector = false
     },
@@ -935,6 +938,7 @@ export default {
      */
     saveRTsSelector(empleados){
       this.rtsSelectedIds = []
+      this.rtsSelectedNames = []
       this.rtsSelected = empleados
       this.selectedRTname =  this.rtsSelected.map(function(rt) {
         return rt.nombre+' '+rt.primerApellido+' '+rt.segundoApellido
@@ -942,6 +946,7 @@ export default {
 
       for(let emp of empleados) {
         this.rtsSelectedIds.push(emp.idCiaEmpleado)
+        this.rtsSelectedNames.push(emp.nombre + " " + emp.primerApellido)
       }
       this.dialogRTsSelector = false
 

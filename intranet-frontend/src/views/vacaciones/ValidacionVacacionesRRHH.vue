@@ -6,7 +6,7 @@
                           :flag-search="true">
     </componente-cabecera>    
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 ma-3">
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>

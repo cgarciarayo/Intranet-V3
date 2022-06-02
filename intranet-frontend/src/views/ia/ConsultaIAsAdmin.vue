@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
 
     <componente-cabecera
                   ref="componenteCabecera"
@@ -79,12 +83,15 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
+
 export default {
   name: "ConsultaAdmin",
   mixins:[dateFormatting],
 
   components: {
     ComponenteCabecera,
+    LoadSpinner,
   },
   data() {
     return {
@@ -121,6 +128,9 @@ export default {
 
       // Reglas de validación
       rules: {val: validations,},
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
       // Propiedades para el pie de tabla
       footerProps: {
@@ -139,6 +149,9 @@ export default {
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
         this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
       
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
             this.selectedEmpleadosIds.toString(),
@@ -150,10 +163,13 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
+            this.dialogLoadSpinner = false
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
+              this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs") )
             } else {
+              this.dialogLoadSpinner = false
               this.employeesSelected = true;
               this.horasTotales();
             }
@@ -185,17 +201,14 @@ export default {
     },
 
     confirmExport() {
+
       if (this.selectedEmpleadosIds.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
+
+        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel").toUpperCase(), this.$t("bExport").toUpperCase())
+        .then((result) => {
+
+          if (result.isConfirmed)  this.exportConsulta();
+          
         });
       } else {
         this.exportConsulta();
@@ -207,6 +220,9 @@ export default {
 
         this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
         this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
+
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
       
         imputacionesActividadService.exportIAsConsultaAdmin(
             this.selectedEmpleadosIds.toString(),
@@ -225,9 +241,12 @@ export default {
             link.setAttribute("download","IAsConsultaAdmin" +this.fechaInicio+" " +this.fechaFin +".xlsx")
             document.body.appendChild(link)
             link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"] ) )
+            console.log(error)
           });
       
     },

@@ -1,13 +1,23 @@
 <template>
   <div class="fill-height login-bg" style="overflow: hidden">
+    <v-row class="my-10 mx-10">
+          <v-img
+              :src="require('../assets/logo_fs_sinfondo_blanco.png')" min-width="150px" max-width="180px"
+              :aspect-ratio="27/9" class="logoFull">
+          </v-img>
+          <v-img
+              :src="require('../assets/logo_fs_sinfondo_blanco-.png')" min-width="34px" max-width="41px"
+              class="logoMini">
+          </v-img>
+    </v-row>
     <v-row align="center"  justify="center">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-        <div class="justify-lg-start">
+        <div class="justify-lg-start mt-10">
           <v-row  class="titleLogin mx-5" justify="center">
-            <h2 style="color: white">
+            <h2 style="color: white" class="mb-6">
               {{ $t('login.title') }}
             </h2>
-            <p style="color: white">
+            <p style="color: white" class="mb-10">
               {{ $t('login.subtitle') }}
             </p>
           </v-row>
@@ -15,12 +25,6 @@
         <v-div class="justify-end">
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
             <v-card class=" box mx-5 transparent" flat>
-              <v-row  class="justify-center mx-auto">
-                  <v-img
-                      :src="require('../assets/logo_fs_sinfondo_blanco.png')"
-                      max-width="300px" :aspect-ratio="27/9" class="mx-16 justify-center">
-                  </v-img>
-              </v-row>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
                 <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
@@ -170,7 +174,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(106deg, rgba(114,206,242,0.75) 95%, rgba(255,255,255,1) 100%),
+        linear-gradient(106deg, rgba(114,206,242,0.75) 90%, rgba(255,255,255,1) 100%),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
