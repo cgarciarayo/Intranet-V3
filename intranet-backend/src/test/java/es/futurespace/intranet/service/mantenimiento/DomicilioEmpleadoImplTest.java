@@ -10,6 +10,8 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.when;
@@ -24,6 +26,7 @@ class DomicilioEmpleadoImplTest {
     private Integer userUidCia;
     private EmDomiciliosEmpleado domicilio, domicilioNull;
     private DomicilioDTO domActu;
+    private List<EmDomiciliosEmpleado> listaDomicilio;
 
     @BeforeEach
     void setUp() {
@@ -42,7 +45,9 @@ class DomicilioEmpleadoImplTest {
         userUidCia = 9197;
         Date fecha = new Date(System.currentTimeMillis());
         domActu = new DomicilioDTO(2,9187,"Rigoberto House","28701",fecha,fecha,79,9,1,"Madrid");
-
+        listaDomicilio = new ArrayList<>();
+        listaDomicilio.add(domicilio);
+        listaDomicilio.add(domicilio);
 
 
     }
@@ -94,6 +99,19 @@ class DomicilioEmpleadoImplTest {
     }
 
     /** TEST's DEL METODO getAllAdress **/
+    @Test
+    void testGetAllAdress(){
+
+        when(repository.getAllAdress(domicilio.getIdCiaEmpleado())).thenReturn(listaDomicilio);
+        assertEquals(listaDomicilio,service.getAllAdress(domicilio.getIdCiaEmpleado()));
+
+    }
+
 
     /** TEST's DEL METODO getAll **/
+    @Test
+    void testGetAll(){
+        when(repository.findAll()).thenReturn(listaDomicilio);
+        assertEquals(listaDomicilio,service.getAll());
+    }
 }
