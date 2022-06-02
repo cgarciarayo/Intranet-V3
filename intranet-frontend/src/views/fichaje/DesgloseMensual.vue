@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
@@ -8,17 +12,26 @@
                               :flag-selector-employee="true"
                               :export-function="confirmExport"
                               :search-function="searchHorasTotales"
-                              >
-        </componente-cabecera>
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
+                              />
+
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas ma-3">
             <v-row>
-              <v-text-field v-model="search" v-if="employeesSelected"
-                            :loading="loading" :loading-text="$t('lLoading')"
-                            class="mt-5 mx-6 text-field-class" append-icon="mdi-magnify"
-                            :label="$t('lFilterCiaCode')" outlined>
+              <v-text-field v-if="employeesSelected"
+                            v-model="search"
+                            :loading="loading" 
+                            :loading-text="$t('lLoading')"
+                            class="mt-5 mx-6 text-field-class"
+                            append-icon="mdi-magnify"
+                            :label="$t('lFilterCiaCode')" 
+                            outlined
+                            >
+
               </v-text-field>
             </v-row>
-          <componente-tabla :elements="listaFinal" :headers="headersFinal" :search="search"></componente-tabla>
+          <componente-tabla :elements="listaFinal" 
+                            :headers="headersFinal" 
+                            :search="search"
+                            />
         </v-card>
       </v-form>
     </div>
@@ -32,6 +45,7 @@ import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/ges
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "DesgloseMensual",
@@ -39,17 +53,14 @@ export default {
   components: {
     //empleadoSelector,
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    LoadSpinner
   },
   data() {
     return {
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-
-      // Dialog of empleadoSelector
-      dialogEmpleadoSelector: false,
-
       //Employees selected
       selectedEmpleados: [],
 
@@ -71,6 +82,9 @@ export default {
       search: '',
 
       loading: false,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   methods: {
@@ -83,8 +97,11 @@ export default {
       this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
       if(this.$refs.form.validate()) {
+         //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      this.loading = true
 
-        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
@@ -92,43 +109,36 @@ export default {
               console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
               this.loading = false
+              this.dialogLoadSpinner = false
             })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              console.log(error)
+              this.dialogLoadSpinner = false
+        })
       }
     },
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
+    
 
     confirmExport(){
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
+
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
-          if (result.isConfirmed) {
-            this.exportHorasTotales()
-          }
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase())
+            .then((result) => {
+
+          if (result.isConfirmed)  this.exportHorasTotales()
+          
         })
+        
+        
       }else{
         this.exportHorasTotales()
       }
 
     },
-
     /**
      * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
      * y que este devuelve la exportación a excel
@@ -138,18 +148,26 @@ export default {
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
+
       if(this.$refs.form.validate()) {
+
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+
         consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', `DesgloseMensual_${this.fechaInicio}_${this.fechaFin}.xlsx`);
+              link.setAttribute('download', `DesgloseMensual ${this.fechaInicio} ${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
+              this.dialogLoadSpinner = false
+
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              console.log(error)
+              this.dialogLoadSpinner = false
         })
       }
     },
