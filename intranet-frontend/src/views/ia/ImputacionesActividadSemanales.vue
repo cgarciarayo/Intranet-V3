@@ -535,6 +535,7 @@
 import ProyectoSelector from "@/components/ProyectoSelector";
 import {
   gestionarAvisos,
+  gestionarAvisosSinBoton,
   mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionDeny
 } from "@/mixins/gestionAvisos";
@@ -1036,14 +1037,17 @@ export default {
       this.deleteEnabled = true
     },
     removeRow (item) {
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteImputation'),this.$t('lDeleteImputation'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+      mostrarSolicitudConfirmarOperacion('error',this.$t('tDeleteImputation'),this.$t('lDeleteImputation'),
+          this.$t('bCancel'),this.$t('bAccept')).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
+          gestionarAvisosSinBoton('success','',this.$t('lInformDeleteActivity'))
           this.rows.splice(this.rows.indexOf(item), 1)
         } else if (result.isConfirmed && this.rows.length === 2) {
+          gestionarAvisosSinBoton('success','',this.$t('lInformDeleteActivity'))
           this.rows.splice(this.rows.indexOf(item), 1)
           this.deleteEnabled = false
         } else if (result.isDismissed) {
+          gestionarAvisosSinBoton('error','',this.$t('lInformCancelDeleteActivity'))
           console.log("Dismissed")
         }
       })
@@ -1054,13 +1058,16 @@ export default {
     },
     removeRowRechazada (item) {
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteImputation'),this.$t('lDeleteImputation'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bAccept')).then((result) => {
         if (result.isConfirmed && this.rowsRechazada.length > 2) {
+          gestionarAvisosSinBoton('success','',this.$t('lInformDeleteActivity'))
           this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1)
         } else if (result.isConfirmed && this.rowsRechazada.length === 2) {
+          gestionarAvisosSinBoton('success','',this.$t('lInformDeleteActivity'))
           this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1)
           this.deleteEnabledRechazada = false
         } else if (result.isDismissed) {
+          gestionarAvisosSinBoton('error','',this.$t('lInformCancelDeleteActivity'))
           console.log("Dismissed")
         }
       })

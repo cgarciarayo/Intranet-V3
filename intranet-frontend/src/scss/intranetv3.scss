@@ -1085,3 +1085,38 @@ status*/
     margin: -10px 0 0 0;  
     opacity: 1 !important;
   }
+
+// Estilos sweet alert
+
+.swal2-styled {
+  font-family: 'Montserrat-Medium' !important;
+}
+
+.swal2-confirm{
+  background-color: $primaryColor !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-confirm:hover{
+  background-color: $blue-mouse-over !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-cancel{
+  background-color: $backgroundLight1 !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-cancel:hover{
+  background-color: $backgroundDark3 !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+

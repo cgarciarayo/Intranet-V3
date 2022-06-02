@@ -212,6 +212,8 @@ const messages = {
   lMonthOctober: 'Octubre',
   lMonthNovember: 'Noviembre',
   lMonthDecember: 'Diciembre',
+  lInformDeleteActivity: '¡Su imputación ha sido eliminada con éxito!',
+  lInformCancelDeleteActivity: 'Ha cancelado la operación de eliminar imputación',
   lIntranetCard: 'Tarjeta Intranet',
   lInvalidForm: 'Campo Inválido',
   lInvalidSigning: 'El empleado realizó dos registros de entrada o salida de distinta procedencia',

@@ -12,6 +12,15 @@ export const gestionarAvisos = (icono,titulo,texto) => {
   })
 };
 
+export const gestionarAvisosSinBoton = (icono,titulo,texto) => {
+  swal.fire({
+    icon: icono,
+    title: titulo,
+    text: texto,
+    showConfirmButton:false
+  })
+};
+
 export const gestionarErrores = (error,icono,titulo,texto) => {
   console.log('error', error.status);
   if (error.status === 401) {
@@ -32,14 +41,10 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
     text: text,
     icon: icon,
     showCancelButton: true,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
-    customClass: {
-      confirmButton: "swal-button-accept",
-      cancelButton: "swal-button-cancel",
-    },
+    cancelButtonText: cancelButtonText,
     buttonsStyling: true,
-    reverseButtons: true,
+    reverseButtons: false,
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,
