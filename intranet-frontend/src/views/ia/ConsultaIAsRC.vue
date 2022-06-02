@@ -172,7 +172,7 @@ export default {
 
     confirmExport() {
       
-        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel").toUpperCase(), this.$t("bExport").toUpperCase())
+        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel"), this.$t("bExport"))
         .then((result) => {
 
           if (result.isConfirmed)  this.exportConsulta()

@@ -118,7 +118,7 @@ export default {
 
       if (this.fechaInicio && this.fechaFin) {
         
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase())
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport"))
         .then((result) => {
 
           if (result.isConfirmed) this.exportConsulta()
