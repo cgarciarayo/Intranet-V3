@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     
     <componente-cabecera
                   ref="componenteCabecera"
@@ -149,6 +153,7 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { gestionarErrores, gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "consultaManager",
@@ -156,6 +161,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    LoadSpinner,
   },
   data() {
     return {
@@ -192,17 +198,18 @@ export default {
       rules: {
         val: validations,
       },
-
-      // Modal para la carga de datos
-      loading: false,
+      
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
     };
   },
   methods: {
 
     searchIAs() {
-      
-        this.loading = true;
+
+        this.dialogLoadSpinner = true
         this.message = this.$t("lPerformingSearch");
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
@@ -219,18 +226,18 @@ export default {
             this.unidadesEjecucionSelectedIds.toString()
           )
           .then((response) => {
-            this.empleadosImputaciones = response.data;
+            this.empleadosImputaciones = response.data
+
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos(
-                "warning",
-                this.$t("tInfoAlert"),
-                this.$t("lNoIAs")
-              );
+             this.dialogLoadSpinner = false
+             gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+
             } else {
-              this.dateSelected = true;
-              this.horasTotales();
+              this.dialogLoadSpinner = false
+              this.dateSelected = true
+              this.horasTotales()
             }
-            this.loading = false;
+            this.dialogLoadSpinner = false
           });
       
     },
@@ -258,16 +265,12 @@ export default {
 
     confirmExport() {
       if (this.selectedIdsEmployees.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
+        
+        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel").toUpperCase(), this.$t("bExport").toUpperCase())
+        .then((result) => {
+
+          if (result.isConfirmed) this.exportConsulta()
+          
         });
       } else {
         this.exportConsulta();
@@ -294,10 +297,13 @@ export default {
             link.setAttribute("download", "IAsConsultaManager" + this.fechaInicio +" "+this.fechaFin +".xlsx")
             document.body.appendChild(link)
             link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))
-            this.dialogLoadSpinner = false;
+            console.log(error)
+            
           })
       
     },
