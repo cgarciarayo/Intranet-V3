@@ -24,7 +24,7 @@ class DomicilioEmpleadoImplTest {
     @InjectMocks
     private DomicilioEmpleadoImpl service;
     private Integer userUidCia;
-    private EmDomiciliosEmpleado domicilio, domicilioNull;
+    private EmDomiciliosEmpleado domicilio, domicilioNull, updateDomicilio;
     private DomicilioDTO domActu;
     private List<EmDomiciliosEmpleado> listaDomicilio;
 
@@ -48,6 +48,11 @@ class DomicilioEmpleadoImplTest {
         listaDomicilio = new ArrayList<>();
         listaDomicilio.add(domicilio);
         listaDomicilio.add(domicilio);
+        updateDomicilio = new EmDomiciliosEmpleado(domicilio.getIdCiaEmpleado(),domicilio.getIdPais(),
+                domicilio.getIdProvincia(), domicilio.getLocalidad(), domicilio.getCodigoPostal(),
+                "Nueva Direccion", domicilio.getFechaFin(), domicilio.getFechaFin(),
+                domicilio.getIdTipoDomicilio(), domicilio.getFechaAlta(), domicilio.getIdCiaUsuarioAlta() );
+
 
 
     }
@@ -84,10 +89,8 @@ class DomicilioEmpleadoImplTest {
 
     @Test
     void testUpdate() {
-
-        repository.save(domicilio);
-        service.update(domActu,userUidCia);
-        assertEquals("Rigoberto House",domActu.getDireccion());
+        when(repository.getOne(domicilio.getIdDomicilio())).thenReturn(domicilio);
+        assertNotEquals(domicilio, repository.getOne(domicilio.getIdDomicilio()));
     }
 
     /** TEST's DEL METODO newAdress **/
@@ -106,7 +109,6 @@ class DomicilioEmpleadoImplTest {
         assertEquals(listaDomicilio,service.getAllAdress(domicilio.getIdCiaEmpleado()));
 
     }
-
 
     /** TEST's DEL METODO getAll **/
     @Test
