@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
@@ -9,8 +13,8 @@
                               :flag-desglose="true"
                               :export-function="confirmExport"
                               :search-function="searchHorasTotales"
-                              >
-        </componente-cabecera>
+                              />
+
         <v-card elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
           <v-card-text v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
@@ -40,7 +44,7 @@
                   <!-- data table con dias de cada empleado-->
                   <v-card elevation="0" v-if = showDes>
                     <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
-                    <v-data-table :headers="headers" :items=items.tiempoDia :loading="items.length === 0"
+                    <v-data-table :headers="headers" :items="items.tiempoDia" :loading="items.length === 0"
                                   :loading-text="$t('lLoading')" sort-by="fechaJornada" :footer-props="footerProps">
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
                       <template v-slot:[`item.key.fechaJornada`]="{item}">
@@ -82,10 +86,11 @@
 <script>
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 const DAY_FUTURE          = 0
 const DAY_FESTIVE         = 1
@@ -106,32 +111,29 @@ export default {
   mixins:[dateFormatting],
   components: {
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    LoadSpinner,
   },
   data() {
     return {
+      //Load Spinner
+      dialogLoadSpinner: false,
+      message: '',
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-
       // Checkbox desglose
       desglose: false,
-
       // Boolean representar desglose
       showDes: false,
-
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
-
       //Employees selected
       selectedEmpleados: [],
-
       // Empleado seleccionado
       empleadoSeleccionado: null,
-
       // Ids of selected employees
       selectedIds: [],
-
       // Rules of validation
       rules: {
         val: validations
@@ -139,10 +141,8 @@ export default {
 
       //Mapa que relaciona empleados on fichajes
       empleadosFichajesMap: [],
-
       // Boolean to model the v-card
       employeesSelected: false,
-
       // Objeto que modela las tabulaciones
       tab: null,
 
@@ -174,25 +174,36 @@ export default {
      */
     searchHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.selectedEmpleados=this.$refs.componenteCabecera.selectedEmpleados
-      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
-      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-      this.desglose=this.$refs.componenteCabecera.desglose
+      this.selectedEmpleados = this.$refs.componenteCabecera.selectedEmpleados
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+      this.desglose = this.$refs.componenteCabecera.desglose
+
       if(this.$refs.form.validate()) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
 
         this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
+              
               if (this.empleadoSeleccionado === null){
                 this.empleadoSeleccionado = this.selectedEmpleados[0]
               }
+              this.dialogLoadSpinner = false
               this.showDes = this.desglose;
               this.employeesSelected = true
               this.loading = false
+              
             })
+            .catch((error) => {
+              gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
+              this.dialogLoadSpinner = false
+        });
       }
     },
     /**
@@ -264,25 +275,31 @@ export default {
      */
     exportHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
-      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-      this.desglose=this.$refs.componenteCabecera.desglose
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+      this.desglose = this.$refs.componenteCabecera.desglose
+
       if(this.$refs.form.validate()) {
-        this.loadingExcel = true
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+
         consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', `ConsultaHorasTotales_${this.fechaInicio}_${this.fechaFin}.xlsx`);
+              link.setAttribute('download', `ConsultaHorasTotales ${this.fechaInicio} ${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
+              this.dialogLoadSpinner = false
+
             }).catch((error) => {
           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.loadingExcel = false
+              this.dialogLoadSpinner = false
         })
       }
     },
