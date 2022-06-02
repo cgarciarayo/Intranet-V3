@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
 
     <componente-cabecera
                   ref="componenteCabecera"
@@ -34,7 +38,11 @@
             </v-card-subtitle>
             <v-card-text>
               <v-data-table id="table" v-if="employeesSelected"
-                  :headers="headersFinal" :items="value" class="fluid-table" :footer-props="footerProps">
+                                       :headers="headersFinal" 
+                                       :items="value" class="fluid-table" 
+                                       :footer-props="footerProps"
+                                       >
+
                 <template v-slot:body="{ items }">
                   <tr v-for="item in items" :key="item.index">
                     <td v-for="header in headersFinal" class="text-center headcol" :key="header.index">
@@ -82,6 +90,7 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "ConsultaAdmin",
@@ -89,6 +98,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    LoadSpinner,
   },
   data() {
     return {
@@ -137,13 +147,17 @@ export default {
 
       // Modal para la carga de datos
       loading: false,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
     };
   },
   methods: {
 
     searchIAs() {
-
-        this.message = this.$t("lSearching");
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
@@ -162,16 +176,21 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
+            this.dialogLoadSpinner = false
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+
             } else {
+              this.dialogLoadSpinner = false
               this.employeesSelected = true;
               this.horasTotales();
             }
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            console.log(error)
           });
 
     },
@@ -218,8 +237,9 @@ export default {
     },
 
     exportConsulta() {
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel")
 
-        this.message = this.$t("lProcessingExcel");
         this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
         this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
 
@@ -237,27 +257,16 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute(
-              "download",
-              "IAsConsultaDirector" +
-                this.fechaInicio +
-                "-" +
-                this.fechaFin +
-                ".xlsx"
-            );
-            document.body.appendChild(link);
-            link.click();
+            link.setAttribute("download", "IAsConsultaDirector" + this.fechaInicio +"-" +this.fechaFin +".xlsx")
+            document.body.appendChild(link)
+            link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            gestionarErrores(
-              error,
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t(
-                "e" + error.response.headers["x-intranetbaseapp-errorkey"]
-              )
-            );
-          });
+            this.dialogLoadSpinner = false
+            gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            console.log(error)
+          })
 
     },
   },

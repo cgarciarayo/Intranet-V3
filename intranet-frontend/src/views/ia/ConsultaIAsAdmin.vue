@@ -34,8 +34,12 @@
         </v-row>
       </v-card-subtitle>
       <v-card-text>
-        <v-data-table id="table" v-if="employeesSelected"
-          :headers="headersFinal" :items="value" class="fluid-table" :footer-props="footerProps">
+        <v-data-table id="table" 
+                      v-if="employeesSelected"
+                      :headers="headersFinal" 
+                      :items="value" class="fluid-table" 
+                      :footer-props="footerProps"
+                      >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
               <td v-for="header in headersFinal" class="text-center headcol" :key="header.index">
