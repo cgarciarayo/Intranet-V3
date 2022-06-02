@@ -27,15 +27,13 @@
           </div>
         </v-row>
         <v-card
-            v-show="showIAs"
-            class="ma-5 pb-2 card-formValidacionIA" tile elevation="4"
+            v-show="mostrarIAsRechazadas"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile elevation="4"
             v-for="(item,i) in iasRechazadasItems" :key="i"
         >
           <v-row class="d-flex flex-row justify-space-between">
 
-          <h3 class="mt-2">
-            {{ createStringProject(item,i) }}
-          </h3>
+          <h3 class="mt-2"> {{ createStringProject(item,i) }} </h3>
 
             <div>
               <v-tooltip top>
@@ -71,7 +69,7 @@
               v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded"
           >
-            <h4>{{createStringEmployee(obj,e)}}</h4>
+            <h4 class="ma-5"> {{ createStringEmployee(obj,e) }} </h4>
 
             <v-data-table
                 class="pa-4 mb-7"
@@ -111,21 +109,20 @@
         </v-row>
 
         <v-card
-            v-show="showIAs"
-            class="ma-5 pb-2 card-formValidacionIA"
+            v-show="mostrarIAs"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile elevation="4"
             v-for="(item,i) in iasItems" :key="i">
 
           <v-row class="d-flex flex-row justify-space-between">
-            <h3 class="mt-2">
-              {{ createStringProject(item,i) }}
-            </h3>
+
+            <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
 
             <div>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
@@ -140,7 +137,7 @@
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click= "loadIAsCard(i)"
@@ -156,7 +153,8 @@
           <v-card
               v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-            <h4>{{createStringEmployee(obj,e)}}</h4>
+
+            <h4 class="ma-5"> {{ createStringEmployee(obj,e) }} </h4>
 
             <v-data-table
                 class="pa-4 mb-7"
@@ -190,18 +188,18 @@
 
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
-                  max-width="40%">
-          <v-card tile>
+                  max-width="40%"
+                  >
+          <v-card tile class="rounded-xl">
             <v-card-title>
               <span class="headline">{{ $t('tEmployeesWithoutIA') }} </span>
             </v-card-title>
             <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
               <v-flex style="overflow: auto">
 
-                <v-col
-                    cols="12"
-                    md="12"
-                >
+                <v-col cols="12"
+                       md="12"
+                        >
 
                   <v-data-table
                       class="pa-4 mb-7"
@@ -211,7 +209,6 @@
                       :loading-text="$t('lLoading')"
                       :no-data-text="$t('tNoDataFound')"
                       :loading="showLoading">
-
                     <!-- Accion edición -->
                     <template v-slot:[`item.actions`]="{ item }">
                       <v-tooltip top>
@@ -236,7 +233,7 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+              <v-btn class="mb-5" color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
