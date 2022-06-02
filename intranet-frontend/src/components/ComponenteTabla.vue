@@ -219,26 +219,10 @@
           </v-chip>
         </template>
         <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
-          <v-tooltip
-            bottom
-            open-delay="200"
-            close-dealy="200"
-            content-class="table-tooltip"
-            :disabled="item.proyecto.cliente.nombre.length < 20"
-          >
-            <template v-slot:activator="{ on, attr }">
-              <span
-                  v-bind="attr"
-                  v-on="on"
-              >
-                <span>{{ item.proyecto.cliente.nombre }}</span>
-              </span>
-            </template>  
-            <span>{{ item.proyecto.cliente.nombre }}</span>  
-          </v-tooltip>
-
-
-
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.cliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
@@ -327,9 +311,13 @@
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 export default {
   name: "ComponenteTabla",
+  components: {
+    TooltipTabla
+  },
   props:{
     headers:{type:Object, required:true},
     elements:{type:Object, required: true},
