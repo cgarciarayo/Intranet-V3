@@ -24,7 +24,7 @@ class DomicilioEmpleadoImplTest {
     @InjectMocks
     private DomicilioEmpleadoImpl service;
     private Integer userUidCia;
-    private EmDomiciliosEmpleado domicilio, domicilioNull;
+    private EmDomiciliosEmpleado domicilio;
     private DomicilioDTO domActu;
     private List<EmDomiciliosEmpleado> listaDomicilio;
 
@@ -41,6 +41,8 @@ class DomicilioEmpleadoImplTest {
         domicilio.setCodigoPostal("28701");
         domicilio.setDireccion("Av de valdelasfuentes 34");
         domicilio.setLocalidad("Sanse");
+
+
 
         userUidCia = 9197;
         Date fecha = new Date(System.currentTimeMillis());
@@ -84,10 +86,15 @@ class DomicilioEmpleadoImplTest {
 
     @Test
     void testUpdate() {
+        DomicilioDTO domicilioDTO = new DomicilioDTO(1, 1, "dirección", "28580",
+                new Date(System.currentTimeMillis()), new Date(System.currentTimeMillis()), 1, 1,
+                1, "A");
 
-        repository.save(domicilio);
+        /*repository.save(domicilio);
         service.update(domActu,userUidCia);
-        assertEquals("Rigoberto House",domActu.getDireccion());
+        assertEquals("Rigoberto House",domActu.getDireccion());*/
+        service.update(domicilioDTO,1);
+        assertEquals(,service.getAll());
     }
 
     /** TEST's DEL METODO newAdress **/
