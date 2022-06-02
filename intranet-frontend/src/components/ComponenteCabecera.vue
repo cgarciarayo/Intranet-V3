@@ -795,33 +795,13 @@ export default {
      * Busca los proyectos con esos managers
      */
     find(){
-      if(this.flagInitalDateBetween){
-        this.searchFunction(this.filterActive,this.unidadesEjecucionSelectedIds,this.searchVariableByCode,this.searchVariableByName,
-        this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
-        this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
-        this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-
-      }
-      else{
         this.searchFunction()
-      }
     },
     /**
      * Exporta a excel
      */
     exportExcel(){
-      if(this.flagInitalDateBetween){
-        this.exportFunction(this.filterActive,this.unidadesEjecucionSelectedIds,this.searchVariableByCode,this.searchVariableByName,
-            this.proyectosPadreSelectedFilter,this.filterStartDateDesde,this.filterStartDateHasta,this.filterEndDateDesde,this.filterEndDateHasta,
-            this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,this.clientesSelectedFilter,this.rtsSelectedIds,
-            this.rcsSelectedIds,this.filterEquipoTrabajo,this.filterOferta,this.filterPedido)
-
-      }
-      else{
-
         this.exportFunction()
-      }
-
     },
   /**
    *
