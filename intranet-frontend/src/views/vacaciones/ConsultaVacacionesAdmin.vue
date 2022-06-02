@@ -18,7 +18,7 @@
                   :exportFunction="confirmExport"
                   />
 
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
+    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
       <v-card-subtitle >
         <!-- Leyendas de tipos de estado de solicitudes -->
         <v-row>
