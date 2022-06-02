@@ -121,7 +121,7 @@
               <v-text-field
                   outlined
                   class="text-field-class"
-                  :value="proyectosIdsYNombres"
+                  :value="selectedProjectsIds.join(', ')"
                   :label="$t('lProjects')"
                   type="text" clearable
                   append-icon="mdi-magnify"
