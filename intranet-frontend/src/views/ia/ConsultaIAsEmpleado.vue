@@ -1,6 +1,5 @@
 <template>
   <div>
-
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -10,9 +9,7 @@
                   :flagUE="true"
                   :searchFunction="searchIAs"
                   :exportFunction="exportConsulta" 
-                  >
-
-    </componente-cabecera>
+                  />
 
       <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
         <v-card-subtitle v-if="dateSelected">
@@ -112,7 +109,6 @@
 
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -162,24 +158,10 @@ export default {
         "page-text": "{0}-{1} " + this.$t("lFooterOf") + " {2}",
       },
 
-      // Modal para la carga de datos
-      loading: false,
-
     };
   },
   methods: {
-    getUnidadesEjecucion() {
-      unidadesEjecucionService.getAllUnits()
-        .then((response) => {
-          this.executionUnitList = response.data;
-        })
-        .catch((error) => {
-          gestionarErrores(error,"error", this.$t("lErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
-    },
-
+    
     getIdEmpleado(idCiaEmpleado) {
       if (idCiaEmpleado === -1) {
         this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -187,9 +169,6 @@ export default {
     },
 
     searchIAs() {
-        
-        this.loading = true;
-        this.message = this.$t("lPerformingSearch");
         //establecemos el valor de la variables accediendo al componente hijo
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -208,7 +187,7 @@ export default {
             } else {
               this.dateSelected = true;
             }
-            this.loading = false;
+            
           })
           .catch((error) => {
             console.log(error);
@@ -408,7 +387,6 @@ export default {
   },
   created() {
     this.getIdEmpleado(-1);
-    this.getUnidadesEjecucion();
   },
 };
 </script>
