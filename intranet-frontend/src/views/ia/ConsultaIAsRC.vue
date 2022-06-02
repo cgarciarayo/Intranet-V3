@@ -1,6 +1,9 @@
 <template>
   <div>
-    
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -14,28 +17,28 @@
                   :exportFunction="confirmExport"
                   />
 
-    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
-    <ComponenteTablaResponsivaConsultaIAs :headersFinal="this.headersFinal" :injectedItems="this.empleadosImputaciones"
-    :itemsMapped="this.dataTable" :horasImputadas="this.imputacionHorasProyectos"></ComponenteTablaResponsivaConsultaIAs>
+    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" 
+                                :injected-items="this.empleadosImputaciones" 
+                                :total="this.total"
+                                />
+
+    <ComponenteTablaResponsivaConsultaIAs :headersFinal="this.headersFinal" 
+                                          :injectedItems="this.empleadosImputaciones"
+                                          :itemsMapped="this.dataTable" 
+                                          :horasImputadas="this.imputacionHorasProyectos"
+                                          />
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
-import proyectoSelector from "@/components/ProyectoSelector";
-import LoadSpinner from "@/components/LoadSpinner";
+
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs"
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs"
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
-import {
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-  gestionarAvisos,
-} from "@/mixins/gestionAvisos";
+import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "ConsultaRC",
@@ -44,18 +47,14 @@ export default {
   components: {
     ComponenteCabecera,
     ComponenteTablaConsultaIAs,
-   ComponenteTablaResponsivaConsultaIAs,
+    ComponenteTablaResponsivaConsultaIAs,
+    LoadSpinner,
   },
   data() {
     return {
 
       headers: [
-        {
-          text: 'Código',
-          align: 'left',
-          sortable: false,
-          value: 'idProyecto',
-        },
+        { text: 'Código', align: 'left', sortable: false, value: 'idProyecto'},
         { text: 'Empleado', value: 'empleados' , sortable: false},
         { text: 'Unidad de ejecución', value: 'unidadEjecucion', sortable: false },
         { text: 'Actividad', value: 'actividad', sortable: false },
@@ -67,20 +66,6 @@ export default {
       expanded: [],
       dataImputaciones:[],
       selected: false,
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
@@ -94,7 +79,6 @@ export default {
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
-
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
 
@@ -119,9 +103,9 @@ export default {
         val: validations,
       },
 
-      // Modal para la carga de datos
-      loading: false,
-
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
       dataTable: [],
       sumasTotales: 0,
@@ -132,7 +116,7 @@ export default {
  
     searchIAs() {
       
-        this.loading = true;
+        this.dialogLoadSpinner = true
         this.message = this.$t("lPerformingSearch");
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
@@ -148,12 +132,14 @@ export default {
             this.empleadosImputaciones = response.data
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"));
+              this.dialogLoadSpinner = false
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+
             } else {
               this.dateSelected = true;
               this.horasTotales();
             }
-            this.loading = false;
+            this.dialogLoadSpinner = false
           });
       
     },
@@ -186,24 +172,19 @@ export default {
 
     confirmExport() {
       
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel").toUpperCase(),
-          this.$t("bExport").toUpperCase()
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
+        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel").toUpperCase(), this.$t("bExport").toUpperCase())
+        .then((result) => {
+
+          if (result.isConfirmed)  this.exportConsulta()
+          
         });
       
     },
 
     exportConsulta() {
       
-        this.dialogLoadSpinner = true;
-        this.message = this.$t("lProcessingExcel");
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel")
 
         imputacionesActividadService.exportIAsConsultaRC(
             this.selectedIdsEmployees.toString(),
@@ -217,14 +198,15 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute("download", "IAsConsultaRC" + this.fechaInicio +" "+ this.fechaFin +".xlsx"
-            );
-            document.body.appendChild(link);
-            link.click();
+            link.setAttribute("download", "IAsConsultaRC" + this.fechaInicio +" "+ this.fechaFin +".xlsx")
+            document.body.appendChild(link)
+            link.click()
+            this.dialogLoadSpinner = false;
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores( error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"] ))
-            this.dialogLoadSpinner = false;
+            console.log(error)
           });
       
     },
