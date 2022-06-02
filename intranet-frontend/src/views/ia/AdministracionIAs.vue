@@ -12,7 +12,7 @@
     <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
       <v-row>
         <v-col cols="12" sm="6">
-          <span class="font-weight-bold">{{ $t("limputationWeek") }} : </span>
+          <span class="font-weight-bold">{{ $t("limputationWeek") }}: </span>
             <label>  {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
             " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
             </label>
