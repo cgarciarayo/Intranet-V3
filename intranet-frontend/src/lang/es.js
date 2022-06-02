@@ -973,7 +973,7 @@ const messages = {
           }
       },
       OnlineLearning:{
-        title: 'Formación online',
+        title: 'Formación',
         subtitle: 'Sigue formándote cada año gracias a las Medidas de Conciliación FS',
         TrainingCheck:{
           title: 'Cheque Formación FS',
