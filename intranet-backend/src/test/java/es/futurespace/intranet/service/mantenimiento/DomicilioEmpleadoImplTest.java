@@ -24,7 +24,7 @@ class DomicilioEmpleadoImplTest {
     @InjectMocks
     private DomicilioEmpleadoImpl service;
     private Integer userUidCia;
-    private EmDomiciliosEmpleado domicilio, domicilioNull, updateDomicilio;
+    private EmDomiciliosEmpleado domicilio, domicilioNull;
     private DomicilioDTO domActu;
     private List<EmDomiciliosEmpleado> listaDomicilio;
 
@@ -42,17 +42,14 @@ class DomicilioEmpleadoImplTest {
         domicilio.setDireccion("Av de valdelasfuentes 34");
         domicilio.setLocalidad("Sanse");
 
+
+
         userUidCia = 9197;
         Date fecha = new Date(System.currentTimeMillis());
         domActu = new DomicilioDTO(2,9187,"Rigoberto House","28701",fecha,fecha,79,9,1,"Madrid");
         listaDomicilio = new ArrayList<>();
         listaDomicilio.add(domicilio);
         listaDomicilio.add(domicilio);
-        updateDomicilio = new EmDomiciliosEmpleado(domicilio.getIdCiaEmpleado(),domicilio.getIdPais(),
-                domicilio.getIdProvincia(), domicilio.getLocalidad(), domicilio.getCodigoPostal(),
-                "Nueva Direccion", domicilio.getFechaFin(), domicilio.getFechaFin(),
-                domicilio.getIdTipoDomicilio(), domicilio.getFechaAlta(), domicilio.getIdCiaUsuarioAlta() );
-
 
 
     }
@@ -89,8 +86,15 @@ class DomicilioEmpleadoImplTest {
 
     @Test
     void testUpdate() {
-        when(repository.getOne(domicilio.getIdDomicilio())).thenReturn(domicilio);
-        assertNotEquals(domicilio, repository.getOne(domicilio.getIdDomicilio()));
+        DomicilioDTO domicilioDTO = new DomicilioDTO(1, 1, "dirección", "28580",
+                new Date(System.currentTimeMillis()), new Date(System.currentTimeMillis()), 1, 1,
+                1, "A");
+
+        /*repository.save(domicilio);
+        service.update(domActu,userUidCia);
+        assertEquals("Rigoberto House",domActu.getDireccion());*/
+        service.update(domicilioDTO,1);
+        assertEquals(,service.getAll());
     }
 
     /** TEST's DEL METODO newAdress **/
@@ -109,6 +113,7 @@ class DomicilioEmpleadoImplTest {
         assertEquals(listaDomicilio,service.getAllAdress(domicilio.getIdCiaEmpleado()));
 
     }
+
 
     /** TEST's DEL METODO getAll **/
     @Test
