@@ -46,8 +46,8 @@
           <span>{{$t('menu.tooltips.notifications')}}</span>
         </v-tooltip>
         -->
+        <!--Botón de correos que tendrá funcionalidad más adelante - NO QUITAR
         <v-tooltip bottom>
-
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="messages_btn" icon v-bind="attrs" v-on="on" @click="goTo('https://mail.google.com/mail/u/0/?hl=es')">
               <v-badge bordered color="green" dot
@@ -57,7 +57,7 @@
             </v-btn>
           </template>
           <span>{{$t('menu.tooltips.messages')}}</span>
-        </v-tooltip>
+        </v-tooltip>-->
         <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="285px">
           <template v-slot:activator="{ on:menu, attrs }">
             <v-tooltip bottom>
