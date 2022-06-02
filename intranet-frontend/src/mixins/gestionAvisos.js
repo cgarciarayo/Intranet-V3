@@ -6,17 +6,6 @@ export const gestionarAvisos = (icono,titulo,texto) => {
     icon: icono,
     title: titulo,
     text: texto,
-    customClass: {
-      confirmButton: "swal-button-ok",
-    },
-  })
-};
-
-export const gestionarAvisosSinBoton = (icono,titulo,texto) => {
-  swal.fire({
-    icon: icono,
-    title: titulo,
-    text: texto,
     showConfirmButton:false
   })
 };

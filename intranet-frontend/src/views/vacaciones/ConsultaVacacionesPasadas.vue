@@ -138,7 +138,7 @@ export default {
       this.managerSelectedIds =  this.$refs.componenteCabecera.managerSelectedIds
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }

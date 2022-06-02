@@ -129,8 +129,8 @@ export default {
         "question",
         this.$t("tDeactivateItem"),
         this.$t("lDeactivateItem"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bDeactivate").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bDeactivate")
       ).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm();

@@ -139,7 +139,7 @@ export default {
       this.editedItem = Object.assign({}, item)
 
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -169,7 +169,7 @@ export default {
       if (this.profitUpdate===true && this.editedItem.conRentabilidad===false){
         this.profitUpdate=false
         mostrarSolicitudConfirmarOperacion('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
-            this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bAccept')).then((result) => {
           if (result.isConfirmed) {
             if (this.validate()) {
 

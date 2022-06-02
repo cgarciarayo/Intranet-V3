@@ -480,8 +480,8 @@ export default {
         "question",
         this.$t("tDeleteImputation"),
         this.$t("lDeleteImputation"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bAccept").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bAccept")
       ).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
@@ -566,8 +566,8 @@ export default {
         "warning",
         this.$t("tSendIA"),
         this.$t("lSendIA"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bSend").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bSend")
       ).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList();

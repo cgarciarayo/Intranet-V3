@@ -552,7 +552,7 @@ export default {
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     confirmarAceptacion(){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
+          this.$t('bCancel'),this.$t('bAccept'),
           'swal-button-cancel','swal-button-accept-primary').then((result) => {
         if (result.isConfirmed) {
           this.aceptarSolicitud()
@@ -577,7 +577,7 @@ export default {
     confirmarRechazo(){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           this.rechazarSolicitud(result.value)
         }

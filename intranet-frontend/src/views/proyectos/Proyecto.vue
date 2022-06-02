@@ -1746,7 +1746,7 @@ export default {
 
 
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+              this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
 
             if (result.isConfirmed) {
               ofertasService.deleteOffers(this.offers[i].idOferta).then(() =>{
@@ -1819,7 +1819,7 @@ export default {
           let idToDelete = item.id
 
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+              this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
             if (result.isConfirmed) {
               pedidosService.deleteOrder(idToDelete).then(() =>{
                 gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))

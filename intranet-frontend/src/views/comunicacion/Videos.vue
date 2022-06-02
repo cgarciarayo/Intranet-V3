@@ -173,7 +173,7 @@ export default {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteVideo(item)
         }

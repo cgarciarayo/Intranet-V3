@@ -552,7 +552,7 @@ export default {
     },
     cancelVacationRequestDialog (item) {
       mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bAccept')).then((result) => {
         if (result.isConfirmed) {
           this.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, this.idCiaEmpleado)
         } else if (result.isDismissed) {

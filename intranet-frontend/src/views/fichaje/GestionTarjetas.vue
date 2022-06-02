@@ -863,7 +863,7 @@ export default {
       this.editedIndex = this.GuestCards.indexOf(item)
       this.editedTarInv = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteExternalUserCardConfirm()
         } else if (result.isDismissed) {
@@ -894,7 +894,7 @@ export default {
       this.editedIndex = this.Cards.indexOf(item)
       this.editedTarEmp = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteEmployeeCardConfirm()
         } else if (result.isDismissed) {

@@ -559,7 +559,7 @@ export default{
     rejectIA(ia, estado, fechaInicio, fechaFin){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
           this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           this.validateIA(ia, estado, result.value)
           this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)

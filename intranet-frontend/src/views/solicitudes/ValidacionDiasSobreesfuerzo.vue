@@ -188,7 +188,7 @@ export default {
 
     confirmarValidacion(solicitud, idEstado){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'),
-        this.$t('bCancel').toUpperCase(),this.$t('bValidate').toUpperCase(),
+        this.$t('bCancel'),this.$t('bValidate'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
           if (result.isConfirmed) {
             this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, null)
@@ -199,7 +199,7 @@ export default {
     confirmarRechazo(solicitud, idEstado) {
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, result.value)
         }

@@ -471,7 +471,7 @@ export default {
     confirmExport(){
       if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }

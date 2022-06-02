@@ -179,7 +179,7 @@ export default {
       this.editedIndex = this.documents.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteDocument(item)
         }

@@ -205,7 +205,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) =>
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) =>
       {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
