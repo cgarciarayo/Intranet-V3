@@ -286,7 +286,10 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span style="color: #026FC1">
+            <span v-if="!isDark" style="color: #026FC1">
+               {{item.proyecto.idProyecto}}
+            </span>
+            <span v-else style="color: white">
                {{item.proyecto.idProyecto}}
             </span>
         </template>
