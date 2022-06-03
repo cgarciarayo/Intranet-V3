@@ -1,11 +1,11 @@
 <template>
   <div>
     <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select v-model="rowsToDelete"
-    :class="{headerTablaDark: isDark, headerTablaLight: !isDark}">
+    :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @click="deleteRows">
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()" @blur="setProjectTextField(item)"
-                      solo  flat background-color="transparent" value="0"
-                      class="text-field-class" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
+                      solo  flat background-color="transparent" value="0" readonly
+                      class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
         </v-text-field>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
@@ -29,21 +29,14 @@
         <v-data-table :headers="subheaders" :items="elements" hide-default-footer hide-default-header>
           <template v-slot:[`item.L`]="{ item }">
             <v-subheader>Lunes</v-subheader>
-            <v-text-field @input="sumaFila(item)" @focus="$event.target.select()" class="mx-5 pa-0 inputHours"
-                @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" suffix="h"
-                v-model="item.L" :class="item.lClass" min="0" dense solo flat background-color="transparent">
+            <v-text-field  suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent" class="inputHours"
+                           @input="sumaFila(item)" @blur="valueOr0(item)">
             </v-text-field>
           </template>
           <template v-slot:[`item.M`]="{ item }">
             <v-subheader>Martes</v-subheader>
-            <v-text-field
-                @input="sumaFila(item)"
-                @focus="$event.target.select()"
-                @keypress="onlyForCurrency($event, item.M)"
-                @blur="valueOr0(item)"
-                v-model="item.M" suffix="h"
-                :class="item.mClass"
-                min="0"  class="mx-5 inputHours"
+            <v-text-field @input="sumaFila(item)" @blur="valueOr0(item)"
+                v-model="item.M" suffix="h" :class="item.mClass" min="0"  class="mx-5 inputHours"
                 dense solo flat background-color="transparent">
             </v-text-field>
           </template>
@@ -59,7 +52,7 @@
                 min="0" class="mx-5 inputHours"
                 dense solo flat background-color="transparent"
                 value="0"
-                
+
             >
             </v-text-field>
           </template>
@@ -74,7 +67,7 @@
                 :class="item.jClass"
                 min="0" class="mx-5 inputHours"
                 dense solo flat background-color="transparent"
-                value="0" 
+                value="0"
                 align="center"
             >
             </v-text-field>
@@ -120,7 +113,7 @@
                 @blur="valueOr0(item)"
                 v-model="item.D" suffix="h"
                 :class="item.dClass" class="mx-5 inputHours"
-                min="0" dense solo flat background-color="transparent" 
+                min="0" dense solo flat background-color="transparent"
                 value="0">
             </v-text-field>
           </template>
@@ -136,53 +129,6 @@
           <span> {{header.text}} </span><span>({{periodo[0].split('-').reverse().join('.')}}/{{periodo[6].split('-').reverse().join('.')}})</span>
         </v-row>
 
-      </template>
-      <template v-slot:[`body.append`]="{headers, items}">
-        <tr style="text-align: center">
-          <td v-for="(header,i) in headers" :key="i">
-            <div v-if="header.value == 'L'">
-              <v-subheader>Lunes</v-subheader>
-              <p>{{sumaColumnaL(items)}} h </p>
-            </div>
-
-            <div v-if="header.value == 'M'">
-              <v-subheader>Martes</v-subheader>
-              <p>{{sumaColumnaM(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'X'">
-              <v-subheader>Miércoles</v-subheader>
-              <p>{{sumaColumnaX(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'J'">
-              <v-subheader>Jueves</v-subheader>
-              <p>{{sumaColumnaJ(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'V'">
-              <v-subheader>Viernes</v-subheader>
-              <p>{{sumaColumnaV(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'S'">
-              <v-subheader>Sábado</v-subheader>
-              <p>{{sumaColumnaS(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'D'">
-              <v-subheader>Domingo</v-subheader>
-              <p>{{sumaColumnaD(items)}}</p>
-            </div>
-
-            <div v-if="header.value == 'total'">
-              <v-subheader>TOTAL</v-subheader>
-              <p></p>
-              <p v-if="items != 0">{{sumaColumnaT(items)}} h</p>
-              <p v-else>--</p>
-            </div>
-          </td>
-        </tr>
       </template>
     </v-data-table>
     <proyecto-selector
@@ -233,7 +179,7 @@ export default {
         { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
         { text: this.$t('hTotal'), value: 'total', sortable: false, width: '%', align: 'center' },
       ],
-      elements:[],
+      elements:[{ L:0, M:0 ,X:0,J:0,V:0,S:0,D:0, total:0}],
       rowsToDelete:[]
     }
   },
@@ -319,12 +265,22 @@ export default {
     sumaFila(item) {
       item.sumaFila = (parseFloat(item.L.toString().replace(",", ".")) || 0) + (parseFloat(item.M.toString().replace(",", ".")) || 0) + (parseFloat(item.X.toString().replace(",", ".")) || 0) + (parseFloat(item.J.toString().replace(",", ".")) || 0) + (parseFloat(item.V.toString().replace(",", ".")) || 0) + (parseFloat(item.S.toString().replace(",", ".")) || 0) + (parseFloat(item.D.toString().replace(",", ".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
+      console.log('fila' +item + 'union' + this.rows.indexOf(item))
+
+        this.rows[0].L=item.L
+        this.rows[this.rows.indexOf(item)].M=item.M
+        this.rows[this.rows.indexOf(item)].X=item.X
+        this.rows[this.rows.indexOf(item)].J=item.J
+        this.rows[this.rows.indexOf(item)].V=item.V
+        this.rows[this.rows.indexOf(item)].S=item.S
+        this.rows[this.rows.indexOf(item)].D=item.D
+
       this.$forceUpdate();
       return item.sumaFila
     },
     //borra fila
     deleteRows(){
-      this.$emit('deleteRows',this.rowsToDelete)
+      this.$emit('deleteRows',this.rowsToDelete ,this.rows)
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
@@ -475,10 +431,65 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
+    addDefaultDayTime(item, horasDefault, actual) {
+      let horas = []
+      let colores = []
+      let fechas = []
+      if (actual) {fechas = this.fechasActual}
+      else {fechas = this.fechasAnterior}
+      this.calendario.data.forEach(element => {
+        let index = fechas.indexOf(element.fechaCalendario)
+        if (index != -1) {
+          if (element.tipoJornada.nombre == 'Jornada Reducida') {
+            colores[index] = "input-number rounded yellow"
+          }
+          else if (element.tipoJornada.nombre == 'Jornada Intensiva') {
+            colores[index] = "input-number rounded green"
+          }
+          else {
+            colores[index] = "input-number rounded"
+          }
+          if (element.idTipoDia === null) {
+            horas[index] = 0
+          }
+          else if (element.idTipoDia === 1) {
+            colores[index] = "input-number rounded blue"
+            horas[index] = element.tipoJornada.horas
+          }
+          else if (element.idTipoDia === 2) {
+            colores[index] = "input-number rounded red"
+            horas[index] = element.tipoJornada.horas
+          }
+        }
+      })
+      if (!horasDefault) {
+        item.L = Number(horas[0]).toString().replace(".",",")
+        item.M = Number(horas[1]).toString().replace(".",",")
+        item.X = Number(horas[2]).toString().replace(".",",")
+        item.J = Number(horas[3]).toString().replace(".",",")
+        item.V = Number(horas[4]).toString().replace(".",",")
+        item.S = Number(horas[5]).toString().replace(".",",")
+        item.D = Number(horas[6]).toString().replace(".",",")
+      }
+      else {
+        item.L = 0
+        item.M = 0
+        item.X = 0
+        item.J = 0
+        item.V = 0
+        item.S = 0
+        item.D = 0
+      }
+      item.lClass=colores[0] || "input-number rounded"
+      item.mClass=colores[1] || "input-number rounded"
+      item.xClass=colores[2] || "input-number rounded"
+      item.jClass=colores[3] || "input-number rounded"
+      item.vClass=colores[4] || "input-number rounded"
+      item.sClass=colores[5] || "input-number rounded grey"
+      item.dClass=colores[6] || "input-number rounded grey"
+      return item
+    },
   },
-  created() {
-    this.elements.push(this.rows)
-  }
 }
 </script>
 

@@ -137,7 +137,7 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on">
+              <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="saveIA()">
                 <v-icon>mdi-content-save-outline</v-icon>
               </v-btn>
             </template>
@@ -465,6 +465,9 @@ export default {
           this.rowsBeginning.push({ ...this.proyecto0 });
         });
     },
+    setIdProyectoInput(id) {
+      this.idProyectoInput = id
+    },
     setProjectTextField(item) {
       console.log(item.idProyecto)
       if (item.idProyecto.toString() === "0") {
@@ -557,16 +560,18 @@ export default {
       this.calendario.data.forEach(element => {
         let index = fechas.indexOf(element.fechaCalendario)
         if (index != -1) {
-          if (element.tipoJornada.nombre === 'Jornada Reducida') {
+          if (element.tipoJornada.nombre == 'Jornada Reducida') {
             colores[index] = "input-number rounded yellow"
           }
-          else if (element.tipoJornada.nombre === 'Jornada Intensiva') {
+          else if (element.tipoJornada.nombre == 'Jornada Intensiva') {
             colores[index] = "input-number rounded green"
           }
           else {
             colores[index] = "input-number rounded"
           }
-          if (element.idTipoDia === null) {horas[index] = 0}
+          if (element.idTipoDia === null) {
+            horas[index] = 0
+          }
           else if (element.idTipoDia === 1) {
             colores[index] = "input-number rounded blue"
             horas[index] = element.tipoJornada.horas
@@ -711,7 +716,7 @@ export default {
       }
     },
   },
-  created() {
+  mounted() {
     Date.prototype.GetDaysOfWeek = function(actual) {
       let fechas = []
       if (actual) {
@@ -732,114 +737,106 @@ export default {
         fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
         fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
       }
-      return fechas
-    }
-    let fecha = new Date()
-    this.fechas = fecha.GetDaysOfWeek(true)
-    this.fechasActual = fecha.GetDaysOfWeek(true)
-    this.fechasAnterior = fecha.GetDaysOfWeek(false)
-    this.estadoIA = "Pendiente"
-    this.user = JSON.parse(this.$store.getters.user)
+      return fechas;
+    };
+    let fecha = new Date();
+    this.fechas = fecha.GetDaysOfWeek(true);
+    this.fechasActual = fecha.GetDaysOfWeek(true);
+    this.fechasAnterior = fecha.GetDaysOfWeek(false);
+    this.estadoIA = "Pendiente";
+    this.user = JSON.parse(this.$store.getters.user);
     proyectoService.retrieveProjectInfo(0)
         .then((result) => {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
+          tipoActividadService.retrieveActivities(true)
+              .then((resultActivities) => {
+                this.proyecto0.activities = resultActivities.data
+                calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, fecha.getFullYear())
+                    .then((resultCalendario) => {
+                      this.calendario = resultCalendario
+                      this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
+                      imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+                          .then((resultIA) => {
+                            if (resultIA.data.length === 0) {
+                              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+                            } else {
+                              this.estadoIA = resultIA.data.estadoImputacion.nombre;
+                              resultIA.data.imputacionesProyectos.forEach((ia) => {
+                                let proyecto = {...ia.proyecto}
+                                proyecto.actividad = ia.actividad
+                                if (proyecto.idProyecto === 0) {
+                                  proyecto.activities = resultActivities.data
+                                } else {
+                                  proyecto.activities = [resultActivities.data[2]]
+                                }
+                                proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                                proyecto = this.addDefaultDayTime(proyecto, true, true);
+                                proyecto.L = ia.horas[6]
+                                proyecto.M = ia.horas[5]
+                                proyecto.X = ia.horas[4]
+                                proyecto.J = ia.horas[3]
+                                proyecto.V = ia.horas[2]
+                                proyecto.S = ia.horas[1]
+                                proyecto.D = ia.horas[0]
+                                proyecto.sumaFila = this.sumaFila(proyecto)
+                                proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                                this.rows.push({...proyecto})
+                                this.rowsBeginning.push({ ...proyecto });
+                                if (this.rows.length >= 2) {
+                                  this.deleteEnabled = true
+                                }
+                                this.$forceUpdate()
+                              })
+                            }
+                            imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
+                                .then((resultRechazada) => {
+                                  if (resultRechazada.data.length === 0) {
+                                    this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+                                  } else {
+                                    this.estadoIA = resultRechazada.data.estadoImputacion.nombre;
+                                    resultRechazada.data.imputacionesProyectos.forEach((ia) => {
+                                          let proyecto = {...ia.proyecto}
+                                          proyecto.actividad = ia.actividad
+                                          if (proyecto.idProyecto === 0) {
+                                            proyecto.activities = resultActivities.data
+                                          } else {
+                                            proyecto.activities = [resultActivities.data[2]]
+                                          }
+                                          proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                                          proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                                          proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
+                                          proyecto.L = ia.horas[6]
+                                          proyecto.M = ia.horas[5]
+                                          proyecto.X = ia.horas[4]
+                                          proyecto.J = ia.horas[3]
+                                          proyecto.V = ia.horas[2]
+                                          proyecto.S = ia.horas[1]
+                                          proyecto.D = ia.horas[0]
+                                          proyecto.sumaFila = this.sumaFila(proyecto);
+                                          this.rowsRechazada.push({...proyecto});
+                                      this.rowsRechazadaBeginning.push({
+                                        ...this.proyecto0,
+                                      });
+                                          if (this.rowsRechazada.length >= 2) {
+                                            this.deleteEnabledRechazada = true
+                                          }
+                                          this.iaRechazada = true
+                                          this.$forceUpdate()
+                                        }
+                                    )
+                                  }
+                                })
+                          })
+                          .catch((error) => {
+                            console.log(error);
+                            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+                            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+                          })
+                    })
+              })
         })
-        .catch((error) => {
-          console.log(error);
-          this.rows.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, true))
-          this.rowsRechazada.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false))
-        })
-        tipoActividadService.retrieveActivities(true)
-            .then((resultActivities) => {
-              this.proyecto0.activities = resultActivities.data
-            })
-        calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, fecha.getFullYear())
-                .then((resultCalendario) => {
-                  this.calendario = resultCalendario
-                  this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
-                })
-        imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
-          .then((resultIA) => {
-            if (resultIA.data.length === 0) {
-              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-            } else {
-              this.estadoIA = resultIA.data.estadoImputacion.nombre
-              if(resultRechazada.data.imputacionesProyectos.length !== 0 ){
-                resultIA.data.imputacionesProyectos.forEach((ia) => {
-                  let proyecto = {...ia.proyecto}
-                  proyecto.actividad = ia.actividad
-                  if (proyecto.idProyecto === 0) {
-                    proyecto.activities = resultActivities.data
-                  } else {
-                    proyecto.activities = [resultActivities.data[2]]
-                  }
-                  proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-                  proyecto = this.addDefaultDayTime(proyecto, true, true);
-                  proyecto.L = ia.horas[6]
-                  proyecto.M = ia.horas[5]
-                  proyecto.X = ia.horas[4]
-                  proyecto.J = ia.horas[3]
-                  proyecto.V = ia.horas[2]
-                  proyecto.S = ia.horas[1]
-                  proyecto.D = ia.horas[0]
-                  proyecto.sumaFila = this.sumaFila(proyecto)
-                  proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                  this.rows.push({...proyecto})
-                  if (this.rows.length >= 2) {
-                    this.deleteEnabled = true
-                  }
-                  this.$forceUpdate()
-                })
-              }else{
-                this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-              }
-            }
-          })
-            .catch((error) => {
-              console.log(error);
-              this.rows.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false))
-            })
-          imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
-            .then((resultRechazada) => {
-              if (resultRechazada.data.length === 0) {
-                this.rowsRechazada.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, true))
-              } else {
-                this.estadoIA = resultRechazada.data.estadoImputacion.nombre;
-                resultRechazada.data.imputacionesProyectos.forEach((ia) => {
-                    let proyecto = { ...ia.proyecto }
-                    proyecto.actividad = ia.actividad
-                    if (proyecto.idProyecto === 0) {
-                      proyecto.activities = resultActivities.data
-                    } else {
-                      proyecto.activities = [resultActivities.data[2]]
-                    }
-                    proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-                    proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                    proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
-                    proyecto.L = ia.horas[6]
-                    proyecto.M = ia.horas[5]
-                    proyecto.X = ia.horas[4]
-                    proyecto.J = ia.horas[3]
-                    proyecto.V = ia.horas[2]
-                    proyecto.S = ia.horas[1]
-                    proyecto.D = ia.horas[0]
-                    proyecto.sumaFila = this.sumaFila(proyecto);
-                    this.rowsRechazada.push({ ...proyecto });
-                    if (this.rowsRechazada.length >= 2) {
-                      this.deleteEnabledRechazada = true
-                    }
-                    this.iaRechazada = true
-                    this.$forceUpdate()
-                  }
-                )
-              }
-            })
-            .catch((error) => {
-              console.log(error);
-              this.rowsRechazada.push(this.addDefaultDayTime({ ...this.proyecto0 }, true, false))
-            })
   }
 }
 </script>
