@@ -21,10 +21,10 @@
             </v-col>
           </v-row>
       </v-card>
-        <v-row>
-          <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
-            <h2 v-show="showIAs">{{ $t('lRejectedIAs') }}</h2>
-          </div>
+        <v-row class="ma-5 pb-2"
+               v-if="mostrarIAsRechazadas"
+               >
+          <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
         <v-card
             v-show="mostrarIAsRechazadas"
@@ -33,13 +33,13 @@
         >
           <v-row class="d-flex flex-row justify-space-between">
 
-          <h3 class="mt-2"> {{ createStringProject(item,i) }} </h3>
+          <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
 
             <div>
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
@@ -53,7 +53,7 @@
               <v-tooltip top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click= "loadIAsCard(i)"
@@ -101,11 +101,10 @@
           </v-card>
         </v-card>
 
-        <v-row>
-          <div class="mb-5 mt-4 ml-4"
-               v-if="mostrarIAs">
-            <h2 v-show="showIAs">{{ $t('lValidatorProject') }}</h2>
-          </div>
+        <v-row class="ma-5 pb-2"
+               v-if="mostrarIAs"
+                >
+          <div><h2>{{ $t('lValidatorProject') }}</h2></div>
         </v-row>
 
         <v-card
@@ -151,10 +150,12 @@
           </v-row>
 
           <v-card
+              class="mb-5"
               v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-
+            <v-row>
             <h4 class="ma-5"> {{ createStringEmployee(obj,e) }} </h4>
+            </v-row>
 
             <v-data-table
                 class="pa-4 mb-7"
@@ -436,6 +437,7 @@ export default{
 
           this.mostrarIAs = Object.values(this.iasItems).length !== 0;
           this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+          
 
           this.showLoading = false
           if (Object.values(this.iasItems).length === 0 && Object.values(this.iasRechazadasItems).length === 0) {
