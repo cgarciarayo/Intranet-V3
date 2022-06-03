@@ -162,6 +162,15 @@
             </v-tooltip>
             <v-tooltip bottom>
               <template v-slot:activator="{ on, attrs }">
+                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-if="currentWeekButton"
+                       @click="pastWeekIA(true)">
+                  <v-icon>mdi-subdirectory-arrow-left</v-icon>
+                </v-btn>
+              </template>
+              <span>{{this.$t('bCurrentWeek')}}</span>
+            </v-tooltip>
+            <v-tooltip bottom>
+              <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
@@ -395,7 +404,6 @@ export default {
     },
     pastWeekIA(actual) {
       this.rows = []
-      console.log(actual)
       if (actual) {
         var fechaInicio = this.fechas[0]
         var fechaFin = this.fechas[6]
