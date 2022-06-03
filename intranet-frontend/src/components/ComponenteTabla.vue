@@ -71,8 +71,8 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
@@ -291,18 +291,17 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5 ">
-      <v-row class="d-flex flex-row justify-space-between">
-          <v-row class="ml-3">
-            <v-subheader class="pr-0">Filas por página</v-subheader>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
-          </v-row>
-          <v-pagination v-model="page" :length="pageCount"></v-pagination>
-          <v-row class="mr-0 d-flex flex-row justify-end">
-            <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-            <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
-          </v-row>
+    <v-card color="background1" elevation="0" class="px-5">
+      <v-row class="d-flex flex-row justify-space-between mt-3">
+        <v-row class="ml-3">
+          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+        </v-row>
+        <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+        <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
+          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-row>
       </v-row>
     </v-card>
   </div>
@@ -445,6 +444,16 @@ export default {
                 this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
             );
           });
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
     },
   },
   computed:{

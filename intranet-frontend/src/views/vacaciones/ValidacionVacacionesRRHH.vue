@@ -6,7 +6,7 @@
                           :flag-search="true">
     </componente-cabecera>    
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 ma-3">
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 ma-3" tile>
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
@@ -15,25 +15,25 @@
           <v-tab>{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
-          <v-tab-item>
+          <v-tab-item class="mb-3">
             <componente-tabla-expandible :elements="validacionRRHH" :call-accept="confirmarValidate"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
             </componente-tabla-expandible>
 
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
           <!-------  Tabla de pendientes de validar ------------>
             <componente-tabla-expandible :elements="validacionPLandManager" :call-accept="confirmarValidate"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
             </componente-tabla-expandible>
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
             <!------ Tabla de vacaciones validadas --------->
             <componente-tabla-expandible :elements="validadas"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
             </componente-tabla-expandible>
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
 
             <!-----   Tabla de vacaciones disfrutadas   --------->
             <componente-tabla-expandible :elements="disfrutadas"
