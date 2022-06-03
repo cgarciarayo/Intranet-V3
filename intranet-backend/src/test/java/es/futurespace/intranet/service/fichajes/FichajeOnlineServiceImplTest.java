@@ -4,13 +4,18 @@ import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.ValidationService;
 import org.junit.Assert;
+import junit.framework.TestCase;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 
@@ -27,6 +32,9 @@ import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.Constants.*;
+import static junit.framework.TestCase.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -45,19 +53,62 @@ public class FichajeOnlineServiceImplTest {
     private static final Date FECHA_BEFORE_CURRENT = new java.util.Date(System.currentTimeMillis() - 2629746000L); // Current date minus one month
     private static final String USER_LOGGED = "TEST_USER";
 
-    @InjectMocks
-    private FichajeOnlineServiceImpl fichajeOnlineService;
-
     @Mock
     private AcFichajesRepository acFichajesRepository;
 
+    @InjectMocks
+    private FichajeOnlineServiceImpl fichajeOnlineService;
+
+    @InjectMocks
+    private ValidationService serviceVal;
+
+    private List<Integer> idList;
+
+    private EmEmpleados empleados;
+
+    private AcFichajes lastFichaje;
+
+    private AcTipoProcedencia tipoProcedencia;
+
+    private AcTipoFichaje tipoFichaje;
+
+    private final Integer idProcedencia = 1;
+    private Date l;
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
         ReflectionTestUtils.setField(fichajeOnlineService,
                 "acFichajesRepository",
                 acFichajesRepository);
+        l = new java.sql.Date(System.currentTimeMillis());
+        empleados = new EmEmpleados(9990, "Calimero", "Sanchez", "Robles", "ffe@gmail.com");
+        tipoProcedencia = new AcTipoProcedencia(1);
+        tipoFichaje = new AcTipoFichaje(1);
+        lastFichaje = new AcFichajes(1, 9990, "Tarjeta1", l, tipoProcedencia,tipoFichaje);
+        idList = new ArrayList<>();
+        idList.add(1);
+        idList.add(2);
+        idList.add(1);
     }
+
+    @Test
+    public void testGetLastConnexionLastFichajeNotNull(){
+
+        when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleados.getIdCiaEmpleado(), idProcedencia)).thenReturn(lastFichaje);
+        Assertions.assertEquals(l, lastFichaje.getHoraFichaje());
+        Assertions.assertNotNull(fichajeOnlineService.getLastConnexion(empleados,idProcedencia));
+    }
+
+    @Test
+    public void testGetLastConnexionLastFichajeNull(){
+
+        when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleados.getIdCiaEmpleado(), idProcedencia)).thenReturn(null);
+        Assertions.assertEquals(l, lastFichaje.getHoraFichaje());
+        Assertions.assertNull(fichajeOnlineService.getLastConnexion(empleados,idProcedencia));
+    }
+
+
+
 
     @Test
     public void givenAlreadyConnectedEmployeeWhenConnectionThrowException(){
