@@ -1,0 +1,68 @@
+/* ESTILOS ASOCIADOS A TABLAS */
+
+  // Celdas truncadas
+
+  .truncate-config {
+    max-width: 270px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+// Corrección del cebreado y hover en filas alternas
+
+.v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(odd) {
+    background-color: transparent !important;
+  }
+  
+  .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+  
+  .theme--dark.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+  
+// Controles de paginación
+  
+  .v-application .custom-pagination nav>ul>li {
+    button {
+      box-shadow: none;
+      font-size: 13px !important;
+    }
+    i {
+      font-size: 17px !important;
+    }
+  }
+  
+  .theme--light .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0; 
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $accent !important;
+    }
+  
+  }
+  
+  .theme--dark .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0; 
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $accent !important;
+    }
+  }

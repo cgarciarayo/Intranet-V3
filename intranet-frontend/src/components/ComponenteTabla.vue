@@ -64,7 +64,7 @@
           </v-btn>
         </v-col>
       </v-row>-->
-      <v-row class="d-flex flex-row justify-space-between">
+      <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">Filas por página</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
@@ -248,21 +248,21 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-          <v-tooltip bottom>
+          <v-tooltip bottom content-class="custom-tooltip">
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
           </v-tooltip> 
-          <v-tooltip bottom>
+          <v-tooltip bottom content-class="custom-tooltip">
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
-          <v-tooltip bottom>
+          <v-tooltip bottom content-class="custom-tooltip">
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
@@ -291,13 +291,15 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5 ">
+    <v-card color="background1" elevation="0" class="px-5 mt-10">
       <v-row class="d-flex flex-row justify-space-between">
           <v-row class="ml-3">
             <v-subheader class="pr-0">Filas por página</v-subheader>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
-          <v-pagination v-model="page" :length="pageCount"></v-pagination>
+          <div class="custom-pagination">
+            <v-pagination v-model="page" :length="pageCount"></v-pagination>
+          </div>  
           <v-row class="mr-0 d-flex flex-row justify-end">
             <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
             <p class="mb-0 mt-3 pr-0">Ir a la página</p>

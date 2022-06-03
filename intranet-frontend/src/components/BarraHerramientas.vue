@@ -60,7 +60,7 @@
         </v-tooltip>-->
         <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="285px">
           <template v-slot:activator="{ on:menu, attrs }">
-            <v-tooltip bottom>
+            <v-tooltip bottom content-class="custom-tooltip">
               <template v-slot:activator="{ on:tooltip }">
                 <v-btn class="signing_btn" @click="openSigning" icon v-bind="attrs" v-on="{...tooltip,...menu}">
                   <v-icon>mdi-history</v-icon>
@@ -92,7 +92,7 @@
             <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
           </v-menu>
         </v-div>
-        <v-tooltip bottom class="text-no-wrap">
+        <v-tooltip bottom class="text-no-wrap" content-class="custom-tooltip">
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="logOut" icon @click="logout()" v-bind="attrs" v-on="on">
               <v-icon>mdi-logout-variant</v-icon>

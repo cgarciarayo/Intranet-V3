@@ -1074,20 +1074,6 @@ status*/
   }
 
 
-  // CELDAS TRUNCADAS & TOOLTIPS
-
-  .truncate-config {
-    max-width: 270px;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
-
-  .table-tooltip {
-    padding: 2px 6px;
-    margin: -10px 0 0 0;  
-    opacity: 1 !important;
-  }
-
 // Estilos sweet alert
 
 .swal2-styled {
@@ -1122,3 +1108,12 @@ status*/
   line-height: 0px;
 }
 
+
+
+
+
+
+
+    //// PARTIALS
+    @import 'tables';
+    @import 'tooltips';
