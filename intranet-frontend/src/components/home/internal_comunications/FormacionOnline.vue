@@ -68,7 +68,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.OnlineCourses.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end mb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}">
+                <v-btn disabled :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}">
                   {{ $t("home.OnlineLearning.OnlineCourses.btn") }}
                 </v-btn>
               </v-row>

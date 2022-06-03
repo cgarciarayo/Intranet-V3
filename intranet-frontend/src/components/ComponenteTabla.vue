@@ -71,8 +71,8 @@
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
@@ -86,7 +86,47 @@
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
           </template>
         </template>
-
+        <!-- COMUNICACION -->
+        <template v-slot:[`item.nombre`]="{ item }">
+          <tooltip-tabla
+            v-if = "item.primerApellido === undefined"
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <!-- TODO -->
+<!--  AHORA         <tooltip-tabla
+            v-else-if = "item.descripcion !== null"
+            :tooltipText= "item.descripcion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla
+            v-else-if = "item.descripcion === null"
+            :tooltipText= "$t('lNoVideoDescription')"
+            textMaxLength= 25
+          ></tooltip-tabla> -->
+          <!-- TODO -->
+          <tooltip-tabla
+            v-else
+            :tooltipText= "item.nombre + item.primerApellido + item.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+<!--  ANTES       <template v-slot:[`item.nombre`]="{ item }">
+          <v-tooltip max-width="50%" top>
+            <template v-slot:activator="{ on, attrs }">
+              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
+            </template>
+            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
+            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
+          </v-tooltip>
+        </template> -->
+        <!-- TODO ¿Tooltips para enlaces videos? -->
+        <template v-slot:[`item.url`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.url"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
         <template v-slot:[`item.idCiaPM`]="{ item }">
           <template v-if="item.empleadoPM">
             {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
@@ -187,15 +227,6 @@
         <template v-slot:[`item.fechaGarantia`]="{ item }">
           <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
         </template>
-        <template v-slot:[`item.nombre`]="{ item }">
-          <v-tooltip max-width="50%" top>
-            <template v-slot:activator="{ on, attrs }">
-              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
-            </template>
-            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
-            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
-          </v-tooltip>
-        </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
         </template>
@@ -217,6 +248,19 @@
           <v-chip class="ma-2" :color="colorStates(item)">
             {{item.nombreEstado}}
           </v-chip>
+        </template>
+        <!-- PROYECTOS -->
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
         <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
           <tooltip-tabla
@@ -242,25 +286,28 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span style="color: #026FC1">
+            <span v-if="!isDark" style="color: #026FC1">
+               {{item.proyecto.idProyecto}}
+            </span>
+            <span v-else style="color: white">
                {{item.proyecto.idProyecto}}
             </span>
         </template>
-        <!--  Icono de oferta       -->
+        <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-          <v-tooltip bottom content-class="custom-tooltip">
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
-          </v-tooltip> 
-          <v-tooltip bottom content-class="custom-tooltip">
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
-          <v-tooltip bottom content-class="custom-tooltip">
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>
@@ -292,19 +339,18 @@
       </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5 mt-10">
-      <v-row class="d-flex flex-row justify-space-between">
-          <v-row class="ml-3">
-            <v-subheader class="pr-0">Filas por página</v-subheader>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
-          </v-row>
-          <div class="custom-pagination">
-            <v-pagination v-model="page" :length="pageCount"></v-pagination>
-          </div>  
-          <v-row class="mr-0 d-flex flex-row justify-end">
-            <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-            <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
-          </v-row>
+      <v-row class="d-flex flex-row justify-space-between mt-3">
+        <v-row class="ml-3">
+          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+        </v-row>
+        <div class="custom-pagination">
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+        </div>  
+        <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
+          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-row>
       </v-row>
     </v-card>
   </div>
@@ -447,6 +493,16 @@ export default {
                 this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
             );
           });
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
     },
   },
   computed:{

@@ -28,7 +28,7 @@
                             :search="managerSearch" item-key="idCiaEmpleado" @toggle-select-all="toggleSelectAllItemsInManagerTable">
 
                 <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.idCiaEmpleado}}
@@ -39,7 +39,7 @@
                 </template>
 
                 <template v-slot:[`item.nombre`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.nombre}}
@@ -50,7 +50,7 @@
                 </template>
 
                 <template v-slot:[`item.primerApellido`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.primerApellido}}
@@ -61,7 +61,7 @@
                 </template>
 
                 <template v-slot:[`item.segundoApellido`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.segundoApellido}}
@@ -72,7 +72,7 @@
                 </template>
 
                 <template v-slot:[`item.countEmpleado`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.countEmpleado}}
@@ -83,7 +83,7 @@
                 </template>
 
                 <template v-slot:[`item.fechaBajaCia`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{getDateInCorrectFormat(item.fechaBajaCia)}}

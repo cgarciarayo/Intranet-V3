@@ -155,7 +155,7 @@
               :disabled="!fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
 
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
                   class=" ma-3"

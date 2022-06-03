@@ -22,7 +22,7 @@ import static es.futurespace.intranet.utils.Constants.*;
 import java.net.URI;
 import java.util.List;
 
-@Controller
+@RestController
 @RequestMapping("/api")
 public class ComunicacionController {
 
@@ -193,6 +193,23 @@ public class ComunicacionController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/communication/documents/getUrl")
+    public ResponseEntity <String> getUrl(@RequestParam Integer idOficina, @RequestParam String nombre) throws IntranetException{
+        String url;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            url = comunicacionService.getUrlByNameAndIdOficina(idOficina,nombre);
+            return new ResponseEntity<>(url, HttpStatus.OK);
+
+        } catch (Exception e) {
+            return new ResponseEntity <> (HttpStatus.BAD_REQUEST);
         }
     }
 

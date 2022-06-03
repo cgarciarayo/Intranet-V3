@@ -308,7 +308,7 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-3" v-model="newTarEmp.accesoCPD"
@@ -319,7 +319,7 @@
                   </template>
                   <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
                 </v-tooltip>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="newTarEmp.accesoAlmacen"
@@ -451,7 +451,7 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox
@@ -467,7 +467,7 @@
                   </template>
                   <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
                 </v-tooltip>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="editedTarEmp.accesoAlmacen"

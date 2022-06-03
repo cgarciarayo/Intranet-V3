@@ -220,7 +220,7 @@
         </template>
 
         <template v-slot:[`item.actions`]="{ item }">
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
                 color="primary"
@@ -232,7 +232,7 @@
             </template>
             <span>{{ $t("bAddRow") }}</span>
           </v-tooltip>
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
                 color="error"
