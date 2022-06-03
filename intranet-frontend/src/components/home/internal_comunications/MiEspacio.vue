@@ -31,9 +31,9 @@
         </v-menu>
       </v-col>
     </v-row>
-    <v-row no-gutters justify="center" class="px-6 mt-0 pb-5">
+    <v-row no-gutters justify="center" class="px-8 mt-0 pb-5">
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
-          <v-card class="my-0 px-0 mx-6 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject" >
+          <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject" >
             <v-row class="justify-center mt-1">
               <v-div style="position: relative; left: 0; top: 0;">
                 <v-img  :src="require('../../../assets/graph.png')"></v-img>
