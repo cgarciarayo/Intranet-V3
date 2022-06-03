@@ -24,6 +24,14 @@ public class CtOficinas implements Serializable {
         return nombre;
     }
 
+    public void setIdOficina(Integer idOficina) {
+        this.idOficina = idOficina;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
