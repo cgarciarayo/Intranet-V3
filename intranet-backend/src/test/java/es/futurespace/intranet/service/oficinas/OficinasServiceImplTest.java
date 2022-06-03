@@ -35,17 +35,19 @@ class OficinasServiceImplTest {
 
     }
 
+    /** Test para mostrar las oficinas **/
     @Test
     void testGetAllOffices() {
-        //Caso para el if
+        /** Caso para el if **/
         when(repository.findAll()).thenReturn(listaOficinas);
         assertEquals(listaOficinas,service.getAllOffices("cmDocumentos"));
 
-        //Caso para el else-if
+        /** Caso para el else-if **/
         when(repository.getEmployeesOffices()).thenReturn(listaOficinas);
         assertEquals(listaOficinas,service.getAllOffices("empleados"));
     }
 
+    /** Test para mostrar las oficinas por idOficina **/
     @Test
     void testGetOfficeById() {
         repository.save(oficina);
