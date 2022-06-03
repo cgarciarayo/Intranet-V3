@@ -36,7 +36,7 @@ class OficinasServiceImplTest {
     }
 
     @Test
-    void getAllOffices() {
+    void testGetAllOffices() {
         //Caso para el if
         when(repository.findAll()).thenReturn(listaOficinas);
         assertEquals(listaOficinas,service.getAllOffices("cmDocumentos"));
@@ -47,7 +47,7 @@ class OficinasServiceImplTest {
     }
 
     @Test
-    void getOfficeById() {
+    void testGetOfficeById() {
         repository.save(oficina);
         when(repository.getOne(oficina.getIdOficina())).thenReturn(oficina);
         assertEquals(oficina, repository.getOne(oficina.getIdOficina()));
