@@ -4,37 +4,28 @@ import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.ValidationService;
 import org.junit.Assert;
-import junit.framework.TestCase;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
-
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.test.util.ReflectionTestUtils;
-
 import java.util.ArrayList;
 import java.util.Date;
-
 import java.util.List;
-
 import static es.futurespace.intranet.utils.Constants.*;
-import static junit.framework.TestCase.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -74,21 +65,31 @@ public class FichajeOnlineServiceImplTest {
 
     private final Integer idProcedencia = 1;
     private Date l;
+
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
+
         ReflectionTestUtils.setField(fichajeOnlineService,
                 "acFichajesRepository",
                 acFichajesRepository);
         l = new java.sql.Date(System.currentTimeMillis());
+
         empleados = new EmEmpleados(9990, "Calimero", "Sanchez", "Robles", "ffe@gmail.com");
+
         tipoProcedencia = new AcTipoProcedencia(1);
+
         tipoFichaje = new AcTipoFichaje(1);
+
+        Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
+
         lastFichaje = new AcFichajes(1, 9990, "Tarjeta1", l, tipoProcedencia,tipoFichaje);
+
         idList = new ArrayList<>();
         idList.add(1);
         idList.add(2);
         idList.add(1);
+
     }
 
     @Test
@@ -104,7 +105,7 @@ public class FichajeOnlineServiceImplTest {
 
         when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleados.getIdCiaEmpleado(), idProcedencia)).thenReturn(null);
         Assertions.assertEquals(l, lastFichaje.getHoraFichaje());
-        Assertions.assertNull(fichajeOnlineService.getLastConnexion(empleados,idProcedencia));
+        assertNull(fichajeOnlineService.getLastConnexion(empleados,idProcedencia));
     }
 
 
@@ -254,7 +255,7 @@ public class FichajeOnlineServiceImplTest {
     }
 
     @Test
-    public void givenValidSearchThenOk(){
+    public void givenValidSearchThenOk(){ //Code smell, Tests should include asserions
         Exception exception = null;
         Date fechaInicial = FECHA_BEFORE_CURRENT;
         Date fechaFinal = FECHA_AFTER_CURRENT;
@@ -288,5 +289,13 @@ public class FichajeOnlineServiceImplTest {
             exception = e;
         }
         assert exception == null;
+    }
+
+    @Test
+    public void getLastConnectionDateByType(){
+        lastFichaje = null;
+        Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
+        assertNull(fichajeOnlineService.getLastConnectionDateByType(empleados,idProcedencia,idTipoFichaje));
+
     }
 }
