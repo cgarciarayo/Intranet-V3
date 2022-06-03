@@ -24,13 +24,14 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import javax.script.ScriptEngineFactory;
 import static es.futurespace.intranet.utils.Constants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
-@PowerMockIgnore({"javax.management.*"})
+@PowerMockIgnore("javax.management.*")
 @PrepareForTest({SecurityUtils.class, AcFichajes.class, AuthoritiesConstants.class})
 public class FichajeOnlineServiceImplTest {
 
@@ -84,6 +85,9 @@ public class FichajeOnlineServiceImplTest {
         Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
 
         lastFichaje = new AcFichajes(1, 9990, "Tarjeta1", l, tipoProcedencia,tipoFichaje);
+
+        AcFichajes lastFichajeNull = new AcFichajes();
+        lastFichajeNull = null;
 
         idList = new ArrayList<>();
         idList.add(1);
@@ -292,10 +296,21 @@ public class FichajeOnlineServiceImplTest {
     }
 
     @Test
-    public void getLastConnectionDateByType(){
-        lastFichaje = null;
+    public void getLastConnectionDateByTypeNull(){
+
         Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
+        when(acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
+                empleados.getIdCiaEmpleado(), idProcedencia, idTipoFichaje)).thenReturn(null);
         assertNull(fichajeOnlineService.getLastConnectionDateByType(empleados,idProcedencia,idTipoFichaje));
+
+    }
+    @Test
+    public void getLastConnectionDateByType(){
+
+        Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
+        when(acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
+                empleados.getIdCiaEmpleado(), idProcedencia, idTipoFichaje)).thenReturn(lastFichaje);
+        assertNotNull(fichajeOnlineService.getLastConnectionDateByType(empleados,idProcedencia,idTipoFichaje));
 
     }
 }
