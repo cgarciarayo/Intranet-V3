@@ -37,7 +37,7 @@
               </v-row>
               <v-row>
                 <v-col cols="12" md="4">
-                  <v-tooltip max-width="600px" bottom>
+                  <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field class="text-field-class" outlined
                                     v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"

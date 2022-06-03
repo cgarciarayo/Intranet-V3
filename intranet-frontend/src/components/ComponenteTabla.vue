@@ -295,19 +295,19 @@
         </template>
         <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
           </v-tooltip>
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>

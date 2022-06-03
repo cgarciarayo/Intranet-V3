@@ -125,7 +125,7 @@
             <!-- Cards de contadores de vacaciones -->
             <v-card color="background3" class="text-center rounded-xl mt-5 mr-3">
               <span><p style="font-size:18px!important" class="pt-3">{{ $t('tDaysConsumed') }}</p></span>
-              <v-tooltip top :max-width="300">
+              <v-tooltip content-class="custom-tooltip" top :max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
 

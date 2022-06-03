@@ -3,7 +3,7 @@
         bottom
         open-delay="200"
         close-dealy="200"
-        content-class="table-tooltip"
+        content-class="custom-tooltip"
         :disabled="tooltipText.length < textMaxLength"
     >
         <template v-slot:activator="{ on, attr }">

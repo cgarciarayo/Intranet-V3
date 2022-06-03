@@ -41,7 +41,7 @@
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-        <v-tooltip top>
+        <v-tooltip content-class="custom-tooltip" top>
           <template v-slot:activator="{ on, attrs }">
             <v-chip class="ma-2"
                     :color="statusColorRenderer(item.solicitudesVacaciones.estadoVacaciones)"
@@ -67,7 +67,7 @@
             <v-list-item @click="confirmarValidate(item)" v-if="callAccept">
               <v-list-item-content>
                 <v-list-item-title>
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon class="mr-2" v-bind="attrs" v-on="on">
                         mdi-check
@@ -82,7 +82,7 @@
             <v-list-item  @click="confirmarRechazo(item)" v-if="callReject">
               <v-list-item-content>
                 <v-list-item-title>
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon class="mr-2"
                           v-bind="attrs" v-on="on">
@@ -101,7 +101,7 @@
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'">
               <v-list-item-content>
                 <v-list-item-title> 
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                         <v-icon
                               color="error"

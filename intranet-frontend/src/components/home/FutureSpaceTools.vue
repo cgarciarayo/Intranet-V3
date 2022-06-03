@@ -9,7 +9,7 @@
     <v-card-text class="px-8 pb-8">
       <v-row class="justify-lg-space-between">
         <v-col cols="12" sm="6" md="4" lg="2">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-1 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
@@ -30,7 +30,7 @@
           </v-tooltip>
         </v-col>
         <v-col cols="12" sm="6" md="4" lg="2">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-2 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
@@ -51,7 +51,7 @@
           </v-tooltip>
         </v-col>
         <v-col cols="12" sm="6" md="4" lg="2">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pl-2 pt-2 logo-card  rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
@@ -72,7 +72,7 @@
           </v-tooltip>
         </v-col>
         <v-col cols="12" sm="6" md="4" lg="2">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-1 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme">
@@ -93,7 +93,7 @@
           </v-tooltip>
         </v-col>
         <v-col cols="12" sm="6" md="4" lg="2">
-          <v-tooltip bottom>
+          <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-2 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme" >

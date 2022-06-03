@@ -36,7 +36,7 @@
           <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
 
             <div>
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
@@ -50,7 +50,7 @@
                 <span>{{ $t('tEmployeesWithoutIA') }}</span>
               </v-tooltip>
 
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
@@ -118,7 +118,7 @@
             <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
 
             <div>
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
@@ -133,7 +133,7 @@
               </v-tooltip>
 
 
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
@@ -212,7 +212,7 @@
                       :loading="showLoading">
                     <!-- Accion edición -->
                     <template v-slot:[`item.actions`]="{ item }">
-                      <v-tooltip top>
+                      <v-tooltip content-class="custom-tooltip" top>
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
                               class="mr-2"
