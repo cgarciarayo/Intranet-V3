@@ -75,12 +75,12 @@ export default {
       estadosProyecto: [],
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
         {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
         {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 },
         {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: false,filterable: false},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}

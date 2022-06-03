@@ -86,7 +86,47 @@
             {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
           </template>
         </template>
-
+        <!-- COMUNICACION -->
+        <template v-slot:[`item.nombre`]="{ item }">
+          <tooltip-tabla
+            v-if = "item.primerApellido === undefined"
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <!-- TODO -->
+<!--  AHORA         <tooltip-tabla
+            v-else-if = "item.descripcion !== null"
+            :tooltipText= "item.descripcion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla
+            v-else-if = "item.descripcion === null"
+            :tooltipText= "$t('lNoVideoDescription')"
+            textMaxLength= 25
+          ></tooltip-tabla> -->
+          <!-- TODO -->
+          <tooltip-tabla
+            v-else
+            :tooltipText= "item.nombre + item.primerApellido + item.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+<!--  ANTES       <template v-slot:[`item.nombre`]="{ item }">
+          <v-tooltip max-width="50%" top>
+            <template v-slot:activator="{ on, attrs }">
+              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
+            </template>
+            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
+            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
+          </v-tooltip>
+        </template> -->
+        <!-- TODO ¿Tooltips para enlaces videos? -->
+        <template v-slot:[`item.url`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.url"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
         <template v-slot:[`item.idCiaPM`]="{ item }">
           <template v-if="item.empleadoPM">
             {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
@@ -187,15 +227,6 @@
         <template v-slot:[`item.fechaGarantia`]="{ item }">
           <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
         </template>
-        <template v-slot:[`item.nombre`]="{ item }">
-          <v-tooltip max-width="50%" top>
-            <template v-slot:activator="{ on, attrs }">
-              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
-            </template>
-            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
-            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
-          </v-tooltip>
-        </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
         </template>
@@ -217,6 +248,19 @@
           <v-chip class="ma-2" :color="colorStates(item)">
             {{item.nombreEstado}}
           </v-chip>
+        </template>
+        <!-- PROYECTOS -->
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
         <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
           <tooltip-tabla
@@ -246,14 +290,14 @@
                {{item.proyecto.idProyecto}}
             </span>
         </template>
-        <!--  Icono de oferta       -->
+        <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
-          </v-tooltip> 
+          </v-tooltip>
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on"><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
