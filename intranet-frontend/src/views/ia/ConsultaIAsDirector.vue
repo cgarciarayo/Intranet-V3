@@ -1,6 +1,6 @@
 <template>
   <div>
-    <load-spinner 
+    <load-spinner
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
@@ -18,68 +18,12 @@
                   :exportFunction="confirmExport"
                   />
 
-          <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
-                  v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
-            <v-card-title>
-              {{ key }} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
-            </v-card-title>
-            <v-card-subtitle>
-              <!-- Leyendas de tipos de estado de imputaciones -->
-              <v-row>
-                <v-col class="text-center">{{ $t("lPending") }}<span style="background-color:#cfd8dc; padding-left:19px; margin-left:5px"></span>
-                </v-col>
-                <v-col class="text-center">{{ $t("lCompletada") }}<span style="background-color:#0d47a1; padding-left:19px; margin-left:5px"></span>
-                </v-col>
-                <v-col class="text-center">{{ $t("lValidated") }}<span style="background-color:#69f0ae;  padding-left:19px; margin-left:5px"></span>
-                </v-col>
-                <v-col class="text-center">{{ $t("lRejected") }}<span style="background-color:#ffcdd2; padding-left:19px; margin-left:5px"></span>
-                </v-col><v-col class="text-center">{{ $t("lModificada") }}<span style="background-color:#ffee58; padding-left:19px; margin-left:5px"></span></v-col>
-              </v-row>
-            </v-card-subtitle>
-            <v-card-text>
-              <v-data-table id="table" v-if="employeesSelected"
-                                       :headers="headersFinal" 
-                                       :items="value" class="fluid-table" 
-                                       :footer-props="footerProps"
-                                       >
+    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
 
-                <template v-slot:body="{ items }">
-                  <tr v-for="item in items" :key="item.index">
-                    <td v-for="header in headersFinal" class="text-center headcol" :key="header.index">
-                      <div v-if="header.value === 'idCiaEmpleado'">{{ item.empleados.idCiaEmpleado }}</div>
-                      <div v-else-if="header.value === 'empleados'">
-                        {{item.empleados.nombre + " " + item.empleados.primerApellido + " " + item.empleados.segundoApellido }}
-                      </div>
-                      <div v-else-if="header.value === 'unidadEjecucion'">{{ item.unidadEjecucion }}</div>
-                      <div v-else-if="header.value === 'actividad'">{{ item.empleados.actividad }}</div>
-                      <div v-else-if="header.value === 'total'">{{ item.empleados.horasTotales }}</div>
-                      <div v-else-if=" item.empleados.fechaImputacion.includes(header.value)"
-                          :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]">
-                        {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key }}
-                      </div>
-                      <div v-else>0</div>
-                    </td>
-                  </tr>
-                  <tr class="text-center header totalcol">
-                    <td colspan="4"><b>{{ $t("lTotalTime") }}</b></td>
-                    <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)"
-                        :key="i" class="Diferencia">
-                      <div v-if="header.value === 'total'">{{ total[index]["total"] }}</div>
-                      <div v-else-if="Object.keys(total[index]).includes(header.value)">
-                        {{ total[index][header.value] }}
-                      </div>
-                      <div v-else>0</div>
-                    </td>
-                  </tr>
-                </template>
-                <!-- Personalización de footer de tabla para locale -->
-                <template v-slot:[`footer.page-text`]="props">
-                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                </template>
-              </v-data-table>
-            </v-card-text>
-          </v-card>
-    
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index">
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+    </v-col>
+
   </div>
 </template>
 
@@ -90,7 +34,8 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
 
 export default {
   name: "ConsultaAdmin",
@@ -98,7 +43,8 @@ export default {
 
   components: {
     ComponenteCabecera,
-    LoadSpinner,
+    ComponenteTablaConsultaIAs,
+    ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
     return {
@@ -147,9 +93,37 @@ export default {
 
       // Modal para la carga de datos
       loading: false,
-      //LoadSpinner
-      dialogLoadSpinner: false,
-      message: '',
+
+      // Array que guarda la información con los empleados y sus imputaciones
+      dataTable: [],
+      sumasTotales: 0,
+
+      // Variables para el selector de empleados
+      selectedIdsEmployees: [],
+
+      // Variables para el selector de proyecto
+      selectedProjectsIds: [],
+      projectsList: [],
+      projectDisabled: false,
+
+      // Variables para el selector de Unidad de Ejecución
+      executionUnitSelectedIds: [],
+
+
+
+
+      // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
+      dateSelected: false,
+
+
+      itemsTable: [],
+      expanded: [],
+      dataImputaciones:[],
+      selected: false,
+      imputacionHorasProyectos:[],
+      claves:[]
+
+
     };
   },
   methods: {
@@ -176,7 +150,7 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
-            
+            this.createObject(response.data)
             if (Object.values(this.empleadosImputaciones).length === 0) {
               this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
@@ -214,8 +188,7 @@ export default {
         }
       });
       this.total = pro;
-      console.log(pro);
-      console.log(this.total);
+
     },
 
     confirmExport() {
@@ -268,6 +241,86 @@ export default {
             console.log(error)
           })
 
+    },
+    createObject(data){
+
+      let array = Object.values(data)
+
+      for(let i = 0; i < Object.keys(array).length; i++){
+        for(let j =0; j< array[i].length; j++){
+
+          const imputaciones=[]
+          const imputacionesAuxiliar=[]
+
+          let object = {
+            idProyecto: array[i][j].idProyecto,
+            empleados: array[i][j].empleados.nombre + " " +
+                array[i][j].empleados.primerApellido + " " +
+                array[i][j].empleados.segundoApellido,
+            unidadEjecucion: array[i][j].unidadEjecucion,
+            actividad: array[i][j].empleados.actividad,
+            total: array[i][j].empleados.horasTotales,
+          }
+
+          let headerFechas = this.headersFinal.slice(5)
+
+
+          headerFechas.forEach( function (fecha){
+
+            //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
+
+            if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
+
+              const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
+
+              const hora = array[i][j].empleados.horasImputadas[index].key
+              const estado = array[i][j].empleados.horasImputadas[index].value
+              const day =  fecha.value
+
+              const imputacion = {[day]: hora}
+              const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
+
+              object[[day]] = {horas: hora, state: estado}
+
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              imputaciones.push(imputacion)
+
+            }else{
+
+              const day = fecha.value
+              const imputacion = {[day]: 0}
+
+              const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              object[[day]] = {horas: 0, state: 0}
+              imputaciones.push(imputacion)
+
+            }
+          })
+          this.sumasTotales = this.sumasTotales + object.total
+          console.log(this.sumasTotales)
+          this.dataImputaciones.push(imputaciones)
+          this.itemsTable.push(object)
+
+        }
+
+        const infoGeneral ={
+          idProyecto: array[i][0].idProyecto,
+          nombreProyecto: array[i][0].nombreProyecto,
+          cliente: array[i][0].cliente
+        }
+        this.claves.push(infoGeneral)
+
+
+        const imputacionTotalProyecto = {
+          actividad: "Hotas totales calculadas",
+          total: this.sumasTotales}
+        this.itemsTable.push(imputacionTotalProyecto)
+        this.imputacionHorasProyectos.push(imputacionTotalProyecto)
+        this.dataTable.push(this.itemsTable)
+        this.itemsTable=[]
+        this.sumasTotales = 0
+      }
     },
   },
 
@@ -329,7 +382,7 @@ export default {
         let currenDate =
           inicio.getDate() < 10 ? "0" + inicio.getDate() : inicio.getDate();
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",

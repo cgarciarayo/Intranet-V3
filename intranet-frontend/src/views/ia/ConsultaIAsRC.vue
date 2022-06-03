@@ -17,16 +17,16 @@
                   :exportFunction="confirmExport"
                   />
 
-    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" 
-                                :injected-items="this.empleadosImputaciones" 
-                                :total="this.total"
-                                />
+    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
 
-    <ComponenteTablaResponsivaConsultaIAs :headersFinal="this.headersFinal" 
-                                          :injectedItems="this.empleadosImputaciones"
-                                          :itemsMapped="this.dataTable" 
-                                          :horasImputadas="this.imputacionHorasProyectos"
-                                          />
+
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index">
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+    </v-col>
+
+
+
+
   </div>
 </template>
 <script>
@@ -53,19 +53,6 @@ export default {
   data() {
     return {
 
-      headers: [
-        { text: 'Código', align: 'left', sortable: false, value: 'idProyecto'},
-        { text: 'Empleado', value: 'empleados' , sortable: false},
-        { text: 'Unidad de ejecución', value: 'unidadEjecucion', sortable: false },
-        { text: 'Actividad', value: 'actividad', sortable: false },
-        { text: 'Total', value: 'total',sortable: false },
-        { text: '', value: 'data-table-expand', sortable: false, filterable: false }
-      ],
-
-      itemsTable: [],
-      expanded: [],
-      dataImputaciones:[],
-      selected: false,
       //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
@@ -79,6 +66,7 @@ export default {
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
+
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
 
@@ -92,8 +80,7 @@ export default {
         "white",
       ],
 
-      // Array que guarda la información con los empleados y sus imputaciones
-      empleadosImputaciones: [],
+
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
@@ -107,9 +94,21 @@ export default {
       dialogLoadSpinner: false,
       message: '',
 
+      // Modal para la carga de datos
+      loading: false,
+
+      itemsTable: [],
+      expanded: [],
+      dataImputaciones:[],
+      selected: false,
+
+
+      // Array que guarda la información con los empleados y sus imputaciones
+      empleadosImputaciones: [],
       dataTable: [],
       sumasTotales: 0,
-      imputacionHorasProyectos:[]
+      imputacionHorasProyectos:[],
+      claves:[]
     };
   },
   methods: {
@@ -271,6 +270,13 @@ export default {
           this.itemsTable.push(object)
 
         }
+        const infoGeneral ={
+          idProyecto: array[i][0].idProyecto,
+          nombreProyecto: array[i][0].nombreProyecto,
+          cliente: array[i][0].cliente
+        }
+        this.claves.push(infoGeneral)
+
         const imputacionTotalProyecto = {
           actividad: "Hotas totales calculadas",
           total: this.sumasTotales}
@@ -371,134 +377,5 @@ export default {
 };
 </script>
 <style scoped>
-
-
-.fluid-table table  thead tr th:nth-of-type(1) {
-  background-color: white !important;
-  position: sticky !important;
-  left: 0;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
-  position: sticky !important;
-  left: 100px;
-}
-.fluid-table table thead tr th:nth-of-type(3) {
-  position: sticky !important;
-  left: 320px;
-}
-.fluid-table table thead tr th:nth-of-type(4) {
-  position: sticky !important;
-  left: 540px;
-}
-.fluid-table table thead tr th:nth-of-type(5) {
-  position: sticky !important;
-  background-color: white !important;
-  left: 760px;
-}
-
-
-.centrar_texto td.headcol{
-  text-align: center !important;
-}
-
-
-.fluid_table_dark td.headcol:nth-of-type(1) {
-
-  background-color: #204051;
-  position: sticky;
-  left: 0;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(2) {
-  background-color: #204051;
-  position: sticky;
-  left: 100px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(3) {
-  background-color: #204051;
-  position: sticky;
-  left: 320px;
-
-}
-
-.fluid_table_dark td.headcol:nth-of-type(4) {
-  background-color: #204051;
-  position: sticky;
-  left: 540px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(5) {
-  background-color: #204051;
-  position: sticky;
-  left: 760px;
-}
-
-.fluid_table_dark tr:nth-of-type(odd) td {
-  background-color: rgba(0, 0, 0, .03) ;
-}
-.fluid_table_light tr:nth-of-type(odd) td{
-  background-color: rgba(0, 0, 0, .03) ;
-}
-
-.fluid_table_dark tr.totalcol td:nth-of-type(1) {
-  background-color: #204051;
-  position: sticky;
-  left: 0px;
-}
-
-.fluid_table_dark tr.totalcol td:nth-of-type(2) {
-  background-color: #204051;
-  position: sticky;
-  left: 760px;
-}
-
-
-
-
-.fluid_table_light td.headcol:nth-of-type(1) {
-  background-color: white;
-  position: sticky;
-  left: 0;
-}
-.fluid_table_light td.headcol:nth-of-type(2) {
-  background-color: white;
-  position: sticky;
-  left: 100px;
-}
-.fluid_table_light td.headcol:nth-of-type(3) {
-  background-color: white;
-  position: sticky;
-  left: 320px;
-}
-.fluid_table_light td.headcol:nth-of-type(4) {
-  background-color: white;
-  position: sticky;
-  left: 540px;
-}
-.fluid_table_light td.headcol:nth-of-type(5) {
-  background-color: white;
-  position: sticky;
-  left: 760px;
-}
-.fluid_table_light tr.totalcol td:nth-of-type(1) {
-  background-color: white;
-  position: sticky;
-  left: 0px;
-}
-.fluid_table_light tr.totalcol td:nth-of-type(2) {
-  background-color: white;
-  position: sticky;
-  left: 760px;
-}
-
-
-
-
-
-.set-scrollbar .v-data-table__wrapper{
-  overflow-x: auto !important;
-}
-
 
 </style>
