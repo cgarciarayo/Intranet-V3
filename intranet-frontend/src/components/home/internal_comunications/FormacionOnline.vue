@@ -113,8 +113,8 @@ export default{
       window.open(link)
     },
     linkToCheque(){
-      this.idTipoDocumento = 1
-      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.idTipoDocumento)
+      this.tipoDocumento = 'Cheque'
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
         .then((response) => {
           this.url = response.data
           this.goTo(this.url)
@@ -122,8 +122,8 @@ export default{
       
     },
     linkToSolicitud(){
-      this.idTipoDocumento = 2
-      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.idTipoDocumento)
+      this.tipoDocumento = 'Solicitud'
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
         .then((response) => {
           this.url = response.data
           this.goTo(this.url)
