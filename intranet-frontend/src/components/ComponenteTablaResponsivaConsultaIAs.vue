@@ -50,12 +50,12 @@
 
       <v-row class="d-flex flex-row justify-space-between px-sm-5">
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }}  Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
@@ -120,14 +120,14 @@
     <v-card color="background1" elevation="0" class="px-sm-5" >
       <v-row class="d-flex flex-row justify-space-between">
         <v-row class="ml-3">
-          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class=" px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
         <div class="custom-pagination mt-n2">
           <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
         </div>
         <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
-          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>

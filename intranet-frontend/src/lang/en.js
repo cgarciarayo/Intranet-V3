@@ -390,6 +390,7 @@ const messages = {
   lWorkingScheduleReduced: 'Reduced Working Schedule',
   // ====== COST EFFICENTS LEYENDS ===
   lGoodRent: 'Current - Final Yield >= %Initial Yield Offer - %Initial Yield Offer*10% ',
+  lGoToPage: 'Go to page',
   lMediumRent: 'Current - Final Yield < % Initial Yield Offer - % Initial Yield Offer*10% ',
   lLowRent: 'Current - Final Yield <= %Initial Yield Offer - %Initial Yield Offer*20% ',
 
@@ -458,6 +459,7 @@ const messages = {
   tEjecutionData: 'Ejecution Data',
   tEmployeesMaintenance: 'Employees Maintenance',
   tEmployeesWithoutIA: 'Employees who have not allocated to the project',
+  lElementsFounded: 'Elements founded',
   tError: 'An error has ocurred',
     tErrorAlert: 'Error',
   tErrorProject: 'The project with code',

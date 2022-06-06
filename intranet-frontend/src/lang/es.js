@@ -132,6 +132,7 @@ const messages = {
   lEndPause: "Fin Pausa",
   lEnjoyed: 'Disfrutada',
   lEnjoyedPending: 'Disfrutada/Pendiente',
+  lElementsFounded: 'Elementos encontrados',
   lEstadoIAs: 'Estado IA',
   lErrorAlert: 'Se ha producido un error al realizar la operación',
   lErrorAlertBankAccountValidation: 'El número de cuenta bancaria no es válido',
@@ -410,6 +411,7 @@ const messages = {
   lWorkingScheduleReduced: 'Jornada Reducida',
   // ====== COST EFFICENTS LEYENDS ===
   lGoodRent: 'Rentabilidad Actual - Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
+  lGoToPage: 'Ir a la página',
   lMediumRent: 'Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10% ',
   lLowRent: 'Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20% ',
 
