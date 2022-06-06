@@ -196,7 +196,7 @@
 
               <v-row>
                 <v-col cols="12" sm="2">
-                  <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                     <template v-slot:activator="{ on }">
                       <div v-on="on">
                         <v-checkbox
@@ -214,7 +214,7 @@
                   </v-tooltip>
                 </v-col>
                 <v-col cols="12" sm="2">
-                  <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                     <template v-slot:activator="{ on }">
                       <div v-on="on" class="my-0">
                         <v-checkbox
@@ -248,7 +248,7 @@
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12" sm="1" class="mt-4" >
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon
                           v-bind="attrs"

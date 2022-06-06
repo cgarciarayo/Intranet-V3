@@ -40,7 +40,7 @@
               </template>
 
               <template v-slot:[`item.actions`]="{item}">
-                <v-tooltip top>
+                <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on, attrs }">
                     <v-btn
                         right
@@ -114,7 +114,7 @@
 
             <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
             <template v-slot:[`item.estadoVacaciones`]="{item}">
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-chip class="ma-2"
                           :color="statusColorRenderer(item.estadoVacaciones)"

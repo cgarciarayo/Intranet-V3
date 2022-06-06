@@ -41,7 +41,7 @@
               <span  class="ml-4 font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
             </v-col>
             <v-col cols="12" sm="6" align="right">
-              <v-tooltip bottom>
+              <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="saveIARechazada">
                     <v-icon>mdi-content-save-outline</v-icon>
@@ -49,7 +49,7 @@
                 </template>
                 <span>{{this.$t('bSave')}}</span>
               </v-tooltip>
-              <v-tooltip bottom>
+              <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="addRowRechazada()">
                     <v-icon>mdi-plus</v-icon>
@@ -57,7 +57,7 @@
                 </template>
                 <span>{{this.$t('bAddRow')}}</span>
               </v-tooltip>
-              <v-tooltip bottom>
+              <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="removeRowRechazada()" :disabled="deleteEnabledRechazada">
                     <v-icon>mdi-trash-can</v-icon>
@@ -135,7 +135,7 @@
             </v-menu> -->
           </v-col>
           <v-col cols="12" sm="8" align="right">
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="saveIA()">
                 <v-icon>mdi-content-save-outline</v-icon>
@@ -143,7 +143,7 @@
             </template>
               <span>{{this.$t('bSave')}}</span>
             </v-tooltip>
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="addRow()">
                   <v-icon>mdi-plus</v-icon>
@@ -151,7 +151,7 @@
               </template>
               <span>{{this.$t('bAddRow')}}</span>
             </v-tooltip>
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-if="pastWeekButton"
                        @click="pastWeekIA(false)">
@@ -160,7 +160,7 @@
               </template>
               <span>{{this.$t('bPreviousWeek')}}</span>
             </v-tooltip>
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-if="currentWeekButton"
                        @click="pastWeekIA(true)">
@@ -169,7 +169,7 @@
               </template>
               <span>{{this.$t('bCurrentWeek')}}</span>
             </v-tooltip>
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
                   <v-icon>mdi-trash-can</v-icon>

@@ -18,7 +18,7 @@
           >
             <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
-                <v-tooltip top>
+                <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" style="height: 100%">
                       <v-tab
@@ -496,7 +496,7 @@
                         style="width: 100%; margin-top: 15px"
                       >
                         <template v-slot:[`item.actions`]="{ item }">
-                          <v-tooltip top>
+                          <v-tooltip content-class="custom-tooltip" top>
                             <template v-slot:activator="{ on, attrs }">
                               <v-icon
                                 color="error"
@@ -590,7 +590,7 @@
                           sort-desc
                         >
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"
@@ -797,7 +797,7 @@
                           </template>
 
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="primary"
@@ -811,7 +811,7 @@
                               </template>
                               <span>{{ $t("ttEdit") }}</span>
                             </v-tooltip>
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"
@@ -984,7 +984,7 @@
                             </template>
                           </template>
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="primary"
@@ -998,7 +998,7 @@
                               </template>
                               <span>{{ $t("ttEdit") }}</span>
                             </v-tooltip>
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"

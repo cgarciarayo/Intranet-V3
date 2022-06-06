@@ -55,7 +55,7 @@
                         {{ new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString().split('/').join('.') }}
                       </template>
                       <template v-slot:[`item.key.estado`]="{item}">
-                        <v-tooltip top>
+                        <v-tooltip content-class="custom-tooltip" top>
                           <template v-slot:activator="{ on, attrs }">
                             <v-chip class="ma-2" v-bind="attrs" v-on="on">
                               {{(item.key.estado)}}

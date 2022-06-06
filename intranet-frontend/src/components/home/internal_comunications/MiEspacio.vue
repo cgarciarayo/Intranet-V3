@@ -176,11 +176,11 @@
                       </v-list-item>
                     </template>
                     <v-list>
-                      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
+                      <v-list-item link :to="{ name: 'modificacionDomicilio' }">
                         <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-home</v-icon></v-list-item-icon>
                         <v-list-item-title>{{ $t("menu.personalSpace.changeBankAccount")}}</v-list-item-title>
                       </v-list-item>
-                      <v-list-item link :to="{ name: 'modificacionDomicilio' }">
+                      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
                         <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-bank-outline</v-icon></v-list-item-icon>
                         <v-list-item-title>{{ $t("menu.personalSpace.changeAddress")}}</v-list-item-title>
                       </v-list-item>

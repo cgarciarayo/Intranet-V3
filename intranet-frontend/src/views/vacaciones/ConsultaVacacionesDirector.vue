@@ -78,7 +78,7 @@
           <v-btn @click="searchVacations" color="primary" :disabled="!fechaInicio || !fechaFin">
             {{$t('bSearch')}}
           </v-btn>
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn class="ml-3" @click="confirmExport"
                      v-bind="attrs" v-on="on" color="primary" :disabled="!fechaInicio || !fechaFin">
