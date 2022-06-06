@@ -18,9 +18,13 @@
                   :exportFunction="confirmExport"
                   />
 
-    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
 
-    <v-col v-for="(value,index) in this.dataTable "  :key="value.index">
+
+    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+    </v-col>
+
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
       <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
     </v-col>
 
@@ -42,8 +46,8 @@ export default {
   mixins:[dateFormatting],
 
   components: {
-    ComponenteCabecera,
     ComponenteTablaConsultaIAs,
+    ComponenteCabecera,
     ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
@@ -121,7 +125,8 @@ export default {
       dataImputaciones:[],
       selected: false,
       imputacionHorasProyectos:[],
-      claves:[]
+      claves:[],
+      imputacionesTotalesTodosLosProyectos:[],
 
 
     };
@@ -164,13 +169,14 @@ export default {
           .catch((error) => {
             this.dialogLoadSpinner = false
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))
-            console.log(error)
+
           });
 
     },
 
     horasTotales() {
       let pro = {};
+      this.total={}
       Object.values(this.empleadosImputaciones).forEach(function(emp, index) {
         if (emp.length !== 0) {
           let suma = [];
@@ -260,6 +266,7 @@ export default {
             unidadEjecucion: array[i][j].unidadEjecucion,
             actividad: array[i][j].empleados.actividad,
             total: array[i][j].empleados.horasTotales,
+            key: j
           }
 
           let headerFechas = this.headersFinal.slice(5)
@@ -298,7 +305,6 @@ export default {
             }
           })
           this.sumasTotales = this.sumasTotales + object.total
-          console.log(this.sumasTotales)
           this.dataImputaciones.push(imputaciones)
           this.itemsTable.push(object)
 
@@ -316,6 +322,7 @@ export default {
           actividad: "Hotas totales calculadas",
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
+        this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
         this.imputacionHorasProyectos.push(imputacionTotalProyecto)
         this.dataTable.push(this.itemsTable)
         this.itemsTable=[]
@@ -331,62 +338,65 @@ export default {
     },
 
     headersFinal() {
+
       let header = [];
       let p = {
         text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
         align: "left",
-        sortable: false,
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(p);
       let q = {
         text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
-        align: "center",
-        sortable: false,
+        align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(q);
       let r = {
         text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
-        align: "center",
-        sortable: false,
+        align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(r);
       let a = {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
-        sortable: false,
+        align: "left",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(a);
       let s = {
         text: this.$t("hTotal"),
         value: "total",
         width: "80",
-        align: "center",
-        sortable: false,
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
       };
       header.push(s);
+      // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio);
       let fin = new Date(this.fechaFin);
       while (fin.getTime() >= inicio.getTime()) {
-        let currentMonth =
-          inicio.getMonth() < 9
-            ? "0" + (inicio.getMonth() + 1)
-            : inicio.getMonth() + 1;
-        let currenDate =
-          inicio.getDate() < 10 ? "0" + inicio.getDate() : inicio.getDate();
+        let currentMonth = inicio.getMonth() + 1;
+        if (currentMonth < 10) {
+          currentMonth = "0" + currentMonth;
+        }
+        let currenDate = inicio.getDate();
+        if (currenDate < 10) {
+          currenDate = "0" + currenDate;
+        }
         let o = {
           text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-          sortable: false,
+          class: ["pt-3"]
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
@@ -397,62 +407,4 @@ export default {
   },
 };
 </script>
-<style>
-.fluid-table table thead tr th:nth-of-type(1) {
-  position: sticky;
-  left: 0;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
 
-  position: sticky;
-  left: 100px;
-}
-.fluid-table table thead tr th:nth-of-type(3) {
-  position: sticky;
-  left: 320px;
-}
-.fluid-table table thead tr th:nth-of-type(4) {
-  position: sticky;
-  left: 540px;
-}
-.fluid-table table thead tr th:nth-of-type(5) {
-
-  position: sticky;
-  left: 760px;
-}
-td.headcol:nth-of-type(1) {
-
-  position: sticky;
-  left: 0;
-}
-td.headcol:nth-of-type(2) {
-
-  position: sticky;
-  left: 100px;
-}
-td.headcol:nth-of-type(3) {
-
-  position: sticky;
-  left: 320px;
-}
-td.headcol:nth-of-type(4) {
-
-  position: sticky;
-  left: 540px;
-}
-td.headcol:nth-of-type(5) {
-
-  position: sticky;
-  left: 760px;
-}
-tr.totalcol td:nth-of-type(1) {
-
-  position: sticky;
-  left: 0px;
-}
-tr.totalcol td:nth-of-type(2) {
-
-  position: sticky;
-  left: 760px;
-}
-</style>

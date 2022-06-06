@@ -1,5 +1,5 @@
 <template>
-  <div class="class_tables_responsive pt-3">
+  <div class="pt-3">
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
@@ -66,7 +66,7 @@
             :disable-sort="false"
             :items="dataTable"
             :expanded="expanded"
-            item-key="empleados"
+            item-key="key"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
 
             class="px-sm-5"
@@ -104,7 +104,7 @@
                     disable-sort>
                 </v-data-table-header>
 
-            <td v-for="(i) in Object.values(item).slice(5)" :key="i.index" class="class-tables__cell"
+            <td v-for="(i) in Object.values(item).slice(6)" :key="i.index" class="class-tables__cell"
                 :class="[estadoImputaciones[i.state]]">{{i.horas}}
             </td>
             </v-simple-table>
@@ -121,11 +121,12 @@
       <v-row class="d-flex flex-row justify-space-between">
         <v-row class="ml-3">
           <v-subheader class="pr-0">Filas por página</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class=" mx-3 mt-2 py-0 selectSize"></v-select>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class=" px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
-        <v-pagination v-model="page" :length="pageCount"></v-pagination>
-        <v-row class="mr-0 d-flex flex-row justify-end">
-          <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }} Elementos encontrados</v-subheader>
+        <div class="custom-pagination mt-n2">
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+        </div>
+        <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
           <p class="mb-0 mt-3 pr-0">Ir a la página</p>
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
@@ -172,7 +173,7 @@ export default {
 
       page: 1,
       pageCount: 0,
-      itemsPerPage: 10,
+      itemsPerPage: 5,
       itemsPerPageList: [5, 10, 15, 20],
     }
   },
@@ -183,6 +184,12 @@ export default {
     clicked(value) {
       this.expanded.push(value)
     },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+        return true
+    },
   },
   computed: {
     isDark() {
@@ -190,6 +197,7 @@ export default {
     }
   }
 }
+
 </script>
 <style>
 .selectSize {

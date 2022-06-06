@@ -1,15 +1,12 @@
 <template>
-<div>
-  <v-col  class=" ml-n1 mt-3 class_tables_consultaIAs"
-          v-for="(value, key, index) in injectedItems"
-          :key="value.index"
-  >
+<div class="pt-3">
+
     <v-card class="rounded-xl"  color="background3" elevation="0">
     <v-row class="ml-5 px-sm-5 py-5">
       <div>
         <h3>
-          {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
-          {{ value[0].cliente }}
+          {{ injectedItems[0].idProyecto }} - {{ injectedItems[0].nombreProyecto }} - Cliente:
+          {{ injectedItems[0].cliente }}
         </h3>
       </div>
     </v-row>
@@ -55,7 +52,7 @@
         <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
       </v-row>
       <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-        <v-subheader class="pr-5 d-none d-md-flex">{{value.length}} Elementos encontrados</v-subheader>
+        <v-subheader class="pr-5 d-none d-md-flex">{{ injectedItems.length }} Elementos encontrados</v-subheader>
         <p class="mb-0 mt-3 pr-0">Ir a la página</p>
         <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
       </v-row>
@@ -64,12 +61,15 @@
     <v-data-table
         :headers="headersFinal"
         :disable-sort="true"
-        :items="value"
+        :items="injectedItems"
         class="fluid-table px-sm-5 pb-5"
         hide-default-footer
+        :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
+
         :items-per-page="itemsPerPage"
         :page.sync="page"
-        :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
+        @page-count="pageCount = $event"
+
     >
       <template v-slot:body="{ items }">
         <tr v-for="item in items" :key="item.index">
@@ -122,8 +122,8 @@
             </div>
           </td>
         </tr>
-        <tr class="text-center header totalcol">
-          <td colspan="4">
+        <tr class=" header totalcol">
+          <td colspan="4" class="text-center">
             <b class="pl-4">{{ $t("lTotalHoursCalculated") }}</b>
           </td>
           <td
@@ -132,19 +132,12 @@
                   headersFinal.length
                 )"
               :key="i"
-              class="Diferencia pt-3 pb-3"
+              class="Diferencia pt-3 pb-3 text-left"
           >
             <div v-if="header.value === 'total'" class="pl-4 pt-3 pb-3">
-              {{ total[index]["total"] }}
+              {{ total.total }}
             </div>
-            <div style="text-align: center"
-                 v-else-if="Object.keys(total[index]).includes(header.value)"
-            >
-              {{ total[index][header.value] }}
-            </div>
-            <div style="text-align: center" v-else>
-              0
-            </div>
+
           </td>
         </tr>
       </template>
@@ -157,16 +150,17 @@
         <v-subheader class="pr-0">Filas por página</v-subheader>
         <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
       </v-row>
-      <v-pagination v-model="page" :length="pageCount"></v-pagination>
+      <div class="custom-pagination mb-n2">
+        <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+      </div>
       <v-row class="mr-0 d-flex flex-row justify-end">
-        <v-subheader class="pr-5 d-none d-md-flex">{{injectedItems.length}} Elementos encontrados</v-subheader>
+
         <p class="mb-0 mt-3 pr-0">Ir a la página</p>
         <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
       </v-row>
     </v-row>
   </v-card>
 
-  </v-col>
 </div>
 </template>
 
@@ -176,7 +170,7 @@
 export default {
   props:{
     headersFinal:{type:Array, required:true},
-    injectedItems:{type: Object, required:true},
+    injectedItems:{type: Array, required:true},
     total:{type:Object, required:true}
   },
   data(){
@@ -186,7 +180,6 @@ export default {
       pageCount:0,
       itemsPerPage:10,
       itemsPerPageList:[5,10,15,20],
-
 
 
       estadoImputaciones: [
@@ -227,14 +220,17 @@ export default {
       });
       this.total = pro;
 
-    }
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+        return true
+    },
   },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
-    },
-    elementsFinded(value){
-      return value.length
     }
   }
 }
