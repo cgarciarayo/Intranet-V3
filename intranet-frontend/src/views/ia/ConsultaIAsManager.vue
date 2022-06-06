@@ -18,6 +18,7 @@
                   />
     
     <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
+
       <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
                                   :injected-items="value" 
                                   :total="imputacionesTotalesTodosLosProyectos[index]"
@@ -25,6 +26,7 @@
     </v-col>
 
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
+
       <ComponenteTablaResponsivaConsultaIAs :data-table="value"  
                                             :headers-final="headersFinal" 
                                             :info-general="claves[index]"
@@ -59,9 +61,7 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
       total: [],
-
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
       empleadosIdsYNombres: [],
@@ -298,6 +298,7 @@ export default {
         value: "idProyecto",
         width: "100",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(p);
       let q = {
@@ -305,6 +306,7 @@ export default {
         value: "empleados",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(q);
       let r = {
@@ -312,6 +314,7 @@ export default {
         value: "unidadEjecucion",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(r);
       let a = {
@@ -319,6 +322,7 @@ export default {
         value: "actividad",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(a);
       let s = {
@@ -326,6 +330,7 @@ export default {
         value: "total",
         width: "80",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -345,6 +350,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          class: ["pt-3"]
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);
