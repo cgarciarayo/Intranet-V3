@@ -31,6 +31,6 @@ public interface ComunicacionService {
 
     CmDocumentos deleteDocument(Integer idDocumento, String userLoggedIn) throws IntranetException;
 
-    String getUrlByNameAndIdOficina(Integer idOficina, String nombre);
+    String getUrlByNameAndIdOficina(Integer idOficina, Integer idTipoDocumento);
 
 }

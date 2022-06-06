@@ -65,11 +65,11 @@ function deleteDocument (idDocumento) {
   })
 }
 
-function getUrlByNameAndIdOficina (idOficina,nombre) {
+function getUrlByNameAndIdOficina (idOficina, idTipoDocumento) {
   return AXIOS({
     method: 'get',
     url: '/api/communication/documents/getUrl',
-    params: { idOficina: idOficina, nombre: nombre },
+    params: { idOficina: idOficina, idTipoDocumento: idTipoDocumento },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
