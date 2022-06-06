@@ -24,7 +24,7 @@
             </v-col>
           </v-row>
         </div>
-        <v-div class="justify-center">
+        <div class="justify-center">
           <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0" >
             <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
@@ -42,6 +42,7 @@
                 <!-- login form -->
                 <v-row class="justify-center px-6">
                   <v-text-field
+                      autofocus
                       :label="$t('lUser')"
                       v-model="username"
                       :disabled="loading"
@@ -82,14 +83,14 @@
                 <v-card-actions class="px-0">
                   <v-row justify="center" class="px-3">
                     <v-col cols="12" sm="5" class="px-3">
-                      <v-div style="color: white">{{$t("login.report")}}</v-div>
+                      <div style="color: white">{{$t("login.report")}}</div>
                     </v-col>
                   </v-row>
                 </v-card-actions>
               </v-card> -->
             </v-card>
           </v-form>
-        </v-div>
+        </div>
       </v-col>
     </v-row>
   </div>
@@ -166,6 +167,7 @@
     mounted () {
       document.getElementsByTagName('html')[0].classList.add('no-scroll')
     },
+
     beforeDestroy () {
       // remove the overflow property to allow scroll on other views
       document.getElementsByTagName('html')[0].classList.remove('no-scroll')

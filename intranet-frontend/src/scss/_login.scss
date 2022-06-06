@@ -46,8 +46,8 @@
         -webkit-box-shadow: 0 0 0 30px white inset !important;
     }
 
-    input:-webkit-autofill{
-        -webkit-text-fill-color:#1B1B1B !important;
+    input:-webkit-autofill{       
+        -webkit-text-fill-color:$textColorLight1 !important;
     }
     
     .v-input {
@@ -57,7 +57,7 @@
     .v-input__control {
         max-width: 360px;
     }
-    
+
     .v-text-field__slot>input {
         color: #1B1B1B !important;
         background-color: white !important;
