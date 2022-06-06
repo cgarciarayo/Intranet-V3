@@ -16,126 +16,16 @@
                   :searchFunction="searchIAs"
                   :exportFunction="confirmExport"
                   />
-                  
-    <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas"
-      v-for="(value, key, index) in this.empleadosImputaciones"
-      :key="value.index"
-    >
-      <v-card-title>
-        {{ key }} - {{ value[0].nombreProyecto }} - Cliente:
-        {{ value[0].cliente }}
-      </v-card-title>
-      <v-card-subtitle>
-        <!-- Leyendas de tipos de estado de imputaciones -->
-        <v-row>
-          <v-col align="end">
-            {{ $t("lDifferentCalculatedHours") }}
-            <span
-              style="background-color:#C44437; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lModificada") }}
-            <span
-              style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lCompletada") }}
-            <span
-              style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lRejected") }}
-            <span
-              style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col align="end">
-            {{ $t("lValidated") }}
-            <span
-              style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-        </v-row>
-      </v-card-subtitle>
-      <v-card-text>
-        <v-data-table
-          v-if="dateSelected"
-          :headers="headersFinal"
-          :items="value"
-          class="fluid-table scrollBarHorizontal"
-          :class="{ fluid_table_dark: isDark, fluid_table_light: !isDark }"
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.index">
-              <td
-                v-for="header in headersFinal"
-                class="text-center headcol"
-                :key="header.index"
-              >
-                <div v-if="header.value === 'idCiaEmpleado'">
-                  {{ item.empleados.idCiaEmpleado }}
-                </div>
-                <div v-else-if="header.value === 'empleados'">
-                  {{ item.empleados.nombre +" "+ item.empleados.primerApellido +" "+ item.empleados.segundoApellido }}
-                </div>
-                <div v-else-if="header.value === 'unidadEjecucion'">
-                  {{ item.unidadEjecucion }}
-                </div>
-                <div v-else-if="header.value === 'actividad'">
-                  {{ item.empleados.actividad }}
-                </div>
-                <div v-else-if="header.value === 'total'">
-                  {{ item.empleados.horasTotales }}
-                </div>
-                <div
-                  v-else-if="item.empleados.fechaImputacion.includes(header.value)"
-                  :class="
-                    estadoImputaciones[
-                      item.empleados.horasImputadas[
-                        item.empleados.fechaImputacion.indexOf(header.value)
-                      ].value
-                    ]
-                  "
-                >
-                  {{
-                    item.empleados.horasImputadas[
-                      item.empleados.fechaImputacion.indexOf(header.value)
-                    ].key
-                  }}
-                </div>
-                <div v-else>
-                  0
-                </div>
-              </td>
-            </tr>
-            <tr class="text-center header totalcol">
-              <td colspan="4">
-                {{ $t("lTotalTime") }}
-              </td>
-              <td  v-for="(header, i) in headersFinal.slice( 4, headersFinal.length)"
-                :key="i"
-                class="Diferencia"
-              >
-                <div v-if="header.value === 'total'">
-                  {{ total[index]["total"] }}
-                </div>
-                <div v-else-if="Object.keys(total[index]).includes(header.value)">
-                  {{ total[index][header.value] }}
-                </div>
-                <div v-else>
-                  0
-                </div>
-              </td>
-            </tr>
-            
-          </template>
-        </v-data-table>
 
-      </v-card-text>
-    </v-card>
+    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+    </v-col>
+
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+    </v-col>
+
+
   </div>
 </template>
 <script>
@@ -145,17 +35,24 @@ import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos }
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import validations from "@/mixins/validations";
 
 export default {
   name: "ConsultaPL",
   mixins:[dateFormatting],
 
   components: {
+    ComponenteTablaConsultaIAs,
+    ComponenteTablaResponsivaConsultaIAs,
     ComponenteCabecera,
     LoadSpinner,
   },
   data() {
     return {
+
+      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -163,13 +60,17 @@ export default {
       total: {},
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
-      emplolyeesNames: [],
+      empleadosIdsYNombres: [],
       // Variables para el selector de proyecto
       selectedProjectsIds: [],
+      projectsList: [],
+      projectDisabled: false,
+
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
 
       estadoImputaciones: [
+        "background2",
         "blue-grey lighten-4",
         "blue darken-4",
         "green accent-2",
@@ -177,16 +78,39 @@ export default {
         "yellow lighten-1",
         "white",
       ],
-      // Array que guarda la información con los empleados y sus imputaciones
-      empleadosImputaciones: [],
-      
+
+
+
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
+
+      // Reglas de validación
+      rules: {
+        val: validations,
+      },
+
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
-      
-    }
+
+      // Modal para la carga de datos
+      loading: false,
+
+      itemsTable: [],
+      expanded: [],
+      dataImputaciones:[],
+      selected: false,
+
+
+      // Array que guarda la información con los empleados y sus imputaciones
+      empleadosImputaciones: [],
+      dataTable: [],
+      sumasTotales: 0,
+      imputacionHorasProyectos:[],
+      claves:[],
+
+      imputacionesTotalesTodosLosProyectos:[],
+    };
   },
   methods: {
    
@@ -204,10 +128,11 @@ export default {
         imputacionesActividadService.getActivityAllocationRequestQueryRT( this.selectedIdsEmployees.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.executionUnitSelectedIds.toString() )
           .then((response) => {
             this.empleadosImputaciones = [];
+            this.createObject(response.data)
             this.empleadosImputaciones = response.data;
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
-              
+
               this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
 
@@ -289,6 +214,87 @@ export default {
             
           })
       
+    },
+    createObject(data){
+
+      let array = Object.values(data)
+
+      for(let i = 0; i < Object.keys(array).length; i++){
+        for(let j =0; j< array[i].length; j++){
+
+          const imputaciones=[]
+          const imputacionesAuxiliar=[]
+
+          let object = {
+            idProyecto: array[i][j].idProyecto,
+            empleados: array[i][j].empleados.nombre + " " +
+                array[i][j].empleados.primerApellido + " " +
+                array[i][j].empleados.segundoApellido,
+            unidadEjecucion: array[i][j].unidadEjecucion,
+            actividad: array[i][j].empleados.actividad,
+            total: array[i][j].empleados.horasTotales,
+            key: j
+          }
+
+          let headerFechas = this.headersFinal.slice(5)
+
+
+          headerFechas.forEach( function (fecha){
+
+            //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
+
+            if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
+
+              const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
+
+              const hora = array[i][j].empleados.horasImputadas[index].key
+              const estado = array[i][j].empleados.horasImputadas[index].value
+              const day =  fecha.value
+
+              const imputacion = {[day]: hora}
+              const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
+
+              object[[day]] = {horas: hora, state: estado}
+
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              imputaciones.push(imputacion)
+
+            }else{
+
+              const day = fecha.value
+              const imputacion = {[day]: 0}
+
+              const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              object[[day]] = {horas: 0, state: 0}
+              imputaciones.push(imputacion)
+
+            }
+          })
+          this.sumasTotales = this.sumasTotales + object.total
+          this.dataImputaciones.push(imputaciones)
+          this.itemsTable.push(object)
+
+        }
+
+        const infoGeneral ={
+          idProyecto: array[i][0].idProyecto,
+          nombreProyecto: array[i][0].nombreProyecto,
+          cliente: array[i][0].cliente
+        }
+        this.claves.push(infoGeneral)
+
+
+        const imputacionTotalProyecto = {
+          actividad: "Hotas totales calculadas",
+          total: this.sumasTotales}
+        this.itemsTable.push(imputacionTotalProyecto)
+        this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
+        this.imputacionHorasProyectos.push(imputacionTotalProyecto)
+        this.dataTable.push(this.itemsTable)
+        this.itemsTable=[]
+        this.sumasTotales = 0
+      }
     },
   },
 
@@ -376,109 +382,3 @@ export default {
   
 };
 </script>
-<style scoped>
-
-.fluid-table table  thead tr th:nth-of-type(1) {
-  position: sticky;
-  left: 0;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
-  position: sticky;
-  left: 100px;
-}
-.fluid-table table thead tr th:nth-of-type(3) {
-  position: sticky;
-  left: 320px;
-}
-.fluid-table table thead tr th:nth-of-type(4) {
-  position: sticky;
-  left: 540px;
-}
-.fluid-table table thead tr th:nth-of-type(5) {
-  position: sticky;
-  left: 760px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(1) {
-
-  background-color: #204051;
-  position: sticky;
-  left: 0;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(2) {
-
-  background-color: #204051;
-  position: sticky;
-  left: 100px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(3) {
-
-  background-color: #204051;
-  position: sticky;
-  left: 320px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(4) {
-  background-color: #204051;
-  position: sticky;
-  left: 540px;
-}
-
-.fluid_table_dark td.headcol:nth-of-type(5) {
-  background-color: #204051;
-  position: sticky;
-  left: 760px;
-}
-
-.fluid_table_dark tr.totalcol td:nth-of-type(1) {
-  background-color: #204051;
-  position: sticky;
-  left: 0px;
-}
-
-.fluid_table_dark tr.totalcol td:nth-of-type(2) {
-  background-color: #204051;
-  position: sticky;
-  left: 760px;
-}
-
-.fluid_table_light td.headcol:nth-of-type(1) {
-  background-color: white;
-  position: sticky;
-  left: 0;
-}
-.fluid_table_light td.headcol:nth-of-type(2) {
-  background-color: white;
-  position: sticky;
-  left: 100px;
-}
-.fluid_table_light td.headcol:nth-of-type(3) {
-  background-color: white;
-  position: sticky;
-  left: 320px;
-}
-.fluid_table_light td.headcol:nth-of-type(4) {
-  background-color: white;
-  position: sticky;
-  left: 540px;
-}
-.fluid_table_light td.headcol:nth-of-type(5) {
-  background-color: white;
-  position: sticky;
-  left: 760px;
-}
-.fluid_table_light tr.totalcol td:nth-of-type(1) {
-  background-color: white;
-  position: sticky;
-  left: 0px;
-}
-.fluid_table_light tr.totalcol td:nth-of-type(2) {
-  background-color: white;
-  position: sticky;
-  left: 760px;
-}
-
-
-</style>

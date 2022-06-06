@@ -17,15 +17,14 @@
                   :exportFunction="confirmExport"
                   />
 
-    <ComponenteTablaConsultaIAs :headersFinal="this.headersFinal" :injected-items="this.empleadosImputaciones" :total="this.total"></ComponenteTablaConsultaIAs>
 
-
-    <v-col v-for="(value,index) in this.dataTable "  :key="value.index">
-      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
     </v-col>
 
-
-
+    <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+    </v-col>
 
   </div>
 </template>
@@ -108,7 +107,9 @@ export default {
       dataTable: [],
       sumasTotales: 0,
       imputacionHorasProyectos:[],
-      claves:[]
+      claves:[],
+
+      imputacionesTotalesTodosLosProyectos:[],
     };
   },
   methods: {
@@ -212,64 +213,64 @@ export default {
 
       let array = Object.values(data)
 
-
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
 
           const imputaciones=[]
           const imputacionesAuxiliar=[]
 
-        let object = {
-          idProyecto: array[i][j].idProyecto,
-          empleados: array[i][j].empleados.nombre + " " +
-              array[i][j].empleados.primerApellido + " " +
-              array[i][j].empleados.segundoApellido,
-          unidadEjecucion: array[i][j].unidadEjecucion,
-          actividad: array[i][j].empleados.actividad,
-          total: array[i][j].empleados.horasTotales,
-        }
-
-        let headerFechas = this.headersFinal.slice(5)
-
-
-        headerFechas.forEach( function (fecha){
-
-          //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
-
-          if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
-
-            const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
-
-            const hora = array[i][j].empleados.horasImputadas[index].key
-            const estado = array[i][j].empleados.horasImputadas[index].value
-            const day =  fecha.value
-
-            const imputacion = {[day]: hora}
-            const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
-
-            object[[day]] = {horas: hora, state: estado}
-
-            imputacionesAuxiliar.push(imputacionAuxiliar)
-            imputaciones.push(imputacion)
-
-          }else{
-
-            const day = fecha.value
-            const imputacion = {[day]: 0}
-
-            const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
-            imputacionesAuxiliar.push(imputacionAuxiliar)
-            object[[day]] = {horas: 0, state: 0}
-            imputaciones.push(imputacion)
-
+          let object = {
+            idProyecto: array[i][j].idProyecto,
+            empleados: array[i][j].empleados.nombre + " " +
+                array[i][j].empleados.primerApellido + " " +
+                array[i][j].empleados.segundoApellido,
+            unidadEjecucion: array[i][j].unidadEjecucion,
+            actividad: array[i][j].empleados.actividad,
+            total: array[i][j].empleados.horasTotales,
+            key: j
           }
-        })
+
+          let headerFechas = this.headersFinal.slice(5)
+
+
+          headerFechas.forEach( function (fecha){
+
+            //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
+
+            if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
+
+              const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
+
+              const hora = array[i][j].empleados.horasImputadas[index].key
+              const estado = array[i][j].empleados.horasImputadas[index].value
+              const day =  fecha.value
+
+              const imputacion = {[day]: hora}
+              const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
+
+              object[[day]] = {horas: hora, state: estado}
+
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              imputaciones.push(imputacion)
+
+            }else{
+
+              const day = fecha.value
+              const imputacion = {[day]: 0}
+
+              const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
+              imputacionesAuxiliar.push(imputacionAuxiliar)
+              object[[day]] = {horas: 0, state: 0}
+              imputaciones.push(imputacion)
+
+            }
+          })
           this.sumasTotales = this.sumasTotales + object.total
-          console.log(this.sumasTotales)
           this.dataImputaciones.push(imputaciones)
           this.itemsTable.push(object)
 
         }
+
         const infoGeneral ={
           idProyecto: array[i][0].idProyecto,
           nombreProyecto: array[i][0].nombreProyecto,
@@ -277,10 +278,12 @@ export default {
         }
         this.claves.push(infoGeneral)
 
+
         const imputacionTotalProyecto = {
           actividad: "Hotas totales calculadas",
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
+        this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
         this.imputacionHorasProyectos.push(imputacionTotalProyecto)
         this.dataTable.push(this.itemsTable)
         this.itemsTable=[]
@@ -376,6 +379,3 @@ export default {
 
 };
 </script>
-<style scoped>
-
-</style>
