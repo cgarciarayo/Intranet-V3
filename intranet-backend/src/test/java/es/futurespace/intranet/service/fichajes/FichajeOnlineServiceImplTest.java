@@ -120,6 +120,7 @@ public class FichajeOnlineServiceImplTest {
 
 
         fichajesList = new ArrayList<>();
+        fichajesListEmpty = new ArrayList<>();
         /*fichajesList.add(lastFichaje);          // AcTipoFichaje Pausa
         fichajesList.add(lastFichajeCon);       // AcTipoFichaje Conexion*/
 
