@@ -192,13 +192,13 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         return documentToDelete;
     }
 
-    public String getUrlByNameAndIdOficina(Integer idOficina, Integer idTipoDocumento) {
+    public String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento) {
 
         try{
-            switch (idTipoDocumento){
-                case 1:
+            switch (tipoDocumento){
+                case "Cheque":
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina,CHEQUE);
-                case 2:
+                case "Solicitud":
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina,SOLICITUD);
                 default:
                     return null;

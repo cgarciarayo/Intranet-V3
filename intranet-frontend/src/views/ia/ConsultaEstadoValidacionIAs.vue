@@ -11,94 +11,45 @@
                   :searchFunction="searchStatusValidations"
                   :exportFunction="confirmExport"
                   />
-  
+
        <!-- tabla con los datos de los estados de managers -->
-        <v-card  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalManagers" >
+        <div  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalManagers" >
           <v-row class="pa-6" justify="center">
             <div><h2>{{ $t("lManagers") }}</h2></div>
           </v-row>
+
           <v-container fluid v-for="(manager,i) in this.listaFinalManagers" :key="i">
-            <v-card>
-              <v-card-title>
+            
+              <v-card-title class="rounded-xl mt-5 mr-3 ml-3 px-3">
                     <b>{{ manager.idCiaEmpleado+' - '+manager.nombre }}</b>
               </v-card-title>
 
-              <v-data-table
-                :headers="headersManager"
-                :items="manager.empleados"
-                :footer-props="footerProps"
-                :hide-default-footer="(manager.empleados.length > 10 ? false : true)"
-                >
-
-               <template v-slot:body="{ items }">
-                <tr v-for="(item, i) in items" :key="i">
-                  <td v-for="header in headersManager"
-                      class="text-center "
-                      :key="header.idCiaEmpleado"
-                  >
-                    <div v-if="header.value === 'idCiaEmpleado'">
-                      {{ item.idCiaEmpleado }}
-                    </div>
-                    <div v-else-if="header.value === 'nombre'">
-                      {{ item.nombre }}
-                    </div>
-                    <div v-else  :class="item[header.value]  ? item[header.value].estado : 'Ninguno'">
-
-                         {{ item[header.value] ? item[header.value].estado : "" }}
-                    </div>
-                  </td>
-                </tr>
-               </template>
-              </v-data-table>
-            </v-card>
+              <componenteTabla
+                      :elements="manager.empleados" 
+                      :headers="headersManager" 
+                            />
 
           </v-container>
-        </v-card>
+        </div>
       <!-- tabla con los datos de los estados de responsables tecnicos -->
-        <v-card  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalRTs">
+        <div  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalRTs">
             <v-row class="pa-6" justify="center">
                 <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
             </v-row>
+
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
-            <v-card >
-              <v-card-title>
+            
+              <v-card-title class="rounded-xl mt-5 mr-3 ml-3 px-3">
                   <b>{{ rt.idCiaEmpleado+' - '+rt.nombre }}</b>
               </v-card-title>
-        
-            <v-data-table
-                class="tabla"
-                :headers="headersRT"
-                :items="rt.projects"
-                :footer-props="footerProps"
-                :hide-default-footer="(rt.projects.length > 10? false : true)"
-            >
 
-            <template v-slot:body="{ items }">
-                <tr v-for="(item, i) in items" :key="i">
-                  <td v-for="header in headersRT"
-                      class="text-center "
-                      :key="header.idCiaEmpleado"
-                  >
-                    <div v-if="header.value === 'codigo'">
-                      {{ item.codigo }}
-                    </div>
-                    <div v-else-if="header.value === 'nombre'">
-                      {{ item.nombre }}
-                    </div>
-                    <div v-else  :class="item[header.value]  ? item[header.value].estado : 'Ninguno'">
-                        
-                        {{ item[header.value] ? item[header.value].estado : "" }}
-                    </div>
-                  </td>
-                </tr>
-               </template>
-            </v-data-table>
-            </v-card>
-
+              <componenteTabla
+                      :elements="rt.projects" 
+                      :headers="headersRT" 
+                            />
           </v-container>
-        </v-card>  
+        </div>  
 
-    
   </div>
 </template>
 <script>
@@ -108,6 +59,7 @@ import validations from "@/mixins/validations";
 import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import componenteTabla from "@/components/ComponenteTabla";
 
 export default {
   name: "consultaEstadoValidacion",
@@ -115,6 +67,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    componenteTabla,
     
   },
   data() {
@@ -122,6 +75,16 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
+      // Array con los colores de los estados de imputaciones
+      estadoImputaciones: [
+        "white",
+        "blue-grey lighten-4",
+        "blue darken-4",
+        "green accent-2",
+        "red lighten-4",
+        "yellow lighten-1",
+        "white",
+      ],
 
       // Variables para el selector de Manager
       managerSelectedIds: [],
@@ -164,15 +127,15 @@ export default {
 
       let header = [];
 
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "50", align: "center", sortable: false }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "50", align: "left", sortable: false }
       header.push(p);
 
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "center", sortable: false }
+      let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo, value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "90", align: "center", sortable: false }
         header.push(ob)
 
       })
@@ -183,15 +146,15 @@ export default {
     headersRT() {
       let header = [];
 
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "center", sortable: false}
+      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false}
       header.push(o)
 
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "center", sortable: false}
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false}
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo, value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "90", align: "center", sortable: false }
         header.push(ob)
 
       })
@@ -243,7 +206,8 @@ export default {
 
             empleado.periodos.forEach(function(fecha){
 
-              emp[fecha.periodo] = { estado: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente' }
+              emp[fecha.periodo] =  fecha.estado === 'Validada' ? fecha.estado : 'Pendiente' 
+              
            })
 
            ob.empleados.push(emp)
@@ -276,7 +240,7 @@ export default {
 
             proyecto.periodos.forEach(function(fecha){
 
-              pro[fecha.periodo] =  { estado: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
+              pro[fecha.periodo] =  fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'
 
             })
             rt.projects.push(pro)

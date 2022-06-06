@@ -197,7 +197,7 @@ public class ComunicacionController {
     }
 
     @GetMapping(value = "/communication/documents/getUrl")
-    public ResponseEntity <String> getUrl(Integer idOficina, Integer idTipoDocumento) throws IntranetException{
+    public ResponseEntity <String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException{
         String url;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -205,7 +205,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            url = comunicacionService.getUrlByNameAndIdOficina(idOficina,idTipoDocumento);
+            url = comunicacionService.getUrlByNameAndIdOficina(idOficina,tipoDocumento);
             return new ResponseEntity<>(url, HttpStatus.OK);
 
         } catch (Exception e) {
