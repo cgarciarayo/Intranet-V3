@@ -1,10 +1,12 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -27,11 +29,12 @@ import java.util.List;
 import static es.futurespace.intranet.utils.Constants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore("javax.management.*")
-@PrepareForTest({SecurityUtils.class, AcFichajes.class, AuthoritiesConstants.class})
+@PrepareForTest({SecurityUtils.class, AcFichajes.class, AcFichajesErroneos.class, AuthoritiesConstants.class})
 public class FichajeOnlineServiceImplTest {
 
     private final static Date FECHA_FICHAJE = new java.util.Date();
@@ -46,6 +49,8 @@ public class FichajeOnlineServiceImplTest {
 
     @Mock
     private AcFichajesRepository acFichajesRepository;
+    @Mock
+    private AcFichajesErroneosRepository acFichajesErroneosRepository;
 
     @InjectMocks
     private FichajeOnlineServiceImpl fichajeOnlineService;
@@ -69,6 +74,10 @@ public class FichajeOnlineServiceImplTest {
     private List<Date> fichajesPausa;
 
     private List<AcFichajes> fichajesList, fichajesListEmpty;
+
+    private List<AcFichajesErroneos> acFichajesErroneos;
+
+    private AcFichajesErroneos acFichajeErroneo;
 
     private boolean fichajeAnteriorPausa;
 
@@ -114,6 +123,13 @@ public class FichajeOnlineServiceImplTest {
         /*fichajesList.add(lastFichaje);          // AcTipoFichaje Pausa
         fichajesList.add(lastFichajeCon);       // AcTipoFichaje Conexion*/
 
+
+        acFichajeErroneo = new AcFichajesErroneos(1,9990, "Tarjeta1", l, tipoProcedencia, tipoFichaje);
+        acFichajesErroneos = new ArrayList<>();
+        acFichajesErroneos.add(acFichajeErroneo);
+        acFichajesErroneos.add(acFichajeErroneo);
+        acFichajesErroneos.add(acFichajeErroneo);
+
     }
 
     @Test
@@ -148,6 +164,19 @@ public class FichajeOnlineServiceImplTest {
        when(acFichajesRepository.getFichajesOnDate(id, idProcedencia)).thenReturn(fichajesList);
        Assertions.assertEquals(fichajesPausa, fichajeOnlineService.getTimesPause(id));
    }*/
+
+    @Test
+    public void testGetAllFichajesErroneosByFechas(){
+        Exception ex = null;
+        try{
+            when(acFichajesErroneosRepository.getFichajesErroneosByFechas(l,l)).thenReturn(acFichajesErroneos);
+            Assert.assertEquals(acFichajesErroneos,fichajeOnlineService.getAllFichajesErroneosByFechas(l,l,anyString()));
+        }catch(IntranetException e){
+            ex = e;
+        }
+        assert ex != null;
+        Assert.assertEquals(IntranetException.class, ex.getClass());
+    }
 
 
     @Test
