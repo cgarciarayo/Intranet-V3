@@ -190,6 +190,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         return documentToDelete;
     }
 
+    public String getUrlByNameAndIdOficina(Integer idOficina, String nombre) {
+        String url = null;
+        
+        try{
+            url = documentosRepository.getUrlByNameAndIdOficina(idOficina,nombre);
+        }catch (Exception e){
+            log.error("Error getting url", e);
+        }
+        
+        return url;
+    }
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 

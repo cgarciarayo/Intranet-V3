@@ -9,7 +9,8 @@ export const comunicacionService = {
   getHomeCoverVideo,
   newVideo,
   updateVideo,
-  deleteVideo
+  deleteVideo,
+  getUrlByNameAndIdOficina
 }
 
 /* Executes the request to get all documents updloadeds
@@ -64,6 +65,17 @@ function deleteDocument (idDocumento) {
   })
 }
 
+function getUrlByNameAndIdOficina (idOficina,nombre) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/documents/getUrl',
+    params: { idOficina: idOficina, nombre: nombre },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 /* Executes the request to get last announcement of
  Human Resources and Systems Department from Future Comunica */
 function getVideos (originView) {
@@ -126,3 +138,4 @@ function deleteVideo (idVideo) {
     }
   })
 }
+

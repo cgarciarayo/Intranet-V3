@@ -26,7 +26,7 @@
               </v-row>
               <v-row class="justify-center align-end mb-4 pt-2">
                 <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}"
-                       v-on:click= "goTo(linkToCheque)">
+                       v-on:click= "linkToCheque">
                   {{ $t("home.OnlineLearning.TrainingCheck.btn") }}
                 </v-btn>
               </v-row>
@@ -47,7 +47,7 @@
                 <p class="pl-5 pr-5">{{ $t("home.OnlineLearning.RequestTraining.subtitle")}}</p>
               </v-row>
               <v-row class="justify-center align-end mb-4 pt-2">
-                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "goTo(linkToFolder)">
+                <v-btn :class="{btn_formacionOnlione_light: !isDark, btn_formacionOnlione_dark: isDark}" v-on:click= "linkToSolicitud">
                   {{ $t("home.OnlineLearning.RequestTraining.btn") }}
                 </v-btn>
               </v-row>
@@ -102,11 +102,42 @@
 
 </template>
 <script>
+import { comunicacionService } from '../../../services/comunicacion/comunicacion.service';
+
 export default{
   name: 'formacionOnline',
   methods:{
     goTo(link){
       window.open(link)
+    },
+    linkToCheque(){
+      let url = ''
+      let nombreDocumento = ''
+      if(this.user.oficina.idOficina === 1){
+        nombreDocumento = 'Cheque Madrid'
+      }else{
+        nombreDocumento = 'Cheque Cuenca'
+      }
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
+        .then((response) => {
+          url = response.data
+        })
+      goTo(url)
+
+    },
+    linkToSolicitud(){
+      let url = ''
+      let nombreDocumento = ''
+      if(this.user.oficina.idOficina === 1){
+        nombreDocumento = 'Solicitud de Formación Madrid'
+      }else{
+        nombreDocumento = 'Solicitud de Formación Cuenca'
+      }
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
+        .then((response) => {
+          url = response.data
+        })
+      goTo(url)
     }
   },
 
@@ -118,18 +149,6 @@ export default{
       const user = JSON.parse(this.$store.getters.user);
       return user
     },
-    linkToCheque(){
-
-      return this.user.oficina.idOficina === 1
-      ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBc2ZadzBUVmg5bVU?resourcekey=0-gUGOL_zLq6QUWlkZhAWgvQ"
-      : "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit "
-    },
-    linkToFolder(){
-
-      return this.user.oficina.idOficina === 1
-          ? "https://drive.google.com/drive/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA"
-          : "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?ths=true"
-    }
   }
 
 }
