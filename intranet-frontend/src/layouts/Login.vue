@@ -13,30 +13,34 @@
     <v-row align="center"  justify="center">
       <v-col cols="12" sm="10" md="8" lg="5" xl="4">
         <div class="justify-lg-start mt-10">
-          <v-row  class="titleLogin mx-5" justify="center">
-            <h2 style="color: white" class="mb-6">
-              {{ $t('login.title') }}
-            </h2>
-            <p style="color: white" class="mb-10">
-              {{ $t('login.subtitle') }}
-            </p>
+          <v-row class="titleLogin mx-5" align="center" justify="center">
+            <v-col class= "my-0 py-0" justify="center" align="center">
+              <h2 style="color: white" class="mb-3">
+                {{ $t('login.title') }}
+              </h2>
+              <p style="color: white" class="mb-8">
+                {{ $t('login.subtitle') }}
+              </p>
+            </v-col>
           </v-row>
         </div>
-        <v-div class="justify-end">
-          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat" >
-            <v-card class=" box mx-5 transparent" flat>
+        <v-div class="justify-center">
+          <v-form ref="form" v-model="formValid" @submit.prevent="executeLogin()" class="transparent flat p-0 m-0" >
+            <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
-                <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
-                         class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('lLoginError')"></span>
-                </v-alert>
-                <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                         class="transition-swing" transition="scale-transition">
-                  <span v-html="$t('messages.login.expired')"></span>
-                </v-alert>
+                <div class="mt-n6 mb-8">
+                  <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
+                          class="transition-swing" transition="scale-transition">
+                    <span v-html="$t('lLoginError')"></span>
+                  </v-alert>
+                  <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
+                          class="transition-swing" transition="scale-transition">
+                    <span v-html="$t('messages.login.expired')"></span>
+                  </v-alert>
+                </div>  
                 <!-- login form -->
-                <v-row  class="justify-center mx-15">
+                <v-row class="justify-center px-6">
                   <v-text-field
                       :label="$t('lUser')"
                       v-model="username"
@@ -48,7 +52,7 @@
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
                 </v-row>
-                <v-row class="justify-center mx-15">
+                <v-row class="justify-center px-6">
                   <v-text-field
                       :label="$t('lPassword')"
                       solo
@@ -194,57 +198,5 @@
     position: relative;
     top: 0;
     padding: 40px 0px 0px 0px;
-  }
-  .icon{
-    background-color: #026fc1;
-    border: #026fc1;
-    padding: 8px;
-    margin: 0px 10px 0px 0px;
-  }
-   .v-input__slot{
-    min-height: 0 !important;
-    padding: 0px !important;
-    margin-bottom: 0px !important;
-    display: flex !important;
-    align-items: center !important;
-    font-size: 13px;
-
-    .v-input__append-inner {
-      margin-top: 5px !important;
-      margin-right: 5px !important;
-    }
-    label {
-      margin-top: 0px !important;
-    }
-    label.v-label--active {
-      margin: 0 0 0 5px !important;
-    }
-    .v-text-field__details {
-      margin: 2px !important;
-    }
-  }
-
-  box {
-    position: relative;
-    top: 0;
-    opacity: 1;
-    float: left;
-    padding: 30px 20px 20px 20px;
-    width: 95%;
-    transform: scale(1);
-    -webkit-transform: scale(1);
-    -ms-transform: scale(1);
-    z-index: 5;
-  }
-  .box_im {
-    position: center;
-    top: 0;
-    opacity: 1;
-    padding: 10px 10px 10px 10px;
-    width: 75%;
-    transform: scale(1);
-    -webkit-transform: scale(1);
-    -ms-transform: scale(1);
-    z-index: 5;
   }
 </style>
