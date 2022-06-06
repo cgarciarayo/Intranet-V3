@@ -425,7 +425,6 @@
 
               </v-card-text>
 
-
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
@@ -493,7 +492,7 @@
                         class="elevation-1 rounded-xl"
                         :no-data-text="$t('tNoValidatorsAssigned')"
                         style="width: 100%; margin-top: 15px"
-                        :footer-props="footerProps"
+                        hide-default-footer
                       >
                      
                         <template v-slot:[`item.actions`]="{ item }">
@@ -547,6 +546,7 @@
                                   class="elevation-1"
                                 >
                                 </v-data-table>
+                                
                               </v-container>
                               <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -563,10 +563,10 @@
                             </v-card>
                           </v-dialog>
                         </template>
-                        
                       </v-data-table>
-                      
+                  
                     </v-row>
+                     
                   </v-container>
                 </v-card-text>
               </v-card>
@@ -588,7 +588,10 @@
                         <v-data-table
                           :headers="workTeamHeaders"
                           :items="workTeam"
-                          :footer-props="footerProps"
+                           :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-by="idCiaEmpleado"
                           sort-desc
                           class="rounded-xl"
@@ -735,6 +738,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                                 v-if="deshabilitarPaginacion(pageCount)"  
+                                 v-model="page" 
+                                 :length="pageCount"
+                            ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -744,6 +756,7 @@
             <!--          Pestaña de Rentabilidad-->
             <v-tab-item>
               <rentabilidad
+                class="rounded-xl"
                 :tab-item-rentabilidad="true"
                 :estadoProyecto="proyectoDTO"
               />
@@ -764,9 +777,13 @@
                     <v-row>
                       <v-col cols="12" md="12">
                         <v-data-table
+                          class="rounded-xl"
                           :headers="offersHeader"
                           :items="offers"
-                          :footer-props="footerProps"
+                          :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-desc
                         >
                           <template v-slot:[`item.url`]="{ item }">
@@ -951,6 +968,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                                v-if="deshabilitarPaginacion(pageCount)" 
+                                v-model="page" 
+                                :length="pageCount"
+                              ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                     <v-spacer></v-spacer>
@@ -970,9 +996,13 @@
                     <v-row>
                       <v-col cols="12" md="12">
                         <v-data-table
+                          class="rounded-xl"
                           :headers="ordersHeaders"
-                          :items="orders"
-                          :footer-props="footerProps"
+                          :items="orders" 
+                          :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-by="idCiaEmpleado"
                           sort-desc
                         >
@@ -1067,6 +1097,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                               v-if="deshabilitarPaginacion(pageCount)" 
+                                v-model="page" 
+                                :length="pageCount"
+                              ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -1135,6 +1174,10 @@ export default {
   },
   data() {
     return {
+      //footer
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
       // Variables spinner
       dialogLoadSpinner: false,
       message: null,
@@ -1318,6 +1361,12 @@ export default {
     }
   },
   methods: {
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
 
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
