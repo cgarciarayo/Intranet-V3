@@ -29,6 +29,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
     private static final String DOCUMENTS = "cmDocumentos";
     private static final String VIDEOS = "cmVideos";
+    private static final String CHEQUE = "%Cheque%";
+    private static final String SOLICITUD = "%Solicitud%";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -190,12 +192,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         return documentToDelete;
     }
 
-    public String getUrlByNameAndIdOficina(Integer idOficina, String nombre) {
+    public String getUrlByNameAndIdOficina(Integer idOficina, Integer idTipoDocumento) {
 
         try{
-            String url = null;
-            url = documentosRepository.getUrlByNameAndIdOficina(idOficina,nombre);
-            return url;
+            switch (idTipoDocumento){
+                case 1:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CHEQUE);
+                case 2:
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,SOLICITUD);
+                default:
+                    return null;
+            }
         }catch (Exception e){
             log.error("Error getting url", e);
             return null;

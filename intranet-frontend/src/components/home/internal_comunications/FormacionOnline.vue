@@ -106,39 +106,28 @@ import { comunicacionService } from '../../../services/comunicacion/comunicacion
 
 export default{
   name: 'formacionOnline',
+  url: '',
+  idTipoDocumento: '',
   methods:{
     goTo(link){
       window.open(link)
     },
     linkToCheque(){
-      let url = ''
-      let nombreDocumento = ''
-      if(this.user.oficina.idOficina === 1){
-        nombreDocumento = 'Cheque Madrid'
-      }else{
-        nombreDocumento = 'Cheque Cuenca'
-      }
-      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
+      this.idTipoDocumento = 1
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.idTipoDocumento)
         .then((response) => {
-          url = response.data
-          this.goTo(url)
+          this.url = response.data
+          this.goTo(this.url)
         })
       
     },
     linkToSolicitud(){
-      let url = ''
-      let nombreDocumento = ''
-      if(this.user.oficina.idOficina === 1){
-        nombreDocumento = 'Solicitud de Formación Madrid'
-      }else{
-        nombreDocumento = 'Solicitud de Formación Cuenca'
-      }
-      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
+      this.idTipoDocumento = 2
+      comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.idTipoDocumento)
         .then((response) => {
-          url = response.data
-          this.goTo(url)
+          this.url = response.data
+          this.goTo(this.url)
         })
-      
     }
   },
 
