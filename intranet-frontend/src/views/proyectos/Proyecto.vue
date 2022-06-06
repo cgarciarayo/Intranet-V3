@@ -6,12 +6,12 @@
         :progressColor.sync="progressColor"
     />
 
-    <div class="mt-5 ml-5">
-      <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
-    </div>
     <template>
-      <v-card>
-        <template>
+      <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+        <div class="pa-3">
+             <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
+        </div>
+        <template class="rounded-xl">
           <v-tabs
               v-model="tabs"
               centered
@@ -49,9 +49,9 @@
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
 
-            <v-card flat>
+            <v-card flat class="rounded-xl" >
               <v-card-text>
-                <v-container>
+                <v-container class="pb-0">
                   <v-row>
                     <!--nombre-->
                     <v-col
@@ -388,7 +388,7 @@
                           :label="$t('lDescription')"
                           :counter="300"
                           :rules="[rules.maxLength300]"
-                          rows="1"
+                          height="33"
                         ></v-textarea>
                       </v-col>
                     </v-row>
@@ -430,7 +430,7 @@
           </v-tab-item>
           <!--          Pestaña de Responsables-->
           <v-tab-item>
-            <v-card flat>
+            <v-card flat class="rounded-xl">
               <v-card-text>
                 <v-container>
                   <v-row>
@@ -489,12 +489,13 @@
                       <v-data-table
                         :headers="validatorsHeaders"
                         :items="this.proyectoDTO.validadores"
-                        :footer-props="footerProps"
                         sort-by="idCiaEmpleado"
-                        class="elevation-1"
+                        class="elevation-1 rounded-xl"
                         :no-data-text="$t('tNoValidatorsAssigned')"
                         style="width: 100%; margin-top: 15px"
+                        :footer-props="footerProps"
                       >
+                     
                         <template v-slot:[`item.actions`]="{ item }">
                           <v-tooltip content-class="custom-tooltip" top>
                             <template v-slot:activator="{ on, attrs }">
@@ -562,7 +563,9 @@
                             </v-card>
                           </v-dialog>
                         </template>
+                        
                       </v-data-table>
+                      
                     </v-row>
                   </v-container>
                 </v-card-text>
@@ -570,7 +573,7 @@
             </v-tab-item>
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
-              <v-card flat>
+              <v-card flat class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
@@ -588,6 +591,7 @@
                           :footer-props="footerProps"
                           sort-by="idCiaEmpleado"
                           sort-desc
+                          class="rounded-xl"
                         >
                           <template v-slot:[`item.actions`]="{ item }">
                             <v-tooltip content-class="custom-tooltip" top>
@@ -746,7 +750,7 @@
             </v-tab-item>
             <!--          Pestaña de Documentación-->
             <v-tab-item>
-              <v-card flat>
+              <v-card flat class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
@@ -1071,8 +1075,8 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-card-actions>
-         <v-row class="d-flex flex-row justify-end mr-3">
+        <v-card-actions class="mt-5 ml-2">
+         <v-row class="d-flex flex-row">
           <v-btn class="mr-3" right color="secondary" @click="cancel">
             {{ $t("bCancel") }}
           </v-btn>
