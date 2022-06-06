@@ -121,9 +121,9 @@ export default{
       comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
         .then((response) => {
           url = response.data
+          this.goTo(url)
         })
-      goTo(url)
-
+      
     },
     linkToSolicitud(){
       let url = ''
@@ -136,8 +136,9 @@ export default{
       comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina, nombreDocumento)
         .then((response) => {
           url = response.data
+          this.goTo(url)
         })
-      goTo(url)
+      
     }
   },
 

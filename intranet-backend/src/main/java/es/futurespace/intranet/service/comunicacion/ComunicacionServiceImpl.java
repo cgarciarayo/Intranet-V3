@@ -191,15 +191,15 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     }
 
     public String getUrlByNameAndIdOficina(Integer idOficina, String nombre) {
-        String url = null;
-        
+
         try{
+            String url = null;
             url = documentosRepository.getUrlByNameAndIdOficina(idOficina,nombre);
+            return url;
         }catch (Exception e){
             log.error("Error getting url", e);
+            return null;
         }
-        
-        return url;
     }
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
