@@ -42,22 +42,28 @@
     input:-webkit-autofill:hover, 
     input:-webkit-autofill:focus, 
     input:-webkit-autofill:active {
-      box-shadow: 0 0 0 30px white inset !important;
-      -webkit-box-shadow: 0 0 0 30px white inset !important;
+        box-shadow: 0 0 0 30px white inset !important;
+        -webkit-box-shadow: 0 0 0 30px white inset !important;
+    }
+
+    input:-webkit-autofill{
+        -webkit-text-fill-color:#1B1B1B !important;
     }
     
     .v-input {
-      justify-content: center;
+        color: #1B1B1B !important;
     }
     .v-input__control {
-      max-width: 360px;
+        max-width: 360px;
     }
     .v-text-field__slot>input {
-      background-color: white !important;
-      opacity: 1 !important;
+        color: #1B1B1B !important;
+        background-color: white !important;
+        opacity: 1 !important;
     }
     .v-text-field__slot>label {
-      background-color: white !important;
-      opacity: 1 !important;
+        color: #1B1B1B !important;
+        background-color: white !important;
+        opacity: 1 !important;
     }
   }
