@@ -1,21 +1,28 @@
 // ESTILOS LOGIN LAYOUT
 
 .login-area {
-
     .icon {
       background-color: #026fc1;
       border: #026fc1;
       padding: 8px;
       margin: 0px 10px 0px 0px;
     }
+
+    .v-input__slot:hover,
+    .v-input__slot:focus, 
+    .v-input__slot:active {
+        border: none;
+    }  
+
     .v-input__slot {
+      background: white !important;  
       min-height: 0 !important;
       padding: 0 10px 0 0 !important;
       margin-bottom: 0px !important;
       display: flex !important;
       align-items: center !important;
       font-size: 13px;
-  
+
       .v-input__append-inner {
         margin-top: 5px !important;
         margin-right: 5px !important;
@@ -45,21 +52,11 @@
     .v-input__control {
       max-width: 360px;
     }
-    .v-text-field__slot {
-      background-color: white !important;
-      opacity: 1 !important;      
-    }
-  
     .v-text-field__slot>input {
-      display: block;
       background-color: white !important;
       opacity: 1 !important;
     }
     .v-text-field__slot>label {
-      background-color: white !important;
-      opacity: 1 !important;
-    }
-    .v-text-field__slot>input:-internal-autofill-selected {
       background-color: white !important;
       opacity: 1 !important;
     }
