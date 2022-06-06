@@ -24,7 +24,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import javax.script.ScriptEngineFactory;
 import static es.futurespace.intranet.utils.Constants.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -58,14 +57,22 @@ public class FichajeOnlineServiceImplTest {
 
     private EmEmpleados empleados;
 
-    private AcFichajes lastFichaje;
+    private AcFichajes lastFichaje,lastFichajeCon, fichajePausa;
 
     private AcTipoProcedencia tipoProcedencia;
 
     private AcTipoFichaje tipoFichaje;
 
-    private final Integer idProcedencia = 1;
+    private final Integer idProcedencia = 0;
     private Date l;
+
+    private List<Date> fichajesPausa;
+
+    private List<AcFichajes> fichajesList, fichajesListEmpty;
+
+    private boolean fichajeAnteriorPausa;
+
+    private Integer tipoFichajeInt;
 
     @Before
     public void init(){
@@ -78,14 +85,17 @@ public class FichajeOnlineServiceImplTest {
 
         empleados = new EmEmpleados(9990, "Calimero", "Sanchez", "Robles", "ffe@gmail.com");
 
-        tipoProcedencia = new AcTipoProcedencia(1);
+        tipoProcedencia = new AcTipoProcedencia(0);
 
         tipoFichaje = new AcTipoFichaje(1);
 
         Integer idTipoFichaje = tipoFichaje.getTipoFichaje();
-
+        tipoFichaje.setTipoFichaje(0);
+        tipoFichaje.setNombre("Conexion");
         lastFichaje = new AcFichajes(1, 9990, "Tarjeta1", l, tipoProcedencia,tipoFichaje);
-
+        tipoFichaje.setTipoFichaje(2);
+        tipoFichaje.setNombre("Pausa");
+        lastFichajeCon = new AcFichajes(1, 9990, "Tarjeta1", l, tipoProcedencia,tipoFichaje);
         AcFichajes lastFichajeNull = new AcFichajes();
         lastFichajeNull = null;
 
@@ -93,6 +103,16 @@ public class FichajeOnlineServiceImplTest {
         idList.add(1);
         idList.add(2);
         idList.add(1);
+
+        fichajesPausa = new ArrayList<>();
+        fichajesPausa.add(l);
+        fichajesPausa.add(l);
+        fichajePausa = new AcFichajes();
+
+
+        fichajesList = new ArrayList<>();
+        /*fichajesList.add(lastFichaje);          // AcTipoFichaje Pausa
+        fichajesList.add(lastFichajeCon);       // AcTipoFichaje Conexion*/
 
     }
 
@@ -112,7 +132,22 @@ public class FichajeOnlineServiceImplTest {
         assertNull(fichajeOnlineService.getLastConnexion(empleados,idProcedencia));
     }
 
+    @Test
+    public void testGetTimesPauseEmpty(){
+        Integer id = empleados.getIdCiaEmpleado();
+        when(acFichajesRepository.getFichajesOnDate(id, idProcedencia)).thenReturn(fichajesListEmpty);
+        Assertions.assertEquals(fichajesListEmpty, fichajeOnlineService.getTimesPause(id));
+    }
 
+   /* @Test
+    public void testGetTimesPauseTrue(){
+       Integer id = empleados.getIdCiaEmpleado();
+        fichajesList.add(lastFichajeCon);       // AcTipoFichaje Conexion
+        fichajesList.add(lastFichaje);          // AcTipoFichaje Pausa
+
+       when(acFichajesRepository.getFichajesOnDate(id, idProcedencia)).thenReturn(fichajesList);
+       Assertions.assertEquals(fichajesPausa, fichajeOnlineService.getTimesPause(id));
+   }*/
 
 
     @Test
