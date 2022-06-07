@@ -228,7 +228,7 @@ export default {
         { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '10%' },
         { text: this.$t('hProjectName'), value: 'nombre', sortable: false, filterable: false, width: '25%' },
         { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '20%' },
-        { text: 'Dias', value: 'dias', sortable: false, width: '50%', align: 'right' },
+        { text: 'Dias', value: 'dias', sortable: false, width: '45%', align: 'end' },
       ],
       rows: [],
       rowsBeginning: [],

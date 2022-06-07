@@ -113,7 +113,6 @@
 
           </template>
         </v-data-table>
-        <!--       <ComponenteTablaResponsivaConsultaIAs :headers="headersFinal.slice(5)" :itemsTable="itemsTable"></ComponenteTablaResponsivaConsultaIAs> -->
       </v-container>
 
     </v-card>
