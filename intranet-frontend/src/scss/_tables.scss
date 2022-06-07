@@ -1,0 +1,181 @@
+/* ESTILOS ASOCIADOS A TABLAS */
+
+  // Celdas truncadas
+
+  .truncate-config {
+    max-width: 250px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+// Corrección del cebreado y hover en filas alternas
+
+.v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(odd) {
+    background-color: transparent !important;
+  }
+
+  .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+
+  .theme--dark.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+
+// Controles de paginación
+
+  .v-application .custom-pagination nav>ul>li {
+    button {
+      box-shadow: none;
+      font-size: 13px !important;
+    }
+    i {
+      font-size: 17px !important;
+    }
+  }
+
+  .theme--light .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0;
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $accent !important;
+    }
+
+
+  }
+
+  .theme--dark .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0;
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $accent !important;
+    }
+
+  }
+
+  //Tabla consulta IAs
+
+.fluid-table table  thead tr th:nth-of-type(1) {
+  position: sticky !important;
+  left: 0;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  position: sticky !important;
+  left: 100px;
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  position: sticky !important;
+  left: 320px;
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  position: sticky !important;
+  left: 540px;
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  position: sticky !important;
+  left: 760px;
+}
+
+
+.centrar_texto td.headcol{
+  text-align: center !important;
+}
+
+
+.fluid_table_dark td.headcol:nth-of-type(1) {
+
+   background-color: #204051 !important;
+   position: sticky;
+   left: 0;
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(2) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 100px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(3) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 320px;
+
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(4) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 540px;
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(5) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 760px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(1) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 0px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 760px;
+}
+
+.fluid_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0;
+}
+.fluid_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 100px;
+}
+.fluid_table_light td.headcol:nth-of-type(3) {
+  background-color: white !important;
+  position: sticky;
+  left: 320px;
+}
+.fluid_table_light td.headcol:nth-of-type(4) {
+  background-color: white !important;
+  position: sticky;
+  left: 540px;
+}
+.fluid_table_light td.headcol:nth-of-type(5) {
+  background-color: white !important;
+  position: sticky;
+  left: 760px;
+}
+.fluid_table_light tr.totalcol td:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0px;
+}
+.fluid_table_light tr.totalcol td:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 760px;
+}
+
+

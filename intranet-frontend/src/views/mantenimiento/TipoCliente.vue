@@ -1,8 +1,10 @@
 <template>
  <div>
-  <componente-cabecera  :page-title="pageTitle"
+  <componente-cabecera  ref="componenteCabecera"
+                        :page-title="pageTitle"
                         :search="search"
                         :flag-search="true"
+                        :filter-search-function="filterSearchFunction"
                         :flag-filter-active="true"
                         :filter-active-function="getAllTipoCliente"
                         :add-function="addItem">
@@ -83,8 +85,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '70%' },
-        { value: 'actions', align: 'right', filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
+        { value: 'actions', align: 'right', filterable: false, width: '5%' }
       ],
       defaultTypeClient: {
         idTipoCliente: -1,
@@ -98,6 +100,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -114,8 +119,8 @@ export default {
         text: this.$t('lDeactivateItem'),
         icon: 'question',
         showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
+        cancelButtonText: this.$t('bCancel'),
+        confirmButtonText: this.$t('bAccept'),
         buttonsStyling: false,
         reverseButtons: true,
         focusCancel: false,
@@ -151,8 +156,8 @@ export default {
         this.close()
       }
     },
-    getAllTipoCliente (filtroActivo) {
-      this.filtroActivo=filtroActivo
+    getAllTipoCliente () {
+      this.filtroActivo=this.$refs.componenteCabecera.filterActive
       tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data

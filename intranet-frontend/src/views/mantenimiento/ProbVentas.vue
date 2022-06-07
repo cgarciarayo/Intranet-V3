@@ -1,9 +1,11 @@
 
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
@@ -97,6 +99,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     /**
      * Crea un nuevo registro en la tabla
      */
@@ -124,8 +129,8 @@ export default {
         text: this.$t('lDeleteItem'),
         icon: 'question',
         showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
+        cancelButtonText: this.$t('bCancel'),
+        confirmButtonText: this.$t('bAccept'),
         buttonsStyling: false,
         reverseButtons: true,
         focusCancel: false,
@@ -250,8 +255,8 @@ export default {
     /**
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getProbVentas(this.filterActive)
     },
     /**

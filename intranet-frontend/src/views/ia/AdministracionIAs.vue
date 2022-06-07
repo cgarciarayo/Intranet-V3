@@ -1,53 +1,33 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class=" px-5">
-        <v-text-field outlined class="text-field-class ml-3" v-model="search" append-icon="mdi-magnify" label="Buscar">
-        </v-text-field>
-      </v-row>
-      <v-row class=" px-5 pt-0">
-        <v-col cols="12" sm="2">
-          <v-menu :close-on-content-click="false" :nudge-right="40" v-model="modalFechaIni"
-                  transition="scale-transition" offset-y min-width="auto">
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined class="text-field-class"
-                            :value="setSeparatorToDatePickerDays(dateSelected)" :rules="[rules.val.required]"
-                            :label="$t('lStartDate')" append-icon="mdi-calendar"
-                            v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-              ></v-text-field>
-            </template>
-            <v-date-picker v-model="dateSelected" @input="getPeriodoByDate(dateSelected)"
-                           first-day-of-week="1" locale="ES">
-            </v-date-picker>
-          </v-menu>
-        </v-col>
-        <!-- Text-field para buscar Estado de las IAs-->
-        <v-col cols="12" sm="4">
-          <v-autocomplete
-              outlined class="  text-field-class " v-model="selectedEstadoIAs"
-              :items="estadosNecesarios" :item-text="(item) => item.nombre" return-object label="Estados">
-          </v-autocomplete>
-        </v-col>
+      <componente-cabecera 
+                        ref="componenteCabecera"
+                        :pageTitle="this.pageTitle"
+                        :flagInitialDate="true"
+                        :flagEstadosImputaciones="true"
+                        :estadosImputaciones="estadosIAsSelect"
+                        :searchFunction="searchIAs"
+                         />
+
+    <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+      <v-row>
         <v-col cols="12" sm="6">
-          <v-row>
-            <p><span class="font-weight-bold">{{ $t("limputationWeek") }} : </span></p>
-            <p><span> {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
+          <span class="font-weight-bold">{{ $t("limputationWeek") }}: </span>
+            <label>  {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
             " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
-              </span></p>
-          </v-row>
-        </v-col>
-      </v-row>
-      <v-row class=" px-5"> <!-- Botones de buscar y exportar-->
-        <v-col cols="12" sm="4" md="2">
-          <v-btn color="primary" @click="searchIAs" :disabled="!dateSelected">{{ $t("bSearch") }}</v-btn>
+            </label>
+          
         </v-col>
       </v-row>
     </v-card>
-    <componente-tabla :elements="objectDataTable" :headers="headers" :search="search" :call-edit="editItem">
-    </componente-tabla>
+
+    <componente-tabla 
+              :elements="objectDataTable" 
+              :headers="headers" 
+              :flagSearch="true"
+              :search="search" 
+              :call-edit="editItem"
+           />
 
   </div>
 </template>
@@ -56,10 +36,12 @@ import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   mixins:[dateFormatting],
   components:{
+    ComponenteCabecera,
     componenteTabla
   },
   data() {
@@ -90,13 +72,14 @@ export default {
       selectedEstadoIAs: [],
       estadoSelected: "",
       estadosNecesarios: [],
+      estadosIAsSelect: [],
 
       buscar: false,
       headers: [
-        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "center", sortable: true, filterable: true, width: "15%",},
-        {text: this.$t("lEmployee"), value: "nombre", align: "center", sortable: true, filterable: true, width: "35%",},
-        {text: this.$t("lHours"), value: "horas", align: "center", sortable: true, filterable: true, width: "10%",},
-        {text: this.$t("lState"), value: "nombreEstado", align: "center", sortable: true, filterable: true, width: "20%",},
+        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",},
+        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",},
+        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",},
+        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",},
         { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",},
       ],
       itemsIAs: [],
@@ -115,15 +98,16 @@ export default {
     searchIAs() {
       this.buscar = true;
       this.itemsIAs = [];
+      this.itemsIAs = [];
+      this.getPeriodoByDate(this.$refs.componenteCabecera.filterInitialDate)
 
       let params = {
         fechaInicio: this.fechas[0],
         fechaFin: this.fechas[6],
-        estadosIAs: this.selectedEstadoIAs.idEstadoImputacion,
+        estadosIAs: this.calculateId(this.$refs.componenteCabecera.estadoSelected),
       };
 
-      imputacionesActividadService
-        .allIAsEmployeesStateAdmin(params)
+      imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
           this.setObjetoDataTable(this.itemsIAs);
@@ -178,6 +162,26 @@ export default {
       }
 
       return this.estadoImputacion
+    },
+    calculateId(name) {
+      console.log("Esto vale name", name)
+      switch (name) {
+        case "Pendiente":
+          return 1
+        case "Completada":
+          return 2
+        case "Validada":
+          return 3
+        case "Rechazada":
+          return 4
+        case "Modificada":
+          return 5
+        case "Desconocido":
+          return 6
+        case "Todos":
+          return 7
+      }
+
     },
     calculateHoras(horas) {
       let suma = 0;
@@ -239,9 +243,9 @@ export default {
       this.fechas = fechas
       this.modalFechaIni=false
     },
+
     getEstadosIAs() {
-      imputacionesActividadService
-        .getEstadoIas()
+      imputacionesActividadService.getEstadoIas()
         .then((response) => {
           this.estadosNecesarios = response.data;
           const todos = {
@@ -249,6 +253,15 @@ export default {
             nombre: "Todos",
           }
           this.estadosNecesarios.push(todos);
+      
+          // listado de estados de las IAs que se muestra en el select
+          let listado = [];
+
+          this.estadosNecesarios.forEach(function(estadoIA) {
+            console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
+            listado.push(estadoIA.nombre)   
+          })
+          this.estadosIAsSelect = listado
         })
         .catch((error) => {
           console.log(error);
@@ -262,6 +275,7 @@ export default {
     },
 
   },
+  
   mounted() {
     let fecha = new Date();
     let fechas = [];

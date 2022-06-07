@@ -1,0 +1,19 @@
+/* ESTILOS ASOCIADOS A TOOLTIPS */
+
+.custom-tooltip {
+    padding: 4px 8px;
+    margin: -10px 0 0 0;  
+    opacity: 1 !important;
+    border-radius: 3px;
+    
+  }
+  
+  .theme--light .custom-tooltip {
+    border: 1px solid $textColorLight3;
+    background-color: $backgroundLight4 !important;
+    color: $textColorLight2 !important;  
+  }
+  
+  .theme--dark .custom-tooltip {
+    border: .3px solid $textColorDark2;
+  }

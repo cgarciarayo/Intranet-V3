@@ -4,6 +4,7 @@ import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTLoginFilter;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,7 +67,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
       // configure the ldap authentication
-      auth
+     /* auth
         .ldapAuthentication()
         .contextSource()
         .url(ldapUrl + "/" + ldapBaseDN)
@@ -74,14 +75,14 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .managerPassword(ldapManagerPass)
         .and()
         .userSearchFilter(userSearchFilter)
-        .userDetailsContextMapper(intranetUserDetailsMapper);
+        .userDetailsContextMapper(intranetUserDetailsMapper);*/
 
-//
-//                auth
-//                        .inMemoryAuthentication()
-//                        .withUser("rheras")
-//                        .password("rheras")
-//                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+      String encodedPassword = new BCryptPasswordEncoder().encode("arubiera");
+                auth
+                        .inMemoryAuthentication()
+                        .withUser("arubiera")
+                        .password(encodedPassword)
+                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);

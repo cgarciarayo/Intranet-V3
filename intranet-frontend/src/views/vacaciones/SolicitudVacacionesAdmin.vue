@@ -6,36 +6,12 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row>
-        <v-col cols="12">
-           <v-text-field
-              class="text-field-class"
-              outlined
-              :value="selectedId"
-              :label="$t('lEmployees')"
-              type="text"
-              readonly
-              append-icon="mdi-magnify"
-              @click="openDialogEmpleados()"
-              v-show="empleadoAdmin"
-              >
-              </v-text-field>
-              <empleado-selector
-              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-              :empleadoSelected.sync="selectedEmpleados"
-              :singleSelection="true"
-              @cancel="dialogEmpleadoSelector = false;"
-              @save="saveEmpleadoSelector"
-              class="elevation-2"
-              />
-          </v-col>
-      </v-row>
-      </v-card>
-
+    
+    <componente-cabecera  :page-title="pageTitle" 
+                          :flag-selector-employee="true"
+                          :flag-single-selection="true"
+                          @saveEmpleados="saveEmpleadoSelector">
+    </componente-cabecera>
             <!-- Card del listado de solicitud de vacaciones -->
                     <v-row>
           <v-col cols="12" sm="12" md="9">
@@ -50,8 +26,9 @@
                 </v-container>
               </v-card-title>
               <v-card-text v-show="isVacationRequestListLoaded">
-                <componente-tabla-expandible :elements="vacationRequestsList" 
-                                         :call-delete="cancelVacationRequestDialog" :headers="headers" :search="search" :loading="!isVacationRequestListLoaded">
+                <componente-tabla-expandible :elements="vacationRequestsList" :call-delete="cancelVacationRequestDialog"
+                                             :headers="headers" :search="search" :loading="!isVacationRequestListLoaded"
+                                             key-table="solicitudesVacaciones.idSolicitudVacaciones">
                 </componente-tabla-expandible>
                   
                 <v-row>
@@ -150,7 +127,7 @@
             <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="isVacationRequestListLoaded">             
                 <span><p style="font-size:18px!important" class="pt-3">{{ $t('tDaysConsumed') }} </p></span>
               
-              <v-tooltip top :max-width="300">
+              <v-tooltip content-class="custom-tooltip" top :max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
                       v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
@@ -249,10 +226,10 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import EmpleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -278,13 +255,12 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
-    EmpleadoSelector,
     componenteTablaExpandible,
+    ComponenteCabecera
   },
   data () {
     return {
       dialogLoadSpinner: false,
-      dialogEmpleadoSelector: false,
       selectedId: [],
       selectedEmpleados: [],
       empleadoAdmin: false,
@@ -377,7 +353,7 @@ export default {
         { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '20%'},
         { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '25%'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', sortable: false, width: '20%' },
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '20%' },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
         { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
 
@@ -526,11 +502,6 @@ export default {
       this.diasVacacionesPresente = this.diasVacacionesPresenteTotal
       this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
     getAdminUser(){
       proyectoService.getAdminUser().then((response) => {
         this.empleadoAdmin = response.data
@@ -551,7 +522,6 @@ export default {
         this.fetchUserVacationData(empleados[0].idCiaEmpleado)
         this.fetchVacationCalendar(empleados[0].idCiaEmpleado)
       }
-      this.dialogEmpleadoSelector = false
     },
 
     saveVacationRequests(idCiaEmpleado){
@@ -601,7 +571,7 @@ export default {
     },
     cancelVacationRequestDialog (item) {
       mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bAccept')).then((result) => {
         if (result.isConfirmed) {
           this.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, this.idCiaEmpleado)
         } else if (result.isDismissed) {

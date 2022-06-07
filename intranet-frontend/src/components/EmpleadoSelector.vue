@@ -25,28 +25,18 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-data-table
-              v-model="selectedEmpleado"
-              :headers="headers"
-              :items="empleados"
-              :single-select="singleSelection"
-              show-select
-              class="elevation-1"
-              :search="search"
-              :footer-props="footerProps"
-              item-key="idCiaEmpleado"
-              return-object
-              :options="optionsTable"
-              style="margin: 5px"
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="empleados"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  :options="optionsTable"
+                  @saveObjects="saveEmpleados">
+          </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions class="pb-5 pr-5">
-          <v-spacer></v-spacer>
           <v-btn
               color="secondary"
               @click="cancel"
@@ -68,9 +58,11 @@
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
 const originView = 'selectorEmpleados'
 
 export default {
+  components: { componenteTablaSelecable },
   name:'empleadoSelector',
   props: {
     dialogEmpleadoSelector: {
@@ -109,6 +101,7 @@ export default {
       IdEmpleadoManager: null,
       empleadoManager: [],
       search: '',
+      itemKey: 'idCiaEmpleado',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -223,6 +216,10 @@ export default {
     cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveEmpleados(empleados){
+      this.selectedEmpleado = empleados
     },
     save(){
       if(this.singleSelection) {

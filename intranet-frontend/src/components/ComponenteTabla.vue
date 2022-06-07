@@ -1,6 +1,38 @@
 <template>
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+
+      <!-- Cabeceras para Proyectos con Rentabilidad -->
+      <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
+          <span><bold>{{ cardTitle }} </bold></span>
+          <v-spacer></v-spacer>
+          <v-checkbox
+              v-model="$parent.projectsFilterValueRentabilidad"
+              :label="$t('lSeeActives2')"
+          >
+          </v-checkbox>
+        </v-card-title>
+        <!-- Cabeceras para Proyectos con Sin Rentabilidad -->
+        <v-card-title v-if="flagTitleWithoutRent" style="font-size:3ex" class="pt-5">
+          <span><bold>{{ cardTitle }} </bold></span>
+          <v-spacer></v-spacer>
+          <v-checkbox
+              v-model="$parent.projectsFilterValueSinRentabilidad"
+              :label="$t('lSeeActives2')"
+          >
+          </v-checkbox>
+        </v-card-title>
+        <!-- Cabecera para el input de búsqueda -->
+        <v-card-title v-if="flagSearch" >
+            <v-text-field class="text-field-class"
+                          outlined v-model="search" 
+                          append-icon="mdi-magnify"
+                          :label="$t('ttSearchByNameOrCode')" 
+                          single-line 
+                          hide-details
+                          >
+            </v-text-field>
+        </v-card-title>
       <!--<v-row>
         <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
       </v-row>-->
@@ -32,33 +64,195 @@
           </v-btn>
         </v-col>
       </v-row>-->
-      <v-row class="d-flex flex-row justify-space-between">
+      <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} {{$t('lElementsFounded')}}</v-subheader>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0 table mt-3 mb-3"
-                    :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+                    :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
-        <template v-slot:[`item.idCiaDirector`]="{ item }">
-          <template v-if="item.empleadoDirector">
-            {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-          </template>
+        <!-- COMUNICACION -->
+        <template v-slot:[`item.nombre`]="{ item }">
+          <tooltip-tabla
+            v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
+            :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <!-- TODO -->
+          <!-- AHORA -->
+<!--           <tooltip-tabla
+            v-else-if = "item.descripcion != null"
+            :tooltipText= "item.descripcion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla
+            v-else-if = "item.descripcion = null"
+            :tooltipText= "$t('lNoVideoDescription')"
+            textMaxLength= 25
+          ></tooltip-tabla> -->
+          <!-- TODO -->
+          <tooltip-tabla
+            v-else
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
-
-        <template v-slot:[`item.idCiaPM`]="{ item }">
-          <template v-if="item.empleadoPM">
-            {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
-          </template>
+<!--  ANTES       <template v-slot:[`item.nombre`]="{ item }">
+          <v-tooltip max-width="50%" top>
+            <template v-slot:activator="{ on, attrs }">
+              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
+            </template>
+            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
+            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
+          </v-tooltip>
+        </template> -->
+        <!-- TODO ¿Tooltips para enlaces videos? -->
+        <template v-slot:[`item.url`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.url"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- FICHAJE -->
+        <template v-slot:[`item.value`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.value"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tarjeta`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tarjeta"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.nombreCompleto`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.nombreCompleto"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tarjetaControlAcceso`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tarjetaControlAcceso"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- MANTENIMIENTO -->
+        <!-- TODOS -->
+<!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tipoCliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.sector.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.sector.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template> -->
+<!--         <template v-slot:[`item.empleadoTAM`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.empleadoTAM.idCiaEmpleado + ' - ' + item.empleadoTAM.nombre + ' ' + item.empleadoTAM.primerApellido + ' ' + item.empleadoTAM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template> -->
+        <template v-slot:[`item.primerApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.segundoApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.cliente`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.cliente"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.email`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.email"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.manNombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.manNombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.manPrimerApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.manPrimerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.empleadoDirector`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.empleadoDirector.idCiaEmpleado+ ' - ' + item.empleadoDirector.nombre + ' ' + item.empleadoDirector.primerApellido + ' ' + item.empleadoDirector.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.empleadoPM`]="{ item }">
+          <tooltip-tabla
+            v-if = "item.empleadoPM.idCiaEmpleado !== null"
+            :tooltipText= "item.empleadoPM.idCiaEmpleado+ ' - ' + item.empleadoPM.nombre + ' ' + item.empleadoPM.primerApellido + ' ' + item.empleadoPM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.descripcion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.descripcion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.clave`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.clave"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- PROYECTOS -->
+        <template v-slot:[`item.unidadEjecucion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.unidadEjecucion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.cliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
         <template v-slot:[`item.roles`]="{ item }">
             <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
@@ -66,12 +260,33 @@
               <br>
             </span>
         </template>
-        <template v-slot:item.conRentabilidad="{ item }">
-            <span>
-               <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
-            </span>
+        <!------------- slots para rentabilidad ------------------->
+        <template v-slot:[`item.valorOferta`]="{ item}">
+            {{ formatterEuro(item.valorOferta) }}
+          </template>
+
+          <template v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+              {{ item.rentabilidadMinimaObjetivo + '%'}}
+          </template>
+
+          <template v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+            <v-chip :color="getColor(item.rentabilidad)" dark>
+              {{ item.rentabilidadActualFinal + '%'}}
+            </v-chip>
+          </template>
+        <template v-slot:[`item.rentabilidadInicial`]="{ item }">
+              {{ item.rentabilidadInicial + '%'}}
+        </template>
+        <template v-slot:[`item.oferta`]="{ item }">
+            <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
+            <v-icon v-else color="orange">mdi-minus-circle</v-icon>
+        </template>
+        <template v-slot:[`item.pedido`]="{ item }">
+            <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
+            <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
+        <!-- TODO -->
         <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
             item.empleadoTAM.idCiaEmpleado + ' - ' +
@@ -80,10 +295,10 @@
             item.empleadoTAM.segundoApellido
             : ''}}
         </template>
+        <!-- TODO -->
         <template v-slot:[`item.cliente`]="{item}">
-          {{item.cliente != null ?
-            item.cliente.nombre
-            : ''}}
+          
+          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
         </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
@@ -103,9 +318,9 @@
           </v-container>
         </template>
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
-        <template v-slot:[`item.estado`]="{ item }">
-          <v-row>
-            <v-col>
+        <template v-if="viewAlarm" v-slot:[`item.estado`]="{ item }">
+          <v-row >
+            <v-col >
               <span class="switch-estado">OFF</span>
             </v-col>
             <v-switch
@@ -127,24 +342,21 @@
            </v-icon>
         </span>
         </template>
-        <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('-') }}</span>
+        <template v-slot:[`item.fechaInicio`]="{ item }">
+          <span v-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
         </template>
-        <template v-slot:[`item.nombre`]="{ item }">
-          <v-tooltip max-width="50%" top>
-            <template v-slot:activator="{ on, attrs }">
-              <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
-            </template>
-            <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
-            <span top v-else>{{ $t('lNoVideoDescription')}}</span>
-          </v-tooltip>
+        <template v-slot:[`item.fechaFin`]="{ item }">
+          <span v-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
+        </template>
+        <template v-slot:[`item.fechaGarantia`]="{ item }">
+          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
         </template>
         <template v-slot:[`item.fechaPublicacion`]="{ item }">
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
-        </template>
+        </template> 
         <template v-slot:[`item.horaFichaje`]="{item}">
           {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
@@ -154,7 +366,7 @@
           }}
         </template>
         <template v-slot:[`item.fechaBajaCia`]="{ item }">
-          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('/') }}</span>
+          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('.') }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
           <v-chip class="ma-2" :color="colorStates(item)">
@@ -179,15 +391,33 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span style="color: #026FC1">
+            <span v-if="!isDark" style="color: #026FC1">
+               {{item.proyecto.idProyecto}}
+            </span>
+            <span v-else style="color: white">
                {{item.proyecto.idProyecto}}
             </span>
         </template>
-        <!--  Icono de oferta       -->
+        <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
-          <span><v-icon color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
-            <span><v-icon color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
-          <span><v-icon color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+            </template>
+            <span>{{ $t("ttTeam") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+            </template>
+            <span>{{ $t("ttOffer") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+            </template>
+              <span>{{ $t("ttOrder") }}</span>
+          </v-tooltip>
         </template>
         <!-- acciones de menu -->
         <template slot="item.actions" slot-scope="{item}">
@@ -213,18 +443,23 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5 ">
-      <v-row class="d-flex flex-row justify-space-between">
-          <v-row class="ml-3">
-            <v-subheader class="pr-0">Filas por página</v-subheader>
+    <v-card color="background1" elevation="0" class="px-5">
+      <v-row class="mt-3">
+        <v-col cols="12" md="3" >
+          <v-row>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
-          <v-pagination v-model="page" :length="pageCount"></v-pagination>
-          <v-row class="mr-0 d-flex flex-row justify-end">
-            <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-            <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-col>
+        <v-col cols="12" md="6" class="custom-pagination" >
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+        </v-col>
+        <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+          <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
           </v-row>
+        </v-col>
       </v-row>
     </v-card>
   </div>
@@ -233,16 +468,26 @@
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 export default {
   name: "ComponenteTabla",
+  components: {
+    TooltipTabla
+  },
   props:{
-    headers:{type:Object, required:true},
-    elements:{type:Object, required: true},
+    headers:{type:Array, required:true},
+    elements:{type:Array, required: true},
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
     itemClass:{type:String},
+    viewAlarm: {type: Boolean},
+    flagTitleWithRent: {type: Boolean},
+    flagTitleWithoutRent: {type: Boolean},
+    cardTitle: {type: String},
+    flagSearch: {type: Boolean},
+    flagClientRent: {type: Boolean},
   },
   data() {
     return {
@@ -287,6 +532,19 @@ export default {
     }
   },
   methods:{
+
+    getColor (estado) {
+      if (estado === 'Baja') return 'red'
+      else if (estado === 'Media') return 'yellow'
+      else return 'green'
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
+    },
+
     colorStates(item){
       switch (item.estadoImputacion.idEstadoImputacion) {
         case 1:
@@ -345,11 +603,21 @@ export default {
             );
           });
     },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
   },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
-    }
+    },
   }
 }
 </script>

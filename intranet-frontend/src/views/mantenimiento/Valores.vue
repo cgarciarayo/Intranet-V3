@@ -1,8 +1,10 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="getAllValues">
     </componente-cabecera>
@@ -122,8 +124,8 @@ export default {
       },
       headers: [
         {text: this.$t('lType'), value: 'tipo', align: 'left', width: '30%'},
-        {text: this.$t('lDescription'), value: 'descripcion', align: 'left', width: '40%'},
-        {text: this.$t('lKey'), value: 'clave', align: 'left', filterable: true, width: '30%'},
+        {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
+        {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
         {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%'},
         //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
@@ -143,6 +145,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem() {
       this.editItem(this.editedItem)
     },
@@ -159,8 +164,8 @@ export default {
         text: this.$t('lDeleteItem'),
         icon: 'question',
         showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
+        cancelButtonText: this.$t('bCancel'),
+        confirmButtonText: this.$t('bAccept'),
         buttonsStyling: false,
         reverseButtons: true,
         focusCancel: false,
@@ -196,8 +201,8 @@ export default {
         this.close()
       }
     },
-    getAllValues (filtroActivo) {
-      this.filtroActivo=filtroActivo
+    getAllValues () {
+      this.filtroActivo=this.$refs.componenteCabecera.filterActive
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data

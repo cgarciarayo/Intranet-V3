@@ -1,108 +1,18 @@
 <template>
   <div>
+
+    <componente-cabecera 
+                ref="componenteCabecera"
+                :pageTitle="this.pageTitle"
+                :flagInitialDate="true"
+                :flagFinalDate="true"
+                :flagSelectorEmployee="true"
+                :flagSingleSelection="true"
+                  />
+
     <v-form ref="form" lazy-validation>
-      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas">
-        <v-row class=" px-5">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-row>
-        <v-row class=" px-5">
-          <!-- Fecha inicio -->
-          <v-col cols="6" md="4">
-            <v-menu
-                v-model="modalInit"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="setSeparatorToDatePickerDays(fechaInicio)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lStartDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="modalInit = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  :allowed-dates="maxFechaIni"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha fin -->
-          <v-col cols="6" md="4">
-            <v-menu
-                v-model="modalFin"
-                :close-on-content-click="false"
-                :nudge-right="40"
-                transition="scale-transition"
-                offset-y
-                min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    class="text-field-class"
-                    outlined
-                    :value="setSeparatorToDatePickerDays(fechaFin)"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lEndDate')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="modalFin = false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  :allowed-dates="minFechaFin"
-                  width="300"
-                  locale="es-ES"
-                  :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Campo de texto para buscar empleados -->
-          <v-col cols="12" md="4">
-            <v-text-field
-                class="text-field-class"
-                outlined
-                :value="empleadosIdsYNombres.join(', ')"
-                :label="$t('lEmployees')"
-                :disabled="false"
-                type="text"
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogEmpleadoSelector = true">
-            </v-text-field>
-            <!-- Dialog de seleccion de empleado -->
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                :empleadoSelected.sync="selectedEmpleados"
-                :singleSelection="true"
-                @cancel="dialogEmpleadoSelector = false"
-                @save="saveEmpleadoSelector"
-                class="elevation-2"
-            >
-            </empleado-selector>
-          </v-col>
-        </v-row>
-      </v-card>
-      <v-card elevation="0" color="background3" class="rounded-xl  card-consultas my-5 px-0 pb-5">
+      
+      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
             <v-card-title class="pb-0">
               {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
             </v-card-title>
@@ -135,7 +45,7 @@
                   </v-text-field>
                 </template>
                 <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon
                           color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
@@ -144,7 +54,7 @@
                     </template>
                     <span>{{ $t("bAddRow") }}</span>
                   </v-tooltip>
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
                           v-show="deleteEnabled">mdi-delete-outline
@@ -188,18 +98,15 @@
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import ProyectoSelector from "@/components/ProyectoSelector";
+
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import {
-  gestionarAvisos,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
+import { gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "largoPlazo",
@@ -207,8 +114,7 @@ export default {
 
 
   components: {
-    empleadoSelector,
-    ProyectoSelector,
+    ComponenteCabecera,
   },
   data() {
     return {
@@ -290,11 +196,6 @@ export default {
   },
   methods: {
 
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -331,10 +232,11 @@ export default {
       return equals;
     },
     setRowsList() {
+      
       this.filas = this.rows;
-      this.imputacionLargoPlazo.idCiaEmpleado = this.selectedEmpleados[0].idCiaEmpleado;
-      this.imputacionLargoPlazo.fechaInicio = this.fechaInicio;
-      this.imputacionLargoPlazo.fechaFin = this.fechaFin;
+      this.imputacionLargoPlazo.idCiaEmpleado = this.$refs.componenteCabecera.selectedIdsEmployees[0];
+      this.imputacionLargoPlazo.fechaInicio = this.$refs.componenteCabecera.filterInitialDate;
+      this.imputacionLargoPlazo.fechaFin = this.$refs.componenteCabecera.filterFinalDate;
       this.imputacionLargoPlazo.imputaciones = [];
       let imputacion = {};
       let horas;
@@ -479,8 +381,8 @@ export default {
         "question",
         this.$t("tDeleteImputation"),
         this.$t("lDeleteImputation"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bAccept").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bAccept")
       ).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
@@ -670,6 +572,8 @@ export default {
             });
         });
     });
+
+    console.log(this.$route.name)
   },
 };
 </script>

@@ -220,7 +220,7 @@
         </template>
 
         <template v-slot:[`item.actions`]="{ item }">
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
                 color="primary"
@@ -232,7 +232,7 @@
             </template>
             <span>{{ $t("bAddRow") }}</span>
           </v-tooltip>
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
                 color="error"
@@ -480,8 +480,8 @@ export default {
         "question",
         this.$t("tDeleteImputation"),
         this.$t("lDeleteImputation"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bAccept").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bAccept")
       ).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
@@ -566,8 +566,8 @@ export default {
         "warning",
         this.$t("tSendIA"),
         this.$t("lSendIA"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bSend").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bSend")
       ).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList();

@@ -1,8 +1,10 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
@@ -80,8 +82,8 @@ export default {
         idCiaUsuarioAlta: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       defaultActivity: {
         nombre: '',
@@ -95,6 +97,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -107,7 +112,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -191,8 +196,8 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getActivities(this.filterActive)
     },
   },

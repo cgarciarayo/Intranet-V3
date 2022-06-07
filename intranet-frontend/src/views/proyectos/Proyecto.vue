@@ -6,19 +6,19 @@
         :progressColor.sync="progressColor"
     />
 
-    <div class="mt-5 ml-5">
-      <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
-    </div>
     <template>
-      <v-card>
-        <template>
+      <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+        <div class="pa-3">
+             <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
+        </div>
+        <template class="rounded-xl">
           <v-tabs
               v-model="tabs"
               centered
           >
             <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
-                <v-tooltip top>
+                <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" style="height: 100%">
                       <v-tab
@@ -49,9 +49,9 @@
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
 
-            <v-card flat>
+            <v-card flat class="rounded-xl" >
               <v-card-text>
-                <v-container>
+                <v-container class="pb-0">
                   <v-row>
                     <!--nombre-->
                     <v-col
@@ -388,7 +388,7 @@
                           :label="$t('lDescription')"
                           :counter="300"
                           :rules="[rules.maxLength300]"
-                          rows="1"
+                          height="33"
                         ></v-textarea>
                       </v-col>
                     </v-row>
@@ -425,12 +425,11 @@
 
               </v-card-text>
 
-
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
           <v-tab-item>
-            <v-card flat>
+            <v-card flat class="rounded-xl">
               <v-card-text>
                 <v-container>
                   <v-row>
@@ -489,14 +488,15 @@
                       <v-data-table
                         :headers="validatorsHeaders"
                         :items="this.proyectoDTO.validadores"
-                        :footer-props="footerProps"
                         sort-by="idCiaEmpleado"
-                        class="elevation-1"
+                        class="elevation-1 rounded-xl"
                         :no-data-text="$t('tNoValidatorsAssigned')"
                         style="width: 100%; margin-top: 15px"
+                        hide-default-footer
                       >
+                     
                         <template v-slot:[`item.actions`]="{ item }">
-                          <v-tooltip top>
+                          <v-tooltip content-class="custom-tooltip" top>
                             <template v-slot:activator="{ on, attrs }">
                               <v-icon
                                 color="error"
@@ -546,6 +546,7 @@
                                   class="elevation-1"
                                 >
                                 </v-data-table>
+                                
                               </v-container>
                               <v-card-actions>
                                 <v-spacer></v-spacer>
@@ -563,14 +564,16 @@
                           </v-dialog>
                         </template>
                       </v-data-table>
+                  
                     </v-row>
+                     
                   </v-container>
                 </v-card-text>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
-              <v-card flat>
+              <v-card flat class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
@@ -585,12 +588,16 @@
                         <v-data-table
                           :headers="workTeamHeaders"
                           :items="workTeam"
-                          :footer-props="footerProps"
+                           :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-by="idCiaEmpleado"
                           sort-desc
+                          class="rounded-xl"
                         >
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"
@@ -643,7 +650,7 @@
                                           <v-text-field
                                             outlined
                                             class="text-field-class"
-                                            :value = "fechaInicioFormated"
+                                            :value = "setSeparatorToDatePickerDays(fechaInicioEm)"
                                             :label="$t('lStartDate')"
                                             append-icon="mdi-calendar"
                                             readonly
@@ -676,7 +683,7 @@
                                               <v-text-field
                                                 outlined
                                                 class="text-field-class"
-                                                :value = "fechaFinFormated"
+                                                :value = "setSeparatorToDatePickerDays(fechaFinEm)"
                                                 :label="$t('lEndDate')"
                                                 append-icon="mdi-calendar"
                                                 readonly
@@ -731,6 +738,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                                 v-if="deshabilitarPaginacion(pageCount)"  
+                                 v-model="page" 
+                                 :length="pageCount"
+                            ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -740,13 +756,14 @@
             <!--          Pestaña de Rentabilidad-->
             <v-tab-item>
               <rentabilidad
+                class="rounded-xl"
                 :tab-item-rentabilidad="true"
                 :estadoProyecto="proyectoDTO"
               />
             </v-tab-item>
             <!--          Pestaña de Documentación-->
             <v-tab-item>
-              <v-card flat>
+              <v-card flat class="rounded-xl">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
@@ -760,9 +777,13 @@
                     <v-row>
                       <v-col cols="12" md="12">
                         <v-data-table
+                          class="rounded-xl"
                           :headers="offersHeader"
                           :items="offers"
-                          :footer-props="footerProps"
+                          :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-desc
                         >
                           <template v-slot:[`item.url`]="{ item }">
@@ -797,7 +818,7 @@
                           </template>
 
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="primary"
@@ -811,7 +832,7 @@
                               </template>
                               <span>{{ $t("ttEdit") }}</span>
                             </v-tooltip>
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"
@@ -947,6 +968,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                                v-if="deshabilitarPaginacion(pageCount)" 
+                                v-model="page" 
+                                :length="pageCount"
+                              ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                     <v-spacer></v-spacer>
@@ -966,9 +996,13 @@
                     <v-row>
                       <v-col cols="12" md="12">
                         <v-data-table
+                          class="rounded-xl"
                           :headers="ordersHeaders"
-                          :items="orders"
-                          :footer-props="footerProps"
+                          :items="orders" 
+                          :page.sync="page"
+                          hide-default-footer  
+                          @page-count="pageCount = $event" 
+                          :items-per-page="itemsPerPage"
                           sort-by="idCiaEmpleado"
                           sort-desc
                         >
@@ -984,7 +1018,7 @@
                             </template>
                           </template>
                           <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="primary"
@@ -998,7 +1032,7 @@
                               </template>
                               <span>{{ $t("ttEdit") }}</span>
                             </v-tooltip>
-                            <v-tooltip top>
+                            <v-tooltip content-class="custom-tooltip" top>
                               <template v-slot:activator="{ on, attrs }">
                                 <v-icon
                                   color="error"
@@ -1063,6 +1097,15 @@
                             </v-dialog>
                           </template>
                         </v-data-table>
+                        <template>
+                          <div class="custom-pagination">
+                            <v-pagination
+                               v-if="deshabilitarPaginacion(pageCount)" 
+                                v-model="page" 
+                                :length="pageCount"
+                              ></v-pagination>
+                          </div>
+                        </template>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -1071,8 +1114,8 @@
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-card-actions>
-         <v-row class="d-flex flex-row justify-end mr-3">
+        <v-card-actions class="mt-5 ml-2">
+         <v-row class="d-flex flex-row">
           <v-btn class="mr-3" right color="secondary" @click="cancel">
             {{ $t("bCancel") }}
           </v-btn>
@@ -1131,6 +1174,10 @@ export default {
   },
   data() {
     return {
+      //footer
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
       // Variables spinner
       dialogLoadSpinner: false,
       message: null,
@@ -1298,7 +1345,6 @@ export default {
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
-        {value: 'actions', align: 'right', sortable: false, width: '10%'},
         {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
@@ -1315,6 +1361,12 @@ export default {
     }
   },
   methods: {
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
 
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
@@ -1747,7 +1799,7 @@ export default {
 
 
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+              this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
 
             if (result.isConfirmed) {
               ofertasService.deleteOffers(this.offers[i].idOferta).then(() =>{
@@ -1820,7 +1872,7 @@ export default {
           let idToDelete = item.id
 
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-              this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+              this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
             if (result.isConfirmed) {
               pedidosService.deleteOrder(idToDelete).then(() =>{
                 gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))

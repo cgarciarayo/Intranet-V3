@@ -859,7 +859,7 @@ export default {
     menu: { type: Array, required: true },
     mini: { type: Boolean },
     user: { type: Object, required: true },
-    communications: { type: Object },
+    communications: { type: Array },
   },
   data() {
     return {

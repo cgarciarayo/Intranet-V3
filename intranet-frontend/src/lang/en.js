@@ -330,6 +330,7 @@ const messages = {
   lSector: 'Sector',
   lSendIA: 'Once the imputation has been sent, you will not be able to modify it',
   lSee: 'See',
+  lSeeOverlap:'See Overlap',
   lSeeActive: 'See Actives',
   lSeeActives2: "View only actives",
   lSeeActiveManagers: "View only actives",
@@ -390,6 +391,7 @@ const messages = {
   lWorkingScheduleReduced: 'Reduced Working Schedule',
   // ====== COST EFFICENTS LEYENDS ===
   lGoodRent: 'Current - Final Yield >= %Initial Yield Offer - %Initial Yield Offer*10% ',
+  lGoToPage: 'Go to page',
   lMediumRent: 'Current - Final Yield < % Initial Yield Offer - % Initial Yield Offer*10% ',
   lLowRent: 'Current - Final Yield <= %Initial Yield Offer - %Initial Yield Offer*20% ',
 
@@ -458,6 +460,7 @@ const messages = {
   tEjecutionData: 'Ejecution Data',
   tEmployeesMaintenance: 'Employees Maintenance',
   tEmployeesWithoutIA: 'Employees who have not allocated to the project',
+  lElementsFounded: 'Elements founded',
   tError: 'An error has ocurred',
     tErrorAlert: 'Error',
   tErrorProject: 'The project with code',
@@ -617,6 +620,7 @@ const messages = {
   tOkAlertVacationValidate: 'Validated vacation period',
   tOkAlertVacationReject: 'Rejected vacation period',
   // ====== TOOLTIPS ======
+  ttActions: 'Actions',
   ttCancelRequest: 'Cancel request',
   ttCopyBankAccountNumber: 'Copy Bank Account Number',
   ttDeactivate: 'Deactivate',
@@ -629,8 +633,11 @@ const messages = {
   ttLoadProjects: 'Load projects',
   ttModify: 'Modify',
   ttModifyEmployee: 'Modify employee',
+  ttOffer: 'Offer',
+  ttOrder: 'Order',
   ttSearch: 'Search',
   ttSearchByNameOrCode: 'Search by name or code',
+  ttTeam: 'Team',
   tMessageIA: 'Validated, completed or rejected imputations in which changes are made will go into modified status and will have to be validated again. An email will be sent to the person in charge to notify him that he has imputations pending validation',
   tMessageCard: '*This card will only give access to the office today',
   tNote: '*NOTE',
