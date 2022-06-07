@@ -28,12 +28,18 @@
         class="elevation-0 mt-3 mb-3"
         :item-key="this.keyTable">
 
-      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-        {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
       </template>
 
-      <template v-slot:[`item.empleado`]="{item}">
-        {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+      <template v-slot:[`item.empleado`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -199,6 +205,7 @@
 
 <script>
 import dateFormatting from "../mixins/dateFormatting";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -232,6 +239,9 @@ export default {
     callDelete:{type:Function},
     callCheck:{type:Function},
     callShowSolape:{type:Function},
+  },
+  components: {
+    TooltipTabla
   },
   data(){
     return{

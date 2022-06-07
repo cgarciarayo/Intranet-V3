@@ -94,7 +94,7 @@ export default {
 
     headers: [
       { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false},
-      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left', sortable: false},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
       { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', width: '20%', align: 'left' },

@@ -325,8 +325,9 @@ export default {
       let q = {
         text: this.$t("lEmployee"),
         value: "empleados",
-        width: "220",
-        align: "center",
+        cellClass: 'text-truncate truncate-config',
+        align: 'left',
+        width: 100,
         sortable: false,
         class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
