@@ -127,14 +127,14 @@
       </template>
       <template v-slot:[`header.dias`]="{header}">
         <v-row>
-          <span> {{header.text}} </span><span>({{periodo[0].split('-').reverse().join('.')}}/{{periodo[6].split('-').reverse().join('.')}})</span>
+          <span> {{header.text}} </span><span style="color: #2874A6;padding-left: 5px"> ({{periodo[0].split('-').reverse().join('.')}}/{{periodo[6].split('-').reverse().join('.')}})</span>
         </v-row>
 
       </template>
     </v-data-table>
     <proyecto-selector
-        :dialogProyectoSelector.sync="dialogProyectoSelector"
-        :proyectoSelected.sync="proyectoSelected"
+        :dialogProyectoSelector="dialogProyectoSelector"
+        :proyectoSelected="proyectoSelected"
         :singleSelection="true"
         @cancel="dialogProyectoSelector = false;"
         @save="saveProyectoSelector"
@@ -196,21 +196,21 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector = false
-      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
+      proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
-          item[0].actividad = null
-          item[0].activities = this.proyecto0.activities
+          item.actividad = null
+          item.activities = this.proyecto0.activities
         }
         else {
-          item[0].actividad = this.proyecto0.activities[2]
-          item[0].activities = [this.proyecto0.activities[2]]
+          item.actividad = this.proyecto0.activities[2]
+          item.activities = [this.proyecto0.activities[2]]
         }
         if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-          item[0].idEstado = 3
+          item.idEstado = 3
         } else {
-          item[0].idEstado = 2
+          item.idEstado = 2
         }
-        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, true))
+        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item, true, true))
       }).catch(error => {
         console.log(error)
         gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
