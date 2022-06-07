@@ -51,6 +51,7 @@
           v-if="dateSelected"
           :headers="headersFinal"
           :items="listaFinal"
+          :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
           sort-by="key"
           :footer-props="footerProps"
           class="fluid-table"
@@ -84,7 +85,7 @@
             </tr>
             <tr class="text-center totalcol">
               <td colspan="4">
-                <b>{{ $t("lTotalHoursCharged") }}</b>
+                <span>{{ $t("lTotalHoursCharged") }}</span>
               </td>
               <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
                 {{ totalImputado[header.value] ? totalImputado[header.value] : 0 }}
@@ -93,7 +94,7 @@
             <!-- Para horas calculadas-->
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <b>{{ $t("lTotalexpectedHours") }}</b>
+                <span>{{ $t("lTotalexpectedHours") }}</span>
               </td>
               <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i">
                 {{ horasJornada[header.value] ? horasJornada[header.value] : 0 }}
@@ -281,6 +282,7 @@ export default {
         value: "codigoPro",
         width: "100",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
         sortable: false,
       };
       header.push(a);
@@ -290,6 +292,7 @@ export default {
         value: "nombrePro",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
         sortable: false,
       };
       header.push(b);
@@ -299,6 +302,7 @@ export default {
         value: "unidad",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
         sortable: false,
       };
       header.push(c);
@@ -308,6 +312,7 @@ export default {
         value: "actividad",
         width: "220",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
         sortable: false,
       };
       header.push(d);
@@ -316,6 +321,7 @@ export default {
         value: "total",
         width: "80",
         align: "center",
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
         sortable: false,
       };
       header.push(e);
@@ -337,6 +343,7 @@ export default {
           value: inicio.getFullYear() + "-" + currentMonth + "-" + currenDate,
           width: "90",
           align: "center",
+          class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
           sortable: false,
         };
         header.push(o);
@@ -384,6 +391,9 @@ export default {
       //console.log(lista)
       return lista;
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
   },
   created() {
     this.getIdEmpleado(-1);
@@ -391,26 +401,6 @@ export default {
 };
 </script>
 <style scoped>
-.Pendiente {
-  background-color: #aed6f1;
-}
-
-.Cancelada {
-  background-color: #c44437;
-}
-
-.Validada {
-  background-color: #7dcea0;
-}
-
-.Rechazada {
-  background-color: #f5b7b1;
-}
-
-.Completada {
-  background-color: #2874a6;
-}
-
 .header {
   background-color: #eceff1;
 }
@@ -419,62 +409,4 @@ export default {
   background-color: #c44437;
 }
 
-.fluid-table table thead tr th:nth-of-type(1) {
-  position: sticky;
-  left: 0;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
-
-  position: sticky;
-  left: 100px;
-}
-.fluid-table table thead tr th:nth-of-type(3) {
-
-  position: sticky;
-  left: 320px;
-}
-.fluid-table table thead tr th:nth-of-type(4) {
-
-  position: sticky;
-  left: 540px;
-}
-.fluid-table table thead tr th:nth-of-type(5) {
-  position: sticky;
-  left: 760px;
-}
-td.headcol:nth-of-type(1) {
-
-  position: sticky;
-  left: 0;
-}
-td.headcol:nth-of-type(2) {
-
-  position: sticky;
-  left: 100px;
-}
-td.headcol:nth-of-type(3) {
-
-  position: sticky;
-  left: 320px;
-}
-td.headcol:nth-of-type(4) {
-
-  position: sticky;
-  left: 540px;
-}
-td.headcol:nth-of-type(5) {
-
-  position: sticky;
-  left: 760px;
-}
-tr.totalcol td:nth-of-type(1) {
-
-  position: sticky;
-  left: 0px;
-}
-tr.totalcol td:nth-of-type(2) {
-
-  position: sticky;
-  left: 760px;
-}
 </style>
