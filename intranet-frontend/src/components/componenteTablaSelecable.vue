@@ -58,8 +58,8 @@
 export default {
   name: "componenteTablaSelecable.vue",
   props:{
-    headers:{type:Object,required:true},
-    elements:{type:Object,required:true},
+    headers:{type:Array,required:true},
+    elements:{type:Array,required:true},
     selected:{type:Function},
     search:{type:String},
     itemKey:{type:String, required:true},

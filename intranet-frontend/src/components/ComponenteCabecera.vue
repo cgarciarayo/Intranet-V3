@@ -636,7 +636,7 @@ export default {
     flagReset:{type:Boolean},
     estados:{type:Array},
     list:{type:Object},
-    itemsEstadoVacaciones:{type:Object},
+    itemsEstadoVacaciones:{type:Array},
     flagNameEmployee: {type: Boolean},
     user: {type:Object},
     flagSingleSelection: {type: Boolean},
