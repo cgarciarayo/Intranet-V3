@@ -31,6 +31,10 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private static final String VIDEOS = "cmVideos";
     private static final String CHEQUE = "%Cheque%";
     private static final String SOLICITUD = "%Solicitud%";
+    private static final String CONCILIACION = "%Conciliación%";
+    private static final String CALENDARIO = "%Calendario%";
+    private static final String COMUNICACION = "%Comunicación%";
+    private static final String PERMISOS = "%Permisos%";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -200,6 +204,14 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina,CHEQUE);
                 case "Solicitud":
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina,SOLICITUD);
+                case "Conciliación":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CONCILIACION);
+                case "Calendario":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CALENDARIO);
+                case "Comunicación":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,COMUNICACION);
+                case "Permisos":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,PERMISOS);
                 default:
                     return null;
             }
