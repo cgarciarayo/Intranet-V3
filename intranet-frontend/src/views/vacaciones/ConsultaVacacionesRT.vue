@@ -20,95 +20,19 @@
         :exportFunction="confirmExport"
     />
 
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
-        <v-card-subtitle>
-          <!-- Leyendas de tipos de estado de solicitudes -->
-          <v-row>
-            <v-col class="text-center">
-              {{  $t('lPending') }}
-              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lCancelled') }}
-              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lValidated') }}
-              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lRejected') }}
-              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyed') }}
-              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyedPending') }}
-              <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-row>
-            <v-text-field
-                outlined
-                class="text-field-class mx-3"
-                v-model="search"
-                v-if="employeesSelected"
-                append-icon="mdi-magnify"
-                :label="$t('lFilterCiaCode')"
-                single-line
-                hide-details
-            ></v-text-field>
-        </v-row>
-        <v-row class="mx-0">
-          <v-data-table
-              v-if="employeesSelected"
-              :headers=headersFinal
-              :items=listaFinal
-              :search="search"
-              :footer-props="footerProps"
-              sort-by=key
-          >
-            <template v-slot:body="{ items }">
-              <tr v-for="item in items" :key="item.idCiaEmpleado">
-                <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                  <div v-if="header.value==='idCiaEmpleado'">
-                    {{ item.idCiaEmpleado }}
-                  </div>
-                  <div v-else-if="header.value==='nombreCompleto'">
-                    {{ item.nombreCompleto }}
-                  </div>
-                  <div v-else-if="header.value==='total'">
-                    {{ item.total }}
-                  </div>
-                  <div v-else-if="header.value==='manager'">
-                    {{ item.manager }}
-                  </div>
-                  <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                   {{ item[header.value] ? item[header.value].value : 0 }}
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </v-row>
-      </v-card>
+    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
   </div>
 </template>
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import proyectoSelector from "@/components/ProyectoSelector";
+
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
+import componenteTabla from "@/components/ComponenteTabla";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -123,6 +47,7 @@ export default {
   components: {
     LoadSpinner,
     ComponenteCabecera,
+    componenteTabla
   },
   data() {
     return {
@@ -399,7 +324,7 @@ export default {
         value: 'idCiaEmpleado',
         width: '150',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(p)
       let q = {
@@ -407,7 +332,7 @@ export default {
         value: 'nombreCompleto',
         width: '220',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(q)
       let r = {
@@ -415,7 +340,7 @@ export default {
         value: 'manager',
         width: '220',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(r)
       let s = {
@@ -423,7 +348,7 @@ export default {
         value: 'total',
         width: '60',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -443,7 +368,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
-          sortable: false
+          sortable: true
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);
