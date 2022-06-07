@@ -81,33 +81,29 @@
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
-        <template v-slot:[`item.idCiaDirector`]="{ item }">
-          <template v-if="item.empleadoDirector">
-            {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-          </template>
-        </template>
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
-            v-if = "item.primerApellido === undefined"
-            :tooltipText= "item.nombre"
+            v-if = "(item.nombre !== undefined) && (item.primerApellido !== undefined) && (item.segundoApellido !== undefined)"
+            :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
-<!--  AHORA         <tooltip-tabla
-            v-else-if = "item.descripcion !== null"
+          <!-- AHORA -->
+<!--           <tooltip-tabla
+            v-else-if = "item.descripcion !== undefined"
             :tooltipText= "item.descripcion"
             textMaxLength= 25
           ></tooltip-tabla>
           <tooltip-tabla
-            v-else-if = "item.descripcion === null"
+            v-else-if = "item.descripcion == null"
             :tooltipText= "$t('lNoVideoDescription')"
             textMaxLength= 25
           ></tooltip-tabla> -->
           <!-- TODO -->
           <tooltip-tabla
             v-else
-            :tooltipText= "item.nombre + item.primerApellido + item.segundoApellido"
+            :tooltipText= "item.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -127,10 +123,135 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        <template v-slot:[`item.idCiaPM`]="{ item }">
-          <template v-if="item.empleadoPM">
-            {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
-          </template>
+        <!-- FICHAJE -->
+        <template v-slot:[`item.value`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.value"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tarjeta`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tarjeta"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.nombreCompleto`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.nombreCompleto"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tarjetaControlAcceso`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tarjetaControlAcceso"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- MANTENIMIENTO -->
+<!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.tipoCliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.sector.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.sector.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template> -->
+        <template v-slot:[`item.empleadoTAM`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.empleadoTAM.idCiaEmpleado + ' - ' + item.empleadoTAM.nombre + ' ' + item.empleadoTAM.primerApellido + ' ' + item.empleadoTAM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.primerApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.segundoApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.cliente`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.cliente"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.email`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.email"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.manNombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.manNombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.manPrimerApellido`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.manPrimerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.empleadoDirector`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.empleadoDirector.idCiaEmpleado+ ' - ' + item.empleadoDirector.nombre + ' ' + item.empleadoDirector.primerApellido + ' ' + item.empleadoDirector.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.empleadoPM`]="{ item }">
+          <tooltip-tabla
+            v-if = "item.empleadoPM.idCiaEmpleado !== null"
+            :tooltipText= "item.empleadoPM.idCiaEmpleado+ ' - ' + item.empleadoPM.nombre + ' ' + item.empleadoPM.primerApellido + ' ' + item.empleadoPM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.descripcion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.descripcion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.clave`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.clave"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- PROYECTOS -->
+        <template v-slot:[`item.unidadEjecucion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.unidadEjecucion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.cliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
         <template v-slot:[`item.roles`]="{ item }">
             <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
@@ -164,18 +285,18 @@
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
-        <template v-slot:[`item.empleadoTAM`]="{item}">
+<!--         <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
             item.empleadoTAM.idCiaEmpleado + ' - ' +
             item.empleadoTAM.nombre + ' ' +
             item.empleadoTAM.primerApellido + ' ' +
             item.empleadoTAM.segundoApellido
             : ''}}
-        </template>
-        <template v-slot:[`item.cliente`]="{item}">
+        </template> -->
+<!--         <template v-slot:[`item.cliente`]="{item}">
           
           {{ flagClientRent ? item.cliente : item.cliente.nombre }}
-        </template>
+        </template> -->
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
@@ -248,25 +369,6 @@
           <v-chip class="ma-2" :color="colorStates(item)">
             {{item.nombreEstado}}
           </v-chip>
-        </template>
-        <!-- PROYECTOS -->
-        <template v-slot:[`item.proyecto.nombre`]="{ item }">
-          <tooltip-tabla
-            :tooltipText= "item.proyecto.nombre"
-            textMaxLength= 25
-          ></tooltip-tabla>
-        </template>
-        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
-          <tooltip-tabla
-            :tooltipText= "item.proyecto.estadoProyecto.nombre"
-            textMaxLength= 25
-          ></tooltip-tabla>
-        </template>
-        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
-          <tooltip-tabla
-            :tooltipText= "item.proyecto.cliente.nombre"
-            textMaxLength= 25
-          ></tooltip-tabla>
         </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">

@@ -73,8 +73,8 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre", align: "start"},
-        {text: this.$t("lDescription"), value: "descripcion" , width: "15%"},
+        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
+        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
         {text: this.$t("lAlarmType"), value: "tipoAlarma"},
         {text: this.$t("lPeriodicity"), value: "periodicidad", width: "12%", align: "center"},
         {text: this.$t("lNotificationType"), value: "tipoNotificacion", width: "12%"},

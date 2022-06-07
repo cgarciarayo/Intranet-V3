@@ -118,9 +118,9 @@ export default {
       //Headers of the data table
       headers: [
         {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'left'},
-        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, filterable:false},
-        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre'},
-        {text: this.$t('lCard'), value: 'tarjeta'}
+        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, filterable:false, align: 'left'},
+        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre', align: 'left'},
+        {text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'}
       ],
 
       // String for searching

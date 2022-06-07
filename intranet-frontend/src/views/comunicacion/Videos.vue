@@ -117,11 +117,11 @@ export default {
       editedIndex: -1,
       editedItem: {},
       headers: [
-        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: '5%' },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '30%' },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', width: '30%' },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100 },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100 },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100 },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       rules: validations,
       search: '',

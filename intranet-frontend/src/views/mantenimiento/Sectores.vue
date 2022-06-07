@@ -82,7 +82,7 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '70%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
       ],
       defaultSector: {

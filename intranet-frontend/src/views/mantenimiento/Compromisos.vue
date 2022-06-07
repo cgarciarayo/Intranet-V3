@@ -80,7 +80,7 @@ export default {
         idCompromiso: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultCommitment: {
