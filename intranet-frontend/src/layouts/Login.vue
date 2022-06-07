@@ -43,7 +43,7 @@
                 <v-row class="justify-center px-6">
                   <v-text-field
                       autofocus
-                      :label="$t('lUser')"
+                      :placeholder="$t('lUser')"
                       v-model="username"
                       :disabled="loading"
                       solo
@@ -55,7 +55,7 @@
                 </v-row>
                 <v-row class="justify-center px-6">
                   <v-text-field
-                      :label="$t('lPassword')"
+                      :placeholder="$t('lPassword')"
                       solo
                       flat
                       outlined

@@ -1,5 +1,5 @@
 <template>
-  <v-div class="fullHeigth">
+  <div class="fullHeigth">
     <v-container  fluid>
       <BarraHerramientas  :user="user" :menu="menu" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
@@ -21,20 +21,20 @@
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <Footer id="ftr" class="ma-0 pa-0 ml-n5"></Footer>
+        <app-footer id="ftr" class="ma-0 pa-0 ml-n5"></app-footer>
       </main>
     </v-container>
     <v-btn
         v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
       <v-icon>keyboard_arrow_up</v-icon>
     </v-btn>
-  </v-div>
+  </div>
 </template>
 
 <script>
 import {menuService} from "@/services/menu.service";
 import LateralMenuIcon from "@/components/LateralMenuIcons";
-import Footer from "@/components/Footer";
+import AppFooter from "@/components/AppFooter";
 import BarraHerramientas from "@/components/BarraHerramientas";
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 
@@ -42,7 +42,7 @@ export default {
   name: 'dashboard',
   components: {
     LateralMenuIcon,
-    Footer,
+    AppFooter,
     BarraHerramientas
   },
   props: {

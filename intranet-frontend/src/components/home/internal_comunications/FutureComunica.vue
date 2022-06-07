@@ -41,7 +41,7 @@
           <v-row class="mt-4 d-flex flex-row justify-start">
             <v-row class="ml-1">
               <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
-              <v-text style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date.split('-').reverse().join('-') }}</v-text>
+              <v-text-field style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date ? communications.date.split('-').reverse().join('-') : ''}}</v-text-field>
             <v-row class="ml-2 mr-3" :href="communications.link" target="_blank">
               <v-icon size="15px" class="mb-5 ml-2"  :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
               <p class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</p>
@@ -80,7 +80,7 @@
             <v-row class="mt-4 d-flex flex-row justify-start">
               <v-row class="ml-1">
                 <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
-                <p style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date.split('-').reverse().join('-') }}</p>
+                <p style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date ? key.date.split('-').reverse().join('-') : '' }}</p>
               <v-row class="ml-2 mr-3" :href="key.link">
                 <v-icon size="15px" class="mb-5 ml-2" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
                 <p class="pl-1" style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</p>

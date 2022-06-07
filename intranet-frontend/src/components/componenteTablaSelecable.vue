@@ -41,7 +41,9 @@
             <v-subheader class="pr-0">Filas por página</v-subheader>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
-          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+          <v-container class="custom-pagination" style="max-width:400px" >
+            <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
+          </v-container>
           <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
             <p class="mb-0 mt-3 pr-0">Ir a la página</p>
             <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>

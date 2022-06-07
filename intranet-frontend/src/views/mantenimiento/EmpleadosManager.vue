@@ -100,7 +100,7 @@
                     <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
                   </v-row>
                 </v-col>
-                <v-col cols="12" sm="4">
+                <v-col cols="12" sm="4" class="custom-pagination">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
                 </v-col>
                 <v-spacer></v-spacer>

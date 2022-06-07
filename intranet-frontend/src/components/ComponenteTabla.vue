@@ -367,8 +367,8 @@ export default {
     TooltipTabla
   },
   props:{
-    headers:{type:Object, required:true},
-    elements:{type:Object, required: true},
+    headers:{type:Array, required:true},
+    elements:{type:Array, required: true},
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},

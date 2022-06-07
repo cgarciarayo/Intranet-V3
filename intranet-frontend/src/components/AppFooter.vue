@@ -115,13 +115,13 @@
       <v-col cols="12" sm="12" class="mt-5">
         <v-row style="display: flex; flex-direction: row; justify-content: space-between" class="pl-7">
           <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: left ">
-            <v-text class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+            <v-text-field class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text-field>
           </v-col>
           <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: center ">
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
           <v-col cols="12" md="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
-            <v-text class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text>
+            <v-text-field class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text-field>
           </v-col>
         </v-row>
       </v-col>
@@ -132,7 +132,7 @@
 import { menuService } from '@/services/menu.service'
 
 export default {
-  name: 'footer',
+  name: 'AppFooter',
   data () {
     return {
       version: String,

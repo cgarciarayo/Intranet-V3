@@ -35,9 +35,9 @@
       <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
           <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject" >
             <v-row class="justify-center mt-1">
-              <v-div style="position: relative; left: 0; top: 0;">
+              <div style="position: relative; left: 0; top: 0;">
                 <v-img  :src="require('../../../assets/graph.png')"></v-img>
-              </v-div>
+              </div>
             </v-row>
             <v-row class="justify-center mt-3" >
               <h3 class="pb-0 px-2" align="center">{{ $t("menu.personalSpace.menuIA.title")}}</h3>
@@ -86,9 +86,9 @@
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
             <v-row class="justify-center pt-5">
-              <v-div style="position: relative; left: 0; top: 0;">
+              <div style="position: relative; left: 0; top: 0;">
                 <v-img  :src="require('../../../assets/Documentos.png')" width="64px"></v-img>
-              </v-div>
+              </div>
             </v-row>
             <v-row class="justify-center pt-2">
               <h3 class="pt-1" align="center">{{$t("documents.title") }}</h3>

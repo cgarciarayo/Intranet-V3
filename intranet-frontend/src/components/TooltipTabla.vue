@@ -4,7 +4,7 @@
         open-delay="200"
         close-dealy="200"
         content-class="custom-tooltip"
-        :disabled="tooltipText.length < textMaxLength"
+        :disabled="tooltipText.length < +textMaxLength"
     >
         <template v-slot:activator="{ on, attr }">
             <span
@@ -26,7 +26,7 @@ export default {
             type: String
         },
         textMaxLength: {
-            type: Number
+            type: String
         }
     }
 }
