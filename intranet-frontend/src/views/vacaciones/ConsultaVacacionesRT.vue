@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="mt-3">
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
@@ -7,11 +7,11 @@
     />
 
     <v-form ref="form" lazy-validation>
-      <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
+      <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 ">
         <v-row class=" px-5">
           <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
         </v-row>
-          <v-row>
+          <v-row class="ml-0">
             <!-- Fecha inicio -->
             <v-col
                 cols="6"
@@ -166,7 +166,7 @@
           <!-- Botones de buscar y exportar-->
 
           <v-btn
-              class=" ma-3"
+              class="mx-1"
               right
               @click="searchVacations"
               color="primary"
