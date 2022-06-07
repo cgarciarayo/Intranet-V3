@@ -1,5 +1,5 @@
 <template>
-    <v-footer padless color="barTool" class="pb-6">
+    <v-footer padless color="barTool" >
 
       <v-col cols="12" sm="12" class="mb-n3">
         <v-row>
