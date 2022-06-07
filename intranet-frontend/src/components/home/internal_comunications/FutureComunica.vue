@@ -77,7 +77,7 @@
                  :style="borderStyleObject">
           <v-img :src="key.img" :aspect-ratio="16/9"  height="167px"/>
           <div class="pa-2" style="height: auto">
-            <v-row class="my-4 ml-2 d-flex flex-row justify-start">
+            <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
               <div class="mr-5">
                 <v-icon size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
                 <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date ? key.date.split('-').reverse().join('-') : '' }}</span>
