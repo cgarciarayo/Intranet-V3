@@ -296,10 +296,10 @@
             : ''}}
         </template>
         <!-- TODO -->
-<!--         <template v-slot:[`item.cliente`]="{item}">
+        <template v-slot:[`item.cliente`]="{item}">
           
           {{ flagClientRent ? item.cliente : item.cliente.nombre }}
-        </template> -->
+        </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
