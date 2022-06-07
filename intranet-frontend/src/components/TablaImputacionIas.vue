@@ -1,8 +1,7 @@
 <template>
   <div>
     <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select
-                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-                  @item-selected="deleteRows()">
+                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @item-selected="deleteRows()">
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto"
                       solo  flat background-color="transparent" value="0" readonly color="blue"
@@ -155,10 +154,10 @@ export default {
   name: "TablaImputacionIas.vue",
   components:{proyectoSelector},
   props:{
-    headers:{type:Object,required:true},
-    rows:{type:Object,required:true},
-    proyectos:{type:Object},
-    periodo:{type:Object}
+    headers:{type:Array,required:true},
+    rows:{type:Array,required:true},
+    proyectos:{type:Array},
+    periodo:{type:Array}
   },
   data() {
     return{
@@ -491,24 +490,6 @@ export default {
       return item
     },
   },
-  mounted() {
-    let aux={L:0,M:0,X:0,J:0,V:0,S:0,D:0}
-    for(let i in this.rows){
-      console.log(i)
-      aux.L =this.rows[i].L
-      aux.M = this.rows[i].M
-      aux.X = this.rows[i].X
-      aux.J =this.rows[i].J
-      aux.V = this.rows[i].V
-      aux.S = this.rows[i].S
-      aux.D = this.rows[i].D
-      this.elements.push(aux)
-      this.rows[i].dias=this.elements
-      console.log(this.elements)
-      this.elements=[]
-
-    }
-  }
 }
 </script>
 
