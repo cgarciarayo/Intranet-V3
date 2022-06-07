@@ -4,7 +4,6 @@ import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTLoginFilter;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +30,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(
-  // securedEnabled = true,
-  // jsr250Enabled = true,
-  prePostEnabled = true)
+        // securedEnabled = true,
+        // jsr250Enabled = true,
+        prePostEnabled = true)
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
   private static final Logger log = LogManager.getLogger(WebSecurityConfig.class);
@@ -67,22 +66,22 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
       // configure the ldap authentication
-     /* auth
-        .ldapAuthentication()
-        .contextSource()
-        .url(ldapUrl + "/" + ldapBaseDN)
-        .managerDn(ldapManagerDN)
-        .managerPassword(ldapManagerPass)
-        .and()
-        .userSearchFilter(userSearchFilter)
-        .userDetailsContextMapper(intranetUserDetailsMapper);*/
+      auth
+              .ldapAuthentication()
+              .contextSource()
+              .url(ldapUrl + "/" + ldapBaseDN)
+              .managerDn(ldapManagerDN)
+              .managerPassword(ldapManagerPass)
+              .and()
+              .userSearchFilter(userSearchFilter)
+              .userDetailsContextMapper(intranetUserDetailsMapper);
 
-      String encodedPassword = new BCryptPasswordEncoder().encode("arubiera");
-                auth
-                        .inMemoryAuthentication()
-                        .withUser("arubiera")
-                        .password(encodedPassword)
-                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+//
+//                auth
+//                        .inMemoryAuthentication()
+//                        .withUser("rheras")
+//                        .password("rheras")
+//                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
@@ -96,45 +95,43 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     http
 //                .cors()
 //                .and()
-      // .anonymous().disable()
-      .authorizeRequests()
-      // .antMatchers("/", "/**", "/api/**", "/resources/**", "/static/**", "/public/**").permitAll()
-      .and()
-      .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+            // .anonymous().disable()
+            .authorizeRequests()
+            // .antMatchers("/", "/**", "/api/**", "/resources/**", "/static/**", "/public/**").permitAll()
+            .and()
+            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
 //             /   .and()
-      .cors()
-      .and()
-      .csrf().disable()
-      .authorizeRequests()
+            .cors()
+            .and()
+            .csrf().disable()
+            .authorizeRequests()
 //                .and()
-      // .formLogin()
-      // .loginProcessingUrl("/api/authentication")
+            // .formLogin()
+            // .loginProcessingUrl("/api/authentication")
 //                .and()
 //                .csrf().disable()
 //                .authorizeRequests()
-      .antMatchers("/").permitAll()
-      .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
-      .and()
-      .authorizeRequests()
-      .antMatchers("/api/register").permitAll()
-      .antMatchers("/api/activate").permitAll()
-      .antMatchers("/api/authenticate").permitAll()
-      .antMatchers("/api/account/reset_password/init").permitAll()
-      .antMatchers("/api/account/reset_password/finish").permitAll()
-      //.antMatchers("/api/**").authenticated()
-            .antMatchers("/api/**").permitAll()
-      .antMatchers("/v2/api-docs/**").permitAll()
-      .antMatchers("/configuration/security").permitAll()
-      .antMatchers("/configuration/ui").permitAll()
-      //.antMatchers("/protected/**").authenticated()
-            .antMatchers("/protected/**").permitAll()
-      .and()
-      // We filter the api/login requests
-      .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),
-        UsernamePasswordAuthenticationFilter.class)
-      // And filter other requests to check the presence of JWT in header
-      .addFilterBefore(new JWTAuthenticationFilter(empleadosRepository),
-        UsernamePasswordAuthenticationFilter.class);
+            .antMatchers("/").permitAll()
+            .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
+            .and()
+            .authorizeRequests()
+            .antMatchers("/api/register").permitAll()
+            .antMatchers("/api/activate").permitAll()
+            .antMatchers("/api/authenticate").permitAll()
+            .antMatchers("/api/account/reset_password/init").permitAll()
+            .antMatchers("/api/account/reset_password/finish").permitAll()
+            .antMatchers("/api/**").authenticated()
+            .antMatchers("/v2/api-docs/**").permitAll()
+            .antMatchers("/configuration/security").permitAll()
+            .antMatchers("/configuration/ui").permitAll()
+            .antMatchers("/protected/**").authenticated()
+            .and()
+            // We filter the api/login requests
+            .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),
+                    UsernamePasswordAuthenticationFilter.class)
+            // And filter other requests to check the presence of JWT in header
+            .addFilterBefore(new JWTAuthenticationFilter(empleadosRepository),
+                    UsernamePasswordAuthenticationFilter.class);
   }
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
@@ -148,3 +145,4 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     return new SecurityEvaluationContextExtension();
   }
 }
+
