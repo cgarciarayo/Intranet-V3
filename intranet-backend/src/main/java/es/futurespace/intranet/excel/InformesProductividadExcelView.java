@@ -12,6 +12,8 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.LANGUAGE;
+
 @Component
 public class InformesProductividadExcelView extends AbstractXlsxView {
 
@@ -24,6 +26,9 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+        // Literales de idiomas
+        ResourceBundle lang = ResourceBundle.getBundle("lang", LANGUAGE);
+        logger.debug(lang.getString("lAll"));
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
