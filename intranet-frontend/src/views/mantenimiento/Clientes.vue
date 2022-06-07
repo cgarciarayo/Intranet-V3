@@ -318,11 +318,11 @@ export default {
       },
       headers: [
         {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lSector'),value: 'sector.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'left', sortable: false, filterable: false, width: '20%'},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true},
+        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       empleados: [],

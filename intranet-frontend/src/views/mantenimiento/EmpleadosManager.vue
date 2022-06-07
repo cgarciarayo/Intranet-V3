@@ -316,19 +316,19 @@ export default {
       //Headers of data table for employees assigned to a manager
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '20%'},
-        {text: this.$t('lEmail'), value: 'email', align: 'left', sortable: false, filterable: false, width: '25%'},
+        {text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
+        {text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,  sortable: false, filterable: false},
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '16%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '16%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
+        {text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
         {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'left', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manNombre', align: 'left', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lNameManager'), value: 'manNombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
       ],
       managerSearch:'',
       //Headers of data table for select managers to search

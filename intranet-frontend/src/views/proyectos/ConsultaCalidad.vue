@@ -68,11 +68,11 @@ export default {
       //headers
       headers: [
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '20%'},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true},
         { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '15%'},
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '15%'},
         { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '11%' },
+        { text: this.$t('lState'), value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
         { text: this.$t('lOffer'), value: 'oferta', align: 'left', sortable: false, filterable: true, width: '7%' },
         { text: this.$t('lOrder'), value: 'pedido', align: 'left', sortable: false, filterable: true, width: '7%' },
         

@@ -207,22 +207,23 @@ export default {
       let p = {
         text: 'Código',
         value: 'idCiaEmpleado',
-        width: '150',
+        width: 100,
         align: 'left',
       }
       header.push(p)
       let n = {
         text: 'Nombre completo',
         value: 'nombreCompleto',
-        width: '220',
-        align: 'left',
+        cellClass: 'text-truncate truncate-config',
+        width: 100,
+        align: 'left'
       }
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
           text: x.key,
           value: x.key,
-          width: '145',
+          width: 100,
           align: 'left',
         }
         header.push(o)

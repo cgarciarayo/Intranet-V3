@@ -85,8 +85,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '70%' },
-        { value: 'actions', align: 'right', filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
+        { value: 'actions', align: 'right', filterable: false, width: '5%' }
       ],
       defaultTypeClient: {
         idTipoCliente: -1,

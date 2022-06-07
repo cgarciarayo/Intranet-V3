@@ -135,9 +135,9 @@ export default {
         idCiaPM: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
-        { text: this.$t('lDirector'), value: 'idCiaDirector', align: 'left', filterable: true, width: '30%' },
-        { text: this.$t('lProductManager'), value: 'idCiaPM', align: 'left', sortable: false, filterable: false, width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
+        { text: this.$t('lDirector'), value: 'empleadoDirector', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
+        { text: this.$t('lProductManager'), value: 'empleadoPM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ]
     }
