@@ -26,8 +26,9 @@
                 </v-container>
               </v-card-title>
               <v-card-text v-show="isVacationRequestListLoaded">
-                <componente-tabla-expandible :elements="vacationRequestsList" 
-                                         :call-delete="cancelVacationRequestDialog" :headers="headers" :search="search" :loading="!isVacationRequestListLoaded">
+                <componente-tabla-expandible :elements="vacationRequestsList" :call-delete="cancelVacationRequestDialog"
+                                             :headers="headers" :search="search" :loading="!isVacationRequestListLoaded"
+                                             key-table="solicitudesVacaciones.idSolicitudVacaciones">
                 </componente-tabla-expandible>
                   
                 <v-row>
@@ -352,7 +353,7 @@ export default {
         { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '20%'},
         { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '25%'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', sortable: false, width: '20%' },
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '20%' },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
         { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
 

@@ -5,187 +5,73 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl mt-5">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilter')">
-        </v-text-field>
-      </v-row>
-    </v-card>
-    <v-card v-if="validacion.length !== 0" v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search"
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true">
+    </componente-cabecera>
+
+    <v-card v-if="validacion.length !== 0" v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 px-5">
       <v-list v-for="(item,index) in validacion" :key="index" color="background3">
-        <v-list-item
-            v-if="searchFunction(item)"
-        >
+        <v-list-item v-if="searchFunction(item)" class="pa-0">
           <v-list-item-content>
-            <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
-              item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
-            </v-list-item-title>
-            <v-data-table
-                :headers="headers"
-                :items="item.validacionesVacacionesDTOList"
-                sort-by="fechaAlta"
-                :footer-props="footerProps"
-                show-expand
-                item-key="solicitudesVacaciones.idSolicitudVacaciones"
-                mobile-breakpoint="800"
-                @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
-            >
-              <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
-              </template>
-
-              <template v-slot:[`item.actions`]="{item}">
-                <v-tooltip content-class="custom-tooltip" top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        right
-                        hide-details
-                        color="primary"
-                        @click="reviewValidation(item)"
-                        style="margin-right: 6px"
-                    ><v-icon
-                        color="white"
-                        class="mr-2"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                      mdi-pencil
-                    </v-icon>{{ $t('tReview') }}
-                    </v-btn>
-                  </template>
-                  <span>{{ $t('tReview') }}</span>
-                </v-tooltip>
-              </template>
-
-              <template v-slot:expanded-item="{ item }">
-                <td :colspan="headers.length">
-                  <div class="row">
-                    <div class="col m1">
-                      <h3>{{ $t('lVacationPeriods') }}</h3>
-                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                        {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                      </div>
-                    </div>
-                    <div class="col m1">
-                      <h3>{{ $t('lVacationTotalDays') }}</h3>
-                      <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
-                    </div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                  </div>
-                </td>
-              </template>
-            </v-data-table>
+            <h3 class="pl-1"> {{getFullName(item.empleado)}}</h3>
+            <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-check="reviewValidation"
+                                         :headers="headers" :search="search" :loading="dialogLoadSpinner"
+                                         key-table="solicitudesVacaciones.idSolicitudVacaciones">
+            </componente-tabla-expandible>
           </v-list-item-content>
         </v-list-item>
       </v-list>
     </v-card>
-    <v-card v-show="vistaCalendario" elevation="0" color="background3" class="rounded-xl pa-5">
-      <v-card-text>
-        <v-row>
-            <h3>{{tituloRevisionSolicitud}}</h3>
+
+    <v-card v-show="vistaCalendario" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 pa-5">
+      <v-card-title class="pa-0 mb-5">
+        <v-row class="mx-0">
+              <h2>{{tituloRevisionSolicitud}}</h2>
         </v-row>
-        <v-row>
-            <h4>{{this.$t('lOverlap')}}</h4>
+      </v-card-title>
+      <v-card-text class="pa-0">
+        <v-row class="mx-0">
+          <h3>{{this.$t('lOverlap')}}</h3>
         </v-row>
-        <v-row>
-          <v-col>
-          <v-data-table
-
-              :headers="headersSolape"
-              :items="solapesList"
-              :footer-props="footerProps"
-              :no-data-text="$t('tNoOverlapsFound')"
-              style="border: none !important;"
-              show-expand
-              item-key="idSolicitudVacaciones"
-              mobile-breakpoint="700"
-              @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
-          >
-            <template v-slot:[`item.empleado`]="{item}">
-              {{item.empleado.nombre}} {{item.empleado.primerApellido}}
-            </template>
-
-            <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
-            <template v-slot:[`item.estadoVacaciones`]="{item}">
-              <v-tooltip content-class="custom-tooltip" top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-chip class="ma-2"
-                          :color="statusColorRenderer(item.estadoVacaciones)"
-                          v-bind="attrs"
-                          v-on="on"
-                  >
-                    {{item.estadoVacaciones.estado}}
-                  </v-chip>
-                </template>
-                <span>
-                        {{item.estadoVacaciones.descripcion}}
-                  </span>
-              </v-tooltip>
-            </template>
-
-            <template v-slot:expanded-item="{ item }">
-              <td colspan="2">
-
-                <h3>{{ $t('lVacationPeriods') }}</h3>
-                <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                  {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                </div>
-              </td>
-              <td colspan="2">
-                <div class="col m1"></div>
-              </td>
-              <td>
-                <v-row>
-                  <v-spacer></v-spacer>
-                  <v-checkbox
-                      v-model="item.showSolape"
-                      @change="changeEmpleadoSeleccionadoSolapes(item)"
-                  ></v-checkbox>
-                  <v-spacer></v-spacer>
-                </v-row>
-              </td>
-
-            </template>
-          </v-data-table>
+      <v-row class="mx-0">
+          <v-col class="px-0 pt-0">
+            <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
+                                         :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
+                                         :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones">
+            </componente-tabla-expandible>
           </v-col>
         </v-row>
-        <v-card-subtitle class="ma-4">
-          <v-row>
-            <v-col class="text-center pa-3" align-self="end">
+        <v-card-subtitle class="my-4 px-0">
+          <v-row class="justify-lg-space-between mx-0">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{  $t('lDayRequest') }}
               <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
             </v-col>
-            <v-col class="text-center pa-3" align-self="end">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{  $t('lDayRequestPartner') }}
               <span style="border-color: #F0F081; border-style: solid; padding-left:19px; margin-left:5px"></span>
             </v-col>
-            <v-col class="text-center pa-3" align-self="end">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{  $t('lDayOverlap') }}
               <span style="background-color:#85DC6F; padding-left:19px; margin-left:5px"></span>
             </v-col>
-            <v-col class="text-center pr-0" align-self="end">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{ $t('lDayFuture') }}
               <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
             </v-col>
-            <v-col class="text-center pl-0 pr-0" align-self="end">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{ $t('lDayFestive') }}
               <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
             </v-col>
-            <v-col class="text-center pl-0 pr-0" align-self="end">
+            <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
               {{ $t('lExpiration') }}
               <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
             </v-col>
-
           </v-row>
         </v-card-subtitle>
-        <v-row>
+        <v-row class="mx-0">
           <Calendar
               :key="calendarKey"
               :data-source="dataSourceCalendar"
@@ -195,20 +81,19 @@
               :disabled-week-days="[0,6]"
               render-style="custom"
               :custom-day-renderer="customDayRenderer"
+              class="pa-0"
           >
           </Calendar>
         </v-row>
-        <v-row>
-          <v-card-title style="padding-bottom: 0; padding-top: 0">
-            <h5>{{ this.$t('lDaysPartner') }}</h5>
-          </v-card-title>
+        <v-row class="mx-0">
+            <h3>{{ this.$t('lDaysPartner') }}</h3>
         </v-row>
-        <v-row>
+        <v-row class="mx-0">
           <template>
-            <div class="col m4" style="max-width: 700px">
+            <div class="col m4 px-0" style="max-width: 700px">
               <v-select
                   outlined
-                  class="text-field-class v-selector-class"
+                  class="text-field-class v-selector-class px-0"
                   v-model="empleadoTWSeleccionado"
                   :items="empleadosTW"
                   item-value="empleado.idCiaEmpleado"
@@ -224,23 +109,23 @@
             </div>
           </template>
         </v-row>
-        <v-row>
+        <v-row class="mx-0">
           <v-btn
-              class="ma-5"
+              class="mr-5 mt-5"
               color="secondary"
               @click="recargarVistaSolicitudes"
           >
             {{ $t('bCancel') }}
           </v-btn>
           <v-btn
-              class="ma-5"
+              class="mr-5 mt-5"
               color="secondary"
               @click="confirmarRechazo(empleadoTWSeleccionado)"
           >
             {{ $t('bReject') }}
           </v-btn>
           <v-btn
-              class="ma-5"
+              class="mt-5"
               color="primary"
               @click="confirmarAceptacion(empleadoTWSeleccionado)"
           >
@@ -263,6 +148,8 @@ import {
 } from "@/mixins/gestionAvisos";
 import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -293,6 +180,8 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
+    ComponenteCabecera,
+    componenteTablaExpandible,
   },
   data () {
     return {
@@ -401,6 +290,12 @@ export default {
     }
   },
   methods: {
+    getFullName(empleado){
+      return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getValidations () {
       this.validacion = []
       vacacionesService.getValidateByPL()

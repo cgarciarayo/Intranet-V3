@@ -26,10 +26,14 @@
         sort-by="fechaAlta"
         show-expand
         class="elevation-0 mt-3 mb-3"
-        item-key="solicitudesVacaciones.idSolicitudVacaciones">
+        :item-key="this.keyTable">
 
       <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
         {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+      </template>
+
+      <template v-slot:[`item.empleado`]="{item}">
+        {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -40,22 +44,33 @@
         {{ item.periodosVacaciones.length}}
       </template>
 
-      <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-        <v-tooltip content-class="custom-tooltip" top>
+      <template v-slot:[`item.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-chip class="ma-2"
-                    :color="statusColorRenderer(item.solicitudesVacaciones.estadoVacaciones)"
-                    v-bind="attrs"
-                    v-on="on"
+            <span
+                v-bind="attrs"
+                v-on="on"
             >
-              {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-            </v-chip>
+              {{item.estadoVacaciones.estado}}
+            </span>
           </template>
-          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
-          <br>
-                        {{item.validadoresRestantesString}}</span>
+          <span>{{item.estadoVacaciones.descripcion}}</span>
         </v-tooltip>
       </template>
+
+      <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span v-bind="attrs" v-on="on">
+              {{item.solicitudesVacaciones.estadoVacaciones.estado}}
+            </span>
+          </template>
+          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
+                <br>{{item.validadoresRestantesString}}
+          </span>
+        </v-tooltip>
+      </template>
+
       <template slot="item.actions" slot-scope="{item}">
         <v-menu offset-y transition="slide-y-transition">
           <template v-slot:activator="{ on }">
@@ -118,7 +133,22 @@
                   </v-tooltip>
                 </v-list-item-title>
               </v-list-item-content>
-            </v-list-item>   
+            </v-list-item>
+            <v-list-item @click="confirmarRevisar(item)" v-if="callCheck">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon class="mr-2" v-bind="attrs" v-on="on">
+                        mdi-check
+                      </v-icon>
+                      {{ $t('tReview') }}
+                    </template>
+                    <span>{{ $t('tReview') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
           </v-list>
         </v-menu>
       </template>
@@ -132,17 +162,20 @@
                 {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
               </div>
             </div>
-            <div class="col m1">
+            <div class="col m1" v-if="item.solicitudesVacaciones">
               <h3>{{ $t('lVacationTotalDays') }}</h3>
               <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
             </div>
             <div class="col m1"></div>
             <div class="col m1"></div>
             <div class="col m1"></div>
+            <div class="col m1" v-if="callShowSolape">
+              <h3>{{ $t('lSeeOverlap') }}</h3>
+              <v-checkbox v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
+            </div>
           </div>
         </td>
       </template>
-
     </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5 ">
@@ -175,7 +208,7 @@ const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
 const PAST = "Pasado"
-const PRESENT = "Presnte"
+const PRESENT = "Presente"
 const DAY_SELECTED = "Seleccionado"
 
 const ESTADO_PENDIENTE = "Pendiente"
@@ -189,13 +222,16 @@ export default {
   name: "componenteTablaExpandible.vue",
   mixins:[dateFormatting],
   props:{
-    headers:{type:Object, required:true},
-    elements:{type:Object, required: true},
+    headers:{type:Array, required:true},
+    elements:{type:Array, required: true},
     search:{type:String},
+    keyTable:{type:String},
     loading:{type: Boolean},
     callAccept:{type:Function},
     callReject:{type:Function},
     callDelete:{type:Function},
+    callCheck:{type:Function},
+    callShowSolape:{type:Function},
   },
   data(){
     return{
@@ -206,6 +242,12 @@ export default {
     }
   },
   methods:{
+    confirmarVerSolape(item){
+      this.callShowSolape(item)
+    },
+    confirmarRevisar(item){
+      this.callCheck(item)
+    },
     confirmarRechazo(item){
       this.callReject(item)
     },

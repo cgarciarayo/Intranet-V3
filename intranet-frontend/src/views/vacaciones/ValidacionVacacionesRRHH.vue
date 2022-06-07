@@ -17,27 +17,31 @@
         <v-tabs-items v-model="tab">
           <v-tab-item class="mb-3">
             <componente-tabla-expandible :elements="validacionRRHH" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
 
           </v-tab-item>
           <v-tab-item class="mb-3">
           <!-------  Tabla de pendientes de validar ------------>
             <componente-tabla-expandible :elements="validacionPLandManager" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
           <v-tab-item class="mb-3">
             <!------ Tabla de vacaciones validadas --------->
             <componente-tabla-expandible :elements="validadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
           <v-tab-item class="mb-3">
 
             <!-----   Tabla de vacaciones disfrutadas   --------->
             <componente-tabla-expandible :elements="disfrutadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
         </v-tabs-items>
@@ -93,7 +97,7 @@ export default {
       { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left', sortable: false},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'left' },
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', width: '20%', align: 'left' },
       {value: 'actions', align: 'right', sortable: false, filterable: false, width: '25%' },
       { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
     ],
