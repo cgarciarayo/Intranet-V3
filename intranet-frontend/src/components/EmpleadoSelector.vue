@@ -37,7 +37,6 @@
           </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions class="pb-5 pr-5">
-          <v-spacer></v-spacer>
           <v-btn
               color="secondary"
               @click="cancel"
