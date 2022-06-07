@@ -78,7 +78,7 @@
       <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.elements.length === 0" class="elevation-0 table mt-3 mb-3"
-                    :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+                    :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <!-- COMUNICACION -->

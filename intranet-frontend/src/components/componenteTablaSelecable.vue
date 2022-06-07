@@ -15,6 +15,7 @@
     <v-data-table :headers="headers"
                   :items="elements"
                   :page.sync="page"
+                  :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                   :item-key="itemKey"
                   v-model="selectedObject"
                   hide-default-footer
@@ -41,7 +42,7 @@
             <v-subheader class="pr-0">Filas por página</v-subheader>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
-          <v-container class="custom-pagination" style="max-width:400px" >
+          <v-container class="custom-pagination">
             <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
           </v-container>
           <v-row v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
@@ -94,7 +95,12 @@ export default {
       } else
       return true
     },
-  }, 
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
+  }
 }
 </script>
 

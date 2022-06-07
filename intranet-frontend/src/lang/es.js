@@ -350,6 +350,7 @@ const messages = {
   lSector: 'Sector',
   lSendIA: 'Una vez enviada la imputación no podrás modificarla',
   lSee: 'Ver',
+  lSeeOverlap:'Ver Solape',
   lSeeActive: 'Ver Activas',
   lSeeActives2: "Ver sólo activos",
   lSeeActiveManagers: "Ver solo activos",

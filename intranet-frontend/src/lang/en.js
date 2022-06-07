@@ -330,6 +330,7 @@ const messages = {
   lSector: 'Sector',
   lSendIA: 'Once the imputation has been sent, you will not be able to modify it',
   lSee: 'See',
+  lSeeOverlap:'See Overlap',
   lSeeActive: 'See Actives',
   lSeeActives2: "View only actives",
   lSeeActiveManagers: "View only actives",

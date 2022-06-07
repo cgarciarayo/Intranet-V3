@@ -21,11 +21,10 @@
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
         <router-view></router-view>
-        <app-footer id="ftr" class="ma-0 pa-0 ml-n5"></app-footer>
+        <app-footer id="ftr" class="ma-0 pa-0 mt-16 ml-n5"></app-footer>
       </main>
     </v-container>
-    <v-btn
-        v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
+    <v-btn v-scroll="onScroll" small v-show="fab" fab bottom right color="primary" @click="toTop" fixed>
       <v-icon>keyboard_arrow_up</v-icon>
     </v-btn>
   </div>
