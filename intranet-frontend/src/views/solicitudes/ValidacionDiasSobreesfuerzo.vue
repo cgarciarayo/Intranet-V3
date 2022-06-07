@@ -1,16 +1,17 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+      <v-row class=" px-10 ">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
 
     <div class="ma-5" >
-      <v-card v-show="vistaSolicitudes" tile elevation="4">
+      <v-card v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
         <v-card-title>
           <v-text-field
               v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
+              outlined
+              class="text-field-class mr-6" append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
               hide-details
@@ -22,6 +23,9 @@
         <v-data-table
             :headers=headers
             :items=validacion
+            style="border: none !important;"
+            show-expand
+            mobile-breakpoint="700"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.idCiaEmpleado" >
@@ -65,6 +69,7 @@
                     >
                       {{ $t('bValidate') }}
                     </v-btn>
+
                   </div>
                 </div>
               </td>
@@ -79,6 +84,7 @@
       </v-card>
 
     </div>
+    </v-card>
   </div>
 </template>
 
@@ -106,14 +112,14 @@ export default {
       search: '',
 
       headers:[
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left' },
-        { text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left'  },
-        { text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable:false },
-        { text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable:false },
-        { text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable:false },
-        { text: this.$t('hApplicant'), value: 'justificacion', width: '220', align: 'left', filterable:false },
-        { text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable:false },
-        {value: 'acciones', width: '270', align: 'right', filterable:false }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left' },
+        { text: this.$t('lEmployee'), value: 'empleado', align: 'left'  },
+        { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', filterable:false },
+        { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', filterable:false },
+        { text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false },
+        { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', filterable:false },
+        { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', filterable:false },
+        {value: 'acciones', align: 'right', filterable:false }
       ],
 
       estadosSolicitudes:{

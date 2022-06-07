@@ -584,7 +584,7 @@ const messages = {
   tOrders: 'Pedidos',
   tOkAlert: 'Ok',
   tProcessingValidationResponse: 'Procesando respuesta',
-  tOverexertionDaysValidation: 'Validación de Sobreesfuerzo',
+  tOverexertionDaysValidation: 'Validación Sobreesfuerzo',
   tOverexertionDays: 'Solicitud días Sobreesfuerzo',
   tOverexertionQueriesDays: 'Consulta días Sobreesfuerzo',
   tOverexertionReject: 'Rechazo de Sobreesfuerzo',
@@ -636,6 +636,7 @@ const messages = {
   tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
   tOkAlertVacationValidate: 'Periodo de vacaciones validado',
   tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
+  tOkoverexertiondays:'Sobreesfurzo guardado correctamente',
   // ====== TOOLTIPS ======
   ttCancelRequest: 'Cancelar solicitud',
   ttCopyBankAccountNumber: 'Copiar Núm. Cuenta Bancaria',
@@ -852,7 +853,13 @@ const messages = {
         },
         validation: "Validacion Vacaciones",
         IAs: "IAs",
-        overexertion: "Sobreesfuerzo"
+        overexertion: {
+          title: "Sobreesfuerzo",
+          overexertion: "Solicitud Sobreesfuerzo",
+          validateOverexertion: "Validación Sobreesfuerzo",
+          consultoverexertion: "Consultas Sobreesfuerzo",
+        },
+
       },
       directors: {
         title: 'Directores',
