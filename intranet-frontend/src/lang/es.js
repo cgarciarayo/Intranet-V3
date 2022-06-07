@@ -192,7 +192,7 @@ const messages = {
   lHoursPerWeek: 'Núm. Horas Semanales',
   lGrossMargin: 'Margen Bruto',
   lImputationRefuseTextAreaMessage: 'Indique el motivo para rechazar la imputación...',
-  lImputationRefuseTextAreaMessageCanNotBeEmpty:'Debe indicar un motivo para rechazar la imputación',
+  lImputationRefuseTextAreaMessageCanNotBeEmpty: 'Debe indicar un motivo para rechazar la imputación',
   lImputationValidationReject: '¿Está de acuerdo en rechazar la imputación?',
   lIncomeDistribution: 'Distribución de ingresos',
   lIncongrousSigning: 'El empleado dejó la sesión conectada durante un día completo',
@@ -673,13 +673,15 @@ const messages = {
   hRequired: 'Obligatorio',
   hCode: 'Código',
   hManager: 'Mánager',
-  hDaysMonday:'Lunes',
-    Tuesday:'Martes',
-    Wednesday:'Miércoles',
-    Thursday:'Jueves',
-    Friday:'Viernes',
-    Saturday:'Sábado',
-    Sunday:'Domingo',
+  hDays: {
+  Monday: 'Lunes',
+  Tuesday: 'Martes',
+  Wednesday: 'Miércoles',
+  Thursday: 'Jueves',
+  Friday: 'Viernes',
+  Saturday: 'Sábado',
+  Sunday: 'Domingo'
+  },
 
   // ====== ALERTS ======
   mAccountNumberCopied: 'Número de cuenta copiado',
