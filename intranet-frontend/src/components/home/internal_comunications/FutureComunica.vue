@@ -34,7 +34,7 @@
       </v-tabs>
     </v-row>
 
-    <v-row v-if="communicationsSubmenu.length" justify="center" class="px-13 mt-5 mb-10">
+    <v-row justify="center" class="px-13 mt-5 mb-10">
       <v-card color="backgroundMiEspacio" min-width="100%" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
         <v-img :src="communications.img" height="320px"/>
         <div class="pa-2" style="height: auto">
