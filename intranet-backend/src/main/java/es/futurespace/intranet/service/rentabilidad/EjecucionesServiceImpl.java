@@ -404,7 +404,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-
         try{
 
         costePuestosDTO.setHorasPl(puestosCache.getCosteHoraByIdAux(PROJECT_LEADER.getIdPuesto()).doubleValue());
