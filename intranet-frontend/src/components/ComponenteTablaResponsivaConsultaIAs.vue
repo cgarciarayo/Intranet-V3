@@ -193,6 +193,10 @@ export default {
       } else
         return true
     },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
   },
   computed: {
     isDark() {
