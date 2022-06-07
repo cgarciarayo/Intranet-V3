@@ -35,18 +35,18 @@
     </v-row>
 
     <v-row justify="center" class="px-13 mt-5 mb-10">
-      <v-card  color="backgroundMiEspacio" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
+      <v-card color="backgroundMiEspacio" min-width="100%" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
         <v-img :src="communications.img" height="320px"/>
         <div class="pa-2" style="height: auto">
-          <v-row class="mt-4 d-flex flex-row justify-start">
-            <v-row class="ml-1">
-              <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
-              <v-text-field style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date ? communications.date.split('-').reverse().join('-') : ''}}</v-text-field>
-            <v-row class="ml-2 mr-3" :href="communications.link" target="_blank">
-              <v-icon size="15px" class="mb-5 ml-2"  :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
-              <p class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</p>
-            </v-row>
-            </v-row>
+          <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
+            <div class="mr-5">
+              <v-icon v-if="menuCommunicationSubmenu" size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+              <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date ? communications.date.split('-').reverse().join('-') : ''}}</span>
+            </div>
+            <div :href="communications.link" target="_blank">
+              <v-icon v-if="menuCommunicationSubmenu" size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+              <span class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</span>
+            </div>
           </v-row>
           <h3 class="px-2" style="font-weight: 0;
                           overflow: hidden;
@@ -77,15 +77,15 @@
                  :style="borderStyleObject">
           <v-img :src="key.img" :aspect-ratio="16/9"  height="167px"/>
           <div class="pa-2" style="height: auto">
-            <v-row class="mt-4 d-flex flex-row justify-start">
-              <v-row class="ml-1">
-                <v-icon size="15px" class="mb-5 ml-4" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
-                <p style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date ? key.date.split('-').reverse().join('-') : '' }}</p>
-              <v-row class="ml-2 mr-3" :href="key.link">
-                <v-icon size="15px" class="mb-5 ml-2" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
-                <p class="pl-1" style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</p>
-              </v-row>
-              </v-row>
+            <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
+              <div class="mr-5">
+                <v-icon size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+                <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date ? key.date.split('-').reverse().join('-') : '' }}</span>
+              </div>
+              <div :href="key.link">
+                <v-icon size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+                <span class="pl-1" style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</span>
+              </div>
             </v-row>
             <h3 class="px-2" style="font-weight: 0;
                       overflow: hidden;

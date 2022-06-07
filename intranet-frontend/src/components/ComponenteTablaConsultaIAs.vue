@@ -144,20 +144,23 @@
     </v-data-table>
   </v-card>
 
-  <v-card color="background1" elevation="0" class="px-sm-5 mt-5" >
-    <v-row class="d-flex flex-row justify-space-between">
-      <v-row class="ml-3">
-        <v-subheader class="pr-0">Filas por página</v-subheader>
-        <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
-      </v-row>
-      <div class="custom-pagination mb-n2">
-        <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
-      </div>
-      <v-row class="mr-0 d-flex flex-row justify-end">
-
-        <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-        <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
-      </v-row>
+  <v-card color="background1" elevation="0" class="px-5">
+    <v-row class="mt-3">
+      <v-col cols="12" md="3" >
+        <v-row>
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+        </v-row>
+      </v-col>
+      <v-col cols="12" md="6" class="custom-pagination" >
+        <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+      </v-col>
+      <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+        <v-row justify="end">
+          <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-row>
+      </v-col>
     </v-row>
   </v-card>
 
@@ -226,6 +229,10 @@ export default {
         return false
       } else
         return true
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
     },
   },
   computed:{

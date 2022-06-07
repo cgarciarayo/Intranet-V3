@@ -129,11 +129,11 @@ export default {
 }
 
 #ftr {
-  width: 102%;
+  width: 104%;
   position: relative;
   bottom: 0;
-  left: 0;
-  padding-top: 20px !important;
+  left: -20px;
+  padding: 20px 20px 30px 20px !important;
 }
 
 </style>

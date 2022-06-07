@@ -13,37 +13,39 @@
                   />
 
        <!-- tabla con los datos de los estados de managers -->
-        <div  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalManagers" >
+        <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalManagers" >
           <v-row class="pa-6" justify="center">
             <div><h2>{{ $t("lManagers") }}</h2></div>
           </v-row>
 
-          <v-container fluid v-for="(manager,i) in this.listaFinalManagers" :key="i">
+          <v-col v-for="(manager,i) in this.listaFinalManagers" :key="i">
             
-              <v-card-title class="rounded-xl mt-5 mr-3 ml-3 px-3">
+              <v-card-title class="rounded-xl mt-5 px-3">
                     <b>{{ manager.idCiaEmpleado+' - '+manager.nombre }}</b>
               </v-card-title>
 
               <componenteTabla
-                      :elements="manager.empleados" 
+                       class="mx-n3"
+                      :elements="manager.empleados"
                       :headers="headersManager" 
                             />
 
-          </v-container>
+          </v-col>
         </div>
       <!-- tabla con los datos de los estados de responsables tecnicos -->
-        <div  elevation="0"  class="rounded-xl ma-2 mt-5 card-consultas" fluid v-if="finalRTs">
+        <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalRTs">
             <v-row class="pa-6" justify="center">
                 <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
             </v-row>
 
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
             
-              <v-card-title class="rounded-xl mt-5 mr-3 ml-3 px-3">
+              <v-card-title class="rounded-xl mt-5 px-3">
                   <b>{{ rt.idCiaEmpleado+' - '+rt.nombre }}</b>
               </v-card-title>
 
               <componenteTabla
+                       class="mx-n3"
                       :elements="rt.projects" 
                       :headers="headersRT" 
                             />

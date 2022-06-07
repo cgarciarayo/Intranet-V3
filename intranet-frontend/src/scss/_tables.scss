@@ -3,7 +3,7 @@
   // Celdas truncadas
 
   .truncate-config {
-    max-width: 270px;
+    max-width: 250px;
     text-overflow: ellipsis;
     overflow: hidden;
   }
@@ -48,7 +48,7 @@
       font-weight: 900;
       color: $accent !important;
     }
-    max-width: 400px !important;
+
 
   }
 
@@ -66,7 +66,7 @@
       font-weight: 900;
       color: $accent !important;
     }
-    max-width: 400px !important;
+
   }
 
   //Tabla consulta IAs
@@ -177,3 +177,5 @@
   position: sticky;
   left: 760px;
 }
+
+

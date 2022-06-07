@@ -100,13 +100,13 @@
             <v-card-actions class="max-0 px-0 pb-0 justify-end">
               <v-row class="ma-0 pa-0 group">
                 <v-col cols="12" sm="6" md="6" class="pa-0 rounded-bl-lg columnasIAs border_right" align="center">
-                  <v-list-item link :href="conciliationMeasures" target="_blank">
+                  <v-list-item v-on:click="linkToMeasures" target="_blank">
                     <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                     <v-list-item-title>{{$t("documents.options.conciliationMeasures") }}</v-list-item-title>
                   </v-list-item>
                 </v-col>
                 <v-col cols="12" sm="6" md="6" class="pa-0 rounded-br-lg columnasIAs"  align="center">
-                  <v-list-item link :href="comunicacionInterna" target="_blank">
+                  <v-list-item v-on:click="linkToComunication" target="_blank">
                     <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
                     <v-list-item-title>{{$t("documents.options.viewMore") }}</v-list-item-title>
                   </v-list-item>
@@ -134,7 +134,7 @@
             <v-card-actions class="max-0 px-0 pb-0 justify-end">
               <v-row class="ma-0 pa-0 group">
                 <v-col cols="12" sm="6" md="6" class="py-0 px-0 rounded-bl-lg columnasIAs border_right"  align="center">
-                  <v-list-item link :href="calendar" target="_blank">
+                  <v-list-item v-on:click="linkToCalendar" target="_blank">
                     <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                     <v-list-item-title>{{ $t("documents.options.calendar")}}</v-list-item-title>
                   </v-list-item>
@@ -188,7 +188,7 @@
                   </v-menu>
                 </v-col>
                 <v-col cols="12" sm="6" md="6" class=" pa-0 rounded-br-lg columnasIAs" align="center">
-                  <v-list-item link :href="permisos" target="_blank">
+                  <v-list-item v-on:click="linkToPermissions" target="_blank">
                     <v-list-item-icon class="px-0 mx-0"><v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon></v-list-item-icon>
                     <v-list-item-title>{{ $t("home.mySpace.Request.permissions")}}</v-list-item-title>
                   </v-list-item>
@@ -207,6 +207,7 @@
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import {gestionarErrores} from "@/mixins/gestionAvisos"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
+import { comunicacionService } from "../../../services/comunicacion/comunicacion.service"
 
 export default {
   name: 'miEspacio',
@@ -215,17 +216,15 @@ export default {
       value: [0, 10, 5, 3, 10, 15, 5, 0, 9, 0],
       user: [],
       show: false,
-      calendar: "",
-      conciliationMeasures: "",
       documents: [],
       totalImputations: 0,
       empleadoImputaciones: [],
-      permisos: '',
       fechaInicio: '',
       fechaFin: new Date(),
       projectSelectedIds: [],
       executionUnitSelectedIds: [],
-      comunicacionInterna: ""
+      tipoDocumento: '',
+      url: '',
     }
   },
   computed: {
@@ -262,7 +261,7 @@ export default {
             })
       },
       goTo(link) {
-        window.open(link, '_blank')
+        window.open(link)
       },
       exportConsulta() {
         var d = new Date()
@@ -286,6 +285,38 @@ export default {
               gestionarErrores(error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       },
+      linkToMeasures(){
+        this.tipoDocumento = 'Conciliación'
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
+      linkToCalendar(){
+        this.tipoDocumento = 'Calendario'
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
+      linkToComunication(){
+        this.tipoDocumento = 'Comunicación'
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      },
+      linkToPermissions(){
+        this.tipoDocumento = 'Permisos'
+        comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
+          .then((response) => {
+            this.url = response.data
+            this.goTo(this.url)
+          })
+      }
     },
     created() {
       empleadosService.getUserLoggedIn()
@@ -297,6 +328,7 @@ export default {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+          /**
           .finally(() => {
             if (this.user.oficina.idOficina === 1) {
               this.conciliationMeasures = "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
@@ -309,8 +341,7 @@ export default {
               this.comunicacionInterna = "https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w&usp=sharing"
               this.permisos = "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?usp=sharing"
             }
-          })
-      //this.searchIAs()
+          }) */
     },
 }
 </script>

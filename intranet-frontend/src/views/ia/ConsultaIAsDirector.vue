@@ -40,6 +40,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "ConsultaAdmin",
@@ -49,13 +50,14 @@ export default {
     ComponenteTablaConsultaIAs,
     ComponenteCabecera,
     ComponenteTablaResponsivaConsultaIAs,
+    LoadSpinner
   },
   data() {
     return {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
+      dialogLoadSpinner: false,
       total: {},
       // Variables para el selector de empleados
       selectedEmpleadosIds: [],

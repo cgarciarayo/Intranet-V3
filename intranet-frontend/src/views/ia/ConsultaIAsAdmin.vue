@@ -325,8 +325,9 @@ export default {
       let q = {
         text: this.$t("lEmployee"),
         value: "empleados",
-        width: "220",
-        align: "center",
+        cellClass: 'text-truncate truncate-config',
+        align: 'left',
+        width: 100,
         sortable: false,
         class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
@@ -384,63 +385,5 @@ export default {
 };
 </script>
 <style scoped>
-.fluid-table table thead tr th:nth-of-type(1) {
-  position: sticky;
-  left: 0;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
 
-  position: sticky;
-  left: 100px;
-}
-.fluid-table table thead tr th:nth-of-type(3) {
-
-  position: sticky;
-  left: 320px;
-}
-.fluid-table table thead tr th:nth-of-type(4) {
-
-  position: sticky;
-  left: 540px;
-}
-.fluid-table table thead tr th:nth-of-type(5) {
-
-  position: sticky;
-  left: 760px;
-}
-td.headcol:nth-of-type(1) {
-
-  position: sticky;
-  left: 0;
-}
-td.headcol:nth-of-type(2) {
-
-  position: sticky;
-  left: 100px;
-}
-td.headcol:nth-of-type(3) {
-
-  position: sticky;
-  left: 320px;
-}
-td.headcol:nth-of-type(4) {
-
-  position: sticky;
-  left: 540px;
-}
-td.headcol:nth-of-type(5) {
-
-  position: sticky;
-  left: 760px;
-}
-tr.totalcol td:nth-of-type(1) {
-
-  position: sticky;
-  left: 0px;
-}
-tr.totalcol td:nth-of-type(2) {
-
-  position: sticky;
-  left: 760px;
-}
 </style>

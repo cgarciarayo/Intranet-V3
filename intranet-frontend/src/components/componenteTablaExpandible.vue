@@ -28,12 +28,18 @@
         class="elevation-0 mt-3 mb-3"
         :item-key="this.keyTable">
 
-      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-        {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
       </template>
 
-      <template v-slot:[`item.empleado`]="{item}">
-        {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+      <template v-slot:[`item.empleado`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -178,19 +184,23 @@
       </template>
     </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5 ">
-      <v-row class="d-flex flex-row justify-space-between mt-3">
-        <v-row class="ml-3">
-          <v-subheader class="pr-0">Filas por página</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
-        </v-row>
-        <div class="custom-pagination mt-n2">
-          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount"></v-pagination>
-        </div>
-        <v-row  v-if="deshabilitarPaginacion(pageCount)" class="mr-0 d-flex flex-row justify-end">
-         <p class="mb-0 mt-3 pr-0">Ir a la página</p>
-          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
-        </v-row>
+    <v-card color="background2" elevation="0" class="px-5">
+      <v-row class="mt-3">
+        <v-col cols="12" md="3" >
+          <v-row>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+          </v-row>
+        </v-col>
+        <v-col cols="12" md="6" class="custom-pagination" >
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+        </v-col>
+        <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+          <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          </v-row>
+        </v-col>
       </v-row>
     </v-card>
   </div>
@@ -199,6 +209,7 @@
 
 <script>
 import dateFormatting from "../mixins/dateFormatting";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -232,6 +243,9 @@ export default {
     callDelete:{type:Function},
     callCheck:{type:Function},
     callShowSolape:{type:Function},
+  },
+  components: {
+    TooltipTabla
   },
   data(){
     return{

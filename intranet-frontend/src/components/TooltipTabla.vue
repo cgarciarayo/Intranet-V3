@@ -14,7 +14,7 @@
                 <span>{{ tooltipText }}</span>
             </span>
         </template>  
-        <span>{{ tooltipText }}</span>  
+        <span>{{ conditionalText ? conditionalText : tooltipText }}</span>
     </v-tooltip>    
 </template>
 
@@ -27,6 +27,10 @@ export default {
         },
         textMaxLength: {
             type: String
+        },
+        conditionalText: {
+            type: String,
+            require: false
         }
     }
 }
