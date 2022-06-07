@@ -20,7 +20,7 @@
     />
 
     <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
-      <v-card-subtitle v-if="employeesSelected">
+      <v-card-subtitle>
         <!-- Leyendas de tipos de estado de solicitudes -->
         <v-row>
           <v-col class="text-center">
@@ -299,7 +299,11 @@ export default {
       }
     },
     exportConsulta(){
-      if(this.$refs.form.validate()) {
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      // activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
@@ -317,7 +321,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           this.dialogLoadSpinner = false
         })
-      }
     },
   },
   computed: {
