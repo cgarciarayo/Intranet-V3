@@ -149,6 +149,7 @@
           ></tooltip-tabla>
         </template>
         <!-- MANTENIMIENTO -->
+        <!-- TODOS -->
 <!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.tipoCliente.nombre"
@@ -161,12 +162,12 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template> -->
-        <template v-slot:[`item.empleadoTAM`]="{ item }">
+<!--         <template v-slot:[`item.empleadoTAM`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.empleadoTAM.idCiaEmpleado + ' - ' + item.empleadoTAM.nombre + ' ' + item.empleadoTAM.primerApellido + ' ' + item.empleadoTAM.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
-        </template>
+        </template> -->
         <template v-slot:[`item.primerApellido`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.primerApellido"
@@ -285,14 +286,16 @@
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
-<!--         <template v-slot:[`item.empleadoTAM`]="{item}">
+        <!-- TODO -->
+        <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
             item.empleadoTAM.idCiaEmpleado + ' - ' +
             item.empleadoTAM.nombre + ' ' +
             item.empleadoTAM.primerApellido + ' ' +
             item.empleadoTAM.segundoApellido
             : ''}}
-        </template> -->
+        </template>
+        <!-- TODO -->
 <!--         <template v-slot:[`item.cliente`]="{item}">
           
           {{ flagClientRent ? item.cliente : item.cliente.nombre }}

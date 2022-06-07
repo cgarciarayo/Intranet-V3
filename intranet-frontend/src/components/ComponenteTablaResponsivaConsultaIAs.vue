@@ -80,7 +80,7 @@
             :page.sync="page"
         >
 
-          <template #item.data-table-expand="{ item, expand, isExpanded }">
+          <template [`item.data-table-expand`]="{ item, expand, isExpanded }">
             <td v-if="item.actividad !==  'Hotas totales calculadas'" class="text-start">
               <v-btn icon
                      @click="expand(!isExpanded)"
