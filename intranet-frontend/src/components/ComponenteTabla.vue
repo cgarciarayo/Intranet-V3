@@ -84,19 +84,19 @@
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
-            v-if = "(item.nombre !== undefined) && (item.primerApellido !== undefined) && (item.segundoApellido !== undefined)"
+            v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
             :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
           <!-- AHORA -->
 <!--           <tooltip-tabla
-            v-else-if = "item.descripcion !== undefined"
+            v-else-if = "item.descripcion != null"
             :tooltipText= "item.descripcion"
             textMaxLength= 25
           ></tooltip-tabla>
           <tooltip-tabla
-            v-else-if = "item.descripcion == null"
+            v-else-if = "item.descripcion = null"
             :tooltipText= "$t('lNoVideoDescription')"
             textMaxLength= 25
           ></tooltip-tabla> -->
