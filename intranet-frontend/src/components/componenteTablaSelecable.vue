@@ -36,7 +36,7 @@
                   @toggle-select-all="toggleSelectAllItemsInAssignTable">
     </v-data-table>
   </v-card>
-  <v-card color="background2" elevation="0" class="px-5">
+  <v-card color="background1" elevation="0" class="px-5">
       <v-row class="mt-3">
           <v-col cols="12" md="3" >
             <v-row>
