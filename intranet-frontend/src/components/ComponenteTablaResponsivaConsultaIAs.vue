@@ -80,7 +80,7 @@
             :page.sync="page"
         >
 
-          <template [`item.data-table-expand`]="{ item, expand, isExpanded }">
+          <template v-slot:[`item.data-table-expand`]="{ item, expand, isExpanded }">
             <td v-if="item.actividad !==  'Hotas totales calculadas'" class="text-start">
               <v-btn icon
                      @click="expand(!isExpanded)"
@@ -93,7 +93,6 @@
 
 
           <template v-slot:expanded-item="{headers, item}" >
-
             <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
 
               <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
