@@ -40,11 +40,11 @@
         <div class="pa-2" style="height: auto">
           <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
             <div class="mr-5">
-              <v-icon v-if="menuCommunicationSubmenu" size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+              <v-icon v-if="communicationsSubmenu.length>0" size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
               <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date ? communications.date.split('-').reverse().join('-') : ''}}</span>
             </div>
             <div :href="communications.link" target="_blank">
-              <v-icon v-if="menuCommunicationSubmenu" size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+              <v-icon v-if="communicationsSubmenu.length>0 " size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
               <span class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</span>
             </div>
           </v-row>
