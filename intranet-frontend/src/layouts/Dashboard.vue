@@ -113,6 +113,26 @@ export default {
         .catch((error) => {
           console.log(error)
         })
+
+    const theme = localStorage.getItem("theme");
+    if (theme) {
+      if (theme === "true") {
+        this.$vuetify.theme.dark = true;
+      } else {
+        this.$vuetify.theme.dark = false;
+      }
+    } else if (
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches
+    ) {
+      this.$vuetify.theme.dark = true;
+      localStorage.setItem(
+          "theme",
+          this.$vuetify.theme.dark.toString()
+      );
+    }
+
+
   }
 
 }
