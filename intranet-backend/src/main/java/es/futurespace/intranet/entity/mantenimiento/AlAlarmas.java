@@ -21,10 +21,10 @@ public class AlAlarmas {
     @Column(name = "descripcion", length = 150, nullable = false)
     private String descripcion;
 
-    @Column(name = "periodicidad", nullable = false)
+    @Column(name = "periodicidad")
     private Integer periodicidad;
 
-    @Column(name = "tipoNotificacion", length = 30, nullable = false)
+    @Column(name = "tipoNotificacion", length = 30)
     private String tipoNotificacion;
 
     @Column(name = "consulta", length = 3000)

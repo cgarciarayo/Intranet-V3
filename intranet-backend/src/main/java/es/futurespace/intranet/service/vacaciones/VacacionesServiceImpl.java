@@ -18,7 +18,6 @@ import es.futurespace.intranet.excel.ConsultaDiasVacacionesPasadasExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
 import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -39,7 +38,6 @@ import javafx.util.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -86,7 +84,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final Integer RESPONSE_VALIDATION_BY_PL = 4;
     private static final Integer RESPONSE_REJECTED_BY_PL = 5;
 
-    private final Environment env;
     private final EmpleadosService empleadosService;
     private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
@@ -104,17 +101,16 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final EmailService mailService;
 
     @Autowired
-    public VacacionesServiceImpl(Environment env,
-                                 EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
+    public VacacionesServiceImpl(EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
-                                 PeriodoImputacionesRepository periodoImputacionesRepository, ImputacionesActividadRepository imputacionesActividadRepository, IaImputacionesHorasRepository imputacionesHorasRepository, ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
+                                 PeriodoImputacionesRepository periodoImputacionesRepository, IaImputacionesHorasRepository imputacionesHorasRepository,
+                                 ImputacionesProyectosRepository imputacionesProyectosRepository, ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
                                  RolesEmpleadoRepository rolesEmpleadoRepository, EmailService mailService) {
 
         this.mailService = mailService;
-        this.env = env;
         this.empleadosService = empleadosService;
         this.empleadosRepository = empleadosRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -255,11 +251,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                     /* Save requested days */
                     periodosVacacionesRepository.saveAndFlush(vacationPeriod);
 
-                    /* Sending mails to validators */
+                }
 
-                    VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(vacationPeriod.getIdSolicitudVacaciones());
-                    SolicitudesVacacionesDTO solVacDto= new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
-                    vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia);                }
+                /* Sending mails to validators */
+
+                VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
+                SolicitudesVacacionesDTO solVacDto= new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+                vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia);
             }
             return generatedRequest;
         } catch (Exception e) {
@@ -490,6 +488,21 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.debug("[{}] Generating {} vacation request for dates {}",
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
+        //Calculamos los días consumidos ne la solicitud
+        Optional<Triple<Integer, Integer, Integer>> contadoresDias = calculateVacationCounters(
+                diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
+                diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+
+        if (!contadoresDias.isPresent()) {
+            log.error("[{}] Consumed days and requested days do not match. Throwing {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
+        }
+
+        contadorPresente = diasPresenteEmpleado - contadoresDias.get().getLeft();
+        contadorPasado = diasPasadoEmpleado - contadoresDias.get().getMiddle();
+        contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.get().getRight();
+
         // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int i = 0;
 
@@ -497,15 +510,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.debug("[{}] Dates corresponding to the vacation request {}",
                     userLoggedIn, fechasList.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
-            Optional<Triple<Integer, Integer, Integer>> contadoresDias = calculateVacationCounters(
-                    fechasList, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
-                    diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
-            if (!contadoresDias.isPresent()) {
-                log.error("[{}] Consumed days and requested days do not match. Throwing {}",
-                        userLoggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
-            }
 
             // Establecemos parámetros y guardamos en la lista
             VcPeriodosVacaciones periodosVacaciones = new VcPeriodosVacaciones();
@@ -519,9 +524,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             result.add(periodosVacaciones);
 
-            contadorPresente = diasPresenteEmpleado - contadoresDias.get().getLeft();
-            contadorPasado = diasPasadoEmpleado - contadoresDias.get().getMiddle();
-            contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.get().getRight();
 
             //Ejecuto esta parte del código sólo en la última iteración del bucle
             if (++i == fechasSolicitudes.size()) {
@@ -1073,9 +1075,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                     //Objeto empleado
                     EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
 
-                    /** Una vez validada las vacaciones se completan las filas de IAs imputadas al proyecto 0
-                     * con el periodo de tiempo indicado en la solicitud
-                     * Para empezar se insertan los dat**/
+//                    Una vez validada las vacaciones se completan las filas de IAs imputadas al proyecto 0
+//                    con el periodo de tiempo indicado en la solicitud
+//                    Para empezar se insertan los datos
 
                     IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
                     iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
@@ -1093,9 +1095,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                     try {
                         periodoImputacionesRepository.save(iaPeriodoImputaciones);
 
-                        /**Una vez se han insertado los datos a la tabla periodo imputaciones, se hace un get
-                         * para obtener el parámetro idPeriodoImputación, que se genera automaticamente y será un dato
-                         * de la siguiente tabla ia imputaciones proyecto**/
+//                        Una vez se han insertado los datos a la tabla periodo imputaciones, se hace un get
+//                        para obtener el parámetro idPeriodoImputación, que se genera automaticamente y será un dato
+//                        de la siguiente tabla ia imputaciones proyecto
 
                         //Obtengo elidPeriodoImputacion para pasar todos los datos posteriormente a la siguiente tabla:
                         Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(
@@ -1104,7 +1106,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                 fechaFin,
                                 HOLIDAYS);
 
-                        /**Post en la tabla de imputacion proyectos**/
+                        //Post en la tabla de imputacion proyectos
                         IaImputacionesProyectos iaImputacionesProyectos = new IaImputacionesProyectos();
                         iaImputacionesProyectos.setIdPeriodoImputacion(idPeriodoImputacion);
                         iaImputacionesProyectos.setIdProyecto(0);
@@ -1127,10 +1129,10 @@ public class VacacionesServiceImpl implements VacacionesService {
                         );
 
 
-                        /**
-                         * A continuación habría que hacer un último post múltiple a la tabla de Imputación horas
-                         * Pero antes, hay que revisar que jornada tiene el empleado a la hora de seleccionar
-                         * las horas**/
+
+//                         A continuacion, habría que hacer un último post múltiple a la tabla de Imputación horas
+//                         Pero antes, hay que revisar que jornada tiene el empleado a la hora de seleccionar
+//                         las horas
 
                         //Jornada que tiene el empleado
                         BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
@@ -1160,7 +1162,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                             if (i == 0) { //Guardo el dia inicial
                                 iaImputacionesHoras.setFechaImputacion(fechaInicio);
                                 imputacionesHorasRepository.save(iaImputacionesHoras);
-                            } else if (i != 0) { //Guardo los demás días
+                            } else { //Guardo los demás días
                                 //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
                                 IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
                                 iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
@@ -1450,8 +1452,8 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaInicio     fecha inicio del rango de fechas
      * @param fechaFin        fecha fin del rango de fechas
      * @param estado          Estado de la solicitud de vacaciones
-     * @return
-     * @throws IntranetException
+     * @return devuelve los registros
+     * @throws IntranetException si falla la consulta
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
@@ -1482,8 +1484,8 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaInicio     fecha inicio del rango de fechas
      * @param fechaFin        fecha fin del rango de fechas
      * @param estado          Estado de la solicitud de vacaciones
-     * @return
-     * @throws IntranetException
+     * @return devuelve los registros
+     * @throws IntranetException si falla la consulta
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
@@ -1527,8 +1529,8 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaInicio fecha inicio del rango de fechas
      * @param fechaFin    fecha fin del rango de fechas
      * @param estado      Estado de la solicitud de vacaciones
-     * @return
-     * @throws IntranetException
+     * @return devuelve los registros
+     * @throws IntranetException si falla la consulta
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
@@ -1613,7 +1615,6 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param estado          Estado de la solicitud de vacaciones
      * @param response        El response entity
      * @return The modelAndView of the Excel
-     * @throws IntranetException
      */
     @Override
     public ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio,
@@ -1642,7 +1643,6 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param estado          Estado de la solicitud de vacaciones
      * @param response        El response entity
      * @return The modelAndView of the Excel
-     * @throws IntranetException
      */
     @Override
     public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio,
@@ -1670,10 +1670,9 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaInicio     fecha inicio del rango de fechas
      * @param fechaFin        fecha fin del rango de fechas
      * @param estado          Estado de la solicitud de vacaciones
-     * @param proyectos
+     * @param proyectos       Lista de proyectos de la consutla
      * @param response        El response entity
      * @return The modelAndView of the Excel
-     * @throws IntranetException
      */
     @Override
     public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio,

@@ -32,7 +32,11 @@ export const imputacionesActividadService = {
   getEstadosImputacionesEmpleadosRT,
   allIAsEmployeesStateAdmin,
   getIAsByWeekForValidation,
-  validateIA
+  validateIA,
+  getEmployeesWithoutIA,
+  sendReminderEmail,
+  sendRejectedWarningEmail,
+  findWorkingDaysBetweenDates
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
@@ -522,13 +526,14 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
     }
   })
 }
-function getIAsByWeekForValidation(fechaInicio, fechaFin) {
+function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/validacionDeImputaciones',
     params: {
       fechaInicio: fechaInicio,
-      fechaFin: fechaFin
+      fechaFin: fechaFin,
+      idEstadoImputacion: idEstadoImputacion
     },
     headers: {
       'Content-Type': 'application/json',
@@ -589,4 +594,72 @@ function exportIAsConsultaValidador(idEmpleadoList, fechaInicio, fechaFin, idPro
         Authorization: sessionStorage.getItem('token')
       }
     })
+}
+
+function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/empleadosSinImputacion',
+    params: {
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/enviarEmailRecordatorio',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/enviarEmailAvisoRechazo',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      idProyecto: idProyecto,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      motivoRechazo: motivoRechazo
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/calendario/laborablesEntreFechas',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idOficina: idOficina
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }

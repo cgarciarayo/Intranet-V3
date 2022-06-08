@@ -1,14 +1,12 @@
-import Swal from 'sweetalert2/dist/sweetalert2.js'
+import swal from 'sweetalert2';
 import { i18n } from "@/plugins/i18n"
 
 export const gestionarAvisos = (icono,titulo,texto) => {
-  Swal.fire({
+  swal.fire({
     icon: icono,
     title: titulo,
     text: texto,
-    customClass: {
-      confirmButton: "swal-button-ok",
-    },
+    showConfirmButton:false
   })
 };
 
@@ -27,19 +25,15 @@ export const mostrarMensajeError = (mensaje) => {
 };
 
 export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButtonText, confirmButtonText)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
     showCancelButton: true,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
-    customClass: {
-      confirmButton: "swal-button-accept",
-      cancelButton: "swal-button-cancel",
-    },
+    cancelButtonText: cancelButtonText,
     buttonsStyling: true,
-    reverseButtons: true,
+    reverseButtons: false,
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,
@@ -48,7 +42,7 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
 };
 
 export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, cancelButtonText, confirmButtonText, denyButtonText)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
@@ -74,7 +68,7 @@ export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, cancel
 export const mostrarSolicitudConfirmarOperacionButtonStyle = (icon, title, text,
                                                     cancelButtonText, confirmButtonText,
                                                     cancelButtonStyle, confirmButtonStyle)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
@@ -96,7 +90,7 @@ export const mostrarSolicitudConfirmarOperacionButtonStyle = (icon, title, text,
 
 export const mostrarSolicitudConfirmarOperacionConTextArea = (icon, title, text, inputPlaceholder,validationText,cancelButtonText,
                                                               confirmButtonText)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     input:'textarea',

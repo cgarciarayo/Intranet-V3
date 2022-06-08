@@ -2,60 +2,42 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
+      max-width="60%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
-    <div>
-      <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="userTextFilter"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterClients')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card class="pa-5">
+        <v-card-title  v-if=this.pageTitle>
+          <h2>{{this.pageTitle}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
             <v-flex style="overflow: auto">
-              <v-data-table
-                  v-model="selectedClient"
-                  :headers="headers"
-                  :items="clientes"
-                  :search="userTextFilter"
-                  sort-by="idCliente"
-                  item-key ="idCliente"
-                  :footer-props="footerProps"
-                  :options.sync="pageOptions"
-                  :server-items-length="pageOptions.totalItems"
-                  :loading="loading"
-                  :single-select="singleSelect"
-                  :loading-text="$t('lLoading')"
-                  :no-reults="this.clientes.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  show-select
-                  class="elevation-1"
-                  return-object
-                  @update:page="this.getClientes"
-              >
-                <!-- footer de la tabla-->
-                <template v-slot:[`footer.page-text`]="props">
-                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                </template>
-              </v-data-table>
+              <!-- Componente tabla del selector -->
+              <componente-tabla-selecable
+                      :headers="headers"
+                      :elements="clientes"
+                      :search="userTextFilter"
+                      :item-key="itemKey"
+                      :selection="singleSelect"
+                      @saveObjects="saveClientes">
+              </componente-tabla-selecable>
             </v-flex>
           </v-layout>
-        </v-container>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -70,17 +52,19 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
+import componenteTablaSelecable from './componenteTablaSelecable.vue'
 
 export default {
   name:'clienteSelector',
+  components:{
+    componenteTablaSelecable
+  },
   props: {
     dialogListaClientes: {
       type: Boolean,
@@ -97,6 +81,7 @@ export default {
     return {
       clientes: [],
       userTextFilter: '',
+      itemKey: 'idCliente',
       pageOptions: {
         page:1,
         itemsPerPage:10,
@@ -115,10 +100,10 @@ export default {
       selectedClient: [{}],
       defalutClient: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'center', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'center', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%' }
       ],
     }
   },
@@ -142,6 +127,10 @@ export default {
     cancel(){
       this.$emit('cancel')
       this.selectedClient = this.beforeSelectedCliente
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveClientes(clientes){
+      this.selectedClient = clientes
     },
     save(){
       if (this.singleSelect){

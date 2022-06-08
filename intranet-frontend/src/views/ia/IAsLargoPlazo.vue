@@ -1,249 +1,90 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
+
+    <componente-cabecera 
+                ref="componenteCabecera"
+                :pageTitle="this.pageTitle"
+                :flagInitialDate="true"
+                :flagFinalDate="true"
+                :flagSelectorEmployee="true"
+                :flagSingleSelection="true"
+                  />
+
     <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-row>
-          <!-- Fecha inicio -->
-          <v-col cols="6" md="4">
-            <v-menu
-              v-model="modalInit"
-              :close-on-content-click="false"
-              :nudge-right="40"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaInicio"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month"
-                  :label="$t('lStartDate')"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                @input="modalInit = false"
-                v-model="fechaInicio"
-                :max="fechaFin"
-                :allowed-dates="maxFechaIni"
-                width="300"
-                locale="es-ES"
-                :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-
-          <!-- Fecha fin -->
-          <v-col cols="6" md="4">
-            <v-menu
-              v-model="modalFin"
-              :close-on-content-click="false"
-              :nudge-right="40"
-              transition="scale-transition"
-              offset-y
-              min-width="auto"
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model="fechaFin"
-                  :rules="[rules.val.required]"
-                  append-icon="mdi-calendar-month-outline"
-                  :label="$t('lEndDate')"
-                  :disabled="!fechaInicio"
-                  readonly
-                  v-bind="attrs"
-                  v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                @input="modalFin = false"
-                v-model="fechaFin"
-                :min="fechaInicio"
-                :allowed-dates="minFechaFin"
-                width="300"
-                locale="es-ES"
-                :first-day-of-week="1"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-
-          <!-- Campo de texto para buscar empleados -->
-          <v-col cols="12" md="4">
-            <v-text-field
-              class="text-field-class"
-              outlined
-              :value="empleadosIdsYNombres.join(', ')"
-              :label="$t('lEmployees')"
-              :disabled="false"
-              type="text"
-              clearable
-              readonly
-              append-icon="mdi-magnify"
-              @click="dialogEmpleadoSelector = true"
-              @click:clear="
-                selectedEmpleados = [0];
-                selectedIds = [];
-                empleadosIdsYNombres = [];
-              "
-            >
-            </v-text-field>
-            <!-- Dialog de seleccion de empleado -->
-            <empleado-selector
-              :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-              :empleadoSelected.sync="selectedEmpleados"
-              :singleSelection="true"
-              @cancel="dialogEmpleadoSelector = false"
-              @save="saveEmpleadoSelector"
-              class="elevation-2"
-            >
-            </empleado-selector>
-          </v-col>
-        </v-row>
-      </v-card>
-      <v-card class="ma-5" elevation="4">
-        <v-card-title class="pb-0">
-          {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }}
-          {{ selectedEmpleados[0].primerApellido }}
-          {{ selectedEmpleados[0].segundoApellido }}
-        </v-card-title>
-        <template>
-          <v-data-table
-            class="form"
-            :headers="headers"
-            :items="rows"
-            hide-default-footer
-          >
-            <template v-slot:[`item.idProyecto`]="{ item }">
-              <v-text-field
-                class="text-field-class input-number"
-                outlined
-                v-model="item.idProyecto"
-                @focus="setIdProyectoInput(item.idProyecto)"
-                @blur="setProjectTextField(item)"
-                hide-details
-                dense
-                value="0"
-              >
-                <template v-slot:append-outer>
-                  <v-icon color="primary" @click="openProyectoSelector(item)">
-                    mdi-magnify
-                  </v-icon>
+      
+      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
+            <v-card-title class="pb-0">
+              {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
+            </v-card-title>
+            <template>
+              <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer>
+                <template v-slot:[`item.idProyecto`]="{ item }">
+                  <v-text-field class="text-field-class input-number mt-5" outlined
+                      v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)"
+                      @blur="setProjectTextField(item)" append-icon="mdi-magnify" @click:append="openProyectoSelector(item)"
+                      value="0">
+                  </v-text-field>
                 </template>
-              </v-text-field>
-            </template>
-
-            <template v-slot:[`item.nombre`]="{ item }">
-              <div :class="item.textClass">
-                {{ item.nombre }}
-              </div>
-            </template>
-
-            <template v-slot:[`item.actividad`]="{ item }">
-              <v-select
-                outlined
-                class="v-selector-class"
-                dense
-                hide-details
-                v-model="item.actividad"
-                :items="item.activities"
-                item-text="nombre"
-                return-object
-                :label="$t('tSelectActivity')"
-                autowidth
-                :error="item.actividadNull"
-                @change="item.actividadNull = false"
-              ></v-select>
-            </template>
-
-            <template v-slot:[`item.Horas`]="{ item }">
-              <v-text-field
-                class="text-field-class"
-                outlined
-                @input="sumaFila(item)"
-                @keypress="onlyForCurrency($event, item.Horas)"
-                @blur="valueOr0(item)"
-                v-model="item.Horas"
-                :class="item.horasClass"
-                min="0"
-                hide-details
-                dense
-                value="0"
-                align="center"
-              >
-              </v-text-field>
-            </template>
-
-            <template v-slot:[`item.actions`]="{ item }">
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                    color="primary"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="addRow(item)"
-                    >mdi-plus</v-icon
-                  >
+                <template v-slot:[`item.nombre`]="{ item }">
+                  <div :class="item.textClass">{{ item.nombre }}</div>
                 </template>
-                <span>{{ $t("bAddRow") }}</span>
-              </v-tooltip>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                    color="error"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="removeRow(item)"
-                    v-show="deleteEnabled"
-                    >mdi-delete-outline</v-icon
-                  >
+                <template v-slot:[`item.actividad`]="{ item }">
+                  <v-autocomplete outlined class="text-field-class mt-5"
+                      v-model="item.actividad" :items="item.activities"
+                      item-text="nombre" return-object
+                      :label="$t('tSelectActivity')"
+                      :error="item.actividadNull" @change="item.actividadNull = false"
+                  ></v-autocomplete>
                 </template>
-                <span>{{ $t("bDeleteRow") }}</span>
-              </v-tooltip>
+                <template v-slot:[`item.Horas`]="{ item }">
+                  <v-text-field class="text-field-class" outlined
+                      @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.Horas)"
+                      @blur="valueOr0(item)" v-model="item.Horas"
+                      :class="item.horasClass" min="0" hide-details
+                      value="0" align="center">
+                  </v-text-field>
+                </template>
+                <template v-slot:[`item.actions`]="{ item }">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon
+                          color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
+                      >mdi-plus</v-icon
+                      >
+                    </template>
+                    <span>{{ $t("bAddRow") }}</span>
+                  </v-tooltip>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
+                          v-show="deleteEnabled">mdi-delete-outline
+                      </v-icon>
+                    </template>
+                    <span>{{ $t("bDeleteRow") }}</span>
+                  </v-tooltip>
+                </template>
+                <template v-slot:[`body.append`]="{ headers, items }">
+                  <tr style="text-align: center">
+                    <td v-for="(header, i) in headers" :key="i">
+                      <div v-if="header.value == 'Horas'">
+                        <v-chip :color="colorHoras(items)">{{sumaColumnaHoras(items) }}</v-chip>
+                      </div>
+                      <div v-else><!-- empty table cells for columns that don't need a sum --></div>
+                    </td>
+                  </tr>
+                </template>
+              </v-data-table>
             </template>
-
-            <template v-slot:[`body.append`]="{ headers, items }">
-              <tr style="text-align: center">
-                <td v-for="(header, i) in headers" :key="i">
-                  <div v-if="header.value == 'Horas'">
-                    <v-chip :color="colorHoras(items)" dark>{{
-                      sumaColumnaHoras(items)
-                    }}</v-chip>
-                  </div>
-
-                  <div v-else>
-                    <!-- empty table cells for columns that don't need a sum -->
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </template>
-
-        <ProyectoSelector
-          :dialogProyectoSelector.sync="dialogProyectoSelector"
-          :proyectoSelected.sync="proyectoSelected"
-          :singleSelection="true"
-          @cancel="dialogProyectoSelector = false"
-          @save="saveProyectoSelector"
-          class="elevation-2"
-        />
-
-        <v-card-title>
-          <v-spacer></v-spacer>
+            <ProyectoSelector
+                :dialogProyectoSelector.sync="dialogProyectoSelector"
+                :proyectoSelected.sync="proyectoSelected"
+                :singleSelection="true"
+                @cancel="dialogProyectoSelector = false"
+                @save="saveProyectoSelector"
+                class="elevation-2"/>
+        <v-card-actions>
           <v-btn right color="primary" class="ml-4" @click="saveIALargoPlazo()"
-            >{{ this.$t("bSave") }}
+          >{{ this.$t("bSave") }}
           </v-btn>
           <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
             {{ $t("e1106") }}
@@ -251,30 +92,29 @@
           <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
             {{ $t("e1107") }}
           </v-snackbar>
-        </v-card-title>
+        </v-card-actions>
       </v-card>
     </v-form>
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import ProyectoSelector from "@/components/ProyectoSelector";
+
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import {
-  gestionarAvisos,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
+import { gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
+import createSeparator from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "largoPlazo",
+  mixins: [createSeparator],
+
 
   components: {
-    empleadoSelector,
-    ProyectoSelector,
+    ComponenteCabecera,
   },
   data() {
     return {
@@ -301,38 +141,39 @@ export default {
 
       headers: [
         {
-          text: this.$t("hProjectCode"),
+          text: this.$t("lCode"),
           value: "idProyecto",
           sortable: false,
-          align: "Left",
+          align: "center",
           width: "10%",
         },
         {
-          text: "",
+          text: this.$t("lName"),
           value: "nombre",
           sortable: false,
           filterable: false,
+          align: "center",
           width: "35%",
         },
         {
           text: this.$t("lActivity"),
           value: "actividad",
-          align: "left",
+          align: "center",
           sortable: false,
-          width: "45%",
+          width: "35%",
         },
         {
           text: this.$t("lHours"),
           value: "Horas",
           sortable: false,
-          width: "%",
+          width: "6%",
           align: "center",
         },
         {
           text: "",
           value: "actions",
           sortable: false,
-          width: "6%",
+          width: "4%",
           align: "center",
         },
       ],
@@ -354,6 +195,7 @@ export default {
     };
   },
   methods: {
+
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -390,10 +232,11 @@ export default {
       return equals;
     },
     setRowsList() {
+      
       this.filas = this.rows;
-      this.imputacionLargoPlazo.idCiaEmpleado = this.selectedEmpleados[0].idCiaEmpleado;
-      this.imputacionLargoPlazo.fechaInicio = this.fechaInicio;
-      this.imputacionLargoPlazo.fechaFin = this.fechaFin;
+      this.imputacionLargoPlazo.idCiaEmpleado = this.$refs.componenteCabecera.selectedIdsEmployees[0];
+      this.imputacionLargoPlazo.fechaInicio = this.$refs.componenteCabecera.filterInitialDate;
+      this.imputacionLargoPlazo.fechaFin = this.$refs.componenteCabecera.filterFinalDate;
       this.imputacionLargoPlazo.imputaciones = [];
       let imputacion = {};
       let horas;
@@ -509,7 +352,7 @@ export default {
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }
-          if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+          if (result.data.idCiaRT === this.user.idCiaEmpleado) {
             item[0].idEstado = 3;
           } else {
             item[0].idEstado = 2;
@@ -538,8 +381,8 @@ export default {
         "question",
         this.$t("tDeleteImputation"),
         this.$t("lDeleteImputation"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bAccept").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bAccept")
       ).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
@@ -649,6 +492,7 @@ export default {
     isEnabled() {
       return this.rows.length > 1;
     },
+
   },
   mounted() {
     Date.prototype.GetDaysOfWeek = function() {
@@ -728,6 +572,8 @@ export default {
             });
         });
     });
+
+    console.log(this.$route.name)
   },
 };
 </script>

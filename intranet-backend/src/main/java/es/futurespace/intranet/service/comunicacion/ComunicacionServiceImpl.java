@@ -29,6 +29,12 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
     private static final String DOCUMENTS = "cmDocumentos";
     private static final String VIDEOS = "cmVideos";
+    private static final String CHEQUE = "%Cheque%";
+    private static final String SOLICITUD = "%Solicitud%";
+    private static final String CONCILIACION = "%Conciliación%";
+    private static final String CALENDARIO = "%Calendario%";
+    private static final String COMUNICACION = "%Comunicación%";
+    private static final String PERMISOS = "%Permisos%";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -190,6 +196,30 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         return documentToDelete;
     }
 
+    public String getUrlByNameAndIdOficina(Integer idOficina, String tipoDocumento) {
+
+        try{
+            switch (tipoDocumento){
+                case "Cheque":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CHEQUE).get(0);
+                case "Solicitud":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,SOLICITUD).get(0);
+                case "Conciliación":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CONCILIACION).get(0);
+                case "Calendario":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,CALENDARIO).get(0);
+                case "Comunicación":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,COMUNICACION).get(0);
+                case "Permisos":
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina,PERMISOS).get(0);
+                default:
+                    return null;
+            }
+        }catch (Exception e){
+            log.error("Error getting url", e);
+            return null;
+        }
+    }
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 

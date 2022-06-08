@@ -6,45 +6,35 @@
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
-      <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+      <v-card class="pa-5">
+        <v-card-title v-if=this.pageTitle>
+          <h2>{{this.pageTitle}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-data-table
-              v-model="selectedEmpleado"
-              :headers="headers"
-              :items="empleados"
-              :single-select="singleSelection"
-              show-select
-              class="elevation-1"
-              :search="search"
-              :custom-filter="filterSearch"
-              :footer-props="footerProps"
-              item-key="idCiaEmpleado"
-              return-object
-          >
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
-        </v-container>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilter')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="empleados"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  @saveObjects="saveEmpleados">
+          </componente-tabla-selecable>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -59,7 +49,6 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
@@ -67,11 +56,15 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+import componenteTablaSelecable from './componenteTablaSelecable.vue'
 
 const originView = 'selectorEmpleadosByPuesto'
 
 export default {
   name:'empleadoByPuestoSelector',
+  components:{
+    componenteTablaSelecable
+  },  
   props: {
     dialogEmpleadoByPuestoSelector: {
       type: Boolean,
@@ -90,6 +83,7 @@ export default {
     return {
       empleados: [],
       search: '',
+      itemKey: 'idCiaEmpleado',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -98,11 +92,11 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: false, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: false, width: 'auto' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: false, width: 'auto' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: false, width: 'auto' }
       ],
     }
   },
@@ -122,7 +116,10 @@ export default {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
-
+    /**Almacena los elementos traídos desde el hijo */
+    saveEmpleados(empleados){
+      this.selectedEmpleado = empleados
+    },
     save(){
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado[0])

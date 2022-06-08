@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -21,6 +22,9 @@ import org.springframework.stereotype.Service;
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -62,7 +66,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosList - empleados que forman parte del equipo de trabajo
      * @param idProyecto - id de proyecto
      */
-    public void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException, MessagingException {
+    public void saveEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -70,7 +74,31 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-            for (EmEmpleados empleado : empleadosList) {
+            for (EmpleadoEquipoDTO empleado : empleadosList) {
+                createWorkTeam(empleado, proyecto);
+            }
+
+        } catch (MessagingException e){
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Metodo para guardar el equipo de trabajo de un proyecto
+     * @param empleadosList - empleados que forman parte del equipo de trabajo
+     * @param idProyecto - id de proyecto
+     */
+    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            log.info("[{}] - Saving list of employees assigned as workteam in project {}",userLogged, idProyecto);
+
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+
+            for (EmpleadoEquipoDTO empleado : empleadosList) {
                 createWorkTeam(empleado, proyecto);
             }
 
@@ -86,7 +114,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosNuevos - empleados que forman parte del equipo de trabajo
      * @param idProyecto - id de proyecto
      */
-    public void updateEquipoTrabajo(List<EmEmpleados> empleadosNuevos, Integer idProyecto) throws IntranetException, MessagingException {
+    public void updateEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosNuevos, Integer idProyecto) throws IntranetException, MessagingException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try{
@@ -96,7 +124,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             List <Integer> idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
 
             // Recorre la lista de empleados nuevos y los que no pertenezcan al equipo de trabajo los añade
-            for(EmEmpleados empleado : empleadosNuevos){
+            for(EmpleadoEquipoDTO empleado : empleadosNuevos){
                 if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
                     createWorkTeam(empleado, proyecto);
                     idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
@@ -106,7 +134,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             // Recorre la lista de empleados del equipo de trabajo y los que ya no deben estar los borra
             for(Integer idCiaEmpleadoViejo : idEmpleadosViejosEquipoTrabajo){
                 boolean encontrado = false;
-                for(EmEmpleados empleadoNuevo : empleadosNuevos){
+                for(EmpleadoEquipoDTO empleadoNuevo : empleadosNuevos){
                     if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
                         encontrado = true;
                         break;
@@ -121,6 +149,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             throw e;
         }
     }
+
 
     @Override
     public List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String userLogged) throws IntranetException {
@@ -150,7 +179,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-    private void createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) throws MessagingException {
+    private void createWorkTeam(EmpleadoEquipoDTO empleado, PrProyectos proyecto) throws MessagingException {
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         equipoTrabajo.setEmpleado(empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()));
@@ -158,13 +187,32 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        equipoTrabajo.setFechaInicio(formatString(empleado.getFechaInicio()));
+        equipoTrabajo.setFechaFin(formatString(empleado.getFechaFin()));
         equipoTrabajo.setDedicacion(0);
 
         equiposTrabajoRepository.save(equipoTrabajo);
 
-        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
+        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()), proyecto);
     }
 
+
+    /**Método para cambiar de String fecha en formato dd/MM/yyyy a sql.Date **/
+    private Date formatString(String fecha) {
+        if(fecha==null || fecha.isEmpty()){
+            return null;
+        }
+        else {
+            DateFormat sourceFormat = new SimpleDateFormat("dd/MM/yyyy");
+            try {
+                Date r = new Date(sourceFormat.parse(fecha).getTime());
+                return r;
+            } catch (ParseException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+    }
 
     /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

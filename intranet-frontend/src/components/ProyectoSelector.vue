@@ -6,57 +6,35 @@
       overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
-      <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
+      <v-card elevation="1">
+        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal>
           <h2>{{ this.pageTitleFinal }}</h2>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterProjects')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
-        <v-data-table
-            v-model="selectedProyecto"
-            :headers="headers"
-            :items="elements"
-            :loading="this.elements.length === 0"
-            :single-select="singleSelection"
-            show-select
-            class="elevation-1"
-            :search="search"
-            :footer-props="footerProps"
-            item-key="idProyecto"
-            return-object
-            style="margin: 5px"
-        >
-          <template slot="item.fechaInicio" slot-scope="{ item }">
-              {{ (item.fechaInicio).split('-').reverse().join('-') }}
-          </template>
-          <template v-if="item.fechaFin !== null" slot="item.fechaFin" slot-scope="{ item }">
-            {{ (item.fechaFin).split('-').reverse().join('-') }}
-          </template>
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
-        <v-card-actions>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="search"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterProjects')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="elements"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  @saveObjects="saveProyectos">
+          </componente-tabla-selecable>
+        </v-card-text>
+        <v-card-actions class="pb-5 pr-5">
           <v-spacer></v-spacer>
           <v-btn color="secondary" @click="cancel">
             {{ $t('bCancel') }}
@@ -72,9 +50,13 @@
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
 
 export default {
   name:'proyectoSelector',
+  components: {
+    componenteTablaSelecable
+  },
   props: {
     dialogProyectoSelector: {
       type: Boolean,
@@ -116,18 +98,19 @@ export default {
       emptySelection: [{}],
       search: '',
       filterActive: true,
+      itemKey: 'idProyecto',
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true},
-        // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'estadoProyecto', align: 'start', sortable: true, filterable: true},
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
+        // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '18%' },
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true},
       ],
     }
   },
@@ -187,6 +170,10 @@ export default {
       this.$emit('cancel')
       this.selectedProyecto = this.afterSelectionProyecto
     },
+    /**Almacena los elementos traídos desde el hijo */
+    saveProyectos(proyectos){
+      this.selectedProyecto = proyectos
+    },
     save() {
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
@@ -201,9 +188,7 @@ export default {
           this.retrieveProyectosByRT()
         }
       } else if (this.$route.name === 'consultasProyectosResponsableComercialRentabilidad' || this.$route.name === 'consultaRC') {
-        if (this.esAdmin) {
-          this.retrieveProyectos()
-        } else if (this.esRC) {
+         if (this.esRC) {
           this.retrieveProyectosByRC()
         }
       } else if (this.$route.name === 'consultaValidador') {
@@ -220,9 +205,7 @@ export default {
         if (this.esManager) {
           this.retrieveProyectosByManager()
         }
-      }else if (this.$route.name === 'consultasProyectosDirectorRentabilidad') {
-        if (this.esDirector)
-          this.elements = this.proyectosList
+
       }else{
         this.retrieveProyectos()
       }

@@ -1,194 +1,95 @@
 <template>
 <div>
-  <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{ this.pageTitle }}</h2>
-  </div>
-  <v-card  class="ma-5" elevation="4" tile>
-    <v-card-title>
-      <v-text-field v-model="search" append-icon="mdi-magnify" :label="$t('lFilter')"
-                    outlined hide-details class="text-field-class mr-6">
-      </v-text-field>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-      <v-btn right color="primary" @click="editItem(defaultCoverValue)">
-        {{ $t('bAdd') }}
-      </v-btn>
-    </v-card-title>
-    <v-data-table :headers="headers"
-    :items="videos" :search="search"
-    :loading="this.videos.length === 0" :footer-props="footerProps"
-    sort-by="fechaPublicacion" sort-desc>
-      <template v-slot:[`item.portada`]="{ item }">
-        <span>
-           <v-icon
-               color="green"
-               v-if="item.portada === true"
-           >
-             mdi-check-circle-outline
-           </v-icon>
-        </span>
-      </template>
-      <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span
-              v-if="item.fechaPublicacion != null"
-          >
-            {{ item.fechaPublicacion.split('-').reverse().join('/') }}
-          </span>
-      </template>
-      <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip
-            max-width="50%"
-            top
-        >
-          <template v-slot:activator="{ on, attrs }">
-            <p
-                v-bind="attrs"
-                v-on="on"
-            >
-              {{ item.nombre }}
-            </p>
-          </template>
-          <span
-              v-if="item.descripcion !=null"
-          >
-            {{ item.descripcion }}
-          </span>
-          <span v-else>{{ $t('lNoVideoDescription')}}</span>
-        </v-tooltip>
-      </template>
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-                color="primary"
-                v-bind="attrs"
-                class="mr-2"
-                v-on="on"
-                @click="editItem(item)"
-            >
-              mdi-pencil
-            </v-icon>
-          </template>
-          <span>{{ $t('ttEdit') }}</span>
-        </v-tooltip>
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
-          </template>
-          <span>Eliminar</span>
-        </v-tooltip>
-      </template>
-      <template v-slot:top>
-        <v-dialog v-model="dialogEdit" persistent max-width="45%">
-          <v-form ref="form">
-            <v-card tile>
-              <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span>
-              </v-card-title>
-              <v-card-text>
-                <v-container>
-                  <v-row>
-                    <v-col cols="auto" class="ml-12">
-                      <v-menu
-                          v-model="modalInit"
-                          :close-on-content-click="false"
-                          :nudge-right="40"
-                          transition="scale-transition"
-                          offset-y
-                          min-width="auto"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              hide-details
-                              append-icon="mdi-calendar-month-outline"
-                              readonly
-                              v-bind="attrs"
-                              v-on="on"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              v-model="editedItem.fechaPublicacion"
-                              :rules="[rules.required]"
-                              :label="$t('lPublicationDate')">
-                          </v-text-field>
-                        </template>
-                        <v-date-picker
-                            v-model="fechaPublicacion"
-                            locale="es-ES"
-                            @input="dateSelection(fechaPublicacion)"
-                            :first-day-of-week="1"
-                        >
-                        </v-date-picker>
-                      </v-menu>
-                    </v-col>
-                    <v-col cols="auto" class="ml-10">
-                      <v-checkbox
-                        class="ml-3 mb-5"
-                        hide-details
-                        v-model="editedItem.portada"
-                        :label="$t('lCoverVideo')"
-                        append-icon="mdi-film"
-                      >
-                      </v-checkbox>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
-                        v-model="editedItem.nombre"
-                        :rules="[rules.required,rules.notEmptyText]"
-                        :label="$t('lName')"
-                        outlined
-                        class="text-field-class"
-                        clearable
-                        :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
+  <componente-cabecera  :page-title="pageTitle"
+                        :flag-search="true"
+                        :search="search"
+                        :filter-search-function="filterSearchFunction"
+                        :add-function="addItem">
+  </componente-cabecera>
+  <v-dialog v-model="dialogEdit" persistent max-width="45%">
+    <v-form ref="form">
+      <v-card tile>
+        <v-card-title>
+          <h2>{{ itemDialogTitle }}</h2>
+        </v-card-title>
+        <v-card-text>
+          <v-container>
+            <v-row>
+              <v-col cols="12" sm="4">
+                <v-menu class="px-4 ma-4" v-model="modalDate"
+                        ref="dialogFecha" :close-on-content-click="false"
+                        transition="scale-transition" offset-y max-width="290px" min-width="auto">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field outlined
+                                  class="text-field-class mt-2" append-icon="mdi-calendar"
+                                  :placeholder="$t('lRequiredPlaceholder')"
+                                  readonly :label="$t('lPublicationDate')"
+                                  :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
+                                  v-bind="attrs" v-on="on" :rules="[rules.required]">
+                    </v-text-field>
+                  </template>
+                  <v-date-picker v-model="editedItem.fechaPublicacion"
+                                 locale="es-ES" :first-day-of-week="1" class="mt-4"
+                                 show-current @input="modalDate = false">
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+              <v-col cols="12" sm="5" align-self="center">
+                <v-text-field
+                    v-model="editedItem.nombre"
+                    :rules="[rules.required,rules.notEmptyText]"
+                    :label="$t('lName')"
+                    outlined
+                    class="text-field-class"
+                    clearable
+                    :placeholder="$t('lRequiredPlaceholder')"
+                ></v-text-field>
+              </v-col>
+              <v-col cols="12" sm="3">
+                <v-checkbox class="mb-4 mt-0"
+                            v-model="editedItem.portada"
+                            :label="$t('lCoverVideo')" append-icon="mdi-film">
+                </v-checkbox>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col>
+                <v-text-field
+                    outlined
+                    class="text-field-class  "
+                    clearable
+                    v-model="editedItem.url"
+                    :rules="[rules.required,rules.notEmptyText]"
+                    :label="$t('lUrl')"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                ></v-text-field>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col>
+                <v-textarea
+                    outlined
+                    class="text-field-class"
+                    v-model="editedItem.descripcion"
+                    :rules="[(editedItem.portada === false) || rules.required ]"
+                    :label="$t('lDescription')"
+                    :counter="600"
+                    rows="1"
+                ></v-textarea>
+              </v-col>
+            </v-row>
+          </v-container>
+        </v-card-text>
 
-                          clearable
-                          v-model="editedItem.url"
-                          :rules="[rules.required,rules.notEmptyText]"
-                          :label="$t('lUrl')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                      <v-col>
-                        <v-textarea
-                            outlined
-                            class="text-field-class"
-                          v-model="editedItem.descripcion"
-                          :rules="[(editedItem.portada === false) || rules.required ]"
-                          :label="$t('lDescription')"
-                          :counter="600"
-                          rows="1"
-                        ></v-textarea>
-                      </v-col>
-                  </v-row>
-                </v-container>
-              </v-card-text>
-
-              <v-card-actions class="pb-4">
-                <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
-              </v-card-actions>
-            </v-card>
-          </v-form>
-        </v-dialog>
-      </template>
-
-      <template v-slot:[`footer.page-text`]="props">
-        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-      </template>
-    </v-data-table>
-  </v-card>
+        <v-card-actions class="pb-4 justify-end" >
+          <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+          <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-form>
+  </v-dialog>
+  <componente-tabla :elements="videos" :headers="headers" :call-edit="editItem"
+                    :call-delete="deleteItem" :search="search" v-if="videos.lenght !== 0"></componente-tabla>
 </div>
 </template>
 
@@ -196,9 +97,17 @@
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import validations from '@/mixins/validations'
 import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
   name: 'videos',
+  mixins:[dateFormatting],
+  components:{
+    componenteTabla,
+    ComponenteCabecera
+  },
   data () {
     return {
       dialogEdit: false,
@@ -207,16 +116,12 @@ export default {
       fechaPublicacion: null,
       editedIndex: -1,
       editedItem: {},
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
-      },
       headers: [
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: true, align: 'center', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '30%' },
-        { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100 },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100 },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100 },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       rules: validations,
       search: '',
@@ -232,6 +137,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getVideos () {
       const originView = 'cmVideos'
 
@@ -253,6 +161,9 @@ export default {
         this.$refs.form.reset()
       }
     },
+    addItem () {
+      this.editItem(this.editedItem)
+    },
     editItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
@@ -262,7 +173,7 @@ export default {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteVideo(item)
         }
@@ -304,12 +215,7 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
-    },
-    dateSelection(fechaPublicacion){
-      this.modalInit = false
-      this.editedItem.fechaPublicacion = fechaPublicacion
-    },
-
+    }
   },
   mounted () {
     this.getVideos()

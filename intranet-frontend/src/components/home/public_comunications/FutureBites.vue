@@ -79,26 +79,5 @@ export default {
 </script>
 
 <style scoped>
-#dot {
-  font-style: inherit;
-}
-a {
-  color: black;
-}
-#autor {
-  min-height: 64px;
-}
-#card-title {
-  min-height: 56px;
-}
-#card {
-  border-radius:5px;
-}
-.link__light{
-  color: #024482;
-}
-.link__dark{
-  color: white;
-}
 
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <v-card elevation="1" class="my-6 mr-4 rounded-xl" tile color="background3" >
+  <v-card elevation="1" class="my-4 mr-4 pa-2 rounded-xl" tile color="background3" >
     <v-row no-gutters v-show="isDark">
       <a class="twitter-timeline" data-height="579"  data-link-color="blue-primary" data-theme="dark"
          href="https://twitter.com/FutureSpaceES" data-chrome="transparent noborders noscrollbar">
@@ -25,7 +25,7 @@ export default {
     }
   },
   created() {
-    this.isDark()
+    //this.isDark()
   }
 }
 </script>

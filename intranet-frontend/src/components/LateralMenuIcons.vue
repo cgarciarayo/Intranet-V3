@@ -1,15 +1,15 @@
 <template>
   <!-- User's options -->
-  <v-list>
+  <v-list :class="{menuLateralHoverDark: isDark, menuLateralHoverLight: !isDark}">
     <!-- Menu mi espacio -->
-    <v-list-group style="color:white" no-action>
+    <v-list-group style="color:white" no-action color="background4">
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor">mdi-trello</v-icon></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
-          $t("menu.personalSpace.title")
-        }}</v-list-item-title>
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white; ">
+          {{$t("menu.personalSpace.title") }}
+        </v-list-item-title>
       </template>
       <!-- IAs -->
       <v-list-item-group>
@@ -72,9 +72,9 @@
         <v-list-item-icon class="mx-0"
           ><v-icon dense color="iconColor">mdi-tools</v-icon></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
-          $t("menu.tools.title")
-        }}</v-list-item-title>
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">
+          {{$t("menu.tools.title")}}
+        </v-list-item-title>
       </template>
       <v-list-item @click="goTo('https://jenkins.futurespace.es', '_blank')">
         <v-list-item-title style="color:white">{{
@@ -116,7 +116,7 @@
             >mdi-text-box</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.news.title")
         }}</v-list-item-title>
       </template>
@@ -174,7 +174,7 @@
             >mdi-account-multiple-outline</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.rrhh.title")
         }}</v-list-item-title>
       </template>
@@ -228,7 +228,7 @@
             >mdi-code-not-equal</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.system.title")
         }}</v-list-item-title>
       </template>
@@ -263,7 +263,7 @@
           ></v-list-item-icon
         >
         <v-list-item-title
-          class="pt-0 mb-5 ml-1"
+          class="pt-0 mb-5 ml-1 font-weight-bold"
           v-if="!mini"
           style="color:white"
           >{{ $t("menu.dividers.communityFuture") }}</v-list-item-title
@@ -294,7 +294,7 @@
               >mdi-wechat</v-icon
             ></v-list-item-icon
           >
-          <v-list-item-title class="pl-3" style="color:white">{{
+          <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
             $t("menu.dividers.communication.title")
           }}</v-list-item-title>
         </template>
@@ -324,7 +324,7 @@
             >mdi-volume-medium</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.dividers.event")
         }}</v-list-item-title>
       </v-list-item>
@@ -336,7 +336,7 @@
               >mdi-pencil-box-multiple-outline</v-icon
             ></v-list-item-icon
           >
-          <v-list-item-title class="pl-3" style="color:white">{{
+          <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
             $t("menu.dividers.training.title")
           }}</v-list-item-title>
         </template>
@@ -361,12 +361,12 @@
     <v-list-item style="color:white" no-action>
       <div>
         <v-list-item-icon class="mx-0"
-          ><v-icon dense class="pt-5 ml-0 mb-0" v-if="mini" color="white"
+          ><v-icon dense class="pt-5 ml-0 mb-0 " v-if="mini" color="white"
             >mdi-circle-small</v-icon
           ></v-list-item-icon
         >
         <v-list-item-title
-          class="pt-0 mb-5 ml-1"
+          class="pt-0 mb-5 ml-1 font-weight-bold"
           v-if="!mini"
           style="color:white"
           >{{ $t("menu.others.title") }}</v-list-item-title
@@ -386,7 +386,7 @@
             >mdi-lightning-bolt-circle</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.projectLeader.title")
         }}</v-list-item-title>
       </template>
@@ -421,12 +421,14 @@
             $t("menu.others.projectLeader.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item
-          link
-          :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }"
-        >
+        <v-list-item link :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.projects")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.projectLeader.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -439,7 +441,7 @@
             >mdi-beaker-check-outline</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.validatorsSpace.title")
         }}</v-list-item-title>
       </template>
@@ -462,7 +464,7 @@
             >mdi-briefcase-variant</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.comercialResponsable.title")
         }}</v-list-item-title>
       </template>
@@ -479,6 +481,11 @@
           $t("menu.personalSpace.consults.comercialResponsable")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.comercialResponsable.consults.qualityProject")
+          }}</v-list-item-title>
+        </v-list-item>
     </v-list-group>
     <!-- Managers -->
     <v-list-group style="color:white" no-action v-if="isManager">
@@ -488,7 +495,7 @@
             >mdi-account-voice</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>
@@ -514,11 +521,28 @@
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-item link :to="{ name: 'sobreesfuerzo' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.managers.overexertion")
-        }}</v-list-item-title>
-      </v-list-item>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.title")
+            }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'solicitudSobreesfurzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.overexertion")
+            }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.validateOverexertion")
+            }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultaSobreesfuerzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.consultoverexertion")
+            }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
     </v-list-group>
     <!-- Directores -->
     <v-list-group style="color:white" no-action v-if="isDirector">
@@ -528,7 +552,7 @@
             >mdi-account-tie</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
@@ -548,12 +572,14 @@
             $t("menu.others.directors.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item
-          link
-          :to="{ name: 'consultasProyectosDirectorRentabilidad' }"
-        >
+        <v-list-item link :to="{ name: 'consultasProyectosDirectorRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.costEffectiveness")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.directors.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -566,7 +592,7 @@
             >mdi-account-group-outline</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.administrationRrhh.title")
         }}</v-list-item-title>
       </template>
@@ -709,7 +735,7 @@
             >mdi-traffic-cone</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3" style="color:white">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.maintenance.title")
         }}</v-list-item-title>
       </template>
@@ -802,6 +828,28 @@
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
+
+    <v-divider color="white" class="ml-5 mr-6 my-6"></v-divider>
+
+    <v-list-item>
+        <v-list-item-icon class="mx-0"
+          >
+          <v-icon 
+            dense 
+            color="iconColor"
+          >
+            mdi-logout-variant
+          </v-icon>
+          </v-list-item-icon
+        >
+        <v-list-item-title 
+          class="pl-3 menu-title-bold pointer" 
+          @click="logout()" 
+          style="color:white; cursor: pointer"
+        >
+          {{$t('menu.tooltips.logOut')}}
+        </v-list-item-title>
+    </v-list-item>
   </v-list>
 </template>
 
@@ -811,7 +859,7 @@ export default {
     menu: { type: Array, required: true },
     mini: { type: Boolean },
     user: { type: Object, required: true },
-    communications: { type: Object },
+    communications: { type: Array },
   },
   data() {
     return {
@@ -841,6 +889,10 @@ export default {
      */
     toHome() {
       this.$router.push("/intranet/inicio");
+    },
+    logout() {
+      this.$vuetify.theme.dark=false
+      this.$router.push('/')
     },
     getDocumentation() {
       for (let a of this.communications) {
@@ -896,6 +948,11 @@ export default {
       }
     },
   },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
+  },
   beforeUpdate() {
     this.getRoles();
     this.getDocumentation();
@@ -904,7 +961,7 @@ export default {
 </script>
 <style lang="scss">
 .v-list-item__title {
-  font-size: 15px !important;
+  font-size: 14px !important;
 }
 .v-list-group__header__append-icon {
   min-width: 0 !important;
@@ -912,4 +969,5 @@ export default {
 .v-list-item__icon i {
   color: white !important;
 }
+
 </style>

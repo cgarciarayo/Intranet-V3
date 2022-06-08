@@ -1,137 +1,65 @@
 
 <template>
   <div>
-      <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-  <div class="ma-5" >
-  <v-card tile elevation="4">
-    <!-- Card con el filtro de búsqueda y el botón de alta -->
-    <v-card-title>
-      <v-text-field
-        v-model="search"
-        class="mr-6"
-        append-icon="mdi-magnify"
-        :label="$t('lFilter')"
-        single-line
-        hide-details
-      ></v-text-field>
-      <v-checkbox
-            v-model="filterActive"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-        <v-tooltip top>
-          <template v-slot:activator="{ attrs }">
-            <v-btn
-              right
-              hide-details
-              color="primary"
-              v-bind="attrs"
-              @click="addItem()"
-            >{{ $t('bAdd') }}
-            </v-btn>
-          </template>
-      </v-tooltip>
-    </v-card-title>
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
+    </componente-cabecera>
+    <v-dialog v-model="dialogSave" persistent max-width="500px">
+      <v-form ref="form">
+        <v-card tile>
+          <v-card-title>
+            <h3>{{ itemDialogTitle }}</h3></v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row justify="space-between">
+                <v-col cols="12" md="12">
+                  <v-text-field  outlined
+                                 class="text-field-class"
+                                 v-model.trim="editedProbVentas.probabilidad"
+                                 :rules="[rules.required,rules.notEmptyText,rules.probability]"
+                                 :placeholder="$t('lRequiredPlaceholder')"
+                                 :label="$t('lProbability')"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+            </v-container>
+          </v-card-text>
 
-    <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-    <v-data-table
-      :headers="headers"
-      :items="elements"
-      :search="search"
-      :loading="this.elements.length === 0?true:false"
-      :loading-text="$t('lLoading')"
-      :footer-props="footerProps"
-    >
-      <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-      <template v-slot:top>
-          <v-dialog v-model="dialogSave" persistent max-width="500px">
-            <v-form ref="form">
-              <v-card tile>
-                <v-card-title>
-                  <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                <v-card-text>
-                  <v-container>
-                  <v-row justify="space-between">
-                      <v-col
-                        cols="12"
-                        md="12"
-                      >
-                        <v-text-field
-                          v-model.trim="editedProbVentas.probabilidad"
-                          :rules="[rules.required,rules.notEmptyText,rules.probability]"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :label="$t('lProbability')"
-                        ></v-text-field>
-                      </v-col>
-                  </v-row>
-                  </v-container>
-                </v-card-text>
-
-                <v-card-actions>
-                  <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  <v-spacer></v-spacer>
-                </v-card-actions>
-              </v-card>
-            </v-form>
-          </v-dialog>
-      </template>
-
-      <!-- Personalización de columna de acciones con los botones de edición y baja -->
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'primary'"
-              :disabled="item.fechaBaja?true:false"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="editItem(item)"
-            >
-              mdi-pencil
-            </v-icon>
-          </template>
-          <span>{{ $t('ttModify') }}</span>
-        </v-tooltip>
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'error'"
-              :disabled="item.fechaBaja?true:false"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="deleteItem(item)"
-            >
-              mdi-delete
-            </v-icon>
-          </template>
-          <span>{{ $t('ttDeactivate') }}</span>
-        </v-tooltip>
-      </template>
-
-      <!-- Personalización de footer de tabla para locale -->
-      <template v-slot:[`footer.page-text`]="props">
-        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-      </template>
-    </v-data-table>
-  </v-card>
-  </div>
+          <v-card-actions>
+            <v-row class="mr-2 mb-3 justify-end">
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              </v-col>
+            </v-row>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { probVentasService } from '@/services/mantenimiento/probVentas.service'
 import validations from '@/mixins/validations'
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera
+  },
   data () {
     return {
       filterActive: true,
@@ -155,8 +83,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lProbability'), value: 'probabilidad', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%' },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProbVentas: {
         idProbabilidadesVentas: -1,
@@ -171,6 +99,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     /**
      * Crea un nuevo registro en la tabla
      */
@@ -198,8 +129,8 @@ export default {
         text: this.$t('lDeleteItem'),
         icon: 'question',
         showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
+        cancelButtonText: this.$t('bCancel'),
+        confirmButtonText: this.$t('bAccept'),
         buttonsStyling: false,
         reverseButtons: true,
         focusCancel: false,
@@ -269,7 +200,7 @@ export default {
      */
     deleteProbVentas (idProbabilidadesVenta) {
       probVentasService.deleteProbVentas(idProbabilidadesVenta)
-        .then((response) => {
+        .then(() => {
           this.getProbVentas(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -285,7 +216,7 @@ export default {
         this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
-          .then((response) => {
+          .then(() => {
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -295,7 +226,7 @@ export default {
           })
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
-          .then((response) => {
+          .then(() => {
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
@@ -325,6 +256,7 @@ export default {
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
     toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getProbVentas(this.filterActive)
     },
     /**

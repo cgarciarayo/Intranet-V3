@@ -1,17 +1,24 @@
 <template>
-  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="1" tile :loading="this.communications.length === 0" color="background3">
+  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="1" tile color="background3">
     <v-row>
-      <h2 class="pl-10 py-3 mx-5" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2></v-row>
-    <v-row>
-      <p class="pl-10 mx-5"> {{ $t('tFutureBreakNews')}} </p>
+      <v-col>
+      <h2 class="pl-10 py-3" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2>
+      </v-col>
     </v-row>
-    <!--<v-row justify="center" class="pl-15 pr-15">
+
+    <v-row>
+      <p class="pl-10 ml-3"> {{ $t('tFutureBreakNews')}} </p>
+    </v-row>
+    <v-row justify="center" class="px-15">
       <v-tabs class="rounded-lg">
-        <v-tab v-for="item in menuComunications" :key="item.title" class="px-6 mx-26">
-          {{item.title}}
+        <v-tab v-for="item in menuComunications" :key="item.title" class="">
+          <v-chip color="primary">
+            {{item.title}}
+          </v-chip>
+
         </v-tab>
         <v-spacer></v-spacer>
-        <v-menu offset-y bottom>
+        <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true" >
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
               <v-icon>mdi-dots-vertical</v-icon>
@@ -25,52 +32,79 @@
           </v-list>
         </v-menu>
       </v-tabs>
-    </v-row> -->
+    </v-row>
 
-    <v-row justify="center" class="pl-15 pr-15 my-5">
-      <v-card  color="background2" max-width="auto" max-height="auto" class="rounded-lg">
-        <v-img :src="communications.img" :aspect-ratio="27/9"/>
-        <v-card class="my-0 py-0 pl-0" color="background2">
-          <v-breadcrumbs divider="." class="pl-0 py-2">
-            <v-breadcrumbs-item>
-              <v-icon class="pl-3">mdi-calendar-month-outline</v-icon>
-              <v-text class="pl-1">{{ communications.date.split('-').reverse().join('-') }}</v-text>
-            </v-breadcrumbs-item>
-            <v-breadcrumbs-item class="px-2" :href="communications.link" target="_blank">
-              <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
-              <v-text class="pl-1">{{ communications.author }}</v-text>
-              </v-breadcrumbs-item>
-          </v-breadcrumbs>
-          <h3 class="px-5 py-0">{{ communications.title }}</h3>
-          <v-card-subtitle class="py-2">{{ communications.desc.substring(0,200)+'...' }}</v-card-subtitle>
-        </v-card>
+    <v-row justify="center" class="px-13 mt-5 mb-10">
+      <v-card color="backgroundMiEspacio" min-width="100%" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
+        <v-img :src="communications.img" height="320px"/>
+        <div class="pa-2" style="height: auto">
+          <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
+            <div class="mr-5">
+              <v-icon v-if="communicationsSubmenu.length>0" size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+              <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ communications.date ? communications.date.split('-').reverse().join('-') : ''}}</span>
+            </div>
+            <div :href="communications.link" target="_blank">
+              <v-icon v-if="communicationsSubmenu.length>0 " size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+              <span class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ communications.author }}</span>
+            </div>
+          </v-row>
+          <h3 class="px-2" style="font-weight: 0;
+                          overflow: hidden;
+                             text-overflow: ellipsis;
+                             display: -webkit-box;
+                             -webkit-line-clamp: 2; /* number of lines to show */
+                                     line-clamp: 2;
+                             -webkit-box-orient: vertical;">{{ communications.title }}</h3>
+
+          <div class="ml-2 mt-2">
+            <p style="font-weight: 0;
+                          overflow: hidden;
+                             text-overflow: ellipsis;
+                             display: -webkit-box;
+                             -webkit-line-clamp: 4; /* number of lines to show */
+                                     line-clamp: 2;
+                             -webkit-box-orient: vertical;">{{ communications.desc}}</p>
+          </div>
+        </div>
       </v-card>
     </v-row>
 
-    <v-row no-gutters justify="center" class="pl-10 pr-10 ma-0">
-      <v-col cols="12" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
-        <v-hover v-slot:default="{ hover }">
-          <v-col class="mb-6">
-            <v-card  color="background2"  :elevation="hover ? 9 : 3"
-              max-width="auto" max-height="auto"  class="rounded-lg">
-              <v-img :src="key.img" :aspect-ratio="16/9"/>
-              <v-card class="my-0 py-0 pl-0" color="background2">
-                <v-breadcrumbs class="pl-0 px-0 py-2">
-                  <v-breadcrumbs-item class="px-2">
-                    <v-icon>mdi-calendar-month-outline</v-icon>
-                    <v-card-subtitle class="pa-0 ma-0">{{ key.date.split('-').reverse().join('-') }}</v-card-subtitle>
-                  </v-breadcrumbs-item>
-                  <v-breadcrumbs-item class="px-2" target="_blank" :href="key.link">
-                    <v-icon color="iconColor">mdi-account-multiple-outline</v-icon>
-                    <v-text :class="{link__dark: isDark, link__light: !isDark}">{{ key.author }}</v-text>
-                  </v-breadcrumbs-item>
-                </v-breadcrumbs>
-                <h3 class="px-2 py-0">{{ key.title }}</h3>
-                <v-card-subtitle class="py-2 px-2">{{ key.desc.substring(0,200)+'...' }}</v-card-subtitle>
-              </v-card>
-            </v-card>
-          </v-col>
-        </v-hover>
+    <v-row no-gutters justify="center" class="px-5">
+      <v-col cols="12" class="mb-10 px-5" md="4" v-for="(key, index) in communicationsSubmenu" :key="index">
+        <v-card color="backgroundMiEspacio"
+          max-width="auto" height="100%" class="rounded-lg"
+                 target="_blank" elevation="0" style="border: 0.5px solid #c4c4c4 !important;"
+                 :style="borderStyleObject">
+          <v-img :src="key.img" :aspect-ratio="16/9"  height="167px"/>
+          <div class="pa-2" style="height: auto">
+            <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
+              <div class="mr-5">
+                <v-icon size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
+                <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ key.date ? key.date.split('-').reverse().join('-') : '' }}</span>
+              </div>
+              <div :href="key.link">
+                <v-icon size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
+                <span class="pl-1" style="font-size: 12px !important; "  :class="{autor__dark: isDark, autor__light: !isDark}">{{ key.author }}</span>
+              </div>
+            </v-row>
+            <h3 class="px-2" style="font-weight: 0;
+                      overflow: hidden;
+                         text-overflow: ellipsis;
+                         display: -webkit-box;
+                         -webkit-line-clamp: 2; /* number of lines to show */
+                                 line-clamp: 2;
+                         -webkit-box-orient: vertical;">{{ key.title }}</h3>
+            <div class="ml-2 mt-2">
+              <p style="font-weight: 0;
+                      overflow: hidden;
+                         text-overflow: ellipsis;
+                         display: -webkit-box;
+                         -webkit-line-clamp: 4; /* number of lines to show */
+                                 line-clamp: 2;
+                         -webkit-box-orient: vertical;">{{ key.desc }}</p>
+            </div>
+          </div>
+        </v-card>
       </v-col>
     </v-row>
   </v-card>
@@ -84,6 +118,7 @@ export default {
   data () {
     return {
       communications: [],
+      menuSelected:false,
       communicationsSubmenu:[],
       menuComunications:[
         {title:'INICIO'},
@@ -98,6 +133,15 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
+    },
+
+    borderStyleObject() {
+      let color = this.isDark ? 'transparent !important' : '#c4c4c4 !important'
+      return {
+        borderColor: color,
+        borderStyle: 'solid !important',
+        borderWidth: '0.5px !important'
+      }
     }
   },
   mounted () {
@@ -117,17 +161,5 @@ export default {
 }
 </script>
 <style lang="scss">
-.card-title {
-  min-height: 56px;
-}
-.card {
-  border-radius:5px;
-}
-.link__dark{
-  color: white;
-}
-.link__light{
-  color: #024482;
-}
 
 </style>

@@ -2,56 +2,38 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1000px"
+      max-width="60%"
       hide-overlay
       transition="dialog-bottom-transition">
-    <div>
-      <v-card>
-        <div class="pt-5 pl-5" v-if=this.pageTitleFinal>
-          <h1>{{this.pageTitleFinal}}</h1>
-        </div>
-        <!-- Card con el filtro de búsqueda y el botón de alta -->
+      <v-card class="pa-5" v-if=this.pageTitleFinal>
         <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="userTextFilter"
-              append-icon="mdi-magnify"
-              :label="$t('lFilterClients')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+          <h2>{{this.pageTitleFinal}}</h2>
         </v-card-title>
-        <!-- Tabla -->
-        <v-container>
-          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
-          <v-data-table
-              v-model="selectedClient"
-              :headers="headers"
-              :items="clientes"
-              :search="userTextFilter"
-              sort-by="idCliente"
-              item-key ="idCliente"
-              :footer-props="footerProps"
-              :single-select="singleSelect"
-              :loading-text="$t('lLoading')"
-              :loading="loading"
-              :no-data-text="this.$t('tNoDataAvailable')"
-              show-select
-              class="elevation-1"
-          >
-
-            <!-- footer de la tabla-->
-            <template v-slot:[`footer.page-text`]="props">
-              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-            </template>
-          </v-data-table>
-            </v-flex>
-          </v-layout>
-        </v-container>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="clientes"
+                  :search="userTextFilter"
+                  :item-key="itemKey"
+                  :selection="singleSelect"
+                  @saveObjects="saveClientes">
+          </componente-tabla-selecable>
+        </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -66,18 +48,20 @@
           >
             {{ $t('bSave') }}
           </v-btn>
-          <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
 
 export default {
   name:'ClientesSelectorWithFrontPagination',
+  components:{
+    componenteTablaSelecable
+  },
   props: {
     dialogListaClientes: {
       type: Boolean,
@@ -109,6 +93,7 @@ export default {
       clientes: [],
       userTextFilter: '',
       loading:false,
+      itemKey: 'idCliente',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -116,10 +101,10 @@ export default {
       selectedClient: [],
       beforeSelectedCliente: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'center', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais', align: 'center', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais', align: 'left', sortable: true, filterable: true, width: '25%' }
       ],
     }
   },
@@ -141,6 +126,10 @@ export default {
     cancel(){
       this.$emit('cancel')
       this.selectedClient = this.beforeSelectedCliente
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveClientes(clientes){
+      this.selectedClient = clientes
     },
     save(){
       if (this.singleSelect){

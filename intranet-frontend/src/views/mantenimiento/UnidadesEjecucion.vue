@@ -1,103 +1,15 @@
 <template>
   <div>
-    <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4" color="background2">
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            hide-details
-          ></v-text-field>
-          <v-checkbox
-              class="mb-4"
-            v-model="filterActive"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="this.elements.length === 0"
-          :loading-text="$t('lLoading')"
-          sort-by="nombre"
-          :footer-props="footerProps"
-        >
-          <template v-slot:[`item.idCiaDirector`]="{ item }">
-            <template v-if="item.empleadoDirector">
-              {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-            </template>
-            <template v-else>
-              -
-            </template>
-          </template>
-
-          <template v-slot:[`item.idCiaPM`]="{ item }">
-            <template v-if="item.empleadoPM">
-              {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
-            </template>
-            <template v-else>
-              -
-            </template>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="!!item.fechaBaja"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-        <v-dialog v-model="dialogSave" persistent max-width="35%">
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
+                         :add-function="addItem">
+    </componente-cabecera>
+    <v-dialog v-model="dialogSave" persistent max-width="35%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -160,17 +72,18 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-row class="d-flex flex-row justify-end mr-6 mb-3">
+                  <v-btn color="secondary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
+                </v-row>
               </v-card-actions>
             </v-card>
           </v-form>
 
         </v-dialog>
-      </v-card>
-    </div>
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+
   </div>
 </template>
 
@@ -179,8 +92,14 @@ import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecuci
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
 import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera
+  },
   data () {
     return {
       filterActive: true,
@@ -201,10 +120,6 @@ export default {
           return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
       },
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       editedIndex: -1,
       editedItem: {
         idUnidadEjecucion: -1,
@@ -220,10 +135,10 @@ export default {
         idCiaPM: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lDirector'), value: 'idCiaDirector', align: 'start', filterable: true, width: '30%' },
-        { text: this.$t('lProductManager'), value: 'idCiaPM', align: 'start', sortable: false, filterable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
+        { text: this.$t('lDirector'), value: 'empleadoDirector', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
+        { text: this.$t('lProductManager'), value: 'empleadoPM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ]
     }
   },
@@ -233,6 +148,9 @@ export default {
     this.getDirectores()
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -245,7 +163,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -340,6 +258,7 @@ export default {
         })
     },
     toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getEU(this.filterActive)
     },
   },

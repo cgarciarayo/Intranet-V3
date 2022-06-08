@@ -13,8 +13,7 @@ import java.util.Objects;
 @Table(name="CT_CONTACTOS")
 public class CtContactos {
 	@Id
-	@Column(name="idContacto",length = 6)
-	@Type(type = "integer")
+	@Column(name="idContacto",length = 6, nullable = false)
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idContacto;
 	

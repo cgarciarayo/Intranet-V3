@@ -5,7 +5,7 @@
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4" color="background2">
+      <v-card tile elevation="1" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
@@ -26,7 +26,7 @@
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ attrs }">
               <v-btn
                   right
@@ -45,7 +45,7 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
@@ -90,7 +90,7 @@
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
+            <v-tooltip content-class="custom-tooltip" top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
@@ -105,7 +105,7 @@
               </template>
               <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
-            <v-tooltip top>
+            <v-tooltip content-class="custom-tooltip" top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'error'"
@@ -166,8 +166,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProjectType: {
         idTipoProyecto: -1,
@@ -205,7 +205,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) =>
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) =>
       {
         if (result.isConfirmed) {
           this.deleteItemConfirm()

@@ -1,137 +1,67 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
+                         :search="search"
+                         :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
+                         :filter-active-function="getAllTiposDesarrollo"
+                         :add-function="addItem">
+    </componente-cabecera>
+    <v-dialog v-model="dialogSave" persistent max-width="35%">
+      <v-form ref="form">
+        <v-card tile>
+          <v-card-title>
+            <h3>{{ itemDialogTitle }}</h3></v-card-title>
+          <v-card-text>
+            <v-container>
+              <v-row justify="space-between">
+                <v-col cols="12" md="12">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model.trim="editedItem.nombre"
+                      :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :label="$t('lName')"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+            </v-container>
+          </v-card-text>
+
+          <v-card-actions>
+            <v-row class="mr-2 mb-3 justify-end">
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              </v-col>
+            </v-row>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
+      <componente-tabla :elements="elements" :headers="headers" :search="search"
+                        :call-edit="editItem"
+                        :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
     </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4" color="background2">
-        <!-- Card con el filtro de búsqueda, el botón de alta, y checkbox -->
-        <v-card-title>
-          <v-text-field
-              outlined
-              class="text-field-class mr-6"
-              v-model="search"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-checkbox
-              v-model="filterActive"
-              hide-details
-              class="mb-4"
-              :label="$t('lSeeActive')"
-              @change="getAllTiposDesarrollo"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table
-            :headers="headers"
-            :items="elements"
-            :search="search"
-            :loading="this.elements.length === 0?true:false"
-            :loading-text="$t('lLoading')"
-            sort-by="nombre"
-            :footer-props="footerProps"
-        >
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="35%">
-              <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                  <v-card-text>
-                    <v-container>
-                      <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="12"
-                        >
-                          <v-text-field
-                              outlined
-                              class="text-field-class"
-                              v-model.trim="editedItem.nombre"
-                              :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lName')"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                    </v-container>
-                  </v-card-text>
-
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
-                  </v-card-actions>
-                </v-card>
-              </v-form>
-            </v-dialog>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="item.fechaBaja?true:false"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-      </v-card>
-    </div>
-  </div>
 </template>
 
 <script>
 import { tipoDesarrolloService } from '@/services/mantenimiento/tiposDesarrollo.service.js'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera
+  },
   data () {
     return {
       filterActive: true,
@@ -141,12 +71,8 @@ export default {
       rules: {
         validations: validations,
         maxLengthName: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
-      },
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       editedIndex: -1,
       editedItem: {
@@ -159,8 +85,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       defaultPosition: {
         idTipoDesarrollo: -1,
@@ -174,6 +100,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -186,7 +115,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -211,11 +140,12 @@ export default {
     },
     saveItemConfirm () {
       if (this.validate()) {
-        this.addTipoDesarrollo()
+        this.addTipoDesarrollo(this.filterActive)
         this.close()
       }
     },
     getAllTiposDesarrollo () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       tipoDesarrolloService.getAllTiposDesarrollo(this.filterActive)
           .then((response) => {
             this.elements = response.data
@@ -228,7 +158,7 @@ export default {
     dischargeTipoDesarrollo () {
       tipoDesarrolloService.dischargeTipoDesarrollo(this.editedItem.idTipoDesarrollo)
           .then(() => {
-            this.getAllTiposDesarrollo()
+            this.getAllTiposDesarrollo(this.filterActive)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
@@ -236,11 +166,12 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    addTipoDesarrollo () {
+    addTipoDesarrollo (filterActive) {
+      this.filterActive=filterActive
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
             .then(() => {
-              this.getAllTiposDesarrollo()
+              this.getAllTiposDesarrollo(this.filterActive)
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
@@ -250,7 +181,7 @@ export default {
       } else {
         tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
             .then(() => {
-              this.getAllTiposDesarrollo()
+              this.getAllTiposDesarrollo(this.filterActive)
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
@@ -277,7 +208,7 @@ export default {
     }
   },
   mounted () {
-    this.getAllTiposDesarrollo()
+    this.getAllTiposDesarrollo(this.filterActive)
   }
 }
 </script>

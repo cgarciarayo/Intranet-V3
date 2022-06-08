@@ -1,126 +1,66 @@
 <template>
   <div>
-    <div>
-      <div class="mt-5 pl-5" v-if=this.pageTitle>
-        <h2>{{this.pageTitle}}</h2>
-      </div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
       <v-form ref="form" lazy-validation>
-        <v-card class="ma-5 card-consultas" tile elevation="4">
-          <v-card-title class="pb-0">
-            <v-row>
-              <!-- Fecha inicio -->
-              <v-col cols="6" md="3">
-                <v-dialog v-model="modalInit" ref="dialogFecha"
-                          :return-value.sync="fechaInicio" persistent width="290px">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="fechaInicio" :label="$t('lStartDate')"
-                                  append-icon="event" readonly v-bind="attrs" v-on="on"
-                                  outlined class="text-field-class">
-                    </v-text-field>
-                  </template>
-                  <v-date-picker v-model="fechaInicio"
-                                 @input="$refs.dialogFecha.save(fechaInicio)"
-                                 :max="fechaFin" locale="es-ES">
-                  </v-date-picker>
-                </v-dialog>
-              </v-col>
-              <!-- Fecha final -->
-              <v-col cols="6" md="3">
-                <v-dialog v-model="modalFin" ref="dialogFechaFin"
-                          :return-value.sync="fechaFin" persistent width="290px">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="fechaFin" :rules="[rules.val.required]"
-                                  :label="$t('lEndDate')" :disabled="!fechaInicio"
-                                  append-icon="event" readonly v-bind="attrs"
-                                  v-on="on" class="text-field-class" outlined>
-                    </v-text-field>
-                  </template>
-                  <v-date-picker v-model="fechaFin" @input="$refs.dialogFechaFin.save(fechaFin)"
-                                 :min="fechaInicio" locale="es-ES">
-                  </v-date-picker>
-                </v-dialog>
-              </v-col>
-              <!-- Campo de texto para buscar empleados -->
-              <v-col cols="6" md="4">
-                <v-text-field :value="selectedIds.join(', ')"  :label="$t('lEmployees')"
-                              readonly append-icon="mdi-magnify" @click="openDialogEmpleados()"
-                              class="text-field-class" outlined>
-                </v-text-field>
-                <!-- Dialog de seleccion de empleado-->
-                <empleado-selector
-                    :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                    :singleSelection="false" @cancel="dialogEmpleadoSelector = false;"
-                    @save="saveEmpleadoSelector" class="elevation-2"/>
-              </v-col>
-            </v-row>
-            <!-- Boton de buscar-->
-            <v-btn
-                class="mb-3 mr-4" right :loading="loading" @click="searchHorasTotales"
-                color="primary" :disabled="!fechaFin || !fechaInicio">
-              {{$t('bSearch')}}
-            </v-btn>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn class=" mb-3" right :loading="loadingExcel" @click="confirmExport"
-                       v-bind="attrs" v-on="on" color="primary" :disabled="!fechaFin || !fechaInicio">
-                  {{$t('bExport')}}
-                </v-btn>
-              </template>
-              <span>{{$t('ttExcelExport')}}</span>
-            </v-tooltip>
-          </v-card-title>
-          <!--          termina el encabezado con los calendarios y los botones-->
+        <componente-cabecera  ref="componenteCabecera"
+                              :page-title="pageTitle"
+                              :flag-initial-date="true"
+                              :flag-final-date="true"
+                              :flag-selector-employee="true"
+                              :export-function="confirmExport"
+                              :search-function="searchHorasTotales"
+                              />
 
-            <!-- data table con meses de cada empleado-->
-              <v-text-field v-model="search" v-if="employeesSelected"
-                  :loading="loading" :loading-text="$t('lLoading')"
-                  class="mr-6 text-field-class" append-icon="mdi-magnify"
-                  :label="$t('lFilterCiaCode')" outlined hide-details
-              ></v-text-field>
-              <v-data-table
-                  v-if="employeesSelected"
-                  :headers=headersFinal
-                  :items=listaFinal
-                  :search="search"
-                  sort-by=key
-                  :footer-props="footerProps"
-              >
-              </v-data-table>
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas ma-3">
+            <v-row>
+              <v-text-field v-if="employeesSelected"
+                            v-model="search"
+                            :loading="loading" 
+                            :loading-text="$t('lLoading')"
+                            class="mt-5 mx-6 text-field-class"
+                            append-icon="mdi-magnify"
+                            :label="$t('lFilterCiaCode')" 
+                            outlined
+                            >
+
+              </v-text-field>
+            </v-row>
+          <componente-tabla :elements="listaFinal" 
+                            :headers="headersFinal" 
+                            :search="search"
+                            />
         </v-card>
       </v-form>
     </div>
-  </div>
 </template>
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
+//import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "DesgloseMensual",
-
+  mixins:[dateFormatting],
   components: {
-    empleadoSelector
+    //empleadoSelector,
+    componenteTabla,
+    ComponenteCabecera,
+    LoadSpinner
   },
   data() {
     return {
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
-
-      // Modals of time
-      modalInit: false,
-      modalFin: false,
-
-      // Dialog of empleadoSelector
-      dialogEmpleadoSelector: false,
-
       //Employees selected
       selectedEmpleados: [],
 
@@ -141,14 +81,10 @@ export default {
       // String for search
       search: '',
 
-      // Properties for the footer of the data table
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
       loading: false,
-      loadingExcel: false,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   methods: {
@@ -156,9 +92,16 @@ export default {
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
     searchHorasTotales(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
       if(this.$refs.form.validate()) {
+         //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      this.loading = true
 
-        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
@@ -166,61 +109,66 @@ export default {
               console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
               this.loading = false
+              this.dialogLoadSpinner = false
             })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              console.log(error)
+              this.dialogLoadSpinner = false
+        })
       }
     },
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
+    
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
+
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
-          if (result.isConfirmed) {
-            this.exportHorasTotales()
-          }
+            this.$t('bCancel'),this.$t('bExport'))
+            .then((result) => {
+
+          if (result.isConfirmed)  this.exportHorasTotales()
+          
         })
+        
+        
       }else{
         this.exportHorasTotales()
       }
 
     },
-
     /**
      * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
      * y que este devuelve la exportación a excel
      */
     exportHorasTotales(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
+
       if(this.$refs.form.validate()) {
-        this.loadingExcel = true
+
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+
         consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
-              this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', `DesgloseMensual_${this.fechaInicio}_${this.fechaFin}.xlsx`);
+              link.setAttribute('download', `DesgloseMensual ${this.fechaInicio} ${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
+              this.dialogLoadSpinner = false
+
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.loadingExcel = false
+              this.dialogLoadSpinner = false
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              console.log(error)
+              
         })
       }
     },
@@ -259,23 +207,24 @@ export default {
       let p = {
         text: 'Código',
         value: 'idCiaEmpleado',
-        width: '150',
+        width: 100,
         align: 'left',
       }
       header.push(p)
       let n = {
         text: 'Nombre completo',
         value: 'nombreCompleto',
-        width: '220',
-        align: 'left',
+        cellClass: 'text-truncate truncate-config',
+        width: 100,
+        align: 'left'
       }
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
           text: x.key,
           value: x.key,
-          width: '145',
-          align: 'center',
+          width: 100,
+          align: 'left',
         }
         header.push(o)
       })

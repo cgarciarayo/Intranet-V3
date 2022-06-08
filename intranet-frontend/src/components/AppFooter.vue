@@ -1,9 +1,8 @@
 <template>
-    <v-footer padless color="barTool">
+    <v-footer padless color="barTool" >
 
       <v-col cols="12" sm="12" class="mb-n3">
         <v-row>
-
           <!-- Columna logo future -->
           <v-col cols="12" md="4" class="my-3 class-justify-center__data">
             <v-row class="mx-5 imagen-logo__flex" >
@@ -41,18 +40,18 @@
           <v-col cols="12" md="3" class="my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3">Madrid</h4>
+              <h4 class="px-3 mt-1">Madrid</h4>
             </v-row>
             <v-row class="mt-5">
               <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
             </v-row>
-            <v-row class="my-0">
+            <v-row >
               <p class="address">San Sebastián de los Reyes - Madrid.</p>
             </v-row>
-            <v-row class="my-0">
+            <v-row >
               <p class="address">28703</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-2">
+            <v-row cols="12" sm="5" >
               <p class="address">+34 91 658 66 09</p>
             </v-row>
           </v-col>
@@ -61,15 +60,15 @@
           <v-col cols="12" md="5" class=" my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3">Cuenca</h4>
+              <h4 class="px-3 mt-1">Cuenca</h4>
             </v-row>
             <v-row cols="12" sm="5" class="mt-5">
               <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-0">
+            <v-row cols="12" sm="5">
               <p class="address">Cuenca.</p>
             </v-row>
-            <v-row cols="12" sm="5" class="my-0">
+            <v-row cols="12" sm="5">
               <p class="address">16004</p>
             </v-row>
             <v-row cols="12" sm="5" class="my-2">
@@ -113,21 +112,19 @@
         </v-row>
       </v-col>
 
-      <v-col cols="12" sm="12">
-        <v-row style="display: flex; flex-direction: row; justify-content: space-between">
-          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: left ">
-            <v-text class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</v-text>
+      <v-col cols="12" sm="12" class="mt-5">
+        <v-row style="display: flex; flex-direction: row; justify-content: space-between" class="pl-7">
+          <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: left ">
+            <p class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</p>
           </v-col>
-          <v-col cols="12" class="class-justify-center__footer" sm="4" style="display: flex; flex-direction: row; justify-content: center ">
+          <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: center ">
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
           </v-col>
-          <v-col cols="12" sm="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
-            <v-text class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</v-text>
+          <v-col cols="12" md="4" class="class-justify-center__footer" style="display: flex; flex-direction: row; justify-content: right ">
+            <p class="incidencias">{{ new Date().getFullYear() }} - {{ $t('tIntranet') }} - {{this.version ? this.version : "0.00.00" }}</p>
           </v-col>
         </v-row>
-        </v-col>
-
-
+      </v-col>
     </v-footer>
 </template>
 
@@ -135,7 +132,7 @@
 import { menuService } from '@/services/menu.service'
 
 export default {
-  name: 'footer',
+  name: 'AppFooter',
   data () {
     return {
       version: String,

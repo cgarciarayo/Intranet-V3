@@ -1,132 +1,19 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if="this.pageTitle">
-      <h2>{{ this.pageTitle }}</h2>
-      <div>
-        <v-card
-          v-if="this.pageTitle === 'IAs Pasadas'"
-          class="ma-5"
-          title
-          elevation="4"
-        >
-          <v-card-title class="pb-0">
-            {{ this.user.idCiaEmpleado }} - {{ this.user.nombre }}
-            {{ this.user.primerApellido }} {{ this.user.segundoApellido }}
-          </v-card-title>
-          <v-card-title>
-            <v-row class="mx-2">
-              <!-- Poner fecha de inicio -->
-              <v-col xs="10" sm="6" md="2">
-                <v-menu
-                  v-model="modalFechaIni"
-                  :close-on-content-click="false"
-                  :nude-right="40"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="fechaIniFormatedDate"
-                      :rules="[
-                        rules.val.required,
-                        rules.val.notAfterCurrentDate,
-                      ]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lInitialMonth')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    @input="modalFechaIni = false"
-                    v-model="fechaInicio"
-                    type="month"
-                    locale="es-ES"
-                    width="375px"
-                    :max="nowDate"
-                  >
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Fecha final -->
-              <v-col cols="12" xs="10" sm="6" md="2">
-                <v-menu
-                  v-model="modalFechaFin"
-                  :close-on-content-click="false"
-                  :disabled="!fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-                >
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="fechaFinFormatedDate"
-                      :rules="[
-                        rules.val.required,
-                        rules.val.notAfterCurrentDate,
-                      ]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                    ></v-text-field>
-                  </template>
-                  <v-date-picker
-                    @input="modalFechaFin = false"
-                    width="375px"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    :max="nowDate"
-                    type="month"
-                    locale="es-ES"
-                  >
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <!-- Text-field para buscar Estado de las IAs-->
-              <v-col cols="12" xs="10" sm="6" md="2">
-                <v-autocomplete
-                  class="text-field-class selector-class"
-                  height="32px"
-                  outlined
-                  v-model="selectedEstadoIAs"
-                  :items="estadosNecesarios"
-                  :item-text="
-                    (item) => item.idEstadoImputacion + ' - ' + item.nombre
-                  "
-                  item-value="idProyecto"
-                  :label="$t('lEstadoIAs')"
-                  :rules="[rules.val.required]"
-                  multiple
-              >
-              </v-autocomplete>
-            </v-col>
-            <v-spacer></v-spacer>
-            <!-- Boton -->
-            <div class="mt-3">
-              <v-btn
-
-                  hide-details
-                  color="primary"
-                  @click="searchIAs"
-                  :disabled="!fechaFin"
-              >{{ $t('bSearch') }}
-              </v-btn>
-            </div>
-
-          </v-row>
-          </v-card-title>
-        </v-card>
+    <componente-cabecera 
+                ref="componenteCabecera"
+                :pageTitle="this.pageTitle"
+                :flagNameEmployee="true"
+                :user="user"
+                :flagInitialMonth="true"
+                :flagFinalMonth="true"
+                :flagStatus="true"
+                :estados="estadosNecesarios"
+                :searchFunction="searchIAs"
+                  />
+    
         <!-- Template de la tabla -->
-        <v-card v-if="buscar" class="ma-5" title elevation="4">
+        <v-card v-if="buscar" elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
           <template>
             <v-data-table
               :headers="headers"
@@ -161,15 +48,20 @@
           </template>
         </v-card>
       </div>
-    </div>
-  </div>
+   
 </template>
 <script>
 import validations from "../../mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 
 export default {
+
+  components: {
+    ComponenteCabecera
+  },
+
   data() {
     return {
       name: "IAsPasadas",
@@ -249,58 +141,48 @@ export default {
     searchIAs() {
       /*Aquí llamo al servicio de las IAs y mando como parametros
       El periodo del tiempo y el estado de las IAS
-      */
+      */ 
       this.itemsIAs = [];
       this.buscar = true;
-      let selectedEstadoIAsId = [];
-      this.selectedEstadoIAs.forEach(function(e) {
+      let selectedEstadoIAsId = []
+
+      this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
         selectedEstadoIAsId.push(e.charAt(0));
       });
       this.selectedEstadoIAsId = selectedEstadoIAsId.map(function(item) {
         return parseInt(item, 10);
       });
 
-      let fechaInicio = this.fechaInicio + "-01";
-      let fechaFin = this.fechaFin + "-31";
-
+      
       let params = {
-        fechaInicio: fechaInicio,
-        fechaFin: fechaFin,
+        fechaInicio: this.$refs.componenteCabecera.filterStartMonth+ "-01",
+        fechaFin: this.$refs.componenteCabecera.filterFinalMonth+ "-31",
         estadosIAs: this.selectedEstadoIAsId,
       };
 
       if (params.fechaInicio != "" && params.fechaFin != "") {
-        imputacionesActividadService
-          .getIAsEmpleadosEstados(params)
+
+        imputacionesActividadService.getIAsEmpleadosEstados(params)
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
-              item.controlVista = 1;
-              item.nombre =
-                this.user.nombre +
-                " " +
-                this.user.primerApellido +
-                " " +
-                this.user.segundoApellido;
-            });
+
+              item.controlVista = 1
+              item.nombre = this.user.nombre+" "+this.user.primerApellido+" "+this.user.segundoApellido
+              });
           })
           .catch((error) => {
             console.log(error);
           });
       } else {
-        imputacionesActividadService
-          .getAllIAsEmpleadosEstados(params)
+
+        imputacionesActividadService.getAllIAsEmpleadosEstados(params)
           .then((response) => {
             this.itemsIAs = response.data;
             this.itemsIAs.forEach((item) => {
               item.pageTitle = i18n.t('tIAsPasadas')
               item.controlVista = 1;
-              item.nombre =
-                this.user.nombre +
-                " " +
-                this.user.primerApellido +
-                " " +
-                this.user.segundoApellido;
+              item.nombre = this.user.nombre+" "+this.user.primerApellido+" "+this.user.segundoApellido;
             });
           })
           .catch((error) => {
@@ -309,13 +191,14 @@ export default {
       }
     },
     getEstadosIAs() {
-      imputacionesActividadService
-        .getEstadoIas()
+      imputacionesActividadService.getEstadoIas()
         .then((response) => {
           this.estadoIAs = response.data;
-          this.estadosNecesarios.push(this.estadoIAs[0]);
-          this.estadosNecesarios.push(this.estadoIAs[1]);
-          this.estadosNecesarios.push(this.estadoIAs[3]);
+          
+          this.estadosNecesarios.push(this.estadoIAs[0].idEstadoImputacion+" - "+this.estadoIAs[0].nombre);
+          this.estadosNecesarios.push(this.estadoIAs[1].idEstadoImputacion+" - "+this.estadoIAs[1].nombre);
+          this.estadosNecesarios.push(this.estadoIAs[3].idEstadoImputacion+" - "+this.estadoIAs[3].nombre);
+
         })
         .catch((error) => {
           console.log(error);

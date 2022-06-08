@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-text>
+    <v-card-text class="mb-0">
       <v-container>
         <v-divider class="my-3"></v-divider>
         <h3>{{ $t('tCostEffectivenessState') }}</h3>
@@ -307,9 +307,10 @@
     </v-card-text>
 
     <v-card-actions class="text-center">
-      <v-col >
+      <v-col class=" pt-0 pb-6">
         <v-btn
             color="primary"
+            :disabled= disableSave
             @click="save()"
         >
           {{ $t('bSaveRentability') }}</v-btn>
@@ -368,7 +369,7 @@ const currentYear = new Date().getFullYear();
         horasTotal: [],
         userLoggedInRoles: [],
         element: [],
-        headers: [{value: 'name', sortable: false, align: 'center'}],
+        headers: [{value: 'name', sortable: false, align: 'left'}],
         items:[],
         fechas:[],
         puestos: [],
@@ -379,6 +380,8 @@ const currentYear = new Date().getFullYear();
 
         mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
         mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
+
+        disableSave: false,
 
         filasEjecucion: [
             {name: this.$t('lDegreeOfProgress')},
@@ -433,6 +436,7 @@ const currentYear = new Date().getFullYear();
           this.estadoProyecto = estadoProyecto[0]
 
           this.disabledRentInicalyValorOferta()
+          this.disableSaveButton()
 
         })
             .catch((error) => {
@@ -557,6 +561,14 @@ const currentYear = new Date().getFullYear();
 
         if (this.estadoProyecto.nombre === "ACUERDO" || estadoProyecto[0].nombre === "PEDIDO"){
           this.saveEjecuciones()
+        }
+
+      },
+
+      disableSaveButton() {
+
+        if (this.estadoProyecto.nombre !== "PROPUESTA" && this.estadoProyecto.nombre !== "ACUERDO"){
+          this.disableSave = true
         }
 
       },

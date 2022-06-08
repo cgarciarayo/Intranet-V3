@@ -1,0 +1,307 @@
+<template>
+  <div>
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row class="d-flex flex-row justify-space-between">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+        </v-row>
+      </v-row>
+    <v-data-table
+        :headers="headers"
+        :items="elements"
+        :search="search"
+        :page.sync="page"
+        hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
+        :loading="loading"
+        :class="{headerTablaDark: isDark, headerTablaLight: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
+        :loading-text="$t('lLoading')"
+        :no-reults="this.elements.length===0"
+        :no-data-text="this.$t('tNoDataAvailable')"
+        sort-by="fechaAlta"
+        show-expand
+        class="elevation-0 mt-3 mb-3"
+        :item-key="this.keyTable">
+
+      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+
+      <template v-slot:[`item.empleado`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+
+      <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+        {{ (new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())).split('/').join('.')}}
+      </template>
+
+      <template v-slot:[`item.periodosVacaciones`]="{item}">
+        {{ item.periodosVacaciones.length}}
+      </template>
+
+      <template v-slot:[`item.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span
+                v-bind="attrs"
+                v-on="on"
+            >
+              {{item.estadoVacaciones.estado}}
+            </span>
+          </template>
+          <span>{{item.estadoVacaciones.descripcion}}</span>
+        </v-tooltip>
+      </template>
+
+      <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span v-bind="attrs" v-on="on">
+              {{item.solicitudesVacaciones.estadoVacaciones.estado}}
+            </span>
+          </template>
+          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
+                <br>{{item.validadoresRestantesString}}
+          </span>
+        </v-tooltip>
+      </template>
+
+      <template slot="item.actions" slot-scope="{item}">
+        <v-menu offset-y transition="slide-y-transition">
+          <template v-slot:activator="{ on }">
+            <v-btn icon v-on="on">
+              <v-icon>mdi-dots-vertical</v-icon>
+            </v-btn>
+          </template>
+          <v-list>
+            <v-list-item @click="confirmarValidate(item)" v-if="callAccept">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon class="mr-2" v-bind="attrs" v-on="on">
+                        mdi-check
+                      </v-icon>
+                      {{ $t('tValidate') }}
+                    </template>
+                    <span>{{ $t('tValidate') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item  @click="confirmarRechazo(item)" v-if="callReject">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon class="mr-2"
+                          v-bind="attrs" v-on="on">
+                        mdi-block-helper
+                      </v-icon>
+                      {{ $t('tReject') }}
+                    </template>
+                    <span>{{ $t('tReject') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item v-if="callDelete"
+              @click="confirmarDelete(item)"
+              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                      item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'">
+              <v-list-item-content>
+                <v-list-item-title> 
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                        <v-icon
+                              color="error"
+                              class="mr-2"
+                              v-bind="attrs"
+                              v-on="on"
+                              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                                          item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'" >
+                          mdi-delete                         
+                        </v-icon>
+                        <span>{{ $t('ttCancelRequest') }}</span>
+                    </template>
+                    <span>{{ $t('ttCancelRequest') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+            <v-list-item @click="confirmarRevisar(item)" v-if="callCheck">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon class="mr-2" v-bind="attrs" v-on="on">
+                        mdi-check
+                      </v-icon>
+                      {{ $t('tReview') }}
+                    </template>
+                    <span>{{ $t('tReview') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
+          </v-list>
+        </v-menu>
+      </template>
+
+      <template v-slot:expanded-item="{ item }">
+        <td :colspan="headers.length">
+          <div class="row">
+            <div class="col m1" >
+              <h3>{{ $t('lVacationPeriods') }}</h3>
+              <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
+              </div>
+            </div>
+            <div class="col m1" v-if="item.solicitudesVacaciones">
+              <h3>{{ $t('lVacationTotalDays') }}</h3>
+              <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+            </div>
+            <div class="col m1"></div>
+            <div class="col m1"></div>
+            <div class="col m1"></div>
+            <div class="col m1" v-if="callShowSolape">
+              <h3>{{ $t('lSeeOverlap') }}</h3>
+              <v-checkbox v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
+            </div>
+          </div>
+        </td>
+      </template>
+    </v-data-table>
+    </v-card>
+    <v-card color="background1" elevation="0" class="px-5">
+      <v-row class="mt-3">
+        <v-col cols="12" md="3" >
+          <v-row>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+          </v-row>
+        </v-col>
+        <v-col cols="12" md="6" class="custom-pagination" >
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+        </v-col>
+        <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+          <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+  </div>
+
+</template>
+
+<script>
+import dateFormatting from "../mixins/dateFormatting";
+import TooltipTabla from '../components/TooltipTabla.vue'
+
+/* Constantes de calendario */
+const DIA_CADUCIDAD = "Caducidad"
+const DIA_FUTURE = "Dia Future"
+const DIA_FESTIVO = "Dia Festivo"
+const DIA_SELECCIONADO = "Seleccionado"
+
+/* Constantes comunes */
+const PAST = "Pasado"
+const PRESENT = "Presente"
+const DAY_SELECTED = "Seleccionado"
+
+const ESTADO_PENDIENTE = "Pendiente"
+const ESTADO_RECHAZADA = "Rechazada"
+const ESTADO_VALIDADA = "Validada"
+const ESTADO_CANCELADA = "Cancelada"
+const ESTADO_DISFRUTADA = "Disfrutada"
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+
+export default {
+  name: "componenteTablaExpandible.vue",
+  mixins:[dateFormatting],
+  props:{
+    headers:{type:Array, required:true},
+    elements:{type:Array, required: true},
+    search:{type:String},
+    keyTable:{type:String},
+    loading:{type: Boolean},
+    callAccept:{type:Function},
+    callReject:{type:Function},
+    callDelete:{type:Function},
+    callCheck:{type:Function},
+    callShowSolape:{type:Function},
+  },
+  components: {
+    TooltipTabla
+  },
+  data(){
+    return{
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
+      itemsPerPageList:[5,10,15,20],
+    }
+  },
+  methods:{
+    confirmarVerSolape(item){
+      this.callShowSolape(item)
+    },
+    confirmarRevisar(item){
+      this.callCheck(item)
+    },
+    confirmarRechazo(item){
+      this.callReject(item)
+    },
+    confirmarValidate(item){
+      this.callAccept(item)
+    },
+    confirmarDelete(item){
+      this.callDelete(item)
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
+    statusColorRenderer: function (status){
+      switch (status.estado){
+        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
+        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
+        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
+        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
+        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
+        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
+      }
+    }
+
+  },computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
+  }
+}
+</script>
+
+<style scoped>
+.selectSize {
+  max-width: 75px;
+}
+</style>
