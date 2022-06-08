@@ -1,22 +1,12 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class=" px-5">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class=" px-5">
-        <v-text-field
-            class="text-field-class mr-6"
-            outlined
-            v-model="search"
-            append-icon="mdi-magnify"
-            :label="$t('lFilter')"
-            single-line
-            hide-details
-        ></v-text-field>
-      </v-row>
-    </v-card>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5">
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true">
+    </componente-cabecera>    
+
+    <v-card elevation="0" color="background3" class="rounded-xl pa-5 ma-3" tile>
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
@@ -25,29 +15,33 @@
           <v-tab>{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
-          <v-tab-item>
+          <v-tab-item class="mb-3">
             <componente-tabla-expandible :elements="validacionRRHH" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
 
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
           <!-------  Tabla de pendientes de validar ------------>
             <componente-tabla-expandible :elements="validacionPLandManager" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
             <!------ Tabla de vacaciones validadas --------->
             <componente-tabla-expandible :elements="validadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
-          <v-tab-item>
+          <v-tab-item class="mb-3">
 
             <!-----   Tabla de vacaciones disfrutadas   --------->
             <componente-tabla-expandible :elements="disfrutadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search" :loading="loading">
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
         </v-tabs-items>
@@ -64,12 +58,14 @@ import {
 } from "@/mixins/gestionAvisos";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 import validations from "@/mixins/validations";
 
 export default {
   name: 'ValidacionVacacionesRRHH',
   components:{
-    componenteTablaExpandible
+    componenteTablaExpandible,
+    ComponenteCabecera
   },
  data () {
   return {
@@ -98,10 +94,10 @@ export default {
 
     headers: [
       { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false},
-      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left', sortable: false},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'left' },
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', width: '20%', align: 'left' },
       {value: 'actions', align: 'right', sortable: false, filterable: false, width: '25%' },
       { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
     ],
@@ -111,7 +107,9 @@ export default {
 },
 
 methods: {
-
+    filterSearchFunction(search) {
+      this.search = search
+    },
   getValidateByRRHH () {
     this.validacionRRHH = []
     this.loading =true
@@ -173,7 +171,7 @@ methods: {
 
   confirmarValidate(item){
     mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-        this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
+        this.$t('bCancel'),this.$t('bAccept'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
       if (result.isConfirmed) {
         this.message = 'Procesando validación de vacaciones'
@@ -197,7 +195,7 @@ methods: {
 
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           item.solicitudesVacaciones.descripcion = result.value;
           this.message = 'Procesando rechazo de vacaciones'

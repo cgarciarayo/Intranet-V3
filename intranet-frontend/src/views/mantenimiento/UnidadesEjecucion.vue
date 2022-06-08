@@ -1,8 +1,10 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
@@ -133,9 +135,9 @@ export default {
         idCiaPM: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
-        { text: this.$t('lDirector'), value: 'idCiaDirector', align: 'left', filterable: true, width: '30%' },
-        { text: this.$t('lProductManager'), value: 'idCiaPM', align: 'left', sortable: false, filterable: false, width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
+        { text: this.$t('lDirector'), value: 'empleadoDirector', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
+        { text: this.$t('lProductManager'), value: 'empleadoPM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ]
     }
@@ -146,6 +148,9 @@ export default {
     this.getDirectores()
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -158,7 +163,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -252,8 +257,8 @@ export default {
           this.directores = response.data
         })
     },
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getEU(this.filterActive)
     },
   },

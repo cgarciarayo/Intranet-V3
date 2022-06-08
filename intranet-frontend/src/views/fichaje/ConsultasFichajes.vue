@@ -1,78 +1,15 @@
 <template>
   <div>
-    <v-form ref="form" lazy-validation v-model="validFechas">
-        <v-card elevation="0" color="background3" style="margin: 20px;" class="rounded-xl mb-10  card-consultas">
-          <v-row class="mx-2 mb-2">
-            <div class="mt-5 ml-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-          </v-row>
-          <v-row class="mx-4">
-            <!-- Poner fecha de inicio -->
-            <v-col cols="6" md="3">
-              <v-menu class="px-4 ma-4" v-model="modalInit" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-event" :label="$t('lInitialMonth')" readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker @input="modalInit = false" v-model="fechaInicio"
-                               :max="fechaFin" locale="es-ES" :first-day-of-week="1" type="month" width="375px"
-                               show-current>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha final -->
-            <v-col cols="6" md="3">
-              <v-menu class="px-4 ma-4" v-model="modalFin" :close-on-content-click="false"
-                      :nude-right="40" transition="scale-transition" offset-y min-width="auto">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field class="text-field-class" outlined :value="setSeparatorToDatePickerMonths(fechaFin)"
-                                :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
-                                append-icon="mdi-event" :label="$t('lFinalMonth')" readonly v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker @input="modalFin = false" v-model="fechaFin"
-                               :min="fechaInicio" locale="es-ES" :first-day-of-week="1" type="month" width="375px"
-                               show-current>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
+    <componente-cabecera
+                ref="componenteCabecera"
+                :pageTitle="this.pageTitle"
+                :flagInitialMonth="true"
+                :flagFinalMonth="true"
+                :flagSelectorEmployee="true"
+                :searchFunction="searchFichajes"
+                :exportFunction="confirmExport"
+                />
 
-            <v-col cols="12" md="4">
-              <v-text-field :value="selectedIds.join(', ')" :label="$t('lEmployees')" :placeholder="$t('lRequiredPlaceholder')"
-                            :rules="rules.maxlength10Inclusive" readonly
-                            append-icon="mdi-magnify" @click="dialogEmpleadoSelector = true"
-                            class="text-field-class" outlined>
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"/>
-            </v-col>
-          </v-row>
-          <v-row class="mx-3"> <!-- Botones de buscar y exportar-->
-            <v-col>
-              <!-- Botones de buscar y exportar-->
-              <v-btn class=" mb-4 mr-4" right @click="searchFichajes" color="primary" :disabled="!fechaInicio || !fechaFin">
-                {{$t('bSearch')}}
-              </v-btn>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn class="mb-4" right @click="confirmExport" v-bind="attrs" v-on="on" color="primary"
-                        :disabled="!fechaInicio || !fechaFin">
-                    {{$t('bExport')}}
-                  </v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
-          </v-row>
-        </v-card>
-      </v-form>
     <v-card v-model="employeesSelected" style="margin: 20px;" v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl">
       <v-tabs v-if="searched" v-model="tabDif">
         <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
@@ -118,17 +55,17 @@
 
 <script>
 import validations from '@/mixins/validations'
-import empleadoSelector from "@/components/EmpleadoSelector";
-import {consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import { consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
+import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 export default {
   name: "ConsultasFichajes",
   mixins:[dateFormatting],
   components: {
-    empleadoSelector,
+    ComponenteCabecera,
     componenteTabla
   },
   data(){
@@ -181,9 +118,9 @@ export default {
       //Headers of the data table
       headers: [
         {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'left'},
-        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, filterable:false},
-        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre'},
-        {text: this.$t('lCard'), value: 'tarjeta'}
+        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, filterable:false, align: 'left'},
+        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre', align: 'left'},
+        {text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'}
       ],
 
       // String for searching
@@ -192,7 +129,12 @@ export default {
   },
   methods: {
     searchFichajes(){
-      if(this.$refs.form.validate()) {
+      //establecemos las variables accediendo a los valores del componente hijo
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.selectedEmpleados = this.$refs.componenteCabecera.selectedEmpleados
+
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
             .then((response) => {
               this.empleadosFichajesMap = response.data
@@ -206,7 +148,7 @@ export default {
         .finally(()=>{
           this.searchWrongs()
         })
-      }
+
     },
     searchWrongs(){
       consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-01')
@@ -219,22 +161,10 @@ export default {
           })
     },
 
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleadosTab = null
-      this.empleadosFichajesMap = null
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-        console.log(this.selectedIds)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-
     confirmExport(){
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
             this.exportFichajes()
           }
@@ -246,7 +176,7 @@ export default {
     },
 
     exportFichajes(){
-      if(this.$refs.form.validate()) {
+
         consultasFichajes.exportFichajesEmpleados(this.selectedIds, this.fechaInicio+ '-01', this.fechaFin+ '-01')
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -259,7 +189,7 @@ export default {
           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-      }
+
     },
     removeEmpleado(empleado){
       this.selectedEmpleadosTab.splice( this.selectedEmpleadosTab.indexOf( empleado ), 1 )

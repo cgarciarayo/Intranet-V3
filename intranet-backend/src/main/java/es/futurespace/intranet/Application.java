@@ -9,6 +9,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.annotation.PropertySources;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -16,6 +17,7 @@ import java.util.Objects;
 
 @EnableConfigurationProperties
 @EnableScheduling
+@EnableSwagger2
 @SpringBootApplication (exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
 @PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties para desplegar en tomcat
 public class Application {

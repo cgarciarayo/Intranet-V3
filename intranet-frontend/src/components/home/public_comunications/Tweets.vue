@@ -25,7 +25,7 @@ export default {
     }
   },
   created() {
-    this.isDark()
+    //this.isDark()
   }
 }
 </script>

@@ -1,286 +1,38 @@
 <template>
-  <div>
+  <div class="mt-3">
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
 
-    <v-form ref="form" lazy-validation>
-      <v-card elevation="0" color="background3" class="rounded-xl card-consultas px-10 mx-3 py-5">
-        <v-row class=" px-5">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-        </v-row>
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  class="px-4 ma-4"
-                  ref="menuMesInicio"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalInit = false"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
+    <componente-cabecera
+        ref="componenteCabecera"
+        :pageTitle="this.pageTitle"
+        :flagInitialMonth="true"
+        :flagFinalMonth="true"
+        :flagSelectorEmployee="true"
+        :flagEstadosVacaciones="true"
+        :flag-selector-project="true"
+        :estados = "estadosVacaciones"
+        :itemsEstadoVacaciones="estadosArray"
+        :searchFunction="searchVacations"
+        :exportFunction="confirmExport"
+    />
 
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha fin -->
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  ref="menuMesFin"
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :disabled="!fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      :value="setSeparatorToDatePickerMonths(fechaFin)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalFin = false"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12"
-                sm="4"
-                md="3">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  :value="empleadosIdsYNombres.join(', ')"
-                  :label="$t('lEmployees')"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedEmployeesIds=[]; empleadosIdsYNombres=[];"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
-            </v-col>
-            <!-- Campo de texto para buscar proyectos -->
-            <v-col
-                cols="12"
-                sm="4"
-                md="3">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  :value="proyectosIdsYNombres"
-                  :label="$t('lProjects')"
-                  type="text" clearable
-                  append-icon="mdi-magnify"
-                  @click="dialogProyectoSelector = true"
-                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[]; selectedProjectsIds=[];"
-                  readonly
-              ></v-text-field>
-              <!-- Dialog de seleccion de proyecto-->
-              <proyecto-selector
-                  :dialogProyectoSelector.sync="dialogProyectoSelector"
-                  :proyectoSelected.sync="selectedProjects"
-                  @cancel="dialogProyectoSelector=false"
-                  @save="saveProyectoSelector"
-                  class="elevation-2"
-                  :singleSelection="false"
-              />
-            </v-col>
-
-            <v-col
-                cols="12"
-                sm="4"
-                md="2"
-                >
-              <v-autocomplete
-                  outlined
-                  class="text-field-class"
-                  v-model="selectEstado"
-                  :items="estadosArray"
-                  item-text="estado"
-                  clearable
-                  :label="$t('lState')"
-              >
-              </v-autocomplete>
-            </v-col>
-
-
-
-
-
-          </v-row>
-        <v-card-actions>
-          <!-- Botones de buscar y exportar-->
-
-          <v-btn
-              class=" ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class=" ma-3"
-                  right
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-
-        </v-card-actions>
-
-        <v-card-subtitle v-if="employeesSelected">
-          <!-- Leyendas de tipos de estado de solicitudes -->
-          <v-row>
-            <v-col class="text-center">
-              {{  $t('lPending') }}
-              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lCancelled') }}
-              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lValidated') }}
-              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lRejected') }}
-              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyed') }}
-              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyedPending') }}
-              <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-row>
-          <div class="col">
-            <v-text-field
-                outlined
-                class="text-field-class mr-6"
-                v-model="search"
-                v-if="employeesSelected"
-                append-icon="mdi-magnify"
-                :label="$t('lFilter')"
-                single-line
-                hide-details
-            ></v-text-field>
-          </div>
-          <div class="col m1"></div>
-          <div class="col m1"></div>
-        </v-row>
-        <v-row>
-          <v-data-table
-              v-if="employeesSelected"
-              :headers=headersFinal
-              :items=listaFinal
-              :search="search"
-              :footer-props="footerProps"
-              sort-by=key
-          >
-            <template v-slot:body="{ items }">
-              <tr v-for="item in items" :key="item.idCiaEmpleado">
-                <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                  <div v-if="header.value==='idCiaEmpleado'">
-                    {{ item.idCiaEmpleado }}
-                  </div>
-                  <div v-else-if="header.value==='nombreCompleto'">
-                    {{ item.nombreCompleto }}
-                  </div>
-                  <div v-else-if="header.value==='total'">
-                    {{ item.total }}
-                  </div>
-                  <div v-else-if="header.value==='manager'">
-                    {{ item.manager }}
-                  </div>
-                  <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                   {{ item[header.value] ? item[header.value].value : 0 }}
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </v-row>
-      </v-card>
-    </v-form>
+    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
   </div>
 </template>
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
-import proyectoSelector from "@/components/ProyectoSelector";
+
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import componenteTabla from "@/components/ComponenteTabla";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -293,9 +45,9 @@ export default {
   name: "consultaVacacionesRT",
   mixins:[dateFormatting],
   components: {
-    empleadoSelector,
-    proyectoSelector,
     LoadSpinner,
+    ComponenteCabecera,
+    componenteTabla
   },
   data() {
     return {
@@ -451,7 +203,12 @@ export default {
         this.dialogEmpleadoSelector = true
     },
     searchVacations(){
-      if(this.$refs.form.validate()) {
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.selectedProjects = this.$refs.componenteCabecera.selectedProyectoId
+      //activamos LoadSpinner
         this.dialogLoadSpinner = true
         this.message = 'Realizando busqueda'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
@@ -466,12 +223,11 @@ export default {
                 this.employeesSelected = true
               }
             })
-      }
     },
     confirmExport(){
       if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }
@@ -496,7 +252,13 @@ export default {
       return proyectos
     },
     exportConsulta(){
-      if(this.$refs.form.validate()) {
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.selectedProjectsIds = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedProjects = this.$refs.componenteCabecera.selectedProyecto
+      //activamos LoadSpinner
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
@@ -514,7 +276,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           this.dialogLoadSpinner = false
         })
-      }
     },
     getUserLogged(){
       let user = JSON.parse(this.$store.getters.user)
@@ -563,7 +324,7 @@ export default {
         value: 'idCiaEmpleado',
         width: '150',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(p)
       let q = {
@@ -571,7 +332,7 @@ export default {
         value: 'nombreCompleto',
         width: '220',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(q)
       let r = {
@@ -579,7 +340,7 @@ export default {
         value: 'manager',
         width: '220',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(r)
       let s = {
@@ -587,7 +348,7 @@ export default {
         value: 'total',
         width: '60',
         align: 'left',
-        sortable: false
+        sortable: true
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -607,7 +368,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
-          sortable: false
+          sortable: true
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);

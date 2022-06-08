@@ -21,7 +21,7 @@
       </v-col>
     </v-row>
 
-    <future-space-tools class="mt-12"></future-space-tools>
+    <future-space-tools class="mt-12 mr-4"></future-space-tools>
     <ferias-eventos class="mt-3"></ferias-eventos>
   </div>
 </template>

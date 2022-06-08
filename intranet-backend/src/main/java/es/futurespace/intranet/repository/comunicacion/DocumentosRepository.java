@@ -25,6 +25,10 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos,Integer
             " ORDER BY d.nombre")
     List<CmDocumentos> getAllDocumentsHome(@Param("idOficina")Integer idOficina);
 
+    // Obtiene la url de un documento por oficina y nombre de documento
+    @Query(value = "SELECT d.url FROM CmDocumentos d WHERE (d.idOficina = :idOficina AND d.nombre LIKE(:nombre)) ORDER BY d.fechaPublicacion DESC")
+    List<String> getUrlByNameAndIdOficina(Integer idOficina,String nombre);
+
     @Modifying
     @Query(value = "UPDATE CmDocumentos d SET d.nombre = :nombre, d.idOficina = :idOficina, d.url = :url," +
             "d.fechaPublicacion = :fechaPublicacion, d.idCiaUsuarioModi = :idCiaEmpleado " +

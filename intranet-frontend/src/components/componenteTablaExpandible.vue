@@ -1,20 +1,17 @@
 <template>
   <div>
-    <v-row>
-      <v-col cols="12" sm="6">
-        <v-row>
-          <v-subheader>Filas por página</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row class="d-flex flex-row justify-space-between">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0">Filas por página</v-subheader>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
         </v-row>
-      </v-col>
-      <v-col cols="12" sm="6" align="right">
-        <v-row justify="end">
-          <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize" ></v-select>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">Ir a la página</p>
+          <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
-      </v-col>
-    </v-row>
+      </v-row>
     <v-data-table
         :headers="headers"
         :items="elements"
@@ -22,16 +19,27 @@
         :page.sync="page"
         hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
         :loading="loading"
+        :class="{headerTablaDark: isDark, headerTablaLight: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
         :loading-text="$t('lLoading')"
         :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         sort-by="fechaAlta"
         show-expand
-        class="elevation-0"
-        item-key="solicitudesVacaciones.idSolicitudVacaciones">
+        class="elevation-0 mt-3 mb-3"
+        :item-key="this.keyTable">
 
-      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-        {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+      <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+
+      <template v-slot:[`item.empleado`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+          textMaxLength= 25
+        ></tooltip-tabla>
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -42,22 +50,33 @@
         {{ item.periodosVacaciones.length}}
       </template>
 
-      <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-        <v-tooltip top>
+      <template v-slot:[`item.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-chip class="ma-2"
-                    :color="statusColorRenderer(item.solicitudesVacaciones.estadoVacaciones)"
-                    v-bind="attrs"
-                    v-on="on"
+            <span
+                v-bind="attrs"
+                v-on="on"
             >
-              {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-            </v-chip>
+              {{item.estadoVacaciones.estado}}
+            </span>
           </template>
-          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
-          <br>
-                        {{item.validadoresRestantesString}}</span>
+          <span>{{item.estadoVacaciones.descripcion}}</span>
         </v-tooltip>
       </template>
+
+      <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+        <v-tooltip content-class="custom-tooltip" bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span v-bind="attrs" v-on="on">
+              {{item.solicitudesVacaciones.estadoVacaciones.estado}}
+            </span>
+          </template>
+          <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
+                <br>{{item.validadoresRestantesString}}
+          </span>
+        </v-tooltip>
+      </template>
+
       <template slot="item.actions" slot-scope="{item}">
         <v-menu offset-y transition="slide-y-transition">
           <template v-slot:activator="{ on }">
@@ -69,7 +88,7 @@
             <v-list-item @click="confirmarValidate(item)" v-if="callAccept">
               <v-list-item-content>
                 <v-list-item-title>
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon class="mr-2" v-bind="attrs" v-on="on">
                         mdi-check
@@ -84,7 +103,7 @@
             <v-list-item  @click="confirmarRechazo(item)" v-if="callReject">
               <v-list-item-content>
                 <v-list-item-title>
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon class="mr-2"
                           v-bind="attrs" v-on="on">
@@ -103,7 +122,7 @@
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'">
               <v-list-item-content>
                 <v-list-item-title> 
-                  <v-tooltip top>
+                  <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                         <v-icon
                               color="error"
@@ -120,7 +139,22 @@
                   </v-tooltip>
                 </v-list-item-title>
               </v-list-item-content>
-            </v-list-item>   
+            </v-list-item>
+            <v-list-item @click="confirmarRevisar(item)" v-if="callCheck">
+              <v-list-item-content>
+                <v-list-item-title>
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-icon class="mr-2" v-bind="attrs" v-on="on">
+                        mdi-check
+                      </v-icon>
+                      {{ $t('tReview') }}
+                    </template>
+                    <span>{{ $t('tReview') }}</span>
+                  </v-tooltip>
+                </v-list-item-title>
+              </v-list-item-content>
+            </v-list-item>
           </v-list>
         </v-menu>
       </template>
@@ -134,35 +168,37 @@
                 {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
               </div>
             </div>
-            <div class="col m1">
+            <div class="col m1" v-if="item.solicitudesVacaciones">
               <h3>{{ $t('lVacationTotalDays') }}</h3>
               <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
             </div>
             <div class="col m1"></div>
             <div class="col m1"></div>
             <div class="col m1"></div>
+            <div class="col m1" v-if="callShowSolape">
+              <h3>{{ $t('lSeeOverlap') }}</h3>
+              <v-checkbox v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
+            </div>
           </div>
         </td>
       </template>
-
     </v-data-table>
-    <v-card color="background1" elevation="0" class="px-5">
-      <v-row>
-        <v-col cols="12" sm="4">
+    </v-card>
+    <v-card color="background2" elevation="0" class="px-5">
+      <v-row class="mt-3">
+        <v-col cols="12" md="3" >
           <v-row>
-            <v-subheader>Filas por página</v-subheader>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
           </v-row>
         </v-col>
-        <v-col cols="12" sm="4">
-          <v-pagination v-model="page" :length="pageCount"></v-pagination>
+        <v-col cols="12" md="6" class="custom-pagination" >
+          <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
         </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="12" sm="4" align="right">
+        <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
           <v-row justify="end">
-            <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-            <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -173,6 +209,7 @@
 
 <script>
 import dateFormatting from "../mixins/dateFormatting";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -182,7 +219,7 @@ const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
 const PAST = "Pasado"
-const PRESENT = "Presnte"
+const PRESENT = "Presente"
 const DAY_SELECTED = "Seleccionado"
 
 const ESTADO_PENDIENTE = "Pendiente"
@@ -196,13 +233,19 @@ export default {
   name: "componenteTablaExpandible.vue",
   mixins:[dateFormatting],
   props:{
-    headers:{type:Object, required:true},
-    elements:{type:Object, required: true},
+    headers:{type:Array, required:true},
+    elements:{type:Array, required: true},
     search:{type:String},
+    keyTable:{type:String},
     loading:{type: Boolean},
     callAccept:{type:Function},
     callReject:{type:Function},
     callDelete:{type:Function},
+    callCheck:{type:Function},
+    callShowSolape:{type:Function},
+  },
+  components: {
+    TooltipTabla
   },
   data(){
     return{
@@ -213,6 +256,12 @@ export default {
     }
   },
   methods:{
+    confirmarVerSolape(item){
+      this.callShowSolape(item)
+    },
+    confirmarRevisar(item){
+      this.callCheck(item)
+    },
     confirmarRechazo(item){
       this.callReject(item)
     },
@@ -221,6 +270,16 @@ export default {
     },
     confirmarDelete(item){
       this.callDelete(item)
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
     },
     statusColorRenderer: function (status){
       switch (status.estado){
@@ -233,6 +292,10 @@ export default {
       }
     }
 
+  },computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    }
   }
 }
 </script>

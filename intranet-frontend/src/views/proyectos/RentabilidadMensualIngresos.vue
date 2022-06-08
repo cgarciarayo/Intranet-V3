@@ -1,18 +1,21 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
 
         <componente-cabecera
+                            ref="componenteCabecera"
                             :pageTitle="this.pageTitle"
-                            :viewDistribucionMI="true"
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
                             :flagUE="true"
                             :flagCliente="true"
                             :searchFunction="getRentabilidadProyectos"
-                            :exportFunction="confirmExport">
-
-        </componente-cabecera>
+                            :exportFunction="confirmExport"
+                            />
 
        <v-card v-if="showDataTableProjects" class="rounded-xl ma-3">
         <v-card-text >
@@ -48,44 +51,43 @@
       </v-card>
     </div>
 
-
 </template>
 
 <script>
-import validations from '@/mixins/validations'
+
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
   mixins:[dateFormatting],
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    LoadSpinner
   },
   data() {
     return {
-
-         //fecha de hoy para limitar date-pikcers
-      nowDate: new Date().toISOString().slice(0, 10),
-      // Rules of validation
-      rules: {
-        val: validations,
-      },
-
+      //fechas
+      fechaInicio: '',
+      fechaFin: '',
+      //IDs seleccionados
+      selectedProyectoId: [],
+      selectedUEIds: [],
+      selectedClientsIds: [],
       //Modals of expanded data
       expanded: [],
-
       // Boolean para mostrar la tabla
       showDataTableProjects: false,
-
+      //Spinner
+      dialogLoadSpinner : false,
+      message : '',
       // String for searching
       search: "",
       // Listas de proyectos
       itemsProjects: [],
-
       //headers
       headers: [
         {text: this.$t("lCode"), value: "code", align: "left", sortable: true, filterable: true, width: "10%",},
@@ -121,55 +123,71 @@ export default {
      return result.format(value)
     },
 
-    getRentabilidadProyectos(filterStartMonth, filterFinalMonth, selectedProyectoId,unidadesEjecucionSelectedIds,clientesSelectedFilter) {
+    getRentabilidadProyectos() {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
 
-      consultasRentabilidadService.getDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
           if (this.itemsProjects.length !== 0) {
             this.showDataTableProjects = true;
+            
           } else {
             gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
+            this.dialogLoadSpinner = false
           }
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
           gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
         });
     },
 
-    confirmExport(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter ){
+    confirmExport( ){
         
-      if ( filterStartMonth && filterFinalMonth) {
+      if ( this.fechaInicio && this.fechaFin) {
 
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel").toUpperCase(),this.$t("bExport").toUpperCase()).
+        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport")).
         then((result) => {
 
           if (result.isConfirmed) {
-            this.exportConsulta(filterStartMonth,filterFinalMonth,  selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter);
+            this.exportConsulta();
           }
         })
       } else {
-        this.exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+        this.exportConsulta()
       }
 
     },
 
-    exportConsulta(filterStartMonth,filterFinalMonth, selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter){
-      this.loading = true
-        this.message = this.$t("lSearching");
+    exportConsulta(){
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
 
-        consultasRentabilidadService.exportDistribucionMensualIngresos(filterStartMonth +"-01", filterFinalMonth +"-31", selectedProyectoId, unidadesEjecucionSelectedIds, clientesSelectedFilter)
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `DistribucionMensual de Ingresos ${filterStartMonth}-01 ${filterFinalMonth}-31.xlsx`)
+            link.setAttribute("download", `DistribucionMensual de Ingresos ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
+
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             console.log(error)
+            this.dialogLoadSpinner = false
           })
 
     },
@@ -219,8 +237,6 @@ export default {
       return this.$route.meta.title;
     },
   },
-  mounted() {
-    this.getEU();
-  },
+  
 };
 </script>

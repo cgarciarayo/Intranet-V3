@@ -1,6 +1,6 @@
 <template>
   <v-card flat>
-    <v-card-text>
+    <v-card-text class="mb-0">
       <v-container>
         <v-divider class="my-3"></v-divider>
         <h3>{{ $t('tCostEffectivenessState') }}</h3>
@@ -307,7 +307,7 @@
     </v-card-text>
 
     <v-card-actions class="text-center">
-      <v-col >
+      <v-col class=" pt-0 pb-6">
         <v-btn
             color="primary"
             :disabled= disableSave

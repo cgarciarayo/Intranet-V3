@@ -474,8 +474,8 @@ export default {
             'question',
             this.$t('tDeleteItem'),
             this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
-            this.$t('bCancel').toUpperCase(),
-            this.$t('bAccept').toUpperCase())
+            this.$t('bCancel'),
+            this.$t('bAccept'))
             .then((result) => {
               if (result.isConfirmed) {
                 this.deleteCalendar(this.selectedCalendarItemsList)
@@ -487,7 +487,7 @@ export default {
      if( this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" ||this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
        mostrarSolicitudConfirmarOperacion('warning', this.$t('tSaveItem'),
            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
-           this.$t('bCancel').toUpperCase(), this.$t('bAccept').toUpperCase()).then((result) => {
+           this.$t('bCancel'), this.$t('bAccept')).then((result) => {
          if (result.isConfirmed) {
            if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
                || !this.$refs.form.validate()) return

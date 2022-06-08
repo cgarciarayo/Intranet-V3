@@ -1,11 +1,12 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :export-function="Export"
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true" :flag-selector="true"
-                         :list="idCiaSelectedManagersList" @dialogSelector="dialogSelector">
+                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector">
     </componente-cabecera>
     <!--Dialogo para obtener los managers-->
     <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
@@ -27,7 +28,7 @@
                             :search="managerSearch" item-key="idCiaEmpleado" @toggle-select-all="toggleSelectAllItemsInManagerTable">
 
                 <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.idCiaEmpleado}}
@@ -38,7 +39,7 @@
                 </template>
 
                 <template v-slot:[`item.nombre`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.nombre}}
@@ -49,7 +50,7 @@
                 </template>
 
                 <template v-slot:[`item.primerApellido`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.primerApellido}}
@@ -60,7 +61,7 @@
                 </template>
 
                 <template v-slot:[`item.segundoApellido`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.segundoApellido}}
@@ -71,7 +72,7 @@
                 </template>
 
                 <template v-slot:[`item.countEmpleado`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{item.countEmpleado}}
@@ -82,7 +83,7 @@
                 </template>
 
                 <template v-slot:[`item.fechaBajaCia`]="{ item }">
-                  <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                  <v-tooltip content-class="custom-tooltip" top :disabled="determineTooltipTextForSelect(item)===''">
                     <template v-slot:activator="{ on }">
                       <div :style="determineTextColor(item)" v-on="on">
                         {{getDateInCorrectFormat(item.fechaBajaCia)}}
@@ -99,7 +100,7 @@
                     <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
                   </v-row>
                 </v-col>
-                <v-col cols="12" sm="4">
+                <v-col cols="12" sm="4" class="custom-pagination">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
                 </v-col>
                 <v-spacer></v-spacer>
@@ -302,6 +303,7 @@ export default {
       assignSearch: "",
       empleadoSearch:"",
       idCiaSelectedManagersList:[],
+      nameSelectedManagersList: [],
 
       downloadLoading: false,
       managerExist: false,
@@ -314,19 +316,19 @@ export default {
       //Headers of data table for employees assigned to a manager
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', filterable: true, width: '20%'},
-        {text: this.$t('lEmail'), value: 'email', align: 'left', sortable: false, filterable: false, width: '25%'},
+        {text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
+        {text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,  sortable: false, filterable: false},
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '16%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '16%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
+        {text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
         {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'left', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manNombre', align: 'left', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', align: 'left', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lNameManager'), value: 'manNombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
       ],
       managerSearch:'',
       //Headers of data table for select managers to search
@@ -512,8 +514,8 @@ export default {
     toggle (isSelected, select, e) {
       select(!isSelected)
     },
-    toggleFilterCheckbox (filtroActivo,idCiaSelectedManagers) {
-      this.filterActive=filtroActivo
+    toggleFilterCheckbox (idCiaSelectedManagers) {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.idCiaSelectedManagersList=idCiaSelectedManagers
       let i = -1
       let selectedManagers = JSON.parse(JSON.stringify(this.idCiaSelectedManagersList))
@@ -650,6 +652,7 @@ export default {
       if (this.managerSelected.length !== 0) {
         for (let manager of this.managerSelected) {
           this.idCiaSelectedManagersList.push(manager.idCiaEmpleado)
+          this.nameSelectedManagersList.push(manager.nombre + " " + manager.primerApellido)
         }
       }
       this.dialogManagerSelector = false

@@ -56,16 +56,6 @@
             <v-list-item-title>{{ $t('menu.signingMenu.lastConnectionDate') }}: </v-list-item-title>
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
-          <v-list-item v-if="estadoFichaje === 1 && intervalosPausa.length !==0" class="px-4" >
-                  <v-list-item-title align="right" >
-                    <v-data-table dense item-key="name"
-                                  class="class-table-fichajes mx-0"
-                                  hide-default-footer
-                                  :headers="headers"
-                                  :items="intervalosPausa"  >
-                    </v-data-table>
-                  </v-list-item-title>
-          </v-list-item>
           <v-divider  class="py-2 my-2"></v-divider>
           <v-list-item>
             <v-row>

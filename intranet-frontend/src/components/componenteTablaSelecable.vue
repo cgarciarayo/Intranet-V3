@@ -1,80 +1,59 @@
 <template>
 <div>
   <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
-    <!--<v-row>
-      <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
-    </v-row>-->
-    <!--<v-row class="px-5">
-      <v-col cols="12" sm="8">
-        <v-row>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="codeOptions" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="statusOptions" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="2">
-            <v-autocomplete :items="dateOptions" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
-            </v-autocomplete>
-          </v-col>
-          <v-col cols="6" sm="1">
-            <v-autocomplete :items="accionesLote" outlined class="text-field-class">
-              <v-icon>mdi-plus</v-icon>
-            </v-autocomplete>
-          </v-col>
-        </v-row>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col cols="12" sm="2" align="right">
-        <v-btn>Filtrar
-        </v-btn>
-      </v-col>
-    </v-row>-->
-    <v-row>
-      <v-col cols="12" sm="6">
-        <v-row>
-          <v-subheader>Filas por página</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-        </v-row>
-      </v-col>
-      <v-col cols="12" sm="6" align="right">
-        <v-row justify="end">
-          <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize" ></v-select>
-        </v-row>
-      </v-col>
+    <v-row class="d-flex flex-row justify-space-between mb-3">
+      <v-row class="ml-3 mt-3">
+        <v-subheader class="pr-0">Filas por página</v-subheader>
+        <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+      </v-row>
+      <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+        <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} Elementos encontrados</v-subheader>
+        <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">Ir a la página</p>
+        <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+      </v-row>
     </v-row>
-    <v-data-table :headers="headers" :items="elements" :page.sync="page" v-model="selectedEmployees"
-                  hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                  :loading="this.elements.length === 0" class="elevation-0" show-select
-                  :single-select=false
-                  :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')" @toggle-select-all="toggleSelectAllItemsInAssignTable">
+    <v-data-table :headers="headers"
+                  :items="elements"
+                  :page.sync="page"
+                  :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
+                  :item-key="itemKey"
+                  v-model="selectedObject"
+                  hide-default-footer
+                  @page-count="pageCount = $event"
+                  :items-per-page="itemsPerPage"
+                  :loading="this.elements.length === 0"
+                  class="elevation-0"
+                  show-select
+                  return-object
+                  :single-select= "selection"
+                  :loading-text="$t('lLoading')"
+                  :search="search"
+                  :no-reults="this.elements.length===0"
+                  :no-data-text="this.$t('tNoDataAvailable')"
+                  :options="options"
+                  style="margin: 5px"
+                  @input="saveObjects"
+                  @toggle-select-all="toggleSelectAllItemsInAssignTable">
     </v-data-table>
   </v-card>
-  <v-card color="background1" elevation="0" class="px-5">
-    <v-row>
-      <v-col cols="12" sm="4">
-        <v-row>
-          <v-subheader>Filas por página</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-        </v-row>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-pagination v-model="page" :length="pageCount"></v-pagination>
-      </v-col>
-      <v-spacer></v-spacer>
-      <v-col cols="12" sm="4" align="right">
-        <v-row justify="end">
-          <v-subheader>{{elements.length}} Elementos encontrados</v-subheader>
-          <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-        </v-row>
-      </v-col>
-    </v-row>
+  <v-card color="background2" elevation="0" class="px-5">
+      <v-row class="mt-3">
+          <v-col cols="12" md="3" >
+            <v-row>
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+            </v-row>
+          </v-col>
+          <v-col cols="12" md="6" class="custom-pagination" >
+            <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+          </v-col>
+          <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+            <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+            </v-row>
+          </v-col>
+      </v-row>
   </v-card>
 </div>
 </template>
@@ -83,11 +62,13 @@
 export default {
   name: "componenteTablaSelecable.vue",
   props:{
-    headers:{type:Object,required:true},
-    elements:{type:Object,required:true},
+    headers:{type:Array,required:true},
+    elements:{type:Array,required:true},
     selected:{type:Function},
     search:{type:String},
-    selectedEmployees:{type:Object, required:true}
+    itemKey:{type:String, required:true},
+    selection:{type:Boolean, required:true},
+    options:{type:Object},
   },
   data(){
     return{
@@ -95,11 +76,33 @@ export default {
       pageCount:0,
       itemsPerPage:10,
       itemsPerPageList:[5,10,15,20],
+      objectsList: [],
+      selectedObject: []
     }
   },
   methods:{
     toggleSelectAllItemsInAssignTable(event){
-      this.selected(event,this.selectedEmployees)
+      this.selected(event,this.selectedObject)
+    },
+    /**Envía al padre los objetos seleccionados en la tabla */
+    saveObjects(){
+      this.objectsList = this.selectedObject
+      this.$emit('saveObjects', this.objectsList)
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   }
 }

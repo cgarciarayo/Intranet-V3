@@ -1,49 +1,15 @@
 <template>
   <div>
-
-    <v-form ref="form" lazy-validation>
-      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10">
-        <v-row class="mt-5 ml-5" v-if="this.pageTitle">
-            <h2>{{ this.pageTitle }}</h2>
-          </v-row>
-          <v-row class="mt-7 ml-3 mr-3 ">
-            <!-- Fecha inicio -->
-            <v-col
-                cols="6"
-                md="3">
-              <v-menu
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :nudge-right="40"
-                  transition="scale-transition"
-                  offset-y
-                  min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-
-                      :value="setSeparatorToDatePickerDays(fechaInicio)"
-                      :label="$t('tImputationDate')"
-                      append-icon="mdi-calendar"
-                      class="text-field-class"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                      outlined
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    locale="es-ES"
-                    :first-day-of-week="1"
-                    @input="modalInit = false; dateSelection(fechaInicio)"
-                ></v-date-picker>
-
-              </v-menu>
-            </v-col>
-            <v-col cols="6"
-                   md="6">
+        <componente-cabecera
+                  ref="componenteCabecera"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialDate="true"
+                  :searchFunction="getIAs"
+                  />
+      
+      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+        <v-row>
+          <v-col cols="6" md="6">
 
               <span>{{ $t('lPeriodAllocationIs') }}: </span>
               <label>
@@ -54,133 +20,26 @@
               </label>
             </v-col>
           </v-row>
-
-        <v-row class="mt-7 ml-3 mr-3 ">
-          <div >
-            <h2>{{ $t('lValidatorProject') }}</h2>
-          </div>
-        </v-row>
-
-
-        <v-row>
-            <v-btn
-                class="class-button-equal ml-9"
-                hide-details
-                color="primary"
-                :disabled="disableSearch"
-                @click="getIAs"
-            >{{ $t('bSearch') }}
-            </v-btn>
-        </v-row>
-
-        <v-row>
-          <div class="mb-5 mt-4 ml-4"
-               v-if="mostrarIAs">
-            <h2 v-show="showIAs">{{ $t('lValidatorProject') }}</h2>
-          </div>
-        </v-row>
-
-        <v-card
-            v-show="showIAs"
-            class="ma-5 pb-2 card-formValidacionIA"
-            tile elevation="4"
-            v-for="(item,i) in iasItems" :key="i">
-
-          <v-row class="d-flex flex-row justify-space-between">
-            <h3 class="mt-2">
-              {{ createStringProject(item,i) }}
-            </h3>
-
-            <div>
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                      class="mr-4 mt-2"
-                      v-bind="attrs"
-                      v-on="on"
-                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
-                  >
-                    info
-                  </v-icon>
-                </template>
-                <span>{{ $t('tEmployeesWithoutIA') }}</span>
-              </v-tooltip>
-
-
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-icon
-                      class="mr-4 mt-2"
-                      v-bind="attrs"
-                      v-on="on"
-                      @click= "loadIAsCard(i)"
-                  >
-                    mdi-pencil
-                  </v-icon>
-                </template>
-                <span>{{ $t('tSeeImputations') }}</span>
-              </v-tooltip>
-            </div>
-          </v-row>
-
-          <v-card
-            v-for="(obj,e) in item" :key="e"
-            v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-            <h4>{{createStringEmployee(obj,e)}}</h4>
-
-            <v-data-table
-                class="pa-4 mb-7"
-                v-if="mostrarIAs"
-                :headers="imputacionHeaders"
-                :items="loadData(obj)"
-                hide-default-footer
-                :loading-text="$t('lLoading')"
-                :no-data-text="$t('tNoDataFound')"
-                :loading="showLoading">
-            </v-data-table>
-            <v-row>
-              <v-btn
-                  class="ma-5"
-                  color="secondary"
-                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
-              >
-                {{ $t('bReject') }}
-              </v-btn>
-              <v-btn
-                  class="ma-5"
-                  color="primary"
-                  @click="validateIA(obj, true, '')"
-              >
-                {{ $t('bValidate') }}
-              </v-btn>
-            </v-row>
-
-          </v-card>
-        </v-card>
-
-
-
-        <v-row>
-          <div class="mb-5 mt-4 ml-4" v-if="mostrarIAsRechazadas">
-            <h2 v-show="showIAs">{{ $t('lModifiedIAs') }}</h2>
-          </div>
+      </v-card>
+        <v-row class="ma-5 pb-2"
+               v-if="mostrarIAsRechazadas"
+               >
+          <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
         <v-card
-            v-show="showIAs"
-            class="ma-5 pb-2 card-formValidacionIA" tile elevation="4"
+            v-show="mostrarIAsRechazadas"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile elevation="4"
             v-for="(item,i) in iasRechazadasItems" :key="i"
         >
           <v-row class="d-flex flex-row justify-space-between">
 
-          <h3 class="mt-2">
-            {{ createStringProject(item,i) }}
-          </h3>
+          <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
 
             <div>
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
@@ -191,10 +50,10 @@
                 <span>{{ $t('tEmployeesWithoutIA') }}</span>
               </v-tooltip>
 
-              <v-tooltip top>
+              <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
-                      class="mr-4 mt-2"
+                      class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
                       @click= "loadIAsCard(i)"
@@ -210,7 +69,7 @@
               v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded"
           >
-            <h4>{{createStringEmployee(obj,e)}}</h4>
+            <h4 class="ma-5"> {{ createStringEmployee(obj,e) }} </h4>
 
             <v-data-table
                 class="pa-4 mb-7"
@@ -242,20 +101,106 @@
           </v-card>
         </v-card>
 
+        <v-row class="ma-5 pb-2"
+               v-if="mostrarIAs"
+                >
+          <div><h2>{{ $t('lValidatorProject') }}</h2></div>
+        </v-row>
+
+        <v-card
+            v-show="mostrarIAs"
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile elevation="4"
+            v-for="(item,i) in iasItems" :key="i">
+
+          <v-row class="d-flex flex-row justify-space-between">
+
+            <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
+
+            <div>
+              <v-tooltip content-class="custom-tooltip" top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-5"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+                  >
+                    info
+                  </v-icon>
+                </template>
+                <span>{{ $t('tEmployeesWithoutIA') }}</span>
+              </v-tooltip>
+
+
+              <v-tooltip content-class="custom-tooltip" top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon
+                      class="mr-4 mt-5"
+                      v-bind="attrs"
+                      v-on="on"
+                      @click= "loadIAsCard(i)"
+                  >
+                    mdi-pencil
+                  </v-icon>
+                </template>
+                <span>{{ $t('tSeeImputations') }}</span>
+              </v-tooltip>
+            </div>
+          </v-row>
+
+          <v-card
+              class="mb-5"
+              v-for="(obj,e) in item" :key="e"
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+            <v-row>
+            <h4 class="ma-5"> {{ createStringEmployee(obj,e) }} </h4>
+            </v-row>
+
+            <v-data-table
+                class="pa-4 mb-7"
+                v-if="mostrarIAs"
+                :headers="imputacionHeaders"
+                :items="loadData(obj)"
+                hide-default-footer
+                :loading-text="$t('lLoading')"
+                :no-data-text="$t('tNoDataFound')"
+                :loading="showLoading">
+            </v-data-table>
+            <v-row>
+              <v-btn
+                  class="ma-5"
+                  color="secondary"
+                  @click="rejectIA(obj, false, fechas[0], fechas[6])"
+              >
+                {{ $t('bReject') }}
+              </v-btn>
+              <v-btn
+                  class="ma-5"
+                  color="primary"
+                  @click="validateIA(obj, true, '')"
+              >
+                {{ $t('bValidate') }}
+              </v-btn>
+            </v-row>
+
+          </v-card>
+        </v-card>
+
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
-                  max-width="40%">
-          <v-card tile>
+                  max-width="40%"
+                  >
+          <v-card tile class="rounded-xl">
             <v-card-title>
               <span class="headline">{{ $t('tEmployeesWithoutIA') }} </span>
             </v-card-title>
             <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
               <v-flex style="overflow: auto">
 
-                <v-col
-                    cols="12"
-                    md="12"
-                >
+                <v-col cols="12"
+                       md="12"
+                        >
 
                   <v-data-table
                       class="pa-4 mb-7"
@@ -265,10 +210,9 @@
                       :loading-text="$t('lLoading')"
                       :no-data-text="$t('tNoDataFound')"
                       :loading="showLoading">
-
                     <!-- Accion edición -->
                     <template v-slot:[`item.actions`]="{ item }">
-                      <v-tooltip top>
+                      <v-tooltip content-class="custom-tooltip" top>
                         <template v-slot:activator="{ on, attrs }">
                           <v-icon
                               class="mr-2"
@@ -285,42 +229,40 @@
                   </v-data-table>
 
                 </v-col>
-
               </v-flex>
             </v-layout>
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+              <v-btn class="mb-5" color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
 
         </v-dialog>
 
-
-      </v-card>
-    </v-form>
   </div>
 </template>
 <script>
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionConTextArea,
-} from "@/mixins/gestionAvisos";
+import { gestionarAvisos,  gestionarErrores, mostrarSolicitudConfirmarOperacionConTextArea } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
 
 export default{
   name: "ValidacionIAs",
   mixins:[dateFormatting],
 
+  components: {
+    ComponenteCabecera
+  },
+
   data() {
     return {
+      //current day
+      today : new Date(),
 
       iasItems: [],
       iasRechazadasItems: [],
@@ -486,6 +428,8 @@ export default{
       this.showIAs = true
       this.showLoading = true
       this.isIAsLoaded = false
+      this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
+
       imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2).then((response) => {
         imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5).then((responseRejectedIAs) => {
           this.iasItems = response.data
@@ -493,6 +437,7 @@ export default{
 
           this.mostrarIAs = Object.values(this.iasItems).length !== 0;
           this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+          
 
           this.showLoading = false
           if (Object.values(this.iasItems).length === 0 && Object.values(this.iasRechazadasItems).length === 0) {
@@ -613,7 +558,7 @@ export default{
     rejectIA(ia, estado, fechaInicio, fechaFin){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
           this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           this.validateIA(ia, estado, result.value)
           this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
@@ -685,12 +630,14 @@ export default{
       return this.$route.meta.title;
     },
   },
-  mounted() {
+  created(){
     this.dateSelection(new Date())
-    let today = new Date();
-    this.fechaInicio = today.toISOString().split('T')[0]
     this.userRoles()
-
+  },
+  mounted() {
+    
+      this.$refs.componenteCabecera.filterInitialDate = this.today.toISOString().split('T')[0]
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
   }
 }
 </script>

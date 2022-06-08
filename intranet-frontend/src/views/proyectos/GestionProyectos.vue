@@ -1,7 +1,9 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :flag-filter-active="true"
+                         :filter-active-function="toggleFilterCheckbox"
                          :flag-offer="true"
                          :flag-pedido="true"
                          :flag-work-team="true"
@@ -50,20 +52,37 @@ export default {
       },
       projectsItems: [],
       filterActive: true,
+      unidadesEjecucionSelectedIds: [],
+      searchVariableByCode: '',
+      searchVariableByName: '',
+      proyectosPadreSelectedIds: '',
+      filterStartDateDesde: '',
+      filterStartDateHasta: '',
+      filterEndDateDesde: '',
+      filterEndDateHasta: '',
+      filterWarrantyDateDesde: '',
+      filterWarrantyDateHasta: '',
+      estadosSelected: [],
+      clientesSelectedFilter: [],
+      rtsSelectedIds: [],
+      rcsSelectedIds: [],
+      filterEquipoTrabajo:false,
+      filterOferta:false,
+      filterPedido:false,
       editedItem: {proyecto: {idProyecto: -1,},},
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
       estadosProyecto: [],
       headers: [
-        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '10%'},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
+        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 },
+        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       defaultProject: {idProyecto: -1}
@@ -126,31 +145,36 @@ export default {
       }
     },
 
-    confirmExport(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
-                  status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
+    confirmExport(){
+      this.getDataChild()
       if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
           this.rtsSelectedIds.toString().length == 0 &&
           this.rcsSelectedIds.toString().length == 0 &&
           this.searchVariableByCode.toString().length == 0 &&
           this.searchVariableByName.toString().length == 0 &&
-          this.proyectosPadreSelectedFilter.toString().length == 0 &&
+          this.proyectosPadreSelectedIds.toString().length == 0 &&
           this.estadosSelected.toString().length == 0 &&
           this.clientesSelectedFilter.toString().length == 0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
-            this.exportProjects()
+            this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                      this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
           }
         })
       }else{
         if(this.projectsItems == 0){
           gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
         }else{
-          this.exportProjects()
+          this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                      this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
         }
       }
     },
-    exportProjects(){
+    exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+                  status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
 
         this.sorting()
         let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
@@ -159,24 +183,24 @@ export default {
           this.waitingForProjects=true
           let params = {
             pagination:optionsAux,
-            activos: this.filterActive,
-            unidadesEjecucion: this.unidadesEjecucionSelectedIds.toString(),
-            searchByCode: this.searchVariableByCode,
-            searchByName: this.searchVariableByName,
-            proyectosPadreSelectedIds:this.proyectosPadreSelectedFilter,
-            filterStartDateDesde: this.filterStartDateDesde,
-            filterStartDateHasta: this.filterStartDateHasta,
-            filterEndDateDesde: this.filterEndDateDesde,
-            filterEndDateHasta: this.filterEndDateHasta,
-            estados: this.estadosSelected.toString(),
-            clientesSelectedIds: this.clientesSelectedFilter.toString(),
-            rtsSelectedIds: this.rtsSelectedIds.toString(),
-            rcsSelectedIds: this.rcsSelectedIds.toString(),
-            filterWarrantyDateDesde: this.filterWarrantyDateDesde,
-            filterWarrantyDateHasta: this.filterWarrantyDateHasta,
-            filterEquipoTrabajo: this.filterEquipoTrabajo,
-            filterOferta: this.filterOferta,
-            filterPedido: this.filterPedido,
+            activos: filterActive,
+            unidadesEjecucion: UE.toString(),
+            searchByCode: code,
+            searchByName: name,
+            proyectosPadreSelectedIds: originProject,
+            filterStartDateDesde: startDateInitial,
+            filterStartDateHasta: finalDateInitial,
+            filterEndDateDesde: starDateFinal,
+            filterEndDateHasta: finalDateFinal,
+            estados: status.toString(),
+            clientesSelectedIds: clientesSelectedIds.toString(),
+            rtsSelectedIds: rtsSelectedIds.toString(),
+            rcsSelectedIds: rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: warantyDateInitial,
+            filterWarrantyDateHasta: warantyDateFinal,
+            filterEquipoTrabajo: filterEquipoTrabajo,
+            filterOferta: filterOferta,
+            filterPedido: filterPedido,
           }
           gestionProyectosService.exportProjects(params)
               .then((response) => {
@@ -212,16 +236,39 @@ export default {
     },
 
     toggleFilterCheckbox() {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.estadosSelected = []
-      this.getProjects()
+      this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+            '',
+            '','','','', false,false,false)
       this.getEstadosProyecto()
     },
 
-    clickSearchButton(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
-                      status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
-      console.log('ue:' + UE.toString())
-      this.getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
-          status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido)
+    getDataChild(){
+      this.filterActive=this.$refs.componenteCabecera.filterActive
+      this.unidadesEjecucionSelectedIds=this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.searchVariableByCode=this.$refs.componenteCabecera.searchVariableByCode
+      this.searchVariableByName=this.$refs.componenteCabecera.searchVariableByName
+      this.proyectosPadreSelectedIds=this.$refs.componenteCabecera.proyectosPadreSelectedFilter
+      this.filterStartDateDesde=this.$refs.componenteCabecera.filterStartDateDesde
+      this.filterStartDateHasta=this.$refs.componenteCabecera.filterStartDateHasta
+      this.filterEndDateDesde=this.$refs.componenteCabecera.filterEndDateDesde
+      this.filterEndDateHasta=this.$refs.componenteCabecera.filterEndDateHasta
+      this.filterWarrantyDateDesde=this.$refs.componenteCabecera.filterWarrantyDateDesde
+      this.filterWarrantyDateHasta=this.$refs.componenteCabecera.filterWarrantyDateHasta
+      this.estadosSelected=this.$refs.componenteCabecera.estadosSelected
+      this.clientesSelectedFilter=this.$refs.componenteCabecera.clientesSelectedFilter
+      this.rtsSelectedIds=this.$refs.componenteCabecera.rtsSelectedIds
+      this.rcsSelectedIds=this.$refs.componenteCabecera.rcsSelectedIds
+      this.filterEquipoTrabajo=this.$refs.componenteCabecera.filterEquipoTrabajo
+      this.filterOferta=this.$refs.componenteCabecera.filterOferta
+      this.filterPedido=this.$refs.componenteCabecera.filterPedido
+    },
+    clickSearchButton(){
+      this.getDataChild()
+      this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                      this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
       this.getClientes()
     },
     sorting() {
@@ -232,7 +279,11 @@ export default {
       }
     }
   },
-
+  computed: {
+        pageTitle () {
+      return this.$route.meta.title
+    }
+  },
   mounted() {
     this.getEstadosProyecto()
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
@@ -252,8 +303,5 @@ export default {
 </script>
 
 <style>
-
-
-
 
 </style>

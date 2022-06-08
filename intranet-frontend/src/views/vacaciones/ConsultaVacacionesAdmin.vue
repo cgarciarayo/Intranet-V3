@@ -1,259 +1,35 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-10">
-      <v-row class="px-5">
-          <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="px-5">
-        <v-form ref="form" lazy-validation>
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-menu
-                  class="px-4 ma-4"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :nude-right="40"
-                  transition="scale-transition"
-                  offset-y min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="setSeparatorToDatePickerMonths(fechaInicio)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')" :placeholder="$t('lRequiredPlaceholder')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                   @input="modalInit = false"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha fin -->
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-menu
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :nude-right="40"
-                  transition="scale-transition"
-                  offset-y min-width="auto"
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      class="text-field-class"
-                      outlined
-                      :value="setSeparatorToDatePickerMonths(fechaFin)"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')" :placeholder="$t('lRequiredPlaceholder')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    @input="modalFin = false"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="375"
-                    type="month"
-                    locale="es-ES"
-                >
-                </v-date-picker>
-              </v-menu>
-            </v-col>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
+    <componente-cabecera
+                  ref="componenteCabecera"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialMonth="true"
+                  :flagFinalMonth="true"
+                  :flagSelectorEmployee="true"
+                  :flagEstadosVacaciones="true"
+                  :flagManagers="true"
+                  :estados = "estadosVacaciones"
+                  :itemsEstadoVacaciones="estadosArray"
+                  :searchFunction="searchVacations"
+                  :exportFunction="confirmExport"
+                  />
 
-            <!-- Campo de texto para buscar empleados -->
-            <v-col cols="12" sm="6" md="6" lg="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="selectedIds.join(', ')"
-                  :label="$t('lEmployees')"
-                  :disabled="empDisabled"
-                  type="text"
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
-            </v-col>
-            <!-- Campo de texto para buscar manager -->
-            <v-col cols="12" sm="6" md="6" lg="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="managerSelectedIds"
-                  type="text"
-                  append-icon="mdi-magnify"
-                  :label="$t('lManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogManager()"
-              >
-              </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
-                  :empleadoSelected.sync="managerSelected"
-                  :empleadosList.sync="managerList"
-                  :page-title="this.$t('tSelectManagers')"
-                  :singleSelection="false"
-                  :disabled="!selectedIds"
-                  @cancel="dialogManagerSelector = false;"
-                  @save="saveManagerSelector"
-              >
-              </empleado-selector>
-            </v-col>
-            <v-col cols="12" sm="6" md="6" lg="2">
-              <v-autocomplete
-                  outlined
-                  class="text-field-class"
-                  v-model="selectEstado"
-                  :items="estadosArray"
-                  item-text="estado"
-                  :label="$t('lState')"
-              >
-              </v-autocomplete>
-            </v-col>
-          </v-row>
-        </v-form>
-      </v-row>
-      <v-card-actions>
-        <!-- Botones de buscar y exportar-->
-        <v-btn
-            class="mr-3"
-            left
-            @click="searchVacations"
-            color="primary"
-            :disabled="!fechaFin || !fechaInicio"
-        >{{$t('bSearch')}}</v-btn>
-
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn
-                left
-                :loading="dialogLoadSpinner"
-                @click="confirmExport"
-                v-bind="attrs"
-                v-on="on"
-                color="primary"
-                :disabled="!fechaFin || !fechaInicio"
-            >{{$t('bExport')}}</v-btn>
-          </template>
-          <span>{{$t('ttExcelExport')}}</span>
-        </v-tooltip>
-      </v-card-actions>
-    </v-card>
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5">
-      <v-card-subtitle >
-        <!-- Leyendas de tipos de estado de solicitudes -->
-        <v-row>
-          <v-col class="text-center">
-            {{  $t('lPending') }}
-            <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{  $t('lCancelled') }}
-            <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lValidated') }}
-            <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lRejected') }}
-            <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lEnjoyed') }}
-            <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
-          <v-col class="text-center">
-            {{ $t('lEnjoyedPending') }}
-            <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
-        </v-row>
-      </v-card-subtitle>
-      <v-row>
-        <v-text-field
-            class="text-field-class mx-3"
-            outlined
-            v-model="search"
-            v-if="employeesSelected"
-
-            append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
-            single-line
-            hide-details>
-        </v-text-field>
-      </v-row>
-      <v-row>
-        <v-data-table
-            v-if="employeesSelected"
-            :headers=headersFinal
-            :items=listaFinal
-            :search="search"
-            sort-by=key
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idCiaEmpleado">
-              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                <div v-if="header.value==='idCiaEmpleado'">
-                  {{ item.idCiaEmpleado }}
-                </div>
-                <div v-else-if="header.value==='nombreCompleto'">
-                  {{ item.nombreCompleto }}
-                </div>
-                <div v-else-if="header.value==='total'">
-                  {{ item.total }}
-                </div>
-                <div v-else-if="header.value==='manager'">
-                  {{ item.manager }}
-                </div>
-                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] ? item[header.value].value : 0 }}
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-        <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-        </template>
-      </v-row>
-    </v-card>
+    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
   </div>
 </template>
 
-
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTabla from "@/components/ComponenteTabla";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -267,7 +43,9 @@ export default {
   mixins:[dateFormatting],
 
   components: {
-    empleadoSelector,
+    ComponenteCabecera,
+    ComponenteTabla,
+    LoadSpinner
   },
   data() {
     return {
@@ -275,22 +53,11 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
-      // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
-
       // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
-      selectedIds: [],
-      empDisabled: false,
+      selectedIdsEmployees: [],
 
       // Variables para el selector de Manager
-      dialogManagerSelector: false,
-      managerSelected: [],
       managerSelectedIds: [],
-      managerList: [],
-      manDisabled: false,
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
@@ -387,9 +154,6 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
 
-      // Modal para la carga de datos
-      loading: false,
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -397,83 +161,43 @@ export default {
     }
   },
   methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-      this.manDisabled = empleados.length !== 0;
-    },
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param managers los empleados seleccionados
-     */
-    saveManagerSelector(managers){
-      this.managerSelectedIds = []
-      this.managerSelected = managers
-      for(let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
-      }
-      this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
-    },
-
-    getResponsablesTecnicos() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    openDialogManager(){
-      this.dialogManagerSelector=true
-    },
-
+    
     searchVacations(){
-      if(this.$refs.form.validate()) {
-        this.loading = true
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
+      this.loading = true
+        if(typeof this.$refs.componenteCabecera.selectEstadoVacaciones === "undefined") this.$refs.componenteCabecera.selectEstadoVacaciones = ""
+
+        vacacionesService.getVacationRequestQueryAdmin(this.selectedIdsEmployees.toString(), this.managerSelectedIds.toString(),
+          this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
               if(this.empleadosVacaciones.length === 0){
+                this.dialogLoadSpinner = false
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
               } else {
                 this.employeesSelected = true
+                this.dialogLoadSpinner = false
               }
-              this.loading = false
+              this.dialogLoadSpinner = false
             })
-      }
     },
 
     confirmExport(){
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }
@@ -482,26 +206,27 @@ export default {
         this.exportConsulta()
       }
     },
+
     exportConsulta(){
-      if(this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true
-        this.message = this.$t('lProcessingExcel')
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
-            .then((response) => {
-              this.dialogLoadSpinner = false
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.dialogLoadSpinner = false
-        })
-      }
+      
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+
+      if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+      vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+          .then((response) => {
+            this.dialogLoadSpinner = false
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+          }).catch((error) => {
+        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.dialogLoadSpinner = false
+      })
     },
   },
   computed: {
@@ -522,7 +247,7 @@ export default {
         value: 'nombreCompleto',
         width: '220',
         align: 'left',
-        sortable: false,
+        sortable: true,
       }
       header.push(q)
       let r = {
@@ -530,7 +255,7 @@ export default {
         value: 'manager',
         width: '220',
         align: 'left',
-        sortable: false,
+        sortable: true,
       }
       header.push(r)
       let s = {
@@ -538,7 +263,7 @@ export default {
         value: 'total',
         width: '60',
         align: 'left',
-        sortable: false,
+        sortable: true,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -558,7 +283,7 @@ export default {
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           align: "center",
-          sortable: false,
+          sortable: true,
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);
@@ -588,7 +313,6 @@ export default {
           }
           let contadorTotal = 0;
           emp.value.forEach(function (validacionVacacionesDTO) {
-
             validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)
@@ -615,9 +339,6 @@ export default {
       return lista;
     }
   },
-  mounted() {
-    this.getResponsablesTecnicos()
-  }
 }
 </script>
 

@@ -6,9 +6,7 @@ export const gestionarAvisos = (icono,titulo,texto) => {
     icon: icono,
     title: titulo,
     text: texto,
-    customClass: {
-      confirmButton: "swal-button-ok",
-    },
+    showConfirmButton:false
   })
 };
 
@@ -32,14 +30,10 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
     text: text,
     icon: icon,
     showCancelButton: true,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
-    customClass: {
-      confirmButton: "swal-button-accept",
-      cancelButton: "swal-button-cancel",
-    },
+    cancelButtonText: cancelButtonText,
     buttonsStyling: true,
-    reverseButtons: true,
+    reverseButtons: false,
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,

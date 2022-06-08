@@ -3,13 +3,15 @@
   <div>
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
+                          :filter-search-function="filterSearchFunction"
                           :add-function="addItem"
                           :flag-search="true">
     </componente-cabecera>
     <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
                         :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
                         :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
+    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem" 
+                      :viewAlarm="true"
                       :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
@@ -71,8 +73,8 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre", align: "start"},
-        {text: this.$t("lDescription"), value: "descripcion" , width: "15%"},
+        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
+        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
         {text: this.$t("lAlarmType"), value: "tipoAlarma"},
         {text: this.$t("lPeriodicity"), value: "periodicidad", width: "12%", align: "center"},
         {text: this.$t("lNotificationType"), value: "tipoNotificacion", width: "12%"},
@@ -83,6 +85,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.openCloseDialog()
     },
@@ -124,8 +129,8 @@ export default {
         "question",
         this.$t("tDeactivateItem"),
         this.$t("lDeactivateItem"),
-        this.$t("bCancel").toUpperCase(),
-        this.$t("bDeactivate").toUpperCase()
+        this.$t("bCancel"),
+        this.$t("bDeactivate")
       ).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm();

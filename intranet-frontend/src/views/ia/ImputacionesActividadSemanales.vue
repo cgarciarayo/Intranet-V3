@@ -2,7 +2,7 @@
   <div>
     <v-card elevation="2" color="background3" class="rounded-xl card-consultas pa-5 mb-10">
       <v-row class=" pl-7">
-            <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
 
       <v-card-title class="pb-0" >
@@ -18,9 +18,9 @@
             <v-col cols="auto"><h3>{{ $t('lPeriod')}}: </h3></v-col>
             <v-col cols="auto" class="pl-0">
               <label class="pt-2">{{ (this.fechasAnterior[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
-            (this.fechasAnterior[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}
+              this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
+              (this.fechasAnterior[6]).split('-')[2] + " " +
+              this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}
               </label>
             </v-col>
             <v-spacer></v-spacer>
@@ -54,21 +54,21 @@
         </div>
         <template>
           <v-data-table
-            class="form"
-            :headers="headers"
-            :items="rowsRechazada"
-            hide-default-footer
+              class="form"
+              :headers="headers"
+              :items="rowsRechazada"
+              hide-default-footer
           >
             <template v-slot:[`item.idProyecto`]="{ item }">
               <v-text-field
-                v-model="item.idProyecto"
-                @focus="setIdProyectoInput(item.idProyecto)"
-                @blur="setProjectTextFieldRechazada(item)"
-                class="input-number"
-                hide-details
-                dense
-                value="0"
-                align="center"
+                  v-model="item.idProyecto"
+                  @focus="setIdProyectoInput(item.idProyecto)"
+                  @blur="setProjectTextFieldRechazada(item)"
+                  class="input-number"
+                  hide-details
+                  dense
+                  value="0"
+                  align="center"
               >
                 <template v-slot:append-outer>
                   <v-icon color="primary" @click="openProyectoSelectorRechazada(item)">
@@ -211,23 +211,23 @@
 
         <v-row class="ml-0 mt-10 d-flex flex-row justify-space-between">
           <v-col>
-          <v-row class="d-flex justify-start">
-            <h3>{{ $t('lPeriod') }}: </h3>
+            <v-row class="d-flex justify-start">
+              <h3>{{ $t('lPeriod') }}: </h3>
 
 
-            <label class="ml-2 pt-1">{{ (this.fechasActual[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
-            (this.fechasActual[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}
-            </label>
+              <label class="ml-2 pt-1">{{ (this.fechasActual[0]).split('-')[2] + " " +
+              this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
+              (this.fechasActual[6]).split('-')[2] + " " +
+              this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}
+              </label>
 
 
 
 
-            <h3 class="ml-2">{{ $t('lEstadoIAs') }}: </h3>
-            <label width="87" class="ml-2 pt-1">{{ estadoIA }}</label>
+              <h3 class="ml-2">{{ $t('lEstadoIAs') }}: </h3>
+              <label width="87" class="ml-2 pt-1">{{ estadoIA }}</label>
 
-          </v-row>
+            </v-row>
           </v-col>
 
 
@@ -278,129 +278,129 @@
 
           <template v-slot:[`item.actividad`]="{ item }">
             <v-select
-                      outlined
-                      dense hide-details
-                      v-model="item.actividad"
-                      :items="item.activities"
-                      :item-disabled="activitiesDisabled"
-                      item-text="nombre"
-                      return-object
-                      :label="$t('lSelect')"
-                      autowidth
-                      :error="item.actividadNull"
-                      @change="item.actividadNull = false"
+                outlined
+                dense hide-details
+                v-model="item.actividad"
+                :items="item.activities"
+                :item-disabled="activitiesDisabled"
+                item-text="nombre"
+                return-object
+                :label="$t('lSelect')"
+                autowidth
+                :error="item.actividadNull"
+                @change="item.actividadNull = false"
             ></v-select>
           </template>
 
           <template v-slot:[`item.L`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.L)"
-              @blur="valueOr0(item)"
-              v-model="item.L"
-              :class="item.lClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.L)"
+                @blur="valueOr0(item)"
+                v-model="item.L"
+                :class="item.lClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.M`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.M)"
-              @blur="valueOr0(item)"
-              v-model="item.M"
-              :class="item.mClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.M)"
+                @blur="valueOr0(item)"
+                v-model="item.M"
+                :class="item.mClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.X`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.X)"
-              @blur="valueOr0(item)"
-              v-model="item.X"
-              :class="item.xClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.X)"
+                @blur="valueOr0(item)"
+                v-model="item.X"
+                :class="item.xClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.J`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.J)"
-              @blur="valueOr0(item)"
-              v-model="item.J"
-              :class="item.jClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.J)"
+                @blur="valueOr0(item)"
+                v-model="item.J"
+                :class="item.jClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.V`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.V)"
-              @blur="valueOr0(item)"
-              v-model="item.V"
-              :class="item.vClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.V)"
+                @blur="valueOr0(item)"
+                v-model="item.V"
+                :class="item.vClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.S`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.S)"
-              @blur="valueOr0(item)"
-              v-model="item.S"
-              :class="item.sClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.S)"
+                @blur="valueOr0(item)"
+                v-model="item.S"
+                :class="item.sClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
           <template v-slot:[`item.D`]="{ item }">
             <v-text-field
-              @input="sumaFila(item)"
-              @focus="$event.target.select()"
-              @keypress="onlyForCurrency($event, item.D)"
-              @blur="valueOr0(item)"
-              v-model="item.D"
-              :class="item.dClass"
-              min="0"
-              hide-details
-              dense
-              value="0"
-              align="center"
+                @input="sumaFila(item)"
+                @focus="$event.target.select()"
+                @keypress="onlyForCurrency($event, item.D)"
+                @blur="valueOr0(item)"
+                v-model="item.D"
+                :class="item.dClass"
+                min="0"
+                hide-details
+                dense
+                value="0"
+                align="center"
             >
             </v-text-field>
           </template>
@@ -493,11 +493,11 @@
       <v-card-title>
         <v-spacer></v-spacer>
         <v-btn
-          right
-          color="primary"
-          class="ml-4"
-          v-if="pastWeekButton"
-          @click="pastWeekIA(false)">{{this.$t('bPreviousWeek')}}
+            right
+            color="primary"
+            class="ml-4"
+            v-if="pastWeekButton"
+            @click="pastWeekIA(false)">{{this.$t('bPreviousWeek')}}
         </v-btn>
         <v-btn
             right
@@ -673,13 +673,13 @@ export default {
       this.imputacionActividad.idCiaEmpleado = this.user.idCiaEmpleado;
       this.imputacionActividad.idEstado = 2;
       if (
-        this.sumaColumnaL(this.filas) === 0 ||
-        this.sumaColumnaM(this.filas) === 0 ||
-        this.sumaColumnaX(this.filas) === 0 ||
-        this.sumaColumnaJ(this.filas) === 0 ||
-        this.sumaColumnaV(this.filas) === 0 ||
-        this.sumaColumnaS(this.filas) === 0 ||
-        this.sumaColumnaD(this.filas) === 0
+          this.sumaColumnaL(this.filas) === 0 ||
+          this.sumaColumnaM(this.filas) === 0 ||
+          this.sumaColumnaX(this.filas) === 0 ||
+          this.sumaColumnaJ(this.filas) === 0 ||
+          this.sumaColumnaV(this.filas) === 0 ||
+          this.sumaColumnaS(this.filas) === 0 ||
+          this.sumaColumnaD(this.filas) === 0
       ) {
         this.imputacionActividad.idEstado = 1;
       }
@@ -780,49 +780,49 @@ export default {
         this.currentWeek = false
       }
       imputacionesActividadService
-        .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
-        .then((resultIA) => {
-          if (resultIA.data.length === 0) {
+          .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
+          .then((resultIA) => {
+            if (resultIA.data.length === 0) {
+              this.rows.push(
+                  this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+              );
+              this.rowsBeginning.push({ ...this.proyecto0 });
+            } else {
+              resultIA.data.imputacionesProyectos.forEach((ia) => {
+                let proyecto = { ...ia.proyecto };
+                proyecto.actividad = ia.actividad;
+                if (proyecto.idProyecto === 0) {
+                  proyecto.activities = this.proyecto0.activities;
+                } else {
+                  proyecto.activities = [this.proyecto0.activities[2]];
+                }
+                proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                proyecto = this.addDefaultDayTime(proyecto, true, true);
+                proyecto.L = ia.horas[6].toString().replace(".", ",");
+                proyecto.M = ia.horas[5].toString().replace(".", ",");
+                proyecto.X = ia.horas[4].toString().replace(".", ",");
+                proyecto.J = ia.horas[3].toString().replace(".", ",");
+                proyecto.V = ia.horas[2].toString().replace(".", ",");
+                proyecto.S = ia.horas[1].toString().replace(".", ",");
+                proyecto.D = ia.horas[0].toString().replace(".", ",");
+                proyecto.sumaFila = this.sumaFila(proyecto);
+                proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                this.rows.push({ ...proyecto });
+              });
+            }
+            if (this.rows.length >= 2) {
+              this.deleteEnabled = true;
+            } else {
+              this.deleteEnabled = false;
+            }
+          })
+          .catch((error) => {
+            console.log(error);
             this.rows.push(
-              this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+                this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
             );
             this.rowsBeginning.push({ ...this.proyecto0 });
-          } else {
-            resultIA.data.imputacionesProyectos.forEach((ia) => {
-              let proyecto = { ...ia.proyecto };
-              proyecto.actividad = ia.actividad;
-              if (proyecto.idProyecto === 0) {
-                proyecto.activities = this.proyecto0.activities;
-              } else {
-                proyecto.activities = [this.proyecto0.activities[2]];
-              }
-              proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-              proyecto = this.addDefaultDayTime(proyecto, true, true);
-              proyecto.L = ia.horas[6].toString().replace(".", ",");
-              proyecto.M = ia.horas[5].toString().replace(".", ",");
-              proyecto.X = ia.horas[4].toString().replace(".", ",");
-              proyecto.J = ia.horas[3].toString().replace(".", ",");
-              proyecto.V = ia.horas[2].toString().replace(".", ",");
-              proyecto.S = ia.horas[1].toString().replace(".", ",");
-              proyecto.D = ia.horas[0].toString().replace(".", ",");
-              proyecto.sumaFila = this.sumaFila(proyecto);
-              proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-              this.rows.push({ ...proyecto });
-            });
-          }
-          if (this.rows.length >= 2) {
-            this.deleteEnabled = true;
-          } else {
-            this.deleteEnabled = false;
-          }
-        })
-        .catch((error) => {
-          console.log(error);
-          this.rows.push(
-            this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
-          );
-          this.rowsBeginning.push({ ...this.proyecto0 });
-        });
+          });
     },
     setIdProyectoInput(id) {
       this.idProyectoInput = id
@@ -838,32 +838,32 @@ export default {
         return
       }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
-        (result) => {
-          if (result.data) {
-            result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-            result.data.proyecto.actividad = this.proyecto0.activities[2];
-            result.data.proyecto.activities = [this.proyecto0.activities[2]];
-            if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-              result.data.proyecto.idEstado = 3;
+          (result) => {
+            if (result.data) {
+              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+              result.data.proyecto.actividad = this.proyecto0.activities[2];
+              result.data.proyecto.activities = [this.proyecto0.activities[2]];
+              if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                result.data.proyecto.idEstado = 3;
+              } else {
+                result.data.proyecto.idEstado = 2;
+              }
+              this.rows.splice(
+                  this.rows.indexOf(item),
+                  1,
+                  this.addDefaultDayTime(result.data.proyecto, true, true)
+              );
+              this.dialogProyectoSelector = false;
             } else {
-              result.data.proyecto.idEstado = 2;
+              result.data.proyecto.idEstado = 2
+              item.idProyecto = this.idProyectoInput
             }
-            this.rows.splice(
-              this.rows.indexOf(item),
-              1,
-              this.addDefaultDayTime(result.data.proyecto, true, true)
-            );
-            this.dialogProyectoSelector = false;
-          } else {
-            result.data.proyecto.idEstado = 2
+            this.dialogProyectoSelector = false
+          }, (reason) => {
+            console.log(reason)
+            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
             item.idProyecto = this.idProyectoInput
-          }
-          this.dialogProyectoSelector = false
-      }, (reason) => {
-        console.log(reason)
-        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
-        item.idProyecto = this.idProyectoInput
-      })
+          })
     },
     setProjectTextFieldRechazada(item) {
       if (item.idProyecto.toString() === "0") {
@@ -875,32 +875,32 @@ export default {
         return
       }
       proyectoService.retrieveProjectInfo(item.idProyecto).then(
-        (result) => {
-          if (result.data) {
-            result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-            result.data.proyecto.actividad = this.proyecto0.activities[2];
-            result.data.proyecto.activities = [this.proyecto0.activities[2]];
-            if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-              result.data.proyecto.idEstado = 3;
+          (result) => {
+            if (result.data) {
+              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+              result.data.proyecto.actividad = this.proyecto0.activities[2];
+              result.data.proyecto.activities = [this.proyecto0.activities[2]];
+              if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                result.data.proyecto.idEstado = 3;
+              } else {
+                result.data.proyecto.idEstado = 2;
+              }
+              this.rowsRechazada.splice(
+                  this.rowsRechazada.indexOf(item),
+                  1,
+                  this.addDefaultDayTime(result.data.proyecto, true, true)
+              );
+              this.dialogProyectoSelector = false;
             } else {
-              result.data.proyecto.idEstado = 2;
+              result.data.proyecto.idEstado = 2
+              item.idProyecto = this.idProyectoInput
             }
-            this.rowsRechazada.splice(
-              this.rowsRechazada.indexOf(item),
-              1,
-              this.addDefaultDayTime(result.data.proyecto, true, true)
-            );
-            this.dialogProyectoSelector = false;
-          } else {
-            result.data.proyecto.idEstado = 2
+            this.dialogProyectoSelector = false
+          }, (reason) => {
+            console.log(reason)
+            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
             item.idProyecto = this.idProyectoInput
-          }
-          this.dialogProyectoSelector = false
-      }, (reason) => {
-        console.log(reason)
-        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
-        item.idProyecto = this.idProyectoInput
-      })
+          })
     },
     errorProyectoNotFound(item) {
       gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('El proyecto con el código ' + item.idProyecto + ' no existe o no se encuentra activo'))
@@ -1260,158 +1260,158 @@ export default {
       this.proyecto0.idEstado = 2;
       this.proyecto0.actividad = null;
       tipoActividadService
-        .retrieveActivities(true)
-        .then((resultActivities) => {
-          this.proyecto0.activities = resultActivities.data;
-          calendarioService
-            .getCalendarByOfficeAndYear(
-              this.user.oficina.idOficina,
-              fecha.getFullYear()
-            )
-            .then((resultCalendario) => {
-              this.calendario = resultCalendario;
-              this.proyecto0 = this.addDefaultDayTime(
-                this.proyecto0,
-                true,
-                true
-              );
-              imputacionesActividadService
-                .getIAPorSemana(
-                  this.fechas[0],
-                  this.fechas[6],
-                  this.user.idCiaEmpleado
+          .retrieveActivities(true)
+          .then((resultActivities) => {
+            this.proyecto0.activities = resultActivities.data;
+            calendarioService
+                .getCalendarByOfficeAndYear(
+                    this.user.oficina.idOficina,
+                    fecha.getFullYear()
                 )
-                .then((resultIA) => {
-                  if (resultIA.data.length === 0) {
-                    this.rows.push(
-                      this.addDefaultDayTime(
-                        { ...this.proyecto0 },
-                        true,
-                        true
-                      )
-                    );
-                    this.rowsBeginning.push({ ...this.proyecto0 });
-                  } else {
-                    this.estadoIA = resultIA.data.estadoImputacion.nombre;
-                    resultIA.data.imputacionesProyectos.forEach((ia) => {
-                      let proyecto = { ...ia.proyecto };
-                      proyecto.actividad = ia.actividad;
-                      if (proyecto.idProyecto === 0) {
-                        proyecto.activities = resultActivities.data;
-                      } else {
-                        proyecto.activities = [resultActivities.data[2]];
-                      }
-                      proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-                      proyecto = this.addDefaultDayTime(proyecto, true, true);
-                      proyecto.L = ia.horas[6].toString().replace(".", ",");
-                      proyecto.M = ia.horas[5].toString().replace(".", ",");
-                      proyecto.X = ia.horas[4].toString().replace(".", ",");
-                      proyecto.J = ia.horas[3].toString().replace(".", ",");
-                      proyecto.V = ia.horas[2].toString().replace(".", ",");
-                      proyecto.S = ia.horas[1].toString().replace(".", ",");
-                      proyecto.D = ia.horas[0].toString().replace(".", ",");
-                      proyecto.sumaFila = this.sumaFila(proyecto);
-                      proyecto.idEstado =
-                        ia.estadoImputacion.idEstadoImputacion;
-                      this.rows.push({ ...proyecto });
-                      this.rowsBeginning.push({ ...proyecto });
-                      if (this.rows.length >= 2) {
-                        this.deleteEnabled = true;
-                      }
-                      this.$forceUpdate();
-                    });
-                  }
+                .then((resultCalendario) => {
+                  this.calendario = resultCalendario;
+                  this.proyecto0 = this.addDefaultDayTime(
+                      this.proyecto0,
+                      true,
+                      true
+                  );
                   imputacionesActividadService
-                    .getIARechazada(
-                      this.fechasAnterior[0],
-                      this.fechasAnterior[6],
-                      this.user.idCiaEmpleado
-                    )
-                    .then((resultRechazada) => {
-                      if (resultRechazada.data.length === 0) {
-                        this.rowsRechazada.push(
-                          this.addDefaultDayTime(
-                            { ...this.proyecto0 },
-                            true,
-                            true
-                          )
-                        );
-                        this.rowsRechazadaBeginning.push({
-                          ...this.proyecto0,
-                        });
-                      } else {
-                        this.estadoIA =
-                          resultRechazada.data.estadoImputacion.nombre;
-                        resultRechazada.data.imputacionesProyectos.forEach(
-                          (ia) => {
+                      .getIAPorSemana(
+                          this.fechas[0],
+                          this.fechas[6],
+                          this.user.idCiaEmpleado
+                      )
+                      .then((resultIA) => {
+                        if (resultIA.data.length === 0) {
+                          this.rows.push(
+                              this.addDefaultDayTime(
+                                  { ...this.proyecto0 },
+                                  true,
+                                  true
+                              )
+                          );
+                          this.rowsBeginning.push({ ...this.proyecto0 });
+                        } else {
+                          this.estadoIA = resultIA.data.estadoImputacion.nombre;
+                          resultIA.data.imputacionesProyectos.forEach((ia) => {
                             let proyecto = { ...ia.proyecto };
                             proyecto.actividad = ia.actividad;
                             if (proyecto.idProyecto === 0) {
                               proyecto.activities = resultActivities.data;
                             } else {
-                              proyecto.activities = [
-                                resultActivities.data[2],
-                              ];
+                              proyecto.activities = [resultActivities.data[2]];
                             }
-                            proyecto.idImputacionProyecto =
-                              ia.idImputacionProyecto;
+                            proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                            proyecto = this.addDefaultDayTime(proyecto, true, true);
+                            proyecto.L = ia.horas[6].toString().replace(".", ",");
+                            proyecto.M = ia.horas[5].toString().replace(".", ",");
+                            proyecto.X = ia.horas[4].toString().replace(".", ",");
+                            proyecto.J = ia.horas[3].toString().replace(".", ",");
+                            proyecto.V = ia.horas[2].toString().replace(".", ",");
+                            proyecto.S = ia.horas[1].toString().replace(".", ",");
+                            proyecto.D = ia.horas[0].toString().replace(".", ",");
+                            proyecto.sumaFila = this.sumaFila(proyecto);
                             proyecto.idEstado =
                                 ia.estadoImputacion.idEstadoImputacion;
-                            proyecto = this.addTextColor(
-                              this.addDefaultDayTime(
-                                proyecto,
-                                true,
-                                true
-                              )
-                            );
-                            proyecto.L = ia.horas[6]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.M = ia.horas[5]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.X = ia.horas[4]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.J = ia.horas[3]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.V = ia.horas[2]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.S = ia.horas[1]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.D = ia.horas[0]
-                              .toString()
-                              .replace(".", ",");
-                            proyecto.sumaFila = this.sumaFila(proyecto);
-                            this.rowsRechazada.push({ ...proyecto });
-                            this.rowsRechazadaBeginning.push({ ...proyecto });
-                            if (this.rowsRechazada.length >= 2) {
-                              this.deleteEnabledRechazada = true;
+                            this.rows.push({ ...proyecto });
+                            this.rowsBeginning.push({ ...proyecto });
+                            if (this.rows.length >= 2) {
+                              this.deleteEnabled = true;
                             }
-                            this.iaRechazada = true;
                             this.$forceUpdate();
-                          }
+                          });
+                        }
+                        imputacionesActividadService
+                            .getIARechazada(
+                                this.fechasAnterior[0],
+                                this.fechasAnterior[6],
+                                this.user.idCiaEmpleado
+                            )
+                            .then((resultRechazada) => {
+                              if (resultRechazada.data.length === 0) {
+                                this.rowsRechazada.push(
+                                    this.addDefaultDayTime(
+                                        { ...this.proyecto0 },
+                                        true,
+                                        true
+                                    )
+                                );
+                                this.rowsRechazadaBeginning.push({
+                                  ...this.proyecto0,
+                                });
+                              } else {
+                                this.estadoIA =
+                                    resultRechazada.data.estadoImputacion.nombre;
+                                resultRechazada.data.imputacionesProyectos.forEach(
+                                    (ia) => {
+                                      let proyecto = { ...ia.proyecto };
+                                      proyecto.actividad = ia.actividad;
+                                      if (proyecto.idProyecto === 0) {
+                                        proyecto.activities = resultActivities.data;
+                                      } else {
+                                        proyecto.activities = [
+                                          resultActivities.data[2],
+                                        ];
+                                      }
+                                      proyecto.idImputacionProyecto =
+                                          ia.idImputacionProyecto;
+                                      proyecto.idEstado =
+                                          ia.estadoImputacion.idEstadoImputacion;
+                                      proyecto = this.addTextColor(
+                                          this.addDefaultDayTime(
+                                              proyecto,
+                                              true,
+                                              true
+                                          )
+                                      );
+                                      proyecto.L = ia.horas[6]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.M = ia.horas[5]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.X = ia.horas[4]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.J = ia.horas[3]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.V = ia.horas[2]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.S = ia.horas[1]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.D = ia.horas[0]
+                                          .toString()
+                                          .replace(".", ",");
+                                      proyecto.sumaFila = this.sumaFila(proyecto);
+                                      this.rowsRechazada.push({ ...proyecto });
+                                      this.rowsRechazadaBeginning.push({ ...proyecto });
+                                      if (this.rowsRechazada.length >= 2) {
+                                        this.deleteEnabledRechazada = true;
+                                      }
+                                      this.iaRechazada = true;
+                                      this.$forceUpdate();
+                                    }
+                                );
+                              }
+                            });
+                      })
+                      .catch((error) => {
+                        console.log(error);
+                        this.rows.push(
+                            this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
                         );
-                      }
-                    });
-                })
-                .catch((error) => {
-                  console.log(error);
-                  this.rows.push(
-                    this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
-                  );
-                  this.rowsBeginning.push({ ...this.proyecto0 });
-                  this.rowsRechazada.push(
-                    this.addDefaultDayTime({ ...this.proyecto0 }, true, false)
-                  );
-                  this.rowsRechazadaBeginning.push({ ...this.proyecto0 });
+                        this.rowsBeginning.push({ ...this.proyecto0 });
+                        this.rowsRechazada.push(
+                            this.addDefaultDayTime({ ...this.proyecto0 }, true, false)
+                        );
+                        this.rowsRechazadaBeginning.push({ ...this.proyecto0 });
+                      });
                 });
-            });
-        });
-      });
+          });
+    });
   },
 }
 </script>

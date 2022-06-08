@@ -5,100 +5,21 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <v-card elevation="0" color="background3" class="rounded-xl mb-10">
-      <v-row class=" px-10">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-      <v-row class="mb-5 px-10" justify="center">
-        <v-text-field v-model="search" outlined
-                      class="text-field-class mr-6" append-icon="mdi-magnify"
-                      :label="$t('lFilterCiaCode')">
-        </v-text-field>
-      </v-row>
-    </v-card>
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search"
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true">
+    </componente-cabecera>
 
-    <v-card v-if="validacionManager.length !== 0" elevation="0" color="background3" class="rounded-xl pa-5">
-      <v-list v-for="(item,index) in validacionManager" :key="index" color="background3">
-        <v-list-item v-if="searchFunction(item)">
+    <v-card v-if="validacionManager.length !== 0" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 px-5">
+      <v-list v-for="(item,index) in validacionManager" :key="index" color="background3" class="mb-5">
+        <v-list-item v-if="searchFunction(item)" class="pa-0">
           <v-list-item-content>
-            <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
-            item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
-              </v-list-item-title>
-            <v-data-table
-                :headers="headers"
-                :items="item.validacionesVacacionesDTOList"
-                sort-by="fechaAlta"
-                :footer-props="footerProps"
-                show-expand
-                item-key="solicitudesVacaciones.idSolicitudVacaciones"
-                @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
-            >
-              <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                  {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
-              </template>
-
-              <template v-slot:[`item.actions`]="{item}">
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        right
-                        hide-details
-                        color="primary"
-                        @click="confirmarAceptacion(item)"
-                        style="margin-right: 6px"
-                    ><v-icon
-                        color="white"
-                        class="mr-2"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                      mdi-check
-                    </v-icon>{{ $t('tValidate') }}
-                    </v-btn>
-                  </template>
-                  <span>{{ $t('tValidate') }}</span>
-                </v-tooltip>
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        right
-                        hide-details
-                        color="error"
-                        @click="confirmarRechazo(item)"
-                    ><v-icon
-                        color="white"
-                        class="mr-2"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                      mdi-block-helper
-                    </v-icon>{{ $t('tReject') }}
-                    </v-btn>
-                  </template>
-                  <span>{{ $t('tReject') }}</span>
-                </v-tooltip>
-              </template>
-
-              <template v-slot:expanded-item="{ item }">
-                <td :colspan="headers.length">
-                  <div class="row">
-                    <div class="col m1">
-                      <h3>{{ $t('lVacationPeriods') }}</h3>
-                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                        {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
-                      </div>
-                    </div>
-                    <div class="col m1">
-                      <h3>{{ $t('lVacationTotalDays') }}</h3>
-                      <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
-                    </div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                  </div>
-                </td>
-              </template>
-            </v-data-table>
+            <h3 class="pl-1">{{getFullName(item.empleado)}}</h3>
+            <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-accept="confirmarAceptacion"
+                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+                                         key-table="solicitudesVacaciones.idSolicitudVacaciones">
+            </componente-tabla-expandible>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -116,11 +37,15 @@ import {
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionConTextArea,
 } from "@/mixins/gestionAvisos";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 
 
 export default {
   components: {
     LoadSpinner,
+    ComponenteCabecera,
+    componenteTablaExpandible,
   },
   data () {
     return {
@@ -145,6 +70,12 @@ export default {
     }
   },
   methods: {
+    getFullName(empleado){
+      return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getValidations () {
       this.validacionManager = []
       vacacionesService.getValidateByManager()
@@ -162,7 +93,7 @@ export default {
 
     confirmarAceptacion(item){
       mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel').toUpperCase(), this.$t('bAccept').toUpperCase()).then((result) => {
+          this.$t('bCancel'), this.$t('bAccept')).then((result) => {
         if (result.isConfirmed) {
           this.validateSolicitud(item)
         }
@@ -172,7 +103,7 @@ export default {
     confirmarRechazo(item){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
           this.rejectSolicitud(item,result.value)
         }

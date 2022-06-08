@@ -308,7 +308,7 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-3" v-model="newTarEmp.accesoCPD"
@@ -319,7 +319,7 @@
                   </template>
                   <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
                 </v-tooltip>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="newTarEmp.accesoAlmacen"
@@ -451,7 +451,7 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox
@@ -467,7 +467,7 @@
                   </template>
                   <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
                 </v-tooltip>
-                <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
                   <template v-slot:activator="{ on }">
                     <div v-on="on">
                       <v-checkbox class="mt-0 ml-5" v-model="editedTarEmp.accesoAlmacen"
@@ -583,22 +583,22 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
       headersEmployees: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', align: 'left', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100 },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lIntranetCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false, filterable: true, width: 100 },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: 100 },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersGuestCards: [
-        { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'left', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lDescription'), value: 'descripcion', align: 'left', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: 100 },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lCardAccessControl'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false, filterable: true, width: 100 },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: 100 },
+        { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       dialogAltaTarjetaInvitado: false,
@@ -863,7 +863,7 @@ export default {
       this.editedIndex = this.GuestCards.indexOf(item)
       this.editedTarInv = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteExternalUserCardConfirm()
         } else if (result.isDismissed) {
@@ -894,7 +894,7 @@ export default {
       this.editedIndex = this.Cards.indexOf(item)
       this.editedTarEmp = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteEmployeeCardConfirm()
         } else if (result.isDismissed) {
@@ -1009,7 +1009,7 @@ export default {
 
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
 
   created(){

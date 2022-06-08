@@ -3,6 +3,7 @@
   <componente-cabecera  :page-title="pageTitle"
                         :flag-search="true"
                         :search="search"
+                        :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
   <v-dialog v-model="dialogEdit" persistent max-width="45%">
@@ -116,11 +117,11 @@ export default {
       editedIndex: -1,
       editedItem: {},
       headers: [
-        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: '5%' },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '30%' },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', width: '30%' },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 },
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100 },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100 },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100 },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       rules: validations,
       search: '',
@@ -136,6 +137,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getVideos () {
       const originView = 'cmVideos'
 
@@ -169,7 +173,7 @@ export default {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
+          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
           this.deleteVideo(item)
         }

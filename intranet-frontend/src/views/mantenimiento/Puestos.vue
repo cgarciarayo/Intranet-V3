@@ -1,8 +1,10 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
+                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
@@ -96,7 +98,7 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '30%' },
         { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '30%', type: 'checkbox'},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
@@ -116,6 +118,9 @@ export default {
     }
   },
   methods: {
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
       this.editItem(this.editedItem)
     },
@@ -134,7 +139,7 @@ export default {
       this.editedItem = Object.assign({}, item)
 
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -164,7 +169,7 @@ export default {
       if (this.profitUpdate===true && this.editedItem.conRentabilidad===false){
         this.profitUpdate=false
         mostrarSolicitudConfirmarOperacion('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
-            this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+            this.$t('bCancel'),this.$t('bAccept')).then((result) => {
           if (result.isConfirmed) {
             if (this.validate()) {
 
@@ -249,8 +254,8 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    toggleFilterCheckbox (filterActive) {
-      this.filterActive=filterActive
+    toggleFilterCheckbox () {
+      this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getPositions(this.filterActive)
     }
 

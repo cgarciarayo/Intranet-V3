@@ -22,26 +22,16 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <!-- Tabla -->
-                <v-data-table
-                    v-model="selectedUnidad"
-                    :headers="headers"
-                    :items="unidadesEjecucion"
-                    :single-select="singleSelection"
-                    show-select
-                    class="elevation-1"
-                    :search="search"
-                    :footer-props="footerProps"
-                    item-key="idUnidadEjecucion"
-                    return-object
-                    :options="optionsTable"
-                    style="margin: 5px"
-                >
-                  <!-- footer de la tabla-->
-                  <template v-slot:[`footer.page-text`]="props">
-                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                  </template>
-                </v-data-table>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+                  :headers="headers"
+                  :elements="unidadesEjecucion"
+                  :search="search"
+                  :item-key="itemKey"
+                  :selection="singleSelection"
+                  :options="optionsTable"
+                  @saveObjects="saveUE">
+          </componente-tabla-selecable>
         </v-card-text>
         <v-card-actions class="pb-5 pr-5">
           <v-spacer></v-spacer>
@@ -55,9 +45,13 @@
 
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
+import componenteTablaSelecable from "./componenteTablaSelecable.vue";
 
 export default {
   name:'UnidadesEjecucionSelector',
+  components:{
+    componenteTablaSelecable
+  },
   props: {
     dialogUnidadesEjecucionSelector: {
       type: Boolean,
@@ -84,6 +78,7 @@ export default {
     return {
       unidadesEjecucion: [],
       search: '',
+      itemKey: 'idUnidadEjecucion',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -115,6 +110,10 @@ export default {
     cancel(){
       this.$emit('cancel')
       this.selectedUnidad = this.afterSelectionUnidad
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveUE(unidad){
+      this.selectedUnidad = unidad
     },
     save(){
       if(this.singleSelection) {

@@ -1,5 +1,5 @@
 <template>
-  <v-div>
+  <div>
     <v-app-bar app clipped-left elevation="3" min-height="86px" class="pt-3 fill-height" color="barTool">
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
         <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
@@ -46,8 +46,8 @@
           <span>{{$t('menu.tooltips.notifications')}}</span>
         </v-tooltip>
         -->
+        <!--Botón de correos que tendrá funcionalidad más adelante - NO QUITAR
         <v-tooltip bottom>
-
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="messages_btn" icon v-bind="attrs" v-on="on" @click="goTo('https://mail.google.com/mail/u/0/?hl=es')">
               <v-badge bordered color="green" dot
@@ -57,10 +57,10 @@
             </v-btn>
           </template>
           <span>{{$t('menu.tooltips.messages')}}</span>
-        </v-tooltip>
+        </v-tooltip>-->
         <v-menu :close-on-content-click="false" origin="center center" transition="slide-y-transition" offset-y nudge-left="285px">
           <template v-slot:activator="{ on:menu, attrs }">
-            <v-tooltip bottom>
+            <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on:tooltip }">
                 <v-btn class="signing_btn" @click="openSigning" icon v-bind="attrs" v-on="{...tooltip,...menu}">
                   <v-icon>mdi-history</v-icon>
@@ -74,7 +74,7 @@
         <v-divider  class="mx-4" vertical></v-divider>
 
 
-        <v-div max-height="30px" class="px-0 justify-end avatar_icon" max-width="800px" style="margin-bottom: 10px">
+        <div max-height="30px" class="px-0 justify-end avatar_icon" max-width="800px" style="margin-bottom: 10px">
           <v-menu v-model="isMyAccountOpened" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
             <template v-slot:activator="{ on, attrs }">
               <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on" @click="openMyAccount">
@@ -91,8 +91,8 @@
             </template>
             <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
           </v-menu>
-        </v-div>
-        <v-tooltip bottom class="text-no-wrap">
+        </div>
+        <v-tooltip content-class="custom-tooltip" bottom class="text-no-wrap">
           <template v-slot:activator="{ on, attrs }">
             <v-btn class="logOut" icon @click="logout()" v-bind="attrs" v-on="on">
               <v-icon>mdi-logout-variant</v-icon>
@@ -142,7 +142,7 @@
       </template>
       <span>{{$t('menu.tooltips.logOut')}}</span>
     </v-toolbar-items>
-  </v-div>
+  </div>
 </template>
 
 <script>
