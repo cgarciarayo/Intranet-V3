@@ -1,11 +1,13 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{ this.pageTitle }}</h1>
-    </div>
+    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
+      <v-row class=" px-10 ">
+        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+
 
     <div class="ma-5">
-      <v-card v-show="vistaSolicitudes" tile elevation="4">
+      <v-card v-show="vistaSolicitudes"  elevation="0" color="background3" class="rounded-xl pa-5">
         <v-card-title>
           <v-text-field
               v-model="search"
@@ -80,6 +82,7 @@
       </v-card>
 
     </div>
+    </v-card>
   </div>
 </template>
 

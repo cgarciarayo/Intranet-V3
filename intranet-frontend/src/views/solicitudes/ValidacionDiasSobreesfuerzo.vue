@@ -23,13 +23,10 @@
         <v-data-table
             :headers=headers
             :items=validacion
-            style="border: none !important;"
-            show-expand
-            mobile-breakpoint="700"
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idCiaEmpleado" >
-              <td v-for="header in headers" class="text-center" :key="header.idCiaEmpleado" >
+            <tr v-for="item in items" :key="item.idCiaEmpleado">
+              <td v-for="header in headers" class="text-center" :key="header.idCiaEmpleado">
                 <div v-if="searchFunction(item)">
                   <div v-if="header.value==='idCiaEmpleado'">
                     {{ item.idCiaEmpleado }}
@@ -38,7 +35,8 @@
                     {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
                   </div>
                   <div v-else-if="header.value==='emSolicitor'">
-                    {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }} {{ item.emSolicitor.segundoApellido }}
+                    {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }}
+                    {{ item.emSolicitor.segundoApellido }}
                   </div>
                   <div v-else-if="header.value==='numeroDias'">
                     {{ item.numeroDias }}
@@ -51,7 +49,7 @@
                   </div>
                   <div v-else-if="header.value==='estadoSolicitud'">
                     <v-chip class="ma-2" :color="statusColorRenderer( item.estadoSolicitud.estado)">
-                      {{item.estadoSolicitud.estado}}
+                      {{ item.estadoSolicitud.estado }}
                     </v-chip>
                   </div>
                   <div v-else>
