@@ -9,10 +9,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE;
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class InformesProductividadExcelView extends AbstractXlsxView {
@@ -27,8 +29,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Literales de idiomas
-        ResourceBundle lang = ResourceBundle.getBundle("lang", LANGUAGE);
-        logger.debug(lang.getString("lAll"));
+        logger.debug(LANGUAGE_FILE.getString("lAll"));
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul

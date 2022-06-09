@@ -1,6 +1,7 @@
 package es.futurespace.intranet.utils;
 
 import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
  * Application constants.
@@ -87,6 +88,7 @@ public final class Constants {
     public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
 
     public static final Locale LANGUAGE = new Locale("es", "ES");
+    public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang", LANGUAGE);
 
     private Constants() {
     }
