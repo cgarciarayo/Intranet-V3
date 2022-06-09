@@ -285,6 +285,30 @@
             <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
+        <!-- consultado estado validacion -->
+        <template v-if="flagValidacion"  v-slot:body="{ items }">
+        <tr v-for="(item,d) in items" :key="d">
+          <td
+              v-for="(header,n) in headers"
+              class=" headcol  pt-1 pb-1"
+              :key="n"
+          >
+            <div v-if="header.value === 'idCiaEmpleado'" class="text-center" >
+              {{ item.idCiaEmpleado }}
+            </div>
+            <div v-else-if="header.value === 'codigo'" >
+              {{ item.codigo  }}
+            </div>
+            <div v-else-if="header.value === 'nombre'" class="pb-2">
+              {{ item.nombre  }}
+            </div>
+            <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+                  {{ item[header.value] ? item[header.value].value : '' }}
+            </div>
+          </td>
+        </tr>
+        <!------------  ------------->
+        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <!-- TODO -->
         <template v-slot:[`item.empleadoTAM`]="{item}">
@@ -488,6 +512,7 @@ export default {
     cardTitle: {type: String},
     flagSearch: {type: Boolean},
     flagClientRent: {type: Boolean},
+    flagValidacion: {type:Boolean}
   },
   data() {
     return {
@@ -629,6 +654,17 @@ export default {
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
+
+
+.Pendiente {
+  background-color: #e0dbd7;
+}
+
+.Validada {
+  background-color: #7DCEA0;
+}
+
+
 
 
 </style>

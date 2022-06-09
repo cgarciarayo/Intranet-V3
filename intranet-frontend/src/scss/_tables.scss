@@ -178,4 +178,51 @@
   left: 760px;
 }
 
+///////////////////// estilos de consulta estado de valdiación //////////////////////
+.status_validation_table_dark  td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 0;
+}
 
+.status_validation_table_dark  td.headcol:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 100px;
+}
+
+.status_validation_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0;
+}
+.status_validation_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 100px;
+}
+
+
+// headers
+.status_validation_header_dark  table thead tr th:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 0;
+}
+
+.status_validation_header_dark  table thead tr th:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 100px;
+}
+
+.status_validation_header_light table thead tr th:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0;
+}
+.status_validation_header_light table thead tr th:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 100px;
+}
