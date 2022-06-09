@@ -1,17 +1,23 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import javafx.beans.value.ObservableBooleanValue;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.stubbing.OngoingStubbing;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,6 +36,8 @@ public class RentabilidadServiceImplTest {
     @Mock
     private  RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
+    private SecurityUtils securityUtilsCurrentUser;
+
     @InjectMocks
     private RentabilidadServiceImpl rentabilidadService;
 
@@ -37,9 +45,16 @@ public class RentabilidadServiceImplTest {
 
     private Map<String, Double> mapCoste;
 
+    private BigDecimal gastos, ingresos;
+
+    private PrProyectos projects;
+
+    private Integer userUidCia;
+
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
+        securityUtilsCurrentUser = null;
     }
 
     @Test
@@ -97,7 +112,35 @@ public class RentabilidadServiceImplTest {
 
     @Test
     public void testIngresosMenosGastos(){
+        Integer idProyecto = 1;
+        gastos = new BigDecimal(0);
+        ingresos = new BigDecimal(1);
+        Exception ex = null;
+        //when((ObservableBooleanValue) rtEstadosRentabilidadRepository.getValorOfertaNotNull(idProyecto)).then(ingresos);
+        //Assert.assertEquals(gastos, rentabilidadService.ingresosMenosGastos(idProyecto));
+        try{
+            rentabilidadService.ingresosMenosGastos(idProyecto);
+        }catch(Exception e){
+            ex = e;
+            assert ex != null;
+            Assert.assertEquals(Exception.class, ex.getClass());
+        }
+    }
 
+   @Test
+    public void testRentabilidadPadre(){
+        userUidCia = 1;
+        projects = new PrProyectos(1,"Proyecto alpha", 3);
+        Exception ex = null;
+        //when((ObservableBooleanValue) rtEstadosRentabilidadRepository.getValorOfertaNotNull(idProyecto)).then(ingresos);
+        //Assert.assertEquals(gastos, rentabilidadService.ingresosMenosGastos(idProyecto));
+        try{
+            rentabilidadService.rentabilidadPadre(projects, userUidCia);
+        }catch(Exception e){
+            ex = e;
+            assert ex != null;
+            Assert.assertEquals(Exception.class, ex.getClass());
+        }
     }
 
 }
