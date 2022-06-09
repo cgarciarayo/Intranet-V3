@@ -940,4 +940,26 @@ public class GestionTarjetasServiceImplTest {
         //Then
         Assert.assertNull(exception);
     }
+    @Test
+    @Ignore
+    public void testGetAllCardsFromRaspberrys() {
+        //TODO Could not find field 'mailSender' of type [null] on target object
+        // [es.futurespace.intranet.service.fichajes.GestionTarjetasServiceImpl@6d874695]
+
+        List<TarjetasControlAccesoDTO> tarjetasControlAccesoDTO = null;
+        TarjetasControlAccesoDTO tarjetaControlAccesoDTO =  new TarjetasControlAccesoDTO();
+        tarjetasControlAccesoDTO.add(tarjetaControlAccesoDTO);
+        Exception ex = null;
+
+        try{
+            when(gestionTarjetasService.getAccessControlCardsBySite(anyString(), anyString())).thenReturn(tarjetasControlAccesoDTO);
+            Assert.assertEquals(tarjetasControlAccesoDTO, gestionTarjetasService.getAllCardsFromRaspberrys());
+        } catch (IntranetException | ParseException e) {
+            e.printStackTrace();
+        }
+
+        assert ex != null;
+        Assert.assertEquals(IntranetException.class, ex.getClass());
+    }
+    
 }
