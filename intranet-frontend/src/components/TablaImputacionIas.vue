@@ -1,9 +1,12 @@
 <template>
   <div>
+    <p>{{proyectoOriginal}}</p>
+    <p>{{proyectoAuxiliar}}</p>
     <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select
-                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @item-selected="deleteRows()">
+                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @item-selected="deleteRows()"
+                   >
       <template v-slot:[`item.idProyecto`]="{ item }">
-        <v-text-field v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()" @blur="setProjectTextField(item)"
+        <v-text-field v-model="item.idProyecto"
                       solo  flat background-color="transparent" value="0" readonly color="blue"
                       class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
         </v-text-field>
@@ -89,35 +92,41 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <v-subheader>Sábado</v-subheader>
-              <v-text-field
-                  @input="sumaFila(item)"
-                  @focus="$event.target.select()"
-                  @keypress="onlyForCurrency($event, item.S)"
-                  @blur="valueOr0(item)"
-                  v-model="item.S" suffix="h"
-                  :class="item.sClass"
-                  min="0"
-                  dense solo flat background-color="transparent"
-                  value="0"
-                  align="center"
-              >
-              </v-text-field>
+              <div class="imputationTableColorsWeekend pa-0">
+                <v-subheader>Sábado</v-subheader>
+                <v-text-field
+                    @input="sumaFila(item)"
+                    @focus="$event.target.select()"
+                    @keypress="onlyForCurrency($event, item.S)"
+                    @blur="valueOr0(item)"
+                    v-model="item.S" suffix="h"
+                    :class="item.sClass"
+                    min="0"
+                    dense solo flat background-color="transparent"
+                    value="0"
+                    align="center"
+                >
+                </v-text-field>
+              </div>
+
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <v-subheader>Domingo</v-subheader>
-              <v-text-field
-                  @input="sumaFila(item)"
-                  @focus="$event.target.select()"
-                  @keypress="onlyForCurrency($event, item.D)"
-                  @blur="valueOr0(item)"
-                  v-model="item.D" suffix="h"
-                  :class="item.dClass"
-                  min="0" dense solo flat background-color="transparent"
-                  value="0">
-              </v-text-field>
+              <div class="imputationTableColorsWeekend pa-0">
+                <v-subheader>Domingo</v-subheader>
+                <v-text-field
+                    @input="sumaFila(item)"
+                    @focus="$event.target.select()"
+                    @keypress="onlyForCurrency($event, item.D)"
+                    @blur="valueOr0(item)"
+                    v-model="item.D" suffix="h"
+                    :class="item.dClass" background-color="transparent"
+                    min="0" dense solo flat
+                    value="0">
+                </v-text-field>
+              </div>
+
             </template>
-            <template v-slot:[`item.total`]="{ item }">
+            <template v-slot:[`item.sumaFila`]="{ item }">
               <v-subheader style="color: #026FC1">TOTAL</v-subheader>
               <p v-if="item.sumaFila != 0" class="mb-5 pt-2">{{item.sumaFila}} h</p>
               <p v-else>--</p>
@@ -126,7 +135,7 @@
       </template>
       <template v-slot:[`header.dias`]="{header}">
         <v-row>
-          <span> {{header.text}} </span><span style="color: #2874A6;padding-left: 5px"> ({{periodoInicial.split('-').reverse().join('.')}}/{{periodoFinal.split('-').reverse().join('.')}})</span>
+          <span> {{header.text}} </span><span style="color: #2874A6;padding-left: 5px"> {{getPeriodo()}}</span>
         </v-row>
 
       </template>
@@ -178,10 +187,12 @@ export default {
         { text: 'V', value: 'V', sortable: false, width: '%', align: 'center' },
         { text: 'S', value: 'S', sortable: false, width: '%', align: 'center' },
         { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
-        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       elements: [],
       rowsToDelete:[],
+      rowsToDeleteIndex:[],
+      proyectoAuxiliar:{}
     }
   },
   computed:{
@@ -190,60 +201,47 @@ export default {
     },
   },
   methods: {
+    getPeriodo(){
+      if(this.periodoFinal !=null && this.periodoInicial!=null){
+        return '(' +this.periodoInicial.split('-').reverse().join('.') + '/'
+            + this.periodoFinal.split('-').reverse().join('.') +')'
+      }
+    },
     //Selectores de proyectos
     setIdProyectoInput(id) {
       this.idProyectoInput = id
     },
     saveProyectoSelector(item) {
-      this.dialogProyectoSelector = false
-      this.imputationSelected=item[0]
+      this.dialogProyectoSelector=false
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
-          this.proyectoSelected.actividad = null
-          this.proyectoSelected.activities = this.proyectoOriginal.activities
+          this.proyectoOriginal.actividad = null
+          this.proyectoOriginal.activities = this.proyectoOriginal.activities
         }
         else {
-          this.proyectoSelected.actividad = this.proyectoOriginal.activities[2]
-          this.proyectoSelected.activities = [this.proyectoOriginal.activities[2]]
+          this.proyectoOriginal.actividad = this.proyectoOriginal.activities[2]
+          this.proyectoOriginal.activities = [this.proyectoOriginal.activities[2]]
+          this.proyectoOriginal.nombre=result.data.nombre
+          this.proyectoOriginal.idProyecto=result.data.idProyecto
+          this.proyectoOriginal.idProyectoPadre=result.data.idProyectoPadre
+          this.proyectoOriginal.fechaFin=result.data.fechaFin
+          this.proyectoOriginal.fechaGarantia=result.data.fechaGarantia
+          this.proyectoOriginal.fechaInicio=result.data.fechaInicio
+          this.proyectoOriginal.idCiaRC=result.data.idCiaRC
+          this.proyectoOriginal.idCiaRT=result.data.idCiaRT
+          this.proyectoOriginal.idCliente=result.data.idCliente
+          this.proyectoOriginal.idEstadoProyecto=result.data.idEstadoProyecto
         }
         if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-          this.proyectoSelected.idEstado = 3
+          this.proyectoOriginal.idEstado = 3
         } else {
-          this.proyectoSelected.idEstado = 2
+          this.proyectoOriginal.idEstado = 2
         }
-        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(this.proyectoSelected, true, true))
-        this.setProjectTextField(item[0])
+        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(this.proyectoOriginal, true, true))
       }).catch(error => {
+        console.log(error)
         gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
       })
-    },
-    setProjectTextField(item) {
-      if (item.idProyecto === 0) {
-        this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime({...this.proyectoOriginal}, true, true))
-      }
-      else{
-        proyectoService.retrieveProjectInfo(item.idProyecto)
-            .then((result) => {
-              if (result.data) {
-                result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
-                result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
-                if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-                  result.data.proyecto.idEstado = 3;
-                } else {
-                  result.data.proyecto.idEstado = 2;
-                }
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
-              } else {
-                result.data.proyecto.idEstado = 2
-              }
-              this.dialogProyectoSelector = false
-            }, (reason) => {
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
-              item.idProyecto = this.idProyectoInput
-            })
-      }
-
     },
     openProyectoSelector(item) {
       this.proyectoSelected = item
@@ -252,22 +250,22 @@ export default {
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
     },
+
     sumaFila(item) {
-      item.sumaFila = (parseFloat(item.L.toString().replace(",", ".")) || 0) + (parseFloat(item.M.toString().replace(",", ".")) || 0) + (parseFloat(item.X.toString().replace(",", ".")) || 0) + (parseFloat(item.J.toString().replace(",", ".")) || 0) + (parseFloat(item.V.toString().replace(",", ".")) || 0) + (parseFloat(item.S.toString().replace(",", ".")) || 0) + (parseFloat(item.D.toString().replace(",", ".")) || 0)
+      item.sumaFila = (parseFloat(item.L) + parseFloat(item.M) + parseFloat(item.X) + parseFloat(item.J) + parseFloat(item.V)
+          + parseFloat(item.S) + parseFloat(item.D))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
-        this.rows[item.index].L=item.L
-        this.rows[this.rows.indexOf(item)].M=item.M
-        this.rows[this.rows.indexOf(item)].X=item.X
-        this.rows[this.rows.indexOf(item)].J=item.J
-        this.rows[this.rows.indexOf(item)].V=item.V
-        this.rows[this.rows.indexOf(item)].S=item.S
-        this.rows[this.rows.indexOf(item)].D=item.D
+
       this.$forceUpdate();
       return item.sumaFila
     },
     //borra fila
     deleteRows(){
-      this.$emit('deleteRows',this.rowsToDelete)
+      for(let i in this.rowsToDelete){
+        this.rowsToDeleteIndex.push(this.rowsToDelete[i].idProyecto)
+      }
+      this.$emit('deleteRows',this.rowsToDeleteIndex)
+      this.rowsToDeleteIndex=[]
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
@@ -362,74 +360,46 @@ export default {
       }
     },
     addDefaultDayTime(item, horasDefault, actual) {
-      let horas = []
-      let colores = []
-      let fechas = []
-      if (actual) {fechas = this.fechasActual}
-      else {fechas = this.fechasAnterior}
-      this.calendario.data.forEach(element => {
-        let index = fechas.indexOf(element.fechaCalendario)
-        if (index != -1) {
-          if (element.tipoJornada.nombre == 'Jornada Reducida') {
-            colores[index] = "input-number rounded yellow"
+        let horas = []
+        let fechas = []
+        let dias= {}
+        if (actual) {fechas = this.fechasActual}
+        else {fechas = this.fechasAnterior}
+        this.calendario.data.forEach(element => {
+          let index = fechas.indexOf(element.fechaCalendario)
+          if (index != -1) {
+            if (element.idTipoDia === null) {
+              horas[index] = 0
+            } else {
+              horas[index] = element.tipoJornada.horas
+            }
           }
-          else if (element.tipoJornada.nombre == 'Jornada Intensiva') {
-            colores[index] = "input-number rounded green"
-          }
-          else {
-            colores[index] = "input-number rounded"
-          }
-          if (element.idTipoDia === null) {
-            horas[index] = 0
-          }
-          else if (element.idTipoDia === 1) {
-            colores[index] = "input-number rounded blue"
-            horas[index] = element.tipoJornada.horas
-          }
-          else if (element.idTipoDia === 2) {
-            colores[index] = "input-number rounded red"
-            horas[index] = element.tipoJornada.horas
-          }
+        })
+        if (!horasDefault) {
+          dias.L = Number(horas[0]).toString().replace(".",",")
+          dias.M = Number(horas[1]).toString().replace(".",",")
+          dias.X = Number(horas[2]).toString().replace(".",",")
+          dias.J = Number(horas[3]).toString().replace(".",",")
+          dias.V = Number(horas[4]).toString().replace(".",",")
+          dias.S = Number(horas[5]).toString().replace(".",",")
+          dias.D = Number(horas[6]).toString().replace(".",",")
         }
-      })
-      if (!horasDefault) {
-        item.dias.L = Number(horas[0]).toString().replace(".",",")
-        item.dias.M = Number(horas[1]).toString().replace(".",",")
-        item.dias.X = Number(horas[2]).toString().replace(".",",")
-        item.dias.J = Number(horas[3]).toString().replace(".",",")
-        item.dias.V = Number(horas[4]).toString().replace(".",",")
-        item.dias.S = Number(horas[5]).toString().replace(".",",")
-        item.dias.D = Number(horas[6]).toString().replace(".",",")
-      }
-      else {
-        item.dias.L = 0
-        item.dias.M = 0
-        item.dias.X = 0
-        item.dias.J = 0
-        item.dias.V = 0
-        item.dias.S = 0
-        item.dias.D = 0
-      }
-      console.log(item)
-      return item
+        else {
+          dias.L = 0
+          dias.M = 0
+          dias.X = 0
+          dias.J = 0
+          dias.V = 0
+          dias.S = 0
+          dias.D = 0
+        }
+        item.dias = dias
+        dias.sumaFila=this.sumaFila(item)
+        item.dias = dias
+        item.dias=[item.dias]
+        return item
     },
   },
-  mounted() {
-    let aux={L:0,M:0,X:0,J:0,V:0,S:0,D:0, total:0}
-     for(let i in this.rows){
-      aux.L =this.rows[i].L
-      aux.M = this.rows[i].M
-      aux.X = this.rows[i].X
-      aux.J =this.rows[i].J
-      aux.V = this.rows[i].V
-      aux.S = this.rows[i].S
-      aux.D = this.rows[i].D
-      aux.total=this.sumaFila(this.rows[i])
-      this.elements.push(aux)
-      this.rows[i].dias=this.elements
-      this.elements=[]
-    }
-  }
 }
 </script>
 
@@ -441,6 +411,9 @@ export default {
 }
 .inputActivity{
   padding-top: 20px!important;
+}
+.v-data-table .v-data-table__wrapper table tbody tr td{
+  padding: 0px!important;
 }
 
 </style>
