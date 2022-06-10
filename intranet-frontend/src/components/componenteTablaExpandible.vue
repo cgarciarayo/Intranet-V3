@@ -1,6 +1,11 @@
 <template>
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row v-if="titleTable" class="px-4 pt-5 mx-0">
+        <div>
+          <h3>{{titleTable}}</h3>
+        </div>
+      </v-row>
       <v-row class="d-flex flex-row justify-space-between">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">Filas por página</v-subheader>
@@ -173,7 +178,7 @@
               <div class="mt-1">{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
             </div>
             <div class="col p-2" v-if="callShowSolape">
-              <span class="font-weight-bold">{{ $t('lSeeOverlap') }}</span>
+              <span class="font-weight-bold align-end">{{ $t('lSeeOverlap') }}</span>
               <v-checkbox  class="mt-1" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
             </div>
           </div>
@@ -233,6 +238,7 @@ export default {
     headers:{type:Array, required:true},
     elements:{type:Array, required: true},
     search:{type:String},
+    titleTable:{type:String},
     keyTable:{type:String},
     loading:{type: Boolean},
     callAccept:{type:Function},
