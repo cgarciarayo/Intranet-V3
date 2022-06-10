@@ -37,7 +37,6 @@
 </template>
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { gestionarErrores, gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -71,23 +70,8 @@ export default {
       unidadesEjecucionSelectedIds: [],
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
-      // Array con los colores de los estados de imputaciones
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -106,7 +90,6 @@ export default {
   methods: {
 
     searchIAs() {
-
         this.dialogLoadSpinner = true
         this.message = this.$t("lPerformingSearch");
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -176,7 +159,7 @@ export default {
     },
 
     exportConsulta() {
-      
+  
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel")
 
@@ -231,7 +214,6 @@ export default {
           headerFechas.forEach( function (fecha){
 
             //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
-
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
 
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
@@ -346,7 +328,7 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",

@@ -51,7 +51,7 @@
    
 </template>
 <script>
-import validations from "../../mixins/validations";
+
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 
@@ -65,12 +65,7 @@ export default {
   data() {
     return {
       name: "IAsPasadas",
-      //Rules of validation
-      nowDate: new Date().toISOString().slice(0, 10),
-
-      rules: {
-        val: validations,
-      },
+      
       headers: [
         {
           text: this.$t("lStartDate"),
@@ -120,15 +115,7 @@ export default {
       fechaInicio: "",
       fechaFin: "",
 
-      //Validation of variable
-      validFechas: false,
-      filterActive: false,
-
       buscar: false,
-
-      //Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
 
       selectedEstadoIAs: [],
       selectedEstadoIAsId: [],
@@ -206,16 +193,9 @@ export default {
     },
 
     formatterDate(value) {
-      if (value==null || value ==='') return null
-      let date = new Date(value);
-      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-        "/" +
-        (date.getMonth() + 1 < 10
-          ? "0" + (date.getMonth() + 1)
-          : date.getMonth() + 1) +
-        "/" +
-        date.getFullYear();
-
+      
+      let date = value.split('-').reverse().join('.')
+      return date
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)
@@ -225,12 +205,7 @@ export default {
     pageTitle() {
       return this.$route.meta.title;
     },
-    fechaIniFormatedDate(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatedDate(){
-      return this.formatterDate(this.fechaFin)
-    }
+    
   },
   mounted() {
     this.getEstadosIAs();

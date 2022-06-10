@@ -78,11 +78,11 @@ function getUrlByNameAndIdOficina (idOficina, tipoDocumento) {
 }
 /* Executes the request to get last announcement of
  Human Resources and Systems Department from Future Comunica */
-function getVideos (originView) {
+function getVideos (originView, tipoVideo) {
   return AXIOS({
     method: 'get',
     url: '/api/communication/videos',
-    params: { vistaOrigen: originView },
+    params: { vistaOrigen: originView, tipoVideo: tipoVideo },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
