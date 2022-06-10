@@ -3,10 +3,17 @@
   // Celdas truncadas
 
   .truncate-config {
-    max-width: 250px;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    //max-width: 250px;
   }
+
+  .v-data-table__wrapper>table>tbody>tr>td {
+    max-width: 250px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+
 
 // Corrección del cebreado y hover en filas alternas
 
@@ -241,8 +248,9 @@
 
 // TABLAS EXPANDIBLES: CORRECCION DE FONDO DEL CONTENIDO
 
-.v-window__container>.v-window-item>div>div>.v-data-table > .v-data-table__wrapper > table > tbody >
-.v-data-table__expanded__content{
+div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
+.v-data-table__expanded__content
+{
   box-shadow: none !important;
   background-color: rgba(0,0,0,.03) !important;
 }
