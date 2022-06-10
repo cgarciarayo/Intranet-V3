@@ -7,9 +7,10 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaCalidadExcelView extends AbstractXlsxView {
@@ -38,7 +39,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         String fechaFin = (String) map.get("fechaFin");
 
         // hoja de Excel
-        Sheet sheet = workbook.createSheet("Consulta Calidad");
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultQuality"));
         // fila
         Row row;
 
@@ -48,7 +49,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         // Fecha inicio
         row = sheet.createRow(iRow);
         Cell cellCFIni = row.createCell(iColumn);
-        cellCFIni.setCellValue("Fecha inicio consulta");
+        cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
         cellCFIni.setCellStyle(headerCellStyle);
 
         Cell cellFIni = row.createCell(1);
@@ -58,44 +59,44 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellCFFin = row.createCell(iColumn);
-        cellCFFin.setCellValue("Fecha fin consulta");
+        cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
         cellCFFin.setCellStyle(headerCellStyle);
 
         Cell cellFFin = row.createCell(1);
         cellFFin.setCellValue(fechaFin);
 
-                            ////////////////////// LEYENDA  /////////////////////////
+        ////////////////////// LEYENDA  /////////////////////////
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellCEstados = row.createCell(iColumn);
-        cellCEstados.setCellValue("Leyenda");
+        cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
         cellCEstados.setCellStyle(headerCellStyle);
 
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellTienePuO = row.createCell(0);
-        cellTienePuO.setCellValue("SI tiene Pedido/Oferta");
+        cellTienePuO.setCellValue(LANGUAGE_FILE.getString("lHasOffer"));
         cellTienePuO.setCellStyle(setBackgroundStyle(SI, workbook));
 
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellNoTienePuO = row.createCell(0);
-        cellNoTienePuO.setCellValue("NO tiene Pedido/Oferta");
+        cellNoTienePuO.setCellValue(LANGUAGE_FILE.getString("lHasNoOffer"));
         cellNoTienePuO.setCellStyle(setBackgroundStyle(NO, workbook));
 
-                         ////////////////////// PARÁMETROS  /////////////////////////
+        ////////////////////// PARÁMETROS  /////////////////////////
 
         // en caso de que se haya establecido más parámetros además de las fechas, los imprimimos.
-        if(map.containsKey("rTNames") || map.containsKey("proNames")){
+        if (map.containsKey("rTNames") || map.containsKey("proNames")) {
 
-            iRow+= 2;
+            iRow += 2;
             iColumn = 0;
             row = sheet.createRow(iRow);
             Cell cellParametros = row.createCell(iColumn);
-            cellParametros.setCellValue("PARÁMETROS DE LA BÚSQUEDA");
+            cellParametros.setCellValue(LANGUAGE_FILE.getString("lConsultParameters"));
             cellParametros.setCellStyle(headers);
 
-            if(map.containsKey("rTNames")) {
+            if (map.containsKey("rTNames")) {
 
                 List<String> rts = (List<String>) map.get("rTNames");
 
@@ -103,18 +104,18 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn = 0;
                 row = sheet.createRow(iRow);
                 Cell cellRts = row.createCell(iColumn);
-                cellRts.setCellValue("Responsables Técnicos");
+                cellRts.setCellValue(LANGUAGE_FILE.getString("lRoleFilter1s"));
                 cellRts.setCellStyle(headerCellStyle);
                 iColumn++;
 
-                for(String rt : rts){
+                for (String rt : rts) {
                     Cell cellNombreRt = row.createCell(iColumn);
                     cellNombreRt.setCellValue(rt);
                     iColumn++;
                 }
             }
 
-            if(map.containsKey("proNames")){
+            if (map.containsKey("proNames")) {
 
                 List<String> projects = (List<String>) map.get("proNames");
 
@@ -122,10 +123,10 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn = 0;
                 row = sheet.createRow(iRow);
                 Cell cellPros = row.createCell(iColumn);
-                cellPros.setCellValue("Proyectos");
+                cellPros.setCellValue(LANGUAGE_FILE.getString("lProjects"));
                 cellPros.setCellStyle(headerCellStyle);
 
-                for(String pro : projects){
+                for (String pro : projects) {
 
                     iColumn++;
                     Cell cellName = row.createCell(iColumn);
@@ -136,52 +137,52 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
 
         ////////////////////// HEADERS DE TABLA CALIDAD PROYECTOS  /////////////////////////
 
-        if(!listaCalidad.isEmpty()){
+        if (!listaCalidad.isEmpty()) {
 
             iRow = iRow + 2;
             iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellCodigo = row.createCell(iColumn);
-            cellCodigo.setCellValue("Código");
+            cellCodigo.setCellValue(LANGUAGE_FILE.getString("lCode"));
             cellCodigo.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellNombrePro = row.createCell(iColumn);
-            cellNombrePro.setCellValue("Nombre");
+            cellNombrePro.setCellValue(LANGUAGE_FILE.getString("lName"));
             cellNombrePro.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellFechaInicio = row.createCell(iColumn);
-            cellFechaInicio.setCellValue("Fecha Inicio");
+            cellFechaInicio.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellFechaInicio.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellFechaFin = row.createCell(iColumn);
-            cellFechaFin.setCellValue("Fecha Fin");
+            cellFechaFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellFechaFin.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellFechaGarantia = row.createCell(iColumn);
-            cellFechaGarantia.setCellValue("Fecha Garantía");
+            cellFechaGarantia.setCellValue(LANGUAGE_FILE.getString("lWarrantyDate"));
             cellFechaGarantia.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellEstado = row.createCell(iColumn);
-            cellEstado.setCellValue("Estado");
+            cellEstado.setCellValue(LANGUAGE_FILE.getString("lState"));
             cellEstado.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellPedido = row.createCell(iColumn);
-            cellPedido.setCellValue("Pedido");
+            cellPedido.setCellValue(LANGUAGE_FILE.getString("lOrder"));
             cellPedido.setCellStyle(headerCellStyle);
             iColumn++;
 
             Cell cellOferta = row.createCell(iColumn);
-            cellOferta.setCellValue("Oferta");
+            cellOferta.setCellValue(LANGUAGE_FILE.getString("lOffer"));
             cellOferta.setCellStyle(headerCellStyle);
 
-            for(CalidadDTO project : listaCalidad){
+            for (CalidadDTO project : listaCalidad) {
 
                 iRow++;
                 iColumn = 0;
@@ -213,32 +214,34 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellOfert = row.createCell(iColumn);
-                cellOfert.setCellValue(project.getOferta() == true ? "Si" : "No");
-                cellOfert.setCellStyle(setBackgroundStyle((project.getOferta() == true ? SI : NO),workbook));
+                cellOfert.setCellValue(project.getOferta() == true ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
+                cellOfert.setCellStyle(setBackgroundStyle((project.getOferta() == true ? SI : NO), workbook));
                 iColumn++;
 
                 Cell cellPedi = row.createCell(iColumn);
-                cellPedi.setCellValue(project.getPedido() == true ? "Si" : "No");
-                cellPedi.setCellStyle(setBackgroundStyle((project.getPedido() == true ? SI : NO),workbook));
+                cellPedi.setCellValue(project.getPedido() == true ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
+                cellPedi.setCellStyle(setBackgroundStyle((project.getPedido() == true ? SI : NO), workbook));
 
             }
 
-        }else{
+        } else {
             // Si la lista no contiene iformación imprimimos un msj
-            iRow+=2;
+            iRow += 2;
             iColumn = 0;
             row = sheet.createRow(iRow);
             row.createCell(iColumn);
 
             Cell cellMsj = row.createCell(iColumn);
-            cellMsj.setCellValue("NO EXISTEN DATOS DENTRO DEL RANGO DE FECHAS Y/O PARÁMETROS SELECCIONADOS");
+            cellMsj.setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
             cellMsj.setCellStyle(headers);
         }
 
 
     }
 
-    /** metodo para establecer fondo de la celda según estado **/
+    /**
+     * metodo para establecer fondo de la celda según estado
+     **/
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
