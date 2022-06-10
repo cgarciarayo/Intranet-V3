@@ -20,7 +20,10 @@
         :exportFunction="confirmExport"
     />
 
-    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
+    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"
+    :flag-validacion="true" :class="{status_holidays_table_dark: isDark, status_holidays_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, status_holidays_header_dark: isDark, status_holidays_header_light: !isDark}">
+
+    </componente-tabla>
   </div>
 </template>
 
@@ -197,7 +200,7 @@ export default {
         this.selectedProjectsIds.push(pro.idProyecto)
         this.proyectosIdsYNombres.push(pro.idProyecto + " - " + pro.nombre)
       }
-      console.log(this.selectedProjectsIds)
+
     },
     openDialogEmpleados(){
         this.dialogEmpleadoSelector = true
@@ -244,7 +247,7 @@ export default {
     },
     getNombreProyectos() {
       let proyectos = []
-      console.log(this.selectedProjects)
+
       this.selectedProjects.forEach(proyecto => {
         proyectos.push(proyecto.nombre)
       })
@@ -317,20 +320,25 @@ export default {
     fechaFinFormatted(){
       return this.formatterDate(this.fechaFin)
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     headersFinal() {
       let header = []
       let p = {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
-        width: '150',
+        width: '100',
         align: 'left',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         sortable: true
       }
       header.push(p)
       let q = {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
-        width: '220',
+        width: '240',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -338,7 +346,8 @@ export default {
       let r = {
         text: this.$t('lManager'),
         value: 'manager',
-        width: '220',
+        width: '240',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -347,13 +356,19 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+
+      let mesFinal = this.fechaFin.slice(-2)
+      if(mesFinal.charAt(0) == '0') {mesFinal = mesFinal.charAt(1)}
       let inicio = new Date(this.fechaInicio + '-01')
-      let fin = new Date(this.fechaFin + '-31')
+      let fin = new Date(this.fechaFin.substr(0,4), mesFinal, 0);
+
+
       while (fin.getTime() >= inicio.getTime()) {
         let currentMonth = inicio.getMonth() + 1;
         if (currentMonth < 10) {
@@ -367,9 +382,11 @@ export default {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
+          class: "pt-2",
           align: "center",
           sortable: true
         };
+
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);
       }
@@ -378,8 +395,12 @@ export default {
     },
     listaFinal(){
       let lista = []
+
+      let mesFinal = this.fechaFin.slice(-2)
+      if(mesFinal.charAt(0) == '0') {mesFinal = mesFinal.charAt(1)}
       let fInicio = new Date(this.fechaInicio + '-01')
-      let fFin = new Date(this.fechaFin + '-31')
+      let fFin = new Date(this.fechaFin.substr(0,4), mesFinal, 0);
+
       this.empleadosVacaciones.forEach(function (emp){
         if(emp.value.length !== 0){
           let ob = {
@@ -404,7 +425,8 @@ export default {
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] =
+                    {
                   value: 1,
                   color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
                 };
@@ -412,6 +434,7 @@ export default {
               }
             })
           })
+          console.log(ob)
 
           Object.values(ob).forEach(function (elemento){
             if(elemento.value === 1) contadorTotal = contadorTotal +1
