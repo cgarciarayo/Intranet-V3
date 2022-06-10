@@ -12,18 +12,21 @@
                   :flagSelectorEmployee="true"
                   :flagEstadosVacaciones="true"
                   :flagManagers="true"
-                  :estados = "estadosVacaciones"
                   :itemsEstadoVacaciones="estadosArray"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport"
                   />
 
-    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
+    <componente-tabla v-if="this.empleadosVacaciones"   
+                      :elements="listaFinal"  
+                      :headers="headersFinal" 
+                      :flag-search="true"
+                      />
   </div>
 </template>
 
 <script>
-import validations from "@/mixins/validations";
+
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -52,108 +55,24 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
-
       // Variables para el selector de Manager
       managerSelectedIds: [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
-
-      // Reglas de validación
-      rules: {
-        val: validations
-      },
-
       // Valor seleccionado del combobox de estado
       selectEstado: "",
-
-      // Valores posibles de estado
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
-
       // Array de estados
       estadosArray: [
           ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -173,14 +92,14 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-      this.loading = true
-        if(typeof this.$refs.componenteCabecera.selectEstadoVacaciones === "undefined") this.$refs.componenteCabecera.selectEstadoVacaciones = ""
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
 
         vacacionesService.getVacationRequestQueryAdmin(this.selectedIdsEmployees.toString(), this.managerSelectedIds.toString(),
           this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
+              
               if(this.empleadosVacaciones.length === 0){
                 this.dialogLoadSpinner = false
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
@@ -221,10 +140,11 @@ export default {
             link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
             document.body.appendChild(link);
             link.click();
+
           }).catch((error) => {
-        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        this.dialogLoadSpinner = false
+
+            this.dialogLoadSpinner = false
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"])) 
       })
     },
   },
