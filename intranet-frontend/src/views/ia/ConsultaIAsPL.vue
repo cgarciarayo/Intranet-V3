@@ -17,12 +17,18 @@
                   :exportFunction="confirmExport"
                   />
 
-    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
-      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index"  class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
+                                  :injected-items="value" 
+                                  :total="imputacionesTotalesTodosLosProyectos[index]"
+                                  />
     </v-col>
 
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
-      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value"   
+                                            :headers-final="headersFinal"   
+                                            :info-general="claves[index]"
+                                            />
     </v-col>
 
 
@@ -51,12 +57,9 @@ export default {
   },
   data() {
     return {
-
-      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
       total: {},
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
@@ -65,43 +68,18 @@ export default {
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
-
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
-      estadoImputaciones: [
-        "background2",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
-
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
-
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
-
       // Modal para la carga de datos
-      loading: false,
-
       itemsTable: [],
       expanded: [],
       dataImputaciones:[],
       selected: false,
-
-
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
       dataTable: [],
@@ -246,11 +224,9 @@ export default {
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
 
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
-
               const hora = array[i][j].empleados.horasImputadas[index].key
               const estado = array[i][j].empleados.horasImputadas[index].value
               const day =  fecha.value
-
               const imputacion = {[day]: hora}
               const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
 
@@ -263,7 +239,6 @@ export default {
 
               const day = fecha.value
               const imputacion = {[day]: 0}
-
               const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
               imputacionesAuxiliar.push(imputacionAuxiliar)
               object[[day]] = {horas: 0, state: 0}
@@ -283,7 +258,6 @@ export default {
           cliente: array[i][0].cliente
         }
         this.claves.push(infoGeneral)
-
 
         const imputacionTotalProyecto = {
           actividad: "Hotas totales calculadas",
@@ -365,7 +339,7 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
