@@ -1,9 +1,7 @@
 package es.futurespace.intranet.excel;
 
-import es.futurespace.intranet.dto.ia.*;
-import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
+import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
 import org.apache.poi.ss.usermodel.*;
-import org.apache.tomcat.jni.Local;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
@@ -11,10 +9,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.*;
+import java.util.Calendar;
+import java.util.List;
+import java.util.Map;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaEstadoExcelView extends AbstractXlsxView {
@@ -38,11 +37,11 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
 
         List<ConsultaEstadoDTO> imputaciones = (List<ConsultaEstadoDTO>) mapAuxiliar.get("contenido");
 
-        Sheet sheet = workbook.createSheet("Consulta Estado"); // hoja de Excel
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaEstado")); // hoja de Excel
         Row row; // fila
 
-        Date dateFechaInicio = (Date)mapAuxiliar.get("fechaInicio");
-        Date dateFechaFin = (Date)mapAuxiliar.get("fechaFin");
+        Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
+        Date dateFechaFin = (Date) mapAuxiliar.get("fechaFin");
 
         if (imputaciones.isEmpty()) {
             int iRow = 0; // nº de fila
@@ -51,7 +50,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -61,7 +60,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -71,7 +70,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cell = row.createCell(iColumn);
-            cell.setCellValue("No existen imputaciones de actividad para los días seleccionados");
+            cell.setCellValue(LANGUAGE_FILE.getString("lNoIAs"));
         } else {
 
             int iRow = 0; // nº de fila
@@ -80,7 +79,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -90,7 +89,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -100,13 +99,13 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             String cellValue = "";
             switch ((Integer) mapAuxiliar.get("source")) {
                 case 1:
-                    cellValue = "Mánagers seleccionados";
+                    cellValue = LANGUAGE_FILE.getString("lManagers");
                     break;
                 case 2:
-                    cellValue = "RTs seleccionados";
+                    cellValue = LANGUAGE_FILE.getString("lRTs");
                     break;
                 default:
-                    cellValue = "Empleados seleccionados";
+                    cellValue = LANGUAGE_FILE.getString("lEmployees");
             }
             iRow++;
             row = sheet.createRow(iRow);
@@ -124,36 +123,36 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellEstados = row.createCell(0);
-            cellEstados.setCellValue("Estado");
+            cellEstados.setCellValue(LANGUAGE_FILE.getString("lState"));
             cellEstados.setCellStyle(headerCellStyle);
             Cell cellEstadosString = row.createCell(1);
-            cellEstadosString.setCellValue((String)mapAuxiliar.get("estado"));
+            cellEstadosString.setCellValue((String) mapAuxiliar.get("estado"));
 
             // Leyenda
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCEstados = row.createCell(0);
-            cellCEstados.setCellValue("Leyenda");
+            cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
             cellCEstados.setCellStyle(headerCellStyle);
 
             Cell cellPendiente = row.createCell(1);
-            cellPendiente.setCellValue(PENDIENTE);
+            cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
             cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
 
             Cell cellCompletada = row.createCell(2);
-            cellCompletada.setCellValue(COMPLETADA);
+            cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
             cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
             Cell cellValidada = row.createCell(3);
-            cellValidada.setCellValue(VALIDADA);
+            cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
             cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
             Cell cellRechazada = row.createCell(4);
-            cellRechazada.setCellValue(RECHAZADA);
+            cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
             cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
             Cell cellModificada = row.createCell(5);
-            cellModificada.setCellValue(MODIFICADA);
+            cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
             cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
 
             iRow = iRow + 2;
@@ -162,25 +161,25 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
 
             // Id Empleado
             Cell cellidCiaEmpleado = row.createCell(iColumn);
-            cellidCiaEmpleado.setCellValue("Id Empleado");
+            cellidCiaEmpleado.setCellValue(LANGUAGE_FILE.getString("lCodeEmployee"));
             cellidCiaEmpleado.setCellStyle(headerCellStyle);
 
             // Nombre Empleado
             iColumn++;
             Cell cellNombreEmpleado = row.createCell(iColumn);
-            cellNombreEmpleado.setCellValue("Nombre");
+            cellNombreEmpleado.setCellValue(LANGUAGE_FILE.getString("lName"));
             cellNombreEmpleado.setCellStyle(headerCellStyle);
 
             // 1º Apellido Empleado
             iColumn++;
             Cell cellApellido1Empleado = row.createCell(iColumn);
-            cellApellido1Empleado.setCellValue("1º Apellido");
+            cellApellido1Empleado.setCellValue(LANGUAGE_FILE.getString("lSurname"));
             cellApellido1Empleado.setCellStyle(headerCellStyle);
 
             // 2º Apellido Empleado
             iColumn++;
             Cell cellApellido2Empleado = row.createCell(iColumn);
-            cellApellido2Empleado.setCellValue("2º Apellido");
+            cellApellido2Empleado.setCellValue(LANGUAGE_FILE.getString("lSecondSurname"));
             cellApellido2Empleado.setCellStyle(headerCellStyle);
 
             Date fechaInicio = dateFechaInicio;
@@ -226,19 +225,19 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                         String stringEstado;
                         switch (estado) {
                             case 1:
-                                stringEstado = PENDIENTE;
+                                stringEstado = LANGUAGE_FILE.getString("lPending");
                                 break;
                             case 2:
-                                stringEstado = COMPLETADA;
+                                stringEstado = LANGUAGE_FILE.getString("lCompletada");
                                 break;
                             case 3:
-                                stringEstado = VALIDADA;
+                                stringEstado = LANGUAGE_FILE.getString("lValidated");
                                 break;
                             case 4:
-                                stringEstado = RECHAZADA;
+                                stringEstado = LANGUAGE_FILE.getString("lRejected");
                                 break;
                             case 5:
-                                stringEstado = MODIFICADA;
+                                stringEstado = LANGUAGE_FILE.getString("lModificada");
                                 break;
                             default:
                                 stringEstado = "";
