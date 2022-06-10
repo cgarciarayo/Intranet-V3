@@ -72,6 +72,24 @@ class IaImputacionesHorasServiceImplTest {
         }
     }
 
+
+    @Test
+    void testSearchIasEmployee() {
+
+        Date fMock = new Date(System.currentTimeMillis());
+        List<Integer> mList = null;
+        Object mIaImputacionesHorasList;
+
+
+        when(imputacionesHorasRepository.getIAsEmployeeIAs(1,fMock,fMock,mList,
+                mList)).thenReturn(iaImputacionesHorasList);
+
+        Assert.assertEquals(iaImputacionesHorasList,imputacionesHorasRepository.getIAsEmployeeIAs(1,fMock,fMock,mList,
+                mList));
+    }
+
+
+
     @Test
     void getIAConsultaEmpleadoExcel() {
     }
