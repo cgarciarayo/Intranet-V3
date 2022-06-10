@@ -33,7 +33,6 @@
 
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -57,7 +56,10 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
+      //LoadSpinner
       dialogLoadSpinner: false,
+      message: '',
+
       total: {},
       // Variables para el selector de empleados
       selectedEmpleadosIds: [],
@@ -68,59 +70,26 @@ export default {
       // Variables para el selector de Responsable Técnico
       rTSelectedIds: [],
       rTsIdsYNombres: [],
-
       // Variables para el selector de Unidad de Ejecución
       unidadesEjecucionSelected: [],
       unidadesEjecucionSelectedIds: [],
-
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Array de imputaciones
       empleadosImputaciones: [],
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
-
-      // Propiedades para el pie de tabla
-      footerProps: { "items-per-page-text": this.$t("lRowsPerPage"), "items-per-page-options": [ 5, 10, 20, { text: this.$t("lAll"), value: "-1" } ] },
-
-      // Modal para la carga de datos
-      loading: false,
-
       // Array que guarda la información con los empleados y sus imputaciones
       dataTable: [],
       sumasTotales: 0,
-
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
-
       // Variables para el selector de proyecto
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
-
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
-
-
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-
 
       itemsTable: [],
       expanded: [],
@@ -129,7 +98,6 @@ export default {
       imputacionHorasProyectos:[],
       claves:[],
       imputacionesTotalesTodosLosProyectos:[],
-
 
     };
   },

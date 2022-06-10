@@ -39,7 +39,6 @@
 
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -64,7 +63,6 @@ export default {
     // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
       total: {},
       // Variables para el selector de empleados
       selectedEmpleadosIds: [],
@@ -82,12 +80,9 @@ export default {
       empleadosImputaciones: [],
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
       // Modal para la carga de datos
-      loading: false,
+      dialogLoadSpinner: false,
+      message: '',
       // Array que guarda la información con los empleados y sus imputaciones
       dataTable: [],
       sumasTotales: 0,
@@ -177,8 +172,9 @@ export default {
 
       if (this.selectedEmpleadosIds.length === 0) {
 
-        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel"), this.$t("bExport"))
-        .then((result) => {
+        mostrarSolicitudConfirmarOperacion("question", this.$t("tExportIAs"), this.$t("lExportIAs"), this.$t("bCancel"), this.$t("bExport")
+        
+        ).then((result) => {
 
           if (result.isConfirmed)  this.exportConsulta();
           
