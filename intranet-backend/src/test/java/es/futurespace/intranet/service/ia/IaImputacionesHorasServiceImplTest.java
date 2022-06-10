@@ -2,7 +2,9 @@ package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -56,11 +58,18 @@ class IaImputacionesHorasServiceImplTest {
     }
 
     @Test
-    void testSearchIasEmployee() {
-        when(imputacionesHorasRepository.getIAsEmployeeIAs()).thenReturn(imputacionesEmpleadoDTOList);
-        assertEquals(imputacionesEmpleadoDTOList,iaImputacionesHorasService.getAllIas());
+    void testSearchIasEmployeeThrowException() {
 
-
+        Date fMock = new Date(System.currentTimeMillis());
+        Exception ex = null;
+        try{
+            imputacionesHorasRepository.getIAsEmployeeIAs(null,null,null,null,
+                    null);
+        }catch(Exception e){
+            ex = e;
+            assert ex != null;
+            Assert.assertEquals(IntranetException.class, ex.getClass());
+        }
     }
 
     @Test
