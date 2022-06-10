@@ -14,6 +14,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+
 @Component
 public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
@@ -25,8 +27,8 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-        String[] columns={"Codigo Empleado", "Nombre y apellido", "Rango de fechas de búsqueda"};
-        String[] fichajesCabecera = {"Tipo", "Fecha de Fichaje", "Procedencia", "Tarjeta"};
+        String[] columns={LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lEmployeeCompleteName"), LANGUAGE_FILE.getString("lConsultDatesRange")};
+        String[] fichajesCabecera = {LANGUAGE_FILE.getString("lType"), LANGUAGE_FILE.getString("lSigningDate"), LANGUAGE_FILE.getString("lProcedence"), LANGUAGE_FILE.getString("lCard")};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
         SimpleDateFormat formatterNoHours = new SimpleDateFormat("dd/MM/yyyy");
@@ -44,7 +46,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
 
-            Sheet sheet = workbook.createSheet("Empleado - " + empleado.getIdCiaEmpleado());
+            Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("lEmployee") + " - " + empleado.getIdCiaEmpleado());
 
             int iRow = 0;
 
