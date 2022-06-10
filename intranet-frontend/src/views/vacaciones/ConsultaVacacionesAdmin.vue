@@ -186,7 +186,6 @@ export default {
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
               } else {
                 this.employeesSelected = true
-                this.dialogLoadSpinner = false
               }
               this.dialogLoadSpinner = false
             })
