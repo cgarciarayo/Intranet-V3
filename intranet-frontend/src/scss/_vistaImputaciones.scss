@@ -1,0 +1,38 @@
+#tabla-imputacion-IAs {
+    .inputCode{
+        max-width: 75px!important;
+        padding-top: 20px!important;
+    }
+    .inputActivity{
+        padding-top: 20px!important;
+    }
+    .v-data-table>.v-data-table__wrapper>table>tbody>tr{
+        padding: 0px !important;
+        &>td {
+            padding: 0px !important; 
+            .v-subheader {
+                justify-content: end;
+                padding: 3px;
+                width: 60px !important;
+                font-size: 11px;
+            }
+            .v-input>.v-input__control>.v-input__slot{
+                padding: 0 10px 0 0 !important;
+                >.v-text-field__slot{
+                    justify-content: center;
+                }
+            }
+            .v-input input {
+                text-align: right;
+                max-width: 22px;
+                font-weight: 600;
+            }
+            .v-input input:hover {
+                background: rgba(0,0,0,.2)
+            }
+            .v-input .v-text-field__suffix {
+                font-weight: 600;
+            }
+        }
+    }
+}

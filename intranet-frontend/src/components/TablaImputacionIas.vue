@@ -1,7 +1,5 @@
 <template>
-  <div>
-    <p>{{proyectoOriginal}}</p>
-    <p>{{proyectoAuxiliar}}</p>
+  <div id="tabla-imputacion-IAs">
     <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select
                   v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @item-selected="deleteRows()"
                    >
@@ -403,17 +401,6 @@ export default {
 }
 </script>
 
-<style scoped>
-
-.inputCode{
-  max-width: 75px!important;
-  padding-top: 20px!important;
-}
-.inputActivity{
-  padding-top: 20px!important;
-}
-.v-data-table .v-data-table__wrapper table tbody tr td{
-  padding: 0px!important;
-}
+<style>
 
 </style>
