@@ -11,7 +11,7 @@ public interface ComunicacionService {
 
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    List<CmVideos> getAllVideos(String vistaOrigen);
+    List<CmVideos> getAllVideos(String vistaOrigen, String tipoVideo);
 
     List<CmVideos> getHomeCoverVideo();
 

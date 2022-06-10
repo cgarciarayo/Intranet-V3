@@ -224,7 +224,7 @@ public class ComunicacionController {
      *                          o su sesión ha caducado.
      */
     @GetMapping(value = "/communication/videos")
-    public ResponseEntity <List<CmVideos>> getAllVideos (String vistaOrigen) throws IntranetException {
+    public ResponseEntity <List<CmVideos>> getAllVideos (String vistaOrigen, String tipoVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List <CmVideos> cmVideosList;
@@ -233,7 +233,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            cmVideosList = comunicacionService.getAllVideos(vistaOrigen);
+            cmVideosList = comunicacionService.getAllVideos(vistaOrigen, tipoVideo);
 
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {
