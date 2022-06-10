@@ -275,7 +275,7 @@
         </v-tabs-items>
       </v-card>
       <v-card-actions>
-        <v-btn color="secondary" @click="cancelForm" >{{ $t('bCancel') }}</v-btn>
+        <v-btn color="primary" @click="cancelForm" >{{ $t('bCancel') }}</v-btn>
         <v-btn color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
       </v-card-actions>
     </v-card>

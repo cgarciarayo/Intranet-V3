@@ -117,7 +117,7 @@
 
         </v-card-text>
         <v-card-actions>
-          <v-btn color="secondary" @click="cancelSelectedManager">{{ $t('bCancel') }}</v-btn>
+          <v-btn color="primary" @click="cancelSelectedManager">{{ $t('bCancel') }}</v-btn>
           <v-btn color="primary" @click="confirmSelectedManagers">{{ $t('bSave') }}</v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>

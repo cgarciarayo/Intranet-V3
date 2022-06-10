@@ -309,6 +309,35 @@
         </tr>
         <!------------  ------------->
         </template>
+
+
+        <!-- Consulta validacion vacaciones -->
+        <template v-if="flagValidacion"  v-slot:body="{ items }">
+          <tr v-for="(item,d) in items" :key="d">
+            <td
+                v-for="(header,n) in headers"
+                class=" headcol  pt-1 pb-1"
+                :key="n"
+            >
+              <div v-if="header.value==='idCiaEmpleado'" class="ml-5">
+                {{ item.idCiaEmpleado }}
+              </div>
+              <div v-else-if="header.value==='nombreCompleto'" class="ml-5">
+                {{ item.nombreCompleto }}
+              </div>
+              <div v-else-if="header.value==='manager'" class="ml-5">
+                {{ item.manager }}
+              </div>
+              <div v-else-if="header.value==='total'" class="centrar_texto">
+                {{ item.total }}
+              </div>
+              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+                {{ item[header.value] ? item[header.value].value : '' }}
+              </div>
+            </td>
+          </tr>
+          <!------------  ------------->
+        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <!-- TODO -->
         <template v-slot:[`item.empleadoTAM`]="{item}">

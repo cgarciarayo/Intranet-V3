@@ -36,9 +36,9 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 pr-5">
+        <v-card-actions class="my-3 pb-5 px-6">
           <v-btn
-              color="secondary"
+              color="primary"
               @click="cancel"
           >
             {{ $t('bCancel') }}

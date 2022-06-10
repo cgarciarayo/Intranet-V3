@@ -6,7 +6,7 @@
                           :flag-search="true">
     </componente-cabecera>    
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-5 ma-3" tile>
+    <v-card elevation="0" color="background3" class="rounded-xl pa-4 mx-3 mt-5" tile>
         <v-tabs v-model="tab" show-arrows>
           <v-tabs-slider></v-tabs-slider>
           <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
@@ -14,7 +14,8 @@
           <v-tab>{{$t('lValidated')}}</v-tab>
           <v-tab>{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
-        <v-tabs-items v-model="tab">
+      </v-card>
+        <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
             <componente-tabla-expandible :elements="validacionRRHH" :call-accept="confirmarValidate"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search"
@@ -45,7 +46,6 @@
             </componente-tabla-expandible>
           </v-tab-item>
         </v-tabs-items>
-    </v-card>
   </div>
 </template>
 <script>
@@ -94,11 +94,11 @@ export default {
 
     headers: [
       { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false},
-      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
-      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', width: '20%', align: 'left' },
-      {value: 'actions', align: 'right', sortable: false, filterable: false, width: '25%' },
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left'},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left'},
+      {value: 'actions', align: 'right', sortable: false, filterable: false },
       { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
     ],
 

@@ -11,19 +11,17 @@
                           :flag-search="true">
     </componente-cabecera>
 
-    <v-card v-if="validacionManager.length !== 0" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 px-5">
-      <v-list v-for="(item,index) in validacionManager" :key="index" color="background3" class="mb-5">
+      <v-list v-for="(item,index) in validacionManager" :key="index" class="py-0 transparent">
         <v-list-item v-if="searchFunction(item)" class="pa-0">
-          <v-list-item-content>
-            <h3 class="pl-1">{{getFullName(item.empleado)}}</h3>
+          <v-list-item-content class="py-0 mb-5">
             <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-accept="confirmarAceptacion"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search"
-                                         key-table="solicitudesVacaciones.idSolicitudVacaciones">
+                                         key-table="solicitudesVacaciones.idSolicitudVacaciones"
+                                         :title-table="getFullName(item.empleado)">
             </componente-tabla-expandible>
           </v-list-item-content>
         </v-list-item>
       </v-list>
-    </v-card>
   </div>
 </template>
 

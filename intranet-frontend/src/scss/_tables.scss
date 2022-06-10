@@ -3,12 +3,31 @@
   // Celdas truncadas
 
   .truncate-config {
-    max-width: 250px;
-    text-overflow: ellipsis;
-    overflow: hidden;
+    //max-width: 250px;
   }
 
+  .v-data-table__wrapper>table>tbody>tr>td {
+    max-width: 250px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+
+
 // Corrección del cebreado y hover en filas alternas
+
+.v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(even) {
+  background-color: transparent !important;
+}
+
+.theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background-color: transparent !important;
+}
+
+.theme--dark.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background-color: transparent !important;
+}
 
 .v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(odd) {
     background-color: transparent !important;
@@ -225,4 +244,106 @@
   background-color: white !important;
   position: sticky;
   left: 100px;
+}
+
+// TABLAS EXPANDIBLES: CORRECCION DE FONDO DEL CONTENIDO
+
+div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
+.v-data-table__expanded__content
+{
+  box-shadow: none !important;
+  background-color: rgba(0,0,0,.03) !important;
+}
+
+///////////////////// estilos de consulta estado vacaciones //////////////////////
+.status_holidays_table_dark  td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 0;
+}
+
+.status_holidays_table_dark  td.headcol:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_table_dark  td.headcol:nth-of-type(3) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 340px;
+}
+
+.status_holidays_table_dark  td.headcol:nth-of-type(4) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 580px;
+  text-align: center !important;
+}
+
+.status_holidays_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 0;
+}
+.status_holidays_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_table_light td.headcol:nth-of-type(3) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 340px;
+}
+.status_holidays_table_light td.headcol:nth-of-type(4) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 580px;
+  text-align: center !important;
+}
+
+
+// headers
+.status_holidays_header_dark  table thead tr th:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 0;
+}
+
+.status_holidays_header_dark  table thead tr th:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_header_dark  table thead tr th:nth-of-type(3) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 340px;
+}
+
+.status_holidays_header_dark  table thead tr th:nth-of-type(4) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 580px;
+}
+
+.status_holidays_header_light table thead tr th:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 0;
+}
+.status_holidays_header_light table thead tr th:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_header_light table thead tr th:nth-of-type(3) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 340px;
+}
+.status_holidays_header_light table thead tr th:nth-of-type(4) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 580px;
 }

@@ -4,7 +4,7 @@
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
         <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
       </v-app-bar-nav-icon>
-      <v-toolbar-title class="pt-0 px-3 mx-2">
+      <v-toolbar-title class="pt-0 px-3 mx-2" style="cursor: pointer">
         <v-img  v-if="!this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo.png')"
                 alt="Left image" min-width="150" max-width="180"  @click="toHome()" class="logoFull">
         </v-img>
@@ -186,7 +186,7 @@ export default {
   },
   methods: {
     toHome() {
-      this.$router.push('/intranet/inicio')
+      this.$router.push('/intranet/inicio').catch(()=>{});
     },
     themeChange(){
       this.$vuetify.theme.dark = !this.$vuetify.theme.dark

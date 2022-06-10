@@ -8,8 +8,10 @@
           <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
         </v-row>
       </v-col>
+      
       <v-col cols="12" sm="6" class="justify-sm-end" align-self="center" align="right">
-        <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y max-width="150px">
+        <!-- Se oculta boton de descarga informe IAs por peticion de RRHH -->
+        <!-- <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y max-width="150px">
           <template v-slot:activator="{ on:menu, attrs }">
             <v-btn color="primary"  class="class_descarga_informe pt-5 pb-5 pr-3 pl-3" v-bind="attrs" v-on={...menu}>
               <v-list-item >
@@ -28,7 +30,7 @@
               </v-list>
             </v-card-text>
           </v-card>
-        </v-menu>
+        </v-menu> -->
       </v-col>
     </v-row>
     <v-row no-gutters justify="center" class="px-8 mt-0 pb-5">

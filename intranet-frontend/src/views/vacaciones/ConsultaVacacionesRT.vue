@@ -3,7 +3,6 @@
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
-        :progressColor.sync="progressColor"
     />
 
     <componente-cabecera
@@ -14,20 +13,26 @@
         :flagSelectorEmployee="true"
         :flagEstadosVacaciones="true"
         :flag-selector-project="true"
-        :estados = "estadosVacaciones"
         :itemsEstadoVacaciones="estadosArray"
         :searchFunction="searchVacations"
         :exportFunction="confirmExport"
     />
 
-    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
+    <componente-tabla v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+                      :elements="listaFinal"  
+                      :headers="headersFinal" 
+                      :flag-search="true"
+                      :flag-validacion="true" 
+                      :class="{ status_holidays_table_dark: isDark, status_holidays_table_light: !isDark, 
+                              scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, 
+                              status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
+                      />
   </div>
 </template>
 
 <script>
 
 import LoadSpinner from "@/components/LoadSpinner"
-import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -54,165 +59,50 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
       // Modales de tiempo
       modalInit: false,
       modalFin: false,
-
       // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
       selectedEmployeesIds: [],
-      empleadosIdsYNombres: [],
       userLoggedIn: {},
       idUserLoggedIn: null,
       rolesEmployee:{},
       esAdmin: false,
       esRT: false,
-
       // Variables para el selector de proyectos
-      dialogProyectoSelector: false,
-      selectedProjectsIds:[],
+      selectedProyectoId: [],
       selectedProjects: [],
-      proyectosIdsYNombres: [],
-      projectIdsForRT:  [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-      
-      // Reglas de validación
-      rules: {
-        val: validations
-      },
-
       // Valor seleccionado del combobox de estado
       selectEstado: "",
-
-      // Valores posibles de estado
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
       // Array de estados
       estadosArray: [
         ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
-      progressColor: 'blue',
     }
   },
   methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedEmployeesIds = []
-      this.empleadosIdsYNombres= []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedEmployeesIds.push(emp.idCiaEmpleado)
-        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-    saveProyectoSelector(proyectos){
-      this.dialogProyectoSelector = false
-      this.selectedProjectsIds =  []
-      this.proyectosIdsYNombres =  []
-      this.selectedProjects =  proyectos
-      for(let pro of proyectos) {
-        this.selectedProjectsIds.push(pro.idProyecto)
-        this.proyectosIdsYNombres.push(pro.idProyecto + " - " + pro.nombre)
-      }
-      console.log(this.selectedProjectsIds)
-    },
-    openDialogEmpleados(){
-        this.dialogEmpleadoSelector = true
-    },
+    
     searchVacations(){
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
       this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      this.selectedProjects = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
       //activamos LoadSpinner
         this.dialogLoadSpinner = true
-        this.message = 'Realizando busqueda'
+        this.message = this.$t('lPerformingSearch')
+
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryRT(this.selectedEmployeesIds.toString(),this.selectedProjectsIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.getVacationRequestQueryRT(this.selectedEmployeesIds.toString(),this.selectedProyectoId.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -225,7 +115,7 @@ export default {
             })
     },
     confirmExport(){
-      if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
+      
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportVacationsRT'),
             this.$t('bCancel'),this.$t('bExport')).then((result) => {
           if (result.isConfirmed) {
@@ -233,48 +123,39 @@ export default {
           }
           this.clearLists()
         })
-      }else{
-        this.exportConsulta()
-        this.clearLists()
-      }
+      
     },
     clearLists(){
       this.selectedEmployeesIds = []
       this.selectedProjectsIds = []
     },
-    getNombreProyectos() {
-      let proyectos = []
-      console.log(this.selectedProjects)
-      this.selectedProjects.forEach(proyecto => {
-        proyectos.push(proyecto.nombre)
-      })
-      console.log(proyectos)
-      return proyectos
-    },
+     
     exportConsulta(){
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
       this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      this.selectedProjectsIds = this.$refs.componenteCabecera.selectedProyectoId
-      this.selectedProjects = this.$refs.componenteCabecera.selectedProyecto
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedProjects = this.$refs.componenteCabecera.selectedProName
+      
       //activamos LoadSpinner
         this.dialogLoadSpinner = true
-        this.message = 'Procesando excel'
+        this.message = this.$t('lProcessingExcel')
+
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.getNombreProyectos(this.selectedProjects).toString())
+        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProyectoId.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.selectedProjects.toString())
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download',`VacacionesConsultaRT_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+              link.setAttribute('download',`Vacaciones Consulta RT ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.dialogLoadSpinner = false
+              this.dialogLoadSpinner = false
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         
         })
     },
     getUserLogged(){
@@ -293,44 +174,31 @@ export default {
         }
       }
     },
-    formatterDate(value) {
-      if (value==null || value ==='') return null
-      let date = new Date(value);
-      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-          "/" +
-          (date.getMonth() + 1 < 10
-              ? "0" + (date.getMonth() + 1)
-              : date.getMonth() + 1) +
-          "/" +
-          date.getFullYear();
-
-    },
-
+  
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
-    fechaInicioFormatted(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatted(){
-      return this.formatterDate(this.fechaFin)
+    isDark(){
+      return this.$vuetify.theme.dark
     },
     headersFinal() {
       let header = []
       let p = {
         text: this.$t('lCode'),
         value: 'idCiaEmpleado',
-        width: '150',
+        width: '100',
         align: 'left',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         sortable: true
       }
       header.push(p)
       let q = {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
-        width: '220',
+        width: '240',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -338,7 +206,8 @@ export default {
       let r = {
         text: this.$t('lManager'),
         value: 'manager',
-        width: '220',
+        width: '240',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -347,13 +216,19 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
+        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
         align: 'left',
         sortable: true
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+
+      let mesFinal = this.fechaFin.slice(-2)
+      if(mesFinal.charAt(0) == '0') {mesFinal = mesFinal.charAt(1)}
       let inicio = new Date(this.fechaInicio + '-01')
-      let fin = new Date(this.fechaFin + '-31')
+      let fin = new Date(this.fechaFin.substr(0,4), mesFinal, 0);
+
+
       while (fin.getTime() >= inicio.getTime()) {
         let currentMonth = inicio.getMonth() + 1;
         if (currentMonth < 10) {
@@ -367,9 +242,11 @@ export default {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
+          class: "pt-2",
           align: "center",
           sortable: true
         };
+
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);
       }
@@ -378,8 +255,12 @@ export default {
     },
     listaFinal(){
       let lista = []
+
+      let mesFinal = this.fechaFin.slice(-2)
+      if(mesFinal.charAt(0) == '0') {mesFinal = mesFinal.charAt(1)}
       let fInicio = new Date(this.fechaInicio + '-01')
-      let fFin = new Date(this.fechaFin + '-31')
+      let fFin = new Date(this.fechaFin.substr(0,4), mesFinal, 0);
+
       this.empleadosVacaciones.forEach(function (emp){
         if(emp.value.length !== 0){
           let ob = {
@@ -404,7 +285,8 @@ export default {
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] =
+                    {
                   value: 1,
                   color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
                 };
@@ -412,6 +294,7 @@ export default {
               }
             })
           })
+         // console.log(ob)
 
           Object.values(ob).forEach(function (elemento){
             if(elemento.value === 1) contadorTotal = contadorTotal +1

@@ -34,9 +34,8 @@
                   @saveObjects="saveProyectos">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 pr-5">
-          <v-spacer></v-spacer>
-          <v-btn color="secondary" @click="cancel">
+        <v-card-actions class="pb-5 px-6">
+          <v-btn color="primary" @click="cancel">
             {{ $t('bCancel') }}
           </v-btn>
           <v-btn color="primary" @click="save">

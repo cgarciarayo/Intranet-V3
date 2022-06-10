@@ -555,7 +555,7 @@
 
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+            <v-btn color="primary" @click="activitiesFilterDialog = false">{{
               $t("bCancel")
             }}</v-btn>
             <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
