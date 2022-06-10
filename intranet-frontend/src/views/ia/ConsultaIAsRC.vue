@@ -161,7 +161,7 @@ export default {
               ? imp.empleados.horasTotales
               : suma["total"] + imp.empleados.horasTotales;
           });
-          console.log(suma.total)
+          //console.log(suma.total)
           pro[index] = suma;
 
         }
