@@ -13,7 +13,6 @@
         :flagFinalMonth="true"
         :flagSelectorEmployee="true"
         :flagEstadosVacaciones="true"
-        :estados = "estadosVacaciones"
         :itemsEstadoVacaciones="estadosArray"
         :searchFunction="searchVacations"
         :exportFunction="confirmExport"
@@ -56,111 +55,25 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
       // Modales de tiempo
       modalInit: false,
       modalFin: false,
-
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
-
-      // Reglas de validación
-      rules: {
-        val: validations
-      },
-
       // Valor seleccionado del combobox de estado
       selectEstado: "",
-
-      // Valores posibles de estado
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
-
       // Array de estados
       estadosArray: [
         ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
-
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -168,29 +81,7 @@ export default {
     }
   },
   methods: {
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
+    
     searchVacations(){
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
