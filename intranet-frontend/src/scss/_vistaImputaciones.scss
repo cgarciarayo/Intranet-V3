@@ -1,34 +1,101 @@
 #tabla-imputacion-IAs {
-    .inputCode{
+
+    #inner-week-table .v-data-table__wrapper {
+        max-height: 60px !important;
+        tbody>tr>td:last-child p { 
+            padding: 10px;
+            position: relative;
+            top: -9px;
+        }
+        .v-input__slot {
+            margin: 0 !important;
+            padding: 0 !important;
+            position: relative;
+            top: -10px;
+        }
+    }
+    .v-input--selection-controls__ripple {
+        display: none !important;
+    }
+    tbody .v-data-table__checkbox>.v-input--selection-controls__input{
+        margin: 0 !important;
+        position: relative;
+        top: -6px;
+    }
+    p { 
+        font-size: 14px !important;
+    }
+    .v-select__slot {
+        position: relative;
+        top: 5px;
+    }
+    .v-select__slot label {
+        font-size: 14px !important;
+    }
+    .v-select__selection--comma {
+        font-size: 14px !important;
+    }
+    .v-input__append-inner {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    .v-select__selections {
+        max-width: 90% !important;
+    }
+    .v-icon.v-icon {
+        font-size: 18px;
+    }
+    .v-input__controls {
+        margin-top: 10px !important;
+    }
+    .inputCode {
         max-width: 75px!important;
-        padding-top: 20px!important;
+        padding-top: 10px!important;
     }
     .inputActivity{
-        padding-top: 20px!important;
+        padding-top: 5px !important;
+    }
+    .v-data-table>.v-data-table__wrapper>table>thead>tr>th{
+        padding-left: 0 !important;
+        padding-right: 20px;
+        font-size: 14px;
+    }
+    .v-data-table>.v-data-table__wrapper>table>thead>tr>th[aria-label="Actividad (Total / día)"]>span {
+        margin-left:15px;
+    }
+    .v-data-table>.v-data-table__wrapper>table>thead>tr>th:last-child {
+        padding-left: 35px !important;
+        font-size: 14px;
     }
     .v-data-table>.v-data-table__wrapper>table>tbody>tr{
         padding: 0px !important;
         &>td {
             padding: 0px !important; 
             .v-subheader {
+                max-height: 30px !important;
                 justify-content: end;
                 padding: 3px;
                 width: 60px !important;
                 font-size: 11px;
             }
             .v-input>.v-input__control>.v-input__slot{
-                padding: 0 10px 0 0 !important;
                 >.v-text-field__slot{
                     justify-content: center;
+                    margin: 0;
+                    padding: 0;
                 }
             }
             .v-input input {
                 text-align: right;
-                max-width: 22px;
+                font-size: 14px;
+                max-width: 56px;
                 font-weight: 600;
             }
             .v-input input:hover {
                 background: rgba(0,0,0,.2)
+            }
+            .v-text-field__slot {
+                max-width: 50px !important;
             }
             .v-input .v-text-field__suffix {
                 font-weight: 600;

@@ -80,13 +80,13 @@
         departamento
       </v-card-subtitle> -->
       <v-card-text>
-        <v-row class="pa-2">
+        <v-row class="pa-2 mt-1">
           <v-icon color="primary">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 text-red" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 text-green" v-else>{{ estadoIA }}</p>
         </v-row>
-        <v-row class="pa-2">
+        <v-row class="pa-2 mt-1">
           <v-icon color="primary">mdi-calendar-multiselect</v-icon>
           <p class="ml-5 mb-0">{{ $t('lPeriod') }}: </p>
           <p class="ml-5 mb-0">{{getPeriodo()}}
@@ -177,7 +177,7 @@
           </v-col>
         </v-row>
       </v-card-text>
-      <tabla-imputacion-ias :rows="rows" :headers="headers" :periodo-inicial="fechasActual[0]" :periodo-final="fechasActual[6]" @delete="deleteRows"
+      <tabla-imputacion-ias :rows="rows" :headers="headers" :periodo-inicial="fechasActual[0]" :periodo-final="fechasActual[6]" @delete-rows="deleteRows"
                             :proyecto-original="proyecto0" :user="user" :calendario="calendario" :fechas-actual="fechasActual" :fechas-anterior="fechasAnterior"></tabla-imputacion-ias>
     </v-card>
   </div>
@@ -223,10 +223,10 @@ export default {
       finalDate:'',
       calendarFinalDate:false,
       headers: [
-        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '15%' },
-        { text: this.$t('hProjectName'), value: 'nombre', sortable: false, filterable: false, width: '15%' },
-        { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '15%' },
-        { text: 'Dias de la semana', value: 'dias', sortable: false, width: '65%', align: 'end' },
+        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%' },
+        { text: this.$t('hProjectName'), value: 'nombre', sortable: false, filterable: false, width: '17%' },
+        { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '25%' },
+        { text: 'Dias de la semana', value: 'dias', sortable: false, width: '50%', align: 'start' },
       ],
       rows: [],
       rowsBeginning: [],
@@ -285,8 +285,7 @@ export default {
       }
     },
     deleteRows(rowsDelete){
-      this.rowsToDelete=[]
-      this.rowsToDelete.push(rowsDelete)
+      this.rowsToDelete=rowsDelete
     },
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
@@ -538,10 +537,10 @@ export default {
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           for (let i in this.rowsToDelete) {
-            if (result.isConfirmed && this.rows.length > 2) {
+            if (result.isConfirmed && this.rows.length > 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(this.rows.indexOf(i), 1)
-            } else if (result.isConfirmed && this.rows.length === 2) {
+            } else if (result.isConfirmed && this.rows.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(this.rows.indexOf(i), 1)
               this.deleteEnabled = false

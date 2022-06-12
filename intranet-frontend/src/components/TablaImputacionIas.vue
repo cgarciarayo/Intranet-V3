@@ -1,11 +1,11 @@
 <template>
   <div id="tabla-imputacion-IAs">
     <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select
-                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @item-selected="deleteRows()"
+                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @input="deleteRows()"
                    >
       <template v-slot:[`item.idProyecto`]="{ item }">
-        <v-text-field v-model="item.idProyecto"
-                      solo  flat background-color="transparent" value="0" readonly color="blue"
+        <v-text-field v-model="item.idProyecto" id="proyectname-texfield"
+                      solo flat background-color="transparent" value="0" readonly color="#7C7C7C"
                       class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
         </v-text-field>
       </template>
@@ -27,7 +27,7 @@
         ></v-select>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
-          <v-data-table :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
+          <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>Lunes</v-subheader>
               <v-text-field  suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
@@ -189,7 +189,6 @@ export default {
       ],
       elements: [],
       rowsToDelete:[],
-      rowsToDeleteIndex:[],
       proyectoAuxiliar:{}
     }
   },
@@ -259,11 +258,11 @@ export default {
     },
     //borra fila
     deleteRows(){
+      let rowsToDeleteIndex = []
       for(let i in this.rowsToDelete){
-        this.rowsToDeleteIndex.push(this.rowsToDelete[i].idProyecto)
+        rowsToDeleteIndex.push(this.rowsToDelete[i].idProyecto)
       }
-      this.$emit('deleteRows',this.rowsToDeleteIndex)
-      this.rowsToDeleteIndex=[]
+      this.$emit('delete-rows',rowsToDeleteIndex)
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);

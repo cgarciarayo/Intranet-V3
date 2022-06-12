@@ -3,15 +3,17 @@
   // Celdas truncadas
 
   .truncate-config {
-    //max-width: 250px;
-  }
-
-  .v-data-table__wrapper>table>tbody>tr>td {
-    max-width: 250px !important;
-    white-space: nowrap !important;
+    max-width: 260px;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
+
+  // .v-data-table__wrapper>table>tbody>tr>td {
+  //   max-width: 260px !important;
+  //   white-space: nowrap !important;
+  //   overflow: hidden !important;
+  //   text-overflow: ellipsis !important;
+  // }
 
 
 
