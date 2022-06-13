@@ -131,6 +131,9 @@ public class EjecucionesServiceImplTest {
         ctRolesList.add(ROLE_MANAGER);
         ctRolesList.add(ROLE_RESP_COMERCIAL);*/
 
+        ejecucionesProyectoDTO = new EjecucionesProyectoDTO();
+        ejecucionesProyectoDTO.setIdProyecto(idProyecto);
+
         emEmpleados = new EmEmpleados(idCiaEmpleado, "Juan", "Lopez", "Vazquez", "juanlopezva@futurespace.es");
         emEmpleados.setRoles(ctRolesList);
 
@@ -149,10 +152,30 @@ public class EjecucionesServiceImplTest {
     }
 
     @Test
-    public void testGetEjecucionesByIdProyecto() throws IntranetException {
+    public void testGetEjecucionesByIdProyectoROLEADMIN() throws IntranetException {
         ctRolesList.add(ROLE_ADMIN);
         when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
-        assertEquals(-1, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+        when(ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(idProyecto,idTipoRentabilidad)).thenReturn(rtEjecucionesList);
+        Assert.assertNotEquals(ejecucionesProyectoDTO, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+    }
+
+
+    @Test
+    public void testGetEjecucionesByIdProyectoROLE_DIRECTOR() throws IntranetException {
+        ctRolesList.add(ROLE_DIRECTOR);
+        project.getUnidadEjecucion().setIdCiaDirector(idCiaEmpleado);
+        when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+        when(ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(idProyecto,idTipoRentabilidad)).thenReturn(rtEjecucionesList);
+        Assert.assertNotEquals(ejecucionesProyectoDTO, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+    }
+
+    @Test
+    public void testGetEjecucionesByIdProyectoROLE_JEFE_PROYECTO() throws IntranetException {
+        ctRolesList.add(ROLE_JEFE_PROYECTO);
+        project.setIdCiaRT(idCiaEmpleado);
+        when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+        when(ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(idProyecto,idTipoRentabilidad)).thenReturn(rtEjecucionesList);
+        Assert.assertNotEquals(ejecucionesProyectoDTO, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
     }
 
     @Test
