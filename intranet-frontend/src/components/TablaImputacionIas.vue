@@ -30,22 +30,23 @@
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>Lunes</v-subheader>
-              <v-text-field  suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
-                             @input="sumaFila(item)" @blur="valueOr0(item)">
+              <v-text-field  placeholder="0.0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
+                             @input="sumaFila(item)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>Martes</v-subheader>
-              <v-text-field @input="sumaFila(item)" @blur="valueOr0(item)"
+              <v-text-field placeholder="0.0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
-                            dense solo flat background-color="transparent">
+                            dense solo flat background-color="transparent" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
               <v-subheader>Miércoles</v-subheader>
               <v-text-field
+                  placeholder="0.0"
                   @input="sumaFila(item)"
-                  @focus="$event.target.select()"
+                  @focus="item.X === 0 ? item.X = null : item.X"
                   @keypress="onlyForCurrency($event, item.X)"
                   @blur="valueOr0(item)"
                   v-model="item.X" suffix="h"
@@ -53,15 +54,15 @@
                   min="0"
                   dense solo flat background-color="transparent"
                   value="0"
-
               >
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
               <v-subheader>Jueves</v-subheader>
               <v-text-field
+                  placeholder="0.0"
                   @input="sumaFila(item)"
-                  @focus="$event.target.select()"
+                  @focus="item.J === 0 ? item.J = null : item.J"
                   @keypress="onlyForCurrency($event, item.J)"
                   @blur="valueOr0(item)"
                   v-model="item.J" suffix="h"
@@ -76,8 +77,9 @@
             <template v-slot:[`item.V`]="{ item }">
               <v-subheader>Viernes</v-subheader>
               <v-text-field
+                  placeholder="0.0"
                   @input="sumaFila(item)"
-                  @focus="$event.target.select()"
+                  @focus="item.V === 0 ? item.V = null : item.V"
                   @keypress="onlyForCurrency($event, item.V)"
                   @blur="valueOr0(item)"
                   v-model="item.V" suffix="h"
@@ -93,8 +95,9 @@
               <div class="imputationTableColorsWeekend pa-0">
                 <v-subheader>Sábado</v-subheader>
                 <v-text-field
+                    placeholder="0.0"
                     @input="sumaFila(item)"
-                    @focus="$event.target.select()"
+                    @focus="item.S === 0 ? item.S = null : item.S"
                     @keypress="onlyForCurrency($event, item.S)"
                     @blur="valueOr0(item)"
                     v-model="item.S" suffix="h"
@@ -112,8 +115,9 @@
               <div class="imputationTableColorsWeekend pa-0">
                 <v-subheader>Domingo</v-subheader>
                 <v-text-field
+                    placeholder="0.0"
                     @input="sumaFila(item)"
-                    @focus="$event.target.select()"
+                    @focus="item.D === 0 ? item.D = null : item.D"
                     @keypress="onlyForCurrency($event, item.D)"
                     @blur="valueOr0(item)"
                     v-model="item.D" suffix="h"
@@ -247,7 +251,6 @@ export default {
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
     },
-
     sumaFila(item) {
       item.sumaFila = (parseFloat(item.L) + parseFloat(item.M) + parseFloat(item.X) + parseFloat(item.J) + parseFloat(item.V)
           + parseFloat(item.S) + parseFloat(item.D))
@@ -264,7 +267,14 @@ export default {
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
     },
-    onlyForCurrency($event, item) {
+    onlyForCurrency($event, item) { 
+      let keyCode = ($event.keyCode ? $event.keyCode : $event.which)
+      if ((keyCode > 31 && (keyCode < 48 || keyCode > 57)) && keyCode !== 46) {
+        $event.preventDefault();
+      }
+    },
+
+    onlyForCurrencyBak($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
       // 44 coma
@@ -282,6 +292,8 @@ export default {
         $event.preventDefault();
       }
     },
+
+
     valueOr0(item) {
       item.L = item.L || 0
       if (item.L > 24) item.L = 24
