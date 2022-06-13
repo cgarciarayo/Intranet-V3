@@ -7,14 +7,14 @@ export const homeService = {
 
 /* Executes the request to get last announcement of
  RRHH and Systems Department from Future Comunica */
-function getFutureComunicaPosts (pageable, category) {
+function getFutureComunicaPosts (category) {
     return AXIOS({
         method: 'get',
         url: '/api/feedreader/getInternalBlogPosts2',
         params: {
-            page:pageable.page,
-            size:pageable.itemsPerPage,
-            sort:pageable.sorting,
+            //page:pageable.page,
+            //size:pageable.itemsPerPage,
+            //sort:pageable.sorting,
             category: category
         },
         headers: {
