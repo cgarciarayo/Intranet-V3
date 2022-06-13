@@ -1,6 +1,6 @@
 <template>
   <div id="tabla-imputacion-IAs">
-    <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer :single-select="false" item-key="idProyecto" show-select
+    <v-data-table class="form" :headers="headers" :items="idRows" hide-default-footer :single-select="false" item-key="subId" show-select
                   v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @input="deleteRows()"
                    >
       <template v-slot:[`item.idProyecto`]="{ item }">
@@ -197,6 +197,16 @@ export default {
     }
   },
   computed:{
+    idRows() {
+      let newRows = []
+      if (this.rows) {
+        newRows = this.rows
+        newRows.forEach((item, i) => {
+          item.subId = i + 1;
+        })
+      }
+      return newRows
+    },
     isDark(){
       return this.$vuetify.theme.dark
     },
@@ -263,7 +273,7 @@ export default {
     deleteRows(){
       let rowsToDeleteIndex = []
       for(let i in this.rowsToDelete){
-        rowsToDeleteIndex.push(this.rowsToDelete[i].idProyecto)
+        rowsToDeleteIndex.push(this.rowsToDelete[i].subId)
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
     },

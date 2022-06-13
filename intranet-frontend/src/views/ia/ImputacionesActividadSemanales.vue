@@ -1,5 +1,6 @@
 <template>
   <div>
+    {{ rowsToDelete }}
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -177,8 +178,20 @@
           </v-col>
         </v-row>
       </v-card-text>
-      <tabla-imputacion-ias :rows="rows" :headers="headers" :periodo-inicial="fechasActual[0]" :periodo-final="fechasActual[6]" @delete-rows="deleteRows"
-                            :proyecto-original="proyecto0" :user="user" :calendario="calendario" :fechas-actual="fechasActual" :fechas-anterior="fechasAnterior"></tabla-imputacion-ias>
+      <tabla-imputacion-ias 
+        :rows="rows" 
+        :headers="headers" 
+        :periodo-inicial="fechasActual[0]" 
+        :periodo-final="fechasActual[6]" 
+        @delete-rows="deleteRows"
+        :proyecto-original="proyecto0" 
+        :user="user" 
+        :calendario="calendario" 
+        :fechas-actual="fechasActual" 
+        :fechas-anterior="fechasAnterior"
+        mobile-breakpoint=1
+      >
+      </tabla-imputacion-ias>
     </v-card>
   </div>
 </template>
@@ -534,6 +547,7 @@ export default {
     },
     removeRow () {
       if(this.rowsToDelete.length !==0) {
+        // TODO...
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           for (let i in this.rowsToDelete) {
@@ -548,7 +562,8 @@ export default {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
             }
           }
-        })
+          this.rowsToDelete = [] 
+        })        
       }
     },
     removeRowRechazada () {
