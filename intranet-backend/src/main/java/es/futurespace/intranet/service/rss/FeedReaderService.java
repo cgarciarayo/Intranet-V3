@@ -18,6 +18,7 @@ import org.jsoup.Jsoup;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -121,6 +122,10 @@ public class FeedReaderService {
         String decodedDescription;
         RssPosts rssPost;
 
+        if (pageable == null) {
+            pageable = PageRequest.of(1,4);
+        }
+
         int nPosts = 0;
         int i = (int) Math.ceil((double)(pageable.getPageSize() * pageable.getPageNumber()) / 10);
         log.debug(i);
@@ -129,7 +134,7 @@ public class FeedReaderService {
         List<SyndEntry> entries;
         SyndEntry entry;
         String urlFinal;
-        if (category.equals("")) {
+        if (category == null) {
             urlFinal = url + "feed/";
         }
         else {
