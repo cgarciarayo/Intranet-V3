@@ -189,7 +189,7 @@
         :calendario="calendario" 
         :fechas-actual="fechasActual" 
         :fechas-anterior="fechasAnterior"
-        mobile-breakpoint=1
+        ref="tablaImputaciones"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -547,7 +547,8 @@ export default {
     },
     removeRow () {
       if(this.rowsToDelete.length !==0) {
-        // TODO...
+        // TODO 
+        // Revisar este barrido (¿?)
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           for (let i in this.rowsToDelete) {
@@ -562,7 +563,9 @@ export default {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
             }
           }
+          // Empty rowsToDelete
           this.rowsToDelete = [] 
+          this.$refs.tablaImputaciones.rowsToDelete = []
         })        
       }
     },
