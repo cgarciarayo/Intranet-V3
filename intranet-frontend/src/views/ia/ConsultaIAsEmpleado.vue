@@ -133,7 +133,6 @@ export default {
       projectSelectedIds: [],
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
       //contador total de horas imputadas
       totalImputado: {
         total: 0,
@@ -141,7 +140,6 @@ export default {
       },
       //horas de cada jornada
       horasJornada: [],
-
       // String para filtro de búsqueda
       search: "",
       // imputaciones del empleado
@@ -151,7 +149,6 @@ export default {
       rules: {
         val: validations,
       },
-
       // Propiedades para el pie de tabla
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
@@ -407,6 +404,22 @@ export default {
 
 .Diferencia {
   background-color: #c44437;
+}
+
+.Completada {
+  background-color: #2874A6;
+}
+
+.Modificada {
+  background-color: #AED6F1;
+}
+
+.Rechazda {
+  background-color: #F5B7B1;
+}
+
+.Validada {
+  background-color: #7DCEA0;
 }
 
 </style>
