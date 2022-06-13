@@ -1,0 +1,126 @@
+package es.futurespace.intranet.service.rentabilidad;
+
+import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
+import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
+import junit.framework.TestCase;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.powermock.api.mockito.PowerMockito;
+import org.powermock.core.classloader.annotations.PowerMockIgnore;
+import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import javax.persistence.EntityManager;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.when;
+
+@RunWith(PowerMockRunner.class)
+@PowerMockIgnore({"javax.management.*"})
+@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
+public class EjecucionesServiceImplTest {
+
+    @Mock
+    private EjecucionesRepository ejecucionesRepository;
+    @Mock
+    private ProyectoRepository proyectoRepository;
+    @Mock
+    private IaImputacionesHorasRepository iaImputacionesHorasRepository;
+    @Mock
+    private EmpleadosRepository empleadosRepository;
+    @Mock
+    private PuestosRepository puestosRepository;
+
+    @InjectMocks
+    private EjecucionesServiceImpl ejecucionesService;
+
+
+    private Integer idProyecto, idEjecucion, idTipoRentabilidad, idCiaEmpleado;
+    private Integer idTipoCalculoRentabilidad, idCiaUsuarioAlta, idCiaUsuarioModi;
+    private Double valor;
+    private EjecucionesProyectoDTO ejecucionesProyectoDTO;
+    private RtEjecuciones rtEjecuciones;
+    private Date mes, fechaAlta, fechaModi;
+    private List<RtEjecuciones> rtEjecucionesList = new ArrayList<>();
+    private PrProyectos project;
+    private CtTipoCalculoRentabilidad ctTipoCalculoRentabilidad;
+    private EmEmpleados emEmpleados;
+
+    @Before
+    public void init(){
+        MockitoAnnotations.initMocks(this);
+        PowerMockito.mockStatic(SecurityUtils.class);
+
+        ReflectionTestUtils.setField(ejecucionesService, "ejecucionesRepository", ejecucionesRepository);
+        ReflectionTestUtils.setField(ejecucionesService, "proyectoRepository", proyectoRepository);
+        ReflectionTestUtils.setField(ejecucionesService, "iaImputacionesHorasRepository", iaImputacionesHorasRepository);
+        ReflectionTestUtils.setField(ejecucionesService, "empleadosRepository", empleadosRepository);
+        ReflectionTestUtils.setField(ejecucionesService, "puestosRepository", puestosRepository);
+        this.initTestObjects();
+        when(SecurityUtils.getCurrentUserLogin()).thenReturn("Empleado2");
+        when(SecurityUtils.getCurrentUser()).thenReturn(emEmpleados);
+    }
+
+    private void initTestObjects(){
+        idProyecto = 1;
+        idEjecucion = 1;
+        idTipoRentabilidad = 2;
+        idCiaEmpleado = 9990;
+        valor = 100.0;
+        idCiaUsuarioAlta = 9990;
+        ejecucionesProyectoDTO = new EjecucionesProyectoDTO();
+        mes = new Date(System.currentTimeMillis());
+        fechaAlta = new Date(System.currentTimeMillis());
+        fechaModi = new Date(System.currentTimeMillis());
+        project = new PrProyectos(1,"Proyecto alpha", 3);
+        ctTipoCalculoRentabilidad = new CtTipoCalculoRentabilidad(
+                idTipoCalculoRentabilidad,"CalculoRentabilidadPrueba"
+        );
+        rtEjecuciones = new RtEjecuciones(idEjecucion, idProyecto,project, idTipoRentabilidad,
+                ctTipoCalculoRentabilidad, mes,valor, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        emEmpleados = new EmEmpleados(idCiaEmpleado, "Juan", "Lopez", "Vazquez", "juanlopezva@futurespace.es");
+    }
+
+    @Test
+    public void testGetEjecucionesByIdProyectoNullPointer() {
+        Exception exception = null;
+        try{
+            ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
+        }catch(NullPointerException | IntranetException e){
+            exception = e;
+            assert exception != null;
+            Assert.assertEquals(NullPointerException.class,exception.getClass());
+        }
+    }
+
+    @Test
+    public void testGetEjecucionesByIdProyecto() throws IntranetException {
+        when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+        Assert.assertEquals(-1, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+    }
+
+}

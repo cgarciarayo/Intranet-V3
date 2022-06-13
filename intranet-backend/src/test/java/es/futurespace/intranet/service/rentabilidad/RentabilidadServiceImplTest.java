@@ -9,19 +9,28 @@ import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import static org.mockito.Mockito.when;
+
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.powermock.core.classloader.annotations.PowerMockIgnore;
+import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.powermock.modules.junit4.PowerMockRunner;
+
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.*;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.*;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.HORAS_BECARIO;
 
-
+@RunWith(PowerMockRunner.class)
+@PowerMockIgnore("javax.management.*")
+@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
 public class RentabilidadServiceImplTest {
 
     @Mock
