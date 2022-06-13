@@ -175,7 +175,7 @@ export default {
 
         imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
-            console.log(response.data);
+            //console.log(response.data);
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
             this.contadorTotal();
