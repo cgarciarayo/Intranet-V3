@@ -44,8 +44,10 @@ public class CtUnidadesEjecucion {
 	@Column(name="idCiaUsuarioBaja", length = 11)
 	private Integer idCiaUsuarioBaja;
 
+	public CtUnidadesEjecucion() {
+	}
 
-    public Integer getIdUnidadEjecucion() {
+	public Integer getIdUnidadEjecucion() {
 		return idUnidadEjecucion;
 	}
 

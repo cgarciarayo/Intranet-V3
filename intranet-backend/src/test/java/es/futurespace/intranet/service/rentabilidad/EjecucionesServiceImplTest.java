@@ -4,7 +4,9 @@ import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartu
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -68,7 +70,11 @@ public class EjecucionesServiceImplTest {
     private List<RtEjecuciones> rtEjecucionesList = new ArrayList<>();
     private PrProyectos project;
     private CtTipoCalculoRentabilidad ctTipoCalculoRentabilidad;
+    private CtUnidadesEjecucion ctUnidadesEjecucion;
     private EmEmpleados emEmpleados;
+    private List<CtRoles> ctRolesList;
+    private CtRoles ROLE_ADMIN, ROLE_ADMINQA, ROLE_COMUNICACION, ROLE_DIRECTOR, ROLE_JEFE_PROYECTO, ROLE_MANAGER, ROLE_RESP_COMERCIAL,
+            ROLE_USER, ROLE_VALIDADOR;
 
     @Before
     public void init(){
@@ -100,9 +106,33 @@ public class EjecucionesServiceImplTest {
         ctTipoCalculoRentabilidad = new CtTipoCalculoRentabilidad(
                 idTipoCalculoRentabilidad,"CalculoRentabilidadPrueba"
         );
+        ctUnidadesEjecucion = new CtUnidadesEjecucion();
+        ctUnidadesEjecucion.setIdCiaDirector(9999);
+        project.setUnidadEjecucion(ctUnidadesEjecucion);
         rtEjecuciones = new RtEjecuciones(idEjecucion, idProyecto,project, idTipoRentabilidad,
                 ctTipoCalculoRentabilidad, mes,valor, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        ROLE_ADMIN = new CtRoles(1, "ROLE_ADMIN");
+        ROLE_ADMINQA = new CtRoles(2, "ROLE_ADMINIQA");
+        ROLE_COMUNICACION = new CtRoles(3, "ROLE_COMUNICACION");
+        ROLE_DIRECTOR = new CtRoles(4, "ROLE_DIRECTOR");
+        ROLE_JEFE_PROYECTO = new CtRoles(5, "ROLE_JEFE_PROYECTO");
+        ROLE_MANAGER = new CtRoles(6, "ROLE_MANAGER");
+        ROLE_RESP_COMERCIAL = new CtRoles (7, "ROLE_RESP_COMERCIAL");
+        ROLE_USER = new CtRoles(8, "ROLE_USER");
+        ROLE_VALIDADOR = new CtRoles(9, "ROLE_VALIDADOR");
+
+        ctRolesList = new ArrayList<>();
+
+       /* ctRolesList.add(ROLE_ADMINQA);
+        ctRolesList.add(ROLE_COMUNICACION);
+        ctRolesList.add(ROLE_DIRECTOR);
+        ctRolesList.add(ROLE_JEFE_PROYECTO);
+        ctRolesList.add(ROLE_MANAGER);
+        ctRolesList.add(ROLE_RESP_COMERCIAL);*/
+
         emEmpleados = new EmEmpleados(idCiaEmpleado, "Juan", "Lopez", "Vazquez", "juanlopezva@futurespace.es");
+        emEmpleados.setRoles(ctRolesList);
+
     }
 
     @Test
@@ -119,8 +149,21 @@ public class EjecucionesServiceImplTest {
 
     @Test
     public void testGetEjecucionesByIdProyecto() throws IntranetException {
+        ctRolesList.add(ROLE_ADMIN);
         when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
         Assert.assertEquals(-1, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+    }
+
+    @Test
+    public void testGetEjecucionesByIdProyectoIntranetException() throws IntranetException {
+        Exception excep = null;
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+            ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
+        }catch(IntranetException e){
+            excep = e;
+            Assert.assertEquals(IntranetException.class, excep.getClass());
+        }
     }
 
 }
