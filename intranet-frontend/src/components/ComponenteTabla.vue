@@ -534,7 +534,7 @@ export default {
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
-    itemClass:{type:String},
+    itemClass:{type:Function},
     viewAlarm: {type: Boolean},
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
@@ -688,11 +688,18 @@ export default {
 .Pendiente {
   background-color: #e0dbd7;
 }
-
 .Validada {
-  background-color: #7DCEA0;
+  background-color: rgba(2,111,193,0.5)
 }
-
+.Rechazada {
+  background-color: rgba(193,22,32,0.5)
+}
+.Disfrutada{
+  background-color: rgba(81,180,78,0.5)
+}
+.Cancelada{
+  background-color: rgba(242, 244, 103, 0.5)
+}
 
 
 

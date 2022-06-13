@@ -635,7 +635,7 @@ export default {
     flagEmpleadosVacacionesPasadas:{type:Boolean},
     flagReset:{type:Boolean},
     estados:{type:Array},
-    list:{type:Object},
+    list:{type:Array},
     itemsEstadoVacaciones:{type:Array},
     flagNameEmployee: {type: Boolean},
     user: {type:Object},

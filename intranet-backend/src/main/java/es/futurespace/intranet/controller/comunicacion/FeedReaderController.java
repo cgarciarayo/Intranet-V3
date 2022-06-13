@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.inject.Inject;
@@ -36,7 +37,8 @@ public class FeedReaderController {
 
     @GetMapping(value = "/feedreader/getInternalBlogPosts2",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable, String category) {
+    public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(@RequestParam(required = false) Pageable pageable,
+                                                                @RequestParam(value = "category", required = false) String category) {
         try {
             Page<RssPosts> posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category, pageable);
             return new ResponseEntity<>(posts,
