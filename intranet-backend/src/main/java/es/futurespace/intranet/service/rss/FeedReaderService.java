@@ -113,10 +113,82 @@ public class FeedReaderService {
      * para formar la Home
      * @param url - Url de donde se quieren obtener los posts
      * @param category - Categoría de los posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category) {
+
+        log.info("Reading posts without pagination");
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category == null) {
+            urlFinal = url + "feed/";
+        }
+        else {
+            urlFinal = url + "category/" + category + "/feed/";
+        }
+        try {
+            CloseableHttpResponse response = makeSecureRequest(urlFinal);
+            InputStream stream = null;
+            if (response != null) {
+                stream = response.getEntity().getContent();
+            }
+            SyndFeedInput input = new SyndFeedInput();
+            SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+            entries = syndFeed.getEntries();
+            for (int i=0;i<4;i++) {
+
+                entry = entries.get(i);
+                log.debug("Mostrando artículo: \t{}", entry.getTitle());
+
+                rssPost = new RssPosts();
+                rssPost.setTitle(entry.getTitle());
+                rssPost.setAuthor(entry.getAuthor());
+
+                String decodedCategory = entry.getCategories().get(0).getName();
+                rssPost.setCategory(decodedCategory);
+                rssPost.setLink(entry.getLink());
+                decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
+                rssPost.setDesc(decodedDescription);
+
+                if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                    if (url.equals(env.getProperty("rss.public"))) {
+                        rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
+                    } else {
+                        rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
+                    }
+                } else {
+                    rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
+                }
+
+                rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
+                posts.add(rssPost);
+            }
+        } catch (Exception e) {
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        return new PageImpl<>(posts, PageRequest.of(1,4), 4);
+    }
+
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
      * @param pageable - Pageable recibido de front
      * @return Devuelve una lista de Posts
      */
     public Page<RssPosts> readWithCategory(String url, String category, Pageable pageable) {
+
+        log.info("Reading posts with pagination");
 
         List<RssPosts> posts = new ArrayList<>();
         String decodedDescription;
