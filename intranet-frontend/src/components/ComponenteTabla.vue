@@ -534,7 +534,7 @@ export default {
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
-    itemClass:{type:String},
+    itemClass:{type:Function},
     viewAlarm: {type: Boolean},
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
