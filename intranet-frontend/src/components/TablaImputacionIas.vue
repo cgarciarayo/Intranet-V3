@@ -202,7 +202,7 @@ export default {
       if (this.rows) {
         newRows = this.rows
         newRows.forEach((item, i) => {
-          item.subId = i + 1;
+          item.subId = i;
         })
       }
       return newRows
