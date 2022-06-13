@@ -396,10 +396,12 @@
         </span>
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
-          <span v-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
+          <span v-if="item.fechaInicio.includes('-')"> {{ item.fechaInicio.split('-').reverse().join('.') }} </span>
+          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
-          <span v-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
+          <span v-if="item.fechaFin.includes('-')"> {{ item.fechaFin.split('-').reverse().join('.') }} </span>
+          <span v-else-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">
           <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
@@ -472,8 +474,19 @@
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
+        <!-- actions to menu for redirect -->
+        <template v-if="redirect" v-slot:[`item.actions`]="{ item }">
+                <v-icon
+                  :color="'primary'"
+                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                  @click="$router.push({ name: 'iasPasadasEditar', params: item })"
+                  class="mr-2"
+                >
+                  mdi-pencil
+                </v-icon>
+        </template>
         <!-- acciones de menu -->
-        <template slot="item.actions" slot-scope="{item}">
+        <template v-else slot="item.actions" slot-scope="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -536,6 +549,7 @@ export default {
     search:{type:String},
     itemClass:{type:Function},
     viewAlarm: {type: Boolean},
+    redirect: {type: Boolean },
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
     cardTitle: {type: String},
