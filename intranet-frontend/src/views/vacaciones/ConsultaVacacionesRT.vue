@@ -287,7 +287,7 @@ export default {
 
                 ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] =
                     {
-                  value: 1,
+                  value: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
                   color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
                 };
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
@@ -313,26 +313,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.Pendiente {
-  background-color: #AED6F1;
-}
-
-.Cancelada {
-  background-color: #C44437;
-}
-
-.Validada {
-  background-color: #7DCEA0;
-}
-
-.Rechazada {
-  background-color: #F5B7B1;
-}
-
-.Disfrutada {
-  background-color: #F0F081;
-}
-
-</style>
