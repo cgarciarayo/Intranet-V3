@@ -126,7 +126,7 @@ public class FeedReaderService {
         List<SyndEntry> entries;
         SyndEntry entry;
         String urlFinal;
-        if (category == null) {
+        if (category.equals("")) {
             urlFinal = url + "feed/";
         }
         else {
@@ -206,7 +206,7 @@ public class FeedReaderService {
         List<SyndEntry> entries;
         SyndEntry entry;
         String urlFinal;
-        if (category == null) {
+        if (category.equals("")) {
             urlFinal = url + "feed/";
         }
         else {
