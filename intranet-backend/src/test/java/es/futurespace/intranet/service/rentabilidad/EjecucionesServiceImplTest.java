@@ -38,6 +38,7 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
@@ -143,7 +144,7 @@ public class EjecucionesServiceImplTest {
         }catch(NullPointerException | IntranetException e){
             exception = e;
             assert exception != null;
-            Assert.assertEquals(NullPointerException.class,exception.getClass());
+            assertEquals(NullPointerException.class,exception.getClass());
         }
     }
 
@@ -151,7 +152,7 @@ public class EjecucionesServiceImplTest {
     public void testGetEjecucionesByIdProyecto() throws IntranetException {
         ctRolesList.add(ROLE_ADMIN);
         when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
-        Assert.assertEquals(-1, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
+        assertEquals(-1, ejecucionesService.getEjecucionesByIdProyecto(idProyecto));
     }
 
     @Test
@@ -164,6 +165,18 @@ public class EjecucionesServiceImplTest {
             excep = e;
             Assert.assertEquals(IntranetException.class, excep.getClass());
         }
+    }
+
+   @Test
+    public void testSaveEjecuciones() throws IntranetException{
+       IntranetException exception = null;
+       try{
+           ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
+       }catch(IntranetException e){
+           exception = e;
+           assertEquals(IntranetException.class,exception.getClass());
+       }
+
     }
 
 }
