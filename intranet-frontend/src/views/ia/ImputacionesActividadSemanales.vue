@@ -162,7 +162,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-show="currentWeekButton"
                        @click="pastWeekIA(true)">
-                  <v-icon>mdi-subdirectory-arrow-left</v-icon>
+                  <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
               </template>
               <span>{{this.$t('bCurrentWeek')}}</span>
