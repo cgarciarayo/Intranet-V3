@@ -202,4 +202,20 @@ public class EjecucionesServiceImplTest {
 
     }
 
+    @Test
+    public void testSaveEjecucionesExecutionModificationException() throws IntranetException{
+        IntranetException exception = null;
+        ctRolesList.add(ROLE_USER);
+        project.setIdEstadoProyecto(7);
+        ejecucionesProyectoDTO.setIdProyecto(1);
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+            ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
+        }catch(IntranetException e){
+            exception = e;
+            assertEquals(IntranetException.class,exception.getClass());
+        }
+
+    }
+
 }
