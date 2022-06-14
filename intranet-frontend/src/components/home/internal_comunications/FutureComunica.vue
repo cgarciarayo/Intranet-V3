@@ -36,16 +36,16 @@
 
     <v-row justify="center" class="px-13 mt-5 mb-10">
       <v-card  v-if="postPrincipal" color="backgroundMiEspacio" min-width="100%" max-width="auto" max-height="auto" class="rounded-lg" elevation="0" height="100%">
-        <v-img :src="postPrincipal ? postPrincipal.img : null" height="320px"/>
+        <v-img :src="postPrincipal.img ? postPrincipal.img : null" height="320px"/>
         <div class="pa-2" style="height: auto">
           <v-row class="my-4 ml-2 d-flex flex-row justify-start" no-gutters>
             <div class="mr-5">
               <v-icon size="15px" :class="{link__dark: isDark, link__light: !isDark}">mdi-calendar-month-outline</v-icon>
-              <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ postPrincipal ? postPrincipal.date.split('-').reverse().join('-') : ''}}</span>
+              <span style="font-size: 12px !important; margin-left: 5px !important;" :class="{link__dark: isDark, link__light: !isDark}">{{ postPrincipal.date ? postPrincipal.date.split('-').reverse().join('-') : ''}}</span>
             </div>
-            <div :href="postPrincipal ? postPrincipal.link : ''" target="_blank">
+            <div :href="postPrincipal.link ? postPrincipal.link : ''" target="_blank">
               <v-icon size="15px" :class="{autor__dark: isDark, autor__light: !isDark}">mdi-account-multiple-outline</v-icon>
-              <span class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ postPrincipal ? postPrincipal.author : ''}}</span>
+              <span class="pl-1" style="font-size: 12px !important; "   :class="{autor__dark: isDark, autor__light: !isDark}" >{{ postPrincipal.author ? postPrincipal.author : ''}}</span>
             </div>
           </v-row>
           <h3 class="px-2" style="font-weight: 0;
@@ -54,7 +54,7 @@
                              display: -webkit-box;
                              -webkit-line-clamp: 2; /* number of lines to show */
                                      line-clamp: 2;
-                             -webkit-box-orient: vertical;">{{ postPrincipal ? postPrincipal.title : '' }}</h3>
+                             -webkit-box-orient: vertical;">{{ postPrincipal.title ? postPrincipal.title : '' }}</h3>
 
           <div class="ml-2 mt-2">
             <p style="font-weight: 0;
@@ -63,7 +63,7 @@
                              display: -webkit-box;
                              -webkit-line-clamp: 4; /* number of lines to show */
                                      line-clamp: 2;
-                             -webkit-box-orient: vertical;">{{ postPrincipal ? postPrincipal.desc : ''}}</p>
+                             -webkit-box-orient: vertical;">{{ postPrincipal.desc ? postPrincipal.desc : ''}}</p>
           </div>
         </div>
       </v-card>
@@ -156,6 +156,15 @@ export default {
   },
   methods:{
     getPost(tipoPost){
+      if(tipoPost === 'INICIO'){
+        homeService.getFutureComunicaPosts()
+        .then((response) => {
+          this.communications = response.data.content
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+      } else{
       homeService.getFutureComunicaPosts(tipoPost)
         .then((response) => {
           this.communications = response.data.content
@@ -163,6 +172,7 @@ export default {
         .catch((error) => {
           console.log(error)
         })
+      }
     }
   },
   mounted () {

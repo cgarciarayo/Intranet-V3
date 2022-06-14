@@ -75,7 +75,6 @@ export default {
       menuOpened: false,
       videos: [],
       originView: 'home',
-      originVideo: 'Eventos',
       menuCanalEnVivo:[
         {title:'Eventos'},
         {title:'Webinars'},
@@ -102,8 +101,7 @@ export default {
   },
   methods: {
     getVideos(tipoVideo){
-      this.originVideo = tipoVideo
-      comunicacionService.getVideos(this.originView, this.originVideo)
+      comunicacionService.getVideos(this.originView, tipoVideo)
           .then((response) => {
             this.videos = response.data
           })
@@ -113,7 +111,7 @@ export default {
     }
   },
   created() {
-    this.getVideos(this.originVideo)
+    this.getVideos(this.menuCanalEnVivo[0].title)
   }
 }
 </script>
