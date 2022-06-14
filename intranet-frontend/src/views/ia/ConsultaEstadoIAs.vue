@@ -385,7 +385,7 @@ export default {
         text: this.$t('lCode'),
         value: "idCiaEmpleado",
         width: "100",
-        align: "center",
+        align: "left",
       }
       header.push(p)
 
