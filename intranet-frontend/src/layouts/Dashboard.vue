@@ -52,11 +52,8 @@ export default {
   },
   data() {
     return {
-      isNotification: false,
-      isEmail:false,
       drawer: true,
       mini: true,
-      hoverableMenu: false,
       user: [],
       menu:[],
       documents:[],
@@ -108,7 +105,6 @@ export default {
             this.documents[i].opened = false
             this.documents[i].closed = true
           }
-          console.log(response)
         })
         .catch((error) => {
           console.log(error)

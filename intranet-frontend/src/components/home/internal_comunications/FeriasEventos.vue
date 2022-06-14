@@ -60,7 +60,6 @@ export default{
     return{
       futureBites:[]
     }
-
 },
   computed:{
     isDark(){
@@ -79,7 +78,6 @@ export default{
   mounted () {
     homeService.getFutureBitesPosts()
         .then((response) => {
-          console.log(response)
           this.futureBites = response.data
         })
         .catch((error) => {
