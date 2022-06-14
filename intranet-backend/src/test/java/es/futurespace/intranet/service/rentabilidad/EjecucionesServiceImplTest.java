@@ -131,7 +131,6 @@ public class EjecucionesServiceImplTest {
         testDouble = 5.0;
         costePuestosDTO.setHorasPl(testDouble);
         idPuesto = 1;
-        PuestosOnStartupCache p = new PuestosOnStartupCache();
     }
 
     @Test
@@ -209,6 +208,7 @@ public class EjecucionesServiceImplTest {
             exception = e;
             assertEquals(IntranetException.class,exception.getClass());
         }
+    }
 
     @Test
     public void testGetCostePuestosNullPointerException(){
@@ -219,7 +219,7 @@ public class EjecucionesServiceImplTest {
             exception = e;
             Assert.assertEquals(NullPointerException.class, exception.getClass());
         }
-    }
+     }
 
     @Test
     public void testGetCostePuestos() {
