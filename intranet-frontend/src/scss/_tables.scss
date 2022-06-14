@@ -353,7 +353,11 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
 //Tablas resumen consulta estado Vacaciones
 
 #tablaResumen{
-
+  border-spacing: 0 !important;
+  tr:first-of-type{
+    position: relative;
+    top: -5px;
+  }
   th, td{
     padding: 4px 2px;
     border: thin solid gray;
@@ -370,17 +374,13 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
   .border_bottom_right{
     border-bottom-right-radius: 5px;
   }
-
   .header_cell_abstract_light{
     background-color: #F3F7FB !important;
-
   }
   .header_cell_abstract_dark{
     background-color: #0A1A26 !important;
 
   }
-
-
 
 }
 

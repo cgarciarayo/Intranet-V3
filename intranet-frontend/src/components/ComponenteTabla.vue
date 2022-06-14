@@ -36,15 +36,15 @@
 
       <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
         <tr >
-          <th class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
-          <th style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><span>Disfrutada</span> <v-icon dense class="mt-n1">mdi-umbrella-beach-outline</v-icon> </th>
-          <th style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><span>Validada</span> <v-icon dense class="mt-n1">mdi-account-check</v-icon></th>
-          <th style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Rechazada</span> <v-icon dense class="mt-n1">mdi-cancel</v-icon></th>
-          <th style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Cancelada</span> <v-icon dense class="mt-n1">mdi-close</v-icon></th>
-          <th class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Pendiente</span> <v-icon dense class="mt-n1">mdi-exclamation</v-icon></th>
+          <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><span>Disfrutada</span> <v-icon dense class="mt-n1 ml-1">mdi-umbrella-beach-outline</v-icon> </th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><span>Validada</span> <v-icon dense class="mt-n1 ml-1">mdi-account-check</v-icon></th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Rechazada</span> <v-icon dense class="mt-0 ml-1">mdi-cancel</v-icon></th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Cancelada</span> <v-icon dense class="mt-0 ml-1">mdi-close</v-icon></th>
+          <th scope="col" class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><span>Pendiente</span> <v-icon dense class="mt-0 ml-1">mdi-exclamation</v-icon></th>
         </tr>
         <tr >
-          <th :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
+          <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
@@ -367,10 +367,6 @@
             : ''}}
         </template>
         <!-- TODO -->
-        <template v-slot:[`item.cliente`]="{item}">
-          
-          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
-        </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
