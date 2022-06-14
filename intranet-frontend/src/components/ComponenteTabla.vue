@@ -286,7 +286,7 @@
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
         <!-- consultado estado validacion -->
-        <template v-if="flagValidacion"  v-slot:body="{ items }">
+        <template v-if="flagValidacionIA"  v-slot:body="{ items }">
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
@@ -309,10 +309,8 @@
         </tr>
         <!------------  ------------->
         </template>
-
-
         <!-- Consulta validacion vacaciones -->
-        <template v-if="flagValidacion"  v-slot:body="{ items }">
+        <template v-else-if="flagValidacion"  v-slot:body="{ items }">
           <tr v-for="(item,d) in items" :key="d">
             <td
                 v-for="(header,n) in headers"
@@ -555,7 +553,8 @@ export default {
     cardTitle: {type: String},
     flagSearch: {type: Boolean},
     flagClientRent: {type: Boolean},
-    flagValidacion: {type:Boolean}
+    flagValidacion: {type:Boolean},
+    flagValidacionIA: {type:Boolean}
   },
   data() {
     return {
@@ -698,7 +697,6 @@ export default {
   font-size: 14px!important;
 }
 
-
 .Pendiente {
   background-color: #e0dbd7;
 }
@@ -715,6 +713,12 @@ export default {
   background-color: rgba(242, 244, 103, 0.5)
 }
 
+.Modificada{
+  background-color: rgba(242, 244, 103, 0.5)
+}
 
+.Completada {
+  background-color: #51B44E;
+}
 
 </style>

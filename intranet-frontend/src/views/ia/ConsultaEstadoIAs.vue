@@ -17,16 +17,15 @@
                   :flagEstadosImputaciones="true"
                   :estadosImputaciones="estadosImputaciones"
                   :searchFunction="searchIAs"
-                  :exportFunction="confirmExport">
-
-    </componente-cabecera>
+                  :exportFunction="confirmExport"
+                  />
     </v-form>
 
-    <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
+    <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
       <v-row>
         <v-col cols="12" class="text-body-2 justify-end">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="red--text mr-2">
+            <div cols="12" sm="12" md="2" lg="1" class="Pendiente">
               {{ $t("lPending") }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -34,7 +33,7 @@
             </div>
           </v-row>
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="red--text mr-2">
+            <div cols="12" sm="12" md="2" lg="1" class="Rechazada">
               {{ $t("lRejected") }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -44,7 +43,7 @@
         </v-col>
         <v-col cols="12" class="text-body-2">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="blue--text mr-2">
+            <div cols="12" sm="12" md="2" lg="1" class="Completada">
               {{ $t('lCompletada')}}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-left">
@@ -52,7 +51,7 @@
             </div>
           </v-row>
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1"  class="blue--text mr-2">
+            <div cols="12" sm="12" md="2" lg="1"  class="Modificada">
               {{ $t('lModificada')}}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -62,7 +61,7 @@
         </v-col>
         <v-col cols="12" class="text-body-2">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3 mb-3">
-            <div cols="12" sm="12" md="2" lg="1" class="green--text mr-2">
+            <div cols="12" sm="12" md="2" lg="1" class="Validada">
               {{ $t('lValidated') }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -71,52 +70,17 @@
           </v-row>
         </v-col>
       </v-row>
-      <v-data-table :headers="headersFinal" :items="this.empleadosImputaciones">
-        <template
-          v-slot:body="{ items }"
-          :estadosColor="this.estadosColor"
-          :estadosImputaciones="this.estadosImputaciones"
-        >
-          <tr v-for="item in items" :key="items.indexOf(item)">
-            <td
-              v-for="header in headersFinal"
-              class="text-center"
-              :key="headersFinal.indexOf(header)"
-            >
-              <div v-if="header.value === 'idCiaEmpleado'">
-                {{ item.idCiaEmpleado }}
-              </div>
-              <div v-else-if="header.value === 'empleados'">
-                {{ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido }}
-              </div>
-              <div
-                v-else-if="
-                  item.idEstadoImputacion[headersFinal.indexOf(header) - 2] !=
-                    null &&
-                    item.fechaInicio[headersFinal.indexOf(header) - 2] ===
-                      header.value
-                "
-                :class="
-                  estadosColor[
-                    item.idEstadoImputacion[headersFinal.indexOf(header) - 2] -
-                      1
-                  ]
-                "
-              >
-                {{
-                  estadosImputaciones[
-                    item.idEstadoImputacion[headersFinal.indexOf(header) - 2]
-                  ]
-                }}
-              </div>
-              <div v-else>
-                -
-              </div>
-            </td>
-          </tr>
-        </template>
-      </v-data-table>
     </v-card>
+    
+    <componente-tabla 
+              v-if="empleadosImputaciones && empleadosImputaciones.length > 0"
+              :headers="headersFinal"
+              :elements="listaFinal"
+              :flagValidacionIA="true"
+              :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+                      status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
+              />
+
   </div>
 </template>
 <script>
@@ -126,68 +90,28 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import ComponenteTabla from '../../components/ComponenteTabla.vue';
 
 export default {
   mixins:[dateFormatting],
   components: {
     LoadSpinner,
     ComponenteCabecera,
+    ComponenteTabla,
   },
   data() {
     return {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Array de imputaciones
-      empleadosImputaciones: [
-        [
-          {
-            idCiaEmpleado: 1,
-            empleados: {
-              nombre: "Mario",
-              primerApellido: "González",
-              segundoApellido: "Pérez",
-            },
-          },
-        ],
-      ],
-
-      // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
-      employeesSelected: false,
-
+      empleadosImputaciones: [],
       // String para filtro de búsqueda
       search: "",
-
       // Reglas de validación
       rules: {
         val: validations,
       },
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [
-          5,
-          10,
-          20,
-          { text: this.$t("lAll"), value: "-1" },
-        ],
-      },
-
-      // Modal para la carga de datos
-      loading: false,
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -215,6 +139,7 @@ export default {
     };
   },
   methods: {
+    
     confirmExport() {
       if (this.$refs.form.validate()) {
         mostrarSolicitudConfirmarOperacion(
@@ -234,7 +159,7 @@ export default {
       if (this.$refs.form.validate()) {
         this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-        this.loading = true;
+        this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
         let idEmpleados = [];
         let source = 0;
@@ -302,7 +227,7 @@ export default {
     searchIAs() {
         this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
-        this.loading = true;
+        this.dialogLoadSpinner = true;
         this.message = this.$t("lPerformingSearch");
         if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
           imputacionesActividadService
@@ -315,17 +240,15 @@ export default {
             .then((response) => {
               console.log(response.data);
               this.empleadosImputaciones = response.data;
+              this.listaFinal()
               if (this.empleadosImputaciones.length === 0) {
                 gestionarAvisos(
                   "warning",
                   this.$t("tInfoAlert"),
                   this.$t("lNoIAs")
                 );
-                this.employeesSelected = false;
-              } else {
-                this.employeesSelected = true;
-              }
-              this.loading = false;
+              } 
+              this.dialogLoadSpinner = false;
             })
             .catch((error) => {
               console.log(error);
@@ -345,12 +268,9 @@ export default {
                   "warning",
                   this.$t("tInfoAlert"),
                   this.$t("lNoIAs")
-                );
-                this.employeesSelected = false;
-              } else {
-                this.employeesSelected = true;
-              }
-              this.loading = false;
+                )
+              } 
+              this.dialogLoadSpinner = false;
             })
             .catch((error) => {
               console.log(error);
@@ -370,14 +290,11 @@ export default {
                   "warning",
                   this.$t("tInfoAlert"),
                   this.$t("lNoIAs")
-                );
-                this.employeesSelected = false;
-              } else {
-                this.employeesSelected = true;
-              }
-              this.loading = false;
-            })
-            .catch((error) => {
+                )
+              } 
+              this.dialogLoadSpinner = false;
+
+            }).catch((error) => {
               console.log(error);
             });
         } else {
@@ -396,11 +313,8 @@ export default {
                   this.$t("tInfoAlert"),
                   this.$t("lNoIAs")
                 );
-                this.employeesSelected = false;
-              } else {
-                this.employeesSelected = true;
-              }
-              this.loading = false;
+              } 
+              this.dialogLoadSpinner = false;
             })
             .catch((error) => {
               console.log(error);
@@ -469,6 +383,9 @@ export default {
 
   },
   computed: {
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     pageTitle() {
       return this.$route.meta.title;
     },
@@ -479,15 +396,17 @@ export default {
         value: "idCiaEmpleado",
         width: "100",
         align: "center",
-      };
-      header.push(p);
+      }
+      header.push(p)
+
       let q = {
         text: this.$t('lEmployee'),
-        value: "empleados",
+        value: "nombre",
         width: "220",
-        align: "center"
-      };
-      header.push(q);
+        align: 'left',
+      }
+      header.push(q)
+
       let inicio = new Date(this.fechaInicio);
       inicio.setHours(8)
       let fin = new Date(this.fechaFin);
@@ -537,68 +456,53 @@ export default {
         };
         header.push(o);
       }
+      //console.log(header)
       return header;
     },
 
     listaFinal() {
-      let lista = [];
-      let fInicio = new Date(this.fechaInicio);
-      let fFin = new Date(this.fechaFin);
-      this.empleadosImputaciones.length;
+      let lista = []
+      //construimos el objeto a mostrar
+      this.empleadosImputaciones.forEach(function(emp) {
 
-      Object.values(this.empleadosImputaciones).forEach(function(emp) {
-        if (emp.length !== 0) {
-          emp.forEach(function(imp) {
-            let ob = {
-              idProyecto: imp.idProyecto,
-              empleado:
-                imp.empleados.idCiaEmpleado +
-                "-" +
-                imp.empleados.nombre +
-                " " +
-                imp.empleados.primerApellido +
-                " " +
-                imp.empleados.segundoApellido,
-              unidadEjecucion: imp.unidadEjecucion,
-              actividad: imp.empleados.actividad,
-            };
-
-            let fechaPuntero = new Date(fInicio);
-            while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[
-                fechaPuntero.getFullYear() +
-                  "-" +
-                  (fechaPuntero.getMonth() + 1) +
-                  "-" +
-                  fechaPuntero.getDate()
-              ] = {
-                value: 0,
-                color: "Ninguno",
-              };
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1);
-            }
-
-            imp.empleados.fechaImputacion.forEach(function(fecha) {
-              let fechaPuntero2 = new Date(fecha.substring(0, 10));
-              if (fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-                ob[
-                  fechaPuntero2.getFullYear() +
-                    "-" +
-                    (fechaPuntero2.getMonth() + 1) +
-                    "-" +
-                    fechaPuntero2.getDate()
-                ] = {
-                  value:
-                    imp.empleados.horasImputadas[
-                      imp.empleados.fechaImputacion.indexOf(fecha)
-                    ],
-                  color: "Ninguno",
-                };
-            });
-            lista.push(ob);
-          });
+        let ob = {
+          idCiaEmpleado: emp.idCiaEmpleado,
+          nombre: emp.nombre+' '+emp.primerApellido+' '+emp.segundoApellido
         }
-      });
+        // eliminamos los elementos vacios de los array
+        let listFecha = emp.fechaInicio.filter(Boolean)
+        let listEstados = emp.idEstadoImputacion.filter(Boolean)
+
+        let i = 0
+        listFecha.forEach(function(fecha){
+
+        let estadoFinal = ''
+
+        switch(listEstados[i]){
+          case 1:
+            estadoFinal = 'Pendiente'
+          break
+          case 2: 
+            estadoFinal = 'Completada'
+            break
+          case 3:
+            estadoFinal = 'Validada'
+          break
+          case 4:
+            estadoFinal = 'Rechazada'
+          break
+          case 5:
+            estadoFinal = 'Modificada'
+            break    
+              }
+          //console.log(estadoFinal)
+          ob[fecha] = { value: estadoFinal, color: estadoFinal}
+          i++
+          })
+      //console.log(ob)
+       lista.push(ob)
+      })
+      
       return lista;
     },
   },
@@ -609,22 +513,19 @@ export default {
   background-color: #cfd8dc;
 }
 
-.Cancelada {
-  background-color: #C44437;
+.Completada {
+ background-color: #51B44E;
 }
 
 .Validada {
-  background-color: #7DCEA0;
+  background-color: rgba(2,111,193,0.5)
 }
 
 .Rechazada {
   background-color: #F5B7B1;
 }
 
-.Completada {
-  background-color: #2874A6;
-}
-.Desconocido {
+.Modificada {
   background-color: #fff176;
 }
 </style>
