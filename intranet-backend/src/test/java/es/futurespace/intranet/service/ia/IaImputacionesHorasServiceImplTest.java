@@ -2,9 +2,7 @@ package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import org.junit.Assert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -28,13 +26,14 @@ class IaImputacionesHorasServiceImplTest {
     private List<IaImputacionesHoras> iaImputacionesHorasList;
     private List<ImputacionesEmpleadoDTO> imputacionesEmpleadoDTOList;
     private ImputacionesEmpleadoDTO imputacionesEmpleadoDTO;
+    private Date fecha;
 
 
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.initMocks(this);
-        Date fecha = new Date(System.currentTimeMillis());
+         fecha = new Date(System.currentTimeMillis());
         iaImputacionesHorasList = new ArrayList<>();
         imputacionesEmpleadoDTOList = new ArrayList<>();
         imputacionesEmpleadoDTO = new ImputacionesEmpleadoDTO();
@@ -45,6 +44,7 @@ class IaImputacionesHorasServiceImplTest {
         imputacionesEmpleadoDTO.setFecha(fecha);
         imputacionesEmpleadoDTO.setHorasImputadas(1.5F);
        imputacionesEmpleadoDTO.setEstado("bien");
+
 
        imputacionesEmpleadoDTOList.add(imputacionesEmpleadoDTO);
     }
@@ -58,37 +58,12 @@ class IaImputacionesHorasServiceImplTest {
     }
 
     @Test
-    void testSearchIasEmployeeThrowException() {
-
-        Date fMock = new Date(System.currentTimeMillis());
-        Exception ex = null;
-        try{
-            imputacionesHorasRepository.getIAsEmployeeIAs(null,null,null,null,
-                    null);
-        }catch(Exception e){
-            ex = e;
-            assert ex != null;
-            Assert.assertEquals(IntranetException.class, ex.getClass());
-        }
-    }
-
-
-    @Test
     void testSearchIasEmployee() {
-
-        Date fMock = new Date(System.currentTimeMillis());
-        List<Integer> mList = null;
-        Object mIaImputacionesHorasList;
+        when(imputacionesHorasRepository.getIAsEmployeeIAs(1,fecha,fecha,).thenReturn(imputacionesEmpleadoDTOList));
+        assertEquals(imputacionesEmpleadoDTOList,iaImputacionesHorasService.getAllIas());
 
 
-        when(imputacionesHorasRepository.getIAsEmployeeIAs(1,fMock,fMock,mList,
-                mList)).thenReturn(iaImputacionesHorasList);
-
-        Assert.assertEquals(iaImputacionesHorasList,imputacionesHorasRepository.getIAsEmployeeIAs(1,fMock,fMock,mList,
-                mList));
     }
-
-
 
     @Test
     void getIAConsultaEmpleadoExcel() {
