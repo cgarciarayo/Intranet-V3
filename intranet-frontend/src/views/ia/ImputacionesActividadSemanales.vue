@@ -151,7 +151,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-if="pastWeekButton"
+                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-show="pastWeekButton"
                        @click="pastWeekIA(false)">
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
@@ -160,7 +160,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-if="currentWeekButton"
+                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-show="currentWeekButton"
                        @click="pastWeekIA(true)">
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
