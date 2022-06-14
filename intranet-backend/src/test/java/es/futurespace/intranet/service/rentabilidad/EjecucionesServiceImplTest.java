@@ -196,8 +196,6 @@ public class EjecucionesServiceImplTest {
        }
     }
 
-    }
-
     @Test
     public void testSaveEjecucionesExecutionModificationException() throws IntranetException{
         IntranetException exception = null;
