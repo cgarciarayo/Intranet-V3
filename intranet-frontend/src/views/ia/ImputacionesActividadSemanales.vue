@@ -472,6 +472,13 @@ export default {
                 proyecto.dias.V = ia.horas[2].toString().replace(".", ",");
                 proyecto.dias.S = ia.horas[1].toString().replace(".", ",");
                 proyecto.dias.D = ia.horas[0].toString().replace(".", ",");
+                proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",");
+                proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",");
+                proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",");
+                proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",");
+                proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",");
+                proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",");
+                proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",");
                 proyecto.dias.sumaFila = this.sumaFila(proyecto);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 this.rows.push({ ...proyecto });
