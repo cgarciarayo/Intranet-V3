@@ -133,10 +133,9 @@
                   </v-row>
           </v-form>
         </v-row>
-        <v-card-actions>
-          <v-btn class="mr-3" right color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
-        </v-card-actions>
-
+        <v-row>
+          <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+        </v-row>
       </v-card>
 </template>
 
