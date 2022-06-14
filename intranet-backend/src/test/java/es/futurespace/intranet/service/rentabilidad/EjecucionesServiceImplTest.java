@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.PuestosEnum.*;
+import static es.futurespace.intranet.utils.enums.RentabilidadEnum.GRADO_AVANCE;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
@@ -276,6 +277,42 @@ public class EjecucionesServiceImplTest {
         when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_JUNIOR_DATOS.getIdPuesto())).thenReturn(testBigDecimal);
 
         Assertions.assertEquals(costesMedio,ejecucionesService.getCostePuestosMedio(idProyecto));
+    }
+
+    @Test
+    public void testUpdateDistribucionIngresosExceptionFechaInicio() throws IntranetException{
+
+        IntranetException exception = null;
+        project.setIdProyecto(1);
+        project.setFechaInicio(null);
+        project.setFechaFin(new Date(System.currentTimeMillis()));
+        project.setFechaGarantia(new Date(System.currentTimeMillis()));
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+
+            ejecucionesService.updateDistribucionIngresos(idProyecto);
+        }catch(IntranetException e){
+            exception = e;
+            assertEquals(IntranetException.class,exception.getClass());
+        }
+    }
+
+    @Test
+    public void testUpdateDistribucionIngresosExceptionFechaFin() throws IntranetException{
+
+        IntranetException exception = null;
+        project.setIdProyecto(1);
+        project.setFechaFin(null);
+        project.setFechaInicio(new Date(System.currentTimeMillis()));
+        project.setFechaGarantia(null);
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+
+            ejecucionesService.updateDistribucionIngresos(idProyecto);
+        }catch(IntranetException e){
+            exception = e;
+            assertEquals(IntranetException.class,exception.getClass());
+        }
     }
 
 }
