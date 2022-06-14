@@ -81,6 +81,7 @@ public class EjecucionesServiceImplTest {
     private BigDecimal testBigDecimal;
     private List<BigDecimal> costesMedio;
     private Date fInicio;
+    private List<Integer> tiposRentabilidadConsulta;
 
     @Before
     public void init(){
@@ -96,6 +97,7 @@ public class EjecucionesServiceImplTest {
         this.initTestObjects();
         when(SecurityUtils.getCurrentUserLogin()).thenReturn("Empleado2");
         when(SecurityUtils.getCurrentUser()).thenReturn(emEmpleados);
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(idCiaUsuarioAlta);
     }
 
     private void initTestObjects(){
@@ -144,6 +146,8 @@ public class EjecucionesServiceImplTest {
         fInicio = new Date(System.currentTimeMillis());
         costesMedio = new ArrayList<>();
         idCategoria = 1;
+        tiposRentabilidadConsulta = new ArrayList<>();
+        tiposRentabilidadConsulta.add(idTipoRentabilidad);
     }
 
     @Test
@@ -246,7 +250,7 @@ public class EjecucionesServiceImplTest {
     }
 
     @Test
-    public void testGetCostePuestosMedio(){
+    public void testGetCostePuestosMedioNotEquals(){
         when(proyectoRepository.findFechaInicio(idProyecto)).thenReturn(fInicio);
         when(puestosRepository.costeHoraByCategoria(idPuesto)).thenReturn(testBigDecimal);
         when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, idPuesto)).thenReturn(testBigDecimal);
@@ -277,6 +281,32 @@ public class EjecucionesServiceImplTest {
         when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_JUNIOR_DATOS.getIdPuesto())).thenReturn(testBigDecimal);
 
         Assertions.assertEquals(costesMedio,ejecucionesService.getCostePuestosMedio(idProyecto));
+        Assertions.assertNotNull(ejecucionesService.getCostePuestosMedio(idProyecto));
+    }
+
+    @Test
+    public void testUpdateCostesTotalesIntranetException(){
+        Exception exception = null;
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+            ejecucionesService.updateCostesTotales(idProyecto);
+        }catch(IntranetException e){
+            exception = e;
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+
+    @Test
+    public void testUpdateCostesTotalesFGarantiaFFinNull(){
+        Exception exception = null;
+        try{
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+            project.setFechaInicio(fInicio);
+            ejecucionesService.updateCostesTotales(idProyecto);
+        }catch(IntranetException e){
+            exception = e;
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
     }
 
     @Test
@@ -314,5 +344,26 @@ public class EjecucionesServiceImplTest {
             assertEquals(IntranetException.class,exception.getClass());
         }
     }
+    @Test
+    public void testUpdateCostesTotalesFGarantiaFFinNotNull(){
+        Exception exception = null;
+        rtEjecucionesList.add(rtEjecuciones);
+        try{
+            project.setFechaInicio(fInicio);
+            project.setFechaGarantia(fInicio);
+            project.setFechaFin(fInicio);
+            when(proyectoRepository.getProyectoById(idProyecto)).thenReturn(project);
+            when(ejecucionesRepository.getEjecucionesByIdProyectoAndInIdTipoRentabilidadList
+                    (idProyecto, tiposRentabilidadConsulta)).thenReturn(rtEjecucionesList);
+            when(ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(
+                    idProyecto, idTipoRentabilidad, fInicio)).thenReturn(rtEjecuciones);
+            ejecucionesService.updateCostesTotales(idProyecto);
+        }catch(IntranetException e){
+            exception = e;
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+
+
 
 }
