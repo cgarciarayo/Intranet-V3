@@ -116,7 +116,6 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       progressColor: "blue",
-
       // Lista de estados de imputaciones
       estadosImputaciones: [
         "Todos",
@@ -125,15 +124,6 @@ export default {
         "Validada",
         "Rechazada",
         "Modificada",
-      ],
-
-      // Array de colores para los estados
-      estadosColor: [
-        "red--text",
-        "blue--text",
-        "green--text",
-        "red--text",
-        "blue--text",
       ],
 
     };

@@ -27,7 +27,7 @@
                        class="mx-n3"
                       :elements="manager.empleados"
                       :headers="headersManager"
-                      :flagValidacion="true"
+                      :flagValidacionIA="true"
                       :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                               status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
                             />
@@ -49,7 +49,7 @@
                        class="mx-n3"
                       :elements="rt.projects" 
                       :headers="headersRT" 
-                      :flagValidacion="true"
+                      :flagValidacionIA="true"
                       :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                               status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
                             />
@@ -80,30 +80,16 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-      // Array con los colores de los estados de imputaciones
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Variables para el selector de Manager
       managerSelectedIds: [],
-
       // Variables para el selector de Responsable Técnico
       rTSelectedIds: [],
-
       //Donde se guardan los estados de las validaciones de los managers
       statusValidationsManagers: [],
       listaFinalManagers: [],
       //Donde se guardan los estados de las validaciones de los RT
       statusValidationsRTs: [],
       listaFinalRTs: [],
-
       finalManagers: false,
       finalRTs: false,
       //donde se guardan los periodos de RT y managers
