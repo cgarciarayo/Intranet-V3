@@ -1,9 +1,8 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
+import es.futurespace.intranet.dto.rentabilidad.CostePuestosDTO;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
@@ -16,10 +15,8 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -32,19 +29,16 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import javax.persistence.EntityManager;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
-
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
+@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, PuestosOnStartupCache.class})
 public class EjecucionesServiceImplTest {
 
     @Mock
@@ -62,7 +56,7 @@ public class EjecucionesServiceImplTest {
     private EjecucionesServiceImpl ejecucionesService;
 
 
-    private Integer idProyecto, idEjecucion, idTipoRentabilidad, idCiaEmpleado;
+    private Integer idProyecto, idEjecucion, idTipoRentabilidad, idCiaEmpleado, idPuesto;
     private Integer idTipoCalculoRentabilidad, idCiaUsuarioAlta, idCiaUsuarioModi;
     private Double valor;
     private EjecucionesProyectoDTO ejecucionesProyectoDTO;
@@ -76,10 +70,13 @@ public class EjecucionesServiceImplTest {
     private List<CtRoles> ctRolesList;
     private CtRoles ROLE_ADMIN, ROLE_ADMINQA, ROLE_COMUNICACION, ROLE_DIRECTOR, ROLE_JEFE_PROYECTO, ROLE_MANAGER, ROLE_RESP_COMERCIAL,
             ROLE_USER, ROLE_VALIDADOR;
+    private CostePuestosDTO costePuestosDTO;
+    private Double testDouble;
 
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
+        PowerMockito.mockStatic(PuestosOnStartupCache.class);
         PowerMockito.mockStatic(SecurityUtils.class);
 
         ReflectionTestUtils.setField(ejecucionesService, "ejecucionesRepository", ejecucionesRepository);
@@ -124,19 +121,17 @@ public class EjecucionesServiceImplTest {
 
         ctRolesList = new ArrayList<>();
 
-       /* ctRolesList.add(ROLE_ADMINQA);
-        ctRolesList.add(ROLE_COMUNICACION);
-        ctRolesList.add(ROLE_DIRECTOR);
-        ctRolesList.add(ROLE_JEFE_PROYECTO);
-        ctRolesList.add(ROLE_MANAGER);
-        ctRolesList.add(ROLE_RESP_COMERCIAL);*/
-
         ejecucionesProyectoDTO = new EjecucionesProyectoDTO();
         ejecucionesProyectoDTO.setIdProyecto(idProyecto);
 
         emEmpleados = new EmEmpleados(idCiaEmpleado, "Juan", "Lopez", "Vazquez", "juanlopezva@futurespace.es");
         emEmpleados.setRoles(ctRolesList);
 
+        costePuestosDTO = new CostePuestosDTO();
+        testDouble = 5.0;
+        costePuestosDTO.setHorasPl(testDouble);
+        idPuesto = 1;
+        PuestosOnStartupCache p = new PuestosOnStartupCache();
     }
 
     @Test
@@ -190,7 +185,7 @@ public class EjecucionesServiceImplTest {
         }
     }
 
-   @Test
+    @Test
     public void testSaveEjecuciones() throws IntranetException{
        IntranetException exception = null;
        try{
@@ -199,6 +194,7 @@ public class EjecucionesServiceImplTest {
            exception = e;
            assertEquals(IntranetException.class,exception.getClass());
        }
+    }
 
     }
 
@@ -216,6 +212,26 @@ public class EjecucionesServiceImplTest {
             assertEquals(IntranetException.class,exception.getClass());
         }
 
+    @Test
+    public void testGetCostePuestosNullPointerException(){
+        Exception exception = null;
+        try{
+            ejecucionesService.getCostePuestos();
+        }catch(NullPointerException e){
+            exception = e;
+            Assert.assertEquals(NullPointerException.class, exception.getClass());
+        }
+    }
+
+    @Test
+    public void testGetCostePuestos() {
+        Exception exception = null;
+        try{
+        Assert.assertNotEquals(costePuestosDTO, ejecucionesService.getCostePuestos());
+        }catch(NullPointerException e){
+            exception = e;
+            Assert.assertEquals(NullPointerException.class, exception.getClass());
+        }
     }
 
 }
