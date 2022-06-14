@@ -224,31 +224,32 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
+      let proyecto = {}
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
-          this.proyectoOriginal.actividad = null
-          this.proyectoOriginal.activities = this.proyectoOriginal.activities
+          proyecto.actividad = null
+          proyecto.activities = this.proyectoOriginal.activities
         }
         else {
-          this.proyectoOriginal.actividad = this.proyectoOriginal.activities[2]
-          this.proyectoOriginal.activities = [this.proyectoOriginal.activities[2]]
-          this.proyectoOriginal.nombre=result.data.nombre
-          this.proyectoOriginal.idProyecto=result.data.idProyecto
-          this.proyectoOriginal.idProyectoPadre=result.data.idProyectoPadre
-          this.proyectoOriginal.fechaFin=result.data.fechaFin
-          this.proyectoOriginal.fechaGarantia=result.data.fechaGarantia
-          this.proyectoOriginal.fechaInicio=result.data.fechaInicio
-          this.proyectoOriginal.idCiaRC=result.data.idCiaRC
-          this.proyectoOriginal.idCiaRT=result.data.idCiaRT
-          this.proyectoOriginal.idCliente=result.data.idCliente
-          this.proyectoOriginal.idEstadoProyecto=result.data.idEstadoProyecto
+          proyecto.actividad = this.proyectoOriginal.activities[2]
+          proyecto.activities = [this.proyectoOriginal.activities[2]]
+          proyecto.nombre=result.data.nombre
+          proyecto.idProyecto=result.data.idProyecto
+          proyecto.idProyectoPadre=result.data.idProyectoPadre
+          proyecto.fechaFin=result.data.fechaFin
+          proyecto.fechaGarantia=result.data.fechaGarantia
+          proyecto.fechaInicio=result.data.fechaInicio
+          proyecto.idCiaRC=result.data.idCiaRC
+          proyecto.idCiaRT=result.data.idCiaRT
+          proyecto.idCliente=result.data.idCliente
+          proyecto.idEstadoProyecto=result.data.idEstadoProyecto
         }
         if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-          this.proyectoOriginal.idEstado = 3
+          proyecto.idEstado = 3
         } else {
-          this.proyectoOriginal.idEstado = 2
+          proyecto.idEstado = 2
         }
-        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(this.proyectoOriginal, true, true))
+        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(proyecto, true, true))
       }).catch(error => {
         console.log(error)
         gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))

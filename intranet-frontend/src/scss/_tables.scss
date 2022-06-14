@@ -276,7 +276,7 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
 }
 
 .status_holidays_table_dark  td.headcol:nth-of-type(4) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky !important;
   left: 580px;
   text-align: center !important;
@@ -298,7 +298,7 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
   left: 340px;
 }
 .status_holidays_table_light td.headcol:nth-of-type(4) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky !important;
   left: 580px;
   text-align: center !important;
@@ -307,45 +307,80 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
 
 // headers
 .status_holidays_header_dark  table thead tr th:nth-of-type(1) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky !important;
   left: 0;
 }
 
 .status_holidays_header_dark  table thead tr th:nth-of-type(2) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky !important;
   left: 100px;
 }
 .status_holidays_header_dark  table thead tr th:nth-of-type(3) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky !important;
   left: 340px;
 }
 
 .status_holidays_header_dark  table thead tr th:nth-of-type(4) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky !important;
   left: 580px;
 }
 
 .status_holidays_header_light table thead tr th:nth-of-type(1) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky !important;
   left: 0;
 }
 .status_holidays_header_light table thead tr th:nth-of-type(2) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky !important;
   left: 100px;
 }
 .status_holidays_header_light table thead tr th:nth-of-type(3) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky !important;
   left: 340px;
 }
 .status_holidays_header_light table thead tr th:nth-of-type(4) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky !important;
   left: 580px;
 }
+
+//Tablas resumen consulta estado Vacaciones
+
+#tablaResumen{
+  border-spacing: 0 !important;
+  tr:first-of-type{
+    position: relative;
+    top: -5px;
+  }
+  th, td{
+    padding: 4px 2px;
+    border: thin solid gray;
+  }
+  .border_top_left{
+    border-top-left-radius: 5px;
+  }
+  .border_top_right{
+    border-top-right-radius: 5px;
+  }
+  .border_bottom_left{
+    border-bottom-left-radius: 5px;
+  }
+  .border_bottom_right{
+    border-bottom-right-radius: 5px;
+  }
+  .header_cell_abstract_light{
+    background-color: #F3F7FB !important;
+  }
+  .header_cell_abstract_dark{
+    background-color: #0A1A26 !important;
+
+  }
+
+}
+

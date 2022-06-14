@@ -472,7 +472,14 @@ export default {
                 proyecto.dias.V = ia.horas[2].toString().replace(".", ",");
                 proyecto.dias.S = ia.horas[1].toString().replace(".", ",");
                 proyecto.dias.D = ia.horas[0].toString().replace(".", ",");
-                proyecto.dias.sumaFila = this.sumaFila(proyecto);
+                proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",");
+                proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",");
+                proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",");
+                proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",");
+                proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",");
+                proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",");
+                proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",");
+                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 this.rows.push({ ...proyecto });
               });
@@ -492,10 +499,11 @@ export default {
           });
     },
     sumaFila(item) {
-      item.dias.sumaFila = item.dias.L + item.dias.M + item.dias.X + item.dias.J + item.dias.V + item.dias.S + item.dias.D
-      item.dias.sumaFila = (+Number(item.dias.sumaFila).toFixed(2)).toString().replace(".", ",")
+      item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
+      item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
       this.$forceUpdate();
-      return item.dias.sumaFila
+      return item.sumaFila
+
     },
     addDefaultDayTime(item, horasDefault, actual) {
       let horas = []
@@ -532,7 +540,7 @@ export default {
         dias.D = 0
       }
       item.dias = dias
-      dias.sumaFila=this.sumaFila(item)
+      dias.sumaFila=this.sumaFila(item.dias)
       item.dias = dias
       item.dias=[item.dias]
       return item
@@ -701,9 +709,15 @@ export default {
                                   proyecto.activities = ia.actividad
                                 }
                                 proyecto = this.addDefaultDayTime(proyecto, true, true)
-                                proyecto.sumaFila = this.sumaFila(proyecto)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                                 proyecto.actividad = ia.actividad
+                                proyecto.dias.L = ia.horas[6]
+                                proyecto.dias.M = ia.horas[5]
+                                proyecto.dias.X = ia.horas[4]
+                                proyecto.dias.J = ia.horas[3]
+                                proyecto.dias.V = ia.horas[2]
+                                proyecto.dias.S = ia.horas[1]
+                                proyecto.dias.D = ia.horas[0]
                                 proyecto.dias[0].L = ia.horas[6]
                                 proyecto.dias[0].M = ia.horas[5]
                                 proyecto.dias[0].X = ia.horas[4]
@@ -711,6 +725,7 @@ export default {
                                 proyecto.dias[0].V = ia.horas[2]
                                 proyecto.dias[0].S = ia.horas[1]
                                 proyecto.dias[0].D = ia.horas[0]
+                                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                                 this.rows.push({...proyecto})
                                 this.rowsBeginning = this.rows
                                 if (this.rows.length >= 2) {
