@@ -215,6 +215,7 @@ export default {
       }
     },
     searchIAs() {
+      this.empleadosImputaciones = []
         this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
@@ -230,7 +231,6 @@ export default {
             .then((response) => {
               console.log(response.data);
               this.empleadosImputaciones = response.data;
-              this.listaFinal()
               if (this.empleadosImputaciones.length === 0) {
                 gestionarAvisos(
                   "warning",
@@ -463,34 +463,37 @@ export default {
         let listFecha = emp.fechaInicio.filter(Boolean)
         let listEstados = emp.idEstadoImputacion.filter(Boolean)
 
-        let i = 0
-        listFecha.forEach(function(fecha){
+        if(listFecha.length != 0 && listEstados.length != 0){
+          let i = 0
+          listFecha.forEach(function(fecha){
 
-        let estadoFinal = ''
+          let estadoFinal = ''
 
-        switch(listEstados[i]){
-          case 1:
-            estadoFinal = 'Pendiente'
-          break
-          case 2: 
-            estadoFinal = 'Completada'
+          switch(listEstados[i]){
+            case 1:
+              estadoFinal = 'Pendiente'
             break
-          case 3:
-            estadoFinal = 'Validada'
-          break
-          case 4:
-            estadoFinal = 'Rechazada'
-          break
-          case 5:
-            estadoFinal = 'Modificada'
-            break    
-              }
-          //console.log(estadoFinal)
-          ob[fecha] = { value: estadoFinal, color: estadoFinal}
-          i++
-          })
-      //console.log(ob)
-       lista.push(ob)
+            case 2: 
+              estadoFinal = 'Completada'
+              break
+            case 3:
+              estadoFinal = 'Validada'
+            break
+            case 4:
+              estadoFinal = 'Rechazada'
+            break
+            case 5:
+              estadoFinal = 'Modificada'
+              break    
+                }
+            //console.log(estadoFinal)
+            ob[fecha] = { value: estadoFinal, color: estadoFinal}
+            i++
+            })
+        //console.log(ob)
+        lista.push(ob)
+          }
+
       })
       
       return lista;
