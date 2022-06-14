@@ -33,7 +33,7 @@
                 <td :colspan="headers.length">
                   <v-data-table :items="listFinal(item.months)" :headers="headersDatails" :footer-props="footerPropsDatails"
                                 :hide-default-footer="(item.months.length < 10)" class="elevation-1 mb-5 mt-5"
-                                :item-class="tableDatails">
+                                >
                     <template v-slot:[`item.progress`]="{ item }">{{ item.progress +'%' }}</template>
                     <template v-slot:[`item.earnings`]="{ item }">{{ formatterEuro(item.earnings) }}</template>
                     <template v-slot:[`footer.page-text`]="props">
@@ -219,7 +219,7 @@ export default {
           list.map(function(element) {
             if (element.month === nombreMes) {
               Object.assign(element, ob); // los fusinamos
-              console.log(ob);
+              //console.log(ob);
             }
           });
         } else {

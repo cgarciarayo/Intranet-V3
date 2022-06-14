@@ -97,13 +97,13 @@
             <template v-slot:activator="{ on, attrs }">
               <span v-bind="attrs" v-on="on">
                 <v-card class="pt-2 logo-card rounded-lg" color="background1" elevation="0" v-if="!isDarkTheme" >
-                  <v-img contain max-height="45"
+                  <v-img class="social-network-icon" contain max-height="45"
                          v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
                          :src="require('@/assets/future_space_tools_icons/gitlab.png')">
                   </v-img>
                 </v-card>
                 <v-card class="pt-2 logo-card  rounded-lg" color="background1" elevation="0" v-else >
-                  <v-img contain max-height="45"
+                  <v-img class="social-network-icon" contain max-height="45"
                          v-on:click= "goTo('https://gitlab.futurespace.es', '_blank')"
                          :src="require('@/assets/future_space_tools_icons/gitlab_blanco.png')">
                   </v-img>
@@ -121,12 +121,6 @@
 <script>
 export default {
   name: 'futureSpaceTools',
-  data () {
-    return {
-      switch1: true,
-      sinTT: false
-    }
-  },
   computed:{
     isDarkTheme(){
       return this.$vuetify.theme.dark

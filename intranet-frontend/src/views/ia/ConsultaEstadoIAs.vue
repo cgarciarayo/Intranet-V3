@@ -385,14 +385,14 @@ export default {
         text: this.$t('lCode'),
         value: "idCiaEmpleado",
         width: "100",
-        align: "center",
+        align: "left",
       }
       header.push(p)
 
       let q = {
         text: this.$t('lEmployee'),
         value: "nombre",
-        width: "220",
+        width: "100",
         align: 'left',
       }
       header.push(q)

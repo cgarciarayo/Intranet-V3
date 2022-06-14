@@ -105,15 +105,15 @@ export default {
 
       let header = [];
 
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false, class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"] }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
       header.push(p);
 
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false, class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"] }
+      let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "100", align: "center", sortable: false }
         header.push(ob)
 
       })
@@ -124,15 +124,15 @@ export default {
     headersRT() {
       let header = [];
 
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false, class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"]}
+      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
       header.push(o)
 
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false, class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"]}
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false }
         header.push(ob)
 
       })

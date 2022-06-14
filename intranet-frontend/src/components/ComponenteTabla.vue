@@ -313,13 +313,13 @@
               class=" headcol  pt-1 pb-1"
               :key="n"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="text-center" >
+            <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" >
               {{ item.idCiaEmpleado }}
             </div>
-            <div v-else-if="header.value === 'codigo'" >
+            <div v-else-if="header.value === 'codigo'" class="ml-5">
               {{ item.codigo  }}
             </div>
-            <div v-else-if="header.value === 'nombre'" class="pb-2">
+            <div v-else-if="header.value === 'nombre'" class="ml-5">
               {{ item.nombre  }}
             </div>
             <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
@@ -367,6 +367,10 @@
             : ''}}
         </template>
         <!-- TODO -->
+        <template v-slot:[`item.cliente`]="{item}">
+
+          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
+        </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}

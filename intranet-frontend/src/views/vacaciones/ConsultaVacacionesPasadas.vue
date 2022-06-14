@@ -57,37 +57,22 @@ export default {
       usserLoggedIn: {},
       rolesEmployee: {},
       isAdmin: false,
-
       // Variables para el selector de empleados
       selectedIds: [],
-
       // Variables para el selector de Manager
       managerSelectedIds: [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: [],
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
-
       // Valor del checkbox
       checkboxValue: false,
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
       // Modal para la carga de datos
       loading: false,
-
       // Headers tabla
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '150', align: 'left'},
@@ -105,7 +90,6 @@ export default {
     this.usserLoggedIn = user
     this.rolesEmployee = user.roles
     this.idCiaUsserLoggedIn = user.idCiaEmpleado
-    console.log(this.idCiaUsserLoggedIn)
     this.checkRolUser()
     },
 

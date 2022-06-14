@@ -623,7 +623,11 @@ export default {
             if(this.fechaCaducidad.getTime() < new Date().getTime()){
               vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
                   .then((response) => {
-                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    
+                    if(response.data.length != 0){
+                          this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    }
+                    
                     this.fechaCaducidad.setHours(0)
                   })
             }

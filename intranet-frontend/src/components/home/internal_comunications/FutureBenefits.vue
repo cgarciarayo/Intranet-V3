@@ -1,8 +1,5 @@
 <template>
   <v-card elevation="1" tile class="img_display rounded-xl mr-4" :img="require('../../../assets/Banner-Corporate.png')" height="310px" v-show="show">
-<!--    <v-img class="img_display" height="290px">-->
-<!--      <v-row justify="center" no-gutters>-->
-<!--        <v-col cols="auto">-->
           <v-card class="ma-auto" max-width="800px" flat color="transparent">
             <v-card-actions class="pt-5"><v-icon class="close_class" large @click="show=!show">mdi-close</v-icon></v-card-actions>
             <v-card-title class="title_corporate justify-center pt-0">{{ $t("home.CorporateBenefits.title") }}</v-card-title>
@@ -17,13 +14,6 @@
               </a>
             </v-card-actions>
           </v-card>
-<!--        </v-col>-->
-<!--      </v-row>-->
-<!--      <v-row justify="center" no-gutters class="mt-1 d-flex align-end ">-->
-<!--        -->
-<!--      </v-row>-->
-<!--    </v-img>-->
-
   </v-card>
 </template>
 
@@ -70,8 +60,8 @@ export default {
 @media (max-width: 959px) {
   .title_corporate {
     font-size: 25px !important;
-    margin-botton: -8px !important;
-    martin-top: -5px !important;
+    margin-bottom: -8px !important;
+    margin-top: -5px !important;
   }
 
   .subtitle_corporate {
