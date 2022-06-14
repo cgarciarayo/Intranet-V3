@@ -20,6 +20,7 @@ import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -29,9 +30,13 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.enums.PuestosEnum.*;
 import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
@@ -56,7 +61,7 @@ public class EjecucionesServiceImplTest {
     private EjecucionesServiceImpl ejecucionesService;
 
 
-    private Integer idProyecto, idEjecucion, idTipoRentabilidad, idCiaEmpleado, idPuesto;
+    private Integer idProyecto, idEjecucion, idTipoRentabilidad, idCategoria,idCiaEmpleado, idPuesto;
     private Integer idTipoCalculoRentabilidad, idCiaUsuarioAlta, idCiaUsuarioModi;
     private Double valor;
     private EjecucionesProyectoDTO ejecucionesProyectoDTO;
@@ -72,6 +77,9 @@ public class EjecucionesServiceImplTest {
             ROLE_USER, ROLE_VALIDADOR;
     private CostePuestosDTO costePuestosDTO;
     private Double testDouble;
+    private BigDecimal testBigDecimal;
+    private List<BigDecimal> costesMedio;
+    private Date fInicio;
 
     @Before
     public void init(){
@@ -131,6 +139,10 @@ public class EjecucionesServiceImplTest {
         testDouble = 5.0;
         costePuestosDTO.setHorasPl(testDouble);
         idPuesto = 1;
+        testBigDecimal = new BigDecimal(3.0);
+        fInicio = new Date(System.currentTimeMillis());
+        costesMedio = new ArrayList<>();
+        idCategoria = 1;
     }
 
     @Test
@@ -230,6 +242,40 @@ public class EjecucionesServiceImplTest {
             exception = e;
             Assert.assertEquals(NullPointerException.class, exception.getClass());
         }
+    }
+
+    @Test
+    public void testGetCostePuestosMedio(){
+        when(proyectoRepository.findFechaInicio(idProyecto)).thenReturn(fInicio);
+        when(puestosRepository.costeHoraByCategoria(idPuesto)).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, idPuesto)).thenReturn(testBigDecimal);
+        Assertions.assertNotEquals(costesMedio,ejecucionesService.getCostePuestosMedio(idProyecto));
+    }
+    @Test
+    public void testGetCostePuestosMedioEquals(){
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+        costesMedio.add(testBigDecimal);
+
+        when(proyectoRepository.findFechaInicio(idProyecto)).thenReturn(fInicio);
+        when(puestosRepository.costeHoraByCategoria(idCategoria)).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, SPECIALIST.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, PROJECT_LEADER.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, DESIGNER.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, DEVELOPER.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, BECARIO.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_INTELIGENCIA.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_JUNIOR.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_DATOS.getIdPuesto())).thenReturn(testBigDecimal);
+        when(puestosRepository.costeHoraBycategoriaHistorico(fInicio, ANALISTA_JUNIOR_DATOS.getIdPuesto())).thenReturn(testBigDecimal);
+
+        Assertions.assertEquals(costesMedio,ejecucionesService.getCostePuestosMedio(idProyecto));
     }
 
 }
