@@ -105,7 +105,7 @@ export default {
 
       let header = [];
 
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false, class: 'mr-0' }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
       header.push(p);
 
       let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false }
@@ -127,7 +127,7 @@ export default {
       let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
       header.push(o)
 
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false, class: [this.$vuetify.theme.dark ? 'background3' : 'white']}
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
