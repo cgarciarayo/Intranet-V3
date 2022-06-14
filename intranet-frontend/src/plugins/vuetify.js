@@ -35,6 +35,7 @@ export default new Vuetify({
                 textColor1: '#1B1B1B',
                 textColor2: '#363740',
                 textColor3: '#C4C4C4',
+                headerTableColor: '#F3F7FB',
 
                 accent: '#028CF5',
                 error: '#A4151E',
@@ -59,6 +60,7 @@ export default new Vuetify({
                 textColor1: '#CAE8D5',
                 textColor2: '#C4C4C4',
                 textColor3: '#E4E3E3',
+                headerTableColor: '#0A1A26',
 
                 accent: '#028CF5',
                 error: '#A4151E',

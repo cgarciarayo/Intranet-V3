@@ -26,7 +26,9 @@
                       :class="{ status_holidays_table_dark: isDark, status_holidays_table_light: !isDark, 
                               scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, 
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
+                      :flag-abstract="true" :abstract="getAbstract"
                       />
+
   </div>
 </template>
 
@@ -52,7 +54,8 @@ export default {
   components: {
     LoadSpinner,
     ComponenteCabecera,
-    componenteTabla
+    componenteTabla,
+
   },
   data() {
     return {
@@ -190,7 +193,7 @@ export default {
         value: 'idCiaEmpleado',
         width: '100',
         align: 'left',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
+        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
         sortable: true
       }
       header.push(p)
@@ -198,7 +201,7 @@ export default {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '240',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
+        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -207,7 +210,7 @@ export default {
         text: this.$t('lManager'),
         value: 'manager',
         width: '240',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
+        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -216,7 +219,7 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-2"],
+        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -242,7 +245,8 @@ export default {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
-          class: "pt-2",
+          class: ['headerTableColor', "pt-2"],
+          cellClass:'headerTableColor',
           align: "center",
           sortable: true
         };
@@ -297,15 +301,42 @@ export default {
          // console.log(ob)
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento.value === 1) contadorTotal = contadorTotal +1
+            if(elemento.value !== 0) contadorTotal = contadorTotal +1
           })
           // poner el total de 1s por persona
-          ob["total"] = contadorTotal
+          ob["total"] = contadorTotal - 4 // se le resta 4 por las columnas fijas
           lista.push(ob)
         }
       })
 
       return lista;
+    },
+    getAbstract(){
+      let contadorValidadas = 0
+      let contadorCanceladas = 0
+      let contadorDisfrutadas = 0
+      let contadorRechazadas = 0
+      let contadorPendientes = 0
+
+      if(this.empleadosVacaciones !== null){
+        this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
+          e.value == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
+          e.value == 'Validada' ? contadorValidadas = contadorValidadas + 1 : ''
+          e.value == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
+          e.value == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
+          e.value == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+        }))
+      }
+
+      let object = {}
+      object['Cancelada'] = contadorCanceladas
+      object['Disfrutada'] = contadorDisfrutadas
+      object['Validada'] = contadorValidadas
+      object['Rechazada'] = contadorRechazadas
+      object['Pendiente'] = contadorPendientes
+
+
+      return object
     }
   },
   mounted() {
