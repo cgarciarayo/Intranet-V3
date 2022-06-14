@@ -698,11 +698,19 @@ export default {
                                 if (proyecto.idProyecto === 0) {
                                   proyecto.activities = this.proyecto0.activities
                                 } else {
-                                  proyecto.activities = [this.proyecto0.activities[2]]
+                                  proyecto.activities = ia.actividad
                                 }
                                 proyecto = this.addDefaultDayTime(proyecto, true, true)
                                 proyecto.sumaFila = this.sumaFila(proyecto)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
+                                proyecto.actividad = ia.actividad
+                                proyecto.dias[0].L = ia.horas[6]
+                                proyecto.dias[0].M = ia.horas[5]
+                                proyecto.dias[0].X = ia.horas[4]
+                                proyecto.dias[0].J = ia.horas[3]
+                                proyecto.dias[0].V = ia.horas[2]
+                                proyecto.dias[0].S = ia.horas[1]
+                                proyecto.dias[0].D = ia.horas[0]
                                 this.rows.push({...proyecto})
                                 this.rowsBeginning = this.rows
                                 if (this.rows.length >= 2) {
