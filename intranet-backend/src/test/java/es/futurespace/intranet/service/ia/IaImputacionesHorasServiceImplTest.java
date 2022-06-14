@@ -57,19 +57,5 @@ class IaImputacionesHorasServiceImplTest {
 
     }
 
-    @Test
-    void testSearchIasEmployee() {
-        when(imputacionesHorasRepository.getIAsEmployeeIAs(1,fecha,fecha,).thenReturn(imputacionesEmpleadoDTOList));
-        assertEquals(imputacionesEmpleadoDTOList,iaImputacionesHorasService.getAllIas());
 
-
-    }
-
-    @Test
-    void getIAConsultaEmpleadoExcel() {
-    }
-
-    @Test
-    void getEmpleadosSinImputacion() {
-    }
 }
