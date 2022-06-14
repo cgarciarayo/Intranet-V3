@@ -44,6 +44,14 @@ public class CtTiposDesarrollo {
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
 
+    public CtTiposDesarrollo() {
+    }
+
+    public CtTiposDesarrollo(Integer idTipoDesarrollo, String nombre) {
+        this.idTipoDesarrollo = idTipoDesarrollo;
+        this.nombre = nombre;
+    }
+
     public Integer getIdTipoDesarrollo() {
         return idTipoDesarrollo;
     }

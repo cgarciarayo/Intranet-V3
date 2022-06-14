@@ -2,11 +2,9 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.dto.rentabilidad.CostePuestosDTO;
+import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCalculoRentabilidad;
-import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.IntranetException;
@@ -34,6 +32,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.PuestosEnum.*;
@@ -80,8 +79,12 @@ public class EjecucionesServiceImplTest {
     private Double testDouble;
     private BigDecimal testBigDecimal;
     private List<BigDecimal> costesMedio;
-    private Date fInicio;
-    private List<Integer> tiposRentabilidadConsulta;
+    private Date fInicio, fFin;
+    private List<Integer> tiposRentabilidadConsulta, idsProjects;
+    private DistribucionRentabilidadDTO distribucionRentabilidadDTO;
+    private List<DistribucionRentabilidadDTO> distribucionRentabilidadDTOS;
+    private CtTiposDesarrollo ctTiposDesarrollo;
+    private ClClientes clClientes;
 
     @Before
     public void init(){
@@ -117,7 +120,14 @@ public class EjecucionesServiceImplTest {
         );
         ctUnidadesEjecucion = new CtUnidadesEjecucion();
         ctUnidadesEjecucion.setIdCiaDirector(9999);
+        ctTiposDesarrollo = new CtTiposDesarrollo(idProyecto, "Desarrollo Prueba");
+        clClientes = new ClClientes(idProyecto, "Juan");
         project.setUnidadEjecucion(ctUnidadesEjecucion);
+        project.setTipoDesarrollo(ctTiposDesarrollo);
+        project.setCliente(clClientes);
+        project.setFechaInicio(mes);
+        project.setFechaGarantia(mes);
+        project.setFechaFin(mes);
         rtEjecuciones = new RtEjecuciones(idEjecucion, idProyecto,project, idTipoRentabilidad,
                 ctTipoCalculoRentabilidad, mes,valor, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
         ROLE_ADMIN = new CtRoles(1, "ROLE_ADMIN");
@@ -144,10 +154,17 @@ public class EjecucionesServiceImplTest {
         idPuesto = 1;
         testBigDecimal = new BigDecimal(3.0);
         fInicio = new Date(System.currentTimeMillis());
+        fFin = new Date(System.currentTimeMillis());
         costesMedio = new ArrayList<>();
         idCategoria = 1;
         tiposRentabilidadConsulta = new ArrayList<>();
         tiposRentabilidadConsulta.add(idTipoRentabilidad);
+        idsProjects = new ArrayList<>();
+        idsProjects.add(idProyecto);
+
+        distribucionRentabilidadDTO = new DistribucionRentabilidadDTO();
+        distribucionRentabilidadDTOS = new ArrayList<>();
+
     }
 
     @Test
@@ -364,6 +381,27 @@ public class EjecucionesServiceImplTest {
         }
     }
 
+    @Test
+    public void testPrimerViernesMes(){
+        Calendar cal = Calendar.getInstance();
+        Assertions.assertNotEquals(cal,ejecucionesService.primerViernesMes());
+    }
+
+    @Test
+    public void testGetAllProjectsExecutionEmptyList(){
+        when(ejecucionesRepository.getAllEjecuciones(fInicio,fFin,idsProjects,idsProjects,idsProjects)).thenReturn(rtEjecucionesList);
+        when(ejecucionesRepository.getExecutionProject(fInicio,fFin, idProyecto)).thenReturn(rtEjecucionesList);
+        Assert.assertEquals(distribucionRentabilidadDTOS, ejecucionesService.getAllProjectsExecution(fInicio,fFin,idsProjects,idsProjects,idsProjects));
+    }
+
+    @Test
+    public void testGetAllProjectsExecution(){
+        rtEjecucionesList.add(rtEjecuciones);
+        rtEjecucionesList.add(rtEjecuciones);
+        when(ejecucionesRepository.getAllEjecuciones(fInicio,fFin,idsProjects,idsProjects,idsProjects)).thenReturn(rtEjecucionesList);
+        when(ejecucionesRepository.getExecutionProject(fInicio,fFin, idProyecto)).thenReturn(rtEjecucionesList);
+        Assert.assertNotEquals(distribucionRentabilidadDTOS, ejecucionesService.getAllProjectsExecution(fInicio,fFin,idsProjects,idsProjects,idsProjects));
+    }
 
 
 }
