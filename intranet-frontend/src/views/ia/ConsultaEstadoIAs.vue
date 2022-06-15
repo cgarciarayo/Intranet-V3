@@ -25,7 +25,7 @@
       <v-row>
         <v-col cols="12" class="text-body-2 justify-end">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Pendiente">
+            <div cols="12" sm="12" md="2" lg="1" class="Pendiente mr-1">
               {{ $t("lPending") }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -33,7 +33,7 @@
             </div>
           </v-row>
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Rechazada">
+            <div cols="12" sm="12" md="2" lg="1" class="Rechazada mr-1">
               {{ $t("lRejected") }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -43,7 +43,7 @@
         </v-col>
         <v-col cols="12" class="text-body-2">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Completada">
+            <div cols="12" sm="12" md="2" lg="1" class="Completada mr-1">
               {{ $t('lCompletada')}}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-left">
@@ -51,7 +51,7 @@
             </div>
           </v-row>
           <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1"  class="Modificada">
+            <div cols="12" sm="12" md="2" lg="1"  class="Modificada mr-1">
               {{ $t('lModificada')}}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
@@ -61,7 +61,7 @@
         </v-col>
         <v-col cols="12" class="text-body-2">
           <v-row class="d-flex flex-row justify-start ml-3 mt-3 mb-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Validada">
+            <div cols="12" sm="12" md="2" lg="1" class="Validada mr-1">
               {{ $t('lValidated') }}:
             </div>
             <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
