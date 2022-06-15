@@ -33,7 +33,6 @@ public class ImputacionesProyectoDTO {
         this.horasJornada = horasJornada;
     }
 
-
     public Integer getIdProyecto() {
         return idProyecto;
     }

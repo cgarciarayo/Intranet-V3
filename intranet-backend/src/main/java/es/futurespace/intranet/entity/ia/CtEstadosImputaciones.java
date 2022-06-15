@@ -15,15 +15,6 @@ public class CtEstadosImputaciones {
     @Column(name = "nombre")
     private String nombre;
 
-    public CtEstadosImputaciones() {
-
-    }
-    public CtEstadosImputaciones(Integer idEstadoImputacion, String nombre) {
-        this.idEstadoImputacion = idEstadoImputacion;
-        this.nombre = nombre;
-
-    }
-
     public Integer getIdEstadoImputacion() {
         return idEstadoImputacion;
     }
@@ -31,17 +22,6 @@ public class CtEstadosImputaciones {
     public String getNombre() {
         return nombre;
     }
-
-    public void setIdEstadoImputacion(Integer idEstadoImputacion) {
-        this.idEstadoImputacion = idEstadoImputacion;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-
-
 
     @Override
     public boolean equals(Object o) {
@@ -64,7 +44,4 @@ public class CtEstadosImputaciones {
                 ", nombre='" + nombre + '\'' +
                 '}';
     }
-
-
-
 }
