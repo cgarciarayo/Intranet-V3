@@ -27,7 +27,15 @@
                               scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, 
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
+                      class="class_tables_consultaIAs"
                       />
+
+    <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+                                          :headers-final="headersFinal" :data-table="listaFinal"
+                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
+                                          class="class_tables_responsive">
+    </componente-tabla-responsiva-consulta>
+
 
   </div>
 </template>
@@ -40,6 +48,7 @@ import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import componenteTabla from "@/components/ComponenteTabla";
+import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -55,6 +64,8 @@ export default {
     LoadSpinner,
     ComponenteCabecera,
     componenteTabla,
+    componenteTablaResponsivaConsulta
+
 
   },
   data() {
@@ -190,7 +201,7 @@ export default {
       let header = []
       let p = {
         text: this.$t('lCode'),
-        value: 'idCiaEmpleado',
+        value: 'codigo',
         width: '100',
         align: 'left',
         class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
@@ -242,7 +253,7 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: "90",
           class: ['headerTableColor', "pt-2"],
@@ -268,7 +279,7 @@ export default {
       this.empleadosVacaciones.forEach(function (emp){
         if(emp.value.length !== 0){
           let ob = {
-            idCiaEmpleado: emp.key.idCiaEmpleado,
+            codigo: emp.key.idCiaEmpleado, // Se ha puesto codigo en lugar de idCiaEmpleado para reutilizar la key de la tabla consultaResponsiva
             nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
             manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
           };

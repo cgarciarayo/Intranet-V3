@@ -337,19 +337,19 @@
                 class="headcol centrar_texto pt-3"
                 :key="n"
             >
-              <div v-if="header.value==='idCiaEmpleado'" class="pl-4">
-                {{ item.idCiaEmpleado }}
+              <div v-if="header.value==='codigo'" class="px-4">
+                {{ item.codigo }}
               </div>
-              <div v-else-if="header.value==='nombreCompleto'" class="pl-4">
+              <div v-else-if="header.value==='nombreCompleto'" class="px-4">
                 {{ item.nombreCompleto }}
               </div>
-              <div v-else-if="header.value==='manager'" class="pl-4">
+              <div v-else-if="header.value==='manager'" class="px-4">
                 {{ item.manager }}
               </div>
-              <div v-else-if="header.value==='total'" class="centrar_texto">
+              <div v-else-if="header.value==='total'" class="text-center px-4">
                 {{ item.total }}
               </div>
-              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''" class="px-4">
                 {{ item[header.value] ? item[header.value].value : '' }}
               </div>
             </td>

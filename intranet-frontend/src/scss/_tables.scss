@@ -411,4 +411,18 @@ div .v-card>.v-data-table > .v-data-table__wrapper > table > tbody >
   background-color:rgba(251, 187, 97, 0.5);
 }
 
+//Media querys para la tabla resumen
+
+.class-table-abstract-responsive{
+  @media (max-width: 830px) {
+    display: none;
+  }
+}
+.class-table-abstract{
+  @media (min-width: 830px) {
+    display: none;
+  }
+}
+
+
 
