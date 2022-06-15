@@ -3,7 +3,7 @@
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
-      <v-row class="ml-5 px-sm-5 py-5">
+      <v-row v-if="!flagConsultaEmpleado" class="ml-5 px-sm-5 py-5">
         <div>
           <h3>
             {{ infoGeneral.idProyecto }} - {{ infoGeneral.nombreProyecto }} - Cliente:
@@ -12,41 +12,29 @@
         </div>
       </v-row>
 
-      <v-card-subtitle>
-        <!-- Leyendas de tipos de estado de imputaciones -->
-        <v-row class="px-sm-5">
-          <v-col a>
-            {{ $t("lDifferentCalculatedHours") }}
-            <span
-                style="background-color:#C44437; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col >
-            {{ $t("lModificada") }}
-            <span
-                style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col>
-            {{ $t("lCompletada") }}
-            <span
-                style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col>
-            {{ $t("lRejected") }}
-            <span
-                style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col>
-            {{ $t("lValidated") }}
-            <span
-                style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-        </v-row>
-      </v-card-subtitle>
+      <!-- Leyendas de tipos de estado de imputaciones -->
+      <v-row class="mx-8 pt-5 pb-5 justify-start" no-gutters>
+        <div class="mr-15 pt-5">
+          <span class="disfrutada rounded pl-5 mr-2"></span>
+          {{ $t("lCompletada") }}
+        </div>
+        <div class="mr-15 pt-5">
+          <span class="validada rounded pl-5 mr-2"></span>
+          {{ $t("lValidated") }}
+        </div>
+        <div class="mr-15 pt-5">
+          <span class="rechazada rounded pl-5 mr-2" ></span>
+          {{ $t("lRejected") }}
+        </div>
+        <div class="mr-15 pt-5">
+          <span class="cancelada rounded pl-5 mr-2" ></span>
+          {{ $t("lModificada") }}
+        </div>
+        <div class="pt-5">
+          <span class="diferencia_horas rounded pl-5 mr-2"></span>
+          {{ $t("lDifferentCalculatedHours") }}
+        </div>
+      </v-row>
 
       <v-row class="d-flex flex-row justify-space-between px-sm-5">
         <v-row class="ml-3 mt-3">
@@ -62,11 +50,11 @@
 
       <v-container fluid>
         <v-data-table
-            :headers="fixedHeader"
+            :headers="headers"
             :disable-sort="false"
             :items="dataTable"
             :expanded="expanded"
-            item-key="key"
+            :item-key="flagConsultaEmpleado ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
 
             class="px-sm-5"
@@ -92,9 +80,8 @@
           </template>
 
 
-          <template v-slot:expanded-item="{headers, item}" >
+          <template v-if="!flagConsultaEmpleado" v-slot:expanded-item="{headers, item}" >
             <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
-
               <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
                 <v-data-table-header
                     class="header-size"
@@ -102,14 +89,28 @@
                     :headers="headersFinal.slice(5)"
                     disable-sort>
                 </v-data-table-header>
-
-            <td v-for="(i) in Object.values(item).slice(6)" :key="i.index" class="class-tables__cell"
-                :class="[estadoImputaciones[i.state]]">{{i.horas}}
+                <td v-for="(i) in Object.values(item).slice(6)" :key="i.index" class="class-tables__cell"
+                    :class="[estadoImputaciones[i.state]]">{{i.horas}}
+                </td>
+              </v-simple-table>
             </td>
-            </v-simple-table>
+          </template>
 
+          <template v-else-if="flagConsultaEmpleado" v-slot:expanded-item="{headers, item}" >
+            <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
+              <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
+                <v-data-table-header
+                    class="header-size"
+                    :class="{headerDark: isDark ,headerLight: !isDark}"
+                    :headers="headersFinal.slice(5)"
+                    disable-sort>
+                </v-data-table-header>
+                <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell"
+                     :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
+                  {{ item[header.value] ? item[header.value].value : 0 }}
+                </td>
+              </v-simple-table>
             </td>
-
           </template>
         </v-data-table>
       </v-container>
@@ -142,32 +143,35 @@ export default {
   name: 'componenteTablaResponsivaConsultaIAs',
   props: {
     dataTable:{Type:Array, required:true},
-    infoGeneral:{Type: Object, required:true},
+    infoGeneral:{Type: Object},
     headersFinal:{type:Array, required: true},
-
-
+    flagConsultaEmpleado:{type:Boolean, default: false},
+    flagVacaciones:{type:Boolean, default: false}
   },
   data() {
     return {
-      fixedHeader: [
-        {
-          text: 'Código',
-          align: 'left',
-          sortable: false,
-          value: 'idProyecto',
-        },
-        {text: 'Empleado', value: 'empleados', sortable: false},
-        {text: 'Unidad de ejecución', value: 'unidadEjecucion', sortable: false},
-        {text: 'Actividad', value: 'actividad', sortable: false},
-        {text: 'Total', value: 'total', sortable: false},
-        {text: '', value: 'data-table-expand', sortable: false, filterable: false}
-      ],
+      // fixedHeader: [
+      //   {text: this.$t("lCode"), align: 'left', sortable: false, value: 'idCiaEmpleado', class: "headerTableColor"},
+      //   {text: this.$t("lEmployee"), value: 'empleados', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("lEU"), value: 'unidadEjecucion', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("lActivity"), value: 'actividad', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("hTotal"), value: 'total', sortable: false, class: "headerTableColor"},
+      //   {text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"}
+      // ],
+      // fixedHeaderEmpleado: [
+      //   {text: this.$t("lCode"), align: 'left', sortable: false, value: 'codigo', class: "headerTableColor"},
+      //   {text: this.$t("hProjectName"), value: 'nombre', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("lEU"), value: 'unidadEjecucion', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("lActivity"), value: 'actividad', sortable: false, class: "headerTableColor"},
+      //   {text: this.$t("hTotal"), value: 'total', sortable: false, class: "headerTableColor"},
+      //   {text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"}
+      // ],
       estadoImputaciones: [
         "background2",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
+        "Cancelada",
+        "Disfrutada",
+        "Validada",
+        "Rechazada",
         "yellow lighten-1",
         "white",
       ],
@@ -181,7 +185,7 @@ export default {
   },
   methods: {
     onExpand({item, value}) {
-      console.log(item, value);
+      // console.log(item, value);
     },
     clicked(value) {
       this.expanded.push(value)
@@ -196,10 +200,34 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
+    getIndexColor(estado){
+      switch (estado){
+        case "Completada":
+          return 2
+          break
+        case "Modificada":
+          return 1
+          break
+        case "Rechazada":
+          return 4
+          break
+        case "Validada":
+          return 3
+          break
+        default:
+          return 6
+          break
+      }
+    },
   },
   computed: {
     isDark() {
       return this.$vuetify.theme.dark
+    },
+    headers(){
+      let headers = this.flagVacaciones ? this.headersFinal.slice(0,4) : this.headersFinal.slice(0,5)
+      headers.push({text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"})
+      return headers
     }
   }
 }
