@@ -13,25 +13,25 @@
       </v-row>
 
       <!-- Leyendas de tipos de estado de imputaciones -->
-      <v-row class="mx-8 pt-5 pb-5 justify-start" no-gutters>
+      <v-row v-if="!flagVacaciones" class="mx-8 pt-5 pb-5 justify-start" no-gutters>
         <div class="mr-15 pt-5">
-          <span class="disfrutada rounded pl-5 mr-2"></span>
+          <span class="Disfrutada rounded pl-5 mr-2"></span>
           {{ $t("lCompletada") }}
         </div>
         <div class="mr-15 pt-5">
-          <span class="validada rounded pl-5 mr-2"></span>
+          <span class="Validada rounded pl-5 mr-2"></span>
           {{ $t("lValidated") }}
         </div>
         <div class="mr-15 pt-5">
-          <span class="rechazada rounded pl-5 mr-2" ></span>
+          <span class="Rechazada rounded pl-5 mr-2" ></span>
           {{ $t("lRejected") }}
         </div>
         <div class="mr-15 pt-5">
-          <span class="cancelada rounded pl-5 mr-2" ></span>
+          <span class="Cancelada rounded pl-5 mr-2" ></span>
           {{ $t("lModificada") }}
         </div>
         <div class="pt-5">
-          <span class="diferencia_horas rounded pl-5 mr-2"></span>
+          <span class="Diferencia_horas rounded pl-5 mr-2"></span>
           {{ $t("lDifferentCalculatedHours") }}
         </div>
       </v-row>
