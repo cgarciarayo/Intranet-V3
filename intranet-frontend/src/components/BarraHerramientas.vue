@@ -19,33 +19,9 @@
         </v-img>
       </v-toolbar-title>
       <v-spacer></v-spacer>
-      <!-- Barra de busqueda
-      <v-text-field
-          :label="$t('menu.search')"
-          outlined
-          type="text"
-          append-icon="mdi-magnify"
-          @click:append="toHome"
-          class="text-field-class pt-7"
-      ></v-text-field>
-      -->
       <v-spacer></v-spacer>
 
       <v-toolbar-items class="mx-2">
-        <!-- Aquí puedes escribir tu comentario
-        <v-tooltip bottom>
-          <template v-slot:activator="{ on, attrs }">
-            <v-btn class="notifications_btn" icon v-bind="attrs"
-                   v-on="on">
-              <v-badge bordered color="green" dot
-                       offset-x="10" offset-y="10">
-                <v-icon>mdi-bell-outline</v-icon>
-              </v-badge>
-            </v-btn>
-          </template>
-          <span>{{$t('menu.tooltips.notifications')}}</span>
-        </v-tooltip>
-        -->
         <!--Botón de correos que tendrá funcionalidad más adelante - NO QUITAR
         <v-tooltip bottom>
           <template v-slot:activator="{ on, attrs }">
@@ -100,38 +76,21 @@
           </template>
           <span>{{$t('menu.tooltips.logOut')}}</span>
         </v-tooltip>
-
-
-
         <v-menu  :close-on-content-click="false" transition="slide-y-transition"  content-class="menu-barraSuperior" nudge-right >
           <template v-slot:activator="{ on: menu, attrs }">
             <v-btn v-bind="attrs" v-on="{ ...menu}" class="menuMovil" @click="closeComponentes" icon>
               <v-icon>mdi-dots-vertical</v-icon>
             </v-btn>
           </template>
-
-
-
           <v-list class="close_list" >
             <v-list-item v-for="(item, index) in menuMovil" :key="index" @click="openMyAccountMini(item.title)">
               <v-list-item-icon class="pl-1 pr-0" ><v-icon color="iconColor">{{item.icon}}</v-icon></v-list-item-icon>
               <v-list-item-title>{{item.title}}</v-list-item-title>
             </v-list-item>
           </v-list>
-
-
-
           <perfil :open="isMyAccountOpenedMini" />
           <fichaje-menu  :open="isOpenSigning" :user="user"></fichaje-menu>
-
-
         </v-menu>
-
-
-
-
-
-
       </v-toolbar-items>
     </v-app-bar>
     <v-toolbar-items bottom >
@@ -171,10 +130,6 @@ export default {
       menuMovil: [
         {title: "Perfil", icon:'mdi-account' },
         {title: "Fichaje", icon:'mdi-history'},
-       /* {title: "Notificaciones", icon:'mdi-bell-outline'},
-        {title: "Mensajes",icon:'mdi-email-outline'},
-
-        */
         {title: "Cerrar sesión", icon: "mdi-logout-variant"}
       ]
     }
