@@ -266,7 +266,6 @@ export default {
       item.sumaFila = (parseFloat(item.L) + parseFloat(item.M) + parseFloat(item.X) + parseFloat(item.J) + parseFloat(item.V)
           + parseFloat(item.S) + parseFloat(item.D))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
-
       this.$forceUpdate();
       return item.sumaFila
     },
@@ -414,7 +413,7 @@ export default {
           dias.D = 0
         }
         item.dias = dias
-        dias.sumaFila=this.sumaFila(item)
+        dias.sumaFila=this.sumaFila(item.dias)
         item.dias = dias
         item.dias=[item.dias]
         return item
