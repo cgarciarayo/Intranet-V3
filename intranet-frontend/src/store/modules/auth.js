@@ -28,7 +28,8 @@ const state = {
 const getters = {
   token: state => state.token,
   username: state => state.username,
-  user: state => state.user
+  user: state => state.user,
+  getLoginError: state => state.loginError
 }
 
 /**
