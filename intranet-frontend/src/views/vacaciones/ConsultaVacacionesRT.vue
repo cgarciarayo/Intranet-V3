@@ -204,7 +204,7 @@ export default {
         value: 'codigo',
         width: '100',
         align: 'left',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
+        class: [ 'headerTableColor', "pt-2"],
         sortable: true
       }
       header.push(p)
@@ -212,7 +212,7 @@ export default {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '240',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -221,7 +221,7 @@ export default {
         text: this.$t('lManager'),
         value: 'manager',
         width: '240',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }
@@ -230,7 +230,7 @@ export default {
         text: 'Total',
         value: 'total',
         width: '60',
-        class: [this.$vuetify.theme.dark ? 'background3' : 'headerTableColor', "pt-2"],
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
         sortable: true
       }

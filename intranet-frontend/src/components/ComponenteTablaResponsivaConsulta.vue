@@ -36,7 +36,7 @@
         </div>
       </v-row>
 
-      <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3 pt-8 pl-5">
+      <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3 pt-8 pl-5 pr-3">
         <div class="class-table-abstract">
         <tr>
           <th scope="row" class="d-flex justify-start pl-2 border_top_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 130px"><span class="d-flex justify-start">Estados</span> </th>
@@ -64,7 +64,7 @@
 
         </tr>
         </div>
-        <div class="class-table-abstract-responsive">
+        <div class="class-table-abstract-responsive pr-3">
           <tr >
             <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
             <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
