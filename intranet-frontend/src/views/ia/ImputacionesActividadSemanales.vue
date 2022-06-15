@@ -1,6 +1,5 @@
 <template>
   <div>
-    {{ rowsToDelete }}
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -559,18 +558,22 @@ export default {
         // Revisar este barrido (¿?)
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-          for (let i in this.rowsToDelete) {
+          let deletedRows = 0
+          this.rowsToDelete.forEach(i =>{
             if (result.isConfirmed && this.rows.length > 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(this.rows.indexOf(i), 1)
+              this.rows.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
             } else if (result.isConfirmed && this.rows.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(this.rows.indexOf(i), 1)
+              this.rows.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
               this.deleteEnabled = false
+              this.rows.push(this.proyecto0)
             } else if (result.isDismissed) {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
             }
-          }
+          })
           // Empty rowsToDelete
           this.rowsToDelete = [] 
           this.$refs.tablaImputaciones.rowsToDelete = []
