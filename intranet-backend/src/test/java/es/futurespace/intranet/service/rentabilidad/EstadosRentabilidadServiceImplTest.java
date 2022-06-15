@@ -18,8 +18,6 @@ import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import javax.validation.constraints.Null;
-
 import static org.mockito.Mockito.when;
 import java.sql.Date;
 import java.util.ArrayList;
@@ -32,6 +30,8 @@ public class EstadosRentabilidadServiceImplTest {
     @Mock
     private ProyectoRepository proyectoRepository;
 
+    @InjectMocks
+    private EstadosRentabilidadServiceImpl estadosRentabilidadService;
     @Mock
     private Date fInicio, fFin;
     @Mock
@@ -41,11 +41,10 @@ public class EstadosRentabilidadServiceImplTest {
     @Mock
     private PrProyectos prProyecto;
 
-    @InjectMocks
-    private EstadosRentabilidadServiceImpl estadosRentabilidadService;
-
     private Integer idProject, idRT;
+    @Mock
     private List<CalidadDTO> calidadDTOS;
+    @Mock
     private CalidadDTO calidadDTO;
 
     @Before
@@ -65,7 +64,6 @@ public class EstadosRentabilidadServiceImplTest {
         idsRT.add(idRT);
         idsRT.add(idRT);
         prProyecto = new PrProyectos(1, "Proyecto 1");
-        prProyecto.setFechaGarantia(fFin);
         prProyectos.add(prProyecto);
         prProyectos.add(prProyecto);
         calidadDTOS = new ArrayList<>();
@@ -73,17 +71,10 @@ public class EstadosRentabilidadServiceImplTest {
 
     }
     @Test
-    public void testGetCalidadProjectNull() {
-        Exception exception = null;
-        try{
-            when(proyectoRepository.getProyectosCalidad(fInicio,fFin,idsProjects,idsRT)).thenReturn(prProyectos);
-            when(proyectoRepository.oferta(1)).thenReturn(true);
-            when(proyectoRepository.pedido(1)).thenReturn(true);
-            Assertions.assertNotEquals(calidadDTOS, estadosRentabilidadService.getCalidadProject(fInicio,fFin,idsProjects,idsRT));
-
-        }catch(NullPointerException e){
-            exception = e;
-            Assertions.assertEquals(NullPointerException.class, exception.getClass());
-        }
+    public void testGetCalidadProject() {
+        when(proyectoRepository.getProyectosCalidad(fInicio,fFin,idsProjects,idsRT)).thenReturn(prProyectos);
+        when(proyectoRepository.oferta(1)).thenReturn(true);
+        when(proyectoRepository.pedido(1)).thenReturn(true);
+        Assertions.assertNotEquals(calidadDTOS, estadosRentabilidadService.getCalidadProject(fInicio,fFin,idsProjects,idsRT));
     }
 }
