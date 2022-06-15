@@ -719,28 +719,4 @@ export default {
   font-size: 14px!important;
 }
 
-.Pendiente {
-  background-color: #e0dbd7;
-}
-.Validada {
-  background-color: rgba(2,111,193,0.5)
-}
-.Rechazada {
-  background-color: rgba(193,22,32,0.5)
-}
-.Disfrutada{
-  background-color: rgba(81,180,78,0.5)
-}
-.Cancelada{
-  background-color: rgba(242, 244, 103, 0.5)
-}
-
-.Modificada{
-  background-color: rgba(242, 244, 103, 0.5)
-}
-
-.Completada {
-  background-color: #51B44E;
-}
-
 </style>
