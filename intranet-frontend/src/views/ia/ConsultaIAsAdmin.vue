@@ -45,7 +45,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 
 export default {
   name: "ConsultaAdmin",
@@ -230,7 +230,7 @@ export default {
           const imputacionesAuxiliar=[]
 
           let object = {
-            idProyecto: array[i][j].idProyecto,
+            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
                 array[i][j].empleados.primerApellido + " " +
                 array[i][j].empleados.segundoApellido,
@@ -315,7 +315,7 @@ export default {
         width: "100",
         align: "left",
         sortable: false,
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor"
       };
       header.push(p);
       let q = {
@@ -325,7 +325,7 @@ export default {
         align: 'left',
         width: "220",
         sortable: false,
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor"
       };
       header.push(q);
       let r = {
@@ -334,16 +334,16 @@ export default {
         width: "220",
         align: "left",
         sortable: false,
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor"
       };
       header.push(r);
       let a = {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
+        align: "left",
         sortable: false,
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor"
       };
       header.push(a);
       let s = {
@@ -352,7 +352,7 @@ export default {
         width: "80",
         align: "center",
         sortable: false,
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: ["headerTableColor", "pl-5"],
       };
       header.push(s)
 
@@ -369,7 +369,7 @@ export default {
           width: "100",
           align: "center",
           sortable: false,
-          class: ["pt-3"]
+          class: "headerTableColor"
         };
         inicio.setDate(inicio.getDate() + 1)
         header.push(o)

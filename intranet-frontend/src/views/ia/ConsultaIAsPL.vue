@@ -42,7 +42,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import validations from "@/mixins/validations";
 
 export default {
@@ -204,7 +204,7 @@ export default {
           const imputacionesAuxiliar=[]
 
           let object = {
-            idProyecto: array[i][j].idProyecto,
+            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
                 array[i][j].empleados.primerApellido + " " +
                 array[i][j].empleados.segundoApellido,
@@ -285,8 +285,8 @@ export default {
         text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(p);
@@ -294,8 +294,8 @@ export default {
         text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(q);
@@ -303,8 +303,8 @@ export default {
         text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(r);
@@ -312,8 +312,8 @@ export default {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(a);
@@ -322,7 +322,7 @@ export default {
         value: "total",
         width: "80",
         align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        class: ["headerTableColor", "pl-6"],
         sortable: false,
       };
       header.push(s);
@@ -343,6 +343,7 @@ export default {
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          class: "headerTableColor",
           sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);
