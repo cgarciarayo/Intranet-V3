@@ -74,7 +74,7 @@
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            :tooltipText= "flagVistaContactos ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
@@ -540,7 +540,8 @@ export default {
     flagValidacion: {type:Boolean},
     flagValidacionIA: {type: Boolean},
     Abstract: {type:Object},
-    flagAbstract :{type: Boolean}
+    flagAbstract :{type: Boolean},
+    flagVistaContactos: {type: Boolean}
   },
   data() {
     return {

@@ -180,7 +180,7 @@
                      @save="saveClientSelector"
                      class="elevation-2" />
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
 
