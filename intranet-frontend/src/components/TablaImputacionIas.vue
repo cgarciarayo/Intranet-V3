@@ -31,14 +31,14 @@
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>Lunes</v-subheader>
               <v-text-field  placeholder="0.0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
-                             @input="sumaFila(item)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
+                             @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>Martes</v-subheader>
               <v-text-field placeholder="0.0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
-                            dense solo flat background-color="transparent" @focus="item.M === 0 ? item.M = null : item.M">
+                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
@@ -263,10 +263,9 @@ export default {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
     },
     sumaFila(item) {
-      item.sumaFila = (parseFloat(item.L) + parseFloat(item.M) + parseFloat(item.X) + parseFloat(item.J) + parseFloat(item.V)
-          + parseFloat(item.S) + parseFloat(item.D))
+      item.sumaFila = (parseFloat((item.L).toString().replace(",", ".")) + parseFloat((item.M).toString().replace(",", ".")) + parseFloat((item.X).toString().replace(",", ".")) + parseFloat((item.J).toString().replace(",", ".")) + parseFloat((item.V).toString().replace(",", "."))
+          + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
-
       this.$forceUpdate();
       return item.sumaFila
     },
@@ -278,28 +277,32 @@ export default {
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
     },
-    onlyForCurrency($event, item) { 
+    onlyForCurrencybak($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which)
       if ((keyCode > 31 && (keyCode < 48 || keyCode > 57)) && keyCode !== 46) {
         $event.preventDefault();
       }
     },
 
-    onlyForCurrencyBak($event, item) {
+    onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
       // 44 coma
       // 46 punto
-      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || item.indexOf(',') !== -1 || item.indexOf('.') !== -1)) {
+      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
         $event.preventDefault();
       }
 
-      if (item != null && ((item.indexOf(",") > -1 && (item.split(',')[1].length > 1)) ||
-          (item.indexOf(".") > -1 && (item.split('.')[1].length > 1)))) {
+      if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+          ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
         $event.preventDefault();
       }
 
-      if (parseFloat(item + $event.key) > 99) {
+      if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+        $event.preventDefault();
+      }
+
+      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
         $event.preventDefault();
       }
     },
@@ -307,19 +310,19 @@ export default {
 
     valueOr0(item) {
       item.L = item.L || 0
-      if (item.L > 24) item.L = 24
+      if (parseFloat(item.L) > 24) item.L = 24
       item.M = item.M || 0
-      if (item.M > 24) item.M = 24
+      if (parseFloat(item.M) > 24) item.M = 24
       item.X = item.X || 0
-      if (item.X > 24) item.X = 24
+      if (parseFloat(item.X) > 24) item.X = 24
       item.J = item.J || 0
-      if (item.J > 24) item.J = 24
+      if (parseFloat(item.J) > 24) item.J = 24
       item.V = item.V || 0
-      if (item.V > 24) item.V = 24
+      if (parseFloat(item.V) > 24) item.V = 24
       item.S = item.S || 0
-      if (item.S > 24) item.S = 24
+      if (parseFloat(item.S) > 24) item.S = 24
       item.D = item.D || 0
-      if (item.D > 24) item.D = 24
+      if (parseFloat(item.D) > 24) item.D = 24
       this.sumaFila(item)
       this.$forceUpdate()
     },
@@ -414,7 +417,7 @@ export default {
           dias.D = 0
         }
         item.dias = dias
-        dias.sumaFila=this.sumaFila(item)
+        dias.sumaFila=this.sumaFila(item.dias)
         item.dias = dias
         item.dias=[item.dias]
         return item

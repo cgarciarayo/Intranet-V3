@@ -98,9 +98,9 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '30%' },
-        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '30%', type: 'checkbox'},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate ', align: 'left', width: '50%' },
+        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '25%' },
+        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '25%', type: 'checkbox'},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {

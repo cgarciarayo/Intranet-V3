@@ -4,7 +4,7 @@
 
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
-          <span><bold>{{ cardTitle }} </bold></span>
+          <span class="font-weight-bold"> {{ cardTitle }} </span>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueRentabilidad"
@@ -14,7 +14,7 @@
         </v-card-title>
         <!-- Cabeceras para Proyectos con Sin Rentabilidad -->
         <v-card-title v-if="flagTitleWithoutRent" style="font-size:3ex" class="pt-5">
-          <span><bold>{{ cardTitle }} </bold></span>
+          <span class="font-weight-bold"> {{ cardTitle }} </span>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueSinRentabilidad"
@@ -53,37 +53,6 @@
         </tr>
 
       </table>
-      <!--<v-row>
-        <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
-      </v-row>-->
-      <!--<v-row class="px-5">
-        <v-col cols="12" sm="8">
-          <v-row>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="codeOptions" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="statusOptions" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="dateOptions" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="1">
-              <v-autocomplete :items="accionesLote" outlined class="text-field-class">
-                <v-icon>mdi-plus</v-icon>
-              </v-autocomplete>
-            </v-col>
-          </v-row>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="12" sm="2" align="right">
-          <v-btn>Filtrar
-          </v-btn>
-        </v-col>
-      </v-row>-->
       <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
@@ -109,7 +78,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
-          <!-- AHORA -->
+          <!-- AHORA. NO QUITAR FALTA IMPLEMENTAR -->
 <!--           <tooltip-tabla
             v-else-if = "item.descripcion != null"
             :tooltipText= "item.descripcion"
@@ -127,7 +96,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-<!--  ANTES       <template v-slot:[`item.nombre`]="{ item }">
+<!--  ANTES.  NO QUITAR FALTA IMPLEMENTAR       <template v-slot:[`item.nombre`]="{ item }">
           <v-tooltip max-width="50%" top>
             <template v-slot:activator="{ on, attrs }">
               <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
@@ -169,7 +138,7 @@
           ></tooltip-tabla>
         </template>
         <!-- MANTENIMIENTO -->
-        <!-- TODOS -->
+        <!-- TODO. NO QUITAR FALTA IMPLEMENTAR-->
 <!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.tipoCliente.nombre"
@@ -202,7 +171,7 @@
         </template>
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
-            :tooltipText= "item.cliente"
+            :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -366,11 +335,6 @@
             item.empleadoTAM.segundoApellido
             : ''}}
         </template>
-        <!-- TODO -->
-        <template v-slot:[`item.cliente`]="{item}">
-
-          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
-        </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
             {{ item.tipoAlarma ? $t("lPeriodicAlarm") : $t("lEventAlarm") }}
@@ -391,7 +355,7 @@
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
         <template v-if="viewAlarm" v-slot:[`item.estado`]="{ item }">
           <v-row >
-            <v-col >
+            <v-col style="max-width: 70px">
               <span class="switch-estado">OFF</span>
             </v-col>
             <v-switch
@@ -504,7 +468,7 @@
                 </v-icon>
         </template>
         <!-- acciones de menu -->
-        <template v-else slot="item.actions" slot-scope="{item}">
+        <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
