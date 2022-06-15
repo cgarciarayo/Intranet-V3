@@ -745,43 +745,43 @@ export default {
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
                             this.rowsRechazadaBeginning=this.rowsRechazada
                           })
-                    })
-                imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
-                    .then((resultRechazada) => {
-                      if (resultRechazada.data.length === 0 ) {
-                        this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                        this.rowsRechazadaBeginning=this.rowsRechazada
-                      } else {
-                        this.estadoIA = resultRechazada.data.estadoImputacion.nombre
-                        this.iaRechazada =true
-                        resultRechazada.data.imputacionesProyectos.forEach((ia) => {
-                              let proyecto = {...ia.proyecto}
-                              proyecto.actividad = ia.actividad
-                              if (proyecto.idProyecto === 0) {
-                                proyecto.activities = resultActivities.data
-                              } else {
-                                proyecto.activities = [resultActivities.data[2]]
-                              }
-                              proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-                              proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                              proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
-                              proyecto.dias.L = ia.horas[6]
-                              proyecto.dias.M = ia.horas[5]
-                              proyecto.dias.X = ia.horas[4]
-                              proyecto.dias.J = ia.horas[3]
-                              proyecto.dias.V = ia.horas[2]
-                              proyecto.dias.S = ia.horas[1]
-                              proyecto.dias.D = ia.horas[0]
-                              proyecto.dias.sumaFila = this.sumaFila(proyecto);
-                              this.rowsRechazada.push({...proyecto});
-                              this.rowsRechazadaBeginning= this.rowsRechazada
-                              if (this.rowsRechazada.length >= 2) {
-                                this.deleteEnabledRechazada = true
-                              }
-                              this.$forceUpdate()
+                      imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
+                          .then((resultRechazada) => {
+                            if (resultRechazada.data.length === 0) {
+                              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+                              this.rowsRechazadaBeginning = this.rowsRechazada
+                            } else {
+                              this.estadoIA = resultRechazada.data.estadoImputacion.nombre
+                              this.iaRechazada = true
+                              resultRechazada.data.imputacionesProyectos.forEach((ia) => {
+                                    let proyecto = {...ia.proyecto}
+                                    proyecto.actividad = ia.actividad
+                                    if (proyecto.idProyecto === 0) {
+                                      proyecto.activities = resultActivities.data
+                                    } else {
+                                      proyecto.activities = [resultActivities.data[2]]
+                                    }
+                                    proyecto.idImputacionProyecto = ia.idImputacionProyecto;
+                                    proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
+                                    proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
+                                    proyecto.dias.L = ia.horas[6]
+                                    proyecto.dias.M = ia.horas[5]
+                                    proyecto.dias.X = ia.horas[4]
+                                    proyecto.dias.J = ia.horas[3]
+                                    proyecto.dias.V = ia.horas[2]
+                                    proyecto.dias.S = ia.horas[1]
+                                    proyecto.dias.D = ia.horas[0]
+                                    proyecto.dias.sumaFila = this.sumaFila(proyecto);
+                                    this.rowsRechazada.push({...proyecto});
+                                    this.rowsRechazadaBeginning = this.rowsRechazada
+                                    if (this.rowsRechazada.length >= 2) {
+                                      this.deleteEnabledRechazada = true
+                                    }
+                                    this.$forceUpdate()
+                                  }
+                              )
                             }
-                        )
-                      }
+                          })
                     })
               })
         })
