@@ -323,7 +323,7 @@ export default {
         value: "empleados",
         cellClass: 'text-truncate truncate-config',
         align: 'left',
-        width: 100,
+        width: "220",
         sortable: false,
         class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
@@ -332,7 +332,7 @@ export default {
         text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
-        align: "center",
+        align: "left",
         sortable: false,
         class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
       };
