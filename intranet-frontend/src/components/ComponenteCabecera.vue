@@ -580,13 +580,6 @@ import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWi
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/ProyectoSelector"
 
-const ESTADO_PENDIENTE = "Pendiente"
-const ESTADO_RECHAZADA = "Rechazada"
-const ESTADO_VALIDADA = "Validada"
-const ESTADO_CANCELADA = "Cancelada"
-const ESTADO_DISFRUTADA = "Disfrutada"
-const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
-
 export default {
   name: "ComponenteCabecera.vue",
   components:{
@@ -1072,7 +1065,6 @@ export default {
       tipoActividadService
         .getAllActiveActivityTypesOnDateRange(fechaInicio +'-01', fechaFin +'-31')
         .then((response) => {
-          console.log(response);
           this.activities = response.data;
         })
         .catch((error) => {
