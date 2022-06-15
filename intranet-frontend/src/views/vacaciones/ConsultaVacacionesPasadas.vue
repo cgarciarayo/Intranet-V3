@@ -75,11 +75,11 @@ export default {
       loading: false,
       // Headers tabla
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '150', align: 'left'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '220', align: 'left'},
-        {text: this.$t('lManager'), value: 'manager', width: '220', align: 'left'},
-        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '60', align: 'left'},
-        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '60', align: 'left'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '10%', align: 'left'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '25%', align: 'left'},
+        {text: this.$t('lManager'), value: 'manager', width: '25%', align: 'left'},
+        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '15%', align: 'left'},
+        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '15%', align: 'left'},
       ]
     }
   },
