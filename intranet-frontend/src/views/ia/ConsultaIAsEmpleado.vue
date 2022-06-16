@@ -13,7 +13,6 @@
 
     <ComponenteTablaConsultaIAs v-if="dateSelected" :headersFinal="headersFinal" :injected-items="listaFinal"
                                 :total="{total:0}" :flag-consulta-empleado="true"
-                                :total-imputado-empleado="totalImputado" :horas-jornada="horasJornada"
                                 class="mx-3 class_tables_consultaIAs">
     </ComponenteTablaConsultaIAs>
 
@@ -97,7 +96,7 @@ export default {
             //console.log(response.data);
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
-            this.contadorTotal();
+            // this.contadorTotal();
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
@@ -126,12 +125,13 @@ export default {
         });
     },
     //metodo para contador total
-    contadorTotal() {
-      let listas = this.listaFinal;
+    contadorTotal( data) {
+      let listas = data;
       let suma = {};
       let header = this.headersFinal;
       header = header.slice(5, header.length);
 
+      suma["key"] = this.$t('lTotalHoursCharged')
       suma["total"] = 0;
       header.forEach(function(head) {
         suma[head.value] = 0;
@@ -146,6 +146,7 @@ export default {
           }
         });
       });
+      suma["actividad"] = this.$t('lTotalHoursCharged')
       //console.log(suma)
       this.totalImputado = suma;
     },
@@ -155,6 +156,8 @@ export default {
       let suma = {};
       let header = this.headersFinal;
       suma["total"] = 0;
+      suma["actividad"] = this.$t("lTotalexpectedHours")
+      suma["key"] = this.$t("lTotalexpectedHours")
       header = header.slice(5, header.length);
 
       jornadas.forEach(function(jornada) {
@@ -185,7 +188,6 @@ export default {
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"] ))
           })
     },
-
   },
   computed: {
     pageTitle() {
@@ -239,6 +241,7 @@ export default {
         align: "center",
         class: ["headerTableColor", "pl-6"],
         sortable: false,
+        font: "bold"
       };
       header.push(e);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -278,6 +281,7 @@ export default {
             nombre: impu.nombre,
             unidadEjecucion: impu.unidad ? impu.unidad : 'Ninguna',
             actividad: impu.actividad,
+            key: impu.codigo + "-" + impu.actividad
           };
 
           ob[impu.fecha] = {
@@ -302,10 +306,12 @@ export default {
             // si no existe lo agregamos
             lista.push(ob);
           }
-
         }
       })
       //console.log(lista)
+      this.contadorTotal(lista)
+      lista.push(this.totalImputado)
+      lista.push(this.horasJornada)
       return lista;
     },
     isDark(){
