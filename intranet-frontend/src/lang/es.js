@@ -106,7 +106,7 @@ const messages = {
   lDevelopmentType: 'Tipo de desarrollo',
   lEarnings: 'Ingresos',
   lAdvenceLevel: 'Grado de Avance',
-  lDifferentCalculatedHours: 'Distintas horas calculadas',
+  lDifferentCalculatedHours: 'Diferencia de horas calculadas',
   lDirector: 'Director',
   lDisabledTabNewProyect: 'Esta pestaña es accesible después de crear el proyecto',
   lDisease: 'Enfermedad',

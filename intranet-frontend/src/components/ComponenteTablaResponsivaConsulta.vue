@@ -3,7 +3,7 @@
     <v-card
         elevation="0" class="rounded-xl  pb-3 mb-4" tile color="background3"
     >
-      <v-row v-if="!flagConsultaEmpleado && !flagVacaciones" class="ml-5 px-sm-5 py-5">
+      <v-row v-if="!flagConsultaEmpleado && !flagVacaciones" class="ml-3 px-sm-5 py-5">
         <div>
           <h3>
             {{ infoGeneral.idProyecto }} - {{ infoGeneral.nombreProyecto }} - Cliente:
@@ -104,7 +104,7 @@
             :disable-sort="false"
             :items="dataTable"
             :expanded="expanded"
-            :item-key="flagConsultaEmpleado || flagVacaciones ? 'codigo': 'key'"
+            :item-key="flagVacaciones ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
 
             class="px-sm-5"
@@ -119,7 +119,7 @@
         >
 
           <template v-slot:[`item.data-table-expand`]="{ item, expand, isExpanded }">
-            <td v-if="item.actividad !==  'Hotas totales calculadas'" class="text-start">
+            <td v-if="item.actividad !==  'Total horas calculadas'" class="text-start">
               <v-btn icon
                      @click="expand(!isExpanded)"
                      class="v-data-table__expand-icon"
@@ -156,8 +156,16 @@
                     disable-sort>
                 </v-data-table-header>
                 <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell"
-                     :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
-                  {{ item[header.value] ? item[header.value].value : 0 }}
+                    :class="item.actividad !== 'Total horas imputadas' ? estadoImputaciones[getIndexColor(item[header.value])]: diferencia(header.value)">
+                  <div v-if="item.actividad === 'Total horas esperadas'">
+                    {{ item[header.value] ? item[header.value] : 0 }}
+                  </div>
+                  <div v-else-if="item.actividad === 'Total horas imputadas'" >
+                    {{ item[header.value] }}
+                  </div>
+                  <div v-else >
+                    {{ item[header.value] ? item[header.value].value : 0 }}
+                  </div>
                 </td>
               </v-simple-table>
             </td>
@@ -219,22 +227,6 @@ export default {
   },
   data() {
     return {
-      // fixedHeader: [
-      //   {text: this.$t("lCode"), align: 'left', sortable: false, value: 'idCiaEmpleado', class: "headerTableColor"},
-      //   {text: this.$t("lEmployee"), value: 'empleados', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("lEU"), value: 'unidadEjecucion', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("lActivity"), value: 'actividad', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("hTotal"), value: 'total', sortable: false, class: "headerTableColor"},
-      //   {text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"}
-      // ],
-      // fixedHeaderEmpleado: [
-      //   {text: this.$t("lCode"), align: 'left', sortable: false, value: 'codigo', class: "headerTableColor"},
-      //   {text: this.$t("hProjectName"), value: 'nombre', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("lEU"), value: 'unidadEjecucion', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("lActivity"), value: 'actividad', sortable: false, class: "headerTableColor"},
-      //   {text: this.$t("hTotal"), value: 'total', sortable: false, class: "headerTableColor"},
-      //   {text: '', value: 'data-table-expand', sortable: false, filterable: false, class: "headerTableColor"}
-      // ],
       estadoImputaciones: [
         "background2",
         "Cancelada",
@@ -254,7 +246,7 @@ export default {
   },
   methods: {
     onExpand({item, value}) {
-      // console.log(item, value);
+      
     },
     clicked(value) {
       this.expanded.push(value)
@@ -269,25 +261,29 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
-    getIndexColor(estado){
+    getIndexColor(data){
+      let estado = data !== undefined ? data.color : ''
       switch (estado){
         case "Completada":
           return 2
-          break
         case "Modificada":
           return 1
-          break
         case "Rechazada":
           return 4
-          break
         case "Validada":
           return 3
-          break
         default:
-          return 6
-          break
+          return 0
       }
     },
+    diferencia(index){
+      let horasJornada = this.dataTable[this.dataTable.length-1]
+      let totalImputadoEmpleado = this.dataTable[this.dataTable.length-2]
+      if(horasJornada[index])
+        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : 'background2'
+      else
+        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : 'background2'
+    }
   },
   computed: {
     isDark() {

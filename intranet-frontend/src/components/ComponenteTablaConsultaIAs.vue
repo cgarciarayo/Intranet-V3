@@ -11,25 +11,25 @@
       </div>
     </v-row>
     <!-- Leyendas de tipos de estado de imputaciones -->
-    <v-row class="mx-8 pt-10 pb-5 justify-start" no-gutters>
+    <v-row class="mx-5 pt-10 pb-5 justify-start" no-gutters>
       <div class="mr-15">
-        <span class="disfrutada rounded pl-5 mr-2"></span>
+        <span class="Disfrutada rounded pl-5 mr-2"></span>
         {{ $t("lCompletada") }}
       </div>
       <div class="mr-15">
-        <span class="validada rounded pl-5 mr-2"></span>
+        <span class="Validada rounded pl-5 mr-2"></span>
         {{ $t("lValidated") }}
       </div>
       <div class="mr-15">
-        <span class="rechazada rounded pl-5 mr-2" ></span>
+        <span class="Rechazada rounded pl-5 mr-2" ></span>
         {{ $t("lRejected") }}
       </div>
       <div class="mr-15">
-        <span class="cancelada rounded pl-5 mr-2" ></span>
+        <span class="Cancelada rounded pl-5 mr-2" ></span>
         {{ $t("lModificada") }}
       </div>
       <div class="mr-15">
-        <span class="diferencia_horas rounded pl-5 mr-2"></span>
+        <span class="Diferencia_horas rounded pl-5 mr-2"></span>
         {{ $t("lDifferentCalculatedHours") }}
       </div>
     </v-row>
@@ -107,6 +107,7 @@
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
               :key="header.codigo"
+
           >
             <div v-if="header.value === 'codigo'" class="px-4">
               {{ item.codigo }}
@@ -117,42 +118,28 @@
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
               {{ item.unidadEjecucion }}
             </div>
-            <div v-else-if="header.value === 'actividad'" class="px-4">
+            <div v-else-if="header.value === 'actividad' && item.actividad !== 'Total horas imputadas' && item.actividad !== 'Total horas esperadas'" class="px-4">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas'" class="px-4" style="font-weight: bold">
               {{ item.actividad }}
             </div>
             <div v-else-if="header.value === 'total'" class="text-center px-4">
               {{ item.total }}
             </div>
-            <div v-else class="text-center"
-                 :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
-              {{ item[header.value] ? item[header.value].value : 0 }}
-            </div>
-          </td>
-        </tr>
-        <tr class="text-center totalcol">
-          <td colspan="4" >
-            <b>{{ $t("lTotalHoursCharged") }}</b>
-          </td>
-          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="pt-3 pb-3">
-            <div v-if="header.value === 'total'" class="px-4">
-              {{ totalImputadoEmpleado[header.value] }}
-            </div>
-            <div v-else :class="diferencia(header.value)">
-              {{ totalImputadoEmpleado[header.value] }}
-            </div>
-          </td>
-        </tr>
-        <!-- Para horas calculadas-->
-        <tr class="text-center header totalcol pb-3">
-          <td colspan="4">
-            <b>{{ $t("lTotalexpectedHours") }}</b>
-          </td>
-          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia pt-3 pb-3">
-            <div v-if="header.value === 'total'" class="px-4">
-              {{horasJornada[header.value]}}
-            </div>
-            <div v-else>
-              {{ horasJornada[header.value] ? horasJornada[header.value] : 0 }}
+            <div v-else class="text-center">
+              <div v-if="item.actividad === 'Total horas esperadas'">
+                {{ item[header.value] ? item[header.value] : 0 }}
+              </div>
+              <div v-else-if="item.actividad === 'Total horas imputadas'" :class="diferencia(header.value)">
+                {{ item[header.value] }}
+              </div>
+              <div v-else :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
+                {{ item[header.value] ? item[header.value].value : 0 }}
+              </div>
             </div>
           </td>
         </tr>
@@ -210,7 +197,7 @@ export default {
         "Validada",
         "Rechazada",
         "yellow lighten-1",
-        "white",
+        "Diferencia_horas",
       ],
 
 
@@ -234,7 +221,7 @@ export default {
                 ? imp.empleados.horasTotales
                 : suma["total"] + imp.empleados.horasTotales;
           });
-          console.log(suma.total)
+
           pro[index] = suma;
 
         }
@@ -256,26 +243,21 @@ export default {
       switch (estado){
         case "Completada":
           return 2
-        break
         case "Modificada":
           return 1
-        break
         case "Rechazada":
           return 4
-        break
         case "Validada":
           return 3
-        break
-        default:
-          return 6
-        break
       }
     },
     diferencia(index){
-      if(this.horasJornada[index])
-        return this.horasJornada[index] != this.totalImputadoEmpleado[index] ? 'diferencia_horas' : ''
+      let horasJornada = this.injectedItems[this.injectedItems.length-1]
+      let totalImputadoEmpleado = this.injectedItems[this.injectedItems.length-2]
+      if(horasJornada[index])
+        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : ''
       else
-        return this.totalImputadoEmpleado[index] != 0 ? 'diferencia_horas' : ''
+        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : ''
     }
   },
   computed:{

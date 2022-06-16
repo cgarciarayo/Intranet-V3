@@ -17,6 +17,16 @@
           <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
         </v-row>
       </v-row>
+      <!-- buscador de vista rentabilidad -->
+      <v-card-title v-if="flagDMI">
+              <v-text-field class="text-field-class" 
+                            v-model="search" 
+                            append-icon="mdi-magnify" 
+                            outlined
+                            :label="$t('lConsultsFilter')"
+                            >
+              </v-text-field>
+            </v-card-title>
     <v-data-table
         :headers="headers"
         :items="elements"
@@ -31,8 +41,15 @@
         sort-by="fechaAlta"
         show-expand
         class="elevation-0 mt-3 mb-3"
-        :item-key="this.keyTable">
-
+        :item-key="this.keyTable"
+        >
+         
+      <!---------- fechas de Distribución Mensual de Ingresos        ----->
+      <template v-if="flagDMI" v-slot:[`item.fechaInicio`]="{ item }"> {{ item.fechaInicio.split('/').join('.') }} </template>
+      <template v-if="flagDMI" v-slot:[`item.fechaFin`]="{ item }"> {{ item.fechaFin.split('/').join('.') }} </template>
+      <template v-if="flagDMI" v-slot:[`item.fechaGarantia`]="{ item }"> {{ item.fechaGarantia.split('/').join('.') }} </template>
+       <!----------   -------->
+      
       <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
         <tooltip-tabla
           :tooltipText= "item.solicitudesVacaciones.empleado.nombre + ' ' + item.solicitudesVacaciones.empleado.primerApellido + ' ' + item.solicitudesVacaciones.empleado.segundoApellido"
@@ -48,7 +65,7 @@
       </template>
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-        {{ (new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())).split('/').join('.')}}
+        {{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}
       </template>
 
       <template v-slot:[`item.periodosVacaciones`]="{item}">
@@ -163,14 +180,28 @@
           </v-list>
         </v-menu>
       </template>
-
-      <template v-slot:expanded-item="{ item }">
+      <!-- Expandible de Distribución Mensual de Ingresos -->
+      <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
+                <td :colspan="headers.length" >
+                  <v-data-table :items="listFinal(item.months)" 
+                                :headers="headersDatails"
+                                :hide-default-footer="(item.months.length < 10 ? true : false)" 
+                                class="elevation-1 mb-5 mt-5"
+                                :no-data-text="$t('tNoDataAvailable')"
+                                >
+                    <template v-slot:[`item.progress`]="{ item }"> {{ item.progress +'%' }} </template>
+                    <template v-slot:[`item.earnings`]="{ item }"> {{ formatterEuro(item.earnings) }} </template>
+                  </v-data-table>
+                </td>
+      </template>  
+      <!----------------------- ------------------->
+      <template v-else v-slot:expanded-item="{ item }">
         <td :colspan="headers.length">
           <div class="row py-2" >
             <div class="col p-2 " >
               <span class="font-weight-bold">{{ $t('lVacationPeriods') }}</span>
               <div class="mt-1" v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
+                {{new Date(periodo.fechaInicio).toISOString().substring(0,10).split('-').reverse().join('.') }} -  {{new Date(periodo.fechaFin).toISOString().substring(0,10).split('-').reverse().join('.') }}
               </div>
             </div>
             <div class="col p-2" v-if="item.solicitudesVacaciones">
@@ -213,17 +244,6 @@
 import dateFormatting from "../mixins/dateFormatting";
 import TooltipTabla from '../components/TooltipTabla.vue'
 
-/* Constantes de calendario */
-const DIA_CADUCIDAD = "Caducidad"
-const DIA_FUTURE = "Dia Future"
-const DIA_FESTIVO = "Dia Festivo"
-const DIA_SELECCIONADO = "Seleccionado"
-
-/* Constantes comunes */
-const PAST = "Pasado"
-const PRESENT = "Presente"
-const DAY_SELECTED = "Seleccionado"
-
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
 const ESTADO_VALIDADA = "Validada"
@@ -246,6 +266,9 @@ export default {
     callDelete:{type:Function},
     callCheck:{type:Function},
     callShowSolape:{type:Function},
+    flagDMI: {type:Boolean},
+    headersDatails: {type: Array},
+    
   },
   components: {
     TooltipTabla
@@ -256,9 +279,49 @@ export default {
       pageCount:0,
       itemsPerPage:10,
       itemsPerPageList:[5,10,15,20],
+      expanded: [],
     }
   },
   methods:{
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+     return result.format(value)
+    },
+
+    listFinal(listMoths) {
+      let list = [];
+
+      listMoths.forEach(function(mes) {
+        let ob = {};
+        if (mes.progress !== null) {
+          ob = {
+            month: mes.month,
+            progress: mes.progress,
+          };
+        } else if (mes.earnings !== null) {
+          ob = {
+            month: mes.month,
+            earnings: mes.earnings,
+          };
+        }
+
+        let nombreMes = ob["month"];
+        // buscamos el objeto mes en la lista, si esta lo fusinamos
+        if (list.findIndex((element) => element.month === nombreMes) != -1) {
+          list.map(function(element) {
+            if (element.month === nombreMes) {
+              Object.assign(element, ob); // los fusinamos
+            }
+          });
+        } else if(Object.keys(ob).length !== 0) {
+          // si no existe lo agregamos
+          list.push(ob);
+        }
+      });
+      
+      return list;
+    },
     confirmarVerSolape(item){
       this.callShowSolape(item)
     },

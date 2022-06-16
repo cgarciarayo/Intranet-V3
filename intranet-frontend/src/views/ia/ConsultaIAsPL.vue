@@ -260,7 +260,7 @@ export default {
         this.claves.push(infoGeneral)
 
         const imputacionTotalProyecto = {
-          actividad: "Hotas totales calculadas",
+          actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
         this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
