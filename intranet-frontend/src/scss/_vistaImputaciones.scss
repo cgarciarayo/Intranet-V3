@@ -1,5 +1,48 @@
+// BOTONES REPORTE IAS 
+.theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
+    border: thin solid $textColorLight3 !important;
+    border-radius: 6px;
+}
+.theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
+    border: thin solid $primaryColor !important;
+    border-radius: 6px;
+    color: white;
+    background-color: $backgroundDark1 !important;
+}
+.theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:hover {
+    color: white;
+    background-color: $primaryColor !important;
+    border: thin solid white !important;
+}
+.theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:hover {
+    color: white;
+    border: thin solid white !important;
+}
+
+
+// MAQUETACION Y ESTILOS TABLAS REPORTE IAS 
 #tabla-imputacion-IAs {
 
+    .theme--light #proyectname-ias-texfield {
+        color: $primaryColor !important;
+        .v-icon {
+            color: $primaryColor !important;
+        }
+    }
+    .theme--dark #proyectname-ias-texfield {
+        color: white !important;
+        .v-icon {
+            color: white !important;
+        }
+    }
+
+    .v-input__append-inner button {
+        position: relative;
+        top: -1px;
+        left: 5px;
+        //color: $primaryColor !important;
+    }
+   
     #inner-week-table .v-data-table__wrapper {
         max-height: 84px !important;
         tbody>tr>td:nth-of-type(6),

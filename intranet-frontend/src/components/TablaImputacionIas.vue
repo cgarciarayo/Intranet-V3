@@ -4,8 +4,8 @@
                   v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @input="deleteRows()"
                    >
       <template v-slot:[`item.idProyecto`]="{ item }">
-        <v-text-field v-model="item.idProyecto" id="proyectname-texfield"
-                      solo flat background-color="transparent" value="0" readonly color="#7C7C7C"
+        <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
+                      solo flat background-color="transparent" value="0" readonly
                       class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
         </v-text-field>
       </template>

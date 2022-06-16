@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="ImputacionesActividadSemanal">
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -43,7 +43,7 @@
         <v-col cols="12" sm="6" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="saveIARechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIARechazada">
                 <v-icon>mdi-content-save-outline</v-icon>
               </v-btn>
             </template>
@@ -51,7 +51,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="addRowRechazada()">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRowRechazada()">
                 <v-icon>mdi-plus</v-icon>
               </v-btn>
             </template>
@@ -59,7 +59,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="removeRowRechazada()" :disabled="deleteEnabledRechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()" :disabled="deleteEnabledRechazada">
                 <v-icon>mdi-trash-can</v-icon>
               </v-btn>
             </template>
@@ -134,7 +134,7 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="saveIA()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIA()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
@@ -142,7 +142,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="addRow()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRow()">
                   <v-icon>mdi-plus</v-icon>
                 </v-btn>
               </template>
@@ -150,7 +150,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-show="pastWeekButton"
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" v-show="pastWeekButton"
                        @click="pastWeekIA(false)">
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
@@ -159,7 +159,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" v-show="currentWeekButton"
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" v-show="currentWeekButton"
                        @click="pastWeekIA(true)">
                   <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
@@ -168,7 +168,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="primary" tile fab small elevation="0" class="mx-2" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
