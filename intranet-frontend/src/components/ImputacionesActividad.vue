@@ -489,6 +489,7 @@ export default {
           this.rows.splice(this.rows.indexOf(item), 1);
           this.deleteEnabled = false;
         } else if (result.isDismissed) {
+          //TODO Revisar caso
           console.log("Dismissed");
         }
       });
@@ -574,7 +575,6 @@ export default {
           imputacionesActividadService
             .saveIA(this.imputacionActividad, this.selectedIA.controlVista)
             .then((result) => {
-              console.log(result);
               gestionarAvisos(
                 "success",
                 this.$t("tSaveIA"),
@@ -588,9 +588,9 @@ export default {
             })
             .catch((error) => {
               gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));
-              console.log(error);
             });
         } else if (result.isDismissed) {
+          //TODO Revisar caso
           console.log("Dismissed");
         }
       });
@@ -663,7 +663,6 @@ export default {
           }
         },
         (reason) => {
-          console.log(reason);
           gestionarAvisos(
             "error",
             this.$t("tErrorAlert"),
@@ -714,7 +713,6 @@ export default {
           );
         })
         .catch((error) => {
-          console.log(error);
           gestionarAvisos("error", this.$t("e1101"), this.$t("e1103"));
         });
     },
@@ -980,7 +978,6 @@ export default {
       if (suma > 24) {
         return "error";
       } else {
-        console.log(suma);
         return "primary";
       }
     },
@@ -999,7 +996,6 @@ export default {
   },
   watch: {
     selectedIA: function(periodoImputaciones) {
-      console.log(periodoImputaciones);
       this.periodoImputaciones = periodoImputaciones;
       this.iaRechazada = periodoImputaciones.idEstadoImputacion === 4;
       Date.prototype.GetDaysOfWeek = function(actual) {
@@ -1117,12 +1113,10 @@ export default {
           this.proyecto0 = result.data.proyecto;
           this.proyecto0.idEstado = 2;
           this.proyecto0.actividad = null;
-          console.log("proyecto0");
           tipoActividadService
             .retrieveActivities(true)
             .then((resultActivities) => {
               result.data.proyecto.activities = resultActivities.data;
-              console.log("activities");
               calendarioService
                 .getCalendarByOfficeAndYear(
                   this.user.oficina.idOficina,
@@ -1131,7 +1125,6 @@ export default {
                 .then((resultCalendario) => {
                   this.calendario = resultCalendario;
                   this.proyecto0 = this.addDefaultDayTime(this.proyecto0);
-                  console.log("calendario");
                   imputacionesActividadService
                     .getIAPorSemana(
                       periodoImputaciones.fechaInicio,
@@ -1139,7 +1132,6 @@ export default {
                       periodoImputaciones.idCiaEmpleado
                     )
                     .then((resultIA) => {
-                      console.log(resultIA.data);
                       if (resultIA.data.length === 0) {
                         this.rows.push(
                           this.addDefaultDayTime({ ...this.proyecto0 }, true)
@@ -1184,29 +1176,28 @@ export default {
                       }
                     })
                     .catch((error) => {
-                      console.log(error + "1");
+                      //TODO Revisar excepción
                       this.rows.push(
                         this.addDefaultDayTime({ ...this.proyecto0 }, true)
                       );
                     });
                 })
                 .catch((error) => {
-                  console.log(error + "2");
+                  //TODO Revisar excepción
                 });
             })
             .catch((error) => {
-              console.log(error + "3");
+              //TODO Revisar excepción
             });
         })
         .catch((error) => {
-          console.log(error + "4");
+          //TODO Revisar excepción
         });
     },
   },
   mounted() {
     this.getUserLoggedIn();
     this.selectedIA = this.$route.params;
-    console.log(this.selectedIA);
   },
 };
 </script>

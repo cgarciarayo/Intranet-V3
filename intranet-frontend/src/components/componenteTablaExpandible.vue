@@ -244,17 +244,6 @@
 import dateFormatting from "../mixins/dateFormatting";
 import TooltipTabla from '../components/TooltipTabla.vue'
 
-/* Constantes de calendario */
-const DIA_CADUCIDAD = "Caducidad"
-const DIA_FUTURE = "Dia Future"
-const DIA_FESTIVO = "Dia Festivo"
-const DIA_SELECCIONADO = "Seleccionado"
-
-/* Constantes comunes */
-const PAST = "Pasado"
-const PRESENT = "Presente"
-const DAY_SELECTED = "Seleccionado"
-
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
 const ESTADO_VALIDADA = "Validada"
@@ -323,7 +312,6 @@ export default {
           list.map(function(element) {
             if (element.month === nombreMes) {
               Object.assign(element, ob); // los fusinamos
-              //console.log(ob);
             }
           });
         } else if(Object.keys(ob).length !== 0) {

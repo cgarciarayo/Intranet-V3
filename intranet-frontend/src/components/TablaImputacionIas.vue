@@ -177,10 +177,8 @@ export default {
   data() {
     return{
       proyectoSelected:null,
-      imputationSelected:'',
       idProyectoInput:'',
       dialogProyectoSelector:false,
-      deleteEnabled: false,
       subheaders: [
         { text: this.$t('hDays.Monday'), value: 'L', sortable: false, width: '1%', align: 'center' },
         { text: 'M', value: 'M', sortable: false, width: '%', align: 'center' },
@@ -191,9 +189,7 @@ export default {
         { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
-      elements: [],
       rowsToDelete:[],
-      proyectoAuxiliar:{}
     }
   },
   computed:{

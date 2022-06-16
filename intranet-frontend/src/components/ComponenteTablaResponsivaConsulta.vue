@@ -246,7 +246,7 @@ export default {
   },
   methods: {
     onExpand({item, value}) {
-      // console.log(item, value);
+      
     },
     clicked(value) {
       this.expanded.push(value)
@@ -266,19 +266,14 @@ export default {
       switch (estado){
         case "Completada":
           return 2
-          break
         case "Modificada":
           return 1
-          break
         case "Rechazada":
           return 4
-          break
         case "Validada":
           return 3
-          break
         default:
           return 0
-          break
       }
     },
     diferencia(index){

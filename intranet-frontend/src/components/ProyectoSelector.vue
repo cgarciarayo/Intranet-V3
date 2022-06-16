@@ -81,7 +81,6 @@ export default {
     return {
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
-      proyectosIds: [],
       esRT: false,
       rolesEmployee:{},
       esAdmin: false,
@@ -96,7 +95,6 @@ export default {
       afterSelectionProyecto: [{}],
       emptySelection: [{}],
       search: '',
-      filterActive: true,
       itemKey: 'idProyecto',
 
       footerProps: {
@@ -255,12 +253,6 @@ export default {
     }
   },
   mounted() {
-    // this.selectedProyecto = this.proyectoSelected
-    // if (this.proyectosList == null) {
-    //   this.retrieveProyectos()
-    // } else {
-    //   this.elements = this.proyectosList
-    // }
     if(this.proyectosList != null)
       this.elements = this.proyectosList
     this.getUserLogged()

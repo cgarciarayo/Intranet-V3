@@ -58,8 +58,6 @@
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import componenteTablaSelecable from './componenteTablaSelecable.vue'
 
-const originView = 'selectorEmpleadosByPuesto'
-
 export default {
   name:'empleadoByPuestoSelector',
   components:{
@@ -130,7 +128,6 @@ export default {
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
-        console.log(realSelectedEmpleado)
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }

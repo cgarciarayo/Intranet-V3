@@ -99,7 +99,6 @@ export default {
       esRC: false,
       rolesEmployee: {},
       IdEmpleadoManager: null,
-      empleadoManager: [],
       search: '',
       itemKey: 'idCiaEmpleado',
       footerProps: {
@@ -158,7 +157,6 @@ export default {
       gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.proyectosIds = response.data
-            console.log(this.proyectosIds)
             gestionProyectosService.getAllEmployeesIdsByProjects(this.proyectosIds.toString())
                 .then((response) => {
                   this.empleadosIds = response.data

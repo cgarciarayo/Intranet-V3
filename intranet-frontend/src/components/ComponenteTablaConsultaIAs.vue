@@ -221,7 +221,7 @@ export default {
                 ? imp.empleados.horasTotales
                 : suma["total"] + imp.empleados.horasTotales;
           });
-          console.log(suma.total)
+
           pro[index] = suma;
 
         }
@@ -243,16 +243,12 @@ export default {
       switch (estado){
         case "Completada":
           return 2
-        break
         case "Modificada":
           return 1
-        break
         case "Rechazada":
           return 4
-        break
         case "Validada":
           return 3
-        break
       }
     },
     diferencia(index){
