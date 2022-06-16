@@ -3,6 +3,7 @@ import {
   AUTH_LOGOUT,
   AUTH_REQUEST,
   AUTH_SUCCESS,
+  SET_ERROR,
   CLEAR_ERRORS,
   CLEAR_TOKEN,
   CLEAR_USER,
@@ -103,7 +104,14 @@ const actions = {
    */
   [CLEAR_ERRORS] ({ commit }) {
     commit(AUTH_ERROR, null)
-  }
+  },
+
+  // Set login error
+
+  [SET_ERROR] ({ commit },data) {
+    console.log(data);
+      commit(AUTH_ERROR, data)
+    }
 }
 
 const mutations = {

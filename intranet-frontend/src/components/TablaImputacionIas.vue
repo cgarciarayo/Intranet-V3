@@ -161,7 +161,7 @@ import proyectoSelector from "@/components/ProyectoSelector";
 
 
 export default {
-  name: "TablaImputacionIas.vue",
+  name: "TablaImputacionIas",
   components:{proyectoSelector},
   props:{
     headers:{type:Array,required:true},
@@ -277,13 +277,6 @@ export default {
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
     },
-    onlyForCurrencybak($event, item) {
-      let keyCode = ($event.keyCode ? $event.keyCode : $event.which)
-      if ((keyCode > 31 && (keyCode < 48 || keyCode > 57)) && keyCode !== 46) {
-        $event.preventDefault();
-      }
-    },
-
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 

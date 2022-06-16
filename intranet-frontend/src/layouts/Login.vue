@@ -97,8 +97,8 @@
 </template>
 
 <script>
-  import { mapState, mapGetters } from 'vuex'
-  import { AUTH_REQUEST, CLEAR_TOKEN } from '@/store/actions/auth'
+  import { mapGetters } from 'vuex'
+  import { AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
   import validations from '@/mixins/validations'
 
   export default {
@@ -130,7 +130,7 @@
           return this.getLoginError
         },
         set(error) {
-          return this.$store.state.auth.loginError = error
+          return this.$store.dispatch(SET_ERROR, error)
         }
       }
     },
@@ -161,8 +161,7 @@
       }
     },
 
-    created () {
-      
+    created () {     
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {
