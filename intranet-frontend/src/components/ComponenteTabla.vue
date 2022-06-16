@@ -303,7 +303,7 @@
           <tr v-for="(item,d) in items" :key="d">
             <td
                 v-for="(header,n) in headers"
-                class="headcol centrar_texto pt-3"
+                class="headcol centrar_texto pt-3 pb-3"
                 :key="n"
             >
               <div v-if="header.value==='codigo'" class="px-4">
@@ -318,8 +318,8 @@
               <div v-else-if="header.value==='total'" class="text-center px-4">
                 {{ item.total }}
               </div>
-              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''" class="px-4">
-                {{ item[header.value] ? item[header.value].value : '' }}
+              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value] : ''" class="px-4">
+                {{ item[header.value] }}
               </div>
             </td>
           </tr>

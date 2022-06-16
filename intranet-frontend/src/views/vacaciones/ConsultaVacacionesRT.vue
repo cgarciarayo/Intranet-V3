@@ -36,7 +36,6 @@
                                           class="class_tables_responsive">
     </componente-tabla-responsiva-consulta>
 
-
   </div>
 </template>
 
@@ -65,8 +64,6 @@ export default {
     ComponenteCabecera,
     componenteTabla,
     componenteTablaResponsivaConsulta
-
-
   },
   data() {
     return {
@@ -205,7 +202,7 @@ export default {
         width: '100',
         align: 'left',
         class: [ 'headerTableColor', "pt-2"],
-        sortable: true
+        sortable: false
       }
       header.push(p)
       let q = {
@@ -214,7 +211,7 @@ export default {
         width: '240',
         class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true
+        sortable: false
       }
       header.push(q)
       let r = {
@@ -223,7 +220,7 @@ export default {
         width: '240',
         class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true
+        sortable: false
       }
       header.push(r)
       let s = {
@@ -232,7 +229,7 @@ export default {
         width: '60',
         class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true
+        sortable: false
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -259,7 +256,7 @@ export default {
           class: ['headerTableColor', "pt-2"],
           cellClass:'headerTableColor',
           align: "center",
-          sortable: true
+          sortable: false
         };
 
         header.push(o);
@@ -286,10 +283,7 @@ export default {
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-              value: 0,
-              color: "Ninguno",
-            };
+            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = 0
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
@@ -301,10 +295,8 @@ export default {
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
                 ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] =
-                    {
-                  value: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
-                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
-                };
+                   validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
+
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }
             })
@@ -312,10 +304,10 @@ export default {
          // console.log(ob)
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento.value !== 0) contadorTotal = contadorTotal +1
+            if(elemento !== 0) contadorTotal = contadorTotal +1
           })
           // poner el total de 1s por persona
-          ob["total"] = contadorTotal - 4 // se le resta 4 por las columnas fijas
+          ob["total"] = contadorTotal - 3 // se le resta 4 por las columnas fijas
           lista.push(ob)
         }
       })
@@ -331,11 +323,11 @@ export default {
 
       if(this.empleadosVacaciones !== null){
         this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
-          e.value == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
-          e.value == 'Validada' ? contadorValidadas = contadorValidadas + 1 : ''
-          e.value == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
-          e.value == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
-          e.value == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+          e == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
+          e == 'Validada' ? contadorValidadas = contadorValidadas + 1 : ''
+          e == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
+          e == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
+          e == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
         }))
       }
 

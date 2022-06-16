@@ -11,29 +11,11 @@
                   :exportFunction="confirmExport">
     </componente-cabecera>
 
-      <v-card v-if="employeesSelected" class="ma-5 card-consultas" tile elevation="1">
-          <v-row>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  v-model="search"
-                  :loading="loading"
-                  :loading-text="$t('lLoading')"
-                  outlined
-                  class="mr-6 text-field-class"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilterCiaManagerCode')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-            <v-data-table :headers=headers :items=filteredEmpleados
-                :search="search" sort-by=key>
-              <!-- footer de la tabla-->
-              <template v-slot:[`footer.page-text`]="props">
-                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-              </template>
-            </v-data-table>
-      </v-card>
-
+    <componente-tabla v-if="employeesSelected"
+                      :elements="filteredEmpleados"
+                      :headers="headers"
+                      :flag-search="true"
+    />
   </div>
 </template>
 
@@ -42,12 +24,14 @@
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import componenteTabla from "@/components/ComponenteTabla";
 
 export default {
   name: "ConsultaVacacionesPasadas",
 
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    componenteTabla,
   },
 
   data() {
@@ -75,11 +59,13 @@ export default {
       loading: false,
       // Headers tabla
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '10%', align: 'left'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '25%', align: 'left'},
-        {text: this.$t('lManager'), value: 'manager', width: '25%', align: 'left'},
-        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '15%', align: 'left'},
-        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '15%', align: 'left'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '5%', align: 'left', sortable: false, class: 'headerTableColor'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '20%', align: 'left', sortable: false, class: 'headerTableColor'},
+        {text: this.$t('lManager'), value: 'manager', width: '20%', align: 'left', sortable: false, class: 'headerTableColor'},
+        {text: this.$t('lHolidayDaysPreviousYear'), value: 'diasVacacionesPasado', width: '20%', align: 'left',
+          sortable: false, class: 'headerTableColor'},
+        {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '20%', align: 'left',
+          sortable: false, class: 'headerTableColor'},
       ]
     }
   },
