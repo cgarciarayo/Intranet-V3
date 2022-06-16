@@ -17,38 +17,16 @@
                             :exportFunction="confirmExport"
                             />
 
-       <v-card v-if="showDataTableProjects" class="rounded-xl ma-3">
-        <v-card-text >
-          <v-card fluid  elevation="0">
-            <v-card-title>
-              <v-text-field class="text-field-class" v-model="search" append-icon="mdi-magnify" outlined
-                            :label="$t('lConsultsFilter')"
-              ></v-text-field>
-              <v-spacer></v-spacer>
-            </v-card-title>
-            <v-data-table :headers="headers"
-                :items="itemsProjects" item-key="code" :footer-props="footerProps"
-                :expanded="expanded" show-expand :search="search" class="elevation-1" @click:row="clicked">
-              <template v-slot:expanded-item="{ headers, item }" >
-                <td :colspan="headers.length">
-                  <v-data-table :items="listFinal(item.months)" :headers="headersDatails" :footer-props="footerPropsDatails"
-                                :hide-default-footer="(item.months.length < 10)" class="elevation-1 mb-5 mt-5"
-                                >
-                    <template v-slot:[`item.progress`]="{ item }">{{ item.progress +'%' }}</template>
-                    <template v-slot:[`item.earnings`]="{ item }">{{ formatterEuro(item.earnings) }}</template>
-                    <template v-slot:[`footer.page-text`]="props">
-                      {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                    </template>
-                  </v-data-table>
-                </td>
-              </template>
-              <template v-slot:[`footer.page-text`]="props">
-                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-              </template>
-            </v-data-table>
-          </v-card>
-        </v-card-text>
-      </v-card>
+        <componente-tabla-expandible
+                          v-if="itemsProjects && itemsProjects.length > 0"
+                          :headers="headers"
+                          :elements="itemsProjects"
+                          :search="search"
+                          keyTable="code"
+                          :flagDMI="true"
+                          :headersDatails="headersDatails"
+                            />
+
     </div>
 
 </template>
@@ -59,6 +37,7 @@ import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} f
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
@@ -66,7 +45,8 @@ export default {
   mixins:[dateFormatting],
   components: {
     ComponenteCabecera,
-    LoadSpinner
+    LoadSpinner,
+    componenteTablaExpandible,
   },
   data() {
     return {
@@ -79,8 +59,6 @@ export default {
       selectedClientsIds: [],
       //Modals of expanded data
       expanded: [],
-      // Boolean para mostrar la tabla
-      showDataTableProjects: false,
       //Spinner
       dialogLoadSpinner : false,
       message : '',
@@ -90,8 +68,8 @@ export default {
       itemsProjects: [],
       //headers
       headers: [
-        {text: this.$t("lCode"), value: "code", align: "left", sortable: true, filterable: true, width: "10%",},
-        {text: this.$t("lName"), value: "name", align: "left", sortable: true, filterable: true, width: "15%",},
+        {text: this.$t("lCode"), value: "code", align: "left", sortable: false, filterable: true, width: "10%",},
+        {text: this.$t("lName"), value: "name", align: "left", sortable: false, filterable: true, width: "15%",},
         {text: this.$t("lEU"), value: "unitExecution", align: "left", filterable: true, width: "20%", sortable: false},
         {text: this.$t("lDevelopmentType"), value: "developmentType", align: "left", filterable: true, width: "15%", sortable: false},
         {text: this.$t("lClient"), value: "client", align: "left", filterable: true, width: "10%", sortable: false},
@@ -101,19 +79,11 @@ export default {
         {text: "", value: "data-table-expand",align: "center", sortable: false, filterable: false,},
       ],
       headersDatails: [
-        {text: this.$t("lMonth"), value: "month", align: "center", sortable: false, filterable: true, width: "8%",},
-        {text: this.$t("lAdvenceLevel"), value: "progress", align: "center", sortable: false, filterable: true, width: "8%",},
+        {text: this.$t("lMonth"), value: "month", align: "left", sortable: false, filterable: true, width: "8%",},
+        {text: this.$t("lAdvenceLevel"), value: "progress", align: "left", sortable: false, filterable: true, width: "8%",},
         {text: this.$t("lEarnings"), value: "earnings", align: "left", sortable: false, filterable: true, width: "10%",},
       ],
 
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [5, 10, 20, { text: this.$t("lAll"), value: -1 },],
-      },
-      footerPropsDatails: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [12, { text: this.$t("lAll"), value: -1 }],
-      },
     };
   },
   methods: {
@@ -139,7 +109,6 @@ export default {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
           if (this.itemsProjects.length !== 0) {
-            this.showDataTableProjects = true;
             
           } else {
             gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
@@ -190,45 +159,6 @@ export default {
             this.dialogLoadSpinner = false
           })
 
-    },
-
-    clicked(value) {
-      this.expanded.push(value);
-    },
-
-    listFinal(listMoths) {
-      let list = [];
-
-      listMoths.forEach(function(mes) {
-        let ob = {};
-        if (mes.progress != null) {
-          ob = {
-            month: mes.month,
-            progress: mes.progress,
-          };
-        } else if (mes.earnings != null) {
-          ob = {
-            month: mes.month,
-            earnings: mes.earnings,
-          };
-        }
-
-        let nombreMes = ob["month"];
-        // buscamos el objeto mes en la lista, si esta lo fusinamos
-        if (list.findIndex((element) => element.month === nombreMes) != -1) {
-          list.map(function(element) {
-            if (element.month === nombreMes) {
-              Object.assign(element, ob); // los fusinamos
-              //console.log(ob);
-            }
-          });
-        } else {
-          // si no existe lo agregamos
-          list.push(ob);
-        }
-      });
-
-      return list;
     },
 
   },
