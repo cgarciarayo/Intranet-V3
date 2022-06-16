@@ -191,8 +191,8 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
+          value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
           width: "90",
           align: "center",
           sortable: true,
@@ -217,7 +217,7 @@ export default {
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = {
               value: 0,
               color: "Ninguno",
             };
@@ -231,7 +231,7 @@ export default {
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] = {
                   value: 1,
                   color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
                 };

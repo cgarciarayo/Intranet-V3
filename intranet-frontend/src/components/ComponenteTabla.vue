@@ -395,7 +395,7 @@
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
         </template> 
         <template v-slot:[`item.horaFichaje`]="{item}">
-          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
+          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
           useGrouping:false})+ ':'
         + new Date(Date.parse(item.horaFichaje)).getMinutes()
