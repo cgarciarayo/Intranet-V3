@@ -1,8 +1,17 @@
 <template>
   <div id="tabla-imputacion-IAs">
-    <v-data-table class="form" :headers="headers" :items="idRows" hide-default-footer :single-select="false" item-key="subId" show-select
-                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @input="deleteRows()"
-                   >
+    <v-data-table  
+      class="form" 
+      :headers="headers" 
+      :items="idRows" 
+      hide-default-footer 
+      :single-select="false" 
+      item-key="subId" 
+      show-select
+      v-model="rowsToDelete" 
+      :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" 
+      @input="deleteRows()"
+    >
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0" readonly
@@ -30,13 +39,13 @@
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>Lunes</v-subheader>
-              <v-text-field  placeholder="0.0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
+              <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
                              @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>Martes</v-subheader>
-              <v-text-field placeholder="0.0" @input="sumaFila(item)" @blur="valueOr0(item)"
+              <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
@@ -44,7 +53,7 @@
             <template v-slot:[`item.X`]="{ item }">
               <v-subheader>Miércoles</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.X === 0 ? item.X = null : item.X"
                   @keypress="onlyForCurrency($event, item.X)"
@@ -60,7 +69,7 @@
             <template v-slot:[`item.J`]="{ item }">
               <v-subheader>Jueves</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.J === 0 ? item.J = null : item.J"
                   @keypress="onlyForCurrency($event, item.J)"
@@ -77,7 +86,7 @@
             <template v-slot:[`item.V`]="{ item }">
               <v-subheader>Viernes</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.V === 0 ? item.V = null : item.V"
                   @keypress="onlyForCurrency($event, item.V)"
@@ -92,10 +101,10 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <div class="imputationTableColorsWeekend pa-0">
+              <div class="pa-0">
                 <v-subheader>Sábado</v-subheader>
                 <v-text-field
-                    placeholder="0.0"
+                    placeholder="0"
                     @input="sumaFila(item)"
                     @focus="item.S === 0 ? item.S = null : item.S"
                     @keypress="onlyForCurrency($event, item.S)"
@@ -112,10 +121,10 @@
 
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <div class="imputationTableColorsWeekend pa-0">
+              <div class="pa-0">
                 <v-subheader>Domingo</v-subheader>
                 <v-text-field
-                    placeholder="0.0"
+                    placeholder="0"
                     @input="sumaFila(item)"
                     @focus="item.D === 0 ? item.D = null : item.D"
                     @keypress="onlyForCurrency($event, item.D)"
@@ -126,7 +135,6 @@
                     value="0">
                 </v-text-field>
               </div>
-
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
               <v-subheader style="color: #026FC1">TOTAL</v-subheader>
@@ -135,12 +143,46 @@
             </template>
           </v-data-table>
       </template>
-      <template v-slot:[`header.dias`]="{header}">
+      <template v-slot:[`header.dias`]="{ header}">
         <v-row>
-          <span> {{header.text}} </span><span style="color: #2874A6;padding-left: 5px"> {{getPeriodo()}}</span>
+          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px"> {{getPeriodo()}}</span>
         </v-row>
-
       </template>
+      <template v-slot:[`body.append`]>
+        <tr><td></td><td></td><td></td><td>
+            <span class="font-weight-bold ml-3">Total / dia</span>
+          </td>
+          <td>
+            <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
+              <template v-slot:[`item.L`]="{ item }">
+                <v-text-field v-model="item.L" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.M`]="{ item }">
+                <v-text-field v-model="item.M" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.X`]="{ item }">
+                <v-text-field v-model="item.X" suffix="h" readonly dense solo flat background-color="transparent" >
+                </v-text-field></template>
+              <template v-slot:[`item.J`]="{ item }">
+                <v-text-field v-model="item.J" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.V`]="{ item }">
+                <v-text-field v-model="item.V" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.S`]="{ item }">
+                <v-text-field v-model="item.S" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.D`]="{ item }">
+                <v-text-field v-model="item.D" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.sumaFila`]="{ item }">
+                <v-text-field v-model="item.sumaFila" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+            </v-data-table>
+          </td>
+        </tr>
+    </template>
+
     </v-data-table>
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
@@ -158,6 +200,7 @@
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
+import { salt } from '@/mixins/cryptoUtilsAES';
 
 
 export default {
@@ -190,6 +233,15 @@ export default {
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete:[],
+      totales: [{ 
+        L:0, 
+        M:0, 
+        X:0, 
+        J:0, 
+        V:0, 
+        S:0, 
+        D:0, 
+        sumaFila: null }]
     }
   },
   computed:{
