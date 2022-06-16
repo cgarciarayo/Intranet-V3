@@ -1,16 +1,14 @@
 <template>
   <v-card
-      class="my-6 rounded-xl mr-4"
-      max-width="auto"
-      max-height="auto"
-      elevation="4"
-      color="background3"
-      tile>
-      <h2 class="px-6 py-3">
-        <span> {{ $t('tInformation')}} </span>
-      </h2>
-
-
+    class="my-6 rounded-xl mr-4"
+    max-width="auto"
+    max-height="auto"
+    elevation="4"
+    color="background3"
+    tile>
+    <h2 class="px-6 py-3">
+      <span> {{ $t('tInformation')}} </span>
+    </h2>
     <div id="divider" style="background-color: #026fc1; height: 4px; width:30%;" class="ml-6"></div>
     <v-list-item-group color="primary" class="">
       <v-list-item
@@ -58,7 +56,6 @@ export default {
             this.documents[i].opened = false
             this.documents[i].closed = true
           }
-          console.log(response)
         })
         .catch((error) => {
           console.log(error)

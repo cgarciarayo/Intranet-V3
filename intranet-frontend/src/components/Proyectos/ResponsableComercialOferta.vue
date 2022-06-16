@@ -62,8 +62,7 @@
   </v-dialog>
 </template>
 <script>
-import {clientesService} from '@/services/mantenimiento/clientes.service'
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
+
 import {rolesService} from "@/services/mantenimiento/roles.service";
 
 export default {

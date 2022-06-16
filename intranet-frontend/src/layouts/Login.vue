@@ -30,13 +30,13 @@
               <v-card-text class="box">
                 <!-- login alerts/errors -->
                 <div class="mt-n6 mb-8">
-                  <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
+                  <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
                           class="transition-swing" transition="scale-transition">
-                    <span v-html="$t('lLoginError')"></span>
+                    <span>{{ $t('lLoginError') }}</span>
                   </v-alert>
                   <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
                           class="transition-swing" transition="scale-transition">
-                    <span v-html="$t('messages.login.expired')"></span>
+                    <span>{{ $t('login.expired') }}</span>
                   </v-alert>
                 </div>  
                 <!-- login form -->
@@ -97,8 +97,8 @@
 </template>
 
 <script>
-  import { mapState } from 'vuex'
-  import { AUTH_REQUEST, CLEAR_TOKEN } from '@/store/actions/auth'
+  import { mapGetters } from 'vuex'
+  import { AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
   import validations from '@/mixins/validations'
 
   export default {
@@ -121,9 +121,18 @@
       }
     },
     computed: {
-      ...mapState({
-        loginError: state => state.auth.loginError
-      })
+      // ...mapState({
+      //   loginError: state => state.auth.loginError
+      // }),
+      ...mapGetters(["getLoginError"]),
+      loginError: {
+        get() {
+          return this.getLoginError
+        },
+        set(error) {
+          return this.$store.dispatch(SET_ERROR, error)
+        }
+      }
     },
     methods: {
       /**
@@ -152,7 +161,7 @@
       }
     },
 
-    created () {
+    created () {     
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {
@@ -166,6 +175,7 @@
 
     mounted () {
       document.getElementsByTagName('html')[0].classList.add('no-scroll')
+      
     },
 
     beforeDestroy () {

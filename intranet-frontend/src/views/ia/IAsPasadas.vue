@@ -11,71 +11,39 @@
                 :estados="estadosNecesarios"
                 :searchFunction="searchIAs"
                   />
-    
-        <!-- Template de la tabla -->
-        <v-card v-if="buscar" elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
-          <template>
-            <v-data-table
-              :headers="headers"
-              :items="itemsIAs"
-              :loading-text="$t('lLoading')"
-              :no-data-text="$t('tNoDataFound')"
-              :footer-props="footerProps"
-            >
-              <template v-slot:[`item.fechaInicio`]="{ item }">
-                {{ formatterDate(item.fechaInicio) }}
-              </template>
 
-              <template v-slot:[`item.fechaFin`]="{ item }">
-                {{ formatterDate(item.fechaFin) }}
-              </template>
-
-              <template v-slot:[`item.actions`]="{ item }">
-                <v-icon
-                  :color="'primary'"
-                  :disabled="
-                    item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4
-                  "
-                  @click="
-                    $router.push({ name: 'iasPasadasEditar', params: item })
-                  "
-                  class="mr-2"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-            </v-data-table>
-          </template>
-        </v-card>
+    <componente-tabla
+                  v-if="itemsIAs && itemsIAs.length > 0"
+                  :headers="headers"
+                  :elements="itemsIAs"
+                  :redirect="true"
+                  />
+      
       </div>
    
 </template>
 <script>
-import validations from "../../mixins/validations";
+
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import ComponenteTabla from '../../components/ComponenteTabla.vue';
 
 
 export default {
 
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    ComponenteTabla
   },
 
   data() {
     return {
       name: "IAsPasadas",
-      //Rules of validation
-      nowDate: new Date().toISOString().slice(0, 10),
-
-      rules: {
-        val: validations,
-      },
+      
       headers: [
         {
           text: this.$t("lStartDate"),
           value: "fechaInicio",
-          align: "center",
           sortable: true,
           filterable: true,
           width: "25%",
@@ -83,7 +51,6 @@ export default {
         {
           text: this.$t("lEndDate"),
           value: "fechaFin",
-          align: "center",
           sortable: true,
           filterable: true,
           width: "25%",
@@ -91,7 +58,6 @@ export default {
         {
           text: this.$t("lState"),
           value: "estadoImputacion",
-          align: "center",
           sortable: true,
           filterable: true,
           width: "25%",
@@ -99,7 +65,6 @@ export default {
         {
           text: this.$t("lActions"),
           value: "actions",
-          align: "center",
           sortable: false,
           filterable: false,
           width: "25%",
@@ -115,20 +80,9 @@ export default {
           { text: this.$t("lAll"), value: -1 },
         ],
       },
-
       //Initial and final Month
       fechaInicio: "",
       fechaFin: "",
-
-      //Validation of variable
-      validFechas: false,
-      filterActive: false,
-
-      buscar: false,
-
-      //Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
 
       selectedEstadoIAs: [],
       selectedEstadoIAsId: [],
@@ -142,8 +96,7 @@ export default {
       /*Aquí llamo al servicio de las IAs y mando como parametros
       El periodo del tiempo y el estado de las IAS
       */ 
-      this.itemsIAs = [];
-      this.buscar = true;
+      this.itemsIAs = []
       let selectedEstadoIAsId = []
 
       this.$refs.componenteCabecera.estadosSelected.forEach(function(e) {
@@ -206,16 +159,9 @@ export default {
     },
 
     formatterDate(value) {
-      if (value==null || value ==='') return null
-      let date = new Date(value);
-      return (date.getDate() < 10 ? "0" + date.getDate() : date.getDate()) +
-        "/" +
-        (date.getMonth() + 1 < 10
-          ? "0" + (date.getMonth() + 1)
-          : date.getMonth() + 1) +
-        "/" +
-        date.getFullYear();
-
+      
+      let date = value.split('-').reverse().join('.')
+      return date
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)
@@ -225,12 +171,7 @@ export default {
     pageTitle() {
       return this.$route.meta.title;
     },
-    fechaIniFormatedDate(){
-      return this.formatterDate(this.fechaInicio)
-    },
-    fechaFinFormatedDate(){
-      return this.formatterDate(this.fechaFin)
-    }
+    
   },
   mounted() {
     this.getEstadosIAs();

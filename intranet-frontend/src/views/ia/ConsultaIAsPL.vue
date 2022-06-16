@@ -17,12 +17,18 @@
                   :exportFunction="confirmExport"
                   />
 
-    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
-      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index"  class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
+                                  :injected-items="value" 
+                                  :total="imputacionesTotalesTodosLosProyectos[index]"
+                                  />
     </v-col>
 
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
-      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value"   
+                                            :headers-final="headersFinal"   
+                                            :info-general="claves[index]"
+                                            />
     </v-col>
 
 
@@ -36,7 +42,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import validations from "@/mixins/validations";
 
 export default {
@@ -51,12 +57,9 @@ export default {
   },
   data() {
     return {
-
-      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-
       total: {},
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
@@ -65,43 +68,18 @@ export default {
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
-
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
-      estadoImputaciones: [
-        "background2",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
-
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
-
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
-
       // Modal para la carga de datos
-      loading: false,
-
       itemsTable: [],
       expanded: [],
       dataImputaciones:[],
       selected: false,
-
-
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
       dataTable: [],
@@ -226,7 +204,7 @@ export default {
           const imputacionesAuxiliar=[]
 
           let object = {
-            idProyecto: array[i][j].idProyecto,
+            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
                 array[i][j].empleados.primerApellido + " " +
                 array[i][j].empleados.segundoApellido,
@@ -246,11 +224,9 @@ export default {
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
 
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
-
               const hora = array[i][j].empleados.horasImputadas[index].key
               const estado = array[i][j].empleados.horasImputadas[index].value
               const day =  fecha.value
-
               const imputacion = {[day]: hora}
               const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
 
@@ -263,7 +239,6 @@ export default {
 
               const day = fecha.value
               const imputacion = {[day]: 0}
-
               const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
               imputacionesAuxiliar.push(imputacionAuxiliar)
               object[[day]] = {horas: 0, state: 0}
@@ -284,9 +259,8 @@ export default {
         }
         this.claves.push(infoGeneral)
 
-
         const imputacionTotalProyecto = {
-          actividad: "Hotas totales calculadas",
+          actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
         this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
@@ -311,8 +285,8 @@ export default {
         text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(p);
@@ -320,8 +294,8 @@ export default {
         text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(q);
@@ -329,8 +303,8 @@ export default {
         text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(r);
@@ -338,8 +312,8 @@ export default {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(a);
@@ -348,7 +322,7 @@ export default {
         value: "total",
         width: "80",
         align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        class: ["headerTableColor", "pl-6"],
         sortable: false,
       };
       header.push(s);
@@ -365,10 +339,11 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
+          class: "headerTableColor",
           sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);

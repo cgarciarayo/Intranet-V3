@@ -17,25 +17,31 @@
                   />
 
     <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
-      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" 
+                                  :injected-items="value" 
+                                  :total="imputacionesTotalesTodosLosProyectos[index]"
+                                  />
     </v-col>
 
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">
-      <ComponenteTablaResponsivaConsultaIAs :data-table="value" :headers-final="headersFinal" :info-general="claves[index]"></ComponenteTablaResponsivaConsultaIAs>
+
+      <ComponenteTablaResponsivaConsultaIAs :data-table="value" 
+                                            :headers-final="headersFinal" 
+                                            :info-general="claves[index]"
+                                            />
     </v-col>
 
   </div>
 </template>
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { unidadesEjecucionService } from "../../services/mantenimiento/unidadEjecucion.service";
 import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import LoadSpinner from "@/components/LoadSpinner";
 
 export default {
@@ -49,8 +55,6 @@ export default {
   },
   data() {
     return {
-
-      //______________________XX____________________//
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -63,43 +67,18 @@ export default {
       selectedProjectsIds: [],
       projectsList: [],
       projectDisabled: false,
-
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
-      estadoImputaciones: [
-        "background2",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
-
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
-
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
-
-      // Modal para la carga de datos
-      loading: false,
-
+      //Datos
       itemsTable: [],
       expanded: [],
       dataImputaciones:[],
       selected: false,
-
-
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
       dataTable: [],
@@ -113,7 +92,6 @@ export default {
   methods: {
 
     searchIAs() {
-
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -164,8 +142,8 @@ export default {
         }
       });
       this.total = pro;
-      console.log(pro);
-      console.log(this.total);
+     // console.log(pro);
+      //console.log(this.total);
     },
 
     exportConsulta(){
@@ -211,7 +189,7 @@ export default {
           const imputacionesAuxiliar=[]
 
           let object = {
-            idProyecto: array[i][j].idProyecto,
+            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
                 array[i][j].empleados.primerApellido + " " +
                 array[i][j].empleados.segundoApellido,
@@ -271,7 +249,7 @@ export default {
 
 
         const imputacionTotalProyecto = {
-          actividad: "Hotas totales calculadas",
+          actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
         this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
@@ -294,8 +272,8 @@ export default {
         text: this.$t("lCode"),
         value: "idCiaEmpleado",
         width: "100",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(p);
@@ -303,8 +281,8 @@ export default {
         text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(q);
@@ -312,8 +290,8 @@ export default {
         text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(r);
@@ -321,8 +299,8 @@ export default {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(a);
@@ -331,7 +309,7 @@ export default {
         value: "total",
         width: "80",
         align: "center",
-        class: this.$vuetify.theme.dark ? "background3" : "white",
+        class: ["headerTableColor", "pl-6"],
         sortable: false,
       };
       header.push(s);
@@ -348,11 +326,13 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
           sortable: false,
+          class: "headerTableColor",
+
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

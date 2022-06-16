@@ -328,8 +328,8 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '20%'},
-        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '25%'},
+        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%'},
+        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '30%'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%'},
         { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '20%' },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
@@ -623,7 +623,11 @@ export default {
             if(this.fechaCaducidad.getTime() < new Date().getTime()){
               vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
                   .then((response) => {
-                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    
+                    if(response.data.length != 0){
+                          this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    }
+                    
                     this.fechaCaducidad.setHours(0)
                   })
             }

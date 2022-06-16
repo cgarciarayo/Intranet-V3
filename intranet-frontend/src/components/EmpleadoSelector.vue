@@ -36,9 +36,9 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 pr-5">
+        <v-card-actions class="my-3 pb-5 px-6">
           <v-btn
-              color="secondary"
+              color="primary"
               @click="cancel"
           >
             {{ $t('bCancel') }}
@@ -99,7 +99,6 @@ export default {
       esRC: false,
       rolesEmployee: {},
       IdEmpleadoManager: null,
-      empleadoManager: [],
       search: '',
       itemKey: 'idCiaEmpleado',
       footerProps: {
@@ -158,7 +157,6 @@ export default {
       gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.proyectosIds = response.data
-            console.log(this.proyectosIds)
             gestionProyectosService.getAllEmployeesIdsByProjects(this.proyectosIds.toString())
                 .then((response) => {
                   this.empleadosIds = response.data

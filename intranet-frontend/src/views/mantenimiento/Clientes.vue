@@ -197,7 +197,7 @@
           <v-card-actions>
             <v-row class="mr-2 mb-3 justify-end">
               <v-col cols="auto">
-                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
@@ -317,7 +317,7 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '5%'},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true},
@@ -376,8 +376,8 @@ export default {
 
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              if(error.response)
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
 
     },

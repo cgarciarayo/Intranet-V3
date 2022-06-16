@@ -4,7 +4,7 @@
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-row class=" px-5" justify="center">
+      <v-row class=" px-5 justify-space-around">
         <v-col cols="4">
           <!-- Seleccion de MADRID -->
           <v-row justify="center">

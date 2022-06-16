@@ -12,24 +12,41 @@
                   :flagSelectorEmployee="true"
                   :flagEstadosVacaciones="true"
                   :flagManagers="true"
-                  :estados = "estadosVacaciones"
                   :itemsEstadoVacaciones="estadosArray"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport"
                   />
 
-    <componente-tabla v-if="this.empleadosVacaciones" :elements="listaFinal" :headers="headersFinal" :flag-search="true"></componente-tabla>
+    <componente-tabla v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+                      :elements="listaFinal"
+                      :headers="headersFinal"
+                      :flag-search="true"
+                      :flag-validacion="true"
+                      :class="{ status_holidays_table_dark: isDark, status_holidays_table_light: !isDark,
+                              scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+                              status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
+                      :flag-abstract="true" :abstract="getAbstract"
+                      class="class_tables_consultaIAs"
+    />
+
+    <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+                                          :headers-final="headersFinal" :data-table="listaFinal"
+                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
+                                          class="class_tables_responsive">
+    </componente-tabla-responsiva-consulta>
+
   </div>
 </template>
 
 <script>
-import validations from "@/mixins/validations";
+
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTabla from "@/components/ComponenteTabla";
+import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -45,115 +62,32 @@ export default {
   components: {
     ComponenteCabecera,
     ComponenteTabla,
-    LoadSpinner
+    LoadSpinner,
+    componenteTablaResponsivaConsulta
   },
   data() {
     return {
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
-
       // Variables para el selector de Manager
       managerSelectedIds: [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
-
-      // Reglas de validación
-      rules: {
-        val: validations
-      },
-
       // Valor seleccionado del combobox de estado
       selectEstado: "",
-
-      // Valores posibles de estado
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
-
       // Array de estados
       estadosArray: [
           ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -173,20 +107,19 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-      this.loading = true
-        if(typeof this.$refs.componenteCabecera.selectEstadoVacaciones === "undefined") this.$refs.componenteCabecera.selectEstadoVacaciones = ""
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
 
         vacacionesService.getVacationRequestQueryAdmin(this.selectedIdsEmployees.toString(), this.managerSelectedIds.toString(),
           this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
+              
               if(this.empleadosVacaciones.length === 0){
                 this.dialogLoadSpinner = false
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
               } else {
                 this.employeesSelected = true
-                this.dialogLoadSpinner = false
               }
               this.dialogLoadSpinner = false
             })
@@ -222,10 +155,11 @@ export default {
             link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
             document.body.appendChild(link);
             link.click();
+
           }).catch((error) => {
-        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        this.dialogLoadSpinner = false
+
+            this.dialogLoadSpinner = false
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"])) 
       })
     },
   },
@@ -233,37 +167,45 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     headersFinal() {
       let header = []
       let p = {
         text: this.$t('lCode'),
-        value: 'idCiaEmpleado',
-        width: '150',
+        value: 'codigo',
+        width: '100',
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
+        sortable: false,
       }
       header.push(p)
       let q = {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
-        width: '220',
+        width: '240',
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true,
+        sortable: false,
       }
       header.push(q)
       let r = {
         text: this.$t('lManager'),
         value: 'manager',
-        width: '220',
+        width: '240',
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true,
+        sortable: false,
       }
       header.push(r)
       let s = {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
+        class: ['headerTableColor', "pt-2"],
         align: 'left',
-        sortable: true,
+        sortable: false,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -279,11 +221,13 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
+          value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
           width: "90",
+          class: ['headerTableColor', "pt-2"],
+          cellClass:'headerTableColor',
           align: "center",
-          sortable: true,
+          sortable: false,
         };
         header.push(o);
         inicio.setDate(inicio.getDate() + 1);
@@ -298,17 +242,14 @@ export default {
       this.empleadosVacaciones.forEach(function (emp){
         if(emp.value.length !== 0){
           let ob = {
-            idCiaEmpleado: emp.key.idCiaEmpleado,
+            codigo: emp.key.idCiaEmpleado,
             nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
             manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
           };
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-              value: 0,
-              color: "Ninguno",
-            };
+            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
@@ -318,49 +259,52 @@ export default {
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                  value: 1,
-                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
-                };
+                ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
+                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }
             })
           })
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento.value === 1) contadorTotal = contadorTotal +1
+            if(elemento !== 0) contadorTotal = contadorTotal +1
           })
           // poner el total de 1s por persona
-          ob["total"] = contadorTotal
+          ob["total"] = contadorTotal - 3
           lista.push(ob)
         }
       })
       
       return lista;
+    },
+    getAbstract(){
+      let contadorValidadas = 0
+      let contadorCanceladas = 0
+      let contadorDisfrutadas = 0
+      let contadorRechazadas = 0
+      let contadorPendientes = 0
+
+      if(this.empleadosVacaciones !== null){
+        this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
+          e == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
+          e == 'Validada' ? contadorValidadas = contadorValidadas + 1 : ''
+          e == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
+          e == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
+          e == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+        }))
+      }
+
+      let object = {}
+      object['Cancelada'] = contadorCanceladas
+      object['Disfrutada'] = contadorDisfrutadas
+      object['Validada'] = contadorValidadas
+      object['Rechazada'] = contadorRechazadas
+      object['Pendiente'] = contadorPendientes
+
+
+      return object
     }
   },
 }
 </script>
-
-<style scoped>
-  .Pendiente {
-    background-color: #AED6F1;
-  }
-
-  .Cancelada {
-    background-color: #C44437;
-  }
-
-  .Validada {
-    background-color: #7DCEA0;
-  }
-
-  .Rechazada {
-    background-color: #F5B7B1;
-  }
-
-  .Disfrutada {
-    background-color: #F0F081;
-  }
-
-  </style>
