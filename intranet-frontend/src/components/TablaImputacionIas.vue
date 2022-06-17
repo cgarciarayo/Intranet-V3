@@ -214,7 +214,7 @@ export default {
     user:{type:Object},
     calendario:{type:Object},
     fechasActual:{type:Array},
-    fechasAnterior:{type:Array}
+    fechasAnterior:{type:Array},
   },
   data() {
     return{
@@ -232,15 +232,6 @@ export default {
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete:[],
-      totales: [{ 
-        L:0, 
-        M:0, 
-        X:0, 
-        J:0, 
-        V:0, 
-        S:0, 
-        D:0, 
-        sumaFila: null }]
     }
   },
   computed:{
@@ -257,6 +248,18 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+    totales() {
+      return [{
+        L:this.sumaColumnaL(this.idRows) || 0,
+        M:this.sumaColumnaM(this.idRows) || 0,
+        X:this.sumaColumnaX(this.idRows) || 0,
+        J:this.sumaColumnaJ(this.idRows) || 0,
+        V:this.sumaColumnaV(this.idRows) || 0,
+        S:this.sumaColumnaS(this.idRows) || 0,
+        D:this.sumaColumnaD(this.idRows) || 0,
+        sumaFila: null
+      }]
+    }
   },
   methods: {
     getPeriodo(){
@@ -316,6 +319,62 @@ export default {
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
       this.$forceUpdate();
       return item.sumaFila
+    },
+    sumaColumnaL (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaM (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaX (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaJ (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaV (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaS (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaD (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaT (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].sumaFila.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     //borra fila
     deleteRows(){
