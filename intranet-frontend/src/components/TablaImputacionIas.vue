@@ -275,7 +275,6 @@ export default {
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
       let proyecto = {}
-      console.log(item);
       proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
@@ -318,6 +317,15 @@ export default {
           + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
       this.$forceUpdate();
+      if (parseFloat((this.totales[0].L).replace(".",",")) > 24 || parseFloat((this.totales[0].M).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].X).replace(".",",")) > 24 || parseFloat((this.totales[0].J).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].V).replace(".",",")) > 24 || parseFloat((this.totales[0].S).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].D).replace(".",",")) > 24) {
+        this.$emit("save-button", true)
+      }
+      else {
+        this.$emit("save-button", false)
+      }
       return item.sumaFila
     },
     sumaColumnaL (items) {

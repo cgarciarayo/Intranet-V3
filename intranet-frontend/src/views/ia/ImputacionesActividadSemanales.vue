@@ -134,7 +134,7 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIA()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButton" @click="saveIA()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
@@ -189,6 +189,7 @@
         :fechas-actual="fechasActual" 
         :fechas-anterior="fechasAnterior"
         ref="tablaImputaciones"
+        @save-button="(disabled) => this.saveButton = disabled"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -267,7 +268,8 @@ export default {
       rowsToDelete:[],
       periodoSemanal:[],
       truerow:false,
-      proyectoAuxiliar: {}
+      proyectoAuxiliar: {},
+      saveButton: true
     }
   },
   computed: {
@@ -502,6 +504,13 @@ export default {
       item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
       this.$forceUpdate();
+      if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
+        this.saveButton = true
+      }
+      else {
+        this.saveButton = false
+      }
       return item.sumaFila
 
     },
@@ -605,49 +614,49 @@ export default {
       items.forEach(item => {
         suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaT (items) {
       let suma = 0
