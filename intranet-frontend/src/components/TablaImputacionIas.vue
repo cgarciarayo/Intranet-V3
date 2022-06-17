@@ -38,20 +38,20 @@
       <template v-slot:[`item.dias`]="{ item }">
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
-              <v-subheader>Lunes</v-subheader>
+              <v-subheader>{{ $t('Monday') }}</v-subheader>
               <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
                              @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-subheader>Martes</v-subheader>
+              <v-subheader>{{ $t('Thusday') }}</v-subheader>
               <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-subheader>Miércoles</v-subheader>
+              <v-subheader>{{ $t('Wednesday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -67,7 +67,7 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-subheader>Jueves</v-subheader>
+              <v-subheader>{{ $t('Tuesday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -84,7 +84,7 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-subheader>Viernes</v-subheader>
+              <v-subheader>{{ $t('Friday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -102,7 +102,7 @@
             </template>
             <template v-slot:[`item.S`]="{ item }">
               <div class="pa-0">
-                <v-subheader>Sábado</v-subheader>
+                <v-subheader>{{ $t('Saturday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
@@ -122,7 +122,7 @@
             </template>
             <template v-slot:[`item.D`]="{ item }">
               <div class="pa-0">
-                <v-subheader>Domingo</v-subheader>
+                <v-subheader>{{ $t('Sunday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
@@ -137,8 +137,8 @@
               </div>
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
-              <v-subheader style="color: #026FC1">TOTAL</v-subheader>
-              <p v-if="item.sumaFila != 0" class="mb-5 pt-2">{{item.sumaFila}} h</p>
+              <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
+              <p v-if="item.sumaFila != 0">{{item.sumaFila}} h</p>
               <p v-else>--</p>
             </template>
           </v-data-table>
@@ -200,7 +200,6 @@
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
-import { salt } from '@/mixins/cryptoUtilsAES';
 
 
 export default {
@@ -273,7 +272,8 @@ export default {
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
       let proyecto = {}
-      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
+      console.log(item);
+      proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
           proyecto.activities = this.proyectoOriginal.activities
