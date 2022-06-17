@@ -9,7 +9,7 @@
     <template>
       <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
         <div class="pa-3">
-             <h2>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h2>
+             <h2 >{{ this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"}}</h2>
         </div>
         <template class="rounded-xl">
           <v-tabs
@@ -1427,7 +1427,7 @@ export default {
     },
 
     getProjectInfo() {
-      this.proyectoDTO = []
+      
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
@@ -1557,7 +1557,7 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-      console.log(this.offersStatus)
+      
     },
     getSonsProjects(){
       if(this.$route.params.id===undefined){
