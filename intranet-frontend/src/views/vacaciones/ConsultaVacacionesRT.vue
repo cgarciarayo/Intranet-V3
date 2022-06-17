@@ -24,7 +24,7 @@
                       :flag-search="true"
                       :flag-validacion="true" 
                       :class="{ status_holidays_table_dark: isDark, status_holidays_table_light: !isDark, 
-                              scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, 
+                              scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
                       class="class_tables_consultaIAs"
