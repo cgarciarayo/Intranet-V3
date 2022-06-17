@@ -49,8 +49,8 @@ public class ProyectosController {
         this.gestionProyectosService = gestionProyectosService;
     }
 
-    @Autowired
-    public GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;
+    /*@Autowired
+    public GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;*/
 
     /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
@@ -749,8 +749,8 @@ public class ProyectosController {
      * JPA en el servicio
      * @return Lista de proyectos con los parámetros requeridos
      */
-    @GetMapping("proyectos/getbyspecification")
+    /*@GetMapping("proyectos/getbyspecification")
     public List<PrProyectos> getBySpecification(@RequestParam String key,String operation,String value){
         return gestionProyectosPorEspecificacionService.getBySpec(key,operation,value);
-    }
+    }*/
 }
