@@ -379,7 +379,7 @@ export default {
     },
     saveIA() {
       this.rows.forEach(row => {
-        if (row.actividad === null) {this.alertSaveIA = this.truerow.actividadNull = true}
+        if (row.actividad === null) {this.alertSaveIA = this.truerow = true}
       })
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -460,7 +460,8 @@ export default {
                 if (proyecto.idProyecto === 0) {
                   proyecto.activities = this.proyecto0.activities;
                 } else {
-                  proyecto.activities = [this.proyecto0.activities[2]];
+                  proyecto.activities = []
+                  proyecto.activities.push(this.proyecto0.activities[2]);
                 }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true);
@@ -709,7 +710,8 @@ export default {
                                 if (proyecto.idProyecto === 0) {
                                   proyecto.activities = this.proyecto0.activities
                                 } else {
-                                  proyecto.activities = ia.actividad
+                                  proyecto.activities = []
+                                  proyecto.activities.push(ia.actividad)
                                 }
                                 proyecto = this.addDefaultDayTime(proyecto, true, true)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -759,7 +761,8 @@ export default {
                                     if (proyecto.idProyecto === 0) {
                                       proyecto.activities = resultActivities.data
                                     } else {
-                                      proyecto.activities = [resultActivities.data[2]]
+                                      proyecto.activities = []
+                                      proyecto.activities.push(resultActivities.data[2])
                                     }
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;

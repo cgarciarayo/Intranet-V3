@@ -1061,21 +1061,6 @@ status*/
     background-color: $backgroundDark3;
   }
 
-  .headerTablaDark th span {
-    display: flex;
-    justify-content: center !important;
-    align-items: center !important;
-    font-size: 15px !important;
-    color: white;
-  }
-
-  .headerTablaLight th span {
-    display: flex;
-    justify-content: center !important;
-    align-items: start !important;
-    font-size: 15px !important;
-    color: black;
-  }
 
   .theme--dark.v-tabs-items {
     background-color: $backgroundDark3;
