@@ -236,8 +236,8 @@ export default {
       calendarFinalDate:false,
       headers: [
         { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%' },
-        { text: this.$t('hProjectName'), value: 'nombre', sortable: false, filterable: false, width: '17%' },
-        { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '25%' },
+        { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%' },
+        { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%' },
         { text: 'Dias de la semana', value: 'dias', sortable: false, width: '50%', align: 'start' },
       ],
       rows: [],
