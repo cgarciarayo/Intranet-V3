@@ -38,20 +38,20 @@
       <template v-slot:[`item.dias`]="{ item }">
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
-              <v-subheader>{{ $t('Monday') }}</v-subheader>
+              <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
               <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
                              @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-subheader>{{ $t('Thusday') }}</v-subheader>
+              <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
               <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-subheader>{{ $t('Wednesday') }}</v-subheader>
+              <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -67,7 +67,7 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-subheader>{{ $t('Tuesday') }}</v-subheader>
+              <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -84,7 +84,7 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-subheader>{{ $t('Friday') }}</v-subheader>
+              <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
@@ -102,7 +102,7 @@
             </template>
             <template v-slot:[`item.S`]="{ item }">
               <div class="pa-0">
-                <v-subheader>{{ $t('Saturday') }}</v-subheader>
+                <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
@@ -122,7 +122,7 @@
             </template>
             <template v-slot:[`item.D`]="{ item }">
               <div class="pa-0">
-                <v-subheader>{{ $t('Sunday') }}</v-subheader>
+                <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
