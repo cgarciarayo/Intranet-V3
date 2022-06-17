@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.dto.EmpleadosDTO;
+
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
@@ -10,8 +10,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.GestionProyectosService;
-import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.service.proyectos.*;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -49,6 +48,9 @@ public class ProyectosController {
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
     }
+
+    @Autowired
+    public GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;
 
     /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
@@ -739,5 +741,16 @@ public class ProyectosController {
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
+    }
+
+    /**
+     * POST/getbyspecification
+     * @param key, operation, value. Strings con los parámetros necesarios para crear una especificación de búsqueda
+     * JPA en el servicio
+     * @return Lista de proyectos con los parámetros requeridos
+     */
+    @PostMapping("proyectos/getbyspecification")
+    public List<PrProyectos> getBySpecification(@RequestParam String key,String operation,String value ){
+        return gestionProyectosPorEspecificacionService.getBySpec(key,operation,value);
     }
 }
