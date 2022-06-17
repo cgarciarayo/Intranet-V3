@@ -12,6 +12,16 @@
       :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" 
       @input="deleteRows()"
     >
+      <template v-slot:header.actividad="{header}">
+          <div class="d-flex flex-row justify-start " >
+
+
+            <v-icon small class="mr-2" @click="infoHelp = true" >mdi-help</v-icon>
+            <span >{{ header.text }}</span>
+
+          </div>
+      </template>
+
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0" readonly
@@ -184,6 +194,36 @@
     </template>
 
     </v-data-table>
+    <v-dialog
+        v-model="this.infoHelp"
+        width="50%"
+        max-height="50%"
+        @click:outside="infoHelp = false"
+    >
+
+      <v-card class="py-6">
+
+        <h2 class="ml-3 mt-3">{{ $t('lProject0') }}</h2>
+        <v-data-table
+            class="mx-10 my-10"
+            :headers="headersProyecto0"
+            :items="itemsProyecto0"
+            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+            disable-pagination
+            hide-default-footer>
+        </v-data-table>
+        <v-spacer></v-spacer>
+        <h2 class="ml-3 mt-3">{{ $t('lOtherProjects') }}</h2>
+        <v-data-table
+            class="mx-10 my-10"
+            :headers="headersProyecto0"
+            :items="itemsOtrosProyectos"
+            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+            disable-pagination
+            hide-default-footer>
+        </v-data-table>
+      </v-card>
+    </v-dialog>
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
         :proyecto-selected.sync="proyectoSelected"
@@ -232,6 +272,38 @@ export default {
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete:[],
+
+      infoHelp: false, //Modal para v-dialog con la información,
+      headersProyecto0:[
+        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left'},
+        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left'},
+      ],
+      itemsProyecto0:[
+        {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},
+        {actividad: this.$t('lOfficialHolidays'), descripcion: this.$t('lOfficialHolidaysDescription')},
+        {actividad: this.$t('lDiseas'), descripcion: this.$t('lDiseaseDescription')},
+        {actividad: this.$t('lRegulatoryPermits'), descripcion: this.$t('lRegulatoryPermitsDescription')},
+        {actividad: this.$t('lInternalTraining'), descripcion: this.$t('lInternalTrainingDescription')},
+        {actividad: this.$t('lExternalTraining'), descripcion: this.$t('lExternalTrainingDescription')},
+        {actividad: this.$t('lMeetingsClientSuplier'), descripcion: this.$t('lMeetingsClientSuplierDescription')},
+        {actividad: this.$t('lInternalMeetings'), descripcion: this.$t('lInternalMeetingsDescirption')},
+        {actividad: this.$t('lUnitOrganizationPlanning'), descripcion: this.$t('lUnitOrganizationPlanningDescription')},
+        {actividad: this.$t('lInformationDocumentationSearch'), descripcion: this.$t('lInformationDocumentationSearchDescription')},
+        {actividad: this.$t('lUnassignedTime'), descripcion: this.$t('lUnassignedTimeDescription')},
+        {actividad: this.$t('lSelectionInterviews'), descripcion: this.$t('lSelectionInterviewsDescription')},
+        {actividad: this.$t('lDaysFS'), descripcion: this.$t('lDaysFSDescription')},
+        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription ')},
+        {actividad: this.$t('lAdditionalVacationDays'), descripcion: this.$t('lAdditionalVacationDaysDescription')},
+        {actividad: this.$t('lAtItPermissions'), descripcion: this.$t('lAtItPermissionsDescription')},
+        {actividad: this.$t('lMartenityPaternityPermissions'), descripcion: this.$t('lMartenityPaternityPermissionsDescription')},
+        {actividad: this.$t('lMarriagePermit'), descripcion: this.$t('lMarriagePermitDescription')},
+        {actividad: this.$t('lManagement'), descripcion: this.$t('lManagement')},
+        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription0')},
+      ],
+      itemsOtrosProyectos:[
+        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription')},
+        {actividad: this.$t('lProjectDevelopment'), descripcion: this.$t('lProjectDevelopmentDescription')},
+      ],
     }
   },
   computed:{
