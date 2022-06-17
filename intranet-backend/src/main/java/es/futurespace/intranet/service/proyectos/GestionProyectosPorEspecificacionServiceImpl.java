@@ -5,20 +5,22 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.specification.PrProyectosSpecification;
 import es.futurespace.intranet.specification.SearchCriteria;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-public class GestionProyectosPorEspecificacionServiceImpl {
+@Service
+public class GestionProyectosPorEspecificacionServiceImpl implements GestionProyectosPorEspecificacionService{
 
     @Autowired
     ProyectoRepository proyectoRepository;
 
-    List<PrProyectos> getBySpec(String key,String operation,String value) {
+
+    public List<PrProyectos> getBySpec(List<String> params) {
 
         PrProyectosSpecification spec =
-                new PrProyectosSpecification(new SearchCriteria(key, operation, value));
+                new PrProyectosSpecification(new SearchCriteria(params.get(0), params.get(1), params.get(2)));
 
-        List<PrProyectos> result = proyectoRepository.findAll(spec);
-        return result;
+        return proyectoRepository.findAll(spec);
     }
 }

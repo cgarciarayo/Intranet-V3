@@ -40,17 +40,17 @@ public class ProyectosController {
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
     private final ProyectoService proyectoService;
-
     private final GestionProyectosService gestionProyectosService;
+    private final GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;
 
     @Autowired
-    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService){
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService,
+                               GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService) {
+
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
+        this.gestionProyectosPorEspecificacionService = gestionProyectosPorEspecificacionService;
     }
-
-    /*@Autowired
-    public GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;*/
 
     /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
@@ -749,8 +749,8 @@ public class ProyectosController {
      * JPA en el servicio
      * @return Lista de proyectos con los parámetros requeridos
      */
-    /*@GetMapping("proyectos/getbyspecification")
-    public List<PrProyectos> getBySpecification(@RequestParam String key,String operation,String value){
-        return gestionProyectosPorEspecificacionService.getBySpec(key,operation,value);
-    }*/
+    @GetMapping("proyectos/getbyspecification")
+    public List<PrProyectos> getBySpecification(@RequestBody List<String> params){
+        return gestionProyectosPorEspecificacionService.getBySpec(params);
+    }
 }
