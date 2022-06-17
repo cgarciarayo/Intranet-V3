@@ -203,9 +203,9 @@
 
       <v-card class="py-6">
 
-        <h2 class="ml-3 mt-3">{{ $t('lProject0') }}</h2>
+        <h2 class="ml-10 mt-3">{{ $t('lProject0') }}</h2>
         <v-data-table
-            class="mx-10 my-10"
+            class="mx-10 mt-5 mb-10"
             :headers="headersProyecto0"
             :items="itemsProyecto0"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
@@ -213,9 +213,9 @@
             hide-default-footer>
         </v-data-table>
         <v-spacer></v-spacer>
-        <h2 class="ml-3 mt-3">{{ $t('lOtherProjects') }}</h2>
+        <h2 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h2>
         <v-data-table
-            class="mx-10 my-10"
+            class="mx-10 mt-5 mb-10"
             :headers="headersProyecto0"
             :items="itemsOtrosProyectos"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
@@ -292,7 +292,7 @@ export default {
         {actividad: this.$t('lUnassignedTime'), descripcion: this.$t('lUnassignedTimeDescription')},
         {actividad: this.$t('lSelectionInterviews'), descripcion: this.$t('lSelectionInterviewsDescription')},
         {actividad: this.$t('lDaysFS'), descripcion: this.$t('lDaysFSDescription')},
-        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription ')},
+        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription')},
         {actividad: this.$t('lAdditionalVacationDays'), descripcion: this.$t('lAdditionalVacationDaysDescription')},
         {actividad: this.$t('lAtItPermissions'), descripcion: this.$t('lAtItPermissionsDescription')},
         {actividad: this.$t('lMartenityPaternityPermissions'), descripcion: this.$t('lMartenityPaternityPermissionsDescription')},
