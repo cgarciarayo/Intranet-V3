@@ -25,10 +25,7 @@
 #tabla-imputacion-IAs {
 
     .theme--light #proyectname-ias-texfield {
-        color: $primaryColor !important;
-        .v-icon {
-            color: $primaryColor !important;
-        }
+        color: $primaryColor;
     }
     .theme--dark #proyectname-ias-texfield {
         color: white !important;
@@ -45,35 +42,32 @@
 
     // TABLA DIAS
    
-    #inner-week-table {
-        height: 84px !important;
-        .v-data-table__wrapper {
+    #inner-week-table .v-data-table__wrapper {
+        table {
             height: 84px !important;
-                table {
-                    height: 84px !important;
-                    tbody>tr {
-                        height: 84px !important;
-                    }
-                }
-            // Weekend
-            tbody>tr>td:nth-of-type(6),
-            tbody>tr>td:nth-of-type(7)
-            {
-                background-color: rgba(0,0,0,.07) !important;
+        }
+        tbody>tr>td:last-of-type {
+            .v-subheader {
+                justify-content: end;
             }
-            .v-input__slot {
-                margin: 0 !important;
-                padding: 0 !important;
-                position: relative;
-                top: -10px;
-            }
-            .v-text-field__details {
-                display: none;
-            }
-        }    
-    }
-
-
+        }   
+        // Weekend
+        tbody>tr>td:nth-of-type(6),
+        tbody>tr>td:nth-of-type(7)
+        {
+            background-color: rgba(0,0,0,.07);
+        }
+        .v-input__slot {
+            margin: 0 !important;
+            padding: 0 !important;
+            position: relative;
+            top: -10px;
+        }
+        .v-text-field__details {
+            display: none;
+        }
+    }    
+    
     .v-input--selection-controls__ripple {
         display: none !important;
     }
@@ -134,8 +128,8 @@
             padding: 0px !important; 
             .v-subheader {
                 max-height: 30px !important;
-                justify-content: end;
-                padding-right: 5px;
+                justify-content: center;
+                padding-right: 10px;
                 margin-left: 3px;
                 width: 64px !important;
                 font-size: 11px;
@@ -157,7 +151,7 @@
                 background: rgba(0,0,0,.05)
             }
             .v-text-field__slot {
-                max-width: 50px !important;
+                max-width: 55px !important;
             }
             .v-input .v-text-field__suffix {
                 font-size: 14px;
