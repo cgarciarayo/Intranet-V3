@@ -135,8 +135,9 @@
             .v-subheader {
                 max-height: 30px !important;
                 justify-content: end;
-                padding: 3px;
-                width: 60px !important;
+                padding-right: 5px;
+                margin-left: 3px;
+                width: 64px !important;
                 font-size: 11px;
             }
             .v-input>.v-input__control>.v-input__slot{
@@ -171,7 +172,7 @@
 #total-day-table>.v-data-table__wrapper {
 
     tbody>tr>td {
-        height: 90px;
+        height: 84px;
     }
     tbody>tr>td:nth-of-type(6),
     tbody>tr>td:nth-of-type(7)
