@@ -52,7 +52,7 @@
                                   :footer-props="footerProps">
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
                       <template v-slot:[`item.key.fechaJornada`]="{item}">
-                        {{ new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString().split('/').join('.') }}
+                        {{ new Date(Date.parse(item.key.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
                       </template>
                       <template v-slot:[`item.key.estado`]="{item}">
                         <v-tooltip content-class="custom-tooltip" top>

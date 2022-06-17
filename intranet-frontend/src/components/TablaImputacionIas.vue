@@ -12,13 +12,10 @@
       :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" 
       @input="deleteRows()"
     >
-      <template v-slot:header.actividad="{header}">
-          <div class="d-flex flex-row justify-start " >
-
-
-            <v-icon small class="mr-2" @click="infoHelp = true" >mdi-help</v-icon>
+      <template v-slot:[`header.actividad`] ="{header}">
+          <div class="d-flex flex-row justify-start help-button" >
+            <v-icon small class="mr-2" @click="infoHelp = true" color="primary" >mdi-help-circle</v-icon>
             <span >{{ header.text }}</span>
-
           </div>
       </template>
 
@@ -194,16 +191,19 @@
     </template>
 
     </v-data-table>
+
     <v-dialog
         v-model="this.infoHelp"
         width="50%"
         max-height="50%"
         @click:outside="infoHelp = false"
     >
-
+      <!-- TODO: Componentizar este v-dialog -->
       <v-card class="py-6">
-
-        <h2 class="ml-10 mt-3">{{ $t('lProject0') }}</h2>
+        <h2 class="ml-10 mt-1 mb-6">Descripción de las actividades</h2>
+        <hr>
+        <v-spacer />
+        <h3 class="ml-10 mt-6">{{ $t('lProject0') }}</h3>
         <v-data-table
             class="mx-10 mt-5 mb-10"
             :headers="headersProyecto0"
@@ -213,7 +213,7 @@
             hide-default-footer>
         </v-data-table>
         <v-spacer></v-spacer>
-        <h2 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h2>
+        <h3 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h3>
         <v-data-table
             class="mx-10 mt-5 mb-10"
             :headers="headersProyecto0"
@@ -224,6 +224,7 @@
         </v-data-table>
       </v-card>
     </v-dialog>
+
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
         :proyecto-selected.sync="proyectoSelected"
@@ -281,7 +282,7 @@ export default {
       itemsProyecto0:[
         {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},
         {actividad: this.$t('lOfficialHolidays'), descripcion: this.$t('lOfficialHolidaysDescription')},
-        {actividad: this.$t('lDiseas'), descripcion: this.$t('lDiseaseDescription')},
+        {actividad: this.$t('lDisease'), descripcion: this.$t('lDiseaseDescription')},
         {actividad: this.$t('lRegulatoryPermits'), descripcion: this.$t('lRegulatoryPermitsDescription')},
         {actividad: this.$t('lInternalTraining'), descripcion: this.$t('lInternalTrainingDescription')},
         {actividad: this.$t('lExternalTraining'), descripcion: this.$t('lExternalTrainingDescription')},
