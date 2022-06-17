@@ -181,7 +181,7 @@
                     disable-sort>
                 </v-data-table-header>
             <td  v-for="header in headersFinal.slice(4)" :key="header.codigo" class="class-tables__cell"
-                 :class="item[header.value] !== undefined ? item[header.value] : 'Ninguno'">
+                 :class="item[header.value] !== 0 ? item[header.value] : 'background2'">
               {{ item[header.value] }}
             </td>
             </v-simple-table>
