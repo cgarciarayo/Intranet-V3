@@ -744,13 +744,13 @@ public class ProyectosController {
     }
 
     /**
-     * POST/getbyspecification
+     * GET/getbyspecification
      * @param key, operation, value. Strings con los parámetros necesarios para crear una especificación de búsqueda
      * JPA en el servicio
      * @return Lista de proyectos con los parámetros requeridos
      */
-    @PostMapping("proyectos/getbyspecification")
-    public List<PrProyectos> getBySpecification(@RequestParam String key,String operation,String value ){
+    @GetMapping("proyectos/getbyspecification")
+    public List<PrProyectos> getBySpecification(@RequestParam String key,String operation,String value){
         return gestionProyectosPorEspecificacionService.getBySpec(key,operation,value);
     }
 }
