@@ -457,7 +457,6 @@ export default{
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
-      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {

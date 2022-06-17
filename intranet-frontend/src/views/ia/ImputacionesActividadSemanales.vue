@@ -134,7 +134,7 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIA()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButton" @click="saveIA()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
@@ -189,6 +189,7 @@
         :fechas-actual="fechasActual" 
         :fechas-anterior="fechasAnterior"
         ref="tablaImputaciones"
+        @save-button="(disabled) => this.saveButton = disabled"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -236,8 +237,8 @@ export default {
       calendarFinalDate:false,
       headers: [
         { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%' },
-        { text: this.$t('hProjectName'), value: 'nombre', sortable: false, filterable: false, width: '17%' },
-        { text: this.$t('lActivity'), value: 'actividad', align: 'left', sortable: false, width: '25%' },
+        { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%' },
+        { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%' },
         { text: 'Dias de la semana', value: 'dias', sortable: false, width: '50%', align: 'start' },
       ],
       rows: [],
@@ -267,7 +268,8 @@ export default {
       rowsToDelete:[],
       periodoSemanal:[],
       truerow:false,
-      proyectoAuxiliar: {}
+      proyectoAuxiliar: {},
+      saveButton: true
     }
   },
   computed: {
@@ -379,7 +381,7 @@ export default {
     },
     saveIA() {
       this.rows.forEach(row => {
-        if (row.actividad === null) {this.alertSaveIA = this.truerow.actividadNull = true}
+        if (row.actividad === null) {this.alertSaveIA = this.truerow = true}
       })
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -460,7 +462,8 @@ export default {
                 if (proyecto.idProyecto === 0) {
                   proyecto.activities = this.proyecto0.activities;
                 } else {
-                  proyecto.activities = [this.proyecto0.activities[2]];
+                  proyecto.activities = []
+                  proyecto.activities.push(this.proyecto0.activities[2]);
                 }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true);
@@ -501,6 +504,13 @@ export default {
       item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
       this.$forceUpdate();
+      if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
+        this.saveButton = true
+      }
+      else {
+        this.saveButton = false
+      }
       return item.sumaFila
 
     },
@@ -604,49 +614,49 @@ export default {
       items.forEach(item => {
         suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2))
     },
     sumaColumnaT (items) {
       let suma = 0
@@ -709,25 +719,26 @@ export default {
                                 if (proyecto.idProyecto === 0) {
                                   proyecto.activities = this.proyecto0.activities
                                 } else {
-                                  proyecto.activities = ia.actividad
+                                  proyecto.activities = []
+                                  proyecto.activities.push(ia.actividad)
                                 }
                                 proyecto = this.addDefaultDayTime(proyecto, true, true)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                                 proyecto.actividad = ia.actividad
-                                proyecto.dias.L = ia.horas[6]
-                                proyecto.dias.M = ia.horas[5]
-                                proyecto.dias.X = ia.horas[4]
-                                proyecto.dias.J = ia.horas[3]
-                                proyecto.dias.V = ia.horas[2]
-                                proyecto.dias.S = ia.horas[1]
-                                proyecto.dias.D = ia.horas[0]
-                                proyecto.dias[0].L = ia.horas[6]
-                                proyecto.dias[0].M = ia.horas[5]
-                                proyecto.dias[0].X = ia.horas[4]
-                                proyecto.dias[0].J = ia.horas[3]
-                                proyecto.dias[0].V = ia.horas[2]
-                                proyecto.dias[0].S = ia.horas[1]
-                                proyecto.dias[0].D = ia.horas[0]
+                                proyecto.dias.L = ia.horas[6].toString().replace(".",",")
+                                proyecto.dias.M = ia.horas[5].toString().replace(".",",")
+                                proyecto.dias.X = ia.horas[4].toString().replace(".",",")
+                                proyecto.dias.J = ia.horas[3].toString().replace(".",",")
+                                proyecto.dias.V = ia.horas[2].toString().replace(".",",")
+                                proyecto.dias.S = ia.horas[1].toString().replace(".",",")
+                                proyecto.dias.D = ia.horas[0].toString().replace(".",",")
+                                proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
+                                proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
+                                proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
+                                proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
+                                proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
+                                proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
+                                proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
                                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                                 this.rows.push({...proyecto})
                                 this.rowsBeginning = this.rows
@@ -759,7 +770,8 @@ export default {
                                     if (proyecto.idProyecto === 0) {
                                       proyecto.activities = resultActivities.data
                                     } else {
-                                      proyecto.activities = [resultActivities.data[2]]
+                                      proyecto.activities = []
+                                      proyecto.activities.push(resultActivities.data[2])
                                     }
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;

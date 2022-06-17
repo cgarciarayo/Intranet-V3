@@ -119,6 +119,11 @@ export default {
     return {
       communications: [],
       menuSelected:false,
+      pageable: {
+        page: 0,
+        itemsPerPage: 0,
+        sortable: false
+      },
       menuComunications:[
         {title:'INICIO'},
         {title:'RRHH'},
@@ -157,7 +162,7 @@ export default {
   methods:{
     getPost(tipoPost){
       if(tipoPost === 'INICIO'){
-        homeService.getFutureComunicaPosts()
+        homeService.getFutureComunicaPosts(this.pageable)
         .then((response) => {
           this.communications = response.data.content
         })
@@ -165,7 +170,7 @@ export default {
           console.log(error)
         })
       } else{
-      homeService.getFutureComunicaPosts(tipoPost)
+      homeService.getFutureComunicaPosts(this.pageable,tipoPost)
         .then((response) => {
           this.communications = response.data.content
         })

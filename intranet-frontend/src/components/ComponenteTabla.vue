@@ -37,19 +37,19 @@
       <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
         <tr >
           <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
           <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" > <v-icon dense class="mt-n1 mr-1">mdi-account-check</v-icon><span>Validada</span> </th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
           <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon><span>Rechazada</span> </th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1">mdi-close</v-icon><span>Cancelada</span> </th>
-          <th scope="col" class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
+          <th scope="col" class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1 ">mdi-close</v-icon><span>Cancelada</span> </th>
         </tr>
         <tr >
           <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
-          <td style="width: 130px; "><span class="d-flex justify-center">{{ Abstract.Cancelada }}</span></td>
           <td class="border_top_right border_bottom_right" style="width: 100px; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
+          <td style="width: 130px; " class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ Abstract.Cancelada }}</span></td>
         </tr>
 
       </table>
@@ -74,7 +74,7 @@
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "flagVistaContactos ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            :tooltipText= "flagVistaContactos || flagRoles ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
@@ -541,7 +541,8 @@ export default {
     flagValidacionIA: {type: Boolean},
     Abstract: {type:Object},
     flagAbstract :{type: Boolean},
-    flagVistaContactos: {type: Boolean}
+    flagVistaContactos: {type: Boolean},
+    flagRoles:{type:Boolean},
   },
   data() {
     return {

@@ -4,10 +4,10 @@
     border-radius: 6px;
 }
 .theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
-    border: thin solid $primaryColor !important;
+    border: thin solid white !important;
     border-radius: 6px;
-    color: white;
-    background-color: $backgroundDark1 !important;
+    color: white !important;
+    background-color: transparent !important;
 }
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:hover {
     color: white;
@@ -15,8 +15,9 @@
     border: thin solid white !important;
 }
 .theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:hover {
-    color: white;
-    border: thin solid white !important;
+    background-color: $backgroundDark1 !important;
+    color: $primaryColor !important;
+    border: thin solid $primaryColor !important;
 }
 
 
@@ -24,10 +25,7 @@
 #tabla-imputacion-IAs {
 
     .theme--light #proyectname-ias-texfield {
-        color: $primaryColor !important;
-        .v-icon {
-            color: $primaryColor !important;
-        }
+        color: $primaryColor;
     }
     .theme--dark #proyectname-ias-texfield {
         color: white !important;
@@ -40,15 +38,24 @@
         position: relative;
         top: -1px;
         left: 5px;
-        //color: $primaryColor !important;
     }
+
+    // TABLA DIAS
    
     #inner-week-table .v-data-table__wrapper {
-        max-height: 84px !important;
+        table {
+            height: 84px !important;
+        }
+        tbody>tr>td:last-of-type {
+            .v-subheader {
+                justify-content: end;
+            }
+        }   
+        // Weekend
         tbody>tr>td:nth-of-type(6),
         tbody>tr>td:nth-of-type(7)
         {
-            background-color: rgba(0,0,0,.04) !important;
+            background-color: rgba(0,0,0,.07);
         }
         .v-input__slot {
             margin: 0 !important;
@@ -59,9 +66,8 @@
         .v-text-field__details {
             display: none;
         }
-    }
-
-
+    }    
+    
     .v-input--selection-controls__ripple {
         display: none !important;
     }
@@ -122,9 +128,10 @@
             padding: 0px !important; 
             .v-subheader {
                 max-height: 30px !important;
-                justify-content: end;
-                padding: 3px;
-                width: 60px !important;
+                justify-content: center;
+                padding-right: 10px;
+                margin-left: 3px;
+                width: 64px !important;
                 font-size: 11px;
             }
             .v-input>.v-input__control>.v-input__slot{
@@ -141,14 +148,40 @@
                 font-weight: 600;
             }
             .v-input input:hover {
-                background: rgba(0,0,0,.2)
+                background: rgba(0,0,0,.05)
             }
             .v-text-field__slot {
-                max-width: 50px !important;
+                max-width: 55px !important;
             }
             .v-input .v-text-field__suffix {
+                font-size: 14px;
                 font-weight: 600;
             }
         }
     }
 }
+
+// TOTAL TABLE
+
+#total-day-table>.v-data-table__wrapper {
+
+    tbody>tr>td {
+        height: 84px;
+    }
+    tbody>tr>td:nth-of-type(6),
+    tbody>tr>td:nth-of-type(7)
+    {
+        background-color: rgba(0,0,0,.07) !important;
+    }
+    tbody>tr>td:last-of-type {
+        visibility:hidden;
+    }
+    .v-input__slot {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .v-text-field__details {
+        display: none;
+    }
+}
+

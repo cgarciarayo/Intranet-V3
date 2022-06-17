@@ -1,8 +1,27 @@
 <template>
   <div id="tabla-imputacion-IAs">
-    <v-data-table class="form" :headers="headers" :items="idRows" hide-default-footer :single-select="false" item-key="subId" show-select
-                  v-model="rowsToDelete" :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" @input="deleteRows()"
-                   >
+    <v-data-table  
+      class="form" 
+      :headers="headers" 
+      :items="idRows" 
+      hide-default-footer 
+      :single-select="false" 
+      item-key="subId" 
+      show-select
+      v-model="rowsToDelete" 
+      :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" 
+      @input="deleteRows()"
+    >
+      <template v-slot:header.actividad="{header}">
+          <div class="d-flex flex-row justify-start " >
+
+
+            <v-icon small class="mr-2" @click="infoHelp = true" >mdi-help</v-icon>
+            <span >{{ header.text }}</span>
+
+          </div>
+      </template>
+
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0" readonly
@@ -29,22 +48,22 @@
       <template v-slot:[`item.dias`]="{ item }">
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
-              <v-subheader>Lunes</v-subheader>
-              <v-text-field  placeholder="0.0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
+              <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
+              <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
                              @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-subheader>Martes</v-subheader>
-              <v-text-field placeholder="0.0" @input="sumaFila(item)" @blur="valueOr0(item)"
+              <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
+              <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-subheader>Miércoles</v-subheader>
+              <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.X === 0 ? item.X = null : item.X"
                   @keypress="onlyForCurrency($event, item.X)"
@@ -58,9 +77,9 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-subheader>Jueves</v-subheader>
+              <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.J === 0 ? item.J = null : item.J"
                   @keypress="onlyForCurrency($event, item.J)"
@@ -75,9 +94,9 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-subheader>Viernes</v-subheader>
+              <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
               <v-text-field
-                  placeholder="0.0"
+                  placeholder="0"
                   @input="sumaFila(item)"
                   @focus="item.V === 0 ? item.V = null : item.V"
                   @keypress="onlyForCurrency($event, item.V)"
@@ -92,10 +111,10 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <div class="imputationTableColorsWeekend pa-0">
-                <v-subheader>Sábado</v-subheader>
+              <div class="pa-0">
+                <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                 <v-text-field
-                    placeholder="0.0"
+                    placeholder="0"
                     @input="sumaFila(item)"
                     @focus="item.S === 0 ? item.S = null : item.S"
                     @keypress="onlyForCurrency($event, item.S)"
@@ -112,10 +131,10 @@
 
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <div class="imputationTableColorsWeekend pa-0">
-                <v-subheader>Domingo</v-subheader>
+              <div class="pa-0">
+                <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                 <v-text-field
-                    placeholder="0.0"
+                    placeholder="0"
                     @input="sumaFila(item)"
                     @focus="item.D === 0 ? item.D = null : item.D"
                     @keypress="onlyForCurrency($event, item.D)"
@@ -126,22 +145,85 @@
                     value="0">
                 </v-text-field>
               </div>
-
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
-              <v-subheader style="color: #026FC1">TOTAL</v-subheader>
-              <p v-if="item.sumaFila != 0" class="mb-5 pt-2">{{item.sumaFila}} h</p>
+              <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
+              <p v-if="item.sumaFila != 0">{{item.sumaFila}} h</p>
               <p v-else>--</p>
             </template>
           </v-data-table>
       </template>
-      <template v-slot:[`header.dias`]="{header}">
+      <template v-slot:[`header.dias`]="{ header}">
         <v-row>
-          <span> {{header.text}} </span><span style="color: #2874A6;padding-left: 5px"> {{getPeriodo()}}</span>
+          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px"> {{getPeriodo()}}</span>
         </v-row>
-
       </template>
+      <template v-slot:[`body.append`]>
+        <tr><td></td><td></td><td></td><td>
+            <span class="font-weight-bold ml-3">Total / dia</span>
+          </td>
+          <td>
+            <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
+              <template v-slot:[`item.L`]="{ item }">
+                <v-text-field v-model="item.L" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.M`]="{ item }">
+                <v-text-field v-model="item.M" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.X`]="{ item }">
+                <v-text-field v-model="item.X" suffix="h" readonly dense solo flat background-color="transparent" >
+                </v-text-field></template>
+              <template v-slot:[`item.J`]="{ item }">
+                <v-text-field v-model="item.J" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.V`]="{ item }">
+                <v-text-field v-model="item.V" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.S`]="{ item }">
+                <v-text-field v-model="item.S" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.D`]="{ item }">
+                <v-text-field v-model="item.D" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+              <template v-slot:[`item.sumaFila`]="{ item }">
+                <v-text-field v-model="item.sumaFila" suffix="h" readonly dense solo flat background-color="transparent">
+                </v-text-field></template>
+            </v-data-table>
+          </td>
+        </tr>
+    </template>
+
     </v-data-table>
+    <v-dialog
+        v-model="this.infoHelp"
+        width="50%"
+        max-height="50%"
+        @click:outside="infoHelp = false"
+    >
+
+      <v-card class="py-6">
+
+        <h2 class="ml-10 mt-3">{{ $t('lProject0') }}</h2>
+        <v-data-table
+            class="mx-10 mt-5 mb-10"
+            :headers="headersProyecto0"
+            :items="itemsProyecto0"
+            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+            disable-pagination
+            hide-default-footer>
+        </v-data-table>
+        <v-spacer></v-spacer>
+        <h2 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h2>
+        <v-data-table
+            class="mx-10 mt-5 mb-10"
+            :headers="headersProyecto0"
+            :items="itemsOtrosProyectos"
+            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+            disable-pagination
+            hide-default-footer>
+        </v-data-table>
+      </v-card>
+    </v-dialog>
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
         :proyecto-selected.sync="proyectoSelected"
@@ -172,7 +254,7 @@ export default {
     user:{type:Object},
     calendario:{type:Object},
     fechasActual:{type:Array},
-    fechasAnterior:{type:Array}
+    fechasAnterior:{type:Array},
   },
   data() {
     return{
@@ -190,6 +272,38 @@ export default {
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete:[],
+
+      infoHelp: false, //Modal para v-dialog con la información,
+      headersProyecto0:[
+        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left'},
+        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left'},
+      ],
+      itemsProyecto0:[
+        {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},
+        {actividad: this.$t('lOfficialHolidays'), descripcion: this.$t('lOfficialHolidaysDescription')},
+        {actividad: this.$t('lDiseas'), descripcion: this.$t('lDiseaseDescription')},
+        {actividad: this.$t('lRegulatoryPermits'), descripcion: this.$t('lRegulatoryPermitsDescription')},
+        {actividad: this.$t('lInternalTraining'), descripcion: this.$t('lInternalTrainingDescription')},
+        {actividad: this.$t('lExternalTraining'), descripcion: this.$t('lExternalTrainingDescription')},
+        {actividad: this.$t('lMeetingsClientSuplier'), descripcion: this.$t('lMeetingsClientSuplierDescription')},
+        {actividad: this.$t('lInternalMeetings'), descripcion: this.$t('lInternalMeetingsDescirption')},
+        {actividad: this.$t('lUnitOrganizationPlanning'), descripcion: this.$t('lUnitOrganizationPlanningDescription')},
+        {actividad: this.$t('lInformationDocumentationSearch'), descripcion: this.$t('lInformationDocumentationSearchDescription')},
+        {actividad: this.$t('lUnassignedTime'), descripcion: this.$t('lUnassignedTimeDescription')},
+        {actividad: this.$t('lSelectionInterviews'), descripcion: this.$t('lSelectionInterviewsDescription')},
+        {actividad: this.$t('lDaysFS'), descripcion: this.$t('lDaysFSDescription')},
+        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription')},
+        {actividad: this.$t('lAdditionalVacationDays'), descripcion: this.$t('lAdditionalVacationDaysDescription')},
+        {actividad: this.$t('lAtItPermissions'), descripcion: this.$t('lAtItPermissionsDescription')},
+        {actividad: this.$t('lMartenityPaternityPermissions'), descripcion: this.$t('lMartenityPaternityPermissionsDescription')},
+        {actividad: this.$t('lMarriagePermit'), descripcion: this.$t('lMarriagePermitDescription')},
+        {actividad: this.$t('lManagement'), descripcion: this.$t('lManagement')},
+        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription0')},
+      ],
+      itemsOtrosProyectos:[
+        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription')},
+        {actividad: this.$t('lProjectDevelopment'), descripcion: this.$t('lProjectDevelopmentDescription')},
+      ],
     }
   },
   computed:{
@@ -206,6 +320,18 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+    totales() {
+      return [{
+        L:this.sumaColumnaL(this.idRows) || 0,
+        M:this.sumaColumnaM(this.idRows) || 0,
+        X:this.sumaColumnaX(this.idRows) || 0,
+        J:this.sumaColumnaJ(this.idRows) || 0,
+        V:this.sumaColumnaV(this.idRows) || 0,
+        S:this.sumaColumnaS(this.idRows) || 0,
+        D:this.sumaColumnaD(this.idRows) || 0,
+        sumaFila: null
+      }]
+    }
   },
   methods: {
     getPeriodo(){
@@ -221,7 +347,7 @@ export default {
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
       let proyecto = {}
-      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
+      proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
           proyecto.activities = this.proyectoOriginal.activities
@@ -263,7 +389,72 @@ export default {
           + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
       this.$forceUpdate();
+      if (parseFloat((this.totales[0].L).replace(".",",")) > 24 || parseFloat((this.totales[0].M).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].X).replace(".",",")) > 24 || parseFloat((this.totales[0].J).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].V).replace(".",",")) > 24 || parseFloat((this.totales[0].S).replace(".",",")) > 24 ||
+          parseFloat((this.totales[0].D).replace(".",",")) > 24) {
+        this.$emit("save-button", true)
+      }
+      else {
+        this.$emit("save-button", false)
+      }
       return item.sumaFila
+    },
+    sumaColumnaL (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaM (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaX (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaJ (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaV (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaS (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaD (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaT (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.dias[0].sumaFila.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     //borra fila
     deleteRows(){
