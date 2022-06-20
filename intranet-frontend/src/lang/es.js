@@ -82,6 +82,7 @@ const messages = {
   lDayFuture: 'Días Future',
   lDaysFS: 'Días Future Space',
   lDaysFSDescription: 'Días libres para disfrutar, sin gastar vacaciones, marcados en el calendario laboral.',
+  lDaysOfWeek: 'Días de la semana',
   lDayFestive: 'Días Festivo',
   lDayRequest: 'Día Solicitado',
   lDayRequestPartner: 'Día Compañero',

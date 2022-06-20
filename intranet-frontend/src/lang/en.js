@@ -73,6 +73,7 @@ const messages = {
   lDayFuture: 'Future Day',
   lDaysFS: 'Future Space Days',
   lDaysFSDescription: 'Days off to enjoy, without spending vacations, marked on the work calendar.',
+  lDaysOfWeek: 'Days of week',
   lDayFestive: 'Festive Day',
   lDayRequest: 'Request Day',
   lDayRequestPartner: 'Partner Day',
