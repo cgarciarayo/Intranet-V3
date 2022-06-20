@@ -618,8 +618,8 @@
                               persistent
                               max-width="1000px"
                             >
-                              <v-card>
-                                <h2 class="pt-5 ml-5">{{ $t("tWorkTeam") }}</h2>
+                              <v-card class="rounded-xl">
+                                <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
                                 <v-card-title>
                                   <!--<v-form ref="formFechasEmpleado"> -->
                                   <v-row>
@@ -707,7 +707,7 @@
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
                                 </v-card-title>
-                                <v-container>
+                                <v-container >
                                   <v-data-table
                                     v-model="workTeamSelected"
                                     :headers="headers"
@@ -715,15 +715,14 @@
                                     :search="workTeamSearch"
                                     :footer-props="footerProps"
                                     item-key="idCiaEmpleado"
-                                    show-select
-                                    class="elevation-1"
+                                    show-select 
+                                    class="elevation-1 rounded-xl"
                                   >
                                   </v-data-table>
                                 </v-container>
 
-                                <v-card-actions>
-                                  <v-spacer></v-spacer>
-                                  <v-btn
+                                <v-card-actions class="pa-3 pb-5">
+                                  <v-btn  
                                     color="secondary"
                                     @click="cancelWorkTeam"
                                   >
@@ -732,8 +731,8 @@
                                   <v-btn color="primary" @click="saveWorkTeam">
                                     {{ $t("bSave") }}
                                   </v-btn>
-
                                 </v-card-actions>
+
                               </v-card>
                             </v-dialog>
                           </template>
