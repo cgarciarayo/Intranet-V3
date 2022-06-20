@@ -32,7 +32,7 @@
         </v-text-field>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
-        <p class="inputActivity">{{item.nombre}}</p>
+        <p :class="item.textClass">{{item.nombre}}</p>
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
         <v-select

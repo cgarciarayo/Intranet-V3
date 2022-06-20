@@ -611,10 +611,10 @@ export default {
     },
     addTextColor(item) {
       if (item.idEstado === 4) {
-        item.textClass = "text-red"
+        item.textClass = "inputActivity red--text"
       }
       else if (item.idEstado === 3) {
-        item.textClass = "text-green"
+        item.textClass = "inputActivity green--text"
       }
       return item
     },
