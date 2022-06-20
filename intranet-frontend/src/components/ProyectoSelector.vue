@@ -34,9 +34,8 @@
                   @saveObjects="saveProyectos">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 pr-5">
-          <v-spacer></v-spacer>
-          <v-btn color="secondary" @click="cancel">
+        <v-card-actions class="pb-5 px-6">
+          <v-btn color="primary" @click="cancel">
             {{ $t('bCancel') }}
           </v-btn>
           <v-btn color="primary" @click="save">
@@ -82,7 +81,6 @@ export default {
     return {
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
-      proyectosIds: [],
       esRT: false,
       rolesEmployee:{},
       esAdmin: false,
@@ -97,7 +95,6 @@ export default {
       afterSelectionProyecto: [{}],
       emptySelection: [{}],
       search: '',
-      filterActive: true,
       itemKey: 'idProyecto',
 
       footerProps: {
@@ -256,12 +253,6 @@ export default {
     }
   },
   mounted() {
-    // this.selectedProyecto = this.proyectoSelected
-    // if (this.proyectosList == null) {
-    //   this.retrieveProyectos()
-    // } else {
-    //   this.elements = this.proyectosList
-    // }
     if(this.proyectosList != null)
       this.elements = this.proyectosList
     this.getUserLogged()

@@ -4,7 +4,7 @@
 
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
-          <span><bold>{{ cardTitle }} </bold></span>
+          <span class="font-weight-bold"> {{ cardTitle }} </span>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueRentabilidad"
@@ -14,7 +14,7 @@
         </v-card-title>
         <!-- Cabeceras para Proyectos con Sin Rentabilidad -->
         <v-card-title v-if="flagTitleWithoutRent" style="font-size:3ex" class="pt-5">
-          <span><bold>{{ cardTitle }} </bold></span>
+          <span class="font-weight-bold"> {{ cardTitle }} </span>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueSinRentabilidad"
@@ -33,37 +33,26 @@
                           >
             </v-text-field>
         </v-card-title>
-      <!--<v-row>
-        <v-breadcrumbs :items="information" divider="|"></v-breadcrumbs>
-      </v-row>-->
-      <!--<v-row class="px-5">
-        <v-col cols="12" sm="8">
-          <v-row>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="codeOptions" outlined label="Código" prepend-inner-icon="mdi-layers-triple"  class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="statusOptions" outlined label="Estado" prepend-inner-icon="mdi-download-circle-outline" class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="2">
-              <v-autocomplete :items="dateOptions" outlined label="Fecha" prepend-inner-icon="mdi-calendar" class="text-field-class">
-              </v-autocomplete>
-            </v-col>
-            <v-col cols="6" sm="1">
-              <v-autocomplete :items="accionesLote" outlined class="text-field-class">
-                <v-icon>mdi-plus</v-icon>
-              </v-autocomplete>
-            </v-col>
-          </v-row>
-        </v-col>
-        <v-spacer></v-spacer>
-        <v-col cols="12" sm="2" align="right">
-          <v-btn>Filtrar
-          </v-btn>
-        </v-col>
-      </v-row>-->
+
+      <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
+        <tr >
+          <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" > <v-icon dense class="mt-n1 mr-1">mdi-account-check</v-icon><span>Validada</span> </th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
+          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon><span>Rechazada</span> </th>
+          <th scope="col" class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1 ">mdi-close</v-icon><span>Cancelada</span> </th>
+        </tr>
+        <tr >
+          <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
+          <td class="border_top_right border_bottom_right" style="width: 100px; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
+          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
+          <td style="width: 130px; " class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ Abstract.Cancelada }}</span></td>
+        </tr>
+
+      </table>
       <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
@@ -85,11 +74,11 @@
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            :tooltipText= "flagVistaContactos || flagRoles ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
-          <!-- AHORA -->
+          <!-- AHORA. NO QUITAR FALTA IMPLEMENTAR -->
 <!--           <tooltip-tabla
             v-else-if = "item.descripcion != null"
             :tooltipText= "item.descripcion"
@@ -107,7 +96,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-<!--  ANTES       <template v-slot:[`item.nombre`]="{ item }">
+<!--  ANTES.  NO QUITAR FALTA IMPLEMENTAR       <template v-slot:[`item.nombre`]="{ item }">
           <v-tooltip max-width="50%" top>
             <template v-slot:activator="{ on, attrs }">
               <p v-bind="attrs" v-on="on">{{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}} </p>
@@ -149,7 +138,7 @@
           ></tooltip-tabla>
         </template>
         <!-- MANTENIMIENTO -->
-        <!-- TODOS -->
+        <!-- TODO. NO QUITAR FALTA IMPLEMENTAR-->
 <!--         <template v-slot:[`item.tipoCliente.nombre`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.tipoCliente.nombre"
@@ -182,7 +171,7 @@
         </template>
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
-            :tooltipText= "item.cliente"
+            :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -285,6 +274,57 @@
             <v-icon v-if="item.pedido" color="green">{{item.pedido}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
+        <!-- consultado estado validacion -->
+        <template v-if="flagValidacionIA"  v-slot:body="{ items }">
+        <tr v-for="(item,d) in items" :key="d">
+          <td
+              v-for="(header,n) in headers"
+              class=" headcol  pt-1 pb-1"
+              :key="n"
+          >
+            <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" >
+              {{ item.idCiaEmpleado }}
+            </div>
+            <div v-else-if="header.value === 'codigo'" class="ml-5">
+              {{ item.codigo  }}
+            </div>
+            <div v-else-if="header.value === 'nombre'" class="ml-5">
+              {{ item.nombre  }}
+            </div>
+            <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+                  {{ item[header.value] ? item[header.value].value : '' }}
+            </div>
+          </td>
+        </tr>
+        <!------------  ------------->
+        </template>
+        <!-- Consulta validacion vacaciones -->
+        <template v-else-if="flagValidacion"  v-slot:body="{ items }">
+          <tr v-for="(item,d) in items" :key="d">
+            <td
+                v-for="(header,n) in headers"
+                class="headcol centrar_texto pt-3 pb-3"
+                :key="n"
+            >
+              <div v-if="header.value==='codigo'" class="px-4">
+                {{ item.codigo }}
+              </div>
+              <div v-else-if="header.value==='nombreCompleto'" class="px-4">
+                {{ item.nombreCompleto }}
+              </div>
+              <div v-else-if="header.value==='manager'" class="px-4">
+                {{ item.manager }}
+              </div>
+              <div v-else-if="header.value==='total'" class="text-center px-4">
+                {{ item.total }}
+              </div>
+              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value] : ''" class="px-4">
+                {{ item[header.value] }}
+              </div>
+            </td>
+          </tr>
+          <!------------  ------------->
+        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <!-- TODO -->
         <template v-slot:[`item.empleadoTAM`]="{item}">
@@ -294,11 +334,6 @@
             item.empleadoTAM.primerApellido + ' ' +
             item.empleadoTAM.segundoApellido
             : ''}}
-        </template>
-        <!-- TODO -->
-        <template v-slot:[`item.cliente`]="{item}">
-          
-          {{ flagClientRent ? item.cliente : item.cliente.nombre }}
         </template>
         <template v-slot:[`item.tipoAlarma`]="{ item }">
           <v-container>
@@ -320,7 +355,7 @@
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
         <template v-if="viewAlarm" v-slot:[`item.estado`]="{ item }">
           <v-row >
-            <v-col >
+            <v-col style="max-width: 70px">
               <span class="switch-estado">OFF</span>
             </v-col>
             <v-switch
@@ -343,10 +378,12 @@
         </span>
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
-          <span v-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
+          <span v-if="item.fechaInicio.includes('-')"> {{ item.fechaInicio.split('-').reverse().join('.') }} </span>
+          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
-          <span v-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
+          <span v-if="item.fechaFin.includes('-')"> {{ item.fechaFin.split('-').reverse().join('.') }} </span>
+          <span v-else-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">
           <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
@@ -358,7 +395,7 @@
           <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
         </template> 
         <template v-slot:[`item.horaFichaje`]="{item}">
-          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join("-") + " "
+          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
           useGrouping:false})+ ':'
         + new Date(Date.parse(item.horaFichaje)).getMinutes()
@@ -419,8 +456,19 @@
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
+        <!-- actions to menu for redirect -->
+        <template v-if="redirect" v-slot:[`item.actions`]="{ item }">
+                <v-icon
+                  :color="'primary'"
+                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                  @click="$router.push({ name: 'iasPasadasEditar', params: item })"
+                  class="mr-2"
+                >
+                  mdi-pencil
+                </v-icon>
+        </template>
         <!-- acciones de menu -->
-        <template slot="item.actions" slot-scope="{item}">
+        <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -481,13 +529,20 @@ export default {
     callEdit:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
-    itemClass:{type:String},
+    itemClass:{type:Function},
     viewAlarm: {type: Boolean},
+    redirect: {type: Boolean },
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
     cardTitle: {type: String},
     flagSearch: {type: Boolean},
     flagClientRent: {type: Boolean},
+    flagValidacion: {type:Boolean},
+    flagValidacionIA: {type: Boolean},
+    Abstract: {type:Object},
+    flagAbstract :{type: Boolean},
+    flagVistaContactos: {type: Boolean},
+    flagRoles:{type:Boolean},
   },
   data() {
     return {
@@ -629,6 +684,5 @@ export default {
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
-
 
 </style>

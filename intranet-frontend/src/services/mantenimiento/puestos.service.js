@@ -23,10 +23,6 @@ function retrievePositions (filtroActivo) {
 
 // executes the request to add a new position
 function addPosition (position) {
-  console.log(position)
-  console.log(position.nombre)
-  console.log(position.conRentabilidad)
-  console.log(position.costeHora)
   return AXIOS({
     method: 'post',
     url: '/api/puestos',

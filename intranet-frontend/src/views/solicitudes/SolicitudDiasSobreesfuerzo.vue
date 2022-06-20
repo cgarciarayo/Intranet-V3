@@ -175,7 +175,7 @@
                 step="any"
                 min="0"
                 ref="input"
-                :rules="[numberRule]"
+                :rules="[rules.numberRule]"
                 v-model.number="sobreesfuerzo.numeroDias"
             ></v-text-field>
           </v-col>
@@ -230,20 +230,18 @@ export default {
     return {
       vistaSolicitudes: true,
       rules: {
-        validations: validations,
-        numberRule:
-            v => {
-              [(!isNaN(parseFloat(v)) && v >= 1 && v <= 999) || this.$t('lOnlyNumbersBetween1And999')]
-            },
-        length20ValidationMax: value => {
-          return (!value || (value) && (value.length <= 20)) || this.$t('lMaxLength20')
+        val: validations,
+        length100ValidationMax: (value) => {
+          return ((value && value.trim().length <= 100) || this.$t('lMaxLength100'))
         },
-        length100ValidationMax: value => {
-          return (!value || (value) && (value.length <= 100)) || this.$t('lMaxLength100')
+        length20ValidationMax: (value) => {
+          return ((value && value.trim().length <= 20) || this.$t('lMaxLength20'))
         },
-
-
+        numberRule: (value) => {
+          return ((!isNaN(parseFloat(value)) && v >= 1 && v <= 999) || this.$t('lOnlyNumbersBetween1And999'))
+        },
       },
+      
       timestamp: "",
       sobreesfuerzo: {
         idSolicitudSE: null,
@@ -330,8 +328,6 @@ export default {
   mounted() {
     this.sobreesfuerzo.fechaAlta = new Date(Date.now())
     //this.timestamp = Date.now();
-    this.getUserLogged()
-
   }
 
 }

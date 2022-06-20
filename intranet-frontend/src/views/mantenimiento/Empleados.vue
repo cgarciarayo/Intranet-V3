@@ -423,7 +423,7 @@ export default {
       },
       futureHolidaysDaysTitle: '',
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '15%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' },
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
         { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false },
         { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%' },

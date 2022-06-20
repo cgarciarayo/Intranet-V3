@@ -38,7 +38,7 @@
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
                 :max="nowDate"
-                width="375" type="month"
+                width="380" type="month"
                 locale="es-ES">
             </v-date-picker>
           </v-menu>
@@ -68,7 +68,7 @@
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
                 :max="nowDate"
-                width="375"
+                width="380"
                 locale="es-ES" type="month">
             </v-date-picker>
           </v-menu>
@@ -555,7 +555,7 @@
 
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+            <v-btn color="primary" @click="activitiesFilterDialog = false">{{
               $t("bCancel")
             }}</v-btn>
             <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
@@ -579,13 +579,6 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/ProyectoSelector"
-
-const ESTADO_PENDIENTE = "Pendiente"
-const ESTADO_RECHAZADA = "Rechazada"
-const ESTADO_VALIDADA = "Validada"
-const ESTADO_CANCELADA = "Cancelada"
-const ESTADO_DISFRUTADA = "Disfrutada"
-const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ComponenteCabecera.vue",
@@ -635,7 +628,7 @@ export default {
     flagEmpleadosVacacionesPasadas:{type:Boolean},
     flagReset:{type:Boolean},
     estados:{type:Array},
-    list:{type:Object},
+    list:{type:Array},
     itemsEstadoVacaciones:{type:Array},
     flagNameEmployee: {type: Boolean},
     user: {type:Object},
@@ -1072,7 +1065,6 @@ export default {
       tipoActividadService
         .getAllActiveActivityTypesOnDateRange(fechaInicio +'-01', fechaFin +'-31')
         .then((response) => {
-          console.log(response);
           this.activities = response.data;
         })
         .catch((error) => {

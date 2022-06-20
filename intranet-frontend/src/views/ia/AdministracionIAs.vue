@@ -164,7 +164,7 @@ export default {
       return this.estadoImputacion
     },
     calculateId(name) {
-      console.log("Esto vale name", name)
+      //console.log("Esto vale name", name)
       switch (name) {
         case "Pendiente":
           return 1
@@ -258,7 +258,7 @@ export default {
           let listado = [];
 
           this.estadosNecesarios.forEach(function(estadoIA) {
-            console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
+            //console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
             listado.push(estadoIA.nombre)   
           })
           this.estadosIAsSelect = listado
@@ -276,7 +276,7 @@ export default {
 
   },
   
-  mounted() {
+  created() {
     let fecha = new Date();
     let fechas = [];
     fechas[0] = new Date(

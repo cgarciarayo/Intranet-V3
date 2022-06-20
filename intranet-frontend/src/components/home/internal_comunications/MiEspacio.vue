@@ -8,27 +8,8 @@
           <p class="pl-10 mx-5">{{ $t("home.mySpace.subtitle")}}</p>
         </v-row>
       </v-col>
+      
       <v-col cols="12" sm="6" class="justify-sm-end" align-self="center" align="right">
-        <v-menu :close-on-content-click="false"  transition="slide-y-transition" offset-y max-width="150px">
-          <template v-slot:activator="{ on:menu, attrs }">
-            <v-btn color="primary"  class="class_descarga_informe pt-5 pb-5 pr-3 pl-3" v-bind="attrs" v-on={...menu}>
-              <v-list-item >
-                <v-list-item-title style="color: white">{{ $t("home.mySpace.IA.DownloadIA")}}</v-list-item-title>
-                <v-list-item-icon class="px-0 mx-0"><v-icon>mdi-chevron-down</v-icon></v-list-item-icon>
-              </v-list-item>
-            </v-btn>
-          </template>
-          <v-card class="pa-0 ma-0" max-width="150px">
-            <v-card-text class="pa-0 ma-0">
-              <v-list class="pa-0 ma-0">
-                <v-list-item @click="exportConsulta" class="py-0 ma-0">
-                  <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-microsoft-excel</v-icon></v-list-item-icon>
-                  <v-list-item-title>{{ $t("home.mySpace.IA.Excel")}}</v-list-item-title>
-                </v-list-item>
-              </v-list>
-            </v-card-text>
-          </v-card>
-        </v-menu>
       </v-col>
     </v-row>
     <v-row no-gutters justify="center" class="px-8 mt-0 pb-5">
@@ -178,11 +159,11 @@
                     <v-list>
                       <v-list-item link :to="{ name: 'modificacionDomicilio' }">
                         <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-home</v-icon></v-list-item-icon>
-                        <v-list-item-title>{{ $t("menu.personalSpace.changeBankAccount")}}</v-list-item-title>
+                        <v-list-item-title>{{ $t("menu.personalSpace.changeAddress")}}</v-list-item-title>
                       </v-list-item>
                       <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
                         <v-list-item-icon class="mr-2"><v-icon color="iconColor" dense>mdi-bank-outline</v-icon></v-list-item-icon>
-                        <v-list-item-title>{{ $t("menu.personalSpace.changeAddress")}}</v-list-item-title>
+                        <v-list-item-title>{{ $t("menu.personalSpace.changeBankAccount")}}</v-list-item-title>
                       </v-list-item>
                     </v-list>
                   </v-menu>
@@ -206,23 +187,15 @@
 
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import {gestionarErrores} from "@/mixins/gestionAvisos"
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import { comunicacionService } from "../../../services/comunicacion/comunicacion.service"
 
 export default {
   name: 'miEspacio',
   data() {
     return {
-      value: [0, 10, 5, 3, 10, 15, 5, 0, 9, 0],
       user: [],
-      show: false,
       documents: [],
       totalImputations: 0,
-      empleadoImputaciones: [],
-      fechaInicio: '',
-      fechaFin: new Date(),
-      projectSelectedIds: [],
-      executionUnitSelectedIds: [],
       tipoDocumento: '',
       url: '',
     }
@@ -243,47 +216,8 @@ export default {
 
     },
     methods: {
-      searchIAs() {
-        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
-            .then((response) => {
-              this.empleadoImputaciones = [];
-              this.empleadoImputaciones = response.data;
-            })
-            .catch((error) => {
-              console.log(error);
-            })
-            .finally(() => {
-              for (let i of this.empleadoImputaciones) {
-                if (i.estado === 'Rechazada') {
-                  this.totalImputations = 1;
-                }
-              }
-            })
-      },
       goTo(link) {
         window.open(link)
-      },
-      exportConsulta() {
-        var d = new Date()
-        d.setDate(this.fechaFin.getDate() + -90)
-        this.fechaInicio = d
-        const inicio = this.fechaInicio.getFullYear() + '-' + this.fechaInicio.getMonth() + '-' + this.fechaInicio.getDay()
-        const fin = this.fechaFin.getFullYear() + '-' + this.fechaFin.getMonth() + '-' + this.fechaFin.getDay()
-        console.log("ENTRADA cia:" + this.user.idCiaEmpleado + " fecha Inicio: " + inicio + " Fecha Fin: " + fin + " idS: " + this.projectSelectedIds
-            + "ue: " + this.executionUnitSelectedIds)
-        imputacionesActividadService.exportIAsConsultaEmpleado(this.user.idCiaEmpleado, inicio, fin,
-            this.projectSelectedIds, this.executionUnitSelectedIds)
-            .then((response) => {
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement("a");
-              link.href = url;
-              link.setAttribute("download", "IAsConsultaEmpleado" + this.fechaInicio + "-" + this.fechaFin + ".xlsx");
-              document.body.appendChild(link);
-              link.click()
-            })
-            .catch((error) => {
-              gestionarErrores(error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
       },
       linkToMeasures(){
         this.tipoDocumento = 'Conciliación'
@@ -322,26 +256,11 @@ export default {
       empleadosService.getUserLoggedIn()
           .then((response) => {
             this.user = response.data
-
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-          /**
-          .finally(() => {
-            if (this.user.oficina.idOficina === 1) {
-              this.conciliationMeasures = "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
-              this.calendar = "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/view"
-              this.comunicacionInterna = "https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w"
-              this.permisos = "https://drive.google.com/drive/u/0/folders/0B5tj8Jy1IwVBdG9Sa0VQTVpoX0E?resourcekey=0-ik1CwNA5V0gVk6-7Os24KA"
-            } else {
-              this.conciliationMeasures = "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view?usp=sharing"
-              this.calendar = "https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view?usp=sharing"
-              this.comunicacionInterna = "https://drive.google.com/drive/folders/0B_7EFnQGBZXeV25LX2dPUmhSaXM?resourcekey=0-modLvzv3zrrAbUzTPYp36w&usp=sharing"
-              this.permisos = "https://drive.google.com/drive/folders/1_cIUWA0ZaupTll5zqRmc-atVh9tmiZKk?usp=sharing"
-            }
-          }) */
     },
 }
 </script>

@@ -2,7 +2,7 @@
 <div class="pt-3">
 
     <v-card class="rounded-xl"  color="background3" elevation="0">
-    <v-row class="ml-5 px-sm-5 py-5">
+    <v-row v-if="!flagConsultaEmpleado" class="ml-5 px-sm-5 pt-5">
       <div>
         <h3>
           {{ injectedItems[0].idProyecto }} - {{ injectedItems[0].nombreProyecto }} - Cliente:
@@ -10,40 +10,28 @@
         </h3>
       </div>
     </v-row>
-    <v-row>
-      <!-- Leyendas de tipos de estado de imputaciones -->
-      <v-row class="px-sm-5 ml-4">
-        <v-col align="end">
-          {{ $t("lDifferentCalculatedHours") }}
-          <span
-              style="background-color:#C44437; padding-left:19px; margin-left:5px"
-          ></span>
-        </v-col>
-        <v-col align="end">
-          {{ $t("lModificada") }}
-          <span
-              style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-          ></span>
-        </v-col>
-        <v-col align="end">
-          {{ $t("lCompletada") }}
-          <span
-              style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-          ></span>
-        </v-col>
-        <v-col align="end">
-          {{ $t("lRejected") }}
-          <span
-              style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-          ></span>
-        </v-col>
-        <v-col align="end">
-          {{ $t("lValidated") }}
-          <span
-              style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-          ></span>
-        </v-col>
-      </v-row>
+    <!-- Leyendas de tipos de estado de imputaciones -->
+    <v-row class="mx-5 pt-10 pb-5 justify-start" no-gutters>
+      <div class="mr-15">
+        <span class="Disfrutada rounded pl-5 mr-2"></span>
+        {{ $t("lCompletada") }}
+      </div>
+      <div class="mr-15">
+        <span class="Validada rounded pl-5 mr-2"></span>
+        {{ $t("lValidated") }}
+      </div>
+      <div class="mr-15">
+        <span class="Rechazada rounded pl-5 mr-2" ></span>
+        {{ $t("lRejected") }}
+      </div>
+      <div class="mr-15">
+        <span class="Cancelada rounded pl-5 mr-2" ></span>
+        {{ $t("lModificada") }}
+      </div>
+      <div class="mr-15">
+        <span class="Diferencia_horas rounded pl-5 mr-2"></span>
+        {{ $t("lDifferentCalculatedHours") }}
+      </div>
     </v-row>
 
     <v-row class="d-flex flex-row justify-space-between px-sm-5">
@@ -65,57 +53,36 @@
         class="fluid-table px-sm-5 pb-5"
         hide-default-footer
         :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
-
         :items-per-page="itemsPerPage"
         :page.sync="page"
         @page-count="pageCount = $event"
-
     >
-      <template v-slot:body="{ items }">
+      <template v-if="!flagConsultaEmpleado" v-slot:body="{ items }">
         <tr v-for="item in items" :key="item.index">
           <td
               v-for="header in headersFinal"
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="pl-4">
+            <div v-if="header.value === 'idCiaEmpleado'" class="px-4">
               {{ item.empleados.idCiaEmpleado }}
             </div>
-            <div v-else-if="header.value === 'empleados'" class="pl-4">
-              {{
-                item.empleados.nombre +
-                " " +
-                item.empleados.primerApellido +
-                " " +
-                item.empleados.segundoApellido
-              }}
+            <div v-else-if="header.value === 'empleados'" class="px-4">
+              {{item.empleados.nombre + " " + item.empleados.primerApellido + " " + item.empleados.segundoApellido}}
             </div>
-            <div v-else-if="header.value === 'unidadEjecucion'" class="pl-4">
+            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
               {{ item.unidadEjecucion }}
             </div>
-            <div v-else-if="header.value === 'actividad'" class="pl-4">
+            <div v-else-if="header.value === 'actividad'" class="px-4">
               {{ item.empleados.actividad }}
             </div>
-            <div v-else-if="header.value === 'total'" class="pl-4">
+            <div v-else-if="header.value === 'total'" class="text-center px-4">
               {{ item.empleados.horasTotales }}
             </div>
-            <div style="text-align: center"
-                 v-else-if="
-                    item.empleados.fechaImputacion.includes(header.value)
-                  "
-                 :class="
-                    estadoImputaciones[
-                      item.empleados.horasImputadas[
-                        item.empleados.fechaImputacion.indexOf(header.value)
-                      ].value
-                    ]
-                  "
+            <div style="text-align: center" v-else-if="item.empleados.fechaImputacion.includes(header.value)"
+                 :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]"
             >
-              {{
-                item.empleados.horasImputadas[
-                    item.empleados.fechaImputacion.indexOf(header.value)
-                    ].key
-              }}
+              {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key}}
             </div>
             <div style="text-align: center" v-else>
               0
@@ -124,20 +91,56 @@
         </tr>
         <tr class=" header totalcol">
           <td colspan="4" class="text-center">
-            <b class="pl-4">{{ $t("lTotalHoursCalculated") }}</b>
+            <b class="px-4">{{ $t("lTotalHoursCalculated") }}</b>
           </td>
-          <td
-              v-for="(header, i) in headersFinal.slice(
-                  4,
-                  headersFinal.length
-                )"
-              :key="i"
-              class="Diferencia pt-3 pb-3 text-left"
-          >
-            <div v-if="header.value === 'total'" class="pl-4 pt-3 pb-3">
+          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="pt-3 pb-3 text-center">
+            <div v-if="header.value === 'total'" class="px-4 pt-3 pb-3">
               {{ total.total }}
             </div>
+          </td>
+        </tr>
+      </template>
 
+      <template v-else-if="flagConsultaEmpleado" v-slot:body="{ items }">
+        <tr v-for="(item, i) in items" :key="i">
+          <td
+              v-for="header in headersFinal"
+              class="text-left headcol pt-3 pb-3"
+              :key="header.codigo"
+
+          >
+            <div v-if="header.value === 'codigo'" class="px-4">
+              {{ item.codigo }}
+            </div>
+            <div v-else-if="header.value === 'nombre'" class="px-4">
+              {{ item.nombre }}
+            </div>
+            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
+              {{ item.unidadEjecucion }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad !== 'Total horas imputadas' && item.actividad !== 'Total horas esperadas'" class="px-4">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas esperadas'" class="px-4" style="font-weight: bold">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'total'" class="text-center px-4">
+              {{ item.total }}
+            </div>
+            <div v-else class="text-center">
+              <div v-if="item.actividad === 'Total horas esperadas'">
+                {{ item[header.value] ? item[header.value] : 0 }}
+              </div>
+              <div v-else-if="item.actividad === 'Total horas imputadas'" :class="diferencia(header.value)">
+                {{ item[header.value] }}
+              </div>
+              <div v-else :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
+                {{ item[header.value] ? item[header.value].value : 0 }}
+              </div>
+            </div>
           </td>
         </tr>
       </template>
@@ -174,7 +177,10 @@ export default {
   props:{
     headersFinal:{type:Array, required:true},
     injectedItems:{type: Array, required:true},
-    total:{type:Object, required:true}
+    total:{type:Object, required:true},
+    flagConsultaEmpleado:{type: Boolean, default: false},
+    totalImputadoEmpleado:{type: Object},
+    horasJornada:{type: Object},
   },
   data(){
     return{
@@ -184,15 +190,14 @@ export default {
       itemsPerPage:10,
       itemsPerPageList:[5,10,15,20],
 
-
       estadoImputaciones: [
         "background2",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
+        "Cancelada",
+        "Disfrutada",
+        "Validada",
+        "Rechazada",
         "yellow lighten-1",
-        "white",
+        "Diferencia_horas",
       ],
 
 
@@ -216,7 +221,7 @@ export default {
                 ? imp.empleados.horasTotales
                 : suma["total"] + imp.empleados.horasTotales;
           });
-          console.log(suma.total)
+
           pro[index] = suma;
 
         }
@@ -234,6 +239,26 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
+    getIndexColor(estado){
+      switch (estado){
+        case "Completada":
+          return 2
+        case "Modificada":
+          return 1
+        case "Rechazada":
+          return 4
+        case "Validada":
+          return 3
+      }
+    },
+    diferencia(index){
+      let horasJornada = this.injectedItems[this.injectedItems.length-1]
+      let totalImputadoEmpleado = this.injectedItems[this.injectedItems.length-2]
+      if(horasJornada[index])
+        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : ''
+      else
+        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : ''
+    }
   },
   computed:{
     isDark(){
@@ -243,3 +268,4 @@ export default {
 }
 
 </script>
+

@@ -9,8 +9,6 @@ export const tiposProyectosService = {
 
 // executes the request to get all projectTypes
 function retrieveTiposProyectos (filterActive) {
-  console.log('Filtro Activo')
-  console.log(filterActive)
   return AXIOS({
     method: 'get',
     url: '/api/tiposProyecto',

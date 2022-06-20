@@ -70,7 +70,7 @@
           <v-card-actions class="pb-4">
             <v-row class="mr-2 mb-3 justify-end">
               <v-col cols="auto">
-                <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>

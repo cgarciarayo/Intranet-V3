@@ -98,7 +98,6 @@ export default {
       },
       beforeSelectedCliente: [{}],
       selectedClient: [{}],
-      defalutClient: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },

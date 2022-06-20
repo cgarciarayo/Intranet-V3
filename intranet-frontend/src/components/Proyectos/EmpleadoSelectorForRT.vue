@@ -101,7 +101,6 @@ export default {
       empleados: [],
       usserLoggedIn: {},
       IdEmpleadoManager: null,
-      empleadoManager: [],
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

@@ -11,38 +11,38 @@
                           :flag-search="true">
     </componente-cabecera>
 
-    <v-card v-if="validacion.length !== 0" v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 px-5">
-      <v-list v-for="(item,index) in validacion" :key="index" color="background3">
-        <v-list-item v-if="searchFunction(item)" class="pa-0">
-          <v-list-item-content>
-            <h3 class="pl-1"> {{getFullName(item.empleado)}}</h3>
-            <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-check="reviewValidation"
-                                         :headers="headers" :search="search" :loading="dialogLoadSpinner"
-                                         key-table="solicitudesVacaciones.idSolicitudVacaciones">
-            </componente-tabla-expandible>
-          </v-list-item-content>
-        </v-list-item>
-      </v-list>
-    </v-card>
+    <v-list v-show="vistaSolicitudes" v-for="(item,index) in validacion" :key="index" class="py-0 transparent">
+      <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
+        <v-list-item-content class="py-0 mb-5">
+          <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-check="reviewValidation"
+                                       :headers="headers" :search="search" :loading="dialogLoadSpinner"
+                                       key-table="solicitudesVacaciones.idSolicitudVacaciones"
+                                       :title-table="getFullName(item.empleado)">
+          </componente-tabla-expandible>
+        </v-list-item-content>
+      </v-list-item>
+    </v-list>
 
-    <v-card v-show="vistaCalendario" elevation="0" color="background3" class="rounded-xl mt-5 mx-2 pa-5">
-      <v-card-title class="pa-0 mb-5">
-        <v-row class="mx-0">
-              <h2>{{tituloRevisionSolicitud}}</h2>
-        </v-row>
-      </v-card-title>
-      <v-card-text class="pa-0">
-        <v-row class="mx-0">
-          <h3>{{this.$t('lOverlap')}}</h3>
-        </v-row>
-      <v-row class="mx-0">
-          <v-col class="px-0 pt-0">
-            <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
-                                         :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
-                                         :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones">
-            </componente-tabla-expandible>
-          </v-col>
-        </v-row>
+    <div v-show="vistaCalendario" class="transparent">
+      <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
+        <v-card-title class="pa-0">
+          <v-row class="mx-0">
+                <h2>{{tituloRevisionSolicitud}}</h2>
+          </v-row>
+        </v-card-title>
+      </v-card>
+
+      <v-row class="mx-0" v-if="solapesList.length!==0">
+        <v-col class="px-0 pt-0">
+          <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
+                                       :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
+                                       :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones"
+                                       :title-table="this.$t('lOverlap')">
+          </componente-tabla-expandible>
+        </v-col>
+      </v-row>
+
+      <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5">
         <v-card-subtitle class="my-4 px-0">
           <v-row class="justify-lg-space-between mx-0">
             <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
@@ -71,69 +71,71 @@
             </v-col>
           </v-row>
         </v-card-subtitle>
-        <v-row class="mx-0">
-          <Calendar
-              :key="calendarKey"
-              :data-source="dataSourceCalendar"
-              :language="$i18n.locale"
-              :min-date="new Date(new Date().getFullYear(),0,1)"
-              :max-date="new Date(new Date().getFullYear(),11,31)"
-              :disabled-week-days="[0,6]"
-              render-style="custom"
-              :custom-day-renderer="customDayRenderer"
-              class="pa-0"
-          >
-          </Calendar>
-        </v-row>
-        <v-row class="mx-0">
-            <h3>{{ this.$t('lDaysPartner') }}</h3>
-        </v-row>
-        <v-row class="mx-0">
-          <template>
-            <div class="col m4 px-0" style="max-width: 700px">
-              <v-select
-                  outlined
-                  class="text-field-class v-selector-class px-0"
-                  v-model="empleadoTWSeleccionado"
-                  :items="empleadosTW"
-                  item-value="empleado.idCiaEmpleado"
-                  :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
-                  :label="$t('lEmployee')"
-                  persistent-hint
-                  return-object
-                  :clearable=true
-                  @click:clear="clearDaysEmpleadoTW"
-                  @change="showDaysEmployeeTW"
-              >
-              </v-select>
-            </div>
-          </template>
-        </v-row>
-        <v-row class="mx-0">
-          <v-btn
-              class="mr-5 mt-5"
-              color="secondary"
-              @click="recargarVistaSolicitudes"
-          >
-            {{ $t('bCancel') }}
-          </v-btn>
-          <v-btn
-              class="mr-5 mt-5"
-              color="secondary"
-              @click="confirmarRechazo(empleadoTWSeleccionado)"
-          >
-            {{ $t('bReject') }}
-          </v-btn>
-          <v-btn
-              class="mt-5"
-              color="primary"
-              @click="confirmarAceptacion(empleadoTWSeleccionado)"
-          >
-            {{ $t('bValidate') }}
-          </v-btn>
-        </v-row>
-      </v-card-text>
-    </v-card>
+        <v-card-text>
+          <v-row class="mx-0">
+            <Calendar
+                :key="calendarKey"
+                :data-source="dataSourceCalendar"
+                :language="$i18n.locale"
+                :min-date="new Date(new Date().getFullYear(),0,1)"
+                :max-date="new Date(new Date().getFullYear(),11,31)"
+                :disabled-week-days="[0,6]"
+                render-style="custom"
+                :custom-day-renderer="customDayRenderer"
+                class="pa-0"
+            >
+            </Calendar>
+          </v-row>
+          <v-row class="mx-0">
+              <h3>{{ this.$t('lDaysPartner') }}</h3>
+          </v-row>
+          <v-row class="mx-0">
+            <template>
+              <div class="col m4 px-0" style="max-width: 700px">
+                <v-select
+                    outlined
+                    class="text-field-class v-selector-class px-0"
+                    v-model="empleadoTWSeleccionado"
+                    :items="empleadosTW"
+                    item-value="empleado.idCiaEmpleado"
+                    :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
+                    :label="$t('lEmployee')"
+                    persistent-hint
+                    return-object
+                    :clearable=true
+                    @click:clear="clearDaysEmpleadoTW"
+                    @change="showDaysEmployeeTW"
+                >
+                </v-select>
+              </div>
+            </template>
+          </v-row>
+          <v-row class="mx-0">
+            <v-btn
+                class="mr-5 mt-5"
+                color="secondary"
+                @click="recargarVistaSolicitudes"
+            >
+              {{ $t('bCancel') }}
+            </v-btn>
+            <v-btn
+                class="mr-5 mt-5"
+                color="secondary"
+                @click="confirmarRechazo(empleadoTWSeleccionado)"
+            >
+              {{ $t('bReject') }}
+            </v-btn>
+            <v-btn
+                class="mt-5"
+                color="primary"
+                @click="confirmarAceptacion(empleadoTWSeleccionado)"
+            >
+              {{ $t('bValidate') }}
+            </v-btn>
+          </v-row>
+        </v-card-text>
+      </v-card>
+    </div>
   </div>
 </template>
 
@@ -213,7 +215,7 @@ export default {
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
-        {value: 'actions', align: 'right', sortable: false, filterable: false, width:'350px'},
+        {value: 'actions', align: 'right', sortable: false, filterable: false},
         { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
       ],
 

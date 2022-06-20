@@ -11,99 +11,16 @@
                   :exportFunction="exportConsulta" 
                   />
 
-      <v-card  elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
-        <v-card-subtitle v-if="dateSelected">
-          <!-- Leyendas de tipos de estado de imputaciones -->
-          <v-row>
-            <v-col class="text-center">
-              {{ $t("lDifferentCalculatedHours") }}
-              <span
-                style="background-color:#C44437; padding-left:19px; margin-left:5px"
-              ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t("lModificada") }}
-              <span
-                style="background-color:#AED6F1; padding-left:19px; margin-left:5px"
-              ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t("lCompletada") }}
-              <span
-                style="background-color:#2874A6; padding-left:19px; margin-left:5px"
-              ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t("lRejected") }}
-              <span
-                style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"
-              ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t("lValidated") }}
-              <span
-                style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"
-              ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-data-table
-          v-if="dateSelected"
-          :headers="headersFinal"
-          :items="listaFinal"
-          :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
-          sort-by="key"
-          :footer-props="footerProps"
-          class="fluid-table"
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="(item, i) in items" :key="i">
-              <td
-                v-for="header in headersFinal"
-                class="text-center headcol"
-                :key="header.codigo"
-              >
-                <div v-if="header.value === 'codigoPro'">
-                  {{ item.codigo }}
-                </div>
-                <div v-else-if="header.value === 'nombrePro'">
-                  {{ item.nombre }}
-                </div>
-                <div v-else-if="header.value === 'unidad'">
-                  {{ item.unidad }}
-                </div>
-                <div v-else-if="header.value === 'actividad'">
-                  {{ item.actividad }}
-                </div>
-                <div v-else-if="header.value === 'total'">
-                  {{ item.total }}
-                </div>
-                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
-                  {{ item[header.value] ? item[header.value].value : 0 }}
-                </div>
-              </td>
-            </tr>
-            <tr class="text-center totalcol">
-              <td colspan="4">
-                <span>{{ $t("lTotalHoursCharged") }}</span>
-              </td>
-              <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
-                {{ totalImputado[header.value] ? totalImputado[header.value] : 0 }}
-              </td>
-            </tr>
-            <!-- Para horas calculadas-->
-            <tr class="text-center header totalcol">
-              <td colspan="4">
-                <span>{{ $t("lTotalexpectedHours") }}</span>
-              </td>
-              <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i">
-                {{ horasJornada[header.value] ? horasJornada[header.value] : 0 }}
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-      </v-card>
-    
+    <ComponenteTablaConsultaIAs v-if="dateSelected" :headersFinal="headersFinal" :injected-items="listaFinal"
+                                :total="{total:0}" :flag-consulta-empleado="true"
+                                class="mx-3 class_tables_consultaIAs">
+    </ComponenteTablaConsultaIAs>
+
+    <ComponenteTablaResponsivaConsultaIAs v-if="dateSelected" :data-table="listaFinal" :headers-final="headersFinal"
+                                          :flag-consulta-empleado="true" class="mx-3 class_tables_responsive">
+    </ComponenteTablaResponsivaConsultaIAs>
+
+
   </div>
 </template>
 <script>
@@ -114,6 +31,8 @@ import { calendarioService } from "../../services/mantenimiento/calendario.servi
 import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 
 export default {
   name: "ConsultaEmpleado",
@@ -121,6 +40,8 @@ export default {
 
   components: {
     ComponenteCabecera,
+    ComponenteTablaConsultaIAs,
+    ComponenteTablaResponsivaConsultaIAs,
   },
   data() {
     return {
@@ -133,15 +54,10 @@ export default {
       projectSelectedIds: [],
       // Variables para el selector de Unidad de Ejecución
       executionUnitSelectedIds: [],
-
       //contador total de horas imputadas
-      totalImputado: {
-        total: 0,
-        text: "Total Horas Calculadas",
-      },
+      totalImputado: [],
       //horas de cada jornada
-      horasJornada: [],
-
+      horasJornada: {},
       // String para filtro de búsqueda
       search: "",
       // imputaciones del empleado
@@ -151,7 +67,6 @@ export default {
       rules: {
         val: validations,
       },
-
       // Propiedades para el pie de tabla
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
@@ -162,7 +77,7 @@ export default {
     };
   },
   methods: {
-    
+
     getIdEmpleado(idCiaEmpleado) {
       if (idCiaEmpleado === -1) {
         this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
@@ -178,17 +93,17 @@ export default {
 
         imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
-            console.log(response.data);
+            //console.log(response.data);
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
-            this.contadorTotal();
+            // this.contadorTotal();
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
             } else {
               this.dateSelected = true;
             }
-            
+
           })
           .catch((error) => {
             console.log(error);
@@ -210,12 +125,13 @@ export default {
         });
     },
     //metodo para contador total
-    contadorTotal() {
-      let listas = this.listaFinal;
+    contadorTotal( data) {
+      let listas = data;
       let suma = {};
       let header = this.headersFinal;
       header = header.slice(5, header.length);
 
+      suma["key"] = this.$t('lTotalHoursCharged')
       suma["total"] = 0;
       header.forEach(function(head) {
         suma[head.value] = 0;
@@ -230,6 +146,7 @@ export default {
           }
         });
       });
+      suma["actividad"] = this.$t('lTotalHoursCharged')
       //console.log(suma)
       this.totalImputado = suma;
     },
@@ -239,6 +156,8 @@ export default {
       let suma = {};
       let header = this.headersFinal;
       suma["total"] = 0;
+      suma["actividad"] = this.$t("lTotalexpectedHours")
+      suma["key"] = this.$t("lTotalexpectedHours")
       header = header.slice(5, header.length);
 
       jornadas.forEach(function(jornada) {
@@ -255,7 +174,7 @@ export default {
     },
 
     exportConsulta() {
-      
+
         imputacionesActividadService.exportIAsConsultaEmpleado( this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds )
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
@@ -267,9 +186,8 @@ export default {
           })
           .catch((error) => {
             gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"] ))
-          }) 
+          })
     },
-
   },
   computed: {
     pageTitle() {
@@ -279,30 +197,30 @@ export default {
       let header = [];
       let a = {
         text: this.$t("lCode"),
-        value: "codigoPro",
+        value: "codigo",
         width: "100",
-        align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(a);
 
       let b = {
         text: this.$t("hProjectName"),
-        value: "nombrePro",
+        value: "nombre",
         width: "220",
-        align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(b);
 
       let c = {
         text: this.$t("lEU"),
-        value: "unidad",
+        value: "unidadEjecucion",
         width: "220",
-        align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(c);
@@ -311,8 +229,8 @@ export default {
         text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
-        align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+        align: "left",
+        class: "headerTableColor",
         sortable: false,
       };
       header.push(d);
@@ -321,8 +239,9 @@ export default {
         value: "total",
         width: "80",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+        class: ["headerTableColor", "pl-6"],
         sortable: false,
+        font: "bold"
       };
       header.push(e);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -343,7 +262,7 @@ export default {
           value: inicio.getFullYear() + "-" + currentMonth + "-" + currenDate,
           width: "90",
           align: "center",
-          class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"],
+          class: "headerTableColor",
           sortable: false,
         };
         header.push(o);
@@ -360,8 +279,9 @@ export default {
           let ob = {
             codigo: impu.codigo,
             nombre: impu.nombre,
-            unidad: impu.unidad,
+            unidadEjecucion: impu.unidad ? impu.unidad : 'Ninguna',
             actividad: impu.actividad,
+            key: impu.codigo + "-" + impu.actividad
           };
 
           ob[impu.fecha] = {
@@ -389,6 +309,9 @@ export default {
         }
       })
       //console.log(lista)
+      this.contadorTotal(lista)
+      lista.push(this.totalImputado)
+      lista.push(this.horasJornada)
       return lista;
     },
     isDark(){
@@ -400,13 +323,4 @@ export default {
   },
 };
 </script>
-<style scoped>
-.header {
-  background-color: #eceff1;
-}
 
-.Diferencia {
-  background-color: #c44437;
-}
-
-</style>

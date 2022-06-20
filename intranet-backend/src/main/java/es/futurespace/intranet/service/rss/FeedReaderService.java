@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.rss;
 
+import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
@@ -15,6 +16,10 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.logging.log4j.Logger;
 import org.jsoup.Jsoup;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
@@ -101,6 +106,168 @@ public class FeedReaderService {
             logError.error("feedreader reading posts error", e);
         }
         return posts;
+    }
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category) {
+
+        log.info("Reading posts without pagination");
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category == null || category.equals("")) {
+            urlFinal = url + "feed/";
+        }
+        else {
+            urlFinal = url + "category/" + category + "/feed/";
+        }
+        try {
+            CloseableHttpResponse response = makeSecureRequest(urlFinal);
+            InputStream stream = null;
+            if (response != null) {
+                stream = response.getEntity().getContent();
+            }
+            SyndFeedInput input = new SyndFeedInput();
+            SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+            entries = syndFeed.getEntries();
+            for (int i=0;i<4;i++) {
+
+                entry = entries.get(i);
+                log.debug("Mostrando artículo: \t{}", entry.getTitle());
+
+                rssPost = new RssPosts();
+                rssPost.setTitle(entry.getTitle());
+                rssPost.setAuthor(entry.getAuthor());
+
+                String decodedCategory = entry.getCategories().get(0).getName();
+                rssPost.setCategory(decodedCategory);
+                rssPost.setLink(entry.getLink());
+                decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
+                rssPost.setDesc(decodedDescription);
+
+                if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                    if (url.equals(env.getProperty("rss.public"))) {
+                        rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
+                    } else {
+                        rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
+                    }
+                } else {
+                    rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
+                }
+
+                rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
+                posts.add(rssPost);
+            }
+        } catch (Exception e) {
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        return new PageImpl<>(posts, PageRequest.of(1,4), 4);
+    }
+
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
+     * @param pageable - Pageable recibido de front
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category, Pageable pageable) {
+
+        log.info("Reading posts with pagination");
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        if (pageable == null) {
+            pageable = PageRequest.of(1,4);
+        }
+
+        int nPosts = 0;
+        int i = (int) Math.ceil((double)(pageable.getPageSize() * pageable.getPageNumber()) / 10);
+        log.debug(i);
+        int totalEntries = (i - 1) * 10;
+        int nEntries = 10;
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category == null || category.equals("")) {
+            urlFinal = url + "feed/";
+        }
+        else {
+            urlFinal = url + "category/" + category + "/feed/";
+        }
+        try {
+            CloseableHttpResponse response;
+            while (nEntries == 10) {
+                log.debug(urlFinal + "?paged=" + i);
+                response = makeSecureRequest(urlFinal + "?paged=" + i);
+                InputStream stream = null;
+                if (response != null) {
+                    stream = response.getEntity().getContent();
+                }
+                SyndFeedInput input = new SyndFeedInput();
+                SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+                entries = syndFeed.getEntries();
+                nEntries = entries.size();
+                totalEntries += nEntries;
+
+                log.debug(nEntries);
+                log.debug(totalEntries);
+                if (nPosts < 4) {
+                    for (nPosts = 0; nPosts < pageable.getPageSize(); nPosts++) {
+
+                        entry = entries.get(nPosts);
+                        log.debug("Mostrando artículo: \t{}", entry.getTitle());
+
+                        rssPost = new RssPosts();
+                        rssPost.setTitle(entry.getTitle());
+                        rssPost.setAuthor(entry.getAuthor());
+
+                        String decodedCategory = entry.getCategories().get(0).getName();
+                        rssPost.setCategory(decodedCategory);
+                        rssPost.setLink(entry.getLink());
+                        decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
+                        rssPost.setDesc(decodedDescription);
+
+                        if (syndFeed.getEntries().get(nPosts).getContents().isEmpty()) {
+                            if (url.equals(env.getProperty("rss.public"))) {
+                                rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
+                            } else {
+                                rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
+                            }
+                        } else {
+                            rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
+                        }
+
+                        rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
+                        posts.add(rssPost);
+                    }
+                }
+                i++;
+            }
+        } catch (Exception e) {
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        log.debug(totalEntries);
+        return new PageImpl<>(posts, pageable, totalEntries);
     }
 
     /**

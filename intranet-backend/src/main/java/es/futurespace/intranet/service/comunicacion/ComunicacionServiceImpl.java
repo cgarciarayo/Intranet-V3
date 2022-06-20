@@ -29,6 +29,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
     private static final String DOCUMENTS = "cmDocumentos";
     private static final String VIDEOS = "cmVideos";
+    private static final String HOME = "home";
     private static final String CHEQUE = "%Cheque%";
     private static final String SOLICITUD = "%Solicitud%";
     private static final String CONCILIACION = "%Conciliación%";
@@ -66,7 +67,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
             }
 
-            else if (vistaOrigen.equals("home")) {
+            else if (vistaOrigen.equals(HOME)) {
                 Integer idOficina = documentosRepository.getIdOficina(oficina);
 
                 listDocumentos = documentosRepository.getAllDocumentsHome(idOficina);
@@ -248,7 +249,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      * @return vista "home": devuelve una lista con los últimos 10 vídeos publicados.
      *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      */
-    public List <CmVideos> getAllVideos(String vistaOrigen) {
+    public List <CmVideos> getAllVideos(String vistaOrigen, String tipoVideo) {
 
         List <CmVideos> listVideos = new ArrayList<>();
 
@@ -256,8 +257,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             if (vistaOrigen.equals(VIDEOS)) {
                 listVideos = videosRepository.findAll();
             }
-            else if (vistaOrigen.equals("home")) {
-                listVideos = videosRepository.getAllVideosHome();
+            else if (vistaOrigen.equals(HOME)) {
+                listVideos = videosRepository.getAllVideosHome(tipoVideo);
             }
         } catch (Exception e) {
             log.error ("Error getting list of videos for {}", vistaOrigen, e);

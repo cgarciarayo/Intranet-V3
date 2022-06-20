@@ -107,7 +107,7 @@ import { comunicacionService } from '../../../services/comunicacion/comunicacion
 export default{
   name: 'formacionOnline',
   url: '',
-  idTipoDocumento: '',
+  tipoDocumento: '',
   methods:{
     goTo(link){
       window.open(link)

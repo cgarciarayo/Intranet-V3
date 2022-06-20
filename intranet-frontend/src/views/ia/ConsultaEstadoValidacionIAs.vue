@@ -11,7 +11,6 @@
                   :searchFunction="searchStatusValidations"
                   :exportFunction="confirmExport"
                   />
-
        <!-- tabla con los datos de los estados de managers -->
         <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalManagers" >
           <v-row class="pa-6" justify="center">
@@ -27,9 +26,11 @@
               <componenteTabla
                        class="mx-n3"
                       :elements="manager.empleados"
-                      :headers="headersManager" 
+                      :headers="headersManager"
+                      :flagValidacionIA="true"
+                      :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+                              status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
                             />
-
           </v-col>
         </div>
       <!-- tabla con los datos de los estados de responsables tecnicos -->
@@ -48,6 +49,9 @@
                        class="mx-n3"
                       :elements="rt.projects" 
                       :headers="headersRT" 
+                      :flagValidacionIA="true"
+                      :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+                              status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
                             />
           </v-container>
         </div>  
@@ -57,7 +61,6 @@
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import validations from "@/mixins/validations";
 import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
@@ -77,48 +80,21 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-      // Array con los colores de los estados de imputaciones
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Variables para el selector de Manager
       managerSelectedIds: [],
-
       // Variables para el selector de Responsable Técnico
       rTSelectedIds: [],
-
       //Donde se guardan los estados de las validaciones de los managers
       statusValidationsManagers: [],
       listaFinalManagers: [],
       //Donde se guardan los estados de las validaciones de los RT
       statusValidationsRTs: [],
       listaFinalRTs: [],
-
       finalManagers: false,
       finalRTs: false,
       //donde se guardan los periodos de RT y managers
       periodosManagers: [],
-      
-      // Modal para la carga de datos
-      loading: false,
-
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [5,10,20,{ text: this.$t("lAll"), value: "-1" }],
-      },
+    
     };
   },
   computed: {
@@ -129,7 +105,7 @@ export default {
 
       let header = [];
 
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "50", align: "left", sortable: false }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
       header.push(p);
 
       let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false }
@@ -137,7 +113,7 @@ export default {
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "100", align: "center", sortable: false }
         header.push(ob)
 
       })
@@ -148,22 +124,24 @@ export default {
     headersRT() {
       let header = [];
 
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false}
+      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
       header.push(o)
 
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false}
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
 
-        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "90", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false }
         header.push(ob)
 
       })
 
       return header;
     },
-
+     isDark(){
+      return this.$vuetify.theme.dark
+    }
   },
 
   methods: {
@@ -208,7 +186,8 @@ export default {
 
             empleado.periodos.forEach(function(fecha){
 
-              emp[fecha.periodo] =  fecha.estado === 'Validada' ? fecha.estado : 'Pendiente' 
+              emp[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
+                                      color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
               
            })
 
@@ -242,7 +221,8 @@ export default {
 
             proyecto.periodos.forEach(function(fecha){
 
-              pro[fecha.periodo] =  fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'
+              pro[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
+                                      color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
 
             })
             rt.projects.push(pro)
@@ -264,9 +244,7 @@ export default {
     },
 
     confirmExport() {
-      
-        this.loading = true
-
+  
         imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
@@ -283,10 +261,8 @@ export default {
     },
     searchStatusValidations() {
       
-        this.loading = true
         this.finalManagers = false
         this.finalRTs = false
-        this.message = this.$t("lSearching")
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -308,7 +284,6 @@ export default {
         }
 
     },
-    
     //Método para obtener validaciones del Manager
     getManagerStatusValidations(){
         imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
@@ -316,7 +291,7 @@ export default {
                 this.statusValidationsManagers = response.data
 
                   if (this.statusValidationsManagers.length === 0) {
-                    this.loading = false
+                    
                     gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
 
                   }else{
@@ -329,8 +304,7 @@ export default {
               .catch((error) => {
                 console.log(error);
           })
-    },
-    
+    }, 
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations(){
         imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
@@ -338,7 +312,7 @@ export default {
                 this.statusValidationsRTs = response.data
 
                 if(this.statusValidationsRTs.length === 0){
-                    this.loading = false
+                  
                     gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
                 }else {
                       this.listaProyectosRTs()
@@ -349,12 +323,10 @@ export default {
             .catch((error) =>{
               console.log(error)
             })
-    }
+    },
+   
   },
-  created() {
-    this.getManagers();
-    this.getResponsablesTecnicos();
-  },
+
 };
 </script>
 <style scoped>

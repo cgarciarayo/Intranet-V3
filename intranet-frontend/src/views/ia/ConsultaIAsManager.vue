@@ -37,14 +37,13 @@
 </template>
 <script>
 
-import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { gestionarErrores, gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
-import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsultaIAs";
+import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 
 export default {
   name: "consultaManager",
@@ -71,23 +70,8 @@ export default {
       unidadesEjecucionSelectedIds: [],
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
-      // Array con los colores de los estados de imputaciones
-      estadoImputaciones: [
-        "white",
-        "blue-grey lighten-4",
-        "blue darken-4",
-        "green accent-2",
-        "red lighten-4",
-        "yellow lighten-1",
-        "white",
-      ],
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
-      // Reglas de validación
-      rules: {
-        val: validations,
-      },
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -106,7 +90,6 @@ export default {
   methods: {
 
     searchIAs() {
-
         this.dialogLoadSpinner = true
         this.message = this.$t("lPerformingSearch");
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -176,7 +159,7 @@ export default {
     },
 
     exportConsulta() {
-      
+  
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel")
 
@@ -215,7 +198,7 @@ export default {
           const imputacionesAuxiliar=[]
 
           let object = {
-            idProyecto: array[i][j].idProyecto,
+            idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
                 array[i][j].empleados.primerApellido + " " +
                 array[i][j].empleados.segundoApellido,
@@ -231,7 +214,6 @@ export default {
           headerFechas.forEach( function (fecha){
 
             //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
-
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
 
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
@@ -275,7 +257,7 @@ export default {
 
 
         const imputacionTotalProyecto = {
-          actividad: "Hotas totales calculadas",
+          actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}
         this.itemsTable.push(imputacionTotalProyecto)
         this.imputacionesTotalesTodosLosProyectos.push(imputacionTotalProyecto)
@@ -294,43 +276,48 @@ export default {
     headersFinal() {
       let header = [];
       let p = {
-        text: "Cód. Proy.",
-        value: "idProyecto",
+        text: this.$t("lCode"),
+        value: "idCiaEmpleado",
         width: "100",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor",
+        sortable: false,
       };
       header.push(p);
       let q = {
-        text: "Empleado",
+        text: this.$t("lEmployee"),
         value: "empleados",
         width: "220",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor",
+        sortable: false,
       };
       header.push(q);
       let r = {
-        text: "Unidad de Ejecución",
+        text: this.$t("lEU"),
         value: "unidadEjecucion",
         width: "220",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor",
+        sortable: false,
       };
       header.push(r);
       let a = {
-        text: "Actividad",
+        text: this.$t("lActivity"),
         value: "actividad",
         width: "220",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: "headerTableColor",
+        sortable: false,
       };
       header.push(a);
       let s = {
-        text: "Total",
+        text: this.$t("hTotal"),
         value: "total",
         width: "80",
         align: "center",
-        class: [this.$vuetify.theme.dark ? 'background3' : 'white', "pt-3"]
+        class: ["headerTableColor", "pl-5"],
+        sortable: false,
       };
       header.push(s);
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
@@ -346,11 +333,12 @@ export default {
           currenDate = "0" + currenDate;
         }
         let o = {
-          text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-          class: ["pt-3"]
+          class: "headerTableColor",
+          sortable: false,
         };
         inicio.setDate(inicio.getDate() + 1);
         header.push(o);

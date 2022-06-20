@@ -75,7 +75,7 @@
                 </template>
               </v-data-table>
             </template>
-            <ProyectoSelector
+            <proyecto-selector
                 :dialogProyectoSelector.sync="dialogProyectoSelector"
                 :proyectoSelected.sync="proyectoSelected"
                 :singleSelection="true"
@@ -107,6 +107,7 @@ import { gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/ge
 import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import proyectoSelector from "@/components/ProyectoSelector"
 
 export default {
   name: "largoPlazo",
@@ -115,6 +116,7 @@ export default {
 
   components: {
     ComponenteCabecera,
+    proyectoSelector,
   },
   data() {
     return {
@@ -572,8 +574,7 @@ export default {
             });
         });
     });
-
-    console.log(this.$route.name)
+    //console.log(this.$route.name)
   },
 };
 </script>

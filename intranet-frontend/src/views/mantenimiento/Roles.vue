@@ -63,9 +63,9 @@
           </v-row>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mr-2 mb-3 justify-end">
+          <v-row class="mx-2 mb-3 justify-start">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
             <v-col cols="auto">
               <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
@@ -92,9 +92,9 @@
           </v-col>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mr-2 mb-3 justify-end">
+          <v-row class="mx-2 mb-3 justify-end">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
             <v-col cols="auto">
               <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
@@ -105,7 +105,7 @@
 
     </v-dialog>
     <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                       :search="search" v-if="elements.length !== 0"></componente-tabla>
+                       :search="search" v-if="elements.length !== 0" :flagRoles="true"></componente-tabla>
   </div>
 </template>
 
@@ -147,9 +147,9 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true },
+        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       assignHeaders: [

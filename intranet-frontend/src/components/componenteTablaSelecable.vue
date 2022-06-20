@@ -34,9 +34,19 @@
                   style="margin: 5px"
                   @input="saveObjects"
                   @toggle-select-all="toggleSelectAllItemsInAssignTable">
+
+          
+          <template v-slot:[`item.fechaInicio`]="{ item }">
+              {{ setSeparatorToDatePickerDays(item.fechaInicio) }}
+          </template>
+
+          <template v-slot:[`item.fechaFin`]="{ item }">
+              {{ setSeparatorToDatePickerDays(item.fechaFin) }}
+          </template>
+
     </v-data-table>
   </v-card>
-  <v-card color="background2" elevation="0" class="px-5">
+  <v-card color="background1" elevation="0" class="px-5">
       <v-row class="mt-3">
           <v-col cols="12" md="3" >
             <v-row>
@@ -59,8 +69,11 @@
 </template>
 
 <script>
+import dateFormatting from "../mixins/dateFormatting";
+
 export default {
   name: "componenteTablaSelecable.vue",
+  mixins:[dateFormatting],
   props:{
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
