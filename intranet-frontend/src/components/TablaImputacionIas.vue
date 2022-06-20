@@ -426,6 +426,9 @@ export default {
     sumaColumnaL (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].L === null) {
+          item.dias[0].L = 0
+        }
         suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -433,6 +436,9 @@ export default {
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].M === null) {
+          item.dias[0].M = 0
+        }
         suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -440,6 +446,9 @@ export default {
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].X === null) {
+          item.dias[0].X = 0
+        }
         suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -447,6 +456,9 @@ export default {
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].J === null) {
+          item.dias[0].J = 0
+        }
         suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -454,6 +466,9 @@ export default {
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].V === null) {
+          item.dias[0].V = 0
+        }
         suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -461,6 +476,9 @@ export default {
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].S === null) {
+          item.dias[0].S = 0
+        }
         suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -468,6 +486,9 @@ export default {
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].D === null) {
+          item.dias[0].D = 0
+        }
         suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -475,6 +496,9 @@ export default {
     sumaColumnaT (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].sumaFila === null) {
+          item.dias[0].sumaFila = 0
+        }
         suma += parseFloat(item.dias[0].sumaFila.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
