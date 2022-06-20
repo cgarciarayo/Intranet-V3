@@ -501,8 +501,8 @@ export default {
           });
     },
     sumaFila(item) {
-      item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
-      item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
+      item.sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
+      item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".",",")
       this.$forceUpdate();
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -608,6 +608,15 @@ export default {
           }
         })
       }
+    },
+    addTextColor(item) {
+      if (item.idEstado === 4) {
+        item.textClass = "text-red"
+      }
+      else if (item.idEstado === 3) {
+        item.textClass = "text-green"
+      }
+      return item
     },
     sumaColumnaL (items) {
       let suma = 0
@@ -776,13 +785,21 @@ export default {
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
-                                    proyecto.dias.L = ia.horas[6]
-                                    proyecto.dias.M = ia.horas[5]
-                                    proyecto.dias.X = ia.horas[4]
-                                    proyecto.dias.J = ia.horas[3]
-                                    proyecto.dias.V = ia.horas[2]
-                                    proyecto.dias.S = ia.horas[1]
-                                    proyecto.dias.D = ia.horas[0]
+                                    proyecto.dias.L = ia.horas[6].toString().replace(".",",")
+                                    proyecto.dias.M = ia.horas[5].toString().replace(".",",")
+                                    proyecto.dias.X = ia.horas[4].toString().replace(".",",")
+                                    proyecto.dias.J = ia.horas[3].toString().replace(".",",")
+                                    proyecto.dias.V = ia.horas[2].toString().replace(".",",")
+                                    proyecto.dias.S = ia.horas[1].toString().replace(".",",")
+                                    proyecto.dias.D = ia.horas[0].toString().replace(".",",")
+                                    proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
+                                    proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
+                                    proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
+                                    proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
+                                    proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
+                                    proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
+                                    proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
+                                    proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                                     proyecto.dias.sumaFila = this.sumaFila(proyecto);
                                     this.rowsRechazada.push({...proyecto});
                                     this.rowsRechazadaBeginning = this.rowsRechazada
