@@ -71,7 +71,7 @@
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
-          @delete-rows="deleteRows"
+          @delete-rows="deleteRowsRechazada"
           :proyecto-original="proyecto0"
           :user="user"
           :calendario="calendario"
@@ -611,15 +611,15 @@ export default {
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           let deletedRows = 0
           this.rowsToDeleteRechazada.forEach(i =>{
-            if (result.isConfirmed && this.rows.length > 1) {
+            if (result.isConfirmed && this.rowsRechazada.length > 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(parseInt(i) - deletedRows, 1)
+              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
-            } else if (result.isConfirmed && this.rows.length === 1) {
+            } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(parseInt(i) - deletedRows, 1)
+              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
-              this.deleteEnabled = false
+              this.deleteEnabledRechazada = false
               this.rowsRechazada.push(this.proyecto0)
             } else if (result.isDismissed) {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
