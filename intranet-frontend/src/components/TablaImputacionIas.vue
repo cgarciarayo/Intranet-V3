@@ -198,32 +198,9 @@
         max-height="50%"
         @click:outside="infoHelp = false"
     >
-      <!-- TODO: Componentizar este v-dialog -->
-      <v-card class="py-6">
-        <h2 class="ml-10 mt-1 mb-6">Descripción de las actividades</h2>
-        <hr>
-        <v-spacer />
-        <h3 class="ml-10 mt-6">{{ $t('lProject0') }}</h3>
-        <v-data-table
-            class="mx-10 mt-5 mb-10"
-            :headers="headersProyecto0"
-            :items="itemsProyecto0"
-            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-            disable-pagination
-            hide-default-footer>
-        </v-data-table>
-        <v-spacer></v-spacer>
-        <h3 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h3>
-        <v-data-table
-            class="mx-10 mt-5 mb-10"
-            :headers="headersProyecto0"
-            :items="itemsOtrosProyectos"
-            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-            disable-pagination
-            hide-default-footer>
-        </v-data-table>
-      </v-card>
+      <info-proyectos-imputacion-actividad></info-proyectos-imputacion-actividad>
     </v-dialog>
+
 
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
@@ -241,11 +218,13 @@
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
+import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 
 
 export default {
   name: "TablaImputacionIas",
-  components:{proyectoSelector},
+  components:{proyectoSelector,
+  infoProyectosImputacionActividad},
   props:{
     headers:{type:Array,required:true},
     rows:{type:Array,required:true},

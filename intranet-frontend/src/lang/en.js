@@ -9,6 +9,7 @@ const messages = {
   lActivity: 'Activity',
   lActivityAllocation: 'Activity allocation',
   lActivityAllocationRejected: 'Allocation Activity Rejected',
+  lActivityDescription: 'Descripcion de las actividades',
   lAllocationValidated: 'Allocation validated',
   lValidatorProject: 'Validator Projects',
   lAllocationRejected: 'Allocation rejected',
