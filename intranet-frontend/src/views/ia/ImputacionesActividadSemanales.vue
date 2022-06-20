@@ -59,7 +59,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()" :disabled="deleteEnabledRechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()">
                 <v-icon>mdi-trash-can</v-icon>
               </v-btn>
             </template>
@@ -67,7 +67,16 @@
           </v-tooltip>
         </v-col>
       </v-row>
-      <tabla-imputacion-ias :rows="rowsRechazada" :headers="headers" :periodo="fechasAnterior"></tabla-imputacion-ias>
+      <tabla-imputacion-ias
+          :rows="rowsRechazada"
+          :headers="headers"
+          :periodo="fechasAnterior"
+          @delete-rows="deleteRows"
+          :proyecto-original="proyecto0"
+          :user="user"
+          :calendario="calendario"
+          ref="tablaImputaciones"
+      ></tabla-imputacion-ias>
       <v-row>
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
@@ -168,7 +177,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -266,6 +275,7 @@ export default {
       alertSaveIA: false,
       alertHorasSaveIA: false,
       rowsToDelete:[],
+      rowsToDeleteRechazada:[],
       periodoSemanal:[],
       truerow:false,
       proyectoAuxiliar: {},
@@ -300,6 +310,9 @@ export default {
     },
     deleteRows(rowsDelete){
       this.rowsToDelete=rowsDelete
+    },
+    deleteRowsRechazada(rowsDelete){
+      this.rowsToDeleteRechazada=rowsDelete
     },
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
@@ -591,21 +604,30 @@ export default {
       }
     },
     removeRowRechazada () {
-      if(this.rowsToDelete.length !==0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteImputation'),this.$t('lDeleteImputation'),
-            this.$t('bCancel'),this.$t('bAccept')).then((result) => {
-          for(let i in this.rowsToDelete){
-            if (result.isConfirmed && this.rowsRechazada.length > 2) {
-              gestionarAvisos('success','',this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(this.rowsRechazada.indexOf(i), 1)
-            } else if (result.isConfirmed && this.rowsRechazada.length === 2) {
-              gestionarAvisos('success','',this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(this.rowsRechazada.indexOf(i), 1)
-              this.deleteEnabledRechazada = false
+      if(this.rowsToDeleteRechazada.length !==0) {
+        // TODO
+        // Revisar este barrido (¿?)
+        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
+            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
+          let deletedRows = 0
+          this.rowsToDeleteRechazada.forEach(i =>{
+            if (result.isConfirmed && this.rows.length > 1) {
+              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+              this.rows.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
+            } else if (result.isConfirmed && this.rows.length === 1) {
+              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+              this.rows.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
+              this.deleteEnabled = false
+              this.rowsRechazada.push(this.proyecto0)
             } else if (result.isDismissed) {
-              gestionarAvisos('error','',this.$t('lInformCancelDeleteActivity'))
+              gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
             }
-          }
+          })
+          // Empty rowsToDelete
+          this.rowsToDeleteRechazada = []
+          this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
         })
       }
     },
