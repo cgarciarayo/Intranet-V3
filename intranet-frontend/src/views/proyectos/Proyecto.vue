@@ -478,7 +478,7 @@
                       <v-btn
                         right
                         color="primary"
-                        @click="validatorDialog = true"
+                        @click="validatorDialog = true;getAllValidators()"
                       >
                         {{ $t("bAddValidators") }}
                       </v-btn>
@@ -511,16 +511,17 @@
                           </v-tooltip>
                         </template>
 
-                        <template v-slot:top>
+                        <template v-slot:top >
                           <v-dialog
+                            content-class="rounded-xl"
                             v-model="validatorDialog"
                             persistent
                             max-width="1000px"
                             hide-overlay
                             transition="dialog-bottom-transition"
                           >
-                            <v-card>
-                              <h2 class="ml-5 pt-5">{{ $t("tValidators") }}</h2>
+                            <v-card class=" rounded-xl">
+                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tValidators") }}</h2>
                               <v-card-title>
                                 <v-text-field
                                   outlined
@@ -531,11 +532,10 @@
                                   single-line
                                   hide-details
                                 ></v-text-field>
-                                <v-spacer></v-spacer>
-                                <v-spacer></v-spacer>
+                                
                               </v-card-title>
                               <v-container>
-                                <v-data-table
+                                <v-data-table                            
                                   v-model="validatorsSelected"
                                   :headers="headers"
                                   :items="allValidators"
@@ -543,13 +543,13 @@
                                   :footer-props="footerProps"
                                   item-key="idCiaEmpleado"
                                   show-select
-                                  class="elevation-1"
+                                  class="elevation-1 rounded-xl"
                                 >
                                 </v-data-table>
                                 
                               </v-container>
-                              <v-card-actions>
-                                <v-spacer></v-spacer>
+                              <v-card-actions class="pa-4">
+                                
                                 <v-btn
                                   color="secondary"
                                   @click="cancelValidators"
@@ -614,6 +614,7 @@
 
                           <template v-slot:top>
                             <v-dialog
+                              content-class="rounded-xl"
                               v-model="workTeamDialog"
                               persistent
                               max-width="1000px"
