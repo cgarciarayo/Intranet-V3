@@ -438,10 +438,6 @@ public class ProyectosController {
         }
         try{
             log.info("[{}] {} - Get project ids where idCiaRT is: {}", userLoggedIn, RequestMethod.GET, idCiaRT);
-//            List<String> listReturn = new ArrayList<>();
-//            for(Integer id : proyectoService.getProjectsIdsByIdRT(idCiaRT)){
-//                listReturn.add(id.toString());
-//            }
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
         }
         catch (Exception e){
@@ -745,11 +741,12 @@ public class ProyectosController {
 
     /**
      * GET/getbyspecification
-     * @param key, operation, value. Strings con los parámetros necesarios para crear una especificación de búsqueda
+     * @param params, lista de Strings con los parámetros necesarios para crear una especificación de búsqueda
      * JPA en el servicio
      * @return Lista de proyectos con los parámetros requeridos
      */
     @GetMapping("proyectos/getbyspecification")
+    @ResponseBody
     public List<PrProyectos> getBySpecification(@RequestBody List<String> params){
         return gestionProyectosPorEspecificacionService.getBySpec(params);
     }
