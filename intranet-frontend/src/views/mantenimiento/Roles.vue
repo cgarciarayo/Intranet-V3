@@ -77,12 +77,12 @@
     <!-- Dialog de editar los roles de un empleado-->
     <v-dialog v-model="dialogEditRoles"
               persistent
-              max-width="30%">
+              max-width="40%">
       <v-card tile>
         <v-card-title>
           <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
         </v-card-title>
-        <v-card-text>
+        <v-card-text class="pb-0">
           <v-col cols="12" md="12">
                       <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
                         <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
@@ -92,7 +92,7 @@
           </v-col>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mx-2 mb-3 justify-end">
+          <v-row class="mx-2 justify-start">
             <v-col cols="auto">
               <v-btn color="primary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
