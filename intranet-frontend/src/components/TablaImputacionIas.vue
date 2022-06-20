@@ -21,8 +21,14 @@
 
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
-                      solo flat background-color="transparent" value="0" readonly
-                      class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
+                      solo flat background-color="transparent" value="0"
+                      class="text-field-class inputCode" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
+                      @blur="setProjectTextField(item)">
+          <template v-slot:append-outer>
+            <v-icon color="primary" @click="openProyectoSelector(item)">
+              mdi-pencil
+            </v-icon>
+          </template>
         </v-text-field>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
@@ -324,10 +330,47 @@ export default {
     setIdProyectoInput(id) {
       this.idProyectoInput = id
     },
+    setProjectTextField(item) {
+      if (item.idProyecto.toString() === "0") {
+        this.rows.splice(
+            this.rows.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
+        );
+        return
+      }
+      proyectoService.retrieveProjectInfo(item.idProyecto).then(
+          (result) => {
+            if (result.data) {
+              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+              result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
+              result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
+              if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                result.data.proyecto.idEstado = 3;
+              } else {
+                result.data.proyecto.idEstado = 2;
+              }
+              this.rows.splice(
+                  this.rows.indexOf(item),
+                  1,
+                  this.addDefaultDayTime(result.data.proyecto, true, true)
+              );
+              this.dialogProyectoSelector = false;
+            } else {
+              result.data.proyecto.idEstado = 2
+              item.idProyecto = this.idProyectoInput
+            }
+            this.dialogProyectoSelector = false
+          }, (reason) => {
+            console.log(reason)
+            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
+            item.idProyecto = this.idProyectoInput
+          })
+    },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
       let proyecto = {}
-      proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
+      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
           proyecto.activities = this.proyectoOriginal.activities
