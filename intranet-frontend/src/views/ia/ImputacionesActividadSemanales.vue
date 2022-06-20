@@ -417,7 +417,7 @@ export default {
           this.$t('bCancel'),this.$t('bSend')).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.imputacionActividad, false).then(result => {
+          imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
           }).catch(error => {
