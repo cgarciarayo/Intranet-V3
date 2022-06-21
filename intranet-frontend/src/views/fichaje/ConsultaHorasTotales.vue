@@ -15,7 +15,12 @@
                               :search-function="searchHorasTotales"
                               />
 
-        <v-card elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
+        <componente-tabla v-if="employeesSelected"
+                          :elements="listaFinal" 
+                          :headers="headersFinal"
+                          />
+
+        <v-card elevation="0" color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3">
           <v-card-text v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
             <v-tabs v-model="tab">
@@ -39,11 +44,12 @@
                   <v-row  class="pa-5">
                     <h3>Horas trabajadas por mes:</h3>
                   </v-row>
-                  <componente-tabla :elements="listaFinal" :headers="headersFinal"/>
+                  
                   <!-- data table con meses de cada empleado-->
                   <!-- data table con dias de cada empleado-->
                   <v-card elevation="0" v-if = showDes>
                     <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
+                    
                     <v-data-table :headers="headers" 
                                   :items="items.tiempoDia" 
                                   :loading="items.length === 0"
