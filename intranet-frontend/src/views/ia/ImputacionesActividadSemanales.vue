@@ -29,18 +29,24 @@
       </v-card-subtitle>
     </v-card>
     <v-card elevation="2" color="background3" class="rounded-xl card-consultas pa-5 mb-10" v-if="iaRechazada">
-      <v-row>
+      <v-card-title>
         <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
-      </v-row>
+      </v-card-title>
       <v-spacer></v-spacer>
       <v-row>
-        <v-col cols="12" sm="6">
+        <v-col cols="12" sm="2">
           <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span class="ml-4 green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span  class="ml-4 red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span  class="ml-4 font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
-        <v-col cols="12" sm="6" align="right">
+        <v-col cols="12" sm="4" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIARechazada">
@@ -75,6 +81,9 @@
           :proyecto-original="proyecto0"
           :user="user"
           :calendario="calendario"
+          :periodo-inicial="fechasAnterior[0]"
+          :periodo-final="fechasAnterior[6]"
+          :fechas-actual="fechasActual"
           ref="tablaImputaciones"
       ></tabla-imputacion-ias>
       <v-row>
