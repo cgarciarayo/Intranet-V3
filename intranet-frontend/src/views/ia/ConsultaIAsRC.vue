@@ -18,8 +18,10 @@
                   />
 
 
-    <v-col v-for="(value, index) in Object.values(this.empleadosImputaciones) "  :key="value.index" class="class_tables_consultaIAs">
-      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"></ComponenteTablaConsultaIAs>
+    <v-col v-for="(value, index) in this.dataTable"  :key="value.index" class="class_tables_consultaIAs">
+      <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"
+                                  :info-general="claves[index]"
+      ></ComponenteTablaConsultaIAs>
     </v-col>
 
     <v-col v-for="(value,index) in this.dataTable "  :key="value.index" class="class_tables_responsive">

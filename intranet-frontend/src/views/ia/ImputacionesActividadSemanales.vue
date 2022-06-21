@@ -29,18 +29,24 @@
       </v-card-subtitle>
     </v-card>
     <v-card elevation="2" color="background3" class="rounded-xl card-consultas pa-5 mb-10" v-if="iaRechazada">
-      <v-row>
+      <v-card-title>
         <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
-      </v-row>
+      </v-card-title>
       <v-spacer></v-spacer>
       <v-row>
-        <v-col cols="12" sm="6">
+        <v-col cols="12" sm="2">
           <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span class="ml-4 green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span  class="ml-4 red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
+        </v-col>
+        <v-col cols="12" sm="2">
           <span  class="ml-4 font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
-        <v-col cols="12" sm="6" align="right">
+        <v-col cols="12" sm="4" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIARechazada">
@@ -59,7 +65,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()" :disabled="deleteEnabledRechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()">
                 <v-icon>mdi-trash-can</v-icon>
               </v-btn>
             </template>
@@ -67,7 +73,19 @@
           </v-tooltip>
         </v-col>
       </v-row>
-      <tabla-imputacion-ias :rows="rowsRechazada" :headers="headers" :periodo="fechasAnterior"></tabla-imputacion-ias>
+      <tabla-imputacion-ias
+          :rows="rowsRechazada"
+          :headers="headers"
+          :periodo="fechasAnterior"
+          @delete-rows="deleteRowsRechazada"
+          :proyecto-original="proyecto0"
+          :user="user"
+          :calendario="calendario"
+          :periodo-inicial="fechasAnterior[0]"
+          :periodo-final="fechasAnterior[6]"
+          :fechas-actual="fechasActual"
+          ref="tablaImputaciones"
+      ></tabla-imputacion-ias>
       <v-row>
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
@@ -168,7 +186,7 @@
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()" :disabled="deleteEnabledRechazada">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -239,7 +257,7 @@ export default {
         { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%' },
         { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%' },
         { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%' },
-        { text: 'Dias de la semana', value: 'dias', sortable: false, width: '50%', align: 'start' },
+        { text: this.$t('lDaysOfWeek'), value: 'dias', sortable: false, width: '50%', align: 'start' },
       ],
       rows: [],
       rowsBeginning: [],
@@ -266,6 +284,7 @@ export default {
       alertSaveIA: false,
       alertHorasSaveIA: false,
       rowsToDelete:[],
+      rowsToDeleteRechazada:[],
       periodoSemanal:[],
       truerow:false,
       proyectoAuxiliar: {},
@@ -300,6 +319,9 @@ export default {
     },
     deleteRows(rowsDelete){
       this.rowsToDelete=rowsDelete
+    },
+    deleteRowsRechazada(rowsDelete){
+      this.rowsToDeleteRechazada=rowsDelete
     },
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
@@ -417,7 +439,7 @@ export default {
           this.$t('bCancel'),this.$t('bSend')).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.imputacionActividad, false).then(result => {
+          imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
           }).catch(error => {
@@ -501,8 +523,8 @@ export default {
           });
     },
     sumaFila(item) {
-      item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
-      item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
+      item.sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
+      item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".",",")
       this.$forceUpdate();
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -591,23 +613,41 @@ export default {
       }
     },
     removeRowRechazada () {
-      if(this.rowsToDelete.length !==0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteImputation'),this.$t('lDeleteImputation'),
-            this.$t('bCancel'),this.$t('bAccept')).then((result) => {
-          for(let i in this.rowsToDelete){
-            if (result.isConfirmed && this.rowsRechazada.length > 2) {
-              gestionarAvisos('success','',this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(this.rowsRechazada.indexOf(i), 1)
-            } else if (result.isConfirmed && this.rowsRechazada.length === 2) {
-              gestionarAvisos('success','',this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(this.rowsRechazada.indexOf(i), 1)
+      if(this.rowsToDeleteRechazada.length !==0) {
+        // TODO
+        // Revisar este barrido (¿?)
+        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
+            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
+          let deletedRows = 0
+          this.rowsToDeleteRechazada.forEach(i =>{
+            if (result.isConfirmed && this.rowsRechazada.length > 1) {
+              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
+            } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
+              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+              deletedRows++
               this.deleteEnabledRechazada = false
+              this.rowsRechazada.push(this.proyecto0)
             } else if (result.isDismissed) {
-              gestionarAvisos('error','',this.$t('lInformCancelDeleteActivity'))
+              gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
             }
-          }
+          })
+          // Empty rowsToDelete
+          this.rowsToDeleteRechazada = []
+          this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
         })
       }
+    },
+    addTextColor(item) {
+      if (item.idEstado === 4) {
+        item.textClass = "inputActivity red--text"
+      }
+      else if (item.idEstado === 3) {
+        item.textClass = "inputActivity green--text"
+      }
+      return item
     },
     sumaColumnaL (items) {
       let suma = 0
@@ -776,13 +816,21 @@ export default {
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
-                                    proyecto.dias.L = ia.horas[6]
-                                    proyecto.dias.M = ia.horas[5]
-                                    proyecto.dias.X = ia.horas[4]
-                                    proyecto.dias.J = ia.horas[3]
-                                    proyecto.dias.V = ia.horas[2]
-                                    proyecto.dias.S = ia.horas[1]
-                                    proyecto.dias.D = ia.horas[0]
+                                    proyecto.dias.L = ia.horas[6].toString().replace(".",",")
+                                    proyecto.dias.M = ia.horas[5].toString().replace(".",",")
+                                    proyecto.dias.X = ia.horas[4].toString().replace(".",",")
+                                    proyecto.dias.J = ia.horas[3].toString().replace(".",",")
+                                    proyecto.dias.V = ia.horas[2].toString().replace(".",",")
+                                    proyecto.dias.S = ia.horas[1].toString().replace(".",",")
+                                    proyecto.dias.D = ia.horas[0].toString().replace(".",",")
+                                    proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
+                                    proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
+                                    proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
+                                    proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
+                                    proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
+                                    proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
+                                    proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
+                                    proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                                     proyecto.dias.sumaFila = this.sumaFila(proyecto);
                                     this.rowsRechazada.push({...proyecto});
                                     this.rowsRechazadaBeginning = this.rowsRechazada

@@ -2,16 +2,16 @@
 <div class="pt-3">
 
     <v-card class="rounded-xl"  color="background3" elevation="0">
-    <v-row v-if="!flagConsultaEmpleado" class="ml-5 px-sm-5 pt-5">
+    <v-row v-if="!flagConsultaEmpleado" class="ml-7 pt-7">
       <div>
         <h3>
-          {{ injectedItems[0].idProyecto }} - {{ injectedItems[0].nombreProyecto }} - Cliente:
-          {{ injectedItems[0].cliente }}
+          {{ infoGeneral.idProyecto }} - {{ infoGeneral.nombreProyecto }} - Cliente:
+          {{ infoGeneral.cliente }}
         </h3>
       </div>
     </v-row>
     <!-- Leyendas de tipos de estado de imputaciones -->
-    <v-row class="mx-5 pt-10 pb-5 justify-start" no-gutters>
+    <v-row class="mx-7 pt-10 pb-5 justify-start" no-gutters>
       <div class="mr-15">
         <span class="Disfrutada rounded pl-5 mr-2"></span>
         {{ $t("lCompletada") }}
@@ -50,7 +50,7 @@
         :headers="headersFinal"
         :disable-sort="true"
         :items="injectedItems"
-        class="fluid-table px-sm-5 pb-5"
+        class="fluid-table px-sm-7 pb-5"
         hide-default-footer
         :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
         :items-per-page="itemsPerPage"
@@ -65,40 +65,43 @@
               :key="header.index"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="px-4">
-              {{ item.empleados.idCiaEmpleado }}
+              {{ item.idCiaEmpleado }}
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
-              {{item.empleados.nombre + " " + item.empleados.primerApellido + " " + item.empleados.segundoApellido}}
+              {{item.empleados}}
             </div>
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
               {{ item.unidadEjecucion }}
             </div>
-            <div v-else-if="header.value === 'actividad'" class="px-4">
-              {{ item.empleados.actividad }}
+            <div v-else-if="header.value === 'actividad' && item.actividad !== $t('lTotalHoursCalculated')" class="px-4">
+              {{ item.actividad }}
+            </div>
+            <div v-else-if="header.value === 'actividad' && item.actividad === $t('lTotalHoursCalculated')" class="px-4" style="font-weight: bold">
+              {{ item.actividad }}
             </div>
             <div v-else-if="header.value === 'total'" class="text-center px-4">
-              {{ item.empleados.horasTotales }}
+              {{ item.total }}
             </div>
-            <div style="text-align: center" v-else-if="item.empleados.fechaImputacion.includes(header.value)"
-                 :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]"
+            <div v-else style="text-align: center"
+                 :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
             >
-              {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key}}
+              {{item[header.value] ? item[header.value].horas : ''}}
             </div>
-            <div style="text-align: center" v-else>
-              0
-            </div>
+<!--            <div style="text-align: center" v-else>-->
+<!--              0-->
+<!--            </div>-->
           </td>
         </tr>
-        <tr class=" header totalcol">
-          <td colspan="4" class="text-center">
-            <b class="px-4">{{ $t("lTotalHoursCalculated") }}</b>
-          </td>
-          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="pt-3 pb-3 text-center">
-            <div v-if="header.value === 'total'" class="px-4 pt-3 pb-3">
-              {{ total.total }}
-            </div>
-          </td>
-        </tr>
+<!--        <tr class=" header totalcol">-->
+<!--          <td colspan="4" class="text-center">-->
+<!--            <b class="px-4">{{ $t("lTotalHoursCalculated") }}</b>-->
+<!--          </td>-->
+<!--          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="pt-3 pb-3 text-center">-->
+<!--            <div v-if="header.value === 'total'" class="px-4 pt-3 pb-3">-->
+<!--              {{ total.total }}-->
+<!--            </div>-->
+<!--          </td>-->
+<!--        </tr>-->
       </template>
 
       <template v-else-if="flagConsultaEmpleado" v-slot:body="{ items }">
@@ -181,6 +184,7 @@ export default {
     flagConsultaEmpleado:{type: Boolean, default: false},
     totalImputadoEmpleado:{type: Object},
     horasJornada:{type: Object},
+    infoGeneral:{Type: Object},
   },
   data(){
     return{

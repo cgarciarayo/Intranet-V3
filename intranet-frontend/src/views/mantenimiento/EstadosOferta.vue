@@ -35,7 +35,7 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-row class="mr-2 mb-3 justify-end">
+            <v-row class="mr-2 mb-3 justify-start">
               <v-col cols="auto">
                 <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>

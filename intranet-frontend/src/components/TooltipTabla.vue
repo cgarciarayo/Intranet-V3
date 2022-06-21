@@ -4,17 +4,17 @@
         open-delay="200"
         close-dealy="200"
         content-class="custom-tooltip"
-        :disabled="tooltipText && tooltipText.length < +textMaxLength"
+        :disabled="tooltipText && tooltipText.length < textMaxLength"
     >
         <template v-slot:activator="{ on, attr }">
             <span
                 v-bind="attr"
                 v-on="on"
             >
-                <span>{{ tooltipText }}</span>
+                <span class="truncate " style="max-width: 230px;">{{ tooltipText }}</span>
             </span>
         </template>  
-        <span>{{ conditionalText ? conditionalText : tooltipText }}</span>
+        <span  >{{ conditionalText ? conditionalText : tooltipText }}</span>
     </v-tooltip>    
 </template>
 
@@ -35,5 +35,13 @@ export default {
     }
 }
 </script>
+<style>
+    .truncate {
+     display: inline-block !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
 
 
