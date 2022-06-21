@@ -26,10 +26,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
-
 
 @Controller
 @RequestMapping("/api")
@@ -749,5 +747,12 @@ public class ProyectosController {
     @ResponseBody
     public List<PrProyectos> getBySpecification(@RequestBody List<String> params){
         return gestionProyectosPorEspecificacionService.getBySpec(params);
+    }
+
+
+    @GetMapping("proyectos/getbyspecs")
+    @ResponseBody
+    public List<PrProyectos> getBySpecs(@RequestParam(value = "search") String search){
+        return gestionProyectosPorEspecificacionService.getBySpecs(search);
     }
 }

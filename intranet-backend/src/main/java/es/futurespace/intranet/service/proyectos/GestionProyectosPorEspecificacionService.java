@@ -8,4 +8,6 @@ public interface GestionProyectosPorEspecificacionService {
 
 
     List<PrProyectos> getBySpec(List<String> params);
+
+    List<PrProyectos> getBySpecs(String search);
 }

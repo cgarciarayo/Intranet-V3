@@ -1,6 +1,17 @@
 package es.futurespace.intranet.specification;
 
+
+
 public class SearchCriteria {
+
+    private String key;
+    private String operation;
+    private Object value;
+
+
+
+    private boolean orPredicate;
+
     public SearchCriteria() {
     }
 
@@ -34,7 +45,8 @@ public class SearchCriteria {
         this.value = value;
     }
 
-    private String key;
-    private String operation;
-    private Object value;
+
+    public boolean isOrPredicate() {return orPredicate;}
+
+    public void setOrPredicate(boolean orPredicate) {this.orPredicate = orPredicate;}
 }
