@@ -654,5 +654,15 @@ export default {
 </script>
 
 <style>
-
+.v-text-field.v-input--dense:not(.v-text-field--outlined) input {
+  padding: 0px 0 2px;
+}
+.v-text-field input {
+  flex: 1 1 auto;
+  line-height: 20px;
+  padding-top: 15px;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
 </style>
