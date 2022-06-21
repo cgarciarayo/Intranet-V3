@@ -78,6 +78,30 @@ public class RolesServiceImpl implements RolesService{
     }
 
     /**
+     * Metodo para recoger todos los empleados que tengan un determinado rol
+     * @param idRol id del rol para el que se desean buscar los usuarios
+     * @param userLoggedIn usuario logueado
+     * @return ArrayList de empleados que poseen el rol pasado por parametro
+     * @throws IntranetException excepcion por validacion del campo idRol
+     */
+    @Override
+    public List<EmpleadosDTO> getAllEmpleadosWithIdRol(Integer idRol, String userLoggedIn) throws IntranetException{
+        try{
+            log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
+
+            validateIdRol(idRol, userLoggedIn);
+            List<EmEmpleados> emList = empleadosRepository.findEmpleadosWithIdRol(idRol);
+
+            return emList.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Metodo que añade el rol deseado a los empleados cuyo id cia se pasa por parametro
      * @param idRol rol a añadir a los empleados
      * @param idCiasEmpleado listado de id Cias de los empleados a los que se desea añadir el rol

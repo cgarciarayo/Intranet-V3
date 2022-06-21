@@ -14,6 +14,8 @@ public interface RolesService {
 
     List<EmpleadosDTO> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) throws IntranetException;
 
+    List<EmpleadosDTO> getAllEmpleadosWithIdRol(Integer idRol, String userLoggedIn) throws IntranetException;
+
     List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException;
 
     List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
