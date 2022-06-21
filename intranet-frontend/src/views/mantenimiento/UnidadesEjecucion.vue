@@ -13,17 +13,15 @@
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                <h3>{{ itemDialogTitle }}</h3>
+              </v-card-title>
               <v-card-text>
                 <v-container>
                 <v-row justify="space-between">
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
+                    <v-col cols="12" md="12">
                       <v-text-field
-                          outlined
-                          class="text-field-class"
+                        outlined
+                        class="text-field-class"
                         v-model.trim="editedItem.nombre"
                         :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                         :placeholder="$t('lRequiredPlaceholder')"
@@ -72,8 +70,8 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-row class="d-flex flex-row justify-end mr-6 mb-3">
-                  <v-btn color="primary" @click="close" class="mr-3">{{ $t('bCancel') }}</v-btn>
+                <v-row class="d-flex flex-row justify-start ml-5 mb-3" no-gutters>
+                  <v-btn color="primary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                 </v-row>
               </v-card-actions>

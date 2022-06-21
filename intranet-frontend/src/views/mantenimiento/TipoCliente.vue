@@ -17,22 +17,24 @@
          <v-card-text>
            <v-container>
              <v-row justify="space-between">
-               <v-text-field
-                   outlined
-                   class="text-field-class mr-6"
-                   v-model.trim="editedItem.nombre"
-                   :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
-                   :placeholder="$t('lRequiredPlaceholder')"
-                   :label="$t('lName')"
-               ></v-text-field>
+               <v-col cols="12" md="12">
+                 <v-text-field
+                     outlined
+                     class="text-field-class"
+                     v-model.trim="editedItem.nombre"
+                     :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
+                     :placeholder="$t('lRequiredPlaceholder')"
+                     :label="$t('lName')"
+                 ></v-text-field>
+               </v-col>
              </v-row>
            </v-container>
          </v-card-text>
 
-         <v-card-actions>
-           <v-row class="mr-2 mb-3 justify-end">
+         <v-card-actions class="pb-5 px-7">
+           <v-row class="justify-start" no-gutters>
              <v-col cols="auto">
-               <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
+               <v-btn color="primary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
              </v-col>
              <v-col cols="auto">
                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>

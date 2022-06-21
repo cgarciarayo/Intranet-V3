@@ -15,8 +15,8 @@
         <v-card tile>
           <v-card-title>
             <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
-            <v-container>
+          <v-card-text class="pa-4">
+            <v-container class="pa-0">
               <v-row justify="space-between">
                 <v-col cols="12" md="12">
                   <v-text-field  outlined
@@ -31,8 +31,8 @@
             </v-container>
           </v-card-text>
 
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-start">
+          <v-card-actions class="px-4">
+            <v-row class="mb-3 justify-start">
               <v-col cols="auto">
                 <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
