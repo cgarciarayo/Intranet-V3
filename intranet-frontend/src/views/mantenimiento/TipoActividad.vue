@@ -17,14 +17,16 @@
           <v-card-text>
             <v-container>
               <v-row justify="space-between">
-                <v-text-field
+                <v-col cols="12" md="12">
+                  <v-text-field
                     outlined
                     class="text-field-class"
                     v-model.trim="editedItem.nombre"
                     :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthName]"
                     :placeholder="$t('lRequiredPlaceholder')"
                     :label="$t('lActivity')"
-                ></v-text-field>
+                  ></v-text-field>
+                </v-col>
               </v-row>
             </v-container>
           </v-card-text>

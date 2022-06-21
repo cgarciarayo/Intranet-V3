@@ -15,7 +15,12 @@
                               :search-function="searchHorasTotales"
                               />
 
-        <v-card elevation="0" color="background3" class="rounded-xl card-consultas mt-5">
+        <componente-tabla v-if="employeesSelected"
+                          :elements="listaFinal" 
+                          :headers="headersFinal"
+                          />
+
+        <v-card elevation="0" color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3">
           <v-card-text v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
             <v-tabs v-model="tab">
@@ -39,17 +44,21 @@
                   <v-row  class="pa-5">
                     <h3>Horas trabajadas por mes:</h3>
                   </v-row>
-                  <componente-tabla :elements="listaFinal" :headers="headersFinal"/>
+                  
                   <!-- data table con meses de cada empleado-->
                   <!-- data table con dias de cada empleado-->
                   <v-card elevation="0" v-if = showDes>
                     <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
+
                     <v-data-table :headers="headers" 
                                   :items="items.tiempoDia" 
                                   :loading="items.length === 0"
                                   :loading-text="$t('lLoading')" 
                                   sort-by="fechaJornada" 
-                                  :footer-props="footerProps">
+                                  :page.sync="page"
+                                  hide-default-footer   
+                                  @page-count="pageCount = $event" 
+                                  :items-per-page="itemsPerPage">
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
                       <template v-slot:[`item.key.fechaJornada`]="{item}">
                         {{ new Date(Date.parse(item.key.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
@@ -78,6 +87,25 @@
                       </template>
                     </v-data-table>
                   </v-card>
+                <v-card color="background1" elevation="0" class="px-5">
+                  <v-row class="mt-3">
+                    <v-col cols="12" md="3" >
+                      <v-row>
+                        <p class="mb-0 mt-3 pr-0">{{ $t('lRowsPerPage')}}</p>
+                        <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+                      </v-row>
+                    </v-col>
+                    <v-col cols="12" md="6" class="custom-pagination" >
+                      <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+                    </v-col>
+                    <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+                      <v-row justify="end">
+                        <p class="mb-0 mt-3 pr-0">{{ $t('lGoToPage')}}</p>
+                        <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+                      </v-row>
+                    </v-col>
+                  </v-row>
+                </v-card>
                 </v-card>
                 </v-tab-item>
               </v-tabs-items>
@@ -120,6 +148,10 @@ export default {
   },
   data() {
     return {
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
+      itemsPerPageList:[5,10,15,20],
       //Load Spinner
       dialogLoadSpinner: false,
       message: '',
@@ -173,6 +205,16 @@ export default {
     }
   },
   methods: {
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+      return true
+    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */

@@ -21,12 +21,18 @@
 
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
-                      solo flat background-color="transparent" value="0" readonly
-                      class="text-field-class inputCode" append-icon="mdi-pencil" @click:append="openProyectoSelector(item)">
+                      solo flat background-color="transparent" value="0"
+                      class="text-field-class inputCode" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
+                      @blur="setProjectTextField(item)">
+          <template v-slot:append-outer>
+            <v-icon color="primary" @click="openProyectoSelector(item)">
+              mdi-pencil
+            </v-icon>
+          </template>
         </v-text-field>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
-        <p class="inputActivity">{{item.nombre}}</p>
+        <p :class="item.textClass">{{item.nombre}}</p>
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
         <v-select
@@ -198,32 +204,9 @@
         max-height="50%"
         @click:outside="infoHelp = false"
     >
-      <!-- TODO: Componentizar este v-dialog -->
-      <v-card class="py-6">
-        <h2 class="ml-10 mt-1 mb-6">Descripción de las actividades</h2>
-        <hr>
-        <v-spacer />
-        <h3 class="ml-10 mt-6">{{ $t('lProject0') }}</h3>
-        <v-data-table
-            class="mx-10 mt-5 mb-10"
-            :headers="headersProyecto0"
-            :items="itemsProyecto0"
-            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-            disable-pagination
-            hide-default-footer>
-        </v-data-table>
-        <v-spacer></v-spacer>
-        <h3 class="ml-10 mt-3">{{ $t('lOtherProjects') }}</h3>
-        <v-data-table
-            class="mx-10 mt-5 mb-10"
-            :headers="headersProyecto0"
-            :items="itemsOtrosProyectos"
-            :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-            disable-pagination
-            hide-default-footer>
-        </v-data-table>
-      </v-card>
+      <info-proyectos-imputacion-actividad></info-proyectos-imputacion-actividad>
     </v-dialog>
+
 
     <proyecto-selector
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
@@ -241,11 +224,13 @@
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
+import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 
 
 export default {
   name: "TablaImputacionIas",
-  components:{proyectoSelector},
+  components:{proyectoSelector,
+  infoProyectosImputacionActividad},
   props:{
     headers:{type:Array,required:true},
     rows:{type:Array,required:true},
@@ -345,10 +330,47 @@ export default {
     setIdProyectoInput(id) {
       this.idProyectoInput = id
     },
+    setProjectTextField(item) {
+      if (item.idProyecto.toString() === "0") {
+        this.rows.splice(
+            this.rows.indexOf(item),
+            1,
+            this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
+        );
+        return
+      }
+      proyectoService.retrieveProjectInfo(item.idProyecto).then(
+          (result) => {
+            if (result.data) {
+              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+              result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
+              result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
+              if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                result.data.proyecto.idEstado = 3;
+              } else {
+                result.data.proyecto.idEstado = 2;
+              }
+              this.rows.splice(
+                  this.rows.indexOf(item),
+                  1,
+                  this.addDefaultDayTime(result.data.proyecto, true, true)
+              );
+              this.dialogProyectoSelector = false;
+            } else {
+              result.data.proyecto.idEstado = 2
+              item.idProyecto = this.idProyectoInput
+            }
+            this.dialogProyectoSelector = false
+          }, (reason) => {
+            console.log(reason)
+            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
+            item.idProyecto = this.idProyectoInput
+          })
+    },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
       let proyecto = {}
-      proyectoService.retrieveProjectInfoIA(item.idProyecto).then((result) => {
+      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
           proyecto.activities = this.proyectoOriginal.activities
@@ -404,6 +426,9 @@ export default {
     sumaColumnaL (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].L === null) {
+          item.dias[0].L = 0
+        }
         suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -411,6 +436,9 @@ export default {
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].M === null) {
+          item.dias[0].M = 0
+        }
         suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -418,6 +446,9 @@ export default {
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].X === null) {
+          item.dias[0].X = 0
+        }
         suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -425,6 +456,9 @@ export default {
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].J === null) {
+          item.dias[0].J = 0
+        }
         suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -432,6 +466,9 @@ export default {
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].V === null) {
+          item.dias[0].V = 0
+        }
         suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -439,6 +476,9 @@ export default {
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].S === null) {
+          item.dias[0].S = 0
+        }
         suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -446,6 +486,9 @@ export default {
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].D === null) {
+          item.dias[0].D = 0
+        }
         suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -453,6 +496,9 @@ export default {
     sumaColumnaT (items) {
       let suma = 0
       items.forEach(item => {
+        if (item.dias[0].sumaFila === null) {
+          item.dias[0].sumaFila = 0
+        }
         suma += parseFloat(item.dias[0].sumaFila.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
@@ -608,5 +654,15 @@ export default {
 </script>
 
 <style>
-
+.v-text-field.v-input--dense:not(.v-text-field--outlined) input {
+  padding: 0px 0 2px;
+}
+.v-text-field input {
+  flex: 1 1 auto;
+  line-height: 20px;
+  padding-top: 15px;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
 </style>
