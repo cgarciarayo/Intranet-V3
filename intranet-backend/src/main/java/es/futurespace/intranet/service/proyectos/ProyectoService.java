@@ -22,6 +22,7 @@ public interface ProyectoService {
     ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
@@ -48,6 +49,8 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
+
+
 
 //
 //    /**

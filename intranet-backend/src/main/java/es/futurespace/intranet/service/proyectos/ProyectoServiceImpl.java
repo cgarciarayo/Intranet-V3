@@ -33,13 +33,15 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityTransaction;
+import javax.persistence.criteria.*;
 import javax.validation.constraints.NotNull;
+import java.lang.reflect.Field;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -61,6 +63,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Integer CIERRE=7;
     private static final Integer FINALIZADA=351;
 
+    private final EntityManager entityManager;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -85,13 +88,14 @@ public class ProyectoServiceImpl implements ProyectoService {
     private final RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
     @Autowired
-    public ProyectoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
+    public ProyectoServiceImpl(EntityManager entityManager, EquiposTrabajoRepository equiposTrabajoRepository,
                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                EquiposTrabajoService equiposTrabajoService,
                                OfertasRepository ofertasRepository,
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository){
+        this.entityManager = entityManager;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.empleadosRepository = empleadosRepository;
@@ -348,7 +352,133 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
 
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
+    @Override
+    public List<ProyectosDTO> updateProyectosDTO (List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] updateProyectos", userLoggedIn);
+        for(ProyectosDTO proyectosDTO : proyectosDTOList){
+            try {
+                    Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
+                    validateProject(proyectosDTO);
+
+
+                    if (idProyecto == null) {
+                        throw new IntranetException(PROJECT_ID_IS_NULL);
+                    }
+
+                    FichaProyectoDTO fpro = proyectosDTO.getProyecto();
+                    PrProyectos proyecto = new PrProyectos(idProyecto, fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
+                    proyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                    //Validar responsables y validadores
+
+                    Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
+                    Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
+
+                    this.validateResponsableComercial(proyecto);
+                    if (proyectosDTO.getValidadores() != null) {
+                        this.validateResponsableTecnico(proyecto);
+                        validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
+                        equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
+                    } else {
+                        log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                        throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
+                    }
+
+                    RtEstadosRentabilidad estadoRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyectosDTO.getProyecto().getIdProyecto());
+
+                    // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
+                    if (estadoRentabilidad == null) {
+                        if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
+                            log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                            throw new IntranetException(OFFER_VALUE_IS_NULL);
+                        }
+                    } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
+                        log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                        throw new IntranetException(OFFER_VALUE_IS_NULL);
+                    }
+
+                    //Guardar Proyecto
+                    saveUpdatedProject(proyecto);
+
+                    //Guardar Responsables y validadores
+                    validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
+
+                    //Equipos de trabajo
+                    //equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
+
+                    //Empleados equipo de trabajo
+                    equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
+
+                    //Gestionar Documentación
+
+
+                    //Enviar correos a los responsables si corresponde
+                    if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
+                        EmEmpleados rt = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                        emailService.avisoRT(userLoggedIn, rt, proyecto);
+                    }
+                    if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
+                        EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+                        emailService.avisoRC(userLoggedIn, rc, proyecto);
+                    }
+                } catch (Exception e) {
+                    log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                    errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    throw e;
+                }
+        }
+        return proyectosDTOList;
+    }
+
     /**
+     * Método que actualiza las variables modificadas del proyecto existente en el repositorio
+     * @param proyectosDTO Objeto ProyectosDTO
+     * @return
+     */
+    private void saveUpdatedProject(PrProyectos newProyecto){
+        Optional<PrProyectos> proyectoSave = proyectoRepository.findById(newProyecto.getIdProyecto());
+        if(proyectoSave.isPresent()){
+            PrProyectos OldProyecto = proyectoSave.get();
+            /* Simple Update */
+            /*// UPDATE PrProyectos p SET p.nombre = proyectosDTO.getNombre() WHERE p.idProyecto = proyectosDTO.getIdProyecto()
+            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+            //  Create update
+            CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
+            //  Set the root class
+            Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
+            updateProyectos.set(root.get("nombre"), newProyecto.getNombre());
+            updateProyectos.where(cb.equal(root.get("idProyecto"), newProyecto.getIdProyecto()));
+            int affectedRows = entityManager.createQuery(updateProyectos).executeUpdate();
+            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + newProyecto.getIdProyecto());*/
+
+            /* Simple Update with parameters */
+            // UPDATE PrProyectos p SET p.nombre = :newProyecto.getNombre() WHERE p.idProyecto = :newProyecto.getIdProyecto()
+            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+            //  Create update
+            CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
+            //  Set the root class
+            Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
+
+            ParameterExpression<String> nombres = cb.parameter(String.class, "aaa");
+            ParameterExpression<Integer> idsProyectos = cb.parameter(Integer.class, "bbb");
+
+            Path<String> nombresP = root.get("nombre");
+
+            updateProyectos.set(nombresP, nombres);
+            updateProyectos.where(cb.equal(root.get("idProyecto"), idsProyectos));
+
+            int affectedRows = entityManager.createQuery(updateProyectos)
+                              .setParameter(nombres, newProyecto.getNombre())
+                              .setParameter(idsProyectos, newProyecto.getIdProyecto())
+                              .executeUpdate();
+            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + newProyecto.getIdProyecto());
+        }
+    }
+
+     /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
      *
      * @return lista con los empleados
@@ -532,6 +662,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
     }
+
 
 
     /**

@@ -162,6 +162,46 @@ public class ProyectosController {
         }
 
     }
+
+    /**
+     * PUT /proyecto/updateProyectos
+     * Método que se utiliza para guardar la información de múltiples proyectos actualizados del panel de edición de la intranet
+     * @param proyectosDTOList contiene la información de los proyectos modificados en el formulario
+     * @return responseEntity
+     * @throws IntranetException
+     */
+    @PutMapping(value = "/proyecto/updateprojects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - update Projects - {} ", proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
+
+        try{
+            return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
     /**
      * POST /proyecto :
      * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
