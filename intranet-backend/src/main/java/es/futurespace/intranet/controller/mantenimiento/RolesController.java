@@ -46,7 +46,8 @@ public class RolesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
+//            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
+            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithIdRol(idRol, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);

@@ -131,7 +131,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
 
-        if(rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol())
+        if(rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
             || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRT()) || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRC()) ||
                 empleadoLogged.getIdCiaEmpleado().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
 
