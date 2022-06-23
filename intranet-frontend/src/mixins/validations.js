@@ -9,6 +9,11 @@ import { i18n } from '@/plugins/i18n'
 // eslint-disable-next-line
 const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
 /**
+ * Alphabetic regex
+ * @type {RegExp}
+ */
+const alphabeticRegex = /^[a-zA-Z ]*$/
+/**
  * Alphanumeric regex
  * @type {RegExp}
  */
@@ -128,8 +133,9 @@ const validations = {
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),
     numeric: value => numericRegex.test(value) || i18n.t('lNumeric'),
+    alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
-    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('validations.alphanumericPlus'),
+    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
