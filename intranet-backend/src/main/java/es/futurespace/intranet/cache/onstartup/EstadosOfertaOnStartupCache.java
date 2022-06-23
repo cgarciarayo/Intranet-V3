@@ -80,7 +80,7 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
     }
 
     private List<CtEstadosOferta> getEstadosOfertaList(){
-        List<CtEstadosOferta> list = estadoOfertaRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
+        List<CtEstadosOferta> list = estadoOfertaRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("EstadoOfertaList size = {}", list.size());
         return list;
     }
