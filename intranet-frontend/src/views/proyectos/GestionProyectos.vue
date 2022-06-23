@@ -76,7 +76,7 @@ export default {
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
