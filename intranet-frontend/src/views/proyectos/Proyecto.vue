@@ -250,9 +250,7 @@
                           v-model="fechaInicioDialog"
                           :close-on-content-click="false"
                           transition="scale-transition"
-                          :nude-right="40"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -270,17 +268,14 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
-                              class="mt-4"
                               :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES"
                               @input="fechaInicioDialog = false"
-                              width="350"
+                              width="300"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
@@ -290,11 +285,9 @@
                           ref="fechaFin"
                           v-model="fechaFinDialog"
                           :close-on-content-click="false"
-                          :nude-right="40"
                           transition="scale-transition"
-                          offset-y
-                          max-width="290px"
                           min-width="auto"
+                          offset-y
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
@@ -311,16 +304,15 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaFin"
-                              class="mt-4"
                               locale="es-ES"
                               :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
                               @input="fechaFinDialog = false"
-                              width="350"
+                              width="300"
+                              first-day-of-week="1"
                           ></v-date-picker>
-                        </v-row>
+
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
