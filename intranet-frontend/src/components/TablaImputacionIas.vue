@@ -53,14 +53,14 @@
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
               <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
-                             @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L === 0 ? item.L = null : item.L">
+                             @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
               <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
                             v-model="item.M" suffix="h" :class="item.mClass" min="0"
-                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M === 0 ? item.M = null : item.M">
+                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
               </v-text-field>
             </template>
             <template v-slot:[`item.X`]="{ item }">
@@ -68,7 +68,7 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
-                  @focus="item.X === 0 ? item.X = null : item.X"
+                  @focus="item.X = ''"
                   @keypress="onlyForCurrency($event, item.X)"
                   @blur="valueOr0(item)"
                   v-model="item.X" suffix="h"
@@ -84,7 +84,7 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
-                  @focus="item.J === 0 ? item.J = null : item.J"
+                  @focus="item.J = ''"
                   @keypress="onlyForCurrency($event, item.J)"
                   @blur="valueOr0(item)"
                   v-model="item.J" suffix="h"
@@ -101,7 +101,7 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item)"
-                  @focus="item.V === 0 ? item.V = null : item.V"
+                  @focus="item.V = ''"
                   @keypress="onlyForCurrency($event, item.V)"
                   @blur="valueOr0(item)"
                   v-model="item.V" suffix="h"
@@ -119,7 +119,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
-                    @focus="item.S === 0 ? item.S = null : item.S"
+                    @focus="item.S = ''"
                     @keypress="onlyForCurrency($event, item.S)"
                     @blur="valueOr0(item)"
                     v-model="item.S" suffix="h"
@@ -139,7 +139,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item)"
-                    @focus="item.D === 0 ? item.D = null : item.D"
+                    @focus="item.D = ''"
                     @keypress="onlyForCurrency($event, item.D)"
                     @blur="valueOr0(item)"
                     v-model="item.D" suffix="h"
@@ -520,16 +520,16 @@ export default {
         $event.preventDefault();
       }
 
-      if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+      else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
           ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
         $event.preventDefault();
       }
 
-      if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+      else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
         $event.preventDefault();
       }
 
-      if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
+      else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
         $event.preventDefault();
       }
     },
@@ -538,18 +538,32 @@ export default {
     valueOr0(item) {
       item.L = item.L || 0
       if (parseFloat(item.L) > 24) item.L = 24
+      else if (item.L === "." || item.L === ",") item.L = 0
+      else item.L = Number(item.L)
       item.M = item.M || 0
       if (parseFloat(item.M) > 24) item.M = 24
+      else if (item.M === "." || item.M === ",") item.M = 0
+      else item.M = Number(item.M)
       item.X = item.X || 0
       if (parseFloat(item.X) > 24) item.X = 24
+      else if (item.X === "." || item.X === ",") item.X = 0
+      else item.X = Number(item.X)
       item.J = item.J || 0
       if (parseFloat(item.J) > 24) item.J = 24
+      else if (item.J === "." || item.J === ",") item.J = 0
+      else item.J = Number(item.J)
       item.V = item.V || 0
       if (parseFloat(item.V) > 24) item.V = 24
+      else if (item.V === "." || item.V === ",") item.V = 0
+      else item.V = Number(item.V)
       item.S = item.S || 0
       if (parseFloat(item.S) > 24) item.S = 24
+      else if (item.S === "." || item.S === ",") item.S = 0
+      else item.S = Number(item.S)
       item.D = item.D || 0
       if (parseFloat(item.D) > 24) item.D = 24
+      else if (item.D === "." || item.D === ",") item.D = 0
+      else item.D = Number(item.D)
       this.sumaFila(item)
       this.$forceUpdate()
     },
