@@ -8,22 +8,21 @@
         <v-card-subtitle class="pa-0 ma-0">
           <v-row>
             <v-col cols="auto">
-              <span style="background-color:cornflowerblue; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#026FC1; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lDayFuture')}}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
-              <span style="background-color:yellowgreen; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#F5207C; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lDayFestive')}}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
-              <span style="background-color:lightpink; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#F3F7FB; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lWorkingScheduleReduced')}}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
-              <span style="background-color:darkblue; padding-right:19px; margin-right:5px"></span>
+              <span style="background-color:#132737; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lWorkingScheduleIntensive')}}</label>
             </v-col>
-
           </v-row>
         </v-card-subtitle>
       </v-card-subtitle>
@@ -94,18 +93,15 @@
       <v-card-title>
         <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
       </v-card-title>
-      <!--<v-card-subtitle>
-        departamento
-      </v-card-subtitle> -->
       <v-card-text>
         <v-row class="pa-2 mt-1">
-          <v-icon color="primary">mdi-wifi-alert</v-icon>
+          <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 text-red" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 text-green" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
-          <v-icon color="primary">mdi-calendar-multiselect</v-icon>
+          <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
           <p class="ml-5 mb-0">{{ $t('lPeriod') }}: </p>
           <p class="ml-5 mb-0">{{getPeriodo()}}
           </p>
@@ -195,19 +191,19 @@
           </v-col>
         </v-row>
       </v-card-text>
-      <tabla-imputacion-ias 
-        :rows="rows" 
-        :headers="headers" 
-        :periodo-inicial="fechasActual[0]" 
-        :periodo-final="fechasActual[6]" 
-        @delete-rows="deleteRows"
-        :proyecto-original="proyecto0" 
-        :user="user" 
-        :calendario="calendario" 
-        :fechas-actual="fechasActual" 
-        :fechas-anterior="fechasAnterior"
-        ref="tablaImputaciones"
-        @save-button="(disabled) => this.saveButton = disabled"
+      <tabla-imputacion-ias
+          :rows="rows"
+          :headers="headers"
+          :periodo-inicial="fechasActual[0]"
+          :periodo-final="fechasActual[6]"
+          @delete-rows="deleteRows"
+          :proyecto-original="proyecto0"
+          :user="user"
+          :calendario="calendario"
+          :fechas-actual="fechasActual"
+          :fechas-anterior="fechasAnterior"
+          ref="tablaImputaciones"
+          @save-button="(disabled) => this.saveButton = disabled"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -586,7 +582,7 @@ export default {
     },
     removeRow () {
       if(this.rowsToDelete.length !==0) {
-        // TODO 
+        // TODO
         // Revisar este barrido (¿?)
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
@@ -607,9 +603,9 @@ export default {
             }
           })
           // Empty rowsToDelete
-          this.rowsToDelete = [] 
+          this.rowsToDelete = []
           this.$refs.tablaImputaciones.rowsToDelete = []
-        })        
+        })
       }
     },
     removeRowRechazada () {
@@ -864,5 +860,4 @@ export default {
   color: green !important;
   font-weight: bold;
 }
-
 </style>

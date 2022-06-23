@@ -1,16 +1,9 @@
 <template>
   <div>
-        <componente-cabecera
-                  ref="componenteCabecera"
-                  :pageTitle="this.pageTitle"
-                  :flagInitialDate="true"
-                  :searchFunction="getIAs"
-                  />
-      
+        <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>
       <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
         <v-row>
           <v-col cols="6" md="6">
-
               <span>{{ $t('lPeriodAllocationIs') }}: </span>
               <label>
                 {{ (this.fechas[0]).split('-')[2] + " " +
@@ -26,11 +19,10 @@
                >
           <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
-        <v-card
+        <v-card  elevation="0" color="background3"
             v-show="mostrarIAsRechazadas"
-            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile elevation="4"
-            v-for="(item,i) in iasRechazadasItems" :key="i"
-        >
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile
+            v-for="(item,i) in iasRechazadasItems" :key="i">
           <v-row class="d-flex flex-row justify-space-between">
 
           <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
@@ -101,16 +93,13 @@
           </v-card>
         </v-card>
 
-        <v-row class="ma-5 pb-2"
-               v-if="mostrarIAs"
-                >
+        <v-row class="ma-5 pb-2" v-if="mostrarIAs">
           <div><h2>{{ $t('lValidatorProject') }}</h2></div>
         </v-row>
-
-        <v-card
+        <v-card elevation="0" color="background3"
             v-show="mostrarIAs"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile elevation="4"
+            tile
             v-for="(item,i) in iasItems" :key="i">
 
           <v-row class="d-flex flex-row justify-space-between">
