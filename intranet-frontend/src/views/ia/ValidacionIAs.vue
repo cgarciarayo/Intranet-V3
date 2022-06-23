@@ -45,7 +45,7 @@
                 :headers="imputacionHeaders" :items="loadData(obj)" hide-default-footer :loading-text="$t('lLoading')"
                 :no-data-text="$t('tNoDataFound')" :loading="showLoading">
               <!-- acciones de menu -->
-              <template v-slot:[`item.actions`]="{item}">
+              <template v-slot:[`item.actions`]>
                 <v-menu offset-y transition="slide-y-transition">
                   <template v-slot:activator="{ on }">
                     <v-btn icon v-on="on">
@@ -53,12 +53,12 @@
                     </v-btn>
                   </template>
                   <v-list>
-                    <v-list-item  @click="rejectIA(item, false, fechas[0], fechas[6])">
+                    <v-list-item  @click="rejectIA(obj, false, fechas[0], fechas[6])">
                       <v-list-item-content>
                         <v-list-item-title>{{ $t('bReject') }}</v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                    <v-list-item @click="validateIA(item, true, '')">
+                    <v-list-item @click="validateIA(obj, true, '')">
                       <v-list-item-content>
                         <v-list-item-title>{{ $t('bValidate') }}</v-list-item-title>
                       </v-list-item-content>
@@ -69,23 +69,17 @@
             </v-data-table>
           </v-card>
           <v-card-actions v-if="isOpen">
-            <v-btn color="primary" @click="validateAllRejected">Validar todas</v-btn>
+            <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
 
         <v-row class="ma-5 pb-2" v-if="mostrarIAs">
           <div><h2>{{ $t('lValidatorProject') }}</h2></div>
         </v-row>
-        <v-card elevation="0" color="background3"
-            v-show="mostrarIAs"
-            class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile
-            v-for="(item,i) in iasItems" :key="i">
-
+        <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile v-for="(item,i) in iasItems" :key="i">
           <v-row class="d-flex flex-row justify-space-between">
-
             <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
-
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
@@ -100,8 +94,6 @@
                 </template>
                 <span>{{ $t('tEmployeesWithoutIA') }}</span>
               </v-tooltip>
-
-
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
@@ -117,7 +109,6 @@
               </v-tooltip>
             </div>
           </v-row>
-
           <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
             <v-data-table
@@ -130,7 +121,7 @@
                 :no-data-text="$t('tNoDataFound')"
                 :loading="showLoading">
               <!-- acciones de menu -->
-              <template v-slot:[`item.actions`]="{item}">
+              <template v-slot:[`item.actions`]>
                 <v-menu offset-y transition="slide-y-transition">
                   <template v-slot:activator="{ on }">
                     <v-btn icon v-on="on">
@@ -138,12 +129,12 @@
                     </v-btn>
                   </template>
                   <v-list>
-                    <v-list-item  @click="rejectIA(item, false, fechas[0], fechas[6])">
+                    <v-list-item  @click="rejectIA(obj, false, fechas[0], fechas[6])">
                       <v-list-item-content>
                         <v-list-item-title>{{ $t('bReject') }}</v-list-item-title>
                       </v-list-item-content>
                     </v-list-item>
-                    <v-list-item @click="validateIA(item, true, '')">
+                    <v-list-item @click="validateIA(obj, true, '')">
                       <v-list-item-content>
                         <v-list-item-title>{{ $t('bValidate') }}</v-list-item-title>
                       </v-list-item-content>
@@ -154,7 +145,7 @@
             </v-data-table>
           </v-card>
           <v-card-actions v-if="isOpen">
-            <v-btn color="primary" @click="validateAll">Validar todas</v-btn>
+            <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
 
@@ -397,13 +388,10 @@ export default{
       data = this.loadIAs(myData, idList)
       return data
     },
-    validateAllRejected(){
-      this.iasRechazadasItems.forEach(rechazada =>
-      this.validateIA(rechazada, true, ''))
-    },
-    validateAll(){
-      this.iasItems.forEach(rechazada =>
-          this.validateIA(rechazada, true, ''))
+    validateAll(item){
+      for(let i in item){
+        this.validateIA(item[i], true, '')
+      }
     },
     loadIAs(data, list){
 
@@ -489,8 +477,8 @@ export default{
 
     },
     validateIA(ia, estado, comentario){
+      console.log(ia)
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
-        console.log("Imputación validada")
         this.getIAs()
         gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
       }).catch((error) => {
