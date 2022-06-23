@@ -65,7 +65,7 @@ export default {
         {
           text: this.$t("lActions"),
           value: "actions",
-          sortable: false,
+          sortable: true,
           filterable: false,
           width: "25%",
         },
@@ -147,9 +147,9 @@ export default {
       imputacionesActividadService.getEstadoIas()
         .then((response) => {
           this.estadoIAs = response.data;
-          
           this.estadosNecesarios.push(this.estadoIAs[0].idEstadoImputacion+" - "+this.estadoIAs[0].nombre);
           this.estadosNecesarios.push(this.estadoIAs[1].idEstadoImputacion+" - "+this.estadoIAs[1].nombre);
+          this.estadosNecesarios.push(this.estadoIAs[2].idEstadoImputacion+" - "+this.estadoIAs[2].nombre);
           this.estadosNecesarios.push(this.estadoIAs[3].idEstadoImputacion+" - "+this.estadoIAs[3].nombre);
 
         })
@@ -159,9 +159,7 @@ export default {
     },
 
     formatterDate(value) {
-      
-      let date = value.split('-').reverse().join('.')
-      return date
+      return value.split('-').reverse().join('.')
     },
     getUserLoggedIn() {
       this.user = JSON.parse(this.$store.getters.user)

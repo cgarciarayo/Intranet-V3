@@ -56,6 +56,7 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined
                             class="text-field-class"
+                            :disabled="filterStartMonth.length === 0"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalMonth)" readonly
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on">
@@ -117,6 +118,7 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined
                             class="text-field-class"
+                            :disabled="filterInitialDate.length === 0"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalDate)"
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
                             v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''">
