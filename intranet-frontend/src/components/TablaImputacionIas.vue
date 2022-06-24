@@ -45,7 +45,7 @@
             :label="$t('lActivity')"
             autowidth  :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull"
-            @change="item.actividadNull = false"
+            @change="item.actividadNull = false;$emit('save-button', false)"
         ></v-select>
       </template>
       <template v-slot:[`item.dias`]="{ item }">

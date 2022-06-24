@@ -398,8 +398,11 @@ export default {
       })
     },
     saveIA() {
+      this.alertSaveIA = false
       this.rows.forEach(row => {
-        if (row.actividad === null) {this.alertSaveIA = this.truerow = true}
+        if (row.actividad === null) {
+          this.alertSaveIA = this.truerow = true
+        }
       })
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -574,6 +577,7 @@ export default {
     },
     addRow () {
       this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+      this.saveButton = true
       this.deleteEnabled = true
     },
     addRowRechazada () {
