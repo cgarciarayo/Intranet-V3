@@ -412,10 +412,10 @@ export default {
           + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
       this.$forceUpdate();
-      if (parseFloat((this.totales[0].L).replace(".",",")) > 24 || parseFloat((this.totales[0].M).replace(".",",")) > 24 ||
-          parseFloat((this.totales[0].X).replace(".",",")) > 24 || parseFloat((this.totales[0].J).replace(".",",")) > 24 ||
-          parseFloat((this.totales[0].V).replace(".",",")) > 24 || parseFloat((this.totales[0].S).replace(".",",")) > 24 ||
-          parseFloat((this.totales[0].D).replace(".",",")) > 24) {
+      if (parseFloat((this.totales[0].L).replace(",",".")) > 24 || parseFloat((this.totales[0].M).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].X).replace(",",".")) > 24 || parseFloat((this.totales[0].J).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].V).replace(",",".")) > 24 || parseFloat((this.totales[0].S).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].D).replace(",",".")) > 24) {
         this.$emit("save-button", true)
       }
       else {
@@ -534,36 +534,35 @@ export default {
       }
     },
 
-
     valueOr0(item) {
       item.L = item.L || 0
       if (parseFloat(item.L) > 24) item.L = 24
       else if (item.L === "." || item.L === ",") item.L = 0
-      else item.L = Number(item.L)
+      else item.L = Number(item.L.toString().replace(",", ".")).toString().replace(".", ",")
       item.M = item.M || 0
       if (parseFloat(item.M) > 24) item.M = 24
       else if (item.M === "." || item.M === ",") item.M = 0
-      else item.M = Number(item.M)
+      else item.M = Number(item.M.toString().replace(",", ".")).toString().replace(".", ",")
       item.X = item.X || 0
       if (parseFloat(item.X) > 24) item.X = 24
       else if (item.X === "." || item.X === ",") item.X = 0
-      else item.X = Number(item.X)
+      else item.X = Number(item.X.toString().replace(",", ".")).toString().replace(".", ",")
       item.J = item.J || 0
       if (parseFloat(item.J) > 24) item.J = 24
       else if (item.J === "." || item.J === ",") item.J = 0
-      else item.J = Number(item.J)
+      else item.J = Number(item.J.toString().replace(",", ".")).toString().replace(".", ",")
       item.V = item.V || 0
       if (parseFloat(item.V) > 24) item.V = 24
       else if (item.V === "." || item.V === ",") item.V = 0
-      else item.V = Number(item.V)
+      else item.V = Number(item.V.toString().replace(",", ".")).toString().replace(".", ",")
       item.S = item.S || 0
       if (parseFloat(item.S) > 24) item.S = 24
       else if (item.S === "." || item.S === ",") item.S = 0
-      else item.S = Number(item.S)
+      else item.S = Number(item.S.toString().replace(",", ".")).toString().replace(".", ",")
       item.D = item.D || 0
       if (parseFloat(item.D) > 24) item.D = 24
       else if (item.D === "." || item.D === ",") item.D = 0
-      else item.D = Number(item.D)
+      else item.D = Number(item.D.toString().replace(",", ".")).toString().replace(".", ",")
       this.sumaFila(item)
       this.$forceUpdate()
     },
