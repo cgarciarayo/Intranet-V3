@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.proyectos;
 
 
 import es.futurespace.intranet.entity.mantenimiento.*;
+import org.hibernate.annotations.DynamicUpdate;
 
 import javax.persistence.*;
 import java.sql.Date;
@@ -10,6 +11,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "PR_PROYECTOS")
+@DynamicUpdate
 public class PrProyectos {
 
     @Id
