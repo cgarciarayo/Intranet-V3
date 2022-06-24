@@ -7,7 +7,5 @@ import java.util.List;
 public interface GestionProyectosPorEspecificacionService {
 
 
-    List<PrProyectos> getBySpec(List<String> params);
-
-    List<PrProyectos> getBySpecs(String search);
+    public List<PrProyectos> findAllBySpecification(String search);
 }

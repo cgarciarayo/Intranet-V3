@@ -743,7 +743,7 @@ public class ProyectosController {
      * JPA en el servicio
      * @return Lista de proyectos con los parámetros requeridos
      */
-    @GetMapping("proyectos/getbyspecification")
+    /*@GetMapping("proyectos/getbyspecification")
     @ResponseBody
     public List<PrProyectos> getBySpecification(@RequestBody List<String> params){
         return gestionProyectosPorEspecificacionService.getBySpec(params);
@@ -754,5 +754,11 @@ public class ProyectosController {
     @ResponseBody
     public List<PrProyectos> getBySpecs(@RequestParam(value = "search") String search){
         return gestionProyectosPorEspecificacionService.getBySpecs(search);
+    }*/
+
+    @GetMapping("proyectos/getbyspecsfinal")
+    @ResponseBody
+    public List<PrProyectos> findAllBySpecification(@RequestParam(value = "search") String search) {
+        return gestionProyectosPorEspecificacionService.findAllBySpecification(search);
     }
 }
