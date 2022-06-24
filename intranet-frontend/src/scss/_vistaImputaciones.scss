@@ -1,10 +1,10 @@
 // BOTONES REPORTE IAS 
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
-    border: thin solid $textColorLight3 !important;
+    border: thin solid $primaryColor !important;
     border-radius: 6px;
 }
 .theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
-    border: thin solid white !important;
+    border: thin solid $primaryColor !important;
     border-radius: 6px;
     color: white !important;
     background-color: transparent !important;
@@ -21,7 +21,7 @@
 }
 
 
-// MAQUETACION Y ESTILOS TABLAS REPORTE IAS 
+// MAQUETACION Y ESTILOS TABLAS REPORTE IAS
 #tabla-imputacion-IAs {
 
     .theme--light #proyectname-ias-texfield {
@@ -41,7 +41,7 @@
     }
 
     // TABLA DIAS
-   
+
     #inner-week-table .v-data-table__wrapper {
         table {
             height: 84px !important;
@@ -50,12 +50,12 @@
             .v-subheader {
                 justify-content: end;
             }
-        }   
+        }
         // Weekend
         tbody>tr>td:nth-of-type(6),
         tbody>tr>td:nth-of-type(7)
         {
-            background-color: rgba(0,0,0,.07);
+            background-color: #F5F5F5;
         }
         .v-input__slot {
             margin: 0 !important;
@@ -66,8 +66,8 @@
         .v-text-field__details {
             display: none;
         }
-    }    
-    
+    }
+
     .v-input--selection-controls__ripple {
         display: none !important;
     }
@@ -76,7 +76,7 @@
         position: relative;
         top: -6px;
     }
-    p { 
+    p {
         font-size: 14px !important;
     }
     .v-select__slot {
@@ -131,7 +131,7 @@
     .v-data-table>.v-data-table__wrapper>table>tbody>tr{
         padding: 0px !important;
         &>td {
-            padding: 0px !important; 
+            padding: 0px !important;
             .v-subheader {
                 max-height: 30px !important;
                 justify-content: center;
@@ -170,14 +170,14 @@
 // TOTAL TABLE
 
 #total-day-table>.v-data-table__wrapper {
-
+    background-color: #F3F7FB !important;
     tbody>tr>td {
         height: 84px;
     }
     tbody>tr>td:nth-of-type(6),
     tbody>tr>td:nth-of-type(7)
     {
-        background-color: rgba(0,0,0,.07) !important;
+        background-color: #F5F5F5 !important;
     }
     tbody>tr>td:last-of-type {
         visibility:hidden;
