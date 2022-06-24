@@ -9,6 +9,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import javax.mail.MessagingException;
+import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 /** Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto*/
@@ -22,7 +23,7 @@ public interface ProyectoService {
     ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
-    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException;
+    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
