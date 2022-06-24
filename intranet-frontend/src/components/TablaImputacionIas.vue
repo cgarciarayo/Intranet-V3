@@ -1,31 +1,31 @@
 <template>
   <div id="tabla-imputacion-IAs">
-    <v-data-table  
-      class="form" 
-      :headers="headers" 
-      :items="idRows" 
-      hide-default-footer 
-      :single-select="false" 
-      item-key="subId" 
-      show-select
-      v-model="rowsToDelete" 
-      :class="{headerTablaDark: isDark, headerTablaLight: !isDark}" 
-      @input="deleteRows()"
+    <v-data-table
+        class="form"
+        :headers="headers"
+        :items="idRows"
+        hide-default-footer
+        :single-select="false"
+        item-key="subId"
+        show-select
+        v-model="rowsToDelete"
+        :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+        @input="deleteRows()"
     >
       <template v-slot:[`header.actividad`] ="{header}">
-          <div class="d-flex flex-row justify-start help-button" >
-            <v-icon small class="mr-2" @click="infoHelp = true" color="primary" >mdi-help-circle</v-icon>
-            <span >{{ header.text }}</span>
-          </div>
+        <div class="d-flex flex-row justify-start help-button" >
+          <v-icon small class="mr-2" @click="infoHelp = true" color="primary" >mdi-help-circle</v-icon>
+          <span >{{ header.text }}</span>
+        </div>
       </template>
 
       <template v-slot:[`item.idProyecto`]="{ item }">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0"
-                      class="text-field-class inputCode" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
+                      class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                       @blur="setProjectTextField(item)">
           <template v-slot:append-outer>
-            <v-icon color="primary" @click="openProyectoSelector(item)">
+            <v-icon color="#026FC1" @click="openProyectoSelector(item)">
               mdi-pencil
             </v-icon>
           </template>
@@ -162,9 +162,9 @@
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
-        <tr><td></td><td></td><td></td><td>
-            <span class="font-weight-bold ml-3">Total / dia</span>
-          </td>
+        <tr style="background-color: #F3F7FB!important;"><td></td><td></td><td></td><td>
+          <span class="font-weight-bold ml-3">Total / dia</span>
+        </td>
           <td>
             <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
@@ -194,7 +194,7 @@
             </v-data-table>
           </td>
         </tr>
-    </template>
+      </template>
 
     </v-data-table>
 
@@ -230,7 +230,7 @@ import infoProyectosImputacionActividad from "@/components/InfoProyectosImputaci
 export default {
   name: "TablaImputacionIas",
   components:{proyectoSelector,
-  infoProyectosImputacionActividad},
+    infoProyectosImputacionActividad},
   props:{
     headers:{type:Array,required:true},
     rows:{type:Array,required:true},

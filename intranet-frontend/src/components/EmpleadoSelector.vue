@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
-      max-width="55%"
+      max-width="70%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>

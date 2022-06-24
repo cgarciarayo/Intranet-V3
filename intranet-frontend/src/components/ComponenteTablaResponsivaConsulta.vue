@@ -90,12 +90,12 @@
       <v-row class="d-flex flex-row justify-space-between px-sm-5">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
           <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+          <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
 
@@ -193,20 +193,20 @@
 
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
-      <v-row class="mt-3">
-        <v-col cols="12" md="3" >
+      <v-row class="mt-3 d-flex flex-row justify-space-between">
+        <v-col cols="auto">
           <v-row>
             <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 selectSize"></v-select>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
-        <v-col cols="12" md="6" class="custom-pagination" >
+        <v-col cols="auto" class="custom-pagination" >
           <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
         </v-col>
-        <v-col cols="12" md="3" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+        <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
           <v-row justify="end">
             <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 selectSize" ></v-select>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -300,7 +300,5 @@ export default {
 
 </script>
 <style>
-.selectSize {
-  max-width: 75px !important;
-}
+
 </style>

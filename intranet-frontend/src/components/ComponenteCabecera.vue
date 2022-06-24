@@ -464,7 +464,7 @@
       </v-row>
       <v-row class="ml-0">
         <v-btn v-if="flagReset" class="mb-4 mr-3" right color="primary" @click="reset">{{$t('bReset')}}</v-btn>
-        <v-btn v-if="consultFunction" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
+        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
