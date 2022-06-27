@@ -67,8 +67,10 @@ const actions = {
    * Executes the logout action
    */
   [AUTH_LOGOUT] ({ dispatch, getters }, expired) {
+    dispatch(CLEAR_TOKEN)
+    router.push({ name: 'login', params: { expired: expired } }).then()
     // invoke the user service to execute the logout
-    authService.logout()
+/*    authService.logout()
       .then(() => {
         // clear the tokens
         dispatch(CLEAR_TOKEN)
@@ -79,7 +81,7 @@ const actions = {
       })
       .catch(error => {
         console.error('An error occurs during logout', error)
-      })
+      })*/
   },
 
   /**
