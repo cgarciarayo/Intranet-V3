@@ -45,7 +45,7 @@
             :label="$t('lActivity')"
             autowidth  :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull"
-            @change="item.actividadNull = false;$emit('save-button', false)"
+            @change="item.actividadNull = false;checkActivityNotNull()"
         ></v-select>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
@@ -320,6 +320,18 @@ export default {
     }
   },
   methods: {
+    checkActivityNotNull() {
+      let isNotNull = true
+      this.idRows.forEach(row => {
+        if (row.actividad == null) {
+          isNotNull = false
+        }
+      })
+      if (isNotNull) {
+        this.$emit('save-button', false)
+      }
+      return isNotNull
+    },
     getPeriodo(){
       if(this.periodoFinal !=null && this.periodoInicial!=null){
         return '(' +this.periodoInicial.split('-').reverse().join('.') + '/'
