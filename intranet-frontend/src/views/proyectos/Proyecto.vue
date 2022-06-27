@@ -864,6 +864,7 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La versión debe de ser menor de 100'
                                             ]"
                                             type="number"
                                             min="0"
@@ -880,9 +881,11 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
                                             ]"
                                             type="number"
                                             min="0"
+
                                           ></v-text-field>
                                         </v-col>
                                         <v-col cols="12" md="4">
@@ -950,7 +953,8 @@
                                       color="primary"
                                       @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
                                           : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
-                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta"
+                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
+                                                  || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
                                     </v-btn>
