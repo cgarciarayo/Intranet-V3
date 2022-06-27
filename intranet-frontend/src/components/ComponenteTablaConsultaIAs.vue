@@ -28,10 +28,6 @@
         <span class="Cancelada rounded pl-5 mr-2" ></span>
         {{ $t("lModificada") }}
       </div>
-      <div class="mr-15">
-        <span class="Diferencia_horas rounded pl-5 mr-2"></span>
-        {{ $t("lDifferentCalculatedHours") }}
-      </div>
     </v-row>
 
     <v-row class="d-flex flex-row justify-space-between px-sm-5 mb-1">
