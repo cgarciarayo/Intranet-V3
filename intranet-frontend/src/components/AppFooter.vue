@@ -43,7 +43,7 @@
               <h4 class="px-3 mt-1">Madrid</h4>
             </v-row>
             <v-row class="mt-5">
-              <p class="address">Av de Tenerife 2, edificio 2, plata 1ª.</p>
+              <p class="address">Av de Tenerife 2, edificio 2, planta 1ª.</p>
             </v-row>
             <v-row >
               <p class="address">San Sebastián de los Reyes - Madrid.</p>
