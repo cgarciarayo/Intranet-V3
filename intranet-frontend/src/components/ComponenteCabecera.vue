@@ -26,11 +26,11 @@
               offset-y
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
+              <v-text-field outlined readonly
                             class="text-field-class"
-                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartMonth)" readonly
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartMonth)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterStartMonth=''" @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker
@@ -54,12 +54,12 @@
               offset-y min-width="auto"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
+              <v-text-field outlined readonly
                             class="text-field-class"
                             :disabled="filterStartMonth.length === 0"
-                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalMonth)" readonly
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalMonth)"
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on">
+                            v-bind="attrs" v-on="on" @click:append="on.click">
 
               </v-text-field>
             </template>
@@ -85,11 +85,11 @@
               offset-y min-width="auto"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
+              <v-text-field outlined readonly
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on">
+                            v-bind="attrs" v-on="on" @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker
@@ -116,12 +116,12 @@
               offset-y min-width="auto"
           >
             <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
+              <v-text-field outlined readonly
                             class="text-field-class"
                             :disabled="filterInitialDate.length === 0"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalDate)"
                             :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker
@@ -248,7 +248,8 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly
-                            :label="headers[3].text  + ' ' + $t('lFrom') " v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''">
+                            :label="headers[3].text  + ' ' + $t('lFrom') " v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''"
+                            @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker @input="calendarStartDateStartActive = false" v-if="calendarStartDateStartActive"
@@ -271,7 +272,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateDesde)" readonly
                             :label="headers[4].text  + ' ' + $t('lFrom') "
-                            v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''" @click:append="on.click">
 
               </v-text-field>
             </template>
@@ -302,7 +303,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateDesde)" readonly
                             :label="headers[5].text  + ' ' + $t('lFrom') "
-                            v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateDesde=''" @click:append="on.click">
 
               </v-text-field>
             </template>
@@ -335,7 +336,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
                             :label="headers[3].text  + ' ' + $t('lTo') "
-                            v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''" @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker
@@ -365,7 +366,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterEndDateHasta)" readonly
                             :label="headers[4].text  + ' ' + $t('lTo') "
-                            v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''" @click:append="on.click">
 
               </v-text-field>
             </template>
@@ -397,7 +398,7 @@
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterWarrantyDateHasta)"
 
                             :label="headers[5].text  + ' ' + $t('lTo') "
-                            v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''">
+                            v-bind="attrs" v-on="on" @click:clear="filterWarrantyDateHasta=''" @click:append="on.click">
               </v-text-field>
             </template>
             <v-date-picker
