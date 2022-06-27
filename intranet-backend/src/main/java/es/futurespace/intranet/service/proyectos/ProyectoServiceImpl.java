@@ -27,7 +27,6 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.mockito.internal.util.reflection.Fields;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -35,12 +34,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
-import javax.persistence.EntityTransaction;
 import javax.persistence.Id;
 import javax.persistence.criteria.*;
 import javax.validation.constraints.NotNull;
 import java.lang.annotation.Annotation;
-import java.lang.reflect.AnnotatedType;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -442,79 +439,61 @@ public class ProyectoServiceImpl implements ProyectoService {
     /**
      * Método que actualiza las variables modificadas del proyecto existente en el repositorio
      * @param proyectosDTO Objeto ProyectosDTO
-     * @return
      */
     private void saveUpdatedProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
         Optional<PrProyectos> proyectoSave = proyectoRepository.findById(newProyecto.getIdProyecto());
         if (proyectoSave.isPresent()) {
-            PrProyectos OldProyecto = proyectoSave.get();
-            /* Simple Update */
-            /*// UPDATE PrProyectos p SET p.nombre = proyectosDTO.getNombre() WHERE p.idProyecto = proyectosDTO.getIdProyecto()
             CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            //  Create update
             CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
-            //  Set the root class
-            Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
-            updateProyectos.set(root.get("nombre"), newProyecto.getNombre());
-            updateProyectos.where(cb.equal(root.get("idProyecto"), newProyecto.getIdProyecto()));
-            int affectedRows = entityManager.createQuery(updateProyectos).executeUpdate();
-            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + newProyecto.getIdProyecto());*/
-
-            /* Simple Update with parameters */
-            // UPDATE PrProyectos p SET p.nombre = :newProyecto.getNombre() WHERE p.idProyecto = :newProyecto.getIdProyecto()
-            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            //  Create update
-            CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
-            //  Set the root class
             Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
 
-            ParameterExpression<String> nombres = cb.parameter(String.class, "aaa");
-            ParameterExpression<Integer> idsProyectos = cb.parameter(Integer.class, "bbb");
+            // Se ejecutan los set en BBDD de los campos no nulos
+            HashMap<String, Object> objectToMap = getNombreMetodoMap(newProyecto);
+            Iterator<String> it = objectToMap.keySet().iterator();
+            while (it.hasNext()){
+                String clave = it.next();
+                updateProyectos.set(root.get(clave), objectToMap.get(clave));
+            }
 
-            Path<String> nombresP = root.get("nombre");
-
-            updateProyectos.set(nombresP, nombres);
-            updateProyectos.where(cb.equal(root.get("idProyecto"), idsProyectos));
-
-            int affectedRows = entityManager.createQuery(updateProyectos)
-                    .setParameter(nombres, newProyecto.getNombre())
-                    .setParameter(idsProyectos, newProyecto.getIdProyecto())
-                    .executeUpdate();
-            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + newProyecto.getIdProyecto());
-
-           /* Field[] field = newProyecto.getClass().getDeclaredFields();
-            List<Object> fieldnames = new ArrayList<>();
-            Object object;
+            // Se obtiene el Id del objeto
+            Field[] field = newProyecto.getClass().getDeclaredFields();
+            Object idClassValue = null;
             for(Field f : field){
                 f.setAccessible(true);
-                object = runGetter(f,newProyecto);
-                if(object != null){
-                    fieldnames.add(runGetter(f, newProyecto));
+                idClassValue = runOneGetById(f,newProyecto);
+                if(idClassValue != null){
+                  updateProyectos.where(cb.equal(root.get(f.getName()), idClassValue));
+                  break;
                 }
             }
-
-            for(Object o : fieldnames){
-                System.out.println("Valor del método: " + o);
-            }*/
-
-          // Annotation[] annotations = newProyecto.getClass().getAnnotations();  // Se obtienen las anotaciones de la entidad de la clase
-            Field[] an = newProyecto.getClass().getDeclaredFields();
-            for(Field a : an){
-                Id id = null;
-
-                System.out.println("Field name: " + a.getName());
-                Annotation[] as = a.getAnnotations();
-                for(Annotation anot : as){
-                    if(anot.annotationType() == Id.class){
-                        id = (Id)anot;
-                        System.out.println("El campo " + a.getName() + " es una clave primaria " + id);
-                    }
-                }
-                System.out.println("------------------------------------");
-
-            }
+            int affectedRows = entityManager.createQuery(updateProyectos).executeUpdate();
+            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + idClassValue);
         }
     }
+
+
+    /**
+     * Método que asocia el nombre del atributo con el valor de su metodo get asociado
+     * @param object
+     * @return HashMap<String,Object>
+     * @throws InvocationTargetException
+     * @throws IllegalAccessException
+     */
+    private HashMap<String, Object> getNombreMetodoMap(Object object) throws InvocationTargetException, IllegalAccessException {
+        HashMap<String, Object> objectToMap = new HashMap<String, Object>();
+        String key,value;
+        Field[] field = object.getClass().getDeclaredFields();
+        Object result;
+        for(Field f : field){
+            f.setAccessible(true);
+            result = runGetter(f,object);
+            if(result != null){
+                objectToMap.put(f.getName(), result);
+            }
+        }
+        return objectToMap;
+    }
+
 
     /**
      * Método que ejecuta los métodos get de un Objeto
@@ -530,8 +509,9 @@ public class ProyectoServiceImpl implements ProyectoService {
             {
                 if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
                 {
-                        return method.invoke(o);        // Con 'invoke' se ejecutan los metodos que tienen este nombre
-                        //return method.getName();        // Con esta llamada se devuelven los nombres de este metodo
+                    if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
+                        return method.invoke(o);
+                    }
                 }
             }
         }
@@ -539,24 +519,37 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
-     * Método que ejecuta los métodos set de un Objeto
-     * @param field - metodo que esta siendo evaluado
-     * @param o - Objeto del que se van a obtener los metodos get
-     * @return Object - Valor del objeto devuelto
+     * Método que obtiene el Id de un Objeto a partir de las anotaciones de su atributos
+     * @param field
+     * @param o
+     * @return Object
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public static void runSetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+    public static Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+        String idFind = null;
+        Annotation[] as = field.getAnnotations();
+        for(Annotation anot : as){
+            if(anot.annotationType() == Id.class){
+                idFind = field.getName();
+            }
+        }
+        
         for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("set")) && (method.getName().length() == (field.getName().length() + 3)))
+            if ((method.getName().startsWith("get")) && (method.getName().length() == (idFind.length() + 3)))
             {
-                if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
+                if (method.getName().toLowerCase().endsWith(idFind.toLowerCase()))
                 {
-                    method.invoke(o);        // Con 'invoke' se ejecutan los metodos que tienen este nombre
+                    if(method.getName().toLowerCase().contains(idFind.toLowerCase())){
+                        return method.invoke(o);
+                    }
                 }
             }
         }
+        return null;
     }
+
+
 
      /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
