@@ -182,14 +182,14 @@ public class ProyectosServiceImplTest {
     }
 
 
-    @Test
+    /*@Test
     public void testUpdateProyectosDTO() throws MessagingException, IntranetException {
         when(proyectoRepository.getProyectoById(any()).getIdCiaRT()).thenReturn(idCiaRT);
         when(proyectoRepository.getProyectoById(any()).getIdCiaRT()).thenReturn(idCiaRC);
         when(rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(any())).thenReturn(any());
         when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleadoTest);
         Assert.assertEquals(proyectosDTOList, proyectoService.updateProyectosDTO(proyectosDTOList));
-    }
+    }*/
 
 
     //Obtener empleados que pueden ser validadores

@@ -7,19 +7,21 @@ public class SearchCriteria {
     private String key;
     private SearchOperation operation;
     private Object value;
-
-
-
     private boolean orPredicate;
 
-    public SearchCriteria() {
-    }
+    public SearchCriteria(String orPredicate, String key, SearchOperation operation, Object value) {
+        super();
 
-    public SearchCriteria(String key, SearchOperation operation, Object value) {
+        this.orPredicate
+                = orPredicate != null
+                && orPredicate.equals(SearchOperation.OR_PREDICATE_FLAG);
+
         this.key = key;
         this.operation = operation;
         this.value = value;
     }
+
+
 
     public String getKey() {
         return key;

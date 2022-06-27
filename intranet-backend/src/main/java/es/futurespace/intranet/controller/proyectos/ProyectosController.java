@@ -777,28 +777,17 @@ public class ProyectosController {
         }
     }
 
-    /**
-     * GET/getbyspecification
-     * @param params, lista de Strings con los parámetros necesarios para crear una especificación de búsqueda
-     * JPA en el servicio
-     * @return Lista de proyectos con los parámetros requeridos
-     */
-    /*@GetMapping("proyectos/getbyspecification")
+    @GetMapping("proyectos/getallbyspecs")
     @ResponseBody
-    public List<PrProyectos> getBySpecification(@RequestBody List<String> params){
-        return gestionProyectosPorEspecificacionService.getBySpec(params);
-    }
-
-
-    @GetMapping("proyectos/getbyspecs")
-    @ResponseBody
-    public List<PrProyectos> getBySpecs(@RequestParam(value = "search") String search){
-        return gestionProyectosPorEspecificacionService.getBySpecs(search);
-    }*/
-
-    @GetMapping("proyectos/getbyspecsfinal")
-    @ResponseBody
-    public List<PrProyectos> findAllBySpecification(@RequestParam(value = "search") String search) {
+    public List<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search) {
         return gestionProyectosPorEspecificacionService.findAllBySpecification(search);
     }
+
+    @GetMapping("proyectos/getbyorspecs")
+    @ResponseBody
+    public List<PrProyectos> getAllByOrSpecification(@RequestParam(value = "search") String search) {
+        return gestionProyectosPorEspecificacionService.findAllByOrSpecification(search);
+    }
+
+
 }
