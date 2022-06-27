@@ -864,6 +864,7 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La versión debe de tener menos de 3 caracteres'
                                             ]"
                                             type="number"
                                             min="0"
@@ -880,9 +881,11 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
                                             ]"
                                             type="number"
                                             min="0"
+
                                           ></v-text-field>
                                         </v-col>
                                         <v-col cols="12" md="4">
