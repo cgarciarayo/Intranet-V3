@@ -562,7 +562,7 @@
               $t("bCancel")
             }}</v-btn>
             <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
-              $t("tAssign")
+              $t("bAddActivity")
             }}</v-btn>
             <v-spacer></v-spacer>
           </v-card-actions>
