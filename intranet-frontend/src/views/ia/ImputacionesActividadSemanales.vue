@@ -327,20 +327,23 @@ export default {
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
         equals = false
       }
-      let i = 0
-      rows.forEach(row => {
-        if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
-            row.dias[0].L !== rows2[i].dias[0].L ||
-            row.dias[0].M !== rows2[i].dias[0].M ||
-            row.dias[0].X !== rows2[i].dias[0].X ||
-            row.dias[0].J !== rows2[i].dias[0].J ||
-            row.dias[0].V !== rows2[i].dias[0].V ||
-            row.dias[0].S !== rows2[i].dias[0].S ||
-            row.dias[0].D !== rows2[i].dias[0].D) {
-          equals = false
-        }
-        i++
-      })
+      if(equals){
+        let i = 0
+        rows.forEach(row => {
+          if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
+              (row.actividad !== null && rows2[i].actividad === null) || (row.actividad === null && rows2[i].actividad !== null) ||
+              row.dias[0].L !== rows2[i].dias[0].L ||
+              row.dias[0].M !== rows2[i].dias[0].M ||
+              row.dias[0].X !== rows2[i].dias[0].X ||
+              row.dias[0].J !== rows2[i].dias[0].J ||
+              row.dias[0].V !== rows2[i].dias[0].V ||
+              row.dias[0].S !== rows2[i].dias[0].S ||
+              row.dias[0].D !== rows2[i].dias[0].D) {
+            equals = false
+          }
+          i++
+        })
+      }
       return equals
     },
     setRowsList(rechazada) {
@@ -702,7 +705,7 @@ export default {
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
   },
-  created() {
+  mounted() {
     Date.prototype.GetDaysOfWeek = function(actual) {
       let fechas = []
       if (actual) {
@@ -747,7 +750,7 @@ export default {
                           .then((resultIA) => {
                             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
                               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                              this.rowsBeginning = this.rows
+                              this.rowsBeginning.push({ ...this.proyecto0 })
                             } else {
                               this.estadoIA = resultIA.data.estadoImputacion.nombre;
                               resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -777,7 +780,7 @@ export default {
                                 proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
                                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
                                 this.rows.push({...proyecto})
-                                this.rowsBeginning = this.rows
+                                this.rowsBeginning.push({ ...proyecto })
                                 if (this.rows.length >= 2) {
                                   this.deleteEnabled = true
                                 }
@@ -788,7 +791,7 @@ export default {
                           .catch((error) => {
                             console.log(error);
                             this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                            this.rowsBeginning =this.rows
+                            this.rowsBeginning.push({ ...this.proyecto0 })
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
                             this.rowsRechazadaBeginning=this.rowsRechazada
                           })
