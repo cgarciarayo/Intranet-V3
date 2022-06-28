@@ -86,7 +86,7 @@
                       class="text-field-class"
                       outlined
                       v-model.trim="editedItem.codigoPostal"
-                      :rules="[rules.validations.alphanumeric, rules.maxLength5]"
+                      :rules="[rules.validations.numeric, rules.maxLength5]"
                       :label="$t('lPostalCode')"
                       append-icon="mdi-mailbox-up-outline"
                       type="text"
