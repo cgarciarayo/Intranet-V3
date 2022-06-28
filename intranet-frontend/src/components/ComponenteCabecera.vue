@@ -96,7 +96,7 @@
                 @input="calendarStartDate = false"
                 v-if="calendarStartDate"
                 v-model="filterInitialDate"
-                :max="nowDate"
+                :max="filterFinalDate || nowDate"
                 width="300"
                 locale="es-ES"
                 first-day-of-week="1"
