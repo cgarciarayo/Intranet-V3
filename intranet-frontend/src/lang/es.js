@@ -1190,7 +1190,7 @@ const messages = {
   // e1617: 'Debe seleccionar al menos un día en el calendario',
   // ====== Clientes (1620 - 1629) ======
   e1620: 'Client not found',
-  e1621: 'Client already exists',
+  e1621: 'El cliente ya existe',
   e1623: 'Invalid client id',
   e1624: 'Client country is null',
   e1625: 'Client region is null',
