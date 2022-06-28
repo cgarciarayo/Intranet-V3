@@ -380,7 +380,7 @@
                           :label="$t('lDescription')"
                           :counter="300"
                           :rules="[rules.maxLength300]"
-                          height="33"
+                          rows="1"
                         ></v-textarea>
                       </v-col>
                     </v-row>
