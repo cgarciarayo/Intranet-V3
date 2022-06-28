@@ -68,7 +68,7 @@ const actions = {
    */
   [AUTH_LOGOUT] ({ dispatch, getters }, expired) {
     dispatch(CLEAR_TOKEN)
-    router.push({ name: 'login', params: { expired: expired } }).then()
+    router.push({ name: 'Login', params: { expired: expired } }).then()
     // invoke the user service to execute the logout
 /*    authService.logout()
       .then(() => {
