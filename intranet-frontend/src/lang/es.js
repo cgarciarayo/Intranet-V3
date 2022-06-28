@@ -747,6 +747,7 @@ const messages = {
   bAddOrder: 'Añadir pedido',
   bAddWorkTeam: 'Añadir equipo de trabajo',
   bAddValidators: 'Añadir validadores',
+  bAddActivity: 'Añadir',
   bAddRow: 'Añadir Fila',
   bDeleteRow: 'Eliminar Fila',
   bAssignNewEmployee2Manager: 'Asignar',

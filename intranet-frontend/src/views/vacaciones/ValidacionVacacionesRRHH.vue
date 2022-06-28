@@ -93,13 +93,13 @@ export default {
     descripcion: '',
 
     headers: [
-      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false},
-      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false},
-      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left'},
-      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left'},
-      {value: 'actions', align: 'right', sortable: false, filterable: false },
-      { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false, width:'5%'},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%'},
+      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left',width:'35%'},
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%'},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left',width:'10%'},
+      {value: 'actions', align: 'right', sortable: false, filterable: false,width:'5%' },
+      { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false ,width:'10%'}
     ],
 
     rules: {val: validations,},
