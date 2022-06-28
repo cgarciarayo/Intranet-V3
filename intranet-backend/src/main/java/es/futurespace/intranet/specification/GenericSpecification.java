@@ -9,18 +9,18 @@ import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
 
-public class PrProyectosSpecification implements Specification<PrProyectos> {
+public class GenericSpecification implements Specification<Object> {
 
     private SearchCriteria criteria;
 
-    public PrProyectosSpecification() {}
+    public GenericSpecification() {}
 
-    public PrProyectosSpecification(SearchCriteria criteria) {this.criteria = criteria;}
+    public GenericSpecification(SearchCriteria criteria) {this.criteria = criteria;}
 
 
     @Override
     public Predicate toPredicate(
-            Root<PrProyectos> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
+            Root<Object> root, CriteriaQuery<?> query, CriteriaBuilder builder) {
 
         switch (criteria.getOperation()) {
             case EQUALITY:

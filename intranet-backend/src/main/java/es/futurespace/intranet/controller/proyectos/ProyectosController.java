@@ -777,16 +777,10 @@ public class ProyectosController {
         }
     }
 
-    @GetMapping("proyectos/getallbyspecs")
+    @GetMapping("proyectos/getbyspecs")
     @ResponseBody
     public List<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search) {
         return gestionProyectosPorEspecificacionService.findAllBySpecification(search);
-    }
-
-    @GetMapping("proyectos/getbyorspecs")
-    @ResponseBody
-    public List<PrProyectos> getAllByOrSpecification(@RequestParam(value = "search") String search) {
-        return gestionProyectosPorEspecificacionService.findAllByOrSpecification(search);
     }
 
 

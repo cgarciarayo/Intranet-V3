@@ -1,21 +1,20 @@
 package es.futurespace.intranet.specification;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PrProyectosSpecificationsBuilder {
+public class GenericSpecificationBuilder {
 
     private final List<SearchCriteria> params;
 
-    public PrProyectosSpecificationsBuilder() {params = new ArrayList<>();}
+    public GenericSpecificationBuilder() {params = new ArrayList<>();}
 
 
-    public final PrProyectosSpecificationsBuilder with(final String key, final String operation, final Object value, final String prefix, final String suffix) {
+    public final GenericSpecificationBuilder with(final String key, final String operation, final Object value, final String prefix, final String suffix) {
         return with(null, key, operation, value, prefix, suffix);
     }
-    public final PrProyectosSpecificationsBuilder with(final String orPredicate, final String key, final String operation, final Object value, final String prefix, final String suffix) {
+    public final GenericSpecificationBuilder with(final String orPredicate, final String key, final String operation, final Object value, final String prefix, final String suffix) {
         SearchOperation op = SearchOperation.getSimpleOperation(operation.charAt(0));
         if (op != null) {
             if (op == SearchOperation.EQUALITY) { // the operation may be complex operation
@@ -35,16 +34,16 @@ public class PrProyectosSpecificationsBuilder {
         return this;
     }
 
-    public Specification<PrProyectos> build() {
+    public Specification build() {
         if (params.size() == 0) {
             return null;
         }
-        Specification<PrProyectos> result = new PrProyectosSpecification(params.get(0));
+        Specification<Object> result = new GenericSpecification(params.get(0));
 
         for (int i = 1; i < params.size(); i++) {
             result = params.get(i).isOrPredicate()
-                    ? Specification.where(result).or(new PrProyectosSpecification(params.get(i)))
-                    : Specification.where(result).and(new PrProyectosSpecification(params.get(i)));
+                    ? Specification.where(result).or(new GenericSpecification(params.get(i)))
+                    : Specification.where(result).and(new GenericSpecification(params.get(i)));
         }
         return result;
     }

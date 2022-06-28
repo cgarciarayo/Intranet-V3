@@ -8,6 +8,4 @@ public interface GestionProyectosPorEspecificacionService {
 
 
     List<PrProyectos> findAllBySpecification(String search);
-
-    List<PrProyectos> findAllByOrSpecification(String search);
 }
