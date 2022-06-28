@@ -37,7 +37,7 @@
                 @input="calendarInitialMonth=false"
                 v-if="calendarInitialMonth"
                 v-model="filterStartMonth"
-                :max="nowDate"
+                :max="filterFinalMonth"
                 width="380" type="month"
                 locale="es-ES">
             </v-date-picker>
