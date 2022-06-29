@@ -41,6 +41,8 @@
                       type="number"
                       append-icon="mdi-calendar-clock"
                       min="0"
+                      max="40"
+                      oninput="if(Number(this.value) > Number(this.max)) this.value = this.max;"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="12" sm="6" md="2">
