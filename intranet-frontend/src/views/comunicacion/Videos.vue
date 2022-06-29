@@ -30,7 +30,7 @@
                   </template>
                   <v-date-picker v-model="editedItem.fechaPublicacion"
                                  locale="es-ES" :first-day-of-week="1" class="mt-4"
-                                 show-current @input="modalDate = false">
+                                 show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -71,7 +71,7 @@
                     outlined
                     class="text-field-class"
                     v-model="editedItem.descripcion"
-                    :rules="[(editedItem.portada === false) || rules.required ]"
+                    :rules="[!editedItem.portada || rules.required ]"
                     :label="$t('lDescription')"
                     :counter="600"
                     rows="1"
@@ -165,6 +165,8 @@ export default {
     },
     addItem () {
       this.editItem(this.editedItem)
+      this.fechaPublicacionFormateada = null
+      this.editedItem.portada = false
     },
     editItem (item) {
       this.editedIndex = this.videos.indexOf(item)
