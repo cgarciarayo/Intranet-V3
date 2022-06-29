@@ -9,7 +9,7 @@ public enum EstadoVacacionesEnum {
     RECHAZADA_MANAGER (14, "Rechazada", "Rechazada Manager"),
     RECHAZADA_RRHH (15, "Rechazada", "Rechazada RRHH"),
     VALIDADA (16, "Validada", "Validada"),
-    CANCELADA (17, "Cancelada", "Cancelada por el usuario"),
+    CANCELADA (17, "Cancelada", "Cancelada"),
     DISFRUTADA (18, "Disfrutado", "Disfrutada"),
     DISFRUTADA_PENDIENTE_RRHH (19, "Disfrutada/Pendiente", "Disfrutada Pendiente Validación de RRHH");
 
