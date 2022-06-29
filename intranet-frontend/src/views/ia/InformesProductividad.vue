@@ -20,12 +20,10 @@
                   />
      <div v-if="this.productivityReports.length > 0">
         <v-card
-          
           elevation="0" color="background3"
           v-for="(report, nReport) in productivityReports"
           :key="report.empleado.idCiaEmpleado"
-          class="rounded-xl mt-5 mx-3"
-        >
+          class="rounded-xl mt-5 mx-3">
           <span xlass="card-consultas">
             <h3 class="pl-3 pt-3">
             {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
@@ -233,10 +231,10 @@ export default {
         ],
       },
       productivityReportsHeaders: [
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
-        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start" },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%'},
+        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%' },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%'},
       ],
     }
   },

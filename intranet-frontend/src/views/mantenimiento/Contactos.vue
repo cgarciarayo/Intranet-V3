@@ -179,8 +179,8 @@
                      @cancel="cancelClientSelector"
                      @save="saveClientSelector"
                      class="elevation-2" />
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0" :flag-vista-contactos="true"></componente-tabla>
+    <componente-tabla :loading-data="loadingData" :elements="elements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :search="search" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
 
@@ -203,6 +203,7 @@ export default {
   },
   data () {
     return {
+      loadingData: false,
       elements: [],
       paises: [],
       provincias: [],
@@ -345,6 +346,9 @@ export default {
       contactosService.retrieveContacts()
         .then((response) => {
           this.elements = response.data
+          if (this.elements != 0){
+            this.loadingData = false
+          }
         })
         .catch((error) => {
           console.log(error)
@@ -445,6 +449,7 @@ export default {
     }
   },
   mounted () {
+    this.loadingData = true
     this.getContacts()
     this.retrieveUbicaciones()
   }

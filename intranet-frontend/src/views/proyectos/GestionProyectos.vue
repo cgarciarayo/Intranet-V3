@@ -23,7 +23,7 @@
                          :flag-waranty-date-between="true"
                          :estados="estadosProyecto"
     ></componente-cabecera>
-    <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem"></componente-tabla>
+    <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
   </div>
 </template>
 
@@ -76,7 +76,7 @@ export default {
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
         {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
@@ -85,7 +85,8 @@ export default {
         {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
-      defaultProject: {idProyecto: -1}
+      defaultProject: {idProyecto: -1},
+      loadingData: false,
     }
   },
   methods: {
@@ -102,6 +103,7 @@ export default {
 
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido) {
+      this.loadingData = true
       this.projectsItems = []
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
@@ -133,6 +135,7 @@ export default {
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
+              this.loadingData = false
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
 

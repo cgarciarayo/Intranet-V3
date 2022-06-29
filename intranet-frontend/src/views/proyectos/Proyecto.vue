@@ -250,9 +250,7 @@
                           v-model="fechaInicioDialog"
                           :close-on-content-click="false"
                           transition="scale-transition"
-                          :nude-right="40"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -270,17 +268,14 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
-                              class="mt-4"
                               :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES"
                               @input="fechaInicioDialog = false"
-                              width="350"
+                              width="300"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                     <!--fecha fin-->
@@ -290,11 +285,9 @@
                           ref="fechaFin"
                           v-model="fechaFinDialog"
                           :close-on-content-click="false"
-                          :nude-right="40"
                           transition="scale-transition"
-                          offset-y
-                          max-width="290px"
                           min-width="auto"
+                          offset-y
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
@@ -311,16 +304,15 @@
                               v-on="on"
                             ></v-text-field>
                           </template>
-                          <v-row justify="center">
                             <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaFin"
-                              class="mt-4"
                               locale="es-ES"
                               :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
                               @input="fechaFinDialog = false"
-                              width="350"
+                              width="300"
+                              first-day-of-week="1"
                           ></v-date-picker>
-                        </v-row>
+
                       </v-menu>
                     </v-col>
                     <!--fecha garantia-->
@@ -388,7 +380,7 @@
                           :label="$t('lDescription')"
                           :counter="300"
                           :rules="[rules.maxLength300]"
-                          height="33"
+                          rows="1"
                         ></v-textarea>
                       </v-col>
                     </v-row>
@@ -872,6 +864,7 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La versión debe de ser menor de 100'
                                             ]"
                                             type="number"
                                             min="0"
@@ -888,9 +881,11 @@
                                             :rules="[
                                               rules.val.required,
                                               rules.val.noNegativeValue,
+                                              v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
                                             ]"
                                             type="number"
                                             min="0"
+
                                           ></v-text-field>
                                         </v-col>
                                         <v-col cols="12" md="4">
@@ -958,7 +953,8 @@
                                       color="primary"
                                       @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
                                           : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
-                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta"
+                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
+                                                  || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
                                     </v-btn>

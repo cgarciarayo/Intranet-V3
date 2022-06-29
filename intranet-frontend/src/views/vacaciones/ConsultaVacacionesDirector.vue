@@ -236,6 +236,7 @@ export default {
       let lista = []
       let fInicio = new Date(this.fechaInicio + '-01')
       let fFin = new Date(this.fechaFin + '-31')
+
       this.empleadosVacaciones.forEach(function (emp){
         if(emp.value.length !== 0){
           let ob = {
@@ -246,7 +247,13 @@ export default {
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
+            if(fechaPuntero.getDay() == 6){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 'Sábado'
+            }else if(fechaPuntero.getDay() == 0){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 'Domingo'
+            }else{
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
+            }
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;

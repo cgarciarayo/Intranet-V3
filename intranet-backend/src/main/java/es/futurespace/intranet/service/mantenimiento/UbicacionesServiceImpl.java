@@ -39,8 +39,8 @@ public class UbicacionesServiceImpl implements UbicacionesService {
         try {
             UbicacionesDTO ubicaciones = new UbicacionesDTO();
 
-            List<CtPaises> paisesList = paisRepository.findAll();
-            List<CtProvincias> provinciasList = provinciaRepository.findAll();
+            List<CtPaises> paisesList = paisRepository.getAllPaisesOrderByName();
+            List<CtProvincias> provinciasList = provinciaRepository.getAllProvinciasOrderByName();
 
             ubicaciones.setPaisesList(paisesList);
             ubicaciones.setProvinciasList(provinciasList);

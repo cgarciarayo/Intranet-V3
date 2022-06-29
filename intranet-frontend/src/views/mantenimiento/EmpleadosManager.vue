@@ -10,12 +10,12 @@
     </componente-cabecera>
     <!--Dialogo para obtener los managers-->
     <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
-      <v-card class="pa-5">
-        <v-card-title><span class="headline">{{ $t('tSelectManagers')}}</span></v-card-title>
-        <v-card-title>
+      <v-card class="pa-5" color="background1">
+      <span class="headline">{{ $t('tSelectManagers')}}</span>
+
           <v-text-field outlined class="text-field-class mr-6" v-model="managerSearch" append-icon="mdi-magnify" :label="$t('lFilter')">
           </v-text-field>
-        </v-card-title>
+
         <v-card-text>
           <v-layout style="max-height: 55vh">
             <v-flex style="overflow: auto">
@@ -93,25 +93,25 @@
                   </v-tooltip>
                 </template>
               </v-data-table>
-              <v-row class="pa-0 ma-2">
-                <v-col cols="12" sm="4">
-                  <v-row>
-                    <v-subheader>Filas por página</v-subheader>
-                    <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-                  </v-row>
-                </v-col>
-                <v-col cols="12" sm="4" class="custom-pagination">
-                  <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                </v-col>
-                <v-spacer></v-spacer>
-                <v-col cols="12" sm="4" align="right">
-                  <v-row justify="end">
-                    <v-subheader>{{managersList.length}} Elementos encontrados</v-subheader>
-                    <p class="mb-0 mt-3 pr-3">Ir a la pagina</p>
-                    <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="py-0 selectSize"></v-select>
-                  </v-row>
-                </v-col>
-              </v-row>
+              <v-card color="background1" elevation="0" class="px-5">
+                <v-row class="mt-3 d-flex flex-row justify-space-between">
+                  <v-col cols="auto">
+                    <v-row>
+                      <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+                      <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+                    </v-row>
+                  </v-col>
+                  <v-col cols="auto" class="custom-pagination" >
+                    <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
+                  </v-col>
+                  <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
+                    <v-row justify="end">
+                      <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+                      <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+                    </v-row>
+                  </v-col>
+                </v-row>
+              </v-card>
             </v-flex>
           </v-layout>
 
@@ -338,14 +338,22 @@ export default {
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '20%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '20%'},
         {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'left', sortable: false, filterable: false, width: '15%'},
-        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'left', sortable: false, filterable: false, width: '15%'},
       ],
-
     }
   },
   methods: {
     dialogSelector(){
       this.dialogManagerSelector= true
+    },
+    deshabilitarPaginacion(pageCount){
+      if(pageCount==1){
+        return false
+      } else
+        return true
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
     },
     /**
      * Selecciona todos los managers
@@ -710,7 +718,5 @@ export default {
 </script>
 
 <style scoped>
-.selectSize {
-  max-width: 75px;
-}
+
 </style>

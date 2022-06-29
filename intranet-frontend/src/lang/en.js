@@ -25,6 +25,7 @@ const messages = {
   lGood: 'Good',
   lMedium: 'Medium',
   lLow: 'Low',
+  lAlphabetic: 'Text required',
   lAlphaNumeric: 'Text or numeric value required',
   lArea: 'Area',
   lAssignAlert: 'Assignment completed correctly',

@@ -16,7 +16,7 @@
             <v-container>
               <v-row>
                 <v-col cols="auto">
-                  <v-autocomplete outlined   class="text-field-class v-selector-class"
+                  <v-autocomplete outlined :rules="[rules.required]" class="text-field-class v-selector-class"
                                   v-model="editedItem.idOficina" :items="offices"
                                   :item-text="item => item.nombre" item-value="idOficina"
                                   :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
@@ -46,7 +46,7 @@
                       class="text-field-class  "
                       clearable
                       v-model="editedItem.nombre"
-                      :rules="[rules.required,rules.notEmptyText]"
+                      :rules="[rules.required,rules.notEmptyText,rules.alphanumericPlus]"
                       :label="$t('lName')"
                       :placeholder="$t('lRequiredPlaceholder')"
                   ></v-text-field>
@@ -59,7 +59,7 @@
                       class="text-field-class  "
                       clearable
                       v-model="editedItem.url"
-                      :rules="[rules.required,rules.notEmptyText]"
+                      :rules="[rules.required,rules.notEmptyText,rules.web]"
                       :label="$t('lUrl')"
                       :placeholder="$t('lRequiredPlaceholder')"
                   ></v-text-field>

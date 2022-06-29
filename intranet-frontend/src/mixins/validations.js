@@ -9,6 +9,11 @@ import { i18n } from '@/plugins/i18n'
 // eslint-disable-next-line
 const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
 /**
+ * Alphabetic regex
+ * @type {RegExp}
+ */
+const alphabeticRegex = /^[a-zA-Z ]*$/
+/**
  * Alphanumeric regex
  * @type {RegExp}
  */
@@ -17,7 +22,7 @@ const alphanumericRegex = /^[a-zA-Z0-9]*$/
  * Alphanumeric regex allowing hyphens, underscores and blank spaces
  * @type {RegExp}
  */
-const alphanumericPlusRegex = /^[a-zA-Z0-9\-_ ]*$/
+const alphanumericPlusRegex = /^[\w\sÀ-ÿ\-/]*$/
 /**
  * Numeric regex
  * @type {RegExp}
@@ -40,7 +45,7 @@ const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
  * Phone number and fax regex. Accepts '+', ' ', '-'
  * @type {RegExp}
  */
-const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/
+const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.0-9]*$/
 
 /**
  * Url regex
@@ -128,8 +133,9 @@ const validations = {
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),
     numeric: value => numericRegex.test(value) || i18n.t('lNumeric'),
+    alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
-    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('validations.alphanumericPlus'),
+    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),

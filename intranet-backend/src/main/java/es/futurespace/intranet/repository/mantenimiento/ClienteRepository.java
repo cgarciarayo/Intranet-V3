@@ -28,6 +28,9 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     //Obtiene un Cliente por su nombre
     ClClientes findByNombreLike(String nombre);
 
+    //Obtiene un Cliente por su CIF
+    ClClientes findByCif(String cif);
+
     //Devuelve la lista de clientes con paginación dependiendo del parámetro
     // que se introduzca en el filtro de búsqueda
     @Query(value = "SELECT * FROM CL_CLIENTES cl LEFT OUTER JOIN CT_TIPOS_CLIENTE ct ON cl.idTipoCliente = ct.idTipoCliente " +
