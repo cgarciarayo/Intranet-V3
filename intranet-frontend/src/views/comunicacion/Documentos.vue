@@ -16,7 +16,7 @@
             <v-container>
               <v-row>
                 <v-col cols="auto">
-                  <v-autocomplete outlined   class="text-field-class v-selector-class"
+                  <v-autocomplete outlined :rules="[rules.required]" class="text-field-class v-selector-class"
                                   v-model="editedItem.idOficina" :items="offices"
                                   :item-text="item => item.nombre" item-value="idOficina"
                                   :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
