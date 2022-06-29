@@ -305,7 +305,7 @@ export default {
         },
         cancelada:{
           id: 17,
-          descripcion: "Cancelada por el usuario",
+          descripcion: "Cancelada",
           estado: ESTADO_CANCELADA,
           color: '#C44437'
         },
