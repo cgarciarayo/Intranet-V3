@@ -24,7 +24,7 @@
                                   class="text-field-class mt-2" append-icon="mdi-calendar"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   readonly :label="$t('lPublicationDate')"
-                                  :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
+                                  v-model="fechaPublicacionFormateada"
                                   v-bind="attrs" v-on="on" :rules="[rules.required]">
                     </v-text-field>
                   </template>
@@ -113,7 +113,9 @@ export default {
       dialogEdit: false,
       defaultCoverValue: { portada: false },
       modalInit: false,
+      modalDate: false,
       fechaPublicacion: null,
+      fechaPublicacionFormateada: null,
       editedIndex: -1,
       editedItem: {},
       headers: [
@@ -167,6 +169,7 @@ export default {
     editItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.editedItem.fechaPublicacion)
       this.dialogEdit = true
     },
     deleteItem (item) {
