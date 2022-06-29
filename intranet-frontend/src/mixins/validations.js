@@ -22,7 +22,7 @@ const alphanumericRegex = /^[a-zA-Z0-9]*$/
  * Alphanumeric regex allowing hyphens, underscores and blank spaces
  * @type {RegExp}
  */
-const alphanumericPlusRegex = /^[a-zA-Z0-9\-_ ]*$/
+const alphanumericPlusRegex = /^[\w\sÀ-ÿ\-/]*$/
 /**
  * Numeric regex
  * @type {RegExp}
@@ -45,7 +45,7 @@ const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
  * Phone number and fax regex. Accepts '+', ' ', '-'
  * @type {RegExp}
  */
-const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/
+const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.0-9]*$/
 
 /**
  * Url regex
