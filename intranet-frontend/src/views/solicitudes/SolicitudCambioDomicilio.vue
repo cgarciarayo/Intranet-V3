@@ -18,7 +18,7 @@
         </template>
 
         <v-tabs-items v-model="tabs">
-          <!-- FORMULARIO DOMICILIO PROVISIONAL -->
+          <!-- FORMULARIO DOMICILIO HABITUAL -->
           <v-tab-item>
             <v-form ref="formDomHabitual" lazy-validation>
               <v-card flat elevation="0" color="background3" class="rounded-xl">
@@ -92,7 +92,7 @@
                             outlined
                             class="text-field-class"
                             v-model.trim="editedHabitual.localidad"
-                            :rules="[rules.validations.required, rules.validations.alphabetic]"
+                            :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
                             :label="$t('lCity')" :placeholder="$t('lRequiredPlaceholder')"
                             counter="50"
                             :maxlength="50"
@@ -253,10 +253,10 @@
                           outlined
                           class="text-field-class"
                           v-model.trim="editedProvisonal.localidad"
-                          :rules="[rules.validations.required, rules.validations.alphabetic]"
+                          :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
                           :label="$t('lCity')"
-                          counter="20"
-                          :maxlength="20"
+                          counter="50"
+                          :maxlength="50"
                           append-icon="mdi-map-marker-outline"
                           type="text"
                       ></v-text-field>

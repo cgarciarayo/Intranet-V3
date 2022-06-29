@@ -7,207 +7,177 @@
         :progressColor.sync="progressColor"
     />
     
-    <componente-cabecera  :page-title="pageTitle" 
-                          :flag-selector-employee="true"
+    <componente-cabecera  :page-title="pageTitle"
+                          :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
+                          :flag-selector-employee="!isCalendarLoaded"
                           :flag-single-selection="true"
                           @saveEmpleados="saveEmpleadoSelector">
     </componente-cabecera>
             <!-- Card del listado de solicitud de vacaciones -->
-                    <v-row>
-          <v-col cols="12" sm="12" md="9">
-            <v-card v-show="!isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile>
-              <v-card-title v-show="isVacationRequestListLoaded" style="font-size:3ex">
-                <v-container fluid>
-                  <v-row>
-                    <span>{{ $t('tListRequests') }}</span>
-                    <v-icon large>event</v-icon>
-                  </v-row>
+    <v-row>
+      <v-col cols="12" sm="12" md="9">
+        <componente-tabla-expandible v-show="!isCalendarLoaded && isVacationRequestListLoaded"
+                                     :elements="vacationRequestsList" :call-delete="cancelVacationRequestDialog"
+                                     :headers="headers" :search="search" :loading="!isVacationRequestListLoaded"
+                                     key-table="solicitudesVacaciones.idSolicitudVacaciones">
+        </componente-tabla-expandible>
 
-                </v-container>
-              </v-card-title>
-              <v-card-text v-show="isVacationRequestListLoaded">
-                <componente-tabla-expandible :elements="vacationRequestsList" :call-delete="cancelVacationRequestDialog"
-                                             :headers="headers" :search="search" :loading="!isVacationRequestListLoaded"
-                                             key-table="solicitudesVacaciones.idSolicitudVacaciones">
-                </componente-tabla-expandible>
-                  
-                <v-row>
-                    <v-btn
-                      v-show="isVacationRequestListLoaded"
-                      right
-                      class="ml-3 mb-2 mt-6"
-                      color="primary"
-                       @click="loadVacationCalendar"
-                    >
-                      <span>{{ $t('bRequest') }}</span>
-                    </v-btn>
-                  </v-row>
-              </v-card-text>
-            </v-card>
+        <!-- Card de calendario para solicitar los días de vacaciones -->
+        <v-card v-show="isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
+          <v-card-title class="justify-center">
+            <h3 class="ma-4">{{ $t('lTypeOfDay')}}</h3>
+          </v-card-title>
+          <v-card-subtitle class="mx-4 mb-4">
+            <v-row>
+              <v-col class="text-center " align-self="end">
+                {{  $t('lDayValidateEnjoy') }}
+                <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pa-3" align-self="end">
+                {{  $t('lDayRequest') }}
+                <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pr-0" align-self="end">
+                {{ $t('lDayFuture') }}
+                <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pl-0 pr-0" align-self="end">
+                {{ $t('lDayFestive') }}
+                <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pl-0 pr-0" align-self="end">
+                {{ $t('lExpiration') }}
+                <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+              </v-col>
 
-            <!-- Card de calendario para solicitar los días de vacaciones -->
-            <v-card color="background3" class="rounded-xl mt-5 mx-3" v-show="isCalendarLoaded" tile>
-                    <span class="text-center"><p class="pt-5" style="font-size:18px!important">
-                      {{ $t('lTypeOfDay')}}
-                    </p></span>
-              <v-card-subtitle class="mx-4 mb-4">
-                <v-row>
-                  <v-col class="text-center " align-self="end">
-                    {{  $t('lDayValidateEnjoy') }}
-                    <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center pa-3" align-self="end">
-                    {{  $t('lDayRequest') }}
-                    <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center pr-0" align-self="end">
-                    {{ $t('lDayFuture') }}
-                    <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center pl-0 pr-0" align-self="end">
-                    {{ $t('lDayFestive') }}
-                    <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-                  </v-col>
-                  <v-col class="text-center pl-0 pr-0" align-self="end">
-                    {{ $t('lExpiration') }}
-                    <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-                  </v-col>
+            </v-row>
+            <v-row>
+              <v-col class= "text-center pa-3 e red--text" >
+                {{ $t('lMsgVacationRange') }}
+              </v-col>
+            </v-row>
+          </v-card-subtitle>
+          <v-card-text>
+            <v-row>
+              <v-col class="ma-5 mt-0">
+                <Calendar
+                    :data-source="dataSourceCalendar"
+                    :language="$i18n.locale"
+                    :min-date="new Date(new Date().getFullYear(),0,1)"
+                    :max-date="new Date(new Date().getFullYear(),11,31)"
+                    :disabled-week-days="[0,6]"
+                    render-style="custom"
+                    :custom-day-renderer="customDayRenderer"
+                    @click-day="clickDay"
+                >
+                </Calendar>
+              </v-col>
+            </v-row>
+          </v-card-text>
+          <v-card-actions class="px-8 pb-8">
+            <v-row no-gutters>
+              <v-col class="col-12">
+                <v-btn class="mr-5" color="primary" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+            </v-row>
+          </v-card-actions>
+        </v-card>
 
-                </v-row>
-                <v-row>
-                  <v-col class= "text-center pa-3 e red--text" >
-                    {{ $t('lMsgVacationRange') }}
-                  </v-col>
-                </v-row>
-              </v-card-subtitle>
-              <v-card-text>
-                <v-row>
-                  <v-col class="ma-5 mt-0">
-                    <Calendar
-                        :data-source="dataSourceCalendar"
-                        :language="$i18n.locale"
-                        :min-date="new Date(new Date().getFullYear(),0,1)"
-                        :max-date="new Date(new Date().getFullYear(),11,31)"
-                        :disabled-week-days="[0,6]"
-                        render-style="custom"
-                        :custom-day-renderer="customDayRenderer"
-                        @click-day="clickDay"
-                    >
-                    </Calendar>
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col class="col-12">
-                    <v-btn
-                        class="mb-4 mr-3"
-                        right
-                        color="secondary"
-                        @click="cancelCalendarSelection"
-                    >
-                      {{ $t('bCancel') }}
-                    </v-btn>
-                    <v-btn
-                        class="mb-4"
-                        right
-                        color="primary"
-                        @click="saveVacationRequests(idCiaEmpleado)"
-                    >
-                      {{ $t('bSave') }}
-                    </v-btn>
-                  </v-col>
-                </v-row>
-              </v-card-text>
-            </v-card>
+      </v-col>
 
-          </v-col>
+        <v-col cols="12" sm="12" md="3">
 
-          <v-col cols="12" sm="12" md="3">
+          <!-- Cards de contadores de vacaciones -->
+          <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="isVacationRequestListLoaded"
+                  elevation="0">
+              <span><p style="font-size:18px!important" class="pt-3">{{ $t('tDaysConsumed') }} </p></span>
 
-            <!-- Cards de contadores de vacaciones -->
-            <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="isVacationRequestListLoaded">             
-                <span><p style="font-size:18px!important" class="pt-3">{{ $t('tDaysConsumed') }} </p></span>
-              
-              <v-tooltip content-class="custom-tooltip" top :max-width="300">
-                <template v-slot:activator="{ on, attrs }">
-                  <v-card-text
-                      v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
-                      v-bind="attrs"
-                      v-on="on"
-                  >
-                    <span style="font-size:7ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo) }}</span>
-                    <span style="font-size:3ex; color:gray">/{{ diasVacacionesTotal }}</span>
-                  </v-card-text>
-                </template>
-                <span>{{ $t('lVacationDaysExplanation') }}</span>
-              </v-tooltip>
-              <v-progress-circular
-                  v-show="diasVacacionesTotal<0 || diasVacacionesTotal<(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
-                  justify="center"
-                  :size="60"
-                  color="primary"
-                  indeterminate
-              >
-              </v-progress-circular>
-            </v-card>
-            <v-card class="text-center rounded-xl mt-5 mr-3" color="background3" v-show="isVacationRequestListLoaded">
-                <span><p style="font-size:18px!important" class="pt-3">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</p></span>
-              <v-card-text  v-show="diasVacacionesTotal>=0">
-                <span style="font-size:7ex">{{ diasVacacionesPasado }}</span>
-              </v-card-text>
-              <v-progress-circular
-                  v-show="diasVacacionesPasado<0"
-                  justify="center"
-                  :size="60"
-                  color="primary"
-                  indeterminate
-              >
-              </v-progress-circular>
-            </v-card>
-            <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="diasVacacionesSobreEsfuerzo>0">
-                <span><p style="font-size:18px!important" class="pt-3">{{ $t('lPendingOverexertionDays')}}</p></span>
-              <v-card-text v-show="diasVacacionesTotal>=0">
-                <span style="font-size:7ex">{{ diasVacacionesSobreEsfuerzo }}</span>
-              </v-card-text>
-              <v-progress-circular
-                  v-show="diasVacacionesSobreEsfuerzo<0"
-                  justify="center"
-                  :size="60"
-                  color="primary"
-                  indeterminate
-              >
-              </v-progress-circular>
-            </v-card>
-            <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="isVacationRequestListLoaded">
-                <span><p style="font-size:18px!important" class="pt-3"> {{ $t('lPendingDays') + ' ' + (new Date().getFullYear()) }} </p></span>
+            <v-tooltip content-class="custom-tooltip" top :max-width="300">
+              <template v-slot:activator="{ on, attrs }">
+                <v-card-text
+                    v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
+                    v-bind="attrs"
+                    v-on="on"
+                >
+                  <span style="font-size:7ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo) }}</span>
+                  <span style="font-size:3ex; color:gray">/{{ diasVacacionesTotal }}</span>
+                </v-card-text>
+              </template>
+              <span>{{ $t('lVacationDaysExplanation') }}</span>
+            </v-tooltip>
+            <v-progress-circular
+                v-show="diasVacacionesTotal<0 || diasVacacionesTotal<(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+          <v-card class="text-center rounded-xl mt-5 mr-3" color="background3" v-show="isVacationRequestListLoaded"
+                  elevation="0">
+              <span><p style="font-size:18px!important" class="pt-3">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</p></span>
+            <v-card-text  v-show="diasVacacionesTotal>=0">
+              <span style="font-size:7ex">{{ diasVacacionesPasado }}</span>
+            </v-card-text>
+            <v-progress-circular
+                v-show="diasVacacionesPasado<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+          <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="diasVacacionesSobreEsfuerzo>0"
+                  elevation="0">
+              <span><p style="font-size:18px!important" class="pt-3">{{ $t('lPendingOverexertionDays')}}</p></span>
+            <v-card-text v-show="diasVacacionesTotal>=0">
+              <span style="font-size:7ex">{{ diasVacacionesSobreEsfuerzo }}</span>
+            </v-card-text>
+            <v-progress-circular
+                v-show="diasVacacionesSobreEsfuerzo<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+          <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-show="isVacationRequestListLoaded"
+                  elevation="0">
+              <span><p style="font-size:18px!important" class="pt-3"> {{ $t('lPendingDays') + ' ' + (new Date().getFullYear()) }} </p></span>
 
-              <v-card-text  v-show="diasVacacionesTotal>=0">
-                <span style="font-size:7ex">{{ diasVacacionesPresente }}</span>
-              </v-card-text>
-              <v-progress-circular
-                  v-show="diasVacacionesPresente<0"
-                  justify="center"
-                  :size="60"
-                  color="primary"
-                  indeterminate
-              >
-              </v-progress-circular>
-            </v-card>
-            <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-if="fechaCaducidad!==null" v-show="isVacationRequestListLoaded">             
-                <span> <p style="font-size:18px!important" class="pt-3">{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }} </p></span>             
-              <v-card-text v-show="fechaCaducidad>=0">
-                <span style="font-size:7ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
-              </v-card-text>
-              <v-progress-circular
-                  v-show="!fechaCaducidad<0"
-                  justify="center"
-                  :size="60"
-                  color="primary"
-                  indeterminate
-              >
-              </v-progress-circular>
-            </v-card>
-          </v-col>
-        </v-row>
+            <v-card-text  v-show="diasVacacionesTotal>=0">
+              <span style="font-size:7ex">{{ diasVacacionesPresente }}</span>
+            </v-card-text>
+            <v-progress-circular
+                v-show="diasVacacionesPresente<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+          <v-card color="background3" class="text-center rounded-xl mt-5 mr-3" v-if="fechaCaducidad!==null" v-show="isVacationRequestListLoaded"
+                  elevation="0">
+              <span> <p style="font-size:18px!important" class="pt-3">{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }} </p></span>
+            <v-card-text v-show="fechaCaducidad>=0">
+              <span style="font-size:7ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
+            </v-card-text>
+            <v-progress-circular
+                v-show="!fechaCaducidad<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+        </v-col>
+    </v-row>
 
 
     
@@ -584,22 +554,24 @@ export default {
       this.selectedDatesList = []
       this.dataSourceCalendar = []
 
-      this.dataSourceCalendar = this.dataSourceCalendar
-          .concat( this.vacationRequestsList.map(vacationRequest => {
-            return {
-              startDate: new Date(vacationRequest.periodosVacaciones[0].fechaInicio),
-              endDate: new Date(vacationRequest.periodosVacaciones[0].fechaFin),
-              name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
-            }})
-          )
-          .concat( this.calendarItemsList.map(calendarItem => {
-            return {
-              startDate: new Date(calendarItem.key),
-              endDate: new Date(calendarItem.key),
-              name: calendarItem.value
-            }})
-          )
+      this.vacationRequestsList.forEach(vacationRequest => {
+        this.dataSourceCalendar = this.dataSourceCalendar.concat(
+            vacationRequest.periodosVacaciones.map(periodo => {
+              return {
+                startDate: new Date(periodo.fechaInicio),
+                endDate: new Date(periodo.fechaFin),
+                name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
+              }
+            }))
+      })
 
+      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.calendarItemsList.map(calendarItem => {
+        return {
+          startDate: new Date(calendarItem.key),
+          endDate: new Date(calendarItem.key),
+          name: calendarItem.value
+        }})
+      )
       this.isCalendarLoaded = true
     },
 
