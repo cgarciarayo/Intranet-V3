@@ -503,7 +503,7 @@ export default {
                 proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",");
                 proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",");
                 proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",");
-                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
+                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 this.rows.push({ ...proyecto });
               });
@@ -522,19 +522,37 @@ export default {
             this.rowsBeginning.push({ ...this.proyecto0 });
           });
     },
-    sumaFila(item) {
+    sumaFila(item, rechazada) {
       item.sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".",",")
       this.$forceUpdate();
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
-          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
-        this.saveButton = true
+          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || this.checkActivityNotNull()) {
+        if (rechazada) {
+          this.saveButtonRechazada = true
+        }
+        else {
+          this.saveButton = true
+        }
       }
       else {
-        this.saveButton = false
+        if (rechazada) {
+          this.saveButtonRechazada = false
+        }
+        else {
+          this.saveButton = false
+        }
       }
       return item.sumaFila
 
+    },
+    checkActivityNotNull() {
+      this.rows.forEach(row => {
+        if (row.actividad == null) {
+          return false
+        }
+      })
+      return true
     },
     addDefaultDayTime(item, horasDefault, actual) {
       let horas = []
@@ -571,7 +589,7 @@ export default {
         dias.D = 0
       }
       item.dias = dias
-      dias.sumaFila=this.sumaFila(item.dias)
+      dias.sumaFila=this.sumaFila(item.dias, false)
       item.dias = dias
       item.dias=[item.dias]
       return item
@@ -601,6 +619,7 @@ export default {
               this.rows.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
               this.deleteEnabled = false
+              this.saveButton = true
               this.rows.push(this.proyecto0)
             } else if (result.isDismissed) {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
@@ -752,6 +771,7 @@ export default {
                             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
                               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
                               this.rowsBeginning.push({ ...this.proyecto0 })
+                              this.saveButton = true
                             } else {
                               this.estadoIA = resultIA.data.estadoImputacion.nombre;
                               resultIA.data.imputacionesProyectos.forEach((ia) => {
@@ -779,7 +799,7 @@ export default {
                                 proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
                                 proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
                                 proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
-                                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
+                                proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                                 this.rows.push({...proyecto})
                                 this.rowsBeginning.push({ ...proyecto })
                                 if (this.rows.length >= 2) {
@@ -795,6 +815,7 @@ export default {
                             this.rowsBeginning.push({ ...this.proyecto0 })
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
                             this.rowsRechazadaBeginning=this.rowsRechazada
+                            this.saveButton = true
                           })
                       imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
                           .then((resultRechazada) => {
@@ -830,8 +851,8 @@ export default {
                                     proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
                                     proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
                                     proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
-                                    proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias);
-                                    proyecto.dias.sumaFila = this.sumaFila(proyecto);
+                                    proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, true);
+                                    proyecto.dias.sumaFila = this.sumaFila(proyecto, true);
                                     this.rowsRechazada.push({...proyecto});
                                     this.rowsRechazadaBeginning = this.rowsRechazada
                                     if (this.rowsRechazada.length >= 2) {

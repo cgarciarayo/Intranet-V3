@@ -24,13 +24,13 @@
                                   class="text-field-class mt-2" append-icon="mdi-calendar"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   readonly :label="$t('lPublicationDate')"
-                                  :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
+                                  v-model="fechaPublicacionFormateada"
                                   v-bind="attrs" v-on="on" :rules="[rules.required]">
                     </v-text-field>
                   </template>
                   <v-date-picker v-model="editedItem.fechaPublicacion"
                                  locale="es-ES" :first-day-of-week="1" class="mt-4"
-                                 show-current @input="modalDate = false">
+                                 show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
                   </v-date-picker>
                 </v-menu>
               </v-col>
@@ -71,7 +71,7 @@
                     outlined
                     class="text-field-class"
                     v-model="editedItem.descripcion"
-                    :rules="[(editedItem.portada === false) || rules.required ]"
+                    :rules="[!editedItem.portada || rules.required ]"
                     :label="$t('lDescription')"
                     :counter="600"
                     rows="1"
@@ -113,7 +113,9 @@ export default {
       dialogEdit: false,
       defaultCoverValue: { portada: false },
       modalInit: false,
+      modalDate: false,
       fechaPublicacion: null,
+      fechaPublicacionFormateada: null,
       editedIndex: -1,
       editedItem: {},
       headers: [
@@ -163,10 +165,13 @@ export default {
     },
     addItem () {
       this.editItem(this.editedItem)
+      this.fechaPublicacionFormateada = null
+      this.editedItem.portada = false
     },
     editItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.editedItem.fechaPublicacion)
       this.dialogEdit = true
     },
     deleteItem (item) {
