@@ -192,7 +192,6 @@ methods: {
 
   confirmarRechazo(item){
       item.solicitudesVacaciones.idEstadoVacaciones = 15;
-
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {

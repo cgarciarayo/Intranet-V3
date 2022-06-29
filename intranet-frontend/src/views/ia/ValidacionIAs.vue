@@ -496,7 +496,6 @@ export default{
           this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
         }
       })
-
     },
 
     createStringProject(object, id){
