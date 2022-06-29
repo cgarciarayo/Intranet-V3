@@ -46,7 +46,7 @@
                       class="text-field-class  "
                       clearable
                       v-model="editedItem.nombre"
-                      :rules="[rules.required,rules.notEmptyText]"
+                      :rules="[rules.required,rules.notEmptyText,rules.alphanumericPlus]"
                       :label="$t('lName')"
                       :placeholder="$t('lRequiredPlaceholder')"
                   ></v-text-field>
@@ -59,7 +59,7 @@
                       class="text-field-class  "
                       clearable
                       v-model="editedItem.url"
-                      :rules="[rules.required,rules.notEmptyText]"
+                      :rules="[rules.required,rules.notEmptyText,rules.web]"
                       :label="$t('lUrl')"
                       :placeholder="$t('lRequiredPlaceholder')"
                   ></v-text-field>
