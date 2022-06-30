@@ -31,6 +31,10 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
     icon: icon,
     showCancelButton: true,
     confirmButtonText: confirmButtonText,
+    customClass: {
+      confirmButton: "swal-button-accept-primary",
+      cancelButton: "swal-button-cancel",
+    },
     cancelButtonText: cancelButtonText,
     buttonsStyling: true,
     reverseButtons: false,
