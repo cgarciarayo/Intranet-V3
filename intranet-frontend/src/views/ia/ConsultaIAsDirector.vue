@@ -16,6 +16,7 @@
                   :flagUE="true"
                   :searchFunction="searchIAs"
                   :exportFunction="confirmExport"
+                  @getDataFromChildAndSearch="searchIAs"
                   />
 
 
@@ -105,7 +106,7 @@ export default {
   },
   methods: {
 
-    searchIAs() {
+    searchIAs(Employees) {
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')
@@ -117,8 +118,10 @@ export default {
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
         this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
+        console.log(this.selectedIdsEmployees)
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
-            this.selectedEmpleadosIds.toString(),
+
+            this.selectedIdsEmployees.toString(),
             this.fechaInicio,
             this.fechaFin,
             this.managerSelectedIds.toString(),
@@ -222,6 +225,9 @@ export default {
     },
     createObject(data){
 
+      this.dataTable = []
+      this.imputacionesTotalesTodosLosProyectos = []
+      this.imputacionHorasProyectos = []
       let array = Object.values(data)
 
       for(let i = 0; i < Object.keys(array).length; i++){
