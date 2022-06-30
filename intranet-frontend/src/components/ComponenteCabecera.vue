@@ -183,7 +183,8 @@
           <!-- Filtro por Estado -->
           <v-autocomplete  outlined class="text-field-class v-selector-class"
                            v-model="estadosSelected" type="text"  :items="estados"
-                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')">
+                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
+                          clearable>
           </v-autocomplete>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRT">
@@ -232,6 +233,7 @@
               :items="itemsEstadoVacaciones"
               item-text="estado"
               :label="$t('lState')"
+              clearable
               >
             </v-autocomplete>
         </v-col>
