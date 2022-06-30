@@ -56,17 +56,26 @@ public class EmpleadosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
         log.debug("REST request to get the logged in employee");
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        EmpleadosLoginDTO empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
-                empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
-                empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
-                empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesTotal(), empleado.getDiasSobreesfuerzo(),
-                empleado.isVacacionesPasadoNoCaducan());
-        return Optional.of(empleadoDTO)
-                .map(result -> new ResponseEntity<>(
-                        result,
-                        HttpStatus.OK))
-                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        EmpleadosLoginDTO empleadoDTO = null;
+        try {
+            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+            empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
+                    empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
+                    empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesTotal(), empleado.getDiasSobreesfuerzo(),
+                    empleado.isVacacionesPasadoNoCaducan());
+            return Optional.of(empleadoDTO)
+                    .map(result -> new ResponseEntity<>(
+                            result,
+                            HttpStatus.OK))
+                    .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        } catch (Exception e) {
+            log.error(e);
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info(FINALLY_RESPONSE, "", empleadoDTO);
+        }
+
     }
 
     //////////////////////////////////////////////// Empleados \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

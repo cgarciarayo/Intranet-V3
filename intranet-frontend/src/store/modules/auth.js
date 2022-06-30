@@ -46,13 +46,15 @@ const actions = {
       authService.authenticate(data.username, data.password)
         .then(response => {
           sessionStorage.setItem('token', response.headers.authorization)
+          // commit the success auth
+          commit(AUTH_SUCCESS, response.data)
           empleadosService.getUserLoggedIn().then((user) => {
             sessionStorage.setItem('user', JSON.stringify(user.data))
             // commit the success auth
             commit(AUTH_SUCCESS, response.data)
-            // and move to the home view
-            router.push('/intranet/inicio')
             resolve(response)
+            // and move to the home view
+            router.push('/intranet/inicio').then()
           })
         })
         .catch(error => {
