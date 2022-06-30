@@ -15,14 +15,14 @@
           <v-card-text>
             <v-container>
               <v-row>
-                <v-col cols="auto">
+                <v-col>
                   <v-autocomplete outlined :rules="[rules.required]" class="text-field-class v-selector-class"
                                   v-model="editedItem.idOficina" :items="offices"
                                   :item-text="item => item.nombre" item-value="idOficina"
                                   :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
                   </v-autocomplete>
                 </v-col>
-                <v-col cols="auto">
+                <v-col>
                   <v-menu  v-model="modalDate"
                            :close-on-content-click="true"
                            :nudge-right="40"
@@ -30,17 +30,28 @@
                            offset-y
                            min-width="auto" >
                     <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined class="text-field-class" hide-details  append-icon="event"
-                                    readonly v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')"
-                                    :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)" :rules="[rules.required]" :label="$t('lPublicationDate')">
+                      <v-text-field outlined class="text-field-class"
+                                    hide-details
+                                    append-icon="event"
+                                    @click:append="on.click"
+                                    readonly
+                                    v-bind="attrs"
+                                    v-on="on"
+                                    :placeholder="$t('lRequiredPlaceholder')"
+                                    :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
+                                    :rules="[rules.required]"
+                                    :label="$t('lPublicationDate')">
                       </v-text-field>
                     </template>
-                    <v-date-picker v-model="editedItem.fechaPublicacion" locale="es-ES"  @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)"
-                    >
+                    <v-date-picker v-model="editedItem.fechaPublicacion"
+                                   locale="es-ES"
+                                   @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col cols="auto">
+              </v-row>
+              <v-row>
+                <v-col>
                   <v-text-field
                       outlined
                       class="text-field-class  "

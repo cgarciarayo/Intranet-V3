@@ -162,6 +162,7 @@
                             :value="setSeparatorToDatePickerDays(editedProvisonal.fechaInicio)"
                             :rules="[rules.validations.required]"
                             append-icon="mdi-calendar-month"
+                            @click:append="on.click"
                             :label="$t('lStartDate')"
                             readonly
                             v-bind="attrs"
@@ -197,6 +198,7 @@
                               class="text-field-class"
                               :value="setSeparatorToDatePickerDays(editedProvisonal.fechaFin)"
                               append-icon="mdi-calendar-month"
+                              @click:append="on.click"
                               :label="$t('lEndDate')"
                               :disabled="!editedProvisonal.fechaInicio"
                               readonly

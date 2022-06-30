@@ -68,6 +68,7 @@
                           :rules="[rules.val.required]" :placeholder="$t('lRequiredPlaceholder')"
                           :disabled="disablefechaAltaTarjeta"
                           append-icon="event"
+                          @click:append="on.click"
                           :label="$t('lEmployeeJoiningDate')"
                           readonly
                           v-bind="attrs"
@@ -105,6 +106,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :disabled="disablefechaBajaTarjeta"
                           append-icon="event"
+                          @click:append="on.click"
                           :label="$t('lEmployeeLeavingDate')"
                           readonly
                           v-bind="attrs"
@@ -201,6 +203,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :disabled="disablefechaAltaTarjeta"
                           append-icon="event"
+                          @click:append="on.click"
                           :label="$t('lEmployeeJoiningDate')"
                           readonly
                           v-bind="attrs"
@@ -239,6 +242,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :disabled="disablefechaBajaTarjeta"
                           append-icon="event"
+                          @click:append="on.click"
                           readonly
                           v-bind="attrs"
                           v-on="on"
@@ -380,7 +384,7 @@
                       :disabled="true"
                   ></v-text-field>
                 </v-col>
-                <v-col>
+                <v-col >
                   <v-menu
                       v-model="modalInicioEditEmpleado"
                       :close-on-content-click="false"
@@ -400,6 +404,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :disabled="disablefechaAltaTarjeta"
                           append-icon="event"
+                          @click:append="on.click"
                           readonly
                           v-bind="attrs"
                           v-on="on"

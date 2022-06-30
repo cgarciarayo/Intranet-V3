@@ -30,7 +30,7 @@
           <span class="Cancelada rounded pl-5 mr-2" ></span>
           {{ $t("lModificada") }}
         </div>
-        <div class="pt-5">
+        <div class="pt-5" v-if="flagConsultaEmpleado">
           <span class="Diferencia_horas rounded pl-5 mr-2"></span>
           {{ $t("lDifferentCalculatedHours") }}
         </div>

@@ -24,9 +24,13 @@
         <span class="Rechazada rounded pl-5 mr-2" ></span>
         {{ $t("lRejected") }}
       </div>
-      <div class="mr-15">
+      <div class="mr-15" >
         <span class="Cancelada rounded pl-5 mr-2" ></span>
         {{ $t("lModificada") }}
+      </div>
+      <div class="mr-15" v-if="flagConsultaEmpleado">
+        <span class="Diferencia_horas rounded pl-5 mr-2"></span>
+        {{ $t("lDifferentCalculatedHours") }}
       </div>
     </v-row>
 
