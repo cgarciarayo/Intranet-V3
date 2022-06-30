@@ -2,7 +2,6 @@ package es.futurespace.intranet.entity.proyectos;
 
 
 import es.futurespace.intranet.entity.mantenimiento.*;
-import org.hibernate.annotations.DynamicUpdate;
 
 import javax.persistence.*;
 import java.sql.Date;
@@ -11,7 +10,6 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "PR_PROYECTOS")
-@DynamicUpdate
 public class PrProyectos {
 
     @Id
@@ -109,8 +107,9 @@ public class PrProyectos {
             referencedColumnName = "idTipoGestorDocumental",insertable = false,updatable = false)
     private CtTiposGestorDocumental tipoGestorDocumental;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta  = new java.util.Date(System.currentTimeMillis());
 
     @Column(name = "idCiaUsuarioAlta",  nullable = false)
     private Integer idCiaUsuarioAlta;
