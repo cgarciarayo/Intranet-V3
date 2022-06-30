@@ -604,7 +604,7 @@ const messages = {
   tMantenimientoValores: 'Mantenimiento valores',
   tMonthlyBreakdown: 'Desglose mensual',
   tDailyBreakdown: 'Desglose por días',
-  tMonthlyIncomeDistribution: 'Distribución Menusal de Ingresos',
+  tMonthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
   tNewActivity: 'Alta Actividad',
   tNewBankAccount: 'Nueva Cuenta Bancaria',
   tNewCard: 'Nueva Tarjeta',
