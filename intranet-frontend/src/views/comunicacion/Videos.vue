@@ -15,13 +15,14 @@
         <v-card-text>
           <v-container>
             <v-row>
-              <v-col cols="12" sm="4">
+              <v-col cols="12" sm="6">
                 <v-menu class="px-4 ma-4" v-model="modalDate"
                         ref="dialogFecha" :close-on-content-click="false"
                         transition="scale-transition" offset-y max-width="290px" min-width="auto">
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field outlined
-                                  class="text-field-class mt-2" append-icon="mdi-calendar"
+                                  class="text-field-class" append-icon="mdi-calendar"
+                                  @click:append="on.click"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   readonly :label="$t('lPublicationDate')"
                                   v-model="fechaPublicacionFormateada"
@@ -29,12 +30,12 @@
                     </v-text-field>
                   </template>
                   <v-date-picker v-model="editedItem.fechaPublicacion"
-                                 locale="es-ES" :first-day-of-week="1" class="mt-4"
+                                 locale="es-ES" :first-day-of-week="1"
                                  show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
                   </v-date-picker>
                 </v-menu>
               </v-col>
-              <v-col cols="12" sm="5" align-self="center">
+              <v-col cols="12" sm="6">
                 <v-text-field
                     v-model="editedItem.nombre"
                     :rules="[rules.required,rules.notEmptyText]"
@@ -45,8 +46,10 @@
                     :placeholder="$t('lRequiredPlaceholder')"
                 ></v-text-field>
               </v-col>
-              <v-col cols="12" sm="3">
-                <v-checkbox class="mb-4 mt-0"
+            </v-row>
+            <v-row>
+              <v-col cols="auto">
+                <v-checkbox class="mt-0"
                             v-model="editedItem.portada"
                             :label="$t('lCoverVideo')" append-icon="mdi-film">
                 </v-checkbox>

@@ -54,10 +54,7 @@ import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.servi
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
-import {
-  mostrarSolicitudConfirmarOperacionButtonStyle,
-  mostrarSolicitudConfirmarOperacionConTextArea
-} from "@/mixins/gestionAvisos";
+import {mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   components:{
@@ -120,12 +117,12 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel'),this.$t('bAccept'),
-          'swal-button-cancel','swal-button-accept-primary').then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel'),this.$t('bAccept')).then((result) =>
+      {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
-        }else{
+        } else if (result.isDismissed) {
           this.closeDelete()
         }
       })

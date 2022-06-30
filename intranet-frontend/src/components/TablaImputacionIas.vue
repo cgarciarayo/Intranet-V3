@@ -4,6 +4,7 @@
         class="form"
         :headers="headers"
         :items="idRows"
+        :items-per-page="idRows.length"
         hide-default-footer
         :single-select="false"
         item-key="subId"

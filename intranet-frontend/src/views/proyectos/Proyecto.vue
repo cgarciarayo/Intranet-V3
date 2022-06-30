@@ -261,6 +261,7 @@
                               :label="$t('lStartDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :rules="[rules.val.required]"
                               readonly
@@ -297,6 +298,7 @@
                               :label="$t('lEndDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
                               :placeholder="$t('lRequiredPlaceholder')"
                               readonly
                               :rules="[rules.val.required]"
@@ -325,7 +327,6 @@
                           :nude-right="40"
                           transition="scale-transition"
                           offset-y
-                          max-width="290px"
                           min-width="auto"
                         >
                           <template v-slot:activator="{ on, attrs }">
@@ -336,22 +337,20 @@
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               append-icon="mdi-calendar-month-outline"
+                              @click:append="on.click"
                               readonly
                               v-bind="attrs"
                               v-on="on"
                               :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
-                        <v-row justify="center">
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               locale="es-ES"
-                              class="mt-4"
                               :min="proyectoDTO.proyecto.fechaFin"
                               @input="fechaGarantiaDialog = false"
-                              width="350"
+                              width="300"
                           ></v-date-picker>
-                        </v-row>
                       </v-menu>
                     </v-col>
                   </v-row>
@@ -646,6 +645,7 @@
                                             :value = "setSeparatorToDatePickerDays(fechaInicioEm)"
                                             :label="$t('lStartDate')"
                                             append-icon="mdi-calendar"
+                                            @click:append="on.click"
                                             readonly
                                             v-bind="attrs"
                                             v-on="on"
@@ -679,6 +679,7 @@
                                                 :value = "setSeparatorToDatePickerDays(fechaFinEm)"
                                                 :label="$t('lEndDate')"
                                                 append-icon="mdi-calendar"
+                                                @click:append="on.click"
                                                 readonly
                                                 v-bind="attrs"
                                                 v-on="on"
