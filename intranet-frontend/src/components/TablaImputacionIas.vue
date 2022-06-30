@@ -25,7 +25,7 @@
                       solo flat background-color="transparent" value="0"
                       class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                       @blur="setProjectTextField(item)">
-          <template v-slot:append-outer>
+          <template v-slot:append>
             <v-icon color="#026FC1" @click="openProyectoSelector(item)">
               mdi-pencil
             </v-icon>
@@ -128,7 +128,6 @@
                     min="0"
                     dense solo flat background-color="transparent"
                     value="0"
-                    align="center"
                 >
                 </v-text-field>
               </div>
