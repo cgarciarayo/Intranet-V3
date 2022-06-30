@@ -234,6 +234,7 @@
               item-text="estado"
               :label="$t('lState')"
               clearable
+
               >
             </v-autocomplete>
         </v-col>

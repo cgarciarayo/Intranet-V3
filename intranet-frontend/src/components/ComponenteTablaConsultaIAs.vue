@@ -64,7 +64,7 @@
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="px-4">
+            <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.idCiaEmpleado }}
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
@@ -110,9 +110,8 @@
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
               :key="header.codigo"
-
           >
-            <div v-if="header.value === 'codigo'" class="px-4">
+            <div v-if="header.value === 'codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.codigo }}
             </div>
             <div v-else-if="header.value === 'nombre'" class="px-4">

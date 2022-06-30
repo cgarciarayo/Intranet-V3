@@ -272,7 +272,7 @@ export default {
           })
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento !== 0) contadorTotal = contadorTotal +1
+            if(elemento !== 0 && elemento !== 'Sábado' && elemento !== 'Domingo') contadorTotal = contadorTotal +1
           })
           // poner el total de 1s por persona
           ob["total"] = contadorTotal - 3
