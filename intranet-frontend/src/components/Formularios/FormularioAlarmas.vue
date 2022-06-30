@@ -55,7 +55,7 @@
                           transition="scale-transition" offset-y min-width="auto">
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
-                                    class="text-field-class" append-icon="mdi-calendar"
+                                    class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
                                     :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
                                     readonly :label="$t('lStartDate')"
                                     :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
@@ -63,7 +63,7 @@
                       </v-text-field>
                     </template>
                     <v-date-picker v-model="editedAlarm.fechaInicio"
-                         width="300" locale="es-ES" :first-day-of-week="1" class="mt-4"
+                                   width="300" locale="es-ES" :first-day-of-week="1"
                                    show-current @input="modalDate = false">
                     </v-date-picker>
                   </v-menu>
