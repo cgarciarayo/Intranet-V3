@@ -225,7 +225,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-
             //Validar responsables y validadores
             this.validateResponsableComercial(proyecto);
             if (proyectosDTO.getValidadores() != null) {
@@ -269,6 +268,69 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
 
+    }
+
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
+    @Override
+    public List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException  {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] Crea Proyectos", userLoggedIn);
+
+        for(ProyectosDTO proyectosDTO : proyectosDTOList){
+            try {
+                //Datos del proyecto
+                validateProject(proyectosDTO);
+                FichaProyectoDTO fpro = proyectosDTO.getProyecto();
+                PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
+                proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+
+                //Validar responsables y validadores
+                this.validateResponsableComercial(proyecto);
+                if (proyectosDTO.getValidadores() != null) {
+                    this.validateResponsableTecnico(proyecto);
+                    validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
+                    //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
+
+                } else {
+                    log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
+                    throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
+                }
+
+                // Guardar proyecto
+                PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
+
+
+                //Guardar Responsables y validadores
+                validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
+                        proyectoCreado.getIdProyecto());
+
+                //Guardad equipo de trabajo
+                equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
+
+
+                proyectosDTO.setValidadores(new ArrayList<>());
+                proyectosDTO.setPedidos(new ArrayList<>());
+                proyectosDTO.setOfertas(new ArrayList<>());
+                proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+
+                // Obtener datos de RT y RC
+                EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+
+                //Enviar correo a los responsables
+                emailService.avisoRT(userLoggedIn, responsableTecnico, proyectoCreado);
+                emailService.avisoRC(userLoggedIn, responsableComercial, proyectoCreado);
+
+            } catch (Exception e) {
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                throw e;
+            }
+        }
+        return proyectosDTOList;
     }
 
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
@@ -404,7 +466,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     }
 
                     //Guardar Proyecto
-                    saveUpdatedProject(proyecto);
+                    updateProject(proyecto);
 
                     //Guardar Responsables y validadores
                     validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
@@ -438,15 +500,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     /**
      * Método que actualiza las variables modificadas del proyecto existente en el repositorio
-     * @param proyectosDTO Objeto ProyectosDTO
+     * @param newProyecto Objeto ProyectosDTO
      */
-    private void saveUpdatedProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
+    private void updateProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
         Optional<PrProyectos> proyectoSave = proyectoRepository.findById(newProyecto.getIdProyecto());
         if (proyectoSave.isPresent()) {
             CriteriaBuilder cb = entityManager.getCriteriaBuilder();
             CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
             Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
-
             // Se ejecutan los set en BBDD de los campos no nulos
             HashMap<String, Object> objectToMap = getNombreMetodoMap(newProyecto);
             Iterator<String> it = objectToMap.keySet().iterator();
@@ -466,8 +527,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                   break;
                 }
             }
-            int affectedRows = entityManager.createQuery(updateProyectos).executeUpdate();
-            System.out.println("Se ha actualizado " + affectedRows + " fila con idProyecto = " + idClassValue);
+            entityManager.createQuery(updateProyectos).executeUpdate();
         }
     }
 

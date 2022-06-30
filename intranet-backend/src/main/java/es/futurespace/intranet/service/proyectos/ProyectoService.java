@@ -23,6 +23,9 @@ public interface ProyectoService {
     ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+
+    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException, MessagingException;
+
     List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
