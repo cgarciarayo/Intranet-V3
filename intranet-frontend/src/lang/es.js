@@ -1253,7 +1253,7 @@ const messages = {
   e1733: 'Sectors name is null',
   e1734: 'Invalid sector id',
   // ====== CtSectores (1730 - 1739) ======
-  e1740: 'Activity already exists',
+  e1740: 'El tipo de actividad ya existe',
   e1741: 'Activity not found to update',
   e1742: 'Activity not found',
   e1743: 'Invalid Activity id',

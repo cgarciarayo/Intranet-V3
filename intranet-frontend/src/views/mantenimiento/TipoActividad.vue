@@ -22,7 +22,7 @@
                     outlined
                     class="text-field-class"
                     v-model.trim="editedItem.nombre"
-                    :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthName]"
+                    :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthName, rules.validations.alphanumericPlus]"
                     :placeholder="$t('lRequiredPlaceholder')"
                     :label="$t('lActivity')"
                   ></v-text-field>

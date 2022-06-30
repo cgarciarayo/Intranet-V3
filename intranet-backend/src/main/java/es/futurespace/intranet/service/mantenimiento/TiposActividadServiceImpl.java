@@ -375,8 +375,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return true si el nombre existe para un ctTiposActividad no dado de baja
      */
     private static boolean nameExists(CtTiposActividad ctTiposActividad, String nombre, Integer idTipoActividad){
-        return ctTiposActividad.getNombre().equals(nombre) && ctTiposActividad.getFechaBaja() == null &&
-                !ctTiposActividad.getIdTipoActividad().equals(idTipoActividad);
+        return ctTiposActividad.getNombre().equals(nombre) && !ctTiposActividad.getIdTipoActividad().equals(idTipoActividad);
     }
 
     /**
