@@ -21,9 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
 import javax.persistence.criteria.*;
@@ -382,6 +384,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @param userLoggedIn
      * @throws Exception
      */
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
     @Override
     public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
         try {
@@ -407,8 +411,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    @Transactional
-    @Modifying
     private void deletePedidoById(Integer idPedidoDel) throws InvocationTargetException, IllegalAccessException {
         Optional<PrPedidos> pedidoDel = pedidoRepository.findById(idPedidoDel);
         if(pedidoDel.isPresent()){
@@ -421,11 +423,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             Iterator<String> it = objectToMap.keySet().iterator();
             while (it.hasNext()){
                 String clave = it.next();
-                /*if(clave.equals("fechaBaja")){
+                if(clave.equals("fechaBaja")){
                     deletePedidos.set(root.get(clave),new Date(System.currentTimeMillis()));
-                }*/
-                if(clave.equals("idCiaUsuarioAlta")){
-                    deletePedidos.set(root.get(clave),999);
                 }
             }
 

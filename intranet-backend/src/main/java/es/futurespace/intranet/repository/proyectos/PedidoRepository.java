@@ -15,7 +15,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface PedidoRepository extends JpaRepository<PrPedidos, Integer>, JpaSpecificationExecutor<PrPedidos>{
+public interface PedidoRepository extends JpaRepository<PrPedidos, Integer>{
 
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
