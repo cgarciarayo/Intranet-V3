@@ -226,8 +226,14 @@ export default {
       mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
           this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
         if (result.isConfirmed) {
-          this.saveIA()
-          next()
+          let p1 = new Promise((resolve, reject) => {
+            resolve(this.saveIA())
+          });
+          Promise.all([p1]).then(value => {
+            if (value[0]) {
+              next()
+            }
+          })
         } else if (result.isDenied) {
           next()
         } else if (result.isDismissed) {
@@ -408,10 +414,10 @@ export default {
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
         this.alertHorasSaveIA = true
-        return
+        return false
       }
       if (this.alertSaveIA) {
-        return
+        return false
       }
       this.setRowsList(false)
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
@@ -424,6 +430,7 @@ export default {
         gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
         console.log(error)
       })
+      return true
     },
     saveIARechazada() {
       this.rowsRechazada.forEach(row => {
