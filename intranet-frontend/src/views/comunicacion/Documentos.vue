@@ -81,10 +81,10 @@
           <v-card-actions class="pb-4">
             <v-row class="mr-2 mb-3 justify-end">
               <v-col cols="auto">
-                <v-btn color="primary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -122,7 +122,17 @@ export default {
       fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
-      editedItem: {},
+      editedItem: {
+        idDocumento: -1,
+        nombre: '',
+        idCiaUsuarioAlta: '',
+      },
+      defaultItem:{
+        idDocumento: -1,
+        nombre: '',
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: '',
+      },
       headers: [
         { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left'/* TODO REVISAR , width: '15%' */},
         { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 },
@@ -149,7 +159,6 @@ export default {
       this.search = search
     },
     getDocuments () {
-
       comunicacionService.getDocuments(originView)
         .then((response) => {
           this.documents = response.data
@@ -166,17 +175,12 @@ export default {
       const [month, day, year] = date.split('/')
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
     },
-    actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialogEdit = false
-
-        if (editedItem.idDocumento != null) {
-          this.updateDocument(editedItem)
+    actionSelection () {
+        if (this.editedItem.idDocumento === -1) {
+          this.newDocument(this.editedItem)
         } else {
-          this.newDocument(editedItem)
+          this.updateDocument(this.editedItem)
         }
-        this.$refs.form.reset()
-      }
     },
     addItem () {
       this.editItem(this.editedItem)
@@ -192,13 +196,16 @@ export default {
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
           this.$t('bCancel'), this.$t('bDelete')).then((result) => {
         if (result.isConfirmed) {
-          this.deleteDocument(item)
+          this.deleteItemConfirm()
+        } else if (result.isDismissed) {
+          this.closeDelete()
+          //this.deleteDocument()
         }
       })
-      this.$refs.form.reset()
+      //this.$refs.form.reset()
     },
-    newDocument (editedItem) {
-      comunicacionService.newDocument(editedItem)
+    newDocument () {
+      comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
@@ -208,8 +215,8 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-    updateDocument (editedItem) {
-      comunicacionService.updateDocument(editedItem)
+    updateDocument () {
+      comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
@@ -219,10 +226,8 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-    deleteDocument (item) {
-      const idDocumento = item.idDocumento
-
-      comunicacionService.deleteDocument(idDocumento)
+    deleteDocument () {
+      comunicacionService.deleteDocument(this.editedItem.idDocumento)
         .then(() => {
           this.getDocuments()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
@@ -231,7 +236,35 @@ export default {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-      this.$refs.form.reset()
+    },
+    close () {
+      this.dialogEdit = false
+      this.editedItem = Object.assign({}, this.defaultItem)
+      this.editedIndex = -1
+      this.clearValidations()
+    },
+    closeDelete () {
+      this.editedItem = Object.assign({}, this.defaultItem)
+      this.editedIndex = -1
+      this.clearValidations()
+    },
+    deleteItemConfirm () {
+      this.deleteDocument()
+      this.closeDelete()
+    },
+    saveItemConfirm () {
+      if (this.validate()) {
+        this.actionSelection()
+        this.close()
+      }
+    },
+    validate () {
+      return this.$refs.form.validate()
+    },
+    clearValidations () {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
     },
     dateSelection(fechaPublicacion){
       this.modalInit = false
