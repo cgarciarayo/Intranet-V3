@@ -155,7 +155,8 @@
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
-                        :label="$t('lEU')" @click="openDialogUE">
+                        :label="$t('lEU')" @click="openDialogUE"
+                        clearable>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
@@ -164,7 +165,7 @@
                 :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
                 readonly append-icon="mdi-magnify"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];empDisabled = false">
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
               </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
@@ -222,6 +223,8 @@
                   :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogSelectorManager"
+                  clearable
+                  @click:clear="managerSelected=[]; managerSelectedIds=[]; managersNames=[]; empDisabled=false;"
               >
               </v-text-field>
         </v-col>
