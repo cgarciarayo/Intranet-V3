@@ -341,35 +341,39 @@ export default{
       this.isIAsLoaded = false
       //obtenemos las fechas de las que queremos tener los proyectos
       this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
-      //las IAs con estado=2 son las que están completadas y pendientes de validar
-      imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2)
-          .then((response) => {
-            this.iasItems = response.data
-            this.mostrarIAs = Object.values(this.iasItems).length !== 0;
-          }).catch((error) => {
-            console.log("error en ias")
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-      //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
-      imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5)
-          .then((responseRejectedIAs) => {
-            this.iasRechazadasItems = responseRejectedIAs.data
-            this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
-          }).catch((error) => {
-            console.log("error en ias rechazadas")
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          }).finally(()=>{
-            console.log("gestiona avisos")
-          console.log("ias" +Object.values(this.iasItems).length )
-        console.log("ias rechazadas" +Object.values(this.iasRechazadasItems).length)
-        if (Object.values(this.iasItems).length === 0 && Object.values(this.iasRechazadasItems).length === 0) {
+      let p1 = new Promise((resolve, reject) => {
+        //las IAs con estado=2 son las que están completadas y pendientes de validar
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2)
+            .then((response) => {
+              this.iasItems = response.data
+              this.mostrarIAs = Object.values(this.iasItems).length !== 0;
+              resolve(this.mostrarIAs)
+            }).catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+      });
+      let p2 = new Promise((resolve, reject) => {
+        //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5)
+            .then((responseRejectedIAs) => {
+              this.iasRechazadasItems = responseRejectedIAs.data
+              this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+              resolve(this.mostrarIAsRechazadas)
+            }).catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+      })
+      Promise.all([p1, p2]).then(values => {
+        if (!values[0] && !values[1]) {
           gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
         }
-          })
-      this.showLoading = false
-      this.loadDaysOnTable()
+        this.showLoading = false
+        this.loadDaysOnTable()
+      })
     },
 
     loadData(object){
