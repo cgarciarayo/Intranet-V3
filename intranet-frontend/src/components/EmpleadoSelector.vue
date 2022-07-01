@@ -33,10 +33,11 @@
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :options="optionsTable"
+                  :selectedEmpleados="empleadoSelected"
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="my-3 pb-5 px-6">
+        <v-card-actions class="mt-3 pb-5 px-6">
           <v-btn
               color="primary"
               @click="cancel"
