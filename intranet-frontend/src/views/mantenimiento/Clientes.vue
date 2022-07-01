@@ -333,7 +333,7 @@ export default {
   },
   methods: {
     filterSearchFunction(search) {
-      this.search = search
+      this.userTextFilter = search
     },
     addItem() {
       this.editItem(this.editedItem)
