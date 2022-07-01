@@ -54,7 +54,7 @@ export default {
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
       // Valor del checkbox
-      checkboxValue: false,
+      checkboxValue: true,
       // Modal para la carga de datos
       loading: false,
       // Headers tabla

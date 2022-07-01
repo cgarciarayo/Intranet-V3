@@ -79,6 +79,7 @@ export default {
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
     selected:{type:Function},
+    selectedEmpleados:{type:Array},
     search:{type:String},
     itemKey:{type:String, required:true},
     selection:{type:Boolean, required:true},
@@ -114,10 +115,19 @@ export default {
       return true
     },
   },
+  watch:{
+    selectedEmpleados(newVal, oldVal){
+      if(newVal!==oldVal) {
+        this.selectedObject = []
+        this.objectsList=[]
+      }
+    }
+  },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
     }
+
   }
 }
 </script>
