@@ -45,7 +45,7 @@
         </tr>
         <tr >
           <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
-          <td class="border_top_right border_bottom_right" style="width: 100px; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
+          <td style="width: 100px; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
           <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
@@ -282,7 +282,7 @@
               class=" headcol  pt-1 pb-1"
               :key="n"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" >
+            <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}" >
               {{ item.idCiaEmpleado }}
             </div>
             <div v-else-if="header.value === 'codigo'" class="ml-5">
@@ -306,7 +306,7 @@
                 class="headcol centrar_texto pt-3 pb-3"
                 :key="n"
             >
-              <div v-if="header.value==='codigo'" class="px-4">
+              <div v-if="header.value==='codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                 {{ item.codigo }}
               </div>
               <div v-else-if="header.value==='nombreCompleto'" class="px-4">
@@ -428,12 +428,10 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span v-if="!isDark" style="color: #026FC1">
+            <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}
             </span>
-            <span v-else style="color: white">
-               {{item.proyecto.idProyecto}}
-            </span>
+
         </template>
         <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">

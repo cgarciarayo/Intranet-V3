@@ -57,8 +57,9 @@
                           outlined
                           class="text-field-class"
                           append-icon="mdi-calendar-month-outline"
+                          @click:append="on.click"
                           :value="setSeparatorToDatePickerDays(editedItem.fechaAltaCia)" readonly
-                          :label="headers[3].text  + ' ' + $t('lEmployeeJoiningDate') "
+                          :label="$t('lEmployeeJoiningDate') "
                           v-bind="attrs" v-on="on" @click:clear="editedItem.fechaAltaCia=''">
                       </v-text-field>
                     </template>
@@ -87,8 +88,9 @@
                           class="text-field-class"
                           append-icon="mdi-calendar-month-outline"
                           :value="setSeparatorToDatePickerDays(editedItem.fechaBajaCia)"
+                          @click:append="on.click"
                           readonly
-                          :label="headers[3].text  + ' ' + $t('lEmployeeLeavingDate') "
+                          :label="$t('lEmployeeLeavingDate') "
                           v-bind="attrs" v-on="on" @click:clear="editedItem.fechaBajaCia=''">
                       </v-text-field>
                     </template>
@@ -282,7 +284,7 @@
                       v-model="editedItem.diasVacacionesPasado"
                       :label="pastHolidaysDaysTitle"
                       type="number"
-                      disabled="true"
+                      :disabled="true"
                       min="0"
                   >
                   </v-text-field>
@@ -307,7 +309,7 @@
                             type="number"
                             min="0"
                             item-value="diasVacacionesPresente"
-                            disabled="true"
+                            :disabled="true"
                         >
                         </v-text-field>
                       </v-col>
@@ -320,7 +322,7 @@
                             :label="futureHolidaysDaysTitle"
                             type="number"
                             min="0"
-                            disabled="true"
+                            :disabled="true"
                         >
                         </v-text-field>
                       </v-col>
@@ -543,15 +545,17 @@ export default {
     },
     addItem () {
       this.editedItem = this.defaultEmployee
-      this.editItem(this.editedItem)
+      this.idCiaEditable = true
+      this.dialog = true
+      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
     },
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialog = true
       this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
-      getActualAccount(item.idCiaEmpleado);
-      getHolidaysTitles();
+      this.getActualAccount(item.idCiaEmpleado);
+      this.getHolidaysTitles();
       this.idCiaEditable = false;
       this.isEditEmployee = true
       },

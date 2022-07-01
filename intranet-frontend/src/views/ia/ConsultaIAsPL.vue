@@ -196,6 +196,9 @@ export default {
     },
     createObject(data){
 
+      this.dataTable = []
+      this.imputacionesTotalesTodosLosProyectos = []
+      this.imputacionHorasProyectos = []
       let array = Object.values(data)
 
       for(let i = 0; i < Object.keys(array).length; i++){

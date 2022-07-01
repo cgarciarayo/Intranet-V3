@@ -37,7 +37,7 @@
     .v-input__append-inner button {
         position: relative;
         top: -1px;
-        left: 5px;
+        right: 3px;
     }
 
     // TABLA DIAS
@@ -148,7 +148,7 @@
                 }
             }
             .v-input input {
-                text-align: right;
+                text-align: center;
                 font-size: 14px;
                 max-width: 56px;
                 font-weight: 600;
@@ -158,10 +158,6 @@
             }
             .v-text-field__slot {
                 max-width: 55px !important;
-            }
-            .v-input .v-text-field__suffix {
-                font-size: 14px;
-                font-weight: 600;
             }
         }
     }

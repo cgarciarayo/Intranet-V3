@@ -24,9 +24,13 @@
         <span class="Rechazada rounded pl-5 mr-2" ></span>
         {{ $t("lRejected") }}
       </div>
-      <div class="mr-15">
+      <div class="mr-15" >
         <span class="Cancelada rounded pl-5 mr-2" ></span>
         {{ $t("lModificada") }}
+      </div>
+      <div class="mr-15" v-if="flagConsultaEmpleado">
+        <span class="Diferencia_horas rounded pl-5 mr-2"></span>
+        {{ $t("lDifferentCalculatedHours") }}
       </div>
     </v-row>
 
@@ -60,7 +64,7 @@
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
           >
-            <div v-if="header.value === 'idCiaEmpleado'" class="px-4">
+            <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.idCiaEmpleado }}
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
@@ -106,9 +110,8 @@
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
               :key="header.codigo"
-
           >
-            <div v-if="header.value === 'codigo'" class="px-4">
+            <div v-if="header.value === 'codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.codigo }}
             </div>
             <div v-else-if="header.value === 'nombre'" class="px-4">
