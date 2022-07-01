@@ -156,7 +156,7 @@
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
                         :label="$t('lEU')" @click="openDialogUE"
-                        clearable>
+                        clearable readonly @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[];">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
@@ -182,11 +182,11 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagStatus">
           <!-- Filtro por Estado -->
-          <v-autocomplete  outlined class="text-field-class v-selector-class"
-                           v-model="estadosSelected" type="text"  :items="estados"
+          <v-select      outlined class="text-field-class v-selector-class"
+                           v-model="estadosSelected"  :items="estados"
                            multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
                           clearable>
-          </v-autocomplete>
+          </v-select>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->

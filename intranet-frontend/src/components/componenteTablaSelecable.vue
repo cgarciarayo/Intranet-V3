@@ -79,7 +79,7 @@ export default {
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
     selected:{type:Function},
-    selectedEmpleados:{type:Array},
+    selectedElements:{type:Array},
     search:{type:String},
     itemKey:{type:String, required:true},
     selection:{type:Boolean, required:true},
@@ -116,12 +116,12 @@ export default {
     },
   },
   watch:{
-    selectedEmpleados(newVal, oldVal){
+    selectedElements(newVal, oldVal){
       if(newVal.length === 0 && newVal!==oldVal) {
         this.selectedObject = []
         this.objectsList=[]
       }
-    }
+    },
   },
   computed:{
     isDark(){
