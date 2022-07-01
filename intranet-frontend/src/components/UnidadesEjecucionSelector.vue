@@ -30,6 +30,7 @@
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :options="optionsTable"
+                  :selected-elements="unidadesSelected"
                   @saveObjects="saveUE">
           </componente-tabla-selecable>
         </v-card-text>

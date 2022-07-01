@@ -33,7 +33,7 @@
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :options="optionsTable"
-                  :selectedEmpleados="empleadoSelected"
+                  :selected-elements="empleadoSelected"
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
