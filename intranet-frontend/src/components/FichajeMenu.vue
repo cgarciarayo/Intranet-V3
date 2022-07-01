@@ -4,7 +4,7 @@
         <v-list dense color="barTool">
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="green" input-value="false" inset dense class="pa-0">
+            <v-switch color="green" input-value="false" inset dense class="pa-0" v-model="conectado" disabled>
             </v-switch>
           </v-list-item>
           <v-divider class="py-2"></v-divider>
@@ -100,6 +100,7 @@ export default {
   data(){
     return{
       currentDateTime:'',
+      conectado: false,
       horaConexion:'',
       tiempoConexionString:'',
       horaConexionString:'',
@@ -285,6 +286,7 @@ export default {
      * Realiza la conexión
      */
     saveFichajeConexion(){
+      this.conectado=true
       this.overlay=true
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
@@ -303,6 +305,7 @@ export default {
      * Realiza la desconexion
      */
     saveFichajeDesconexion(){
+      this.conectado=false
       this.overlay=true
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
@@ -321,6 +324,7 @@ export default {
      * Realiza la pausa de conexión
      */
     saveFichajePause(){
+      this.conectado=true
       this.overlay=true
       fichajesOnlineService.newFichajePausa()
           .then(() => {
