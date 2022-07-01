@@ -421,9 +421,6 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagEmpleadosVacacionesPasadas">
-          <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="pt-0 mt-0 ml-0"></v-checkbox>
-        </v-col>
         <!-- Filtra por actividad -->
         <v-col cols="12" sm="3" v-if="flagSelectorActividad">
           <v-text-field
@@ -467,6 +464,9 @@
         <v-col cols="12" sm="2"  v-if="flagDesglose">
           <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
+        </v-col>
+        <v-col cols="12" sm="12" v-if="flagEmpleadosVacacionesPasadas">
+          <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="pt-0 mt-0 ml-0 pb-6"></v-checkbox>
         </v-col>
       </v-row>
       <v-row class="ml-0">
@@ -766,7 +766,7 @@ export default {
        //Estado de vacaciones:
       selectEstadoVacaciones:'',
       // Checkbox empleados vacaciones pasadas
-      filterEmpleadosVacacionesPasadas: false,
+      filterEmpleadosVacacionesPasadas: true,
       //Filtra por actividad
       activitiesFilterDialog: false,
       activities: [],
