@@ -308,16 +308,19 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
         //Validación CIF
-        clienteAux = clienteRepository.findByCif(cliente.getCif());
-        if(cliente.getCif()!=null && cliente.getCif().equals(clienteAux.getCif())){
-            log.error("[{}] Cliente con nombre {} y CIF {} ya existe. Id [{}] encontrado. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    clienteAux.getNombre(),
-                    clienteAux.getCif(),
-                    clienteAux.getIdCliente(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+        if (cliente.getCif() != null) {
+            clienteAux = clienteRepository.findByCif(cliente.getCif());
+            if(cliente.getCif()!=null && cliente.getCif().equals(clienteAux.getCif())){
+                log.error("[{}] Cliente con nombre {} y CIF {} ya existe. Id [{}] encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        clienteAux.getNombre(),
+                        clienteAux.getCif(),
+                        clienteAux.getIdCliente(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+            }
         }
+
 
         /* Update validations */
         if(idCliente > 0){
