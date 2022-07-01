@@ -16,7 +16,7 @@
             <v-container>
               <v-row>
                 <v-col>
-                  <v-autocomplete outlined :rules="[rules.required]" class="text-field-class v-selector-class"
+                  <v-autocomplete outlined :rules="[rules.requiredNumeric]" class="text-field-class v-selector-class"
                                   v-model="editedItem.idOficina" :items="offices"
                                   :item-text="item => item.nombre" item-value="idOficina"
                                   :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
@@ -116,7 +116,6 @@ export default {
   },
   data () {
     return {
-      defaultIdOffice: { idOficina: 0 },
       dialogEdit: false,
       modalInit: false,
       fechaPublicacion: null,
@@ -266,11 +265,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    dateSelection(fechaPublicacion){
-      this.modalInit = false
-      this.editedItem.fechaPublicacion = fechaPublicacion
-    },
-
   },
   mounted () {
     this.getDocuments()
