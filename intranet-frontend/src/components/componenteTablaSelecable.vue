@@ -117,7 +117,7 @@ export default {
   },
   watch:{
     selectedEmpleados(newVal, oldVal){
-      if(newVal!==oldVal) {
+      if(newVal.length === 0 && newVal!==oldVal) {
         this.selectedObject = []
         this.objectsList=[]
       }
