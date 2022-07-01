@@ -273,7 +273,7 @@
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
-                              locale="es-ES"
+                              locale="es-ES" first-day-of-week="1"
                               @input="fechaInicioDialog = false"
                               width="300"
                           ></v-date-picker>
