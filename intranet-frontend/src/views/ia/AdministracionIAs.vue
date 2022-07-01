@@ -139,7 +139,6 @@ export default {
       }
     },
     calculateName(name) {
-      console.log("Esto vale name", name)
       switch (name) {
         case 1:
           this.estadoImputacion = "Pendiente"
