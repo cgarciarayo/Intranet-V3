@@ -26,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.mail.MessagingException;
+import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
 import javax.persistence.criteria.*;
@@ -232,7 +233,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return List<Pedidos>
      * @throws Exception
      */
-    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
+    /*public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
             for(PrPedidos pedido: pedidosList){
@@ -270,6 +271,127 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
+    }*/
+    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
+        try {
+            List<PrPedidos> nuevosPedidos = new ArrayList<>();
+            for(PrPedidos pedido: pedidosList){
+                PrPedidos pedidoNuevo = null;
+                log.debug("REST request to create new order by {}", userLoggedIn);
+                if(pedido!=null) {
+                    if (pedido.getProyecto() != null) {
+                        //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
+                        Optional<ClClientes> clienteOptional = Optional.ofNullable(clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente()));
+                        if(clienteOptional.isPresent()){
+                            ClClientes cliente = clienteOptional.get();
+                            PrProyectos proyecto = pedido.getProyecto();
+                            proyecto.setCliente(cliente);
+                            pedido.setProyecto(proyecto);
+                        }
+
+                    }
+                    else{
+                        //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
+                        Optional<PrProyectos> proyectoOptional= Optional.ofNullable(proyectoRepository.findProyectoById(pedido.getIdProyecto()));
+                        if(proyectoOptional.isPresent()){
+                            PrProyectos proyecto = proyectoOptional.get();
+                            pedido.setProyecto(proyecto);
+                        }
+                    }
+
+                    String urlPedido = parseUrl(pedido);
+                    try {
+                        PrPedidos pedidoRepo = new PrPedidos();
+                        pedidoNuevo = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                        nuevosPedidos.add(saveNewObject(pedidoRepo, pedidoNuevo));
+                    } catch (DataAccessException e) {
+                        log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
+                        throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
+                    }
+                }
+            }
+            return nuevosPedidos;
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
+    /**
+     * Método que comprueba que un objeto tiene campos requeridos para crear otro objeto no nulos
+     * @param pedido Objeto PrPedidos
+     * @return PrPedidos
+     */
+    private PrPedidos saveNewObject(PrPedidos pedidoRepo, PrPedidos pedidoNuevo) throws InvocationTargetException, IllegalAccessException {
+         // 1- Se comprueba que campos son nullable = false e insertable = true de la entidad del repositorio y se guardan sus nombres
+         HashMap<Field, Object> objectToMap = new HashMap<Field, Object>();
+         Field[] fields = pedidoRepo.getClass().getDeclaredFields();
+         Object result;
+        for (Field field : fields) {
+            field.setAccessible(true);
+            Column col = field.getAnnotation(Column.class);
+            if ((col != null)) {
+                result = runGetter(field, pedidoNuevo);
+                if((!col.nullable()) || (col.insertable())){
+                    objectToMap.put(field, result);
+                }
+            }
+        }
+        /* for (Field key: objectToMap.keySet()) {
+            System.out.println("Clave " + key + " Valor: " + objectToMap.get(key));
+        }*/
+        // 2- Se lanzan los setters asociados al objeto del repositorio de todos los campos no nulos del nuevo objeto
+        pedidoRepo = (PrPedidos) runSetter(pedidoRepo, objectToMap);
+        // 3- Se llama al método save del repositorio asociado a la entidad que se pasa como primer parametro
+        pedidoRepository.save(pedidoRepo);
+        return pedidoRepo;
+    }
+
+    /**
+     * Método que modifica los campos que se pueden modificar del objeto
+     * @param objectRepo
+     * @param objectHashMap
+     * @return El objeto modificado.
+     */
+    private Object runSetter(Object objectRepo, HashMap<Field, Object> objectHashMap) throws InvocationTargetException, IllegalAccessException {
+        for(Field field : objectHashMap.keySet()){
+            field.setAccessible(true);
+            for(Method method : objectRepo.getClass().getMethods()){
+                if ((method.getName().startsWith("set")) && (method.getName().length() == (field.getName().length() + 3)))
+                {
+                    if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
+                    {
+                        if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
+                            method.invoke(objectRepo, objectHashMap.get(field));
+                        }
+                    }
+                }
+            }
+        }
+        return objectRepo;
+    }
+
+    /**
+     * Método que ejecuta los métodos get de un Objeto
+     * @param field Método que esta siendo evaluado
+     * @param o  Objeto del que se van a obtener los metodos get
+     * @return Object - Valor del objeto devuelto ejecutando los getters correspondientes
+     * @throws InvocationTargetException
+     * @throws IllegalAccessException
+     */
+    public static Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+        for(Method method : o.getClass().getMethods()){
+            if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
+            {
+                if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
+                {
+                    if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
+                        return method.invoke(o);
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -450,28 +572,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    private HashMap<String, Object> getNombreMetodoMap(Object object) throws InvocationTargetException, IllegalAccessException {
-        HashMap<String, Object> objectToMap = new HashMap<String, Object>();
-        String key,value;
-        Field[] field = object.getClass().getDeclaredFields();
-        Object result;
-        for(Field f : field){
-            f.setAccessible(true);
-            result = runGetter(f,object);
-            if(result != null){
-                objectToMap.put(f.getName(), result);
-            }
-        }
-        return objectToMap;
-    }
-
-    /**
-     * Método que devuelve todos los atributos y su valor asociado, incluidos aquellos getter que devuelven un null
-     * @param object
-     * @return HashMap<String, Object>
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
     private HashMap<String, Object> getNombreMetodoMapAll(Object object) throws InvocationTargetException, IllegalAccessException {
         HashMap<String, Object> objectToMap = new HashMap<String, Object>();
         String key,value;
@@ -479,35 +579,10 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         Object result;
         for(Field f : field){
             f.setAccessible(true);
-            result =runGetter(f,object);
+            result = runGetter(f,object);
             objectToMap.put(f.getName(), result);
         }
         return objectToMap;
-    }
-
-
-
-    /**
-     * Método que ejecuta los métodos get de un Objeto
-     * @param field Método que esta siendo evaluado
-     * @param o  Objeto del que se van a obtener los metodos get
-     * @return Object - Valor del objeto devuelto ejecutando los getters correspondientes
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public static Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
-        for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
-            {
-                if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
-                {
-                    if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
-                        return method.invoke(o);
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     /**

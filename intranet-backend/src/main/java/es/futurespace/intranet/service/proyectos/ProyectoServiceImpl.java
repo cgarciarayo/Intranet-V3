@@ -553,8 +553,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
         return objectToMap;
     }
-
-
     /**
      * Método que ejecuta los métodos get de un Objeto
      * @param field Método que esta siendo evaluado
