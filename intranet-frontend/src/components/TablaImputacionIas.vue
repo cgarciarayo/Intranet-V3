@@ -151,7 +151,7 @@
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
               <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
-              <p v-if="item.sumaFila != 0">{{item.sumaFila}} h</p>
+              <p v-if="item.sumaFila != 0">{{item.sumaFila}}</p>
               <p v-else>--</p>
             </template>
           </v-data-table>
