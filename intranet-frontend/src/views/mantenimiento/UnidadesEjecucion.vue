@@ -245,7 +245,6 @@ export default {
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
         .then((response) => {
           this.productManagers = response.data
-          this.productManagers.unshift(this.emptyPM)
         })
     },
     getDirectores () {
