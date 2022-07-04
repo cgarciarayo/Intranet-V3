@@ -264,16 +264,20 @@ export default {
           .then((response) => {
             if (response.data == null){
               fichaje = 1
+              this.conectado=true
             }else{
               fichaje = response.data.acTipoFichaje.tipoFichaje
               if (fichaje>2 || fichaje===1){
                 this.estadoFichaje =2
+                this.conectado=false
               }
               else if(fichaje===2){
                 this.estadoFichaje=1
+                this.conectado=true
               }
               else{
                 this.estadoFichaje=0
+                this.conectado=true
               }
             }
           })
