@@ -1,24 +1,24 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import javafx.util.Pair;
-import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
 
     private static final String BUENA = "Buena";
     private static final String MEDIA = "Media";
-    private static  final String BAJA = "Baja";
+    private static final String BAJA = "Baja";
 
 
     @Override
@@ -45,7 +45,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         String fechaFin = (String) map.get("fechaFin");
 
         // hoja de Excel
-        Sheet sheet = workbook.createSheet("Consulta Rentabilidad");
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaRentabilidad"));
         // fila
         Row row;
 
@@ -55,7 +55,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         // Fecha inicio
         row = sheet.createRow(iRow);
         Cell cellCFIni = row.createCell(iColumn);
-        cellCFIni.setCellValue("Fecha inicio consulta");
+        cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
         cellCFIni.setCellStyle(headerCellStyle);
 
         Cell cellFIni = row.createCell(1);
@@ -65,7 +65,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellCFFin = row.createCell(iColumn);
-        cellCFFin.setCellValue("Fecha fin consulta");
+        cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
         cellCFFin.setCellStyle(headerCellStyle);
 
         Cell cellFFin = row.createCell(1);
@@ -75,7 +75,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         iRow++;
         row = sheet.createRow(iRow);
         Cell cellCEstados = row.createCell(iColumn);
-        cellCEstados.setCellValue("Leyenda");
+        cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
         cellCEstados.setCellStyle(headerCellStyle);
 
         iRow++;
@@ -85,7 +85,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cellBuena.setCellStyle(setBackgroundStyle(BUENA, workbook));
 
         Cell cellSignificadoBuena = row.createCell(1);
-        cellSignificadoBuena.setCellValue("Rentabilidad Actual - Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%");
+        cellSignificadoBuena.setCellValue(LANGUAGE_FILE.getString("lGoodRent"));
 
         iRow++;
         row = sheet.createRow(iRow);
@@ -94,7 +94,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cellMedia.setCellStyle(setBackgroundStyle(MEDIA, workbook));
 
         Cell cellSignificadoMedia = row.createCell(1);
-        cellSignificadoMedia.setCellValue("Rentabilidad Actual - Final < %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%");
+        cellSignificadoMedia.setCellValue(LANGUAGE_FILE.getString("lMediumRent"));
 
         iRow++;
         row = sheet.createRow(iRow);
@@ -103,7 +103,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cellBaja.setCellStyle(setBackgroundStyle(BAJA, workbook));
 
         Cell cellSignificadoBaja = row.createCell(1);
-        cellSignificadoBaja.setCellValue("Rentabilidad Actual - Final <= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*20%");
+        cellSignificadoBaja.setCellValue(LANGUAGE_FILE.getString("lLowRent"));
 
         ////////////////////// HEADERS DE TABLA PROYECTOS CON RENTABILIDAD  /////////////////////////
 
@@ -112,76 +112,76 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         row = sheet.createRow(iRow);
 
         Cell cellWithRent = row.createCell(iColumn);
-        cellWithRent.setCellValue("PROYECTOS CON DATOS DE RENTABILIDAD");
+        cellWithRent.setCellValue(LANGUAGE_FILE.getString("tProjectsWithProfitabilityData"));
         cellWithRent.setCellStyle(headers);
 
-        if(!proyectosConRentabilidad.isEmpty()){
+        if (!proyectosConRentabilidad.isEmpty()) {
 
             //creamos los headers
             iRow++;
             row = sheet.createRow(iRow);
             //código
             Cell cellCodigoPro = row.createCell(iColumn);
-            cellCodigoPro.setCellValue("Código");
+            cellCodigoPro.setCellValue(LANGUAGE_FILE.getString("lCode"));
             cellCodigoPro.setCellStyle(headerCellStyle);
             iColumn++;
             //nombre
             Cell cellNombre = row.createCell(iColumn);
-            cellNombre.setCellValue("Nombre");
+            cellNombre.setCellValue(LANGUAGE_FILE.getString("lName"));
             cellNombre.setCellStyle(headerCellStyle);
             iColumn++;
             //Unidad de ejecución
             Cell cellUnidadEjecucion = row.createCell(iColumn);
-            cellUnidadEjecucion.setCellValue("Unidad Ejecución");
+            cellUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
             cellUnidadEjecucion.setCellStyle(headerCellStyle);
             iColumn++;
             //fecha inicio
             Cell cellFechaInicio = row.createCell(iColumn);
-            cellFechaInicio.setCellValue("Fecha Inicio");
+            cellFechaInicio.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellFechaInicio.setCellStyle(headerCellStyle);
             iColumn++;
             //fecha fin
             Cell cellFechaFin = row.createCell(iColumn);
-            cellFechaFin.setCellValue("Fecha Fin");
+            cellFechaFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellFechaFin.setCellStyle(headerCellStyle);
             iColumn++;
             //Código
             Cell cellCodigoPadre = row.createCell(iColumn);
-            cellCodigoPadre.setCellValue("Código Padre");
+            cellCodigoPadre.setCellValue(LANGUAGE_FILE.getString("lCodeFather"));
             cellCodigoPadre.setCellStyle(headerCellStyle);
             iColumn++;
             //Cliente
             Cell cellCliente = row.createCell(iColumn);
-            cellCliente.setCellValue("Cliente");
+            cellCliente.setCellValue(LANGUAGE_FILE.getString("lClient"));
             cellCliente.setCellStyle(headerCellStyle);
             iColumn++;
             //Valor Oferta
             Cell cellValorOferta = row.createCell(iColumn);
-            cellValorOferta.setCellValue("Valor Oferta (Euros)");
+            cellValorOferta.setCellValue(LANGUAGE_FILE.getString("lOfferValue") + " (€)");
             cellValorOferta.setCellStyle(headerCellStyle);
             iColumn++;
             //Rentabilidad Mínima Objetivo
             Cell cellRentMinOb = row.createCell(iColumn);
-            cellRentMinOb.setCellValue("Rent. Min. Objetivo (%)");
+            cellRentMinOb.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessMinimumTarget") + " (%)");
             cellRentMinOb.setCellStyle(headerCellStyle);
             iColumn++;
             //Rentabilidad Actual Final
             Cell cellRentActFinal = row.createCell(iColumn);
-            cellRentActFinal.setCellValue("Rent. Actual-Final (%)");
+            cellRentActFinal.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessActual") + " (%)");
             cellRentActFinal.setCellStyle(headerCellStyle);
             iColumn++;
             //Rentabilidad Inicial
             Cell cellRentInicial = row.createCell(iColumn);
-            cellRentInicial.setCellValue("Rentabilidad Inicial (%)");
+            cellRentInicial.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessInitial") + " (%)");
             cellRentInicial.setCellStyle(headerCellStyle);
             iColumn++;
             //Estado
             Cell cellEstado = row.createCell(iColumn);
-            cellEstado.setCellValue("Estado");
+            cellEstado.setCellValue(LANGUAGE_FILE.getString("lState"));
             cellEstado.setCellStyle(headerCellStyle);
 
             //Rellenamos las celdas
-            for (RentabilidadProyectoDTO projecto : proyectosConRentabilidad){
+            for (RentabilidadProyectoDTO projecto : proyectosConRentabilidad) {
 
                 iRow++;
                 iColumn = 0;
@@ -235,13 +235,13 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
                 Cell cellEstad = row.createCell(iColumn);
                 cellEstad.setCellValue(projecto.getEstado());
             }
-        }else{
+        } else {
             iRow = iRow + 2;
             iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellNothing = row.createCell(iColumn);
-            cellNothing.setCellValue("No existen datos para esta tabla dentro del rango de fechas consultado");
+            cellNothing.setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
             cellNothing.setCellStyle(headers);
         }
 
@@ -252,56 +252,56 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         row = sheet.createRow(iRow);
 
         Cell cellWithOutRent = row.createCell(iColumn);
-        cellWithOutRent.setCellValue("PROYECTOS SIN DATOS DE RENTABILIDAD");
+        cellWithOutRent.setCellValue(LANGUAGE_FILE.getString("tProjectsWithoutProfitabilityData"));
         cellWithOutRent.setCellStyle(headers);
 
-        if(!proyectosSinRentabilidad.isEmpty()){
+        if (!proyectosSinRentabilidad.isEmpty()) {
 
             //creamos los headers
             iRow++;
             row = sheet.createRow(iRow);
             //código
             Cell cellCodPro = row.createCell(iColumn);
-            cellCodPro.setCellValue("Código");
+            cellCodPro.setCellValue(LANGUAGE_FILE.getString("lCode"));
             cellCodPro.setCellStyle(headerCellStyle);
             iColumn++;
             //nombre
             Cell cellNombrePro = row.createCell(iColumn);
-            cellNombrePro.setCellValue("Nombre");
+            cellNombrePro.setCellValue(LANGUAGE_FILE.getString("lName"));
             cellNombrePro.setCellStyle(headerCellStyle);
             iColumn++;
             //Unidad de ejecución
             Cell cellUnidadE = row.createCell(iColumn);
-            cellUnidadE.setCellValue("Unidad Ejecución");
+            cellUnidadE.setCellValue(LANGUAGE_FILE.getString("lEU"));
             cellUnidadE.setCellStyle(headerCellStyle);
             iColumn++;
             //fecha inicio
             Cell cellFechaI = row.createCell(iColumn);
-            cellFechaI.setCellValue("Fecha Inicio");
+            cellFechaI.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellFechaI.setCellStyle(headerCellStyle);
             iColumn++;
             //fecha fin
             Cell cellFechaF = row.createCell(iColumn);
-            cellFechaF.setCellValue("Fecha Fin");
+            cellFechaF.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellFechaF.setCellStyle(headerCellStyle);
             iColumn++;
             //Código Padre
             Cell cellCodPadre = row.createCell(iColumn);
-            cellCodPadre.setCellValue("Código Padre");
+            cellCodPadre.setCellValue(LANGUAGE_FILE.getString("lCodeFather"));
             cellCodPadre.setCellStyle(headerCellStyle);
             iColumn++;
             //Cliente
             Cell cellClient = row.createCell(iColumn);
-            cellClient.setCellValue("Cliente");
+            cellClient.setCellValue(LANGUAGE_FILE.getString("lClient"));
             cellClient.setCellStyle(headerCellStyle);
             iColumn++;
             //Estado
             Cell cellSatate = row.createCell(iColumn);
-            cellSatate.setCellValue("Estado");
+            cellSatate.setCellValue(LANGUAGE_FILE.getString("lState"));
             cellSatate.setCellStyle(headerCellStyle);
 
             //rellenamos las celdas
-            for(RentabilidadProyectoDTO projecto : proyectosSinRentabilidad){
+            for (RentabilidadProyectoDTO projecto : proyectosSinRentabilidad) {
                 iRow++;
                 iColumn = 0;
                 row = sheet.createRow(iRow);
@@ -338,18 +338,20 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
                 Cell cellEstados = row.createCell(iColumn);
                 cellEstados.setCellValue(projecto.getEstado());
             }
-        }else{
+        } else {
             iRow = iRow + 2;
             iColumn = 0;
             row = sheet.createRow(iRow);
 
             Cell cellWithOut = row.createCell(iColumn);
-            cellWithOut.setCellValue("No existen datos para esta tabla dentro del rango de fechas consultado");
+            cellWithOut.setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
             cellWithOut.setCellStyle(headers);
         }
     }
 
-    /** metodo para establecer fondo de la celda según estado **/
+    /**
+     * metodo para establecer fondo de la celda según estado
+     **/
     private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
         CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
         backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido

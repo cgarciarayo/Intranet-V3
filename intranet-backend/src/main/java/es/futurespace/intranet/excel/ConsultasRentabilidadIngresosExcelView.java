@@ -1,10 +1,9 @@
 package es.futurespace.intranet.excel;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
-import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.poi.hssf.usermodel.*;
+import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -16,7 +15,8 @@ import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
@@ -63,12 +63,12 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
         style.setFont(fontValido);
 
         Row excelHeader = sheet.createRow(0);
-        excelHeader.createCell(0).setCellValue("Código Proyecto");
-        excelHeader.createCell(1).setCellValue("Nombre");
-        excelHeader.createCell(2).setCellValue("Unidad de ejecución");
-        excelHeader.createCell(3).setCellValue("Tipo de Desarrollo");
-        excelHeader.createCell(4).setCellValue("Cliente");
-        excelHeader.createCell(5).setCellValue("Cálculo");
+        excelHeader.createCell(0).setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
+        excelHeader.createCell(1).setCellValue(LANGUAGE_FILE.getString("lName"));
+        excelHeader.createCell(2).setCellValue(LANGUAGE_FILE.getString("lEU"));
+        excelHeader.createCell(3).setCellValue(LANGUAGE_FILE.getString("lDevelopmentType"));
+        excelHeader.createCell(4).setCellValue(LANGUAGE_FILE.getString("lClient"));
+        excelHeader.createCell(5).setCellValue(LANGUAGE_FILE.getString("lCalculation"));
 
         //Metodo para implementar las cabeceras dinamicas de los meses
 
@@ -82,40 +82,40 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
             String mes = null;
             int anio = inicioCal.get(Calendar.YEAR);
             if(inicioCal.get(Calendar.MONTH) == 0){
-                mes = "Enero";
+                mes = LANGUAGE_FILE.getString("lMonthJanuary");
             }
             else if(inicioCal.get(Calendar.MONTH) == 1){
-                mes = "Febrero";
+                mes = LANGUAGE_FILE.getString("lMonthFebruary");
             }
             else if(inicioCal.get(Calendar.MONTH) == 2){
-                mes = "Marzo";
+                mes = LANGUAGE_FILE.getString("lMonthMarch");
             }
             else if(inicioCal.get(Calendar.MONTH) == 3){
-                mes = "Abril";
+                mes = LANGUAGE_FILE.getString("lMonthApril");
             }
             else if(inicioCal.get(Calendar.MONTH) == 4){
-                mes = "Mayo";
+                mes = LANGUAGE_FILE.getString("lMonthMay");
             }
             else if(inicioCal.get(Calendar.MONTH) == 5){
-                mes = "Junio";
+                mes = LANGUAGE_FILE.getString("lMonthJune");
             }
             else if(inicioCal.get(Calendar.MONTH) == 6){
-                mes = "Julio";
+                mes = LANGUAGE_FILE.getString("lMonthJuly");
             }
             else if(inicioCal.get(Calendar.MONTH) == 7){
-                mes = "Agosto";
+                mes = LANGUAGE_FILE.getString("lMonthAugust");
             }
             else if(inicioCal.get(Calendar.MONTH) == 8){
-                mes = "Septiembre";
+                mes = LANGUAGE_FILE.getString("lMonthSeptember");
             }
             else if(inicioCal.get(Calendar.MONTH) == 9){
-                mes = "Octubre";
+                mes = LANGUAGE_FILE.getString("lMonthOctober");
             }
             else if(inicioCal.get(Calendar.MONTH) == 10){
-                mes = "Noviembre";
+                mes = LANGUAGE_FILE.getString("lMonthNovember");
             }
             else{
-                mes = "Diciembre";
+                mes = LANGUAGE_FILE.getString("lMonthDecember");
             }
             String fecha = mes+" - "+anio;
             arrayMeses.add(fecha);
@@ -210,9 +210,9 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
 //    }
 
     private void pintarExcelVacio(Workbook workbook, Sheet hojaExcel) {
-        workbook.setSheetName(0, "Consulta vacia");
+//        workbook.setSheetName(0, "Consulta vacia"); TODO: Borrar esta línea, ya que la hoja Excel no hace falta cambie de nombre
         Row filaH = hojaExcel.createRow(0);
-        filaH.createCell(0).setCellValue("No existen proyectos para los filtros indicados");
+        filaH.createCell(0).setCellValue(LANGUAGE_FILE.getString("lNoProjects"));
         log.debug("Generación vacia.");
     }
 

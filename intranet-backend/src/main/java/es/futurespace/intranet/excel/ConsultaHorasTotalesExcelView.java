@@ -13,25 +13,27 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+
 @Component
 public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
 
-    private static final int DAY_FUTURE             = 0;
-    private static final int DAY_FESTIVE            = 1;
-    private static final int MARRIAGE               = 2;
-    private static final int PATERNITY_MATERNITY    = 3;
-    private static final int MEDICAL_DISCHARGE      = 4;
-    private static final int COMPENSATION_DAYS      = 5;
-    private static final int REGULATORY_PERMITS     = 6;
-    private static final int DISEASE                = 7;
-    private static final int HOLIDAYS               = 8;
-    
+    private static final int DAY_FUTURE = 0;
+    private static final int DAY_FESTIVE = 1;
+    private static final int MARRIAGE = 2;
+    private static final int PATERNITY_MATERNITY = 3;
+    private static final int MEDICAL_DISCHARGE = 4;
+    private static final int COMPENSATION_DAYS = 5;
+    private static final int REGULATORY_PERMITS = 6;
+    private static final int DISEASE = 7;
+    private static final int HOLIDAYS = 8;
+
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        String [] cTotal = {"Codigo Empleado", "Nombre y apellidos", "Fecha inicio", "Fecha fin", "Horas totales"};
-        String [] cMes = {"Mes", "Horas"};
-        String [] cDia = {"Día","Estado", "Horas", "Id imputación de actividad"};
+        String[] cTotal = {LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("hFullName"), LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate"), LANGUAGE_FILE.getString("lTotalHours")};
+        String[] cMes = {LANGUAGE_FILE.getString("lMonth"), LANGUAGE_FILE.getString("lHours")};
+        String[] cDia = {LANGUAGE_FILE.getString("lDay"), LANGUAGE_FILE.getString("lState"), LANGUAGE_FILE.getString("lHours"), LANGUAGE_FILE.getString("activityTypes")};
 
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
@@ -43,8 +45,8 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
 
         List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
 
-        for(AcFichajesHorasTotalesDTO horasTotalesEmpleado : listaHorasTotales){
-            Sheet sheet = workbook.createSheet("Empleado - " + horasTotalesEmpleado.getIdCiaEmpleado());
+        for (AcFichajesHorasTotalesDTO horasTotalesEmpleado : listaHorasTotales) {
+            Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("lEmployee") + " - " + horasTotalesEmpleado.getIdCiaEmpleado());
             int iRow = 0;
             // Fila para cabecera
             Row headerRow = sheet.createRow(iRow);
@@ -103,7 +105,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                 cellM.setCellStyle(headerCellStyle);
             }
             // Contenido horas mes
-            for(Pair<String, Integer> mesHoras : horasTotalesEmpleado.getTiempoMes()){
+            for (Pair<String, Integer> mesHoras : horasTotalesEmpleado.getTiempoMes()) {
                 row = sheet.createRow(iRow);
                 iRow++;
                 row.createCell(0).setCellValue(mesHoras.getKey());
@@ -113,7 +115,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
             iRow++;
             row = sheet.createRow(iRow);
             iRow++;
-            if(horasTotalesEmpleado.getTiempoDia() != null){
+            if (horasTotalesEmpleado.getTiempoDia() != null) {
                 // Cabecera horas dia
                 for (int col = 0; col < cDia.length; col++) {
                     Cell cellD = row.createCell(col);
@@ -121,7 +123,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                     cellD.setCellStyle(headerCellStyle);
                 }
                 // Contenido horas dia
-                for(Pair<AcFichajesHorasTotales, Integer> horasDia : horasTotalesEmpleado.getTiempoDia()){
+                for (Pair<AcFichajesHorasTotales, Integer> horasDia : horasTotalesEmpleado.getTiempoDia()) {
                     row = sheet.createRow(iRow);
                     iRow++;
                     int imputacion = horasDia.getValue();
@@ -139,7 +141,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.SKY_BLUE.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Día future";
+                            celdaImputacion = LANGUAGE_FILE.getString("lDayFuture");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -148,7 +150,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.CORAL.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Día festivo";
+                            celdaImputacion = LANGUAGE_FILE.getString("lDayFestive");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -157,7 +159,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.LIGHT_ORANGE.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Matrimonio";
+                            celdaImputacion = LANGUAGE_FILE.getString("lMarriage");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -166,7 +168,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.PINK.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Paternidad/Maternidad";
+                            celdaImputacion = LANGUAGE_FILE.getString("lPaternityMaternity");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -175,7 +177,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.RED.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Baja médica";
+                            celdaImputacion = LANGUAGE_FILE.getString("lMedicalDischarge");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -184,7 +186,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.BRIGHT_GREEN.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Día de compensación";
+                            celdaImputacion = LANGUAGE_FILE.getString("lCompensationDays");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -193,7 +195,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.YELLOW.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Permisos reglamentarios";
+                            celdaImputacion = LANGUAGE_FILE.getString("lRegulatoryPermits");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -202,7 +204,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.ROSE.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Enfermedad";
+                            celdaImputacion = LANGUAGE_FILE.getString("lDisease");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -211,7 +213,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                             imputFont = workbook.createFont();
                             imputFont.setColor(IndexedColors.LIGHT_BLUE.getIndex());
                             dayCellStyle.setFont(imputFont);
-                            celdaImputacion = "Vacaciones";
+                            celdaImputacion = LANGUAGE_FILE.getString("tVacations");
                             fechaDia.setCellValue(celdaImputacion);
                             fechaDia.setCellStyle(dayCellStyle);
                             break;
@@ -229,16 +231,16 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
         }
     }
 
-    private String calculateHyM(Integer tiempo){
+    private String calculateHyM(Integer tiempo) {
         int h;
         int m;
         String horas;
         String minutos;
-        h = tiempo/3600;
-        m = (tiempo%3600)/60;
-        if(h < 10) horas = "0" + h;
+        h = tiempo / 3600;
+        m = (tiempo % 3600) / 60;
+        if (h < 10) horas = "0" + h;
         else horas = Integer.toString(h);
-        if(m < 10) minutos = "0" + m;
+        if (m < 10) minutos = "0" + m;
         else minutos = Integer.toString(m);
 
         return horas + ":" + minutos;

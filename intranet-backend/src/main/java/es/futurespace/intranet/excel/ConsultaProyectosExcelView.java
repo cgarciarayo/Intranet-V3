@@ -1,8 +1,5 @@
 package es.futurespace.intranet.excel;
 
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
@@ -14,15 +11,17 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+
 @Component
 public class ConsultaProyectosExcelView extends AbstractXlsxView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
 
         //Cabecera
-        String [] cTotal = {"Codigo", "Nombre", "Codigo padre", "Fecha inicio", "Fecha fin", "Fecha Garantia", "Estado", "Cliente"};
+        String[] cTotal = {LANGUAGE_FILE.getString("lCode"), LANGUAGE_FILE.getString("lName"), LANGUAGE_FILE.getString("lCodeFather"), LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate"), LANGUAGE_FILE.getString("lWarrantyDate"), LANGUAGE_FILE.getString("lState"), LANGUAGE_FILE.getString("lClient")};
 
-        Sheet sheet = workbook.createSheet("Consulta de Proyectos");
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaProyectos"));
 
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
@@ -32,7 +31,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        List<PrProyectos> listaProyectos =  (List<PrProyectos>) mapAuxiliar.get("contenido");
+        List<PrProyectos> listaProyectos = (List<PrProyectos>) mapAuxiliar.get("contenido");
 
         // Row for Header
         Row headerRow = sheet.createRow(0);
@@ -50,7 +49,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
 
             row.createCell(0).setCellValue(p.getIdProyecto());
             row.createCell(1).setCellValue(p.getNombre());
-            row.createCell(2).setCellValue(p.getIdProyectoPadre()== null ? "" : formatter.format(p.getFechaInicio()));
+            row.createCell(2).setCellValue(p.getIdProyectoPadre() == null ? "" : formatter.format(p.getFechaInicio()));
             row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : formatter.format(p.getFechaInicio()));
             row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : formatter.format(p.getFechaFin()));
             row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : formatter.format(p.getFechaGarantia()));
