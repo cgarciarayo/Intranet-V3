@@ -321,7 +321,7 @@ export default {
       }]
     },
     totalBackground() {
-      return !this.isDark ? '#F3F7FB' : ''
+      return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
     }
   },
   methods: {
@@ -583,62 +583,6 @@ export default {
       this.sumaFila(item)
       this.$forceUpdate()
     },
-    // colorL(items) {
-    //   let suma = parseFloat(this.sumaColumnaL(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorM(items) {
-    //   let suma = parseFloat(this.sumaColumnaM(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorX(items) {
-    //   let suma = parseFloat(this.sumaColumnaX(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorJ(items) {
-    //   let suma = parseFloat(this.sumaColumnaJ(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorV(items) {
-    //   let suma = parseFloat(this.sumaColumnaV(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorS(items) {
-    //   let suma = parseFloat(this.sumaColumnaS(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error"
-    //   } else {
-    //     return "primary"
-    //   }
-    // },
-    // colorD(items) {
-    //   let suma = parseFloat(this.sumaColumnaD(items).toString().replace(",", "."))
-    //   if (suma > 24) {
-    //     return "error";
-    //   } else {
-    //     return "primary";
-    //   }
-    // },
     totalColor(num) {
       return parseFloat(num.toString().replace(",", ".")) > 24.0 
         ? 'warnColor'
@@ -701,7 +645,7 @@ export default {
   width: 100%;
 }
 .warnColor input{
-  color: red !important;
+  color: #dd5555 !important;
 }
 
 </style>
