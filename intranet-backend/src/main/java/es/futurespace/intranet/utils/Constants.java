@@ -88,7 +88,7 @@ public final class Constants {
     public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
 
     public static final Locale LANGUAGE = new Locale("es", "ES");
-    public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang", LANGUAGE);
+    public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang/lang", LANGUAGE);
 
     private Constants() {
     }
