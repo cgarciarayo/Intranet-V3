@@ -27,7 +27,7 @@
         </v-card-subtitle>
       </v-card-subtitle>
     </v-card>
-    <v-card elevation="2" color="background3" class="rounded-xl card-consultas pa-5 mb-10" v-if="iaRechazada">
+    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title>
         <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
       </v-card-title>
@@ -89,7 +89,7 @@
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
     </v-card>
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
+    <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0">
       <v-card-title>
         <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
       </v-card-title>

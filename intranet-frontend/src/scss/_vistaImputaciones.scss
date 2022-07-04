@@ -23,6 +23,9 @@
 
 // MAQUETACION Y ESTILOS TABLAS REPORTE IAS
 #tabla-imputacion-IAs {
+    .v-data-table {
+        background-color: transparent !important;
+    }
 
     .theme--light #proyectname-ias-texfield {
         color: $primaryColor;
@@ -55,7 +58,7 @@
         tbody>tr>td:nth-of-type(6),
         tbody>tr>td:nth-of-type(7)
         {
-            background-color: #F5F5F5;
+            background-color: rgba(0,0,0,.05);
         }
         .v-input__slot {
             margin: 0 !important;
@@ -166,14 +169,14 @@
 // TOTAL TABLE
 
 #total-day-table>.v-data-table__wrapper {
-    background-color: #F3F7FB !important;
+    //background-color: #F3F7FB !important;
     tbody>tr>td {
-        height: 84px;
+        height: 54px;
     }
     tbody>tr>td:nth-of-type(6),
     tbody>tr>td:nth-of-type(7)
     {
-        background-color: #F5F5F5 !important;
+        background-color: rgba(0,0,0,.05) !important;
     }
     tbody>tr>td:last-of-type {
         visibility:hidden;

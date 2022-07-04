@@ -162,31 +162,33 @@
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
-        <tr style="background-color: #F3F7FB!important;"><td></td><td></td><td></td><td>
-          <span class="font-weight-bold ml-3">Total / dia</span>
-        </td>
+        <tr><td style="border: none; height: 20px;"></td></tr>
+        <tr :style="{ backgroundColor: totalBackground + '!important'}">
+          <td></td><td></td><td></td><td>
+            <span class="font-weight-bold ml-3">Total / dia</span>
+          </td>
           <td>
             <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
-                <v-text-field v-model="item.L"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.L" :class="totalColor(item.L)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.M`]="{ item }">
-                <v-text-field v-model="item.M"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.M" :class="totalColor(item.M)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.X`]="{ item }">
-                <v-text-field v-model="item.X"  readonly dense solo flat background-color="transparent" >
+                <v-text-field v-model="item.X" :class="totalColor(item.X)" readonly dense solo flat background-color="transparent" >
                 </v-text-field></template>
               <template v-slot:[`item.J`]="{ item }">
-                <v-text-field v-model="item.J"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.J" :class="totalColor(item.J)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.V`]="{ item }">
-                <v-text-field v-model="item.V"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.V" :class="totalColor(item.V)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.S`]="{ item }">
-                <v-text-field v-model="item.S"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.S" :class="totalColor(item.S)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.D`]="{ item }">
-                <v-text-field v-model="item.D"  readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.D" :class="totalColor(item.D)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.sumaFila`]="{ item }">
                 <v-text-field v-model="item.sumaFila"  readonly dense solo flat background-color="transparent">
@@ -317,6 +319,9 @@ export default {
         D:this.sumaColumnaD(this.idRows) || 0,
         sumaFila: null
       }]
+    },
+    totalBackground() {
+      return !this.isDark ? '#F3F7FB' : ''
     }
   },
   methods: {
@@ -578,61 +583,66 @@ export default {
       this.sumaFila(item)
       this.$forceUpdate()
     },
-    colorL(items) {
-      let suma = parseFloat(this.sumaColumnaL(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorM(items) {
-      let suma = parseFloat(this.sumaColumnaM(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorX(items) {
-      let suma = parseFloat(this.sumaColumnaX(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorJ(items) {
-      let suma = parseFloat(this.sumaColumnaJ(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorV(items) {
-      let suma = parseFloat(this.sumaColumnaV(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorS(items) {
-      let suma = parseFloat(this.sumaColumnaS(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorD(items) {
-      let suma = parseFloat(this.sumaColumnaD(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error";
-      } else {
-        return "primary";
-      }
+    // colorL(items) {
+    //   let suma = parseFloat(this.sumaColumnaL(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorM(items) {
+    //   let suma = parseFloat(this.sumaColumnaM(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorX(items) {
+    //   let suma = parseFloat(this.sumaColumnaX(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorJ(items) {
+    //   let suma = parseFloat(this.sumaColumnaJ(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorV(items) {
+    //   let suma = parseFloat(this.sumaColumnaV(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorS(items) {
+    //   let suma = parseFloat(this.sumaColumnaS(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error"
+    //   } else {
+    //     return "primary"
+    //   }
+    // },
+    // colorD(items) {
+    //   let suma = parseFloat(this.sumaColumnaD(items).toString().replace(",", "."))
+    //   if (suma > 24) {
+    //     return "error";
+    //   } else {
+    //     return "primary";
+    //   }
+    // },
+    totalColor(num) {
+      return parseFloat(num.toString().replace(",", ".")) > 24.0 
+        ? 'warnColor'
+        : ''
     },
     addDefaultDayTime(item, horasDefault, actual) {
         let horas = []
@@ -690,4 +700,8 @@ export default {
   min-width: 0;
   width: 100%;
 }
+.warnColor input{
+  color: red !important;
+}
+
 </style>
