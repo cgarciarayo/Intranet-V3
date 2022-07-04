@@ -889,7 +889,7 @@ export default {
   font-weight: bold;
 }
 .text-green{
-  color: #3ab63a !important;
+  color: #54bd54 !important;
   font-weight: bold;
 }
 </style>
