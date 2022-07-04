@@ -5,10 +5,10 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.specification.GenericSpecificationBuilder;
 import es.futurespace.intranet.specification.SearchOperation;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,7 +19,7 @@ public class GestionProyectosPorEspecificacionServiceImpl implements GestionProy
     ProyectoRepository proyectoRepository;
 
 
-    public List<PrProyectos> findAllBySpecification(String search) {
+    public Page<PrProyectos> findAllBySpecification(String search, Pageable page) {
 
         GenericSpecificationBuilder builder = new GenericSpecificationBuilder();
         String operationSetExper = String.join("|",SearchOperation.SIMPLE_OPERATION_SET);
@@ -30,6 +30,12 @@ public class GestionProyectosPorEspecificacionServiceImpl implements GestionProy
                     matcher.group(5), matcher.group(4), matcher.group(6));
         }
         Specification<PrProyectos> spec = builder.build();
-        return proyectoRepository.findAll(spec);
+        return proyectoRepository.findAll(spec,page);
+
+    }
+
+    @Override
+    public Page<PrProyectos> findAllBySpecs(String search, Pageable page) {
+        return proyectoRepository.findAllBySpecification(search, page);
     }
 }

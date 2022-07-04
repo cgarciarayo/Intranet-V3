@@ -1,11 +1,13 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface GestionProyectosPorEspecificacionService {
 
 
-    List<PrProyectos> findAllBySpecification(String search);
+    Page<PrProyectos> findAllBySpecification(String search, Pageable page);
+
+    Page<PrProyectos> findAllBySpecs(String search, Pageable page);
 }

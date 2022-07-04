@@ -816,9 +816,14 @@ public class ProyectosController {
 
     @GetMapping("proyectos/getbyspecs")
     @ResponseBody
-    public List<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search) {
-        return gestionProyectosPorEspecificacionService.findAllBySpecification(search);
+    public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
+        return gestionProyectosPorEspecificacionService.findAllBySpecification(search, page);
     }
 
+    @GetMapping("proyectos/getbyspecsrepository")
+    @ResponseBody
+    public Page<PrProyectos> getAllBySpecs(@RequestParam(value = "search") String search, Pageable page) {
+        return gestionProyectosPorEspecificacionService.findAllBySpecs(search, page);
+    }
 
 }
