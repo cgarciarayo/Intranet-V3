@@ -885,11 +885,11 @@ export default {
 }
 
 .text-red{
-  color: red !important;
+  color: #dd5555 !important;
   font-weight: bold;
 }
 .text-green{
-  color: green !important;
+  color: #3ab63a !important;
   font-weight: bold;
 }
 </style>
