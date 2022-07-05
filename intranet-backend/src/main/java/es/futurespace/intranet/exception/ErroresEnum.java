@@ -134,6 +134,7 @@ public enum ErroresEnum {
     ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
     ERROR_GETTING_PAGINATION_DATA("1369","Error getting pagination data from frontend"),
     OFFER_VALUE_IS_NULL("1370","El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
+    FATHER_PROJECT_NULL("1371", "El proyecto padre no puede ser el mismo proyecto hijo."),
 
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
