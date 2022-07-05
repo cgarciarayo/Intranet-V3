@@ -138,7 +138,6 @@
                       class="text-field-class"
                       v-model="editedItem.segundoApellido"
                       :label="$t('lSecondSurname')"
-                      :placeholder="$t('lRequiredPlaceholder')"
                       append-icon="mdi-account-outline"
                   ></v-text-field>
                 </v-col>
