@@ -68,6 +68,7 @@
                 v-if="calendarFinalMonth"
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
+                :max="nowDate"
                 width="380"
                 locale="es-ES" type="month">
             </v-date-picker>
