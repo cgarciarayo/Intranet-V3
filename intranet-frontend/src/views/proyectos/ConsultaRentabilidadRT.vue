@@ -149,6 +149,9 @@ export default {
     },
 
     confirmExport() {
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
 
       if (this.fechaInicio && this.fechaFin) {
 
@@ -165,8 +168,12 @@ export default {
     },
 
     exportConsulta(){
-      this.loading = true
+        //activamos el LoadSpinner
+        this.loading = true
         this.message = this.$t("lSearching");
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+        this.selectedClientsId = this.$refs.componenteCabecera.clientesSelectedFilter
 
         consultasRentabilidadService.exportRentabilidadRTExcel(this.fechaInicio +'-01', this.fechaFin +'-31', this.idCiaEmpleado, this.selectedProyectoId, this.selectedClientsId)
           .then((response) => {

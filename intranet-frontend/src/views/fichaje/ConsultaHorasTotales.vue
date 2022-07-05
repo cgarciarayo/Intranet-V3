@@ -322,7 +322,6 @@ export default {
      */
     exportHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.desglose = this.$refs.componenteCabecera.desglose

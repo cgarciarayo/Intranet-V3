@@ -102,7 +102,7 @@ export default {
   methods: {
     
     searchVacations(){
-      //seteamos los valores accediendo al componente padre
+      /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
@@ -127,6 +127,9 @@ export default {
     },
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
+      this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if(this.selectedIdsEmployees.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
             this.$t('bCancel'),this.$t('bExport')).then((result) => {
@@ -139,8 +142,13 @@ export default {
       }
     },
     exportConsulta(){
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lProcessingExcel')
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        /**Para acceder a variables del hijo */
+        this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
 
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaDirector(this.selectedIdsEmployees.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)

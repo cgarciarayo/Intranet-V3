@@ -316,7 +316,7 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t("lProcessingExcel");
-
+      //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicioAux = this.$refs.componenteCabecera.filterStartMonth + '-01'
       this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth + '-31'
       this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
@@ -356,10 +356,10 @@ export default {
         });
     },
     getProductivityReport() {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lPerformingSearch')
-
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
+        //establecemos el valor de las variables accediendo al valor del componente hijo
         this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
         this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
         this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];

@@ -145,7 +145,7 @@ export default {
     },
 
     getRentabilidadProyectos() {
-
+      //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
@@ -171,6 +171,9 @@ export default {
     },
 
    confirmExport() {
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
 
       if (this.fechaInicio && this.fechaFin) {
 
@@ -187,8 +190,15 @@ export default {
     },
 
     exportConsulta(){
-      this.loading = true
+        //activamos el LoadSpinner
+        this.loading = true
         this.message = this.$t("lSearching");
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+        this.selectedUEId = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+        this.selectedRCId = this.$refs.componenteCabecera.rcsSelected
+        this.selectedRTId = this.$refs.componenteCabecera.rtsSelectedIds
+        this.selectedClienteId = this.$refs.componenteCabecera.clientesSelectedFilter
 
         consultasRentabilidadService.exportRentabilidadAdminYDirectorExcel( this.fechaInicio+'-01', this.fechaFin+'-31',  this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
           .then((response) => {
