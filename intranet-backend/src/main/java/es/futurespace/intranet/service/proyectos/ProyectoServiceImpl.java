@@ -642,6 +642,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         Date fechaInicio = proyectosDTO.getProyecto().getFechaInicio();
         Date fechaFin = proyectosDTO.getProyecto().getFechaFin();
         Date fechaGarantia = proyectosDTO.getProyecto().getFechaGarantia();
+        Integer idProyectoPadre = proyectosDTO.getProyecto().getIdProyectoPadre();
         Calendar date = Calendar.getInstance();
         Calendar dateAux = Calendar.getInstance();
         dateAux.set(date.get(Calendar.YEAR),date.get(Calendar.MONTH),date.get(Calendar.DATE) ,0, 0, 0);
@@ -667,6 +668,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error("[{}] idClient null. Throwing {}",
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_NULL);
+        }
+        if(idProyecto.equals(idProyectoPadre)){
+            log.error("[{}] Father project cannot be itself. Throwing {}",
+                    SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.FATHER_PROJECT_NULL);
         }
         if(clienteRepository.findByIdCliente(proyectosDTO.getProyecto().getIdCliente())==null){
            log.error("[{}] idCliente not valid. Throwing {}",
