@@ -533,6 +533,7 @@ const messages = {
   tErrorProject: 'El proyecto con el código',
   tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
   tErrorAlert: 'Error',
+  tErrorFatherProject:'No se puede asignar el mismo proyecto como proyecto padre',
   tExport: 'Exportar',
   tExportIAs: 'Exportar IAs',
   tExportSigning: 'Exportar Fichajes',
@@ -1149,6 +1150,7 @@ const messages = {
   e1368: 'Error al leer las fechas de los filtros',
   e1369: 'Error obteniendo los datos de paginación del front end',
   e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
+  e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
 
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',

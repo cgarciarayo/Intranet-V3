@@ -1415,12 +1415,21 @@ export default {
     },
 
     saveProyectoSelector(proyectoPadre){
+      if(proyectoPadre[0].idProyecto != this.proyectoDTO.proyecto.idProyecto && proyectoPadre[0].idProyecto != undefined){
       this.dialogProyectoSelector = false
       this.selectProyectoPadre = proyectoPadre != null ? proyectoPadre[0] : null
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
-      this.proyectoDTO.proyecto.proyectoPadre.nombre = this.selectProyectoPadre.nombre
+      this.proyectoDTO.proyecto.nombreProyectoPadre = this.selectProyectoPadre.nombre
+
       this.dialogProyectoSelector = false
+      }else{
+        gestionarAvisos('warning',this.$t('tErrorAlert'),this.$t('tErrorFatherProject'))
+        this.dialogProyectoSelector = false
+        this.selectProyectoPadre = null
+        this.nombreProyectoPadreCompuesto = ''
+
+      }
     },
 
     getProjectInfo() {
@@ -1563,7 +1572,6 @@ export default {
       }
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
-          //console.log(response.data)
           this.sonProject =  response.data
         })
         .catch((error) => {
@@ -1754,8 +1762,6 @@ export default {
           this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
           this.offerSelected.empleadoResponsableComercial.segundoApellido
       this.offerDialog = true
-      console.log(this.nombreEmpleado)
-      console.log(this.offerSelected)
     },
     saveOffer(numeroVersion, numeroRevision, idEstadoOferta) {
       this.offerSelected.numeroVersion = parseInt(numeroVersion)
@@ -1771,7 +1777,6 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
 
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
-                    console.log(this.offerSelected)
                     this.offerDialog = false;
                     this.getProjectInfo()
                     gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
@@ -1811,8 +1816,6 @@ export default {
               this.orders.push()
             }
           })
-
-          console.log(this.offers[i])
           this.offers.splice(i,1)
           this.offers.push()
         }
