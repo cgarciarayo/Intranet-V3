@@ -54,7 +54,7 @@ export default {
       // Lista para la tabla
       listaEmpleadosVacaciones: null,
       // Valor del checkbox
-      checkboxValue: false,
+      checkboxValue: true,
       // Modal para la carga de datos
       loading: false,
       // Headers tabla
@@ -89,7 +89,10 @@ export default {
     },
 
     searchVacations(){
-      this.loading = true
+      // activamos el LoadSpinner. TODO: Implementar LoadSpinner
+      this.message = this.$t('lPerformingSearch')
+      /**Para acceder a variables del hijo */
+
       vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.$refs.componenteCabecera.selectedIdsEmployees.toString(), this.$refs.componenteCabecera.managerSelectedIds.toString())
           .then((response) => {
             this.empleadosVacaciones = [];
@@ -104,8 +107,9 @@ export default {
     },
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      this.managerSelectedIds =  this.$refs.componenteCabecera.managerSelectedIds
+
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
             this.$t('bCancel'),this.$t('bExport')).then((result) => {
@@ -119,6 +123,10 @@ export default {
     },
 
     exportConsulta(){
+      /**Para acceder a variables del hijo */
+      this.managerSelectedIds =  this.$refs.componenteCabecera.managerSelectedIds
+      // activamos el LoadSpinner. TODO
+
       vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]));

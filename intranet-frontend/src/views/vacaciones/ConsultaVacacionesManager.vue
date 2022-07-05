@@ -100,13 +100,14 @@ export default {
   methods: {
     
     searchVacations(){
+      /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       // activamos el LoadSpinner
       this.dialogLoadSpinner = true
-      this.message = 'Realizando busqueda'
+      this.message = this.$t('lPerformingSearch')
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
       vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
           .then((response) => {
@@ -122,6 +123,9 @@ export default {
     },
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
             this.$t('bCancel'),this.$t('bExport')).then((result) => {
@@ -134,14 +138,16 @@ export default {
       }
     },
     exportConsulta(){
-      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
-      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
-      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      // activamos el LoadSpinner
+        /**Para acceder a variables del hijo */
+        this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        // activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
+
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+
         vacacionesService.exportConsultaManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -262,7 +268,7 @@ export default {
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
                 ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
-                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
 
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }

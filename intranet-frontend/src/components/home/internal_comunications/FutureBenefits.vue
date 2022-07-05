@@ -1,8 +1,7 @@
 <template>
   <v-card elevation="1" tile class="img_display rounded-xl mr-4" :img="require('../../../assets/Banner-Corporate.png')" height="310px" v-show="show">
           <v-card class="ma-auto" max-width="800px" flat color="transparent">
-            <v-card-actions class="pt-5"><v-icon class="close_class" large @click="show=!show">mdi-close</v-icon></v-card-actions>
-            <v-card-title class="title_corporate justify-center pt-0">{{ $t("home.CorporateBenefits.title") }}</v-card-title>
+            <v-card-title class="title_corporate justify-center pt-10">{{ $t("home.CorporateBenefits.title") }}</v-card-title>
             <v-card-subtitle class="subtitle_corporate" align="center">{{ $t("home.CorporateBenefits.subtitle") }}</v-card-subtitle>
             <v-card-text class="text_corporate" align="center">{{ $t("home.CorporateBenefits.text") }}</v-card-text>
             <v-card-actions class="flex-column pt-0">

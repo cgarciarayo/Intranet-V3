@@ -16,6 +16,7 @@
                   :flagUE="true"
                   :searchFunction="searchIAs"
                   :exportFunction="confirmExport"
+                  @getDataFromChildAndSearch="searchIAs"
                   />
 
 
@@ -105,7 +106,7 @@ export default {
   },
   methods: {
 
-    searchIAs() {
+    searchIAs(Employees) {
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')
@@ -117,8 +118,10 @@ export default {
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
         this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
+        console.log(this.selectedIdsEmployees)
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(
-            this.selectedEmpleadosIds.toString(),
+
+            this.selectedIdsEmployees.toString(),
             this.fechaInicio,
             this.fechaFin,
             this.managerSelectedIds.toString(),
@@ -170,6 +173,9 @@ export default {
     },
 
     confirmExport() {
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.selectedEmpleadosIds = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if (this.selectedEmpleadosIds.length === 0) {
         mostrarSolicitudConfirmarOperacion(
           "question",
@@ -188,8 +194,15 @@ export default {
     },
 
     exportConsulta() {
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lProcessingExcel")
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
+        this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
         this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
         this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames
@@ -222,6 +235,9 @@ export default {
     },
     createObject(data){
 
+      this.dataTable = []
+      this.imputacionesTotalesTodosLosProyectos = []
+      this.imputacionHorasProyectos = []
       let array = Object.values(data)
 
       for(let i = 0; i < Object.keys(array).length; i++){

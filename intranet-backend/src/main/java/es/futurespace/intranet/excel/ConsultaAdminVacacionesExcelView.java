@@ -3,7 +3,6 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
@@ -15,9 +14,10 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
@@ -32,9 +32,9 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        cFechas = new String[]{"Fecha inicio consulta", "Fecha fin consulta"};
-        cEmpleado = new String[]{"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Total"};
-        String noHolidays = "No existen peticiones de vacaciones para los días seleccionados";
+        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
+        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"), LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"), LANGUAGE_FILE.getString("hTotal")};
+        String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
         Font headerFont = workbook.createFont();
@@ -45,7 +45,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
         List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
 
-        sheet = workbook.createSheet("Consulta de vacaciones");
+        sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaVacaciones"));
         if (listaSolicitudes.isEmpty()) {
             headerRow = sheet.createRow(0);
             Cell cell = headerRow.createCell(0);
@@ -130,7 +130,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         headerRow = sheet.createRow(iRow);
 
         Cell cellEstado = headerRow.createCell(iHeader);
-        cellEstado.setCellValue("Estado");
+        cellEstado.setCellValue(LANGUAGE_FILE.getString("lState"));
         cellEstado.setCellStyle(headerCellStyle);
         logger.debug(estado);
         headerRow.createCell(1).setCellValue(estado);
@@ -141,7 +141,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             headerRow = sheet.createRow(iRow);
 
             Cell cellProyectos = headerRow.createCell(iHeader);
-            cellProyectos.setCellValue("Proyectos");
+            cellProyectos.setCellValue(LANGUAGE_FILE.getString("lProjects"));
             cellProyectos.setCellStyle(headerCellStyle);
             int i = 1;
             for (String proyecto : proyectos) {

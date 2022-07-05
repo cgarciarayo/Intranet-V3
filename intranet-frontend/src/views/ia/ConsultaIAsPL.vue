@@ -44,7 +44,6 @@ import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
-import validations from "@/mixins/validations";
 
 export default {
   name: "ConsultaPL",
@@ -94,7 +93,7 @@ export default {
   methods: {
    
     searchIAs() {
-      
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lPerformingSearch")
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -150,6 +149,9 @@ export default {
     },
 
     confirmExport() {
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+      
       if (this.selectedIdsEmployees.length === 0) {
 
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"), this.$t("bCancel"), this.$t("bExport"))
@@ -164,9 +166,14 @@ export default {
     },
 
     exportConsulta() {
-
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lProcessingExcel")
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.selectedProjectsIds = this.$refs.componenteCabecera.selectedProyectoId
+        this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
         imputacionesActividadService.exportIAsConsultaRT(
             this.selectedIdsEmployees.toString(),
@@ -196,6 +203,9 @@ export default {
     },
     createObject(data){
 
+      this.dataTable = []
+      this.imputacionesTotalesTodosLosProyectos = []
+      this.imputacionHorasProyectos = []
       let array = Object.values(data)
 
       for(let i = 0; i < Object.keys(array).length; i++){

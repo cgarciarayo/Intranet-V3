@@ -16,6 +16,7 @@ const messages = {
   lAccessAlmacen: 'Acceso al almacén',
   lActions: 'Acciones',
   lActivity: 'Actividad (Total / día)',
+  lActivityTotal: 'Total / día',
   lActivityIA: 'Actividad',
   lActivityAllocation: 'Imputación de actividad',
   lActivityAllocationRejected: 'Imputación Actividad Rechazada',
@@ -173,7 +174,7 @@ const messages = {
   lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
   lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
-  lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
+  lFilterCiaCode: 'Para filtrar escriba el código o nombre del empleado',
   lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
   lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
@@ -532,6 +533,7 @@ const messages = {
   tErrorProject: 'El proyecto con el código',
   tErrordoesNotExistOrNotFound: 'no existe o no se encuentra activo',
   tErrorAlert: 'Error',
+  tErrorFatherProject:'No se puede asignar el mismo proyecto como proyecto padre',
   tExport: 'Exportar',
   tExportIAs: 'Exportar IAs',
   tExportSigning: 'Exportar Fichajes',
@@ -1088,6 +1090,7 @@ const messages = {
   e1004: 'Nombre nulo',
   e1006: 'Longitud máxima superada',
   e1012: 'Error enviando un email de notificación',
+  e1013: 'CIF nulo',
 
   // ====== Módulo IAs (1100 - 1199) ======
   e1101: 'Error al seleccionar proyecto',
@@ -1147,6 +1150,7 @@ const messages = {
   e1368: 'Error al leer las fechas de los filtros',
   e1369: 'Error obteniendo los datos de paginación del front end',
   e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
+  e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
 
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',

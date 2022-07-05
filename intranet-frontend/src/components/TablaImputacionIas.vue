@@ -25,7 +25,7 @@
                       solo flat background-color="transparent" value="0"
                       class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                       @blur="setProjectTextField(item)">
-          <template v-slot:append-outer>
+          <template v-slot:append>
             <v-icon color="#026FC1" @click="openProyectoSelector(item)">
               mdi-pencil
             </v-icon>
@@ -53,14 +53,14 @@
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
-              <v-text-field  placeholder="0" suffix="h" v-model="item.L" min="0" dense solo flat background-color="transparent"
+              <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
                              @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
               <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
-                            v-model="item.M" suffix="h" :class="item.mClass" min="0"
+                            v-model="item.M"  :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
               </v-text-field>
             </template>
@@ -72,7 +72,7 @@
                   @focus="item.X = ''"
                   @keypress="onlyForCurrency($event, item.X)"
                   @blur="valueOr0(item)"
-                  v-model="item.X" suffix="h"
+                  v-model="item.X"
                   :class="item.xClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -88,7 +88,7 @@
                   @focus="item.J = ''"
                   @keypress="onlyForCurrency($event, item.J)"
                   @blur="valueOr0(item)"
-                  v-model="item.J" suffix="h"
+                  v-model="item.J"
                   :class="item.jClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -105,7 +105,7 @@
                   @focus="item.V = ''"
                   @keypress="onlyForCurrency($event, item.V)"
                   @blur="valueOr0(item)"
-                  v-model="item.V" suffix="h"
+                  v-model="item.V"
                   :class="item.vClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -123,12 +123,11 @@
                     @focus="item.S = ''"
                     @keypress="onlyForCurrency($event, item.S)"
                     @blur="valueOr0(item)"
-                    v-model="item.S" suffix="h"
+                    v-model="item.S"
                     :class="item.sClass"
                     min="0"
                     dense solo flat background-color="transparent"
                     value="0"
-                    align="center"
                 >
                 </v-text-field>
               </div>
@@ -143,7 +142,7 @@
                     @focus="item.D = ''"
                     @keypress="onlyForCurrency($event, item.D)"
                     @blur="valueOr0(item)"
-                    v-model="item.D" suffix="h"
+                    v-model="item.D"
                     :class="item.dClass" background-color="transparent"
                     min="0" dense solo flat
                     value="0">
@@ -152,7 +151,7 @@
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
               <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
-              <p v-if="item.sumaFila != 0">{{item.sumaFila}} h</p>
+              <p v-if="item.sumaFila != 0">{{item.sumaFila}}</p>
               <p v-else>--</p>
             </template>
           </v-data-table>
@@ -163,34 +162,36 @@
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
-        <tr style="background-color: #F3F7FB!important;"><td></td><td></td><td></td><td>
-          <span class="font-weight-bold ml-3">Total / dia</span>
-        </td>
+        <tr><td style="border: none; height: 20px;"></td></tr>
+        <tr :style="{ backgroundColor: totalBackground + '!important'}">
+          <td></td><td></td><td></td><td>
+            <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
+          </td>
           <td>
             <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
-                <v-text-field v-model="item.L" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.L" :class="totalColor(item.L)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.M`]="{ item }">
-                <v-text-field v-model="item.M" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.M" :class="totalColor(item.M)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.X`]="{ item }">
-                <v-text-field v-model="item.X" suffix="h" readonly dense solo flat background-color="transparent" >
+                <v-text-field v-model="item.X" :class="totalColor(item.X)" readonly dense solo flat background-color="transparent" >
                 </v-text-field></template>
               <template v-slot:[`item.J`]="{ item }">
-                <v-text-field v-model="item.J" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.J" :class="totalColor(item.J)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.V`]="{ item }">
-                <v-text-field v-model="item.V" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.V" :class="totalColor(item.V)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.S`]="{ item }">
-                <v-text-field v-model="item.S" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.S" :class="totalColor(item.S)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.D`]="{ item }">
-                <v-text-field v-model="item.D" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.D" :class="totalColor(item.D)" readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
               <template v-slot:[`item.sumaFila`]="{ item }">
-                <v-text-field v-model="item.sumaFila" suffix="h" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.sumaFila"  readonly dense solo flat background-color="transparent">
                 </v-text-field></template>
             </v-data-table>
           </td>
@@ -318,6 +319,9 @@ export default {
         D:this.sumaColumnaD(this.idRows) || 0,
         sumaFila: null
       }]
+    },
+    totalBackground() {
+      return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
     }
   },
   methods: {
@@ -368,12 +372,10 @@ export default {
                   1,
                   this.addDefaultDayTime(result.data.proyecto, true, true)
               );
-              this.dialogProyectoSelector = false;
             } else {
               result.data.proyecto.idEstado = 2
               item.idProyecto = this.idProyectoInput
             }
-            this.dialogProyectoSelector = false
           }, (reason) => {
             console.log(reason)
             gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
@@ -391,6 +393,7 @@ export default {
         else {
           proyecto.actividad = this.proyectoOriginal.activities[2]
           proyecto.activities = [this.proyectoOriginal.activities[2]]
+        }
           proyecto.nombre=result.data.nombre
           proyecto.idProyecto=result.data.idProyecto
           proyecto.idProyectoPadre=result.data.idProyectoPadre
@@ -401,7 +404,6 @@ export default {
           proyecto.idCiaRT=result.data.idCiaRT
           proyecto.idCliente=result.data.idCliente
           proyecto.idEstadoProyecto=result.data.idEstadoProyecto
-        }
         if (result.data.idCiaRT === this.user.idCiaEmpleado) {
           proyecto.idEstado = 3
         } else {
@@ -579,61 +581,10 @@ export default {
       this.sumaFila(item)
       this.$forceUpdate()
     },
-    colorL(items) {
-      let suma = parseFloat(this.sumaColumnaL(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorM(items) {
-      let suma = parseFloat(this.sumaColumnaM(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorX(items) {
-      let suma = parseFloat(this.sumaColumnaX(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorJ(items) {
-      let suma = parseFloat(this.sumaColumnaJ(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorV(items) {
-      let suma = parseFloat(this.sumaColumnaV(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorS(items) {
-      let suma = parseFloat(this.sumaColumnaS(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error"
-      } else {
-        return "primary"
-      }
-    },
-    colorD(items) {
-      let suma = parseFloat(this.sumaColumnaD(items).toString().replace(",", "."))
-      if (suma > 24) {
-        return "error";
-      } else {
-        return "primary";
-      }
+    totalColor(num) {
+      return parseFloat(num.toString().replace(",", ".")) > 24.0 
+        ? 'warnColor'
+        : ''
     },
     addDefaultDayTime(item, horasDefault, actual) {
         let horas = []
@@ -691,4 +642,8 @@ export default {
   min-width: 0;
   width: 100%;
 }
+.warnColor input{
+  color: #dd5555 !important;
+}
+
 </style>

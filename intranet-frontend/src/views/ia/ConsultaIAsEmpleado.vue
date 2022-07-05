@@ -93,10 +93,8 @@ export default {
 
         imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
-            //console.log(response.data);
             this.empleadoImputaciones = [];
             this.empleadoImputaciones = response.data;
-            // this.contadorTotal();
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
@@ -174,7 +172,12 @@ export default {
     },
 
     exportConsulta() {
-
+        //establecemos el valor de la variables accediendo al componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
+        this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+        
         imputacionesActividadService.exportIAsConsultaEmpleado( this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds )
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))

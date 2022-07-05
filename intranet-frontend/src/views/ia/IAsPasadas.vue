@@ -27,6 +27,7 @@
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import {gestionarAvisos} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -123,6 +124,11 @@ export default {
               item.controlVista = 1
               item.nombre = this.user.nombre+" "+this.user.primerApellido+" "+this.user.segundoApellido
               });
+
+              if (Object.values(this.itemsIAs).length === 0) {
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+              }
+
           })
           .catch((error) => {
             console.log(error);
@@ -137,6 +143,11 @@ export default {
               item.controlVista = 1;
               item.nombre = this.user.nombre+" "+this.user.primerApellido+" "+this.user.segundoApellido;
             });
+
+            if (Object.values(this.itemsIAs).length === 0) {
+              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+            }
+
           })
           .catch((error) => {
             console.log(error);

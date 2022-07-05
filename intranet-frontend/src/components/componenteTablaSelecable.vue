@@ -79,6 +79,7 @@ export default {
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
     selected:{type:Function},
+    selectedElements:{type:Array},
     search:{type:String},
     itemKey:{type:String, required:true},
     selection:{type:Boolean, required:true},
@@ -88,7 +89,7 @@ export default {
     return{
       page:1,
       pageCount:0,
-      itemsPerPage:10,
+      itemsPerPage:5,
       itemsPerPageList:[5,10,15,20],
       objectsList: [],
       selectedObject: []
@@ -114,10 +115,19 @@ export default {
       return true
     },
   },
+  watch:{
+    selectedElements(newVal, oldVal){
+      if(newVal.length === 0 && newVal!==oldVal) {
+        this.selectedObject = []
+        this.objectsList=[]
+      }
+    },
+  },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
     }
+
   }
 }
 </script>

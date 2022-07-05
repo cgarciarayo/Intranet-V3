@@ -9,8 +9,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
 @Component
 public class InformesProductividadExcelView extends AbstractXlsxView {
@@ -24,6 +28,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+
         Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
         headerFont.setBold(true); // Fuente de cabecera en Negrita
         headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
@@ -34,7 +39,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
         List<InformesProductividadDTO> imputaciones = (List<InformesProductividadDTO>) mapAuxiliar.get("contenido");
 
-        Sheet sheet = workbook.createSheet("Informe de productividad"); // hoja de Excel
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tProductivityReport")); // hoja de Excel
         Row row; // fila
 
         Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
@@ -46,7 +51,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -56,7 +61,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -66,7 +71,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cell = row.createCell(iColumn);
-            cell.setCellValue("No existen imputaciones de actividad para los días seleccionados");
+            cell.setCellValue(LANGUAGE_FILE.getString("lNoIAs"));
         } else {
 
             int iRow = 0; // nº de fila
@@ -75,7 +80,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -85,7 +90,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -95,27 +100,27 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCEstados = row.createCell(iColumn);
-            cellCEstados.setCellValue("Leyenda");
+            cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
             cellCEstados.setCellStyle(headerCellStyle);
 
             Cell cellPendiente = row.createCell(1);
-            cellPendiente.setCellValue(PENDIENTE);
+            cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
             cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
 
             Cell cellCompletada = row.createCell(2);
-            cellCompletada.setCellValue(COMPLETADA);
+            cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
             cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
             Cell cellValidada = row.createCell(3);
-            cellValidada.setCellValue(VALIDADA);
+            cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
             cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
             Cell cellRechazada = row.createCell(4);
-            cellRechazada.setCellValue(RECHAZADA);
+            cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
             cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
             Cell cellModificada = row.createCell(5);
-            cellModificada.setCellValue(MODIFICADA);
+            cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
             cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
 
             for (InformesProductividadDTO informe : imputaciones) {
@@ -133,25 +138,25 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
                 // Id Empleado
                 Cell cellidCiaEmpleado = row.createCell(iColumn);
-                cellidCiaEmpleado.setCellValue("Id Empleado");
+                cellidCiaEmpleado.setCellValue(LANGUAGE_FILE.getString("lEmployeeId"));
                 cellidCiaEmpleado.setCellStyle(headerCellStyle);
 
                 // Nombre Empleado
                 iColumn++;
                 Cell cellNombreEmpleado = row.createCell(iColumn);
-                cellNombreEmpleado.setCellValue("Nombre");
+                cellNombreEmpleado.setCellValue(LANGUAGE_FILE.getString("lName"));
                 cellNombreEmpleado.setCellStyle(headerCellStyle);
 
                 // 1º Apellido Empleado
                 iColumn++;
                 Cell cellApellido1Empleado = row.createCell(iColumn);
-                cellApellido1Empleado.setCellValue("1º Apellido");
+                cellApellido1Empleado.setCellValue(LANGUAGE_FILE.getString("lSurname"));
                 cellApellido1Empleado.setCellStyle(headerCellStyle);
 
                 // 2º Apellido Empleado
                 iColumn++;
                 Cell cellApellido2Empleado = row.createCell(iColumn);
-                cellApellido2Empleado.setCellValue("2º Apellido");
+                cellApellido2Empleado.setCellValue(LANGUAGE_FILE.getString("lSecondSurname"));
                 cellApellido2Empleado.setCellStyle(headerCellStyle);
 
                 if ((boolean)mapAuxiliar.get("conActividad")) {
@@ -224,44 +229,44 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
                 // Unidad de ejecución
                 Cell cellUnidadEjecucion = row.createCell(iColumn);
-                cellUnidadEjecucion.setCellValue("Unidad ejecución.");
+                cellUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
                 cellUnidadEjecucion.setCellStyle(headerCellStyle);
 
                 // Cód. Proyecto padre
                 iColumn++;
                 Cell cellProyectoPadre = row.createCell(iColumn);
-                cellProyectoPadre.setCellValue("Proy. Padre");
+                cellProyectoPadre.setCellValue(LANGUAGE_FILE.getString("lDadProyect"));
                 cellProyectoPadre.setCellStyle(headerCellStyle);
 
                 // Cód. Proyecto
                 iColumn++;
                 Cell cellCIdProyecto = row.createCell(iColumn);
-                cellCIdProyecto.setCellValue("Cód. Proy.");
+                cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectCode"));
                 cellCIdProyecto.setCellStyle(headerCellStyle);
 
                 // Nombre Proyecto
                 iColumn++;
                 Cell cellCProyecto = row.createCell(iColumn);
-                cellCProyecto.setCellValue("Nombre Proyecto");
+                cellCProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectName"));
                 cellCProyecto.setCellStyle(headerCellStyle);
 
                 // Tipo Proyecto
                 iColumn++;
                 Cell cellTipoProyecto = row.createCell(iColumn);
-                cellTipoProyecto.setCellValue("Tipo Proyecto");
+                cellTipoProyecto.setCellValue(LANGUAGE_FILE.getString("lTypeProject"));
                 cellTipoProyecto.setCellStyle(headerCellStyle);
 
                 // Cliente
                 iColumn++;
                 Cell cellCliente = row.createCell(iColumn);
-                cellCliente.setCellValue("Cliente");
+                cellCliente.setCellValue(LANGUAGE_FILE.getString("lClient"));
                 cellCliente.setCellStyle(headerCellStyle);
 
                 // Actividad
                 if ((boolean)mapAuxiliar.get("conActividad")) {
                     iColumn++;
                     Cell cellCActividad = row.createCell(iColumn);
-                    cellCActividad.setCellValue("Actividad");
+                    cellCActividad.setCellValue(LANGUAGE_FILE.getString("lActivity"));
                     cellCActividad.setCellStyle(headerCellStyle);
                 }
 
@@ -276,7 +281,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     // Total
                     iColumn++;
                     Cell cellTotal = row.createCell(iColumn);
-                    cellTotal.setCellValue("Total");
+                    cellTotal.setCellValue(LANGUAGE_FILE.getString("hTotal"));
                     cellTotal.setCellStyle(headerCellStyle);
                 }
 
@@ -383,7 +388,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 }
                 iColumn += 1;
                 Cell cell = row.createCell(iColumn);
-                cell.setCellValue("Total");
+                cell.setCellValue(LANGUAGE_FILE.getString("hTotal"));
 
                 for (int i=0;i<longitud;i++) {
                     iColumn += 1;

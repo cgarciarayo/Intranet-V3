@@ -7,7 +7,7 @@
       <v-card-subtitle>
         <v-card-subtitle class="pa-0 ma-0">
           <v-row>
-            <v-col cols="auto">
+            <v-col cols="auto" class="ml-4">
               <span style="background-color:#026FC1; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lDayFuture')}}</label>
             </v-col>
@@ -27,7 +27,7 @@
         </v-card-subtitle>
       </v-card-subtitle>
     </v-card>
-    <v-card elevation="2" color="background3" class="rounded-xl card-consultas pa-5 mb-10" v-if="iaRechazada">
+    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title>
         <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
       </v-card-title>
@@ -89,7 +89,7 @@
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
     </v-card>
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
+    <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0">
       <v-card-title>
         <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
       </v-card-title>
@@ -226,8 +226,14 @@ export default {
       mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
           this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
         if (result.isConfirmed) {
-          this.saveIA()
-          next()
+          let p1 = new Promise((resolve, reject) => {
+            resolve(this.saveIA())
+          });
+          Promise.all([p1]).then(value => {
+            if (value[0]) {
+              next()
+            }
+          })
         } else if (result.isDenied) {
           next()
         } else if (result.isDismissed) {
@@ -408,10 +414,10 @@ export default {
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
         this.alertHorasSaveIA = true
-        return
+        return false
       }
       if (this.alertSaveIA) {
-        return
+        return false
       }
       this.setRowsList(false)
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
@@ -424,6 +430,7 @@ export default {
         gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
         console.log(error)
       })
+      return true
     },
     saveIARechazada() {
       this.rowsRechazada.forEach(row => {
@@ -878,11 +885,11 @@ export default {
 }
 
 .text-red{
-  color: red !important;
+  color: #dd5555 !important;
   font-weight: bold;
 }
 .text-green{
-  color: green !important;
+  color: #54bd54 !important;
   font-weight: bold;
 }
 </style>

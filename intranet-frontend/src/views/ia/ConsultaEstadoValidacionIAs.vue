@@ -61,7 +61,7 @@
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -89,6 +89,8 @@ export default {
       listaFinalManagers: [],
       //Donde se guardan los estados de las validaciones de los RT
       statusValidationsRTs: [],
+      errorRT: false,
+      errorManager: false,
       listaFinalRTs: [],
       finalManagers: false,
       finalRTs: false,
@@ -244,6 +246,11 @@ export default {
     },
 
     confirmExport() {
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
   
         imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
@@ -277,52 +284,49 @@ export default {
           this.getManagerStatusValidations()
         }else {
           // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
-          //consultamos manager
-          this.getManagerStatusValidations()
-          //  consultamos RT
-          this.getRTStatusValidations()
+          //consultamos manager y RT
+           let p1 = new Promise((resolve, reject) => {
+             this.getManagerStatusValidations()
+           });
+           let p2 = new Promise((resolve, reject) => {
+             this.getRTStatusValidations()
+           });
+           Promise.all([p1,p2]).then(values => {
+             if (this.statusValidationsRTs.length === 0 && this.statusValidationsManagers.length === 0) {
+               gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
+             }
+           })
         }
-
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations(){
-        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
-              .then((response) => {
-                this.statusValidationsManagers = response.data
-
-                  if (this.statusValidationsManagers.length === 0) {
-                    
-                    gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-
-                  }else{
-                    this.finalManagers = true
-                    this.getPeriodos()
-                    this.listaEmpleadosManager()
-                  }
-
-              })
-              .catch((error) => {
-                console.log(error);
-          })
+      imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
+        .then((response) => {
+          this.statusValidationsManagers = response.data
+            if (this.statusValidationsManagers.length !== 0) {
+              this.finalManagers = true
+              this.getPeriodos()
+              this.listaEmpleadosManager()
+            }
+        })
+        .catch((error) => {
+          console.log(error);
+      })
     }, 
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations(){
-        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
-            .then((response) => {
-                this.statusValidationsRTs = response.data
-
-                if(this.statusValidationsRTs.length === 0){
-                  
-                    gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-                }else {
-                      this.listaProyectosRTs()
-                      this.finalRTs = true
-                      this.getPeriodos()
-                }
-            })
-            .catch((error) =>{
-              console.log(error)
-            })
+      imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
+        .then((response) => {
+          this.statusValidationsRTs = response.data
+          if(this.statusValidationsRTs.length !== 0){
+            this.listaProyectosRTs()
+            this.finalRTs = this.statusValidationsRTs.length !== 0
+            this.getPeriodos()
+          }
+        })
+        .catch((error) =>{
+          console.log(error)
+        })
     },
    
   },

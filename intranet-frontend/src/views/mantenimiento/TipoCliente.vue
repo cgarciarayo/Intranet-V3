@@ -22,7 +22,7 @@
                      outlined
                      class="text-field-class"
                      v-model.trim="editedItem.nombre"
-                     :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
+                     :rules="[rules.validations.required,rules.maxLengthName,rules.validations.alphabetic]"
                      :placeholder="$t('lRequiredPlaceholder')"
                      :label="$t('lName')"
                  ></v-text-field>
@@ -69,9 +69,7 @@ export default {
       search: '',
       rules: {
         validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
-        },
+        maxLengthName: value =>  value.trim().length <= 50 || this.$t('lMaxLengthDefault'),
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

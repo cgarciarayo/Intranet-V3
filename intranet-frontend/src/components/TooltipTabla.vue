@@ -11,7 +11,7 @@
                 v-bind="attr"
                 v-on="on"
             >
-                <span class="truncate " style="max-width: 230px;">{{ tooltipText }}</span>
+                <span class="truncate-table-control" :style="{ maxWidth: textMaxLength*8 +'px'}">{{ tooltipText }}</span>
             </span>
         </template>  
         <span  >{{ conditionalText ? conditionalText : tooltipText }}</span>
@@ -35,13 +35,5 @@ export default {
     }
 }
 </script>
-<style>
-    .truncate {
-     display: inline-block !important;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-  </style>
 
 

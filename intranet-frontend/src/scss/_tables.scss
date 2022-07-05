@@ -2,20 +2,18 @@
 
   // Celdas truncadas
 
+  .truncate-table-control {
+    display: inline-block !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+   }
+
   .truncate-config {
     max-width: 260px;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
-
-  // .v-data-table__wrapper>table>tbody>tr>td {
-  //   max-width: 260px !important;
-  //   white-space: nowrap !important;
-  //   overflow: hidden !important;
-  //   text-overflow: ellipsis !important;
-  // }
-
-
 
 // Corrección del cebreado y hover en filas alternas
 

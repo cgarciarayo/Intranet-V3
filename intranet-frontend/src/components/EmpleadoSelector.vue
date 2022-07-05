@@ -33,10 +33,11 @@
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :options="optionsTable"
+                  :selected-elements="empleadoSelected"
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="my-3 pb-5 px-6">
+        <v-card-actions class="mt-3 pb-5 px-6">
           <v-btn
               color="primary"
               @click="cancel"
@@ -84,6 +85,10 @@ export default {
       type: Boolean,
       default: false
     },
+    employeeAsigned2Manager: {
+      type: Boolean,
+      default: false
+    }
   },
   data () {
     return {
@@ -223,15 +228,20 @@ export default {
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
+        console.log('ha entrado aqui tambien')
       }
       else {
+
         let realSelectedEmpleado = this.selectedEmpleado
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
+        console.log(realSelectedEmpleado)
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
+
       }
+
       // this.selectedEmpleado = this.defaultEmpleado
     },
 

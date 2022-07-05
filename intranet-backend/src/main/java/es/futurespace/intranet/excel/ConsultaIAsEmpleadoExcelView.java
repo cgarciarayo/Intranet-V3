@@ -13,6 +13,8 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+
 @Component
 public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
@@ -37,7 +39,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         List<ImputacionesEmpleadoDTO> imputaciones = (List<ImputacionesEmpleadoDTO>) mapAuxiliar.get("contenido");
         Collections.sort(imputaciones, Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));
 
-        Sheet sheet = workbook.createSheet("Consulta de Imputaciones"); // hoja de Excel
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaIAs")); // hoja de Excel
         Row row; // fila
 
         Date dateFechaInicio = (Date) mapAuxiliar.get("fechaInicio");
@@ -49,7 +51,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -59,7 +61,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -69,7 +71,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cell = row.createCell(iColumn);
-            cell.setCellValue("No existen imputaciones de actividad para los días seleccionados");
+            cell.setCellValue(LANGUAGE_FILE.getString("lNoIAs"));
         } else {
             LocalDate ldFechaInicio = dateFechaInicio.toLocalDate();
             LocalDate ldFechaFin = dateFechaFin.toLocalDate();
@@ -81,7 +83,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue("Fecha inicio consulta");
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -91,7 +93,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue("Fecha fin consulta");
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -101,31 +103,31 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCEstados = row.createCell(iColumn);
-            cellCEstados.setCellValue("Leyenda");
+            cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
             cellCEstados.setCellStyle(headerCellStyle);
 
             Cell cellDistintas = row.createCell(1);
-            cellDistintas.setCellValue(DISTINTAS_HORAS);
+            cellDistintas.setCellValue(LANGUAGE_FILE.getString("lDifferentCalculatedHours"));
             cellDistintas.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
 
             Cell cellPendiente = row.createCell(2);
-            cellPendiente.setCellValue(PENDIENTE);
+            cellPendiente.setCellValue(LANGUAGE_FILE.getString("lPending"));
             cellPendiente.setCellStyle(setBackgroundStyle(PENDIENTE, workbook));
 
             Cell cellCompletada = row.createCell(3);
-            cellCompletada.setCellValue(COMPLETADA);
+            cellCompletada.setCellValue(LANGUAGE_FILE.getString("lCompletada"));
             cellCompletada.setCellStyle(setBackgroundStyle(COMPLETADA, workbook));
 
             Cell cellValidada = row.createCell(4);
-            cellValidada.setCellValue(VALIDADA);
+            cellValidada.setCellValue(LANGUAGE_FILE.getString("lValidated"));
             cellValidada.setCellStyle(setBackgroundStyle(VALIDADA, workbook));
 
             Cell cellRechazada = row.createCell(5);
-            cellRechazada.setCellValue(RECHAZADA);
+            cellRechazada.setCellValue(LANGUAGE_FILE.getString("lRejected"));
             cellRechazada.setCellStyle(setBackgroundStyle(RECHAZADA, workbook));
 
             Cell cellModificada = row.createCell(6);
-            cellModificada.setCellValue(MODIFICADA);
+            cellModificada.setCellValue(LANGUAGE_FILE.getString("lModificada"));
             cellModificada.setCellStyle(setBackgroundStyle(MODIFICADA, workbook));
 
             // Cabeceras
@@ -135,27 +137,27 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
 
             // Cód. Proyecto
             Cell cellCIdProyecto = row.createCell(iColumn);
-            cellCIdProyecto.setCellValue("Cód. Proy.");
+            cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectCode"));
             cellCIdProyecto.setCellStyle(headerCellStyle);
             // Nombre Proyecto
             iColumn++;
             Cell cellCProyecto = row.createCell(iColumn);
-            cellCProyecto.setCellValue("Nombre Proyecto");
+            cellCProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectName"));
             cellCProyecto.setCellStyle(headerCellStyle);
             // Unidad de Ejecución
             iColumn++;
             Cell cellCUnidadEjecucion = row.createCell(iColumn);
-            cellCUnidadEjecucion.setCellValue("Unidad de Ejecución");
+            cellCUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
             cellCUnidadEjecucion.setCellStyle(headerCellStyle);
             // Actividad
             iColumn++;
             Cell cellCActividad = row.createCell(iColumn);
-            cellCActividad.setCellValue("Actividad");
+            cellCActividad.setCellValue(LANGUAGE_FILE.getString("lActivity"));
             cellCActividad.setCellStyle(headerCellStyle);
             // Total
             iColumn++;
             Cell cellCTotal = row.createCell(iColumn);
-            cellCTotal.setCellValue("Total");
+            cellCTotal.setCellValue(LANGUAGE_FILE.getString("hTotal"));
             cellCTotal.setCellStyle(headerCellStyle);
             // Datos
             iColumn++;
@@ -232,7 +234,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iColumn = 3;
 
             Cell cellCTiempoTotal = row.createCell(iColumn);
-            cellCTiempoTotal.setCellValue("Total horas imputadas");
+            cellCTiempoTotal.setCellValue(LANGUAGE_FILE.getString("lTotalHoursCharged"));
             cellCTiempoTotal.setCellStyle(headerCellStyle);
             // Suma de horas totales
             Float sumaTiempoTotal = 0.0f;
@@ -273,7 +275,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             iColumn = 3;
 
             Cell cellCTiempoEsperadoTotal = row.createCell(iColumn);
-            cellCTiempoEsperadoTotal.setCellValue("Total horas esperadas");
+            cellCTiempoEsperadoTotal.setCellValue(LANGUAGE_FILE.getString("lTotalexpectedHours"));
             cellCTiempoEsperadoTotal.setCellStyle(headerCellStyle);
 
             iColumn++;

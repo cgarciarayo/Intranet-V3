@@ -7,7 +7,7 @@
       transition="dialog-bottom-transition">
     <div>
       <v-card elevation="1">
-        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal>
+        <v-card-title style="background-color: transparent" class="pt-5 pl-5" v-if=this.pageTitleFinal>
           <h2>{{ this.pageTitleFinal }}</h2>
         </v-card-title>
         <!-- Card con el filtro de búsqueda y el botón de alta -->

@@ -68,7 +68,7 @@
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-                    :loading-text="$t('lLoading')" :search="search" :no-reults="this.elements.length===0"
+                    :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
