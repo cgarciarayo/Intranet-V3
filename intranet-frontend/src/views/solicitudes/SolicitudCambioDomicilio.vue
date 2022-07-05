@@ -30,7 +30,7 @@
                             outlined
                             class="text-field-class"
                             v-model.trim="editedHabitual.direccion"
-                            :rules="[rules.validations.required, rules.length100ValidationMax, rules.validations.alphanumericPlus]"
+                            :rules="[rules.validations.required, rules.length100ValidationMax]"
                             :label="$t('lAddress')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             counter="100"
