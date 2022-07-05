@@ -401,13 +401,13 @@ status*/
 
 /*Style for cancel buttons in swals*/
 .swal-button-cancel:enabled {
-  color: $text-button-cancel;
+  color: $text-button-cancel !important;
   background-color: transparent !important;
   border-color: $blue-primary !important;
   border-style: solid !important;
   border-width: 1px 1px 1px 1px !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-size: $normal-font-size-button !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
@@ -418,14 +418,14 @@ status*/
   border-color: $blue-mouse-over !important;
   border-style: solid !important;
   border-width: 1px 1px 1px 1px !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-size: $normal-font-size-button!important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-cancel:focus{
   box-shadow: none !important;
-  font-size: $normal-font-size-button;
+  font-size: $normal-font-size-button !important;
 }
 
 /*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
@@ -433,16 +433,16 @@ status*/
   color:$text-button-white !important;
   background: $error-button-normal !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-accept:hover{
   color: $text-button-white!important;
   background: $error-button-mouse-over !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 
 }
@@ -455,16 +455,16 @@ status*/
   color: $text-button-white !important;
   background: $blue-primary !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-accept-primary:hover{
   color: $text-button-white !important;
   background: $blue-mouse-over !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 
 }
