@@ -393,6 +393,7 @@ export default {
         else {
           proyecto.actividad = this.proyectoOriginal.activities[2]
           proyecto.activities = [this.proyectoOriginal.activities[2]]
+        }
           proyecto.nombre=result.data.nombre
           proyecto.idProyecto=result.data.idProyecto
           proyecto.idProyectoPadre=result.data.idProyectoPadre
@@ -403,7 +404,6 @@ export default {
           proyecto.idCiaRT=result.data.idCiaRT
           proyecto.idCliente=result.data.idCliente
           proyecto.idEstadoProyecto=result.data.idEstadoProyecto
-        }
         if (result.data.idCiaRT === this.user.idCiaEmpleado) {
           proyecto.idEstado = 3
         } else {
