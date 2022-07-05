@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.repository.GenericRepository;
 import es.futurespace.intranet.specification.SpecificationBuilder;
 import es.futurespace.intranet.specification.SearchOperation;
 import org.springframework.data.domain.Page;
@@ -11,7 +12,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
-public abstract class GenericServiceImpl<T, J> implements GenericService<T, Long> {
+public abstract class GenericServiceImpl<T, J extends GenericRepository> implements GenericService<T, Long> {
 
     J genericRepository;
     public GenericServiceImpl(J genericRepository) {
