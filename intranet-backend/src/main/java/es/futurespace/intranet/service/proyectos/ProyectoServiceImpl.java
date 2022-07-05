@@ -33,6 +33,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
+import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
 import javax.persistence.criteria.*;
@@ -542,13 +543,17 @@ public class ProyectoServiceImpl implements ProyectoService {
     private HashMap<String, Object> getNombreMetodoMap(Object object) throws InvocationTargetException, IllegalAccessException {
         HashMap<String, Object> objectToMap = new HashMap<String, Object>();
         String key,value;
-        Field[] field = object.getClass().getDeclaredFields();
+        Field[] fields = object.getClass().getDeclaredFields();
         Object result;
-        for(Field f : field){
+        for(Field f : fields){
             f.setAccessible(true);
-            result = runGetter(f,object);
-            if(result != null){
-                objectToMap.put(f.getName(), result);
+            Column col = f.getAnnotation(Column.class);
+            if((col != null)){
+                result = runGetter(f,object);
+               // if(result != null){
+                if(col.updatable()){
+                    objectToMap.put(f.getName(), result);
+                }
             }
         }
         return objectToMap;

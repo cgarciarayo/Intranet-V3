@@ -233,45 +233,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return List<Pedidos>
      * @throws Exception
      */
-    /*public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
-        try {
-            List<PrPedidos> nuevosPedidos = new ArrayList<>();
-            for(PrPedidos pedido: pedidosList){
-                PrPedidos nuevoPedido = null;
-                log.debug("REST request to create new order by {}", userLoggedIn);
-                if(pedido!=null) {
-                    if (pedido.getProyecto() != null) {
-                        //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
-                        ClClientes cliente = clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente());
-                        PrProyectos proyecto = pedido.getProyecto();
-                        proyecto.setCliente(cliente);
-                        pedido.setProyecto(proyecto);
-                    }
-                    else{
-                        //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
-                        PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
-                        pedido.setProyecto(proyecto);
-                    }
-
-                    String urlPedido = parseUrl(pedido);
-                    try {
-                        nuevoPedido = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
-                        //pedidoRepository.save(nuevoPedido);
-                        nuevosPedidos.add(nuevoPedido);
-
-                    } catch (DataAccessException e) {
-                        log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
-                        throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
-                    }
-                }
-                pedidoRepository.saveAll(nuevosPedidos);
-            }
-            return nuevosPedidos;
-        } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }*/
     public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
@@ -337,9 +298,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 }
             }
         }
-        /* for (Field key: objectToMap.keySet()) {
-            System.out.println("Clave " + key + " Valor: " + objectToMap.get(key));
-        }*/
         // 2- Se lanzan los setters asociados al objeto del repositorio de todos los campos no nulos del nuevo objeto
         pedidoRepo = (PrPedidos) runSetter(pedidoRepo, objectToMap);
         // 3- Se llama al método save del repositorio asociado a la entidad que se pasa como primer parametro
