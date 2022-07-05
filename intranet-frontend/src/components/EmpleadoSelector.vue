@@ -85,6 +85,10 @@ export default {
       type: Boolean,
       default: false
     },
+    employeeAsigned2Manager: {
+      type: Boolean,
+      default: false
+    }
   },
   data () {
     return {
@@ -224,15 +228,20 @@ export default {
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
+        console.log('ha entrado aqui tambien')
       }
       else {
+
         let realSelectedEmpleado = this.selectedEmpleado
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
+        console.log(realSelectedEmpleado)
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
+
       }
+
       // this.selectedEmpleado = this.defaultEmpleado
     },
 

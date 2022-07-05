@@ -173,7 +173,7 @@ const messages = {
   lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
   lVideoFilter: 'Filtre por nombre o url del vídeo',
   lFilterProjects: 'Filtre por nombre, código o estado del proyecto',
-  lFilterCiaCode: 'Para filtrar escriba el Código o Empleado',
+  lFilterCiaCode: 'Para filtrar escriba el código o nombre del empleado',
   lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
   lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
   lFilterEUCode: 'Para filtrar escriba el Código o Nombre de la Unidad de Ejecución',
