@@ -494,7 +494,8 @@ export default {
     },
 
     Export(idCiaSelectedManagersList){
-      this.idCiaSelectedManagersList=idCiaSelectedManagersList
+      //establecemos el valor de la variables accediendo al componente hijo
+      this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
       if (this.idCiaSelectedManagersList.length===0){
         this.managers2Export= []
         for(let manager of this.managersList){
