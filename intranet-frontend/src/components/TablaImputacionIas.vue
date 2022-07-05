@@ -372,12 +372,10 @@ export default {
                   1,
                   this.addDefaultDayTime(result.data.proyecto, true, true)
               );
-              this.dialogProyectoSelector = false;
             } else {
               result.data.proyecto.idEstado = 2
               item.idProyecto = this.idProyectoInput
             }
-            this.dialogProyectoSelector = false
           }, (reason) => {
             console.log(reason)
             gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
