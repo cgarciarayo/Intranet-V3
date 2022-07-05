@@ -10,9 +10,9 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,11 +20,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 
 @Controller
@@ -266,8 +264,8 @@ public class FichajesController {
      */
     @GetMapping(value = "/fichajes/ids/",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
-                                                                                @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
+    public ResponseEntity<List<Pair<Pair<Integer,String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
+                                                                                             @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -321,11 +319,11 @@ public class FichajesController {
                                          HttpServletResponse response){
         try {
             String userLogged = SecurityUtils.getCurrentUserLogin();
-            Map<Integer, List<AcFichajes>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
-            log.info("[{}] Excel con los fichajes de los empleados {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    fichajesPorEmpleado.keySet());
+            List<Pair<Pair<Integer,String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
+            log.info("[{}] Excel con los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(),
+                    fichajesPorEmpleado.stream().map(f -> f.getKey().getKey()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
+
         }catch(IntranetException ie){
             handleException(ie);
             return null;
@@ -353,7 +351,7 @@ public class FichajesController {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             log.info("[{}] {} Consulta de los fichajes de empleado", userLogged, RequestMethod.GET);
-            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
         }

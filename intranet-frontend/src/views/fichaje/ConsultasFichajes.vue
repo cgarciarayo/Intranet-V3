@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <componente-cabecera
                 ref="componenteCabecera"
                 :pageTitle="this.pageTitle"
@@ -10,15 +14,15 @@
                 :exportFunction="confirmExport"
                 />
 
-    <v-card v-model="employeesSelected" style="margin: 20px;" v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl">
+    <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mx-3 my-5">
       <v-tabs v-if="searched" v-model="tabDif">
         <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
         <v-tab @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tabDif">
         <v-tabs v-if="employeesSelected && isRight" v-model="tab">
-          <v-tab v-for="emp in selectedEmpleadosTab" :key="emp.idCiaEmpleado">
-            {{emp.idCiaEmpleado}} - {{emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido}}
+          <v-tab v-for="emp in empleadosFichajesMap" :key="emp.key.key">
+            {{emp.key.key}} - {{emp.key.value}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
             <v-btn icon small plain @click="removeEmpleado(emp)">
@@ -27,21 +31,21 @@
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
-          <v-tab-item v-for="item in empleadosFichajesMap" :key="item.tab">
+          <v-tab-item v-for="item in empleadosFichajesMap" :key="item.key.key">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
-                <v-text-field v-model="search" class="mr-6 text-field-class" append-icon="mdi-magnify"
+                <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
                     :label="$t('lFilterSigning')" outlined>
                 </v-text-field>
               </v-row>
-              <componente-tabla :elements="item" :headers="headers" :search="search"></componente-tabla>
+              <componente-tabla :elements="item.value" :headers="headers" :search="search"></componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
-        <v-card v-if="!isRight && wrongSignings.length!==0" elevation="0" color="background3" class="rounded-xl">
+        <v-card v-if="!isRight" elevation="0" color="background3" class="rounded-xl">
           <v-row class="px-5 pt-5">
             <v-text-field v-model="search"
-                class="mr-6 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
+                class="mx-3 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
             </v-text-field>
           </v-row>
           <componente-tabla :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
@@ -60,13 +64,16 @@ import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/g
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
+
 
 export default {
   name: "ConsultasFichajes",
   mixins:[dateFormatting],
   components: {
     ComponenteCabecera,
-    componenteTabla
+    componenteTabla,
+    LoadSpinner,
   },
   data(){
     return {
@@ -77,6 +84,10 @@ export default {
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
+
+      // Modal para la carga de datos
+      dialogLoadSpinner: false,
+      message: '',
 
       // Modals of time
       modalInit: false,
@@ -118,7 +129,7 @@ export default {
       //Headers of the data table
       headers: [
         {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'left'},
-        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, filterable:false, align: 'left'},
+        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, align: 'left'},
         {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre', align: 'left'},
         {text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'}
       ],
@@ -129,19 +140,23 @@ export default {
   },
   methods: {
     searchFichajes(){
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
       //establecemos las variables accediendo a los valores del componente hijo
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.selectedEmpleados = this.$refs.componenteCabecera.selectedEmpleados
 
-        consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
+        consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-31')
             .then((response) => {
               this.empleadosFichajesMap = response.data
-              this.selectedEmpleadosTab=[].concat(this.selectedEmpleados)
+              // this.selectedEmpleadosTab= Object.keys(this.empleadosFichajesMap).sort()
               this.employeesSelected = true
+              this.dialogLoadSpinner = false
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
@@ -151,17 +166,22 @@ export default {
 
     },
     searchWrongs(){
-      consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-01')
+      consultasFichajes.getAllFichajesErroneos(this.fechaInicio + '-01',this.fechaFin + '-31')
           .then((response) => {
+            this.dialogLoadSpinner = false
             this.wrongSignings = response.data
+            this.dialogLoadSpinner = false
+
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
     confirmExport(){
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
             this.$t('bCancel'),this.$t('bExport')).then((result) => {
@@ -176,19 +196,25 @@ export default {
     },
 
     exportFichajes(){
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lProcessingExcel')
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      consultasFichajes.exportFichajesEmpleados(this.selectedIds, this.fechaInicio+ '-01', this.fechaFin+ '-31')
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `FichajesEmpleados_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+            this.dialogLoadSpinner = false
 
-        consultasFichajes.exportFichajesEmpleados(this.selectedIds, this.fechaInicio+ '-01', this.fechaFin+ '-01')
-            .then((response) => {
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', `FichajesEmpleados_${this.fechaInicio}-01_${this.fechaFin}-01.xlsx`);
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
+          }).catch((error) => {
+            this.dialogLoadSpinner = false
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
 
     },
     removeEmpleado(empleado){
