@@ -39,11 +39,11 @@ public class ProyectosController {
 
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
-    private final GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService;
+    private final GenericService gestionProyectosPorEspecificacionService;
 
     @Autowired
     public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService,
-                               GestionProyectosPorEspecificacionService gestionProyectosPorEspecificacionService) {
+                               GenericService gestionProyectosPorEspecificacionService) {
 
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
@@ -817,13 +817,13 @@ public class ProyectosController {
     @GetMapping("proyectos/getbyspecs")
     @ResponseBody
     public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
-        return gestionProyectosPorEspecificacionService.findAllBySpecification(search, page);
+        return proyectoService.findAllBySpecification(search, page);
     }
 
-    @GetMapping("proyectos/getbyspecsrepository")
+    /*@GetMapping("proyectos/getbyspecsrepository")
     @ResponseBody
     public Page<PrProyectos> getAllBySpecs(@RequestParam(value = "search") String search, Pageable page) {
         return gestionProyectosPorEspecificacionService.findAllBySpecs(search, page);
-    }
+    }*/
 
 }

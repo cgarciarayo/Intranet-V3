@@ -1,14 +1,10 @@
 package es.futurespace.intranet.repository;
 
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.jpa.domain.Specification;
 
 
-@Repository
-@Transactional
-public interface GenericRepository<E>{
-    Page<E> findAllBySpecification(String search, Pageable page);
+public interface GenericRepository<T>{
+    Page<T> findAll(Specification<T> spec, Pageable page);
 }

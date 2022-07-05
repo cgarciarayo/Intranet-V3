@@ -28,6 +28,8 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,7 +57,8 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
-public class ProyectoServiceImpl implements ProyectoService {
+public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, ProyectoRepository>
+        implements ProyectoService {
 
     // Constant class
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
@@ -99,11 +102,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository){
+        super(proyectoRepository);
+        this.proyectoRepository = proyectoRepository;
         this.entityManager = entityManager;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.empleadosRepository = empleadosRepository;
-        this.proyectoRepository = proyectoRepository;
         this.ofertasRepository = ofertasRepository;
         this.validadoresService = validadoresService;
         this.clienteRepository = clienteRepository;
@@ -1097,5 +1101,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
         String result = formato.format(fecha);
         return result;
+    }
+
+    public Page<PrProyectos> findAllBySpecification(String search, Pageable page){
+        return super.findAllBySpecification(search,page);
     }
 }

@@ -1,20 +1,19 @@
 package es.futurespace.intranet.specification;
 
-import org.springframework.data.jpa.domain.Specification;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GenericSpecificationBuilder {
+public class SpecificationBuilder {
 
     private final List<SearchCriteria> params;
 
-    public GenericSpecificationBuilder() {params = new ArrayList<>();}
+    public SpecificationBuilder() {params = new ArrayList<>();}
 
 
-    public final GenericSpecificationBuilder with(final String key, final String operation, final Object value, final String prefix, final String suffix) {
+    public final SpecificationBuilder with(final String key, final String operation, final String value, final String prefix, final String suffix) {
         return with(null, key, operation, value, prefix, suffix);
     }
-    public final GenericSpecificationBuilder with(final String orPredicate, final String key, final String operation, final Object value, final String prefix, final String suffix) {
+    public final SpecificationBuilder with(final String orPredicate, final String key, final String operation, final String value, final String prefix, final String suffix) {
         SearchOperation op = SearchOperation.getSimpleOperation(operation.charAt(0));
         if (op != null) {
             if (op == SearchOperation.EQUALITY) { // the operation may be complex operation
@@ -34,16 +33,16 @@ public class GenericSpecificationBuilder {
         return this;
     }
 
-    public Specification build() {
+    public <T> org.springframework.data.jpa.domain.Specification<T> build() {
         if (params.size() == 0) {
             return null;
         }
-        Specification<Object> result = new GenericSpecification(params.get(0));
+        org.springframework.data.jpa.domain.Specification<T> result = new Specification<>(params.get(0));
 
         for (int i = 1; i < params.size(); i++) {
             result = params.get(i).isOrPredicate()
-                    ? Specification.where(result).or(new GenericSpecification(params.get(i)))
-                    : Specification.where(result).and(new GenericSpecification(params.get(i)));
+                    ? org.springframework.data.jpa.domain.Specification.where(result).or(new Specification<>(params.get(i)))
+                    : org.springframework.data.jpa.domain.Specification.where(result).and(new Specification<>(params.get(i)));
         }
         return result;
     }

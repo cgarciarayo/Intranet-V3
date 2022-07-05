@@ -7,13 +7,15 @@ import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import javax.mail.MessagingException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 /** Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto*/
-public interface ProyectoService {
+public interface ProyectoService{
 
 
     ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
@@ -54,6 +56,7 @@ public interface ProyectoService {
 
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
 
+    Page<PrProyectos> findAllBySpecification(String search, Pageable page);
 
 
 //
