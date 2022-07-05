@@ -1415,12 +1415,24 @@ export default {
     },
 
     saveProyectoSelector(proyectoPadre){
+
+      console.log(this.proyectoDTO)
+
+      if(proyectoPadre[0].idProyecto != this.proyectoDTO.proyecto.idProyecto && proyectoPadre[0].idProyecto != undefined){
       this.dialogProyectoSelector = false
       this.selectProyectoPadre = proyectoPadre != null ? proyectoPadre[0] : null
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
-      this.proyectoDTO.proyecto.proyectoPadre.nombre = this.selectProyectoPadre.nombre
+      this.proyectoDTO.proyecto.nombreProyectoPadre = this.selectProyectoPadre.nombre
+
       this.dialogProyectoSelector = false
+      }else{
+        gestionarAvisos('warning',this.$t('tErrorAlert'),this.$t('tErrorFatherProject'))
+        this.dialogProyectoSelector = false
+        this.selectProyectoPadre = null
+        this.nombreProyectoPadreCompuesto = ''
+
+      }
     },
 
     getProjectInfo() {
