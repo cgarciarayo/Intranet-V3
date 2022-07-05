@@ -7,7 +7,7 @@
       <v-card-subtitle>
         <v-card-subtitle class="pa-0 ma-0">
           <v-row>
-            <v-col cols="auto">
+            <v-col cols="auto" class="ml-4">
               <span style="background-color:#026FC1; padding-right:19px; margin-right:5px"></span>
               <label>{{this.$t('lDayFuture')}}</label>
             </v-col>
