@@ -206,6 +206,7 @@
                     <include>**/mailtemplates/**</include>
                     <include>**/log4j2.xml</include>
                     <include>**/banner.txt</include>
+                    <include>**/lang/**</include>
                     <include>**/public/**</include>
                     <include>**/public/static/**</include>
                 </includes>
