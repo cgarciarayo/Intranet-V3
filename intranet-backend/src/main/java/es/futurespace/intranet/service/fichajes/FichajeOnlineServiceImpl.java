@@ -292,21 +292,25 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @throws IntranetException Si Alguna de las validaciones falla
      */
     @Override
-    public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
-        Map<Integer, List<AcFichajes>> result = new HashMap<>();
+    public List<Pair<Pair<Integer,String>, List<AcFichajes>>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
+        List<Pair<Pair<Integer,String>, List<AcFichajes>>> result = new ArrayList<>();
+        Pair<Integer, String> key;
         validateList (idList);
         validateDatesParameters(fechaInicio, fechaFin);
         if(!idList.isEmpty()){
             for(Integer id : idList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
-                result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
+                EmEmpleados emp = empleadosService.findEmpleadoByIdCia(id);
+                key = new Pair<>(emp.getIdCiaEmpleado(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido());
+                result.add(new Pair<>(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
             }
         }else{
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
 
             for(EmEmpleados e : empleadosList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
-                result.put(e.getIdCiaEmpleado(), acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado()));
+                key = new Pair<>(e.getIdCiaEmpleado(), e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+                result.add(new Pair<>(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
             }
 
         }
@@ -453,7 +457,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return El ModelAndView del excel
      */
     @Override
-    public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response){
+    public ModelAndView getConsultaExcel(List<Pair<Pair<Integer,String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Date> listaFechas = new ArrayList<>();
         listaFechas.add(fechaInicio);

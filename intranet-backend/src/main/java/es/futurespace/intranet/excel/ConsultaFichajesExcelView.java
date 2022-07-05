@@ -3,6 +3,7 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -37,12 +38,12 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        Map<Integer, List<AcFichajes>> map = (Map<Integer, List<AcFichajes>>) mapAuxiliar.get("contenido");
+        List<Pair<Pair<Integer,String>, List<AcFichajes>>> map = (List<Pair<Pair<Integer,String>, List<AcFichajes>>>) mapAuxiliar.get("contenido");
         List<Date> listaFechas = (List<java.util.Date>) mapAuxiliar.get("fechas");
 
-        for(Integer idCiaEmpleado : map.keySet()){
-            List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+        for(Pair<Pair<Integer,String>, List<AcFichajes>> datos : map){
+            List<AcFichajes> listaFichajes = datos.getValue();
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(datos.getKey().getKey());
 
             Sheet sheet = workbook.createSheet("Empleado - " + empleado.getIdCiaEmpleado());
 
@@ -56,7 +57,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             Cell cellId = headerRow.createCell(0);
             cellId.setCellValue(columns[0]);
             cellId.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(idCiaEmpleado);
+            headerRow.createCell(1).setCellValue(datos.getKey().getKey());
 
             // Rango de fechas
             iRow++;
