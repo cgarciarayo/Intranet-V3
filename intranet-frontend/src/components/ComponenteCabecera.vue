@@ -10,7 +10,9 @@
       </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
+          <h3>
             {{ user.idCiaEmpleado }} - {{user.nombre }} {{ user.primerApellido }} {{ user.segundoApellido }}
+          </h3>  
           </v-card-title>
       </v-row>
       <v-row>
