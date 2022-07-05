@@ -16,6 +16,7 @@ const messages = {
   lAccessAlmacen: 'Acceso al almacén',
   lActions: 'Acciones',
   lActivity: 'Actividad (Total / día)',
+  lActivityTotal: 'Total / día',
   lActivityIA: 'Actividad',
   lActivityAllocation: 'Imputación de actividad',
   lActivityAllocationRejected: 'Imputación Actividad Rechazada',

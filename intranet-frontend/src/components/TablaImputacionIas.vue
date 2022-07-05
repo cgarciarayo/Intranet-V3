@@ -165,7 +165,7 @@
         <tr><td style="border: none; height: 20px;"></td></tr>
         <tr :style="{ backgroundColor: totalBackground + '!important'}">
           <td></td><td></td><td></td><td>
-            <span class="font-weight-bold ml-3">Total / dia</span>
+            <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
           <td>
             <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>

@@ -89,7 +89,7 @@ export default {
     return{
       page:1,
       pageCount:0,
-      itemsPerPage:10,
+      itemsPerPage:5,
       itemsPerPageList:[5,10,15,20],
       objectsList: [],
       selectedObject: []
