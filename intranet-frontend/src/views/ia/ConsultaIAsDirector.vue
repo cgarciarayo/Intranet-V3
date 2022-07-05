@@ -173,6 +173,9 @@ export default {
     },
 
     confirmExport() {
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.selectedEmpleadosIds = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if (this.selectedEmpleadosIds.length === 0) {
         mostrarSolicitudConfirmarOperacion(
           "question",
@@ -191,8 +194,15 @@ export default {
     },
 
     exportConsulta() {
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lProcessingExcel")
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
+        this.unidadesEjecucionSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
 
         this.rTsIdsYNombres = this.$refs.componenteCabecera.selectedRTname
         this.managersIdsYNombres = this.$refs.componenteCabecera.managersNames

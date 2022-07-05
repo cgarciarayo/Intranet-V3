@@ -93,6 +93,7 @@ export default {
   methods: {
 
     searchIAs() {
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -143,14 +144,19 @@ export default {
         }
       });
       this.total = pro;
-     // console.log(pro);
-      //console.log(this.total);
     },
 
     exportConsulta(){
+        //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t("lSearching");
-        
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.selectedProjectsIds = this.$refs.componenteCabecera.selectedProyectoId
+        this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+
         imputacionesActividadService.exportIAsConsultaValidador(this.selectedIdsEmployees, this.fechaInicio, this.fechaFin, this.selectedProjectsIds, this.executionUnitSelectedIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))

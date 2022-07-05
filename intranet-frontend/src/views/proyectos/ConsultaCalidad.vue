@@ -86,7 +86,7 @@ export default {
       //activamos el LoadSpinner
       this.loading = true
       this.message = this.$t('lPerformingSearch')
-
+      //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
@@ -115,7 +115,10 @@ export default {
         })
     },
      confirmExport() {
-
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      
       if (this.fechaInicio && this.fechaFin) {
         
         mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport"))
@@ -130,9 +133,14 @@ export default {
     },
 
     exportConsulta(){
-
+      //activamos el LoadSpinner
       this.loading = true
       this.message = this.$t("lProcessingExcel");
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedRTId = this.$refs.componenteCabecera.rtsSelectedIds
+      this.selectedProName = this.$refs.componenteCabecera.selectedProName
+      this.selectedRTname = this.$refs.componenteCabecera.selectedRTname
         
         consultasRentabilidadService.exportCalidadExcel(this.fechaInicio +'-01', this.fechaFin +'-31', this.selectedProyectoId, this.selectedRTId, this.selectedRTname, this.selectedProName)
           .then((response) => {

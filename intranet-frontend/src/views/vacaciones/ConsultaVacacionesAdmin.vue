@@ -97,7 +97,7 @@ export default {
   methods: {
     
     searchVacations(){
-
+      /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
@@ -126,6 +126,7 @@ export default {
     },
 
     confirmExport(){
+      //establecemos el valor de las variables accediendo al valor del componente hijo
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
 
       if(this.selectedIds.length===0){
@@ -141,9 +142,14 @@ export default {
     },
 
     exportConsulta(){
-      
+      //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lProcessingExcel')
+      /**Para acceder a variables del hijo */
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
 
       if(typeof this.selectEstado === "undefined") this.selectEstado = ""
       vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
@@ -266,7 +272,7 @@ export default {
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
                 ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
-                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
 
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }

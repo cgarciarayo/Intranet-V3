@@ -61,7 +61,7 @@
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -246,6 +246,11 @@ export default {
     },
 
     confirmExport() {
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
   
         imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {

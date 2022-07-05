@@ -142,14 +142,15 @@ export default {
     },
      
     exportConsulta(){
-      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
-      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
-      this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
-      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
-      this.selectedProjects = this.$refs.componenteCabecera.selectedProName
+        /**Para acceder a variables del hijo */
+        this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
+        this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+        this.selectedProjects = this.$refs.componenteCabecera.selectedProName
       
-      //activamos LoadSpinner
+        //activamos LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lProcessingExcel')
 
