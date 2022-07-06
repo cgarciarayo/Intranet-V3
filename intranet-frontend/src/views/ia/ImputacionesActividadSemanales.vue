@@ -37,18 +37,18 @@
           <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
         </v-col>
         <v-col cols="12" sm="2">
-          <span class="ml-4 green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
+          <span class="green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
         </v-col>
         <v-col cols="12" sm="2">
-          <span  class="ml-4 red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
+          <span  class="red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
         </v-col>
         <v-col cols="12" sm="2">
-          <span  class="ml-4 font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
+          <span  class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
         <v-col cols="12" sm="4" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIARechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
                 <v-icon>mdi-content-save-outline</v-icon>
               </v-btn>
             </template>
@@ -84,6 +84,8 @@
           :periodo-final="fechasAnterior[6]"
           :fechas-actual="fechasActual"
           ref="tablaImputaciones"
+          @save-button="(disabled) => this.saveButtonRechazada = disabled"
+          @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
@@ -204,6 +206,7 @@
           :fechas-anterior="fechasAnterior"
           ref="tablaImputaciones"
           @save-button="(disabled) => this.saveButton = disabled"
+          @rows-beginning="(value) => this.rows = value"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -230,6 +233,26 @@ export default {
             resolve(this.saveIA())
           });
           Promise.all([p1]).then(value => {
+            if (value[0]) {
+              next()
+            }
+          })
+        } else if (result.isDenied) {
+          next()
+        } else if (result.isDismissed) {
+          next(false)
+        }
+      })
+    }
+    else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
+          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+        if (result.isConfirmed) {
+          let p1 = new Promise((resolve, reject) => {
+            resolve(this.saveIARechazada())
+          });
+          Promise.all([p1]).then(value => {
+            console.log(value)
             if (value[0]) {
               next()
             }
@@ -284,6 +307,7 @@ export default {
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ],
       alertSaveIA: false,
+      alertSaveIARechazada: false,
       alertHorasSaveIA: false,
       rowsToDelete:[],
       rowsToDeleteRechazada:[],
@@ -408,6 +432,7 @@ export default {
       })
     },
     saveIA() {
+      this.alertSaveIA = false
       this.rows.forEach(row => {
         if (row.actividad === null) {this.alertSaveIA = this.truerow = true}
       })
@@ -433,29 +458,46 @@ export default {
       return true
     },
     saveIARechazada() {
+      this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
-          this.alertSaveIA = true
+          this.alertSaveIARechazada = true
           row.actividadNull = true
         }
       })
-      if (this.alertSaveIA) {
-        return
+      if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
+          this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
+        this.alertHorasSaveIA = true
+        return false
       }
-      mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
-          this.$t('bCancel'),this.$t('bSend')).then((result) => {
-        if (result.isConfirmed) {
-          this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-            gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-            this.iaRechazada = false
-          }).catch(error => {
-            gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-            console.log(error)
-          })
-        } else if (result.isDismissed) {
-          console.log("Dismissed")
-        }
+      if (this.alertSaveIARechazada) {
+        return false
+      }
+      let p1 = new Promise((resolve, reject) => {
+        mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
+            this.$t('bCancel'),this.$t('bSend')).then((result) => {
+          if (result.isConfirmed) {
+            this.setRowsList(true)
+            imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+              gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+              this.iaRechazada = false
+              resolve(true)
+            }).catch(error => {
+              gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+              console.log(error)
+              resolve(false)
+            })
+          } else if (result.isDismissed) {
+            console.log("Dismissed")
+            resolve(false)
+          }
+          else {
+            resolve(false)
+          }
+        })
+      })
+      Promise.all([p1]).then(value => {
+        return value[0]
       })
     },
     pastWeekIA(actual) {
@@ -481,9 +523,9 @@ export default {
           .then((resultIA) => {
             if (resultIA.data.length === 0) {
               this.rows.push(
-                  this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+                  this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
               );
-              this.rowsBeginning.push({ ...this.proyecto0 });
+              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             } else {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
                 let proyecto = { ...ia.proyecto };
@@ -495,7 +537,7 @@ export default {
                   proyecto.activities.push(this.proyecto0.activities[2]);
                 }
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
-                proyecto = this.addDefaultDayTime(proyecto, true, true);
+                proyecto = this.addDefaultDayTime(proyecto, true, true, false);
                 proyecto.dias.L = ia.horas[6].toString().replace(".", ",");
                 proyecto.dias.M = ia.horas[5].toString().replace(".", ",");
                 proyecto.dias.X = ia.horas[4].toString().replace(".", ",");
@@ -524,9 +566,9 @@ export default {
           .catch((error) => {
             console.log(error);
             this.rows.push(
-                this.addDefaultDayTime({ ...this.proyecto0 }, true, true)
+                this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
             );
-            this.rowsBeginning.push({ ...this.proyecto0 });
+            this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
           });
     },
     sumaFila(item, rechazada) {
@@ -561,7 +603,7 @@ export default {
       })
       return true
     },
-    addDefaultDayTime(item, horasDefault, actual) {
+    addDefaultDayTime(item, horasDefault, actual, rechazada) {
       let horas = []
       let fechas = []
       let dias= {}
@@ -596,17 +638,17 @@ export default {
         dias.D = 0
       }
       item.dias = dias
-      dias.sumaFila=this.sumaFila(item.dias, false)
+      dias.sumaFila=this.sumaFila(item.dias, rechazada)
       item.dias = dias
       item.dias=[item.dias]
       return item
     },
     addRow () {
-      this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+      this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
       this.deleteEnabled = true
     },
     addRowRechazada () {
-      this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+      this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
       this.deleteEnabledRechazada = true
     },
     removeRow () {
@@ -621,6 +663,7 @@ export default {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
+              this.saveButton = false
             } else if (result.isConfirmed && this.rows.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(parseInt(i) - deletedRows, 1)
@@ -650,11 +693,13 @@ export default {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
+              this.saveButtonRechazada = false
             } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
               this.deleteEnabledRechazada = false
+              this.saveButtonRechazada = true
               this.rowsRechazada.push(this.proyecto0)
             } else if (result.isDismissed) {
               gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
@@ -772,12 +817,12 @@ export default {
                 calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, fecha.getFullYear())
                     .then((resultCalendario) => {
                       this.calendario = resultCalendario
-                      this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
+                      this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true, false)
                       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
                           .then((resultIA) => {
                             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
-                              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                              this.rowsBeginning.push({ ...this.proyecto0 })
+                              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
+                              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                               this.saveButton = true
                             } else {
                               this.estadoIA = resultIA.data.estadoImputacion.nombre;
@@ -789,7 +834,7 @@ export default {
                                   proyecto.activities = []
                                   proyecto.activities.push(ia.actividad)
                                 }
-                                proyecto = this.addDefaultDayTime(proyecto, true, true)
+                                proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                                 proyecto.actividad = ia.actividad
                                 proyecto.dias.L = ia.horas[6].toString().replace(".",",")
@@ -807,8 +852,8 @@ export default {
                                 proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
                                 proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
                                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
-                                this.rows.push({...proyecto})
-                                this.rowsBeginning.push({ ...proyecto })
+                                this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
+                                this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
                                 if (this.rows.length >= 2) {
                                   this.deleteEnabled = true
                                 }
@@ -818,17 +863,17 @@ export default {
                           })
                           .catch((error) => {
                             console.log(error);
-                            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                            this.rowsBeginning.push({ ...this.proyecto0 })
-                            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
-                            this.rowsRechazadaBeginning=this.rowsRechazada
+                            this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
+                            this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+                            this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false, true))
+                            this.rowsRechazadaBeginning=(JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.saveButton = true
                           })
                       imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
                           .then((resultRechazada) => {
                             if (resultRechazada.data.length === 0) {
-                              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-                              this.rowsRechazadaBeginning = this.rowsRechazada
+                              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
+                              this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             } else {
                               this.estadoIA = resultRechazada.data.estadoImputacion.nombre
                               this.iaRechazada = true
@@ -843,7 +888,7 @@ export default {
                                     }
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                                    proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true))
+                                    proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
                                     proyecto.dias.L = ia.horas[6].toString().replace(".",",")
                                     proyecto.dias.M = ia.horas[5].toString().replace(".",",")
                                     proyecto.dias.X = ia.horas[4].toString().replace(".",",")
@@ -860,8 +905,8 @@ export default {
                                     proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
                                     proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, true);
                                     proyecto.dias.sumaFila = this.sumaFila(proyecto, true);
-                                    this.rowsRechazada.push({...proyecto});
-                                    this.rowsRechazadaBeginning = this.rowsRechazada
+                                    this.rowsRechazada.push(JSON.parse(JSON.stringify({...proyecto})))
+                                    this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
                                     if (this.rowsRechazada.length >= 2) {
                                       this.deleteEnabledRechazada = true
                                     }
