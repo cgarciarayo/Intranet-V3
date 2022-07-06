@@ -4,8 +4,8 @@
     <componente-cabecera 
                 ref="componenteCabecera"
                 :pageTitle="this.pageTitle"
-                :flagInitialDate="true"
-                :flagFinalDate="true"
+                :flagInitialLongTermDate="true"
+                :flagFinalLongTermDate="true"
                 :flagSelectorEmployee="true"
                 :flagSingleSelection="true"
                   />
@@ -120,13 +120,13 @@ export default {
   },
   data() {
     return {
-      // Fechas de inicio y fin
-      fechaInicio: "",
-      fechaFin: "",
+      // Fechas de inicio y fin TODO: Borrar
+/*       fechaInicio: "",
+      fechaFin: "", */
 
-      // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
+      // Modales de tiempo. TODO: Borrar
+/*       modalInit: false,
+      modalFin: false, */
 
       // Reglas de validación
       rules: {
@@ -450,7 +450,8 @@ export default {
         return "primary";
       }
     },
-    minFechaFin(val) {
+    // TODO Borrar
+/*     minFechaFin(val) {
       var initialDayOfWeek = new Date(
         new Date(this.fechaInicio).setDate(new Date(this.fechaInicio).getDate())
       ).getDay();
@@ -485,7 +486,7 @@ export default {
       } else {
         return true;
       }
-    },
+    }, */
   },
   computed: {
     pageTitle() {
