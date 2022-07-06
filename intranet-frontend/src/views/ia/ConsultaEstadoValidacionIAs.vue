@@ -61,7 +61,7 @@
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos";
+import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -282,6 +282,9 @@ export default {
           //  consultamos RT
           this.getRTStatusValidations()
         }
+      if (Object.values(this.statusValidationsRTs).length === 0) {
+        gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+      }
 
     },
     //Método para obtener validaciones del Manager
@@ -310,9 +313,7 @@ export default {
         imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
             .then((response) => {
                 this.statusValidationsRTs = response.data
-
                 if(this.statusValidationsRTs.length === 0){
-                  
                     gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
                 }else {
                       this.listaProyectosRTs()

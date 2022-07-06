@@ -110,7 +110,6 @@ export default {
             this.createObject(response.data)
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
-
               this.dialogLoadSpinner = false
               gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
             } else {
