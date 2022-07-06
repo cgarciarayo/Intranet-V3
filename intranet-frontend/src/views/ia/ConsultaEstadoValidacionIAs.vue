@@ -89,8 +89,6 @@ export default {
       listaFinalManagers: [],
       //Donde se guardan los estados de las validaciones de los RT
       statusValidationsRTs: [],
-      errorRT: false,
-      errorManager: false,
       listaFinalRTs: [],
       finalManagers: false,
       finalRTs: false,
@@ -251,7 +249,7 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
-  
+
         imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
