@@ -51,10 +51,6 @@ function  getAllActiveExecutionUnitsOnDateRange (startDate, endDate) {
 
 // executes the request to add a new execution unit
 function addEU (eu) {
-  console.log(eu)
-  console.log(eu.nombre)
-  console.log(eu.idCiaDirector)
-  console.log(eu.idCiaPM)
   return AXIOS({
     method: 'post',
     url: '/api/unidadesEjecucion/',
@@ -68,10 +64,6 @@ function addEU (eu) {
 
 // executes the request to update an existing execution unit
 function updateEU (eu) {
-  console.log(eu)
-  console.log(eu.nombre)
-  console.log(eu.idCiaDirector)
-  console.log(eu.idCiaPM)
   return AXIOS({
     method: 'put',
     url: '/api/unidadesEjecucion/',
@@ -85,7 +77,6 @@ function updateEU (eu) {
 
 // executes the request to delete an existing execution unit
 function deleteEU (id) {
-  console.log(id)
   return AXIOS({
     method: 'delete',
     url: '/api/unidadesEjecucion/' + id,

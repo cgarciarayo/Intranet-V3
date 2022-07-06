@@ -242,6 +242,8 @@ const messages = {
   lInvalidForm: 'Campo Inválido',
   lInvalidSigning: 'El empleado realizó dos registros de entrada o salida de distinta procedencia',
   lInvalidUrl: 'URL Inválida',
+  lnoOnlySpecialCharacters: 'No puede contener solo carácteres especiales',
+  lnoOnlynumber: 'No puede contener solo números',
   lKey: 'Clave',
   lLeavingDate: 'Fecha de baja',
   lLimitDateValidateIA: 'Ha pasado la fecha límite para validar este período',
@@ -1278,7 +1280,7 @@ const messages = {
   e1773: 'Null Project Type Name',
   e1775: 'Inavlid Project Type ID',
   // ====== Unidades Ejecución (1780 - 1789) ======
-  e1780: 'Execution Unit already exists',
+  e1780: 'Unidad de Ejecución ya existe',
   e1781: 'Execution Unit not found',
   e1782: 'Execution Unit not found by name',
   e1783: 'Null director idCia code',

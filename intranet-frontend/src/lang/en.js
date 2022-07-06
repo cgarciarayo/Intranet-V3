@@ -223,6 +223,8 @@ const messages = {
   lInvalidForm: 'Invalid Form',
   lInvalidSigning: 'The employee made two entry or exit entries from different sources',
   lInvalidUrl: 'Invalid URL',
+  lnoOnlySpecialCharacters: 'Cannot contain only special characters',
+  lnoOnlynumber: 'Cannot contain only numbers',
   lKey: 'Key',
   lLeavingDate: 'Leaving Date',
   lLimitDateValidateIA: 'Limit date exceeded to validate this period',

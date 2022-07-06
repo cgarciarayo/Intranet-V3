@@ -64,13 +64,15 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
 			log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
 			// validacion
-			String nombre = unidadEjecucion.getNombre();
-			validateNombre(nombre, userLoggedIn);
+			String nombre = unidadEjecucion.getNombre().toLowerCase();
 			log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
-			if (unidadesEjecucionCache.getUnidadEjecucionByName(nombre) != null) {
-				log.error("[{}] unidad de ejecucion con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion(), IntranetException.class.getSimpleName());
+			List<String> uEVerification = unidadEjecucionRepository.verification(nombre);
+			validateNombre(nombre, userLoggedIn);
+			if (uEVerification.contains(nombre)) {
+				log.error("[{}] Unidad de Ejecucion con nombre[{}] ya existe. Lanzando {}",
+						userLoggedIn, nombre, IntranetException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
+
 			} else if (unidadEjecucion.getIdCiaDirector() == null) {
 				log.error("[{}] La unidad de ejecucion [{}] debe incluir un director. Lanzando {}",
 						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion());

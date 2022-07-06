@@ -23,7 +23,9 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedItem.nombre"
-                        :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                        :rules="[rules.validations.required, rules.validations.notEmptyText, 
+                        rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
+                        rules.validations.noOnlynumber]"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :label="$t('lName')"
                       ></v-text-field>
@@ -117,6 +119,7 @@ export default {
         maxLengthName: value => {
           return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
+         
       },
       editedIndex: -1,
       editedItem: {
@@ -209,7 +212,7 @@ export default {
             this.getEU(this.filterActive)
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
           })
-          .catch(() => {
+          .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -219,7 +222,7 @@ export default {
             this.getEU(this.filterActive)
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
           })
-          .catch(() => {
+          .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
