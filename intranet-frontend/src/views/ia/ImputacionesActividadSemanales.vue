@@ -251,7 +251,7 @@ export default {
           let p1 = new Promise((resolve, reject) => {
             resolve(this.saveIARechazada())
           });
-          Promise.all([p1]).then(value => {
+          p1.then(value => {
             console.log(value)
             if (value[0]) {
               next()
@@ -473,7 +473,7 @@ export default {
       if (this.alertSaveIARechazada) {
         return false
       }
-      let p1 = new Promise((resolve, reject) => {
+      new Promise((resolve, reject) => {
         mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
             this.$t('bCancel'),this.$t('bSend')).then((result) => {
           if (result.isConfirmed) {
@@ -495,8 +495,7 @@ export default {
             resolve(false)
           }
         })
-      })
-      Promise.all([p1]).then(value => {
+      }).then(value => {
         return value[0]
       })
     },
