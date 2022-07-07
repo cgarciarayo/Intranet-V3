@@ -1478,27 +1478,29 @@ export default {
           })
     },
     getAllResponsablesComerciales() {
-      let idRolResponsableComercial = 7
-      empleadosService.getEmployeesByIdRol(idRolResponsableComercial)
+      this.responsablesComerciales = []
+      empleadosService.getRcsFromProjectsByUser(true)
           .then((response) => {
             this.responsablesComerciales = response.data
+            
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
     getAllResponsablesTecnicos() {
-      let idRolResponsableTecnico = 5
-      empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
-          .then((response) => {
-            this.responsablesTecnicos = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      this.responsablesTecnicos = []
+      empleadosService.getRtsFromProjectsByUser(true)
+            .then((response) => {
+              this.responsablesTecnicos = response.data
+              
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
     },
 
     getProjectTypes() {
