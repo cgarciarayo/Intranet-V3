@@ -508,13 +508,13 @@
       </v-tabs>
       <v-tabs-items v-model="tab" >
         <v-tab-item>
-          <componente-tabla :elements="Cards" :headers="headersEmployees" :call-edit="editItemEmpleado"
-                            :search="search" :call-delete="deleteEmployeeCardItem"
+          <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editItemEmpleado"
+                            :call-delete="deleteEmployeeCardItem"
                             :item-class="itemTextColor"></componente-tabla>
         </v-tab-item>
         <v-tab-item>
-          <componente-tabla :elements="GuestCards" :headers="headersGuestCards" :call-edit="editItemTarjetaInvitado"
-                            :search="search" :call-delete="deleteExternalUserCardItem"></componente-tabla>
+          <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editItemTarjetaInvitado"
+                            :call-delete="deleteExternalUserCardItem"></componente-tabla>
         </v-tab-item>
       </v-tabs-items>
     </v-card>
@@ -1015,6 +1015,24 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
+    filteredCards(){
+      return this.Cards.filter((element) => {
+          let toSearch = element.descripcion
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+    },
+    filteredGuestCards(){
+      return this.GuestCards.filter((element) => {
+          let toSearch = element.descripcion
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+    }
   },
 
   created(){

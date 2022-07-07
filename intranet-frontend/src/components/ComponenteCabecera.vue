@@ -5,7 +5,7 @@
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-row v-if="flagSearch">
-        <v-text-field v-model="search" outlined class="text-field-class ml-3" append-icon="mdi-magnify" :label="$t('lFilter')"
+        <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" append-icon="mdi-magnify" :label="$t('lFilter')"
         @input="filterSearchFunction"></v-text-field>
       </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
@@ -660,6 +660,7 @@ export default {
       filterOferta:false,
       filterPedido:false,
       desglose:false,
+      searchFinal: this.search,
       //Empleados
       empDisabled: false,
       emplolyeesNames: [],
