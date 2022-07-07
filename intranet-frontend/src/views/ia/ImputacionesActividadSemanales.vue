@@ -28,11 +28,11 @@
       </v-card-subtitle>
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
-      <v-card-title>
-        <v-col cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
+      <v-card-title class="mx-0 px-0">
+        <v-col class="mx-0 px-0" cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
       </v-card-title>
       <v-spacer></v-spacer>
-      <v-row>
+      <v-row class="mb-2">
         <v-col cols="12" sm="2">
           <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
         </v-col>
@@ -42,10 +42,10 @@
         <v-col cols="12" sm="2">
           <span  class="red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
         </v-col>
-        <v-col cols="12" sm="2">
+        <v-col cols="12" sm="3">
           <span  class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
-        <v-col cols="12" sm="4" align="right">
+        <v-col cols="12" sm="3" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
@@ -88,7 +88,7 @@
           @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
-        <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
+        <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0">
@@ -228,15 +228,15 @@ export default {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
       mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
           this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
-        if (result.isConfirmed) {
-          let p1 = new Promise((resolve, reject) => {
-            resolve(this.saveIA())
-          });
-          Promise.all([p1]).then(value => {
-            if (value[0]) {
-              next()
-            }
-          })
+            if (result.isConfirmed) {
+              let p1 = new Promise((resolve, reject) => {
+              resolve(this.saveIA())
+            });
+            p1.then(value => {
+              if (value) {
+                next()
+              }
+            })
         } else if (result.isDenied) {
           next()
         } else if (result.isDismissed) {
@@ -252,8 +252,7 @@ export default {
             resolve(this.saveIARechazada())
           });
           p1.then(value => {
-            console.log(value)
-            if (value[0]) {
+            if (value) {
               next()
             }
           })
@@ -496,7 +495,9 @@ export default {
           }
         })
       }).then(value => {
-        return value[0]
+        //return value[0] 
+        // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
+        return value
       })
     },
     pastWeekIA(actual) {
