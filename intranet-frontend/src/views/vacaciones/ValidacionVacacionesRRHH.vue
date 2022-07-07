@@ -17,31 +17,31 @@
       </v-card>
         <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
-            <componente-tabla-expandible :elements="validacionRRHH" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+            <componente-tabla-expandible :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
+                                         :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
 
           </v-tab-item>
           <v-tab-item class="mb-3">
           <!-------  Tabla de pendientes de validar ------------>
-            <componente-tabla-expandible :elements="validacionPLandManager" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+            <componente-tabla-expandible :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
+                                         :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
           <v-tab-item class="mb-3">
             <!------ Tabla de vacaciones validadas --------->
-            <componente-tabla-expandible :elements="validadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+            <componente-tabla-expandible :elements="filteredValidadas"
+                                         :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
           <v-tab-item class="mb-3">
 
             <!-----   Tabla de vacaciones disfrutadas   --------->
-            <componente-tabla-expandible :elements="disfrutadas"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
+            <componente-tabla-expandible :elements="filteredDisfrutadas"
+                                         :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible>
           </v-tab-item>
@@ -218,7 +218,42 @@ methods: {
 computed: {
   pageTitle: function () {
     return this.$route.meta.title
-  }
+  },
+  filteredValidacionRRHH(){
+    return this.validacionRRHH.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredValidacionPLandManager(){
+    return this.validacionPLandManager.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredValidadas(){
+    return this.validadas.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredDisfrutadas(){
+    return this.disfrutadas.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
 },
 
 created () {

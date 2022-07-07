@@ -104,8 +104,8 @@
       </v-card>
 
     </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                       :search="search" v-if="elements.length !== 0" :flagRoles="true"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                       v-if="elements.length !== 0" :flagRoles="true"></componente-tabla>
   </div>
 </template>
 
@@ -292,6 +292,15 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+    }
   }
 }
 </script>

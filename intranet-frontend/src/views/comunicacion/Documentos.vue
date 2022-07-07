@@ -91,8 +91,8 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla :elements="documents" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="documents.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" v-if="documents.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -117,7 +117,7 @@ export default {
   data () {
     return {
       dialogEdit: false,
-      modalInit: false,
+      modalDate: '',
       fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
@@ -151,6 +151,15 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.documents.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   methods: {

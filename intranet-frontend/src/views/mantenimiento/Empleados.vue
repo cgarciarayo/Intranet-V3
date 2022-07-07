@@ -138,6 +138,7 @@
                       class="text-field-class"
                       v-model="editedItem.segundoApellido"
                       :label="$t('lSecondSurname')"
+                      :placeholder="$t('lRequiredPlaceholder')"
                       append-icon="mdi-account-outline"
                   ></v-text-field>
                 </v-col>
@@ -370,7 +371,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla class="pt-5" :elements="employees" :headers="headers" :search="search"
+    <componente-tabla class="pt-5" :elements="filteredElements" :headers="headers"
     :call-edit="editItem"></componente-tabla>
   </div>
 </template>
@@ -457,6 +458,15 @@ export default {
     calendarLeavingDateFormated(){
       return setSeparatorToDatePickerDays(this.editedItem.fechaBajaCia)
     },
+    filteredElements(){
+      return this.employees.filter((element) => {
+          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+    }
   },
   methods: {
     filterSearchFunction(search) {

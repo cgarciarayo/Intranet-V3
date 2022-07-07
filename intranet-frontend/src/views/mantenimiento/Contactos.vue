@@ -179,8 +179,8 @@
                      @cancel="cancelClientSelector"
                      @save="saveClientSelector"
                      class="elevation-2" />
-    <componente-tabla :loading-data="loadingData" :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" :flag-vista-contactos="true"></componente-tabla>
+    <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
 
@@ -446,6 +446,15 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   mounted () {

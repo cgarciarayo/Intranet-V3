@@ -44,8 +44,8 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
   </div>
 </template>
 
@@ -209,6 +209,15 @@ export default {
     },
     pageTitle: function () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   mounted () {

@@ -216,8 +216,8 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :search="userTextFilter" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                       v-if="elements.length !== 0"></componente-tabla>
 
   </div>
 </template>
@@ -461,16 +461,15 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-  },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
 
-  watch:{
+          return !this.userTextFilter.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
 
-    userTextFilter: {
-      handler(){
-        this.retrieveClientes()
-      },
-    },
-
+        })
+    }
   },
 
   created () {
