@@ -249,7 +249,7 @@ export default {
           this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
         if (result.isConfirmed) {
           let p1 = new Promise((resolve, reject) => {
-            resolve(this.saveIARechazada())
+            resolve(this.saveIARechazadaLeave())
           });
           p1.then(value => {
             if (value) {
@@ -456,6 +456,7 @@ export default {
       })
       return true
     },
+
     saveIARechazada() {
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
@@ -499,6 +500,34 @@ export default {
         // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
         return value
       })
+    },
+    saveIARechazadaLeave() {
+      this.alertSaveIARechazada = false
+      this.rowsRechazada.forEach(row => {
+        if (row.actividad === null) {
+          this.alertSaveIARechazada = true
+          row.actividadNull = true
+        }
+      })
+      if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
+          this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
+        this.alertHorasSaveIA = true
+        return false
+      }
+      if (this.alertSaveIARechazada) {
+        return false
+      }
+        this.setRowsList(true)
+        imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+          gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+          this.iaRechazada = false
+          return true
+        }).catch(error => {
+          gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+          console.log(error)
+          return false
+        })
+      return true
     },
     pastWeekIA(actual) {
       this.rows = []
