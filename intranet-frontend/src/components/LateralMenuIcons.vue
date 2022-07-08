@@ -882,7 +882,7 @@ export default {
       securityCertificate: "",
       calendarioMadrid: "https://drive.google.com/file/d/1WUuD3H9CNmuSk-7RIgTvwn1w20w9Lzn6/view",
       calendarioCuenca: "https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view",
-      medidasConciliacionMadrid: "https://drive.google.com/drive/search?q=medidas%20de%20conciliacion%202022",
+      medidasConciliacionMadrid: "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/preview",
       medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
       traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
       corporateBenefits: "https://futurespace.benefitsatwork.es/",
