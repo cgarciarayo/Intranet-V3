@@ -121,49 +121,30 @@
         }}</v-list-item-title>
       </template>
       <!--Medidas de conciliacion -->
-      <v-list-item-group>
-        <v-list-group style="color:white" sub-group no-action>
-          <template v-slot:activator>
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.conciliationMeasure.title")
-            }}</v-list-item-title>
-          </template>
-          <!-- Medidas de conciliacion Madrid -->
-          <v-list-item :href="medidasConciliacionMadrid" target="_blank">
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.conciliationMeasure.conciliationMeasureMadrid")
-            }}</v-list-item-title>
-          </v-list-item>
-          <!-- Medidas de conciliacion Cuenca -->
-          <v-list-item :href="medidasConciliacionMadrid" target="_blank">
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.conciliationMeasure.conciliationMeasureCuenca")
-            }}</v-list-item-title>
-          </v-list-item>
-        </v-list-group>
-      </v-list-item-group>
-      <!--Calendarios -->
-      <v-list-item-group>
-        <v-list-group style="color:white" sub-group no-action>
-          <template v-slot:activator>
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.calendar.title")
-            }}</v-list-item-title>
-          </template>
-          <!-- Medidas de conciliacion Madrid -->
-          <v-list-item :href="calendarioMadrid" target="_blank">
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.calendar.MadridCalendar")
-            }}</v-list-item-title>
-          </v-list-item>
-          <!-- Medidas de conciliacion Cuenca -->
-          <v-list-item :href="calendarioMadrid" target="_blank">
-            <v-list-item-title style="color:white">{{
-              $t("menu.news.calendar.CuencaCalendar")
-            }}</v-list-item-title>
-          </v-list-item>
-        </v-list-group>
-      </v-list-item-group>
+      <!-- Medidas de conciliacion Madrid -->
+      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.news.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Medidas de conciliacion Cuenca -->
+      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.news.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Madrid -->
+      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.news.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Cuenca -->
+      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.news.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
     </v-list-group>
 
     <!-- Recursos humanos -->
@@ -179,7 +160,7 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        href="https://comunicaciones.futurespace.es/category/rrhh/"
+        :href="team"
         target="_blank"
       >
         <v-list-item-title style="color:white">{{
@@ -187,7 +168,7 @@
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item
-        href="https://comunicaciones.futurespace.es/category/rrhh/"
+        :href="corporateBenefits"
         target="_blank"
       >
         <v-list-item-title style="color:white">{{
@@ -195,7 +176,7 @@
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item
-        href="https://comunicaciones.futurespace.es/category/rrhh/"
+        :href="traeteAUnAmigo"
         target="_blank"
       >
         <v-list-item-title style="color:white">{{
@@ -203,7 +184,7 @@
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item
-        href="https://comunicaciones.futurespace.es/category/rrhh/"
+        :href="rrhhBlog"
         target="_blank"
       >
         <v-list-item-title style="color:white">{{
@@ -211,7 +192,7 @@
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item
-        href="https://comunicaciones.futurespace.es/category/rrhh/"
+        :href="asesoria"
         target="_blank"
       >
         <v-list-item-title style="color:white">{{
@@ -232,7 +213,7 @@
           $t("menu.system.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item href="https://reporte.futurespace.es" target="_blank">
+      <v-list-item :href="incidencias" target="_blank">
         <v-list-item-title style="color:white">{{
           $t("menu.system.incidents")
         }}</v-list-item-title>
@@ -301,10 +282,25 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{  $t("menu.dividers.communication.liveOnAir") }}</v-list-item-title>
         </v-list-item> -->
+        <v-list-item :href="logotiposFS" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.communication.logotipos")
+            }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item :href="manualIdentidad" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.communication.manualIdentidad")
+            }}</v-list-item-title>
+        </v-list-item>
         <v-list-item :href="plantillasPresentaciones" target="_blank">
           <v-list-item-title style="color:white">{{
             $t("menu.dividers.communication.templates")
           }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item :href="otrosRecursos" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.communication.otrosRecursos")
+            }}</v-list-item-title>
         </v-list-item>
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.communication.icons") }}</v-list-item-title>
@@ -316,7 +312,7 @@
       <!-- Eventos -->
       <v-list-item
         style="color:white"
-        href="https://comunicaciones.futurespace.es/category/eventos-y-noticias/"
+        :href="blogFutureBites"
         target="_blank"
       >
         <v-list-item-icon class="mx-0"
@@ -343,10 +339,20 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
         </v-list-item> -->
-        <v-list-item :href="solicitudFormacion" target="_blank">
+        <v-list-item v-if="madrid" :href="solicitudFormacionMadrid" target="_blank">
           <v-list-item-title style="color:white">{{
             $t("menu.dividers.training.request")
           }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item v-if="cuenca" :href="solicitudFormacionCuenca" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.training.request")
+            }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item :disabled="true" :href="cursosOnline" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.training.courses")
+            }}</v-list-item-title>
         </v-list-item>
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.courses") }}</v-list-item-title>
@@ -874,13 +880,34 @@ export default {
       vpn: "",
       certificateFuture: "",
       securityCertificate: "",
-      calendarioMadrid: "",
-      medidasConciliacionMadrid: "",
-      plantillasPresentaciones: "",
-      solicitudFormacion: "",
+      calendarioMadrid: "https://drive.google.com/file/d/1WUuD3H9CNmuSk-7RIgTvwn1w20w9Lzn6/view",
+      calendarioCuenca: "https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view",
+      medidasConciliacionMadrid: "https://drive.google.com/drive/search?q=medidas%20de%20conciliacion%202022",
+      medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
+      traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
+      corporateBenefits: "https://futurespace.benefitsatwork.es/",
+      rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
+      asesoria: "https://comunicaciones.futurespace.es/2021/12/29/actualizacion-de-nominas-en-la-oficina-de-madrid/",
+      incidencias: "https://reporte.futurespace.es",
+      team: "",
+      logotiposFS: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZM0VCTElkYnJwTVk?resourcekey=0-9VyH9SezI4Xhjtzwb9plZg",
+      manualIdentidad: "https://drive.google.com/file/d/18MPSSdWdNXZvT3NwN2YY_LKWejNPO3DE/view",
+      plantillasPresentaciones: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZYkR2ODE2NzN0VFU?resourcekey=0-2e-yaJmBQmfZKk4n_Q_vEQ",
+      otrosRecursos: "https://drive.google.com/drive/folders/1Nzu1VkH-_Pw8Lels5vZgGJAHS8Y0k86E",
+      blogFutureBites: "https://www.futurespace.es/blog-future-bites/",
+      solicitudFormacionMadrid: "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ",
+      solicitudFormacionCuenca: "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit",
+      cursosOnline: "",
+      madrid: false,
+      cuenca: false,
+
     };
   },
   methods: {
+    getUserLoggedIn() {
+      this.madrid = this.user.oficina.idOficina === 1
+      this.cuenca = this.user.oficina.idOficina === 2
+    },
     goTo(link) {
       window.open(link);
     },
@@ -957,6 +984,9 @@ export default {
     this.getRoles();
     this.getDocumentation();
   },
+  mounted() {
+    this.getUserLoggedIn()
+  }
 };
 </script>
 <style lang="scss">

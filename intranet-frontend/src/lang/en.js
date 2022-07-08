@@ -836,7 +836,10 @@ const messages = {
         liveOnAir: "Live ons Air",
         templates: "Templates corporate",
         icons: " Icons",
-        journalist: "Mom, I want to be editor"
+        journalist: "Mom, I want to be an editor",
+        logotipos: 'FutureSpace logos',
+        manualIdentidad: 'Identity manual',
+        otrosRecursos: 'Other resources'
       },
       event: 'Events',
       training: {
