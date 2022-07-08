@@ -579,7 +579,7 @@ status*/
 //Formacion Online
 //Botones
 .btn_formacionOnlione_light {
-  background-color: $backgroundLight2 !important;
+  background-color: $backgroundLight4!important;
   text-transform: none;
   color: $primaryColor !important;
   border-color: $primaryColor !important;
@@ -1110,3 +1110,4 @@ status*/
 @import 'tooltips';
 @import 'login';
 @import 'vistaImputaciones';
+@import 'home';
