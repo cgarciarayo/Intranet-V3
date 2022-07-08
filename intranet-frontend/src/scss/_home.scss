@@ -2,16 +2,26 @@
 #more-about-us,
 #future-comunica {
   .v-tabs {
-    margin-left: -10px;
+    margin-left: -5px;
+  }
+  .v-tab {
+    padding-left: 10px;
+    padding-right: 10px;
   }
   .v-slide-group__prev {
     justify-content: end ;
-    margin-left: -45px ;
+    margin-left: -50px ;
     background-color: transparent!important;
   }
   .v-slide-group__next {
     justify-content: start ;
-    margin-right: -45px ;
+    margin-right: -50px ;
     background-color: transparent!important;
   }
+  .align-self-center {
+    text-align: end !important;
+    button {
+      max-width: 6px;
+    }
+  }  
 }

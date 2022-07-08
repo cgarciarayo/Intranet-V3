@@ -9,7 +9,7 @@
     <v-row>
       <p class="pl-10 ml-3"> {{ $t('tFutureBreakNews')}} </p>
     </v-row>
-    <v-row justify="space-between" class="px-15">
+    <v-row justify="space-between" class="px-12">
       <v-col cols="11">
         <v-tabs class="rounded-lg" center-active>
           <v-tab v-for="item in menuComunications" :key="item.title" class="">
@@ -19,7 +19,7 @@
           </v-tab>
         </v-tabs>
       </v-col>
-      <v-col cols="1" class="align-self-center">
+      <v-col cols="1" class="align-self-center pr-0 mr-0">
         <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true">
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
