@@ -19,6 +19,7 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -30,10 +31,7 @@ import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
 import javax.persistence.criteria.*;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -44,7 +42,7 @@ import java.util.*;
 
 
 @Service
-public class PedidosProyectoServiceImpl implements PedidosProyectoService {
+public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
 
 
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
@@ -63,6 +61,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     @Autowired
     public PedidosProyectoServiceImpl(EntityManager entityManager, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
+
+        super(pedidoRepository);
         this.entityManager = entityManager;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
@@ -135,18 +135,20 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
                         //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
                         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                        PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
+                        PrProyectos proyectoFinalizadoSinEstadoFinalizado =
+                                ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
 
                         // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
                         if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
-                            proyecto = proyectoRepository.findById(idProyecto).orElse(null);
+                            proyecto = ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
                         }
 
                         //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                         // si no que sigue en PEDIDO, se permite el guardado
                         else if (proyectoFinalizadoSinEstadoFinalizado!=null ){
                           //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
-                            proyecto = proyectoRepository.findById(idProyecto).orElse(null);
+                            proyecto =
+                                    ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
                         }
 
                         else {
@@ -280,7 +282,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     /**
      * Método que comprueba que un objeto tiene campos requeridos para crear otro objeto no nulos
-     * @param pedido Objeto PrPedidos
+     * @param pedidoRepo, PrPedidos pedidoNuevo
      * @return PrPedidos
      */
     private PrPedidos saveNewObject(PrPedidos pedidoRepo, PrPedidos pedidoNuevo) throws InvocationTargetException, IllegalAccessException {
@@ -337,7 +339,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public static Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+    public Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
         for(Method method : o.getClass().getMethods()){
             if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
             {
@@ -473,7 +475,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
                 try {
                    // pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
-                    deletePedidoById(idPedido);
+                    super.deleteById(idPedido);
                 } catch (NullPointerException npe) {
                     throw  new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
                 }
@@ -492,7 +494,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws IllegalAccessException
      */
     private void deletePedidoById(Integer idPedidoDel) throws InvocationTargetException, IllegalAccessException {
-        Optional<PrPedidos> pedidoDel = pedidoRepository.findById(idPedidoDel);
+        Optional<PrPedidos> pedidoDel = ((JpaRepository<PrPedidos,Integer>)pedidoRepository).findById(idPedidoDel);
         if(pedidoDel.isPresent()){
             PrPedidos pedido = pedidoDel.get();
             CriteriaBuilder cb = entityManager.getCriteriaBuilder();
@@ -530,17 +532,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    private HashMap<String, Object> getNombreMetodoMapAll(Object object) throws InvocationTargetException, IllegalAccessException {
-        HashMap<String, Object> objectToMap = new HashMap<String, Object>();
-        String key,value;
-        Field[] field = object.getClass().getDeclaredFields();
-        Object result;
-        for(Field f : field){
-            f.setAccessible(true);
-            result = runGetter(f,object);
-            objectToMap.put(f.getName(), result);
-        }
-        return objectToMap;
+    public HashMap<String, Object> getNombreMetodoMapAll(Object object) throws InvocationTargetException, IllegalAccessException {
+        return super.getNombreMetodoMapAll(object);
     }
 
     /**
@@ -551,7 +544,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public static Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+    public Object runOneGetById(Field field, Object o) throws InvocationTargetException, IllegalAccessException {
         String idFind = null;
         Annotation[] as = field.getAnnotations();
         for(Annotation anot : as){

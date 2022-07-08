@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.repository.GenericRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface PedidoRepository extends JpaRepository<PrPedidos, Integer>{
+public interface PedidoRepository extends GenericRepository<PrPedidos>, JpaRepository<PrPedidos, Integer> {
 
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);

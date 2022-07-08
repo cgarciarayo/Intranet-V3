@@ -39,15 +39,12 @@ public class ProyectosController {
 
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
-    private final GenericService gestionProyectosPorEspecificacionService;
 
     @Autowired
-    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService,
-                               GenericService gestionProyectosPorEspecificacionService) {
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService) {
 
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
-        this.gestionProyectosPorEspecificacionService = gestionProyectosPorEspecificacionService;
     }
 
     /**

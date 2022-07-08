@@ -30,6 +30,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -508,13 +509,15 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * @param newProyecto Objeto ProyectosDTO
      */
     private void updateProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
-        Optional<PrProyectos> proyectoSave = proyectoRepository.findById(newProyecto.getIdProyecto());
+        Optional<PrProyectos> proyectoSave =
+                ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(newProyecto.getIdProyecto());
+
         if (proyectoSave.isPresent()) {
             CriteriaBuilder cb = entityManager.getCriteriaBuilder();
             CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
             Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
             // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = getNombreMetodoMap(newProyecto);
+            HashMap<String, Object> objectToMap = super.getNombreMetodoMapAll(newProyecto);
             Iterator<String> it = objectToMap.keySet().iterator();
             while (it.hasNext()){
                 String clave = it.next();
@@ -570,7 +573,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public static Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+    public Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
         for(Method method : o.getClass().getMethods()){
             if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
             {
@@ -593,7 +596,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public static Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
+    public Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
         String idFind = null;
         Annotation[] as = field.getAnnotations();
         for(Annotation anot : as){

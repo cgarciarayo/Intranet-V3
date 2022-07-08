@@ -9,6 +9,7 @@ import es.futurespace.intranet.entity.iaMigracion.EmPeriodoImputaciones;
 import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
@@ -34,6 +35,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -530,7 +532,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
 
@@ -753,7 +756,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
 
