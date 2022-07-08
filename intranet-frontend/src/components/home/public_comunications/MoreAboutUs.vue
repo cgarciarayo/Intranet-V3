@@ -1,5 +1,5 @@
 <template>
-    <v-row class="d-flex flex-row justify-center">
+    <v-row id="more-about-us" class="d-flex flex-row justify-center">
       <v-col cols="12" class="py-0 my-0">
         <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
           <v-row>
