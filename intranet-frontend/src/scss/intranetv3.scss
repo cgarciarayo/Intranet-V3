@@ -534,13 +534,15 @@ status*/
   font-size: $normal-font-size-button !important;;
   border-radius: 6px;
   padding: 5px 60px;
-  text-transform: none !important;
+  text-transform: none;
 }
-
 //Media query botones
 @media (max-width: 600px) {
   .v-btn:not(.v-btn--round).v-size--default {
     padding: 3px 15px !important;
+  }
+  .v-btn--rounded.v-size--default{
+    size: 65%;
   }
 }
 //Mi espacio
