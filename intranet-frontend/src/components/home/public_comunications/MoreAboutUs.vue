@@ -10,7 +10,7 @@
             <p class="pl-10 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
           </v-row>
           <v-row justify="center" class="px-15">
-            <v-tabs class="rounded-lg">
+            <v-tabs class="rounded-lg" center-active>
               <v-tab v-for="item in menuCanalEnVivo" :key="item.title" class="">
                 <v-chip color="primary" v-on:click="getVideos(item.title)">
                   {{item.title}}
