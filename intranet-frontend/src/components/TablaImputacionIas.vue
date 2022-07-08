@@ -436,6 +436,7 @@ export default {
       else {
         this.$emit("save-button", false)
       }
+      this.$emit("rows-beginning", this.idRows)
       return item.sumaFila
     },
     sumaColumnaL (items) {
