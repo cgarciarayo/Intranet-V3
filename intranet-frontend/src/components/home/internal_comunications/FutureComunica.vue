@@ -1,5 +1,5 @@
 <template>
-  <v-card class="my-6 py-0 rounded-xl mr-4" elevation="1" tile color="background3">
+  <v-card id="future-comunica" class="my-6 py-0 rounded-xl mr-4" elevation="1" tile color="background3">
     <v-row>
       <v-col>
       <h2 class="pl-10 py-3" ><span> {{ $t('menu.rrhh.blog')}} </span><span> {{ $t('tFutureComunicate')}} </span></h2>
@@ -9,16 +9,18 @@
     <v-row>
       <p class="pl-10 ml-3"> {{ $t('tFutureBreakNews')}} </p>
     </v-row>
-    <v-row justify="center" class="px-15">
-      <v-tabs class="rounded-lg">
-        <v-tab v-for="item in menuComunications" :key="item.title" class="">
-          <v-chip color="primary" v-on:click="getPost(item.title)">
-            {{item.title}}
-          </v-chip>
-
-        </v-tab>
-        <v-spacer></v-spacer>
-        <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true" >
+    <v-row justify="space-between" class="px-15">
+      <v-col cols="11">
+        <v-tabs class="rounded-lg" center-active>
+          <v-tab v-for="item in menuComunications" :key="item.title" class="">
+            <v-chip color="primary" v-on:click="getPost(item.title)">
+              {{item.title}}
+            </v-chip>
+          </v-tab>
+        </v-tabs>
+      </v-col>
+      <v-col cols="1" class="align-self-center">
+        <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true">
           <template v-slot:activator="{ on, attrs }">
             <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
               <v-icon>mdi-dots-vertical</v-icon>
@@ -26,12 +28,12 @@
           </template>
           <v-list>
             <v-list-item link href="http://comunicacionesprueba.futurespace.es/" target="_blank">
-                <v-list-item-icon><v-icon color="iconColor">mdi-note-edit</v-icon></v-list-item-icon>
-                <v-list-item-title>Ir a Future Comunica</v-list-item-title>
+              <v-list-item-icon><v-icon color="iconColor">mdi-note-edit</v-icon></v-list-item-icon>
+              <v-list-item-title>Ir a Future Comunica</v-list-item-title>
             </v-list-item>
           </v-list>
         </v-menu>
-      </v-tabs>
+      </v-col>
     </v-row>
 
     <v-row justify="center" class="px-13 mt-5 mb-10">
@@ -186,5 +188,10 @@ export default {
 }
 </script>
 <style lang="scss">
+.v-slide-group__prev {
 
+}
+.v-slide-group__prev--disabled{
+
+}
 </style>
