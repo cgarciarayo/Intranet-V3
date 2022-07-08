@@ -29,7 +29,10 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -198,6 +201,7 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error("No se ha podido imputar a Largo Plazo", e);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -378,17 +382,17 @@ public class ImputacionesActividadController {
 
     @GetMapping(value = "/ia/informes-productividad-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
-                                                                                  @RequestParam Date fechaFin,
-                                                                                  @RequestParam(required = false)
-                                                                                          List<Integer> idsCiaEmpleados,
-                                                                                  @RequestParam(required = false)
-                                                                                          List<Integer> idsProyectos,
-                                                                                  @RequestParam(required = false)
-                                                                                          List<Integer> idsUnidadesEjecucion,
-                                                                                  @RequestParam boolean conActividad,
-                                                                                  @RequestParam(required = false)
-                                                                                          List<Integer> idsTiposActividad,
-                                                                                    HttpServletResponse response)
+                                                    @RequestParam Date fechaFin,
+                                                    @RequestParam(required = false)
+                                                            List<Integer> idsCiaEmpleados,
+                                                    @RequestParam(required = false)
+                                                            List<Integer> idsProyectos,
+                                                    @RequestParam(required = false)
+                                                            List<Integer> idsUnidadesEjecucion,
+                                                    @RequestParam boolean conActividad,
+                                                    @RequestParam(required = false)
+                                                            List<Integer> idsTiposActividad,
+                                                    HttpServletResponse response)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -417,13 +421,13 @@ public class ImputacionesActividadController {
     @GetMapping(value = "/ia/consulta-estado-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportConsultaEstado(@RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                              @RequestParam(required = false) List<String> nombreEmpleados,
-                                              @RequestParam Date fechaInicio,
-                                              @RequestParam Date fechaFin,
-                                              @RequestParam(required = false) Integer idEstado,
-                                              @RequestParam(required = false) String estado,
-                                              @RequestParam Integer source,
-                                              HttpServletResponse response)
-                                            throws IntranetException {
+                                             @RequestParam Date fechaInicio,
+                                             @RequestParam Date fechaFin,
+                                             @RequestParam(required = false) Integer idEstado,
+                                             @RequestParam(required = false) String estado,
+                                             @RequestParam Integer source,
+                                             HttpServletResponse response)
+            throws IntranetException {
         log.debug(idsCiaEmpleados);
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -558,27 +562,27 @@ public class ImputacionesActividadController {
     /**
      * Metodo que devuelve el ModelAndView del Excel de las consultas los estado de las validaciones
      *
-     * @param fechaInicio  fecha de inicio de la consulta
-     * @param fechaFin    fecha de fin de la consulta
-     * @param idManagerList   listado de ids de Managers
-     * @param idRTList  listado de ids de Responsables Técnicos
-     * @param response  El response entity
+     * @param fechaInicio   fecha de inicio de la consulta
+     * @param fechaFin      fecha de fin de la consulta
+     * @param idManagerList listado de ids de Managers
+     * @param idRTList      listado de ids de Responsables Técnicos
+     * @param response      El response entity
      * @return The modelAndView of the Excel
      **/
     @PostMapping(value = "/ia/consultas/estadoValidaciones/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaIAsEstadoValidacionesExcel( @RequestParam java.sql.Date fechaInicio,
-                                                               @RequestParam java.sql.Date fechaFin,
-                                                               @RequestParam List<Integer> idManagerList,
-                                                               @RequestParam List<Integer> idRTList,
-                                                               HttpServletResponse response) {
+    public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,
+                                                              @RequestParam java.sql.Date fechaFin,
+                                                              @RequestParam List<Integer> idManagerList,
+                                                              @RequestParam List<Integer> idRTList,
+                                                              HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
             log.info("[{}] {} - Get activity allocation excel request query admin", userLogged, RequestMethod.POST);
-           checkCurrentUser(userLogged);
+            checkCurrentUser(userLogged);
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
 
         } catch (IntranetException e) {
@@ -950,8 +954,8 @@ public class ImputacionesActividadController {
      **/
     @GetMapping(value = "/ia/IAempleadosEstado", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IAsPasadasDTO>> getIaEstados(@RequestParam java.sql.Date fechaInicio,
-                                                             @RequestParam java.sql.Date fechaFin,
-                                                             @RequestParam List<Integer> estadosIAs) throws IntranetException {
+                                                            @RequestParam java.sql.Date fechaFin,
+                                                            @RequestParam List<Integer> estadosIAs) throws IntranetException {
 
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -1003,14 +1007,15 @@ public class ImputacionesActividadController {
 
     /**
      * Método para devolver los estados de las validaciones por Managers
+     *
      * @param fechaInicio fecha donde comienza la búsqueda
-     * @param fechaFin fecha donde acaba la búsqueda
+     * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsManagers una lista con los ids de los managers
      **/
     @GetMapping(value = "/ia/status/validationsManagers", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity <List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
-                                                               @RequestParam Date fechaFin,
-                                                               @RequestParam List<Integer> idsManagers) throws IntranetException {
+    ResponseEntity<List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
+                                                                      @RequestParam Date fechaFin,
+                                                                      @RequestParam List<Integer> idsManagers) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
@@ -1032,8 +1037,8 @@ public class ImputacionesActividadController {
     }
 
     @GetMapping(value = "/ia/periodos/managers", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity <LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
-                                                              @RequestParam Date fechaFin) throws IntranetException {
+    ResponseEntity<LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
+                                                             @RequestParam Date fechaFin) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
@@ -1056,14 +1061,15 @@ public class ImputacionesActividadController {
 
     /**
      * Método para devolver los estados de las validaciones por Responsables Técnicos
+     *
      * @param fechaInicio fecha donde comienza la búsqueda
-     * @param fechaFin fecha donde acaba la búsqueda
-     * @param idsRT una lista con los ids de los responsables técnicos
+     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param idsRT       una lista con los ids de los responsables técnicos
      **/
     @GetMapping(value = "/ia/status/validationsRT", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity <List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
-                                                               @RequestParam Date fechaFin,
-                                                               @RequestParam List<Integer> idsRT) throws IntranetException {
+    ResponseEntity<List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
+                                                           @RequestParam Date fechaFin,
+                                                           @RequestParam List<Integer> idsRT) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
@@ -1185,7 +1191,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @PostMapping(value = "/ia/validarImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado,  @RequestParam String comentario)
+    public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

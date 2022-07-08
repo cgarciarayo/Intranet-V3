@@ -8,13 +8,14 @@
                 :flagFinalLongTermDate="true"
                 :flagSelectorEmployee="true"
                 :flagSingleSelection="true"
+                @saveEmpleados="saveEmpleadoSelector"
                   />
 
     <v-form ref="form" lazy-validation>
       
       <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
             <v-card-title class="pb-0">
-              {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
+              {{ $t("tTemplate") }} {{ selectedEmpleados[0].nombre == undefined ? '' : " - " + selectedEmpleados[0].nombre + " " + selectedEmpleados[0].primerApellido + " " + selectedEmpleados[0].segundoApellido }}
             </v-card-title>
             <template>
               <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer>
@@ -94,6 +95,9 @@
           </v-snackbar>
         </v-card-actions>
       </v-card>
+      <v-row>
+        <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('lMessageLongTerm') }}</v-col>
+      </v-row>
     </v-form>
   </div>
 </template>
@@ -136,8 +140,11 @@ export default {
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [0],
-      selectedIds: [],
-      empleadosIdsYNombres: [],
+      selectedIdsEmployees: [],
+      // TODO. Borrar
+/*       selectedIds: [],
+      empleadosIdsYNombres: [], */
+
 
       estadoIA: "",
 
@@ -204,14 +211,21 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
-      this.selectedIds = [];
+      this.selectedIdsEmployees = [];
+      this.selectedEmpleados = empleados;
+      for (let emp of empleados) {
+        this.selectedIdsEmployees.push(emp.idCiaEmpleado);
+      }
+      this.dialogEmpleadoSelector = false;
+// TODO. Borrar
+/*       this.selectedIds = [];
       this.empleadosIdsYNombres = [];
       this.selectedEmpleados = empleados;
       for (let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado);
         this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
       }
-      this.dialogEmpleadoSelector = false;
+      this.dialogEmpleadoSelector = false; */
     },
     rowsEquals(rows, rows2) {
       let equals = true;

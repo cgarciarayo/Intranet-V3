@@ -162,7 +162,7 @@
                 @input="calendarStartDate = false"
                 v-if="calendarStartDate"
                 v-model="filterInitialDate"
-                :max="filterFinalDate || nowDate"
+                :max="filterFinalDate"
                 :allowed-dates="maxInitialLongTermDate"
                 width="300"
                 locale="es-ES"
