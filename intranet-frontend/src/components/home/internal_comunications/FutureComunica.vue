@@ -27,7 +27,7 @@
             </v-btn>
           </template>
           <v-list>
-            <v-list-item link href="http://comunicacionesprueba.futurespace.es/" target="_blank">
+            <v-list-item link href="http://comunicaciones.futurespace.es/" target="_blank">
               <v-list-item-icon><v-icon color="iconColor">mdi-note-edit</v-icon></v-list-item-icon>
               <v-list-item-title>Ir a Future Comunica</v-list-item-title>
             </v-list-item>
