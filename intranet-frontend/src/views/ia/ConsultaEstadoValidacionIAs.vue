@@ -273,7 +273,7 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
-
+        
          if(this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0){
           // consultamos RT
           this.getRTStatusValidations()
@@ -282,23 +282,27 @@ export default {
           this.getManagerStatusValidations()
         }else {
           // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
-          //consultamos manager y RT
-           let p1 = new Promise((resolve, reject) => {
-             this.getManagerStatusValidations()
-           });
-           let p2 = new Promise((resolve, reject) => {
-             this.getRTStatusValidations()
-           });
-           Promise.all([p1,p2]).then(values => {
-             if (this.statusValidationsRTs.length === 0 && this.statusValidationsManagers.length === 0) {
-               gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-             }
-           })
+          //consultamos manager y RT utilizando el encadenamiento de promesas
+          let result1 = 0
+          let result12 = 0
+         this.getManagerStatusValidations().then((response) => {
+          result1 = response
+          this.getRTStatusValidations().then((res) => {
+            result12 = res
+                
+              }).then(() => {
+          
+                if(result1 === 0 && result12 === 0) gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+               })
+         })
+   
         }
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations(){
-      imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
+     return new Promise((resolve) => {
+
+        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
         .then((response) => {
           this.statusValidationsManagers = response.data
             if (this.statusValidationsManagers.length !== 0) {
@@ -306,14 +310,19 @@ export default {
               this.getPeriodos()
               this.listaEmpleadosManager()
             }
+            resolve(this.statusValidationsManagers.length)
         })
         .catch((error) => {
-          console.log(error);
+          console.log(error); 
       })
+
+     }) 
     }, 
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations(){
-      imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
+     return new Promise((resolve) => {
+
+        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
         .then((response) => {
           this.statusValidationsRTs = response.data
           if(this.statusValidationsRTs.length !== 0){
@@ -321,10 +330,13 @@ export default {
             this.finalRTs = this.statusValidationsRTs.length !== 0
             this.getPeriodos()
           }
+         resolve(this.statusValidationsRTs.length)
         })
         .catch((error) =>{
           console.log(error)
         })
+
+     }) 
     },
    
   },
