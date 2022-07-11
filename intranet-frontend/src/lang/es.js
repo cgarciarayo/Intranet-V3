@@ -391,7 +391,7 @@ const messages = {
   lAlertSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas? Si hay alguna solicitud de vacaciones en este día se cancelarán',
   lSearching: 'Buscando',
   lSector: 'Sector',
-  lSendIA: 'Una vez enviada la imputación no podrás modificarla',
+  lSendIA: 'Enviará la imputación modificada',
   lSee: 'Ver',
   lSeeOverlap:'Ver Solape',
   lSeeActive: 'Ver Activas',
