@@ -1,16 +1,13 @@
 package es.futurespace.intranet.service;
 
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.GenericRepository;
 import es.futurespace.intranet.specification.SpecificationBuilder;
 import es.futurespace.intranet.specification.SearchOperation;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
-
 import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
@@ -71,7 +68,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             CriteriaUpdate<T> deletePedidos = cb.createCriteriaUpdate((Class<T>) entity.getClass());
             Root<T> root = deletePedidos.from((Class<T>) entity.getClass());
             // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = getNombreMetodoMapAll(entity);
+            HashMap<String, Object> objectToMap = getNombreMetodoMapDelete(entity);
             Iterator<String> it = objectToMap.keySet().iterator();
             while (it.hasNext()){
                 String clave = it.next();
@@ -95,13 +92,75 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
     }
 
     /**
-     * Método que asocia el nombre del atributo con el valor de su metodo get asociado
+     * Método que actualiza las variables modificadas del objeto existente en el repositorio
+     * @param T updateObject
+     */
+    @Override
+    public void updateObject(T updateObject) throws InvocationTargetException, IllegalAccessException {
+        // Se obtiene el Id del objeto
+        Field[] field = updateObject.getClass().getDeclaredFields();
+        String fieldIdName = null;
+        Object idClassValue = null;
+        for(Field f : field){
+            f.setAccessible(true);
+            idClassValue = runOneGetById(f,updateObject);
+            if(idClassValue != null){
+                fieldIdName = f.getName();
+                break;
+            }
+        }
+        Optional<T> objectSave = genericRepository.findById((Integer) idClassValue);
+        if (objectSave.isPresent()) {
+            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+            CriteriaUpdate<T> updateObjects = cb.createCriteriaUpdate((Class<T>) updateObject.getClass());
+            Root<T> root = updateObjects.from((Class<T>) updateObject.getClass());
+            // Se ejecutan los set en BBDD de los campos no nulos
+            HashMap<String, Object> objectToMap = getNombreMetodoMapUpdate(updateObject);
+            Iterator<String> it = objectToMap.keySet().iterator();
+            while (it.hasNext()){
+                String clave = it.next();
+                updateObjects.set(root.get(clave), objectToMap.get(clave));
+            }
+
+            if(!fieldIdName.equals(null)){
+                updateObjects.where(cb.equal(root.get(fieldIdName), idClassValue));
+            }
+            entityManager.createQuery(updateObjects).executeUpdate();
+        }
+    }
+
+    /**
+     * Método que asocia el nombre del atributo con el valor de su metodo get asociado para el Update
      * @param object
      * @return HashMap<String,Object>
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public HashMap<String, Object> getNombreMetodoMapAll(Object object) throws InvocationTargetException, IllegalAccessException {
+    public HashMap<String, Object> getNombreMetodoMapUpdate(Object object) throws InvocationTargetException, IllegalAccessException {
+        HashMap<String, Object> objectToMap = new HashMap<String, Object>();
+        Field[] field = object.getClass().getDeclaredFields();
+        Object result;
+        for(Field f : field){
+            f.setAccessible(true);
+            Column col = f.getAnnotation(Column.class);
+                result = runGetter(f,object);
+                if(result != null){
+                    if((!col.nullable()) || (col.updatable())) {
+                        objectToMap.put(f.getName(), result);
+                    }
+                }
+        }
+        return objectToMap;
+    }
+
+    /**
+     * Método que asocia el nombre del atributo con el valor de su metodo get asociado para del Delete
+     * @param object
+     * @return HashMap<String,Object>
+     * @throws InvocationTargetException
+     * @throws IllegalAccessException
+     */
+    public HashMap<String, Object> getNombreMetodoMapDelete(Object object) throws InvocationTargetException, IllegalAccessException {
         HashMap<String, Object> objectToMap = new HashMap<String, Object>();
         Field[] field = object.getClass().getDeclaredFields();
         Object result;
@@ -110,11 +169,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             Column col = f.getAnnotation(Column.class);
             if((col!=null)){
                 result = runGetter(f,object);
-                if(result != null){
-                    if((!col.nullable()) || (col.updatable())){
-                        objectToMap.put(f.getName(), result);
-                    }
-                }
+                objectToMap.put(f.getName(), result);
             }
         }
         return objectToMap;
@@ -169,7 +224,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que comprueba que un objeto tiene campos requeridos para crear otro objeto no nulos
-     * @param pedidoRepo, PrPedidos pedidoNuevo
+     * @param objRepo, Object objNew
      * @return PrPedidos
      */
     @Override
@@ -215,36 +270,5 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         return objectRepo;
     }
 
-    /**
-     * Método que actualiza las variables modificadas del proyecto existente en el repositorio
-     * @param newProyecto Objeto ProyectosDTO
-     */
-    public void updateProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
-        Optional<PrProyectos> proyectoSave = genericRepository.findById(newProyecto.getIdProyecto());
-        if (proyectoSave.isPresent()) {
-            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
-            Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
-            // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = getNombreMetodoMapAll(newProyecto);
-            Iterator<String> it = objectToMap.keySet().iterator();
-            while (it.hasNext()){
-                String clave = it.next();
-                updateProyectos.set(root.get(clave), objectToMap.get(clave));
-            }
 
-            // Se obtiene el Id del objeto
-            Field[] field = newProyecto.getClass().getDeclaredFields();
-            Object idClassValue = null;
-            for(Field f : field){
-                f.setAccessible(true);
-                idClassValue = runOneGetById(f,newProyecto);
-                if(idClassValue != null){
-                    updateProyectos.where(cb.equal(root.get(f.getName()), idClassValue));
-                    break;
-                }
-            }
-            entityManager.createQuery(updateProyectos).executeUpdate();
-        }
-    }
 }

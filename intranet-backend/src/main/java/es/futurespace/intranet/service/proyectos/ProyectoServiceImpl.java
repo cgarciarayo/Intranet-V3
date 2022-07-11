@@ -106,7 +106,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository){
-        super(proyectoRepository);
+        super(proyectoRepository, entityManager);
         this.proyectoRepository = proyectoRepository;
         this.entityManager = entityManager;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
@@ -475,8 +475,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     }
 
                     //Guardar Proyecto
-                    //super.updateProject(proyecto);
-                    updateProjecto(proyecto);
+                    super.updateObject(proyecto);
 
                     //Guardar Responsables y validadores
                     validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
@@ -506,121 +505,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 }
         }
         return proyectosDTOList;
-    }
-
-    /**
-     * Método que actualiza las variables modificadas del proyecto existente en el repositorio
-     * @param newProyecto Objeto ProyectosDTO
-     */
-    public void updateProjecto(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
-        Optional<PrProyectos> proyectoSave =
-                ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(newProyecto.getIdProyecto());
-
-        if (proyectoSave.isPresent()) {
-            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
-            Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
-            // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = getNombreMetodoMap(newProyecto);
-            Iterator<String> it = objectToMap.keySet().iterator();
-            while (it.hasNext()){
-                String clave = it.next();
-                updateProyectos.set(root.get(clave), objectToMap.get(clave));
-            }
-
-            // Se obtiene el Id del objeto
-            Field[] field = newProyecto.getClass().getDeclaredFields();
-            Object idClassValue = null;
-            for(Field f : field){
-                f.setAccessible(true);
-                idClassValue = runOneGetById(f,newProyecto);
-                if(idClassValue != null){
-                  updateProyectos.where(cb.equal(root.get(f.getName()), idClassValue));
-                  break;
-                }
-            }
-            entityManager.createQuery(updateProyectos).executeUpdate();
-        }
-    }
-
-
-    /**
-     * Método que asocia el nombre del atributo con el valor de su metodo get asociado
-     * @param object
-     * @return HashMap<String,Object>
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    private HashMap<String, Object> getNombreMetodoMap(Object object) throws InvocationTargetException, IllegalAccessException {
-        HashMap<String, Object> objectToMap = new HashMap<String, Object>();
-        String key,value;
-        Field[] fields = object.getClass().getDeclaredFields();
-        Object result;
-        for(Field f : fields){
-            f.setAccessible(true);
-            Column col = f.getAnnotation(Column.class);
-            if((col != null)){
-                result = runGetter(f,object);
-                if(result != null){
-                //if(col.updatable()){
-                    objectToMap.put(f.getName(), result);
-                }
-            }
-        }
-        return objectToMap;
-    }
-    /**
-     * Método que ejecuta los métodos get de un Objeto
-     * @param field Método que esta siendo evaluado
-     * @param o  Objeto del que se van a obtener los metodos get
-     * @return Object - Valor del objeto devuelto ejecutando los getters correspondientes
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
-        for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
-            {
-                if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
-                {
-                    if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
-                        return method.invoke(o);
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Método que obtiene el Id de un Objeto a partir de las anotaciones de su atributos
-     * @param field
-     * @param o
-     * @return Object
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
-        String idFind = null;
-        Annotation[] as = field.getAnnotations();
-        for(Annotation anot : as){
-            if(anot.annotationType() == Id.class){
-                idFind = field.getName();
-            }
-        }
-        
-        for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("get")) && (method.getName().length() == (idFind.length() + 3)))
-            {
-                if (method.getName().toLowerCase().endsWith(idFind.toLowerCase()))
-                {
-                    if(method.getName().toLowerCase().contains(idFind.toLowerCase())){
-                        return method.invoke(o);
-                    }
-                }
-            }
-        }
-        return null;
     }
 
      /**
