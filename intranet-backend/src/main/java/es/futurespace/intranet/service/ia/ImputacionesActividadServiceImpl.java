@@ -309,6 +309,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     int nMes = 0;
                     for (LocalDate mes : meses) {
                         imputacionMes.setMonth(mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES")));
+                        imputacionMes.setMonth(imputacionMes.getMonth().substring(0, 1).toUpperCase() + imputacionMes.getMonth().substring(1));
                         imputacionMes.setYear(mes.getYear());
 
                         semanas = calculateMonthWorkWeeks(Date.valueOf(mes));

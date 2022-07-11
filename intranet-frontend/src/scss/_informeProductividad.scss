@@ -1,0 +1,70 @@
+// Estilos para la página principal
+#componente-tabla-informe-productividad {
+  th {
+    color: black;
+  }
+  .texto-total {
+    color: #026fc1;
+    text-align: center;
+  }
+  .Completada {
+    color: #74c371;
+    padding: 0px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .Validada {
+    color: #026fc1;
+    padding: 0px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .Rechazada {
+    color: #ed273f;
+    padding: 0px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .Modificada {
+    color: #f2f467;
+    padding: 0px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .Pendiente {
+    color: #fbbb61;
+    padding: 0px;
+    text-align: center;
+    min-width: 60px;
+  }
+  .Completada-fondo {
+    background-color: #74c371;
+    padding-right:19px;
+    margin-right:5px;
+    border-radius: 2px;
+  }
+  .Validada-fondo {
+    background-color: #026fc1;
+    padding-right:19px;
+    margin-right:5px;
+    border-radius: 2px;
+  }
+  .Rechazada-fondo {
+    background-color: #ed273f;
+    padding-right:19px;
+    margin-right:5px;
+    border-radius: 2px;
+  }
+  .Modificada-fondo {
+    background-color: #f2f467;
+    padding-right:19px;
+    margin-right:5px;
+    border-radius: 2px;
+  }
+  .Pendiente-fondo {
+    background-color: #fbbb61;
+    padding-right:19px;
+    margin-right:5px;
+    border-radius: 2px;
+  }
+}

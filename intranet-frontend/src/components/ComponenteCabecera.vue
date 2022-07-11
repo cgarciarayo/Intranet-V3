@@ -148,7 +148,7 @@
             </v-text-field>
         </v-col>
         <!-- Checkbox para seleccionar actividad-->
-        <v-col cols="12" sm="3" v-if="flagSelectorActividad">
+        <v-col cols="12" sm="3" v-if="flagConActividad">
           <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
           :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
           </v-checkbox>
@@ -296,6 +296,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <br v-if="p"/>
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -632,12 +633,14 @@ export default {
     flagFinalDateBetween:{type:Boolean},
     flagInitialMonth:{type:Boolean},
     flagFinalMonth:{type:Boolean},
+    flagFinalMonthBR:{type:Boolean},
     flagInitialDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
     flagSelectorActividad:{type:Boolean},
+    flagConActividad:{type:Boolean},
     flagEmpleadosVacacionesPasadas:{type:Boolean},
     flagReset:{type:Boolean},
     estados:{type:Array},
