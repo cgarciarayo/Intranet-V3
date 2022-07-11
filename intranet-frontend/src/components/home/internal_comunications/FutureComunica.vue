@@ -22,8 +22,8 @@
       <v-col cols="1" class="align-self-center pr-0 mr-0">
         <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true">
           <template v-slot:activator="{ on, attrs }">
-            <v-btn icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
-              <v-icon>mdi-dots-vertical</v-icon>
+            <v-btn :ripple="false" icon class="align-self-center mr-4" v-bind="attrs" v-on="on">
+              <v-icon :ripple="false" >mdi-dots-vertical</v-icon>
             </v-btn>
           </template>
           <v-list>
