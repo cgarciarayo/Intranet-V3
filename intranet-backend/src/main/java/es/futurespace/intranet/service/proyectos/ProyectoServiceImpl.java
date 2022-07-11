@@ -829,7 +829,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(CLIENT_NULL);
         }
-        if(idProyecto.equals(idProyectoPadre)){
+        if(idProyecto != null && idProyecto.equals(idProyectoPadre)){
             log.error("[{}] Father project cannot be itself. Throwing {}",
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.FATHER_PROJECT_NULL);
