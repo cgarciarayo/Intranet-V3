@@ -1,6 +1,9 @@
 <template>
   <div>
-
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -65,6 +68,7 @@ import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   name: "consultaEstadoValidacion",
@@ -73,6 +77,7 @@ export default {
   components: {
     ComponenteCabecera,
     componenteTabla,
+    LoadSpinner,
     
   },
   data() {
@@ -94,6 +99,9 @@ export default {
       finalRTs: false,
       //donde se guardan los periodos de RT y managers
       periodosManagers: [],
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
     
     };
   },
@@ -265,7 +273,9 @@ export default {
       
     },
     searchStatusValidations() {
-      
+        
+        this.message = this.$t('lPerformingSearch')
+
         this.finalManagers = false
         this.finalRTs = false
         //establecemos el valor de las variables accediendo al valor del componente hijo
@@ -273,58 +283,90 @@ export default {
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
         this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
         this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
-
+        
          if(this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0){
           // consultamos RT
-          this.getRTStatusValidations()
+          this.getRTStatusValidations().then((response) => {
+            if(response === 0){
+              this.dialogLoadSpinner = false
+              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+            }
+          })
+          
         }else if(this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0){
           //consultamos manager
-          this.getManagerStatusValidations()
+          this.getManagerStatusValidations().then((response) => {
+            if(response === 0){
+              this.dialogLoadSpinner = false
+              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+            }
+            })
+          
         }else {
           // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
-          //consultamos manager y RT
-           let p1 = new Promise((resolve, reject) => {
-             this.getManagerStatusValidations()
-           });
-           let p2 = new Promise((resolve, reject) => {
-             this.getRTStatusValidations()
-           });
-           Promise.all([p1,p2]).then(values => {
-             if (this.statusValidationsRTs.length === 0 && this.statusValidationsManagers.length === 0) {
-               gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("lNoIAs"))
-             }
-           })
+          //consultamos manager y RT utilizando el encadenamiento de promesas
+          let result1 = 0
+          let result12 = 0
+         this.getManagerStatusValidations().then((response) => {
+          result1 = response
+          this.getRTStatusValidations().then((res) => {
+            result12 = res
+                
+              }).then(() => {
+                
+                if(result1 === 0 && result12 === 0) {
+                  this.dialogLoadSpinner = false
+                  gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+                }else {
+                  this.dialogLoadSpinner = false
+                }
+               })
+         })
+   
         }
+        this.dialogLoadSpinner = false
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations(){
-      imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
+     return new Promise((resolve) => {
+
+        imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
         .then((response) => {
+          this.dialogLoadSpinner = true
           this.statusValidationsManagers = response.data
             if (this.statusValidationsManagers.length !== 0) {
               this.finalManagers = true
               this.getPeriodos()
               this.listaEmpleadosManager()
             }
+            resolve(this.statusValidationsManagers.length)
         })
         .catch((error) => {
-          console.log(error);
+          console.log(error); 
       })
+
+     }) 
     }, 
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations(){
-      imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
+     return new Promise((resolve) => {
+
+        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
         .then((response) => {
+          this.dialogLoadSpinner = true
           this.statusValidationsRTs = response.data
           if(this.statusValidationsRTs.length !== 0){
             this.listaProyectosRTs()
             this.finalRTs = this.statusValidationsRTs.length !== 0
             this.getPeriodos()
           }
+         resolve(this.statusValidationsRTs.length)
         })
         .catch((error) =>{
           console.log(error)
         })
+
+     }) 
     },
    
   },
