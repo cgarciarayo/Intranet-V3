@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.dto.EmpleadosDTO;
+
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.SelectorProyectosDTO;
@@ -10,8 +10,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.GestionProyectosService;
-import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.service.proyectos.*;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -27,10 +26,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
-
 
 @Controller
 @RequestMapping("/api")
@@ -41,11 +38,11 @@ public class ProyectosController {
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
     private final ProyectoService proyectoService;
-
     private final GestionProyectosService gestionProyectosService;
 
     @Autowired
-    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService){
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService) {
+
         this.proyectoService = proyectoService;
         this.gestionProyectosService = gestionProyectosService;
     }
@@ -162,6 +159,46 @@ public class ProyectosController {
         }
 
     }
+
+    /**
+     * PUT /proyecto/updateproyectos
+     * Método que se utiliza para guardar la información de múltiples proyectos actualizados del panel de edición de la intranet
+     * @param proyectosDTOList contiene la información de los proyectos modificados en el formulario
+     * @return responseEntity
+     * @throws IntranetException
+     */
+    @PutMapping(value = "/proyecto/updateproyectos",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - update Projects - {} ", proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
+
+        try{
+            return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
     /**
      * POST /proyecto :
      * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
@@ -198,6 +235,43 @@ public class ProyectosController {
         }
 
     }
+
+    /**
+     * POST /proyecto/creaproyectos
+     * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
+     * @return responseEntity
+     */
+    @PostMapping(value = "/proyecto/creaproyectos",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] - Create Project - {} ", userLoggedIn, RequestMethod.POST);
+
+        try{
+            return new ResponseEntity<>(proyectoService.createProyectosDTO(proyectosDTOList),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 
 
     /**
@@ -436,10 +510,6 @@ public class ProyectosController {
         }
         try{
             log.info("[{}] {} - Get project ids where idCiaRT is: {}", userLoggedIn, RequestMethod.GET, idCiaRT);
-//            List<String> listReturn = new ArrayList<>();
-//            for(Integer id : proyectoService.getProjectsIdsByIdRT(idCiaRT)){
-//                listReturn.add(id.toString());
-//            }
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
         }
         catch (Exception e){
@@ -739,5 +809,16 @@ public class ProyectosController {
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
+    }
+
+    /**
+     * GET/getbyspecs
+     * @param search parámetro que contiene las condiciones de búsqueda, page permite devolver la lista por páginas
+     * @return Proyectos asociados a los parámetros de búsqueda
+     */
+    @GetMapping("proyectos/getbyspecs")
+    @ResponseBody
+    public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
+        return proyectoService.findAllBySpecification(search, page);
     }
 }

@@ -107,8 +107,9 @@ public class PrProyectos {
             referencedColumnName = "idTipoGestorDocumental",insertable = false,updatable = false)
     private CtTiposGestorDocumental tipoGestorDocumental;
 
+    @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private java.util.Date fechaAlta  = new java.util.Date(System.currentTimeMillis());
 
     @Column(name = "idCiaUsuarioAlta",  nullable = false)
     private Integer idCiaUsuarioAlta;
