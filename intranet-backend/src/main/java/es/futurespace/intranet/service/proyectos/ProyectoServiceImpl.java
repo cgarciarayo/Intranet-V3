@@ -521,7 +521,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             CriteriaUpdate<PrProyectos> updateProyectos = cb.createCriteriaUpdate(PrProyectos.class);
             Root<PrProyectos> root = updateProyectos.from(PrProyectos.class);
             // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = super.getNombreMetodoMapAll(newProyecto);
+            HashMap<String, Object> objectToMap = getNombreMetodoMap(newProyecto);
             Iterator<String> it = objectToMap.keySet().iterator();
             while (it.hasNext()){
                 String clave = it.next();
