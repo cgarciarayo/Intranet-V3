@@ -992,6 +992,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         return result;
     }
 
+    /**Método para llamar a búsqueda por especificaciones**/
     public Page<PrProyectos> findAllBySpecification(String search, Pageable page){
         return super.findAllBySpecification(search,page);
     }

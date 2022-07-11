@@ -1,5 +1,6 @@
 package es.futurespace.intranet.specification;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,6 +14,8 @@ public class SpecificationBuilder {
     public final SpecificationBuilder with(final String key, final String operation, final String value, final String prefix, final String suffix) {
         return with(null, key, operation, value, prefix, suffix);
     }
+
+
     public final SpecificationBuilder with(final String orPredicate, final String key, final String operation, final String value, final String prefix, final String suffix) {
         SearchOperation op = SearchOperation.getSimpleOperation(operation.charAt(0));
         if (op != null) {
@@ -33,6 +36,11 @@ public class SpecificationBuilder {
         return this;
     }
 
+    /**
+     * Método para construir la especificación de búsqueda, interpretando las cadenas de texto con los parámetros
+     * @param String
+     * @return this
+     * **/
     public <T> org.springframework.data.jpa.domain.Specification<T> build() {
         if (params.size() == 0) {
             return null;

@@ -8,10 +8,13 @@ import javax.persistence.criteria.Root;
 
 public class Specification<E> implements org.springframework.data.jpa.domain.Specification<E> {
 
+    /**
+     * Clase que contiene las operaciones para los predicados de búsqueda por especificaciones
+     **/
+
     private SearchCriteria criteria;
 
     public Specification(SearchCriteria criteria) {this.criteria = criteria;}
-
 
     @Override
     public Predicate toPredicate(

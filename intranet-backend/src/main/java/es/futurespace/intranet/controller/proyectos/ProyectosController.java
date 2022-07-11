@@ -811,6 +811,11 @@ public class ProyectosController {
         }
     }
 
+    /**
+     * GET/getbyspecs
+     * @param search parámetro que contiene las condiciones de búsqueda, page permite devolver la lista por páginas
+     * @return Proyectos asociados a los parámetros de búsqueda
+     */
     @GetMapping("proyectos/getbyspecs")
     @ResponseBody
     public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
