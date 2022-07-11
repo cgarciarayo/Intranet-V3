@@ -276,6 +276,7 @@ export default {
   },
   
   created() {
+    
     let fecha = new Date();
     let fechas = [];
     fechas[0] = new Date(
@@ -330,5 +331,8 @@ export default {
     this.fechas = fechas;
     this.getEstadosIAs();
   },
+  mounted(){
+    this.$refs.componenteCabecera.filterInitialDate = new Date().toISOString().slice(0, 10)
+  }
 };
 </script>
