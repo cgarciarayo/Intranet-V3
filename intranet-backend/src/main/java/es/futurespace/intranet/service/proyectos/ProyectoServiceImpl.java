@@ -22,6 +22,7 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -39,7 +40,9 @@ import javax.mail.MessagingException;
 import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;
-import javax.persistence.criteria.*;
+import javax.persistence.criteria.CriteriaBuilder;
+import javax.persistence.criteria.CriteriaUpdate;
+import javax.persistence.criteria.Root;
 import javax.validation.constraints.NotNull;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
@@ -472,7 +475,8 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     }
 
                     //Guardar Proyecto
-                    updateProject(proyecto);
+                    //super.updateProject(proyecto);
+                    updateProjecto(proyecto);
 
                     //Guardar Responsables y validadores
                     validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
@@ -508,7 +512,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * Método que actualiza las variables modificadas del proyecto existente en el repositorio
      * @param newProyecto Objeto ProyectosDTO
      */
-    private void updateProject(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
+    public void updateProjecto(PrProyectos newProyecto) throws InvocationTargetException, IllegalAccessException {
         Optional<PrProyectos> proyectoSave =
                 ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(newProyecto.getIdProyecto());
 
@@ -557,8 +561,8 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             Column col = f.getAnnotation(Column.class);
             if((col != null)){
                 result = runGetter(f,object);
-               // if(result != null){
-                if(col.updatable()){
+                if(result != null){
+                //if(col.updatable()){
                     objectToMap.put(f.getName(), result);
                 }
             }
@@ -618,8 +622,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         }
         return null;
     }
-
-
 
      /**
      * Método para obtener la lista de empleados que pueden ser validadores en un proyecto

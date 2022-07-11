@@ -12,6 +12,7 @@ import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -20,22 +21,14 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.mail.MessagingException;
-import javax.persistence.Column;
 import javax.persistence.EntityManager;
-import javax.persistence.Id;
-import javax.persistence.criteria.*;
 import java.io.*;
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.nio.file.Paths;
 import java.util.*;
 
@@ -62,7 +55,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Autowired
     public PedidosProyectoServiceImpl(EntityManager entityManager, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
 
-        super(pedidoRepository);
+        super(pedidoRepository,entityManager);
         this.entityManager = entityManager;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
@@ -266,7 +259,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     try {
                         PrPedidos pedidoRepo = new PrPedidos();
                         pedidoNuevo = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
-                        nuevosPedidos.add(saveNewObject(pedidoRepo, pedidoNuevo));
+                        nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
                     } catch (DataAccessException e) {
                         log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
                         throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
@@ -278,80 +271,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
-    }
-
-    /**
-     * Método que comprueba que un objeto tiene campos requeridos para crear otro objeto no nulos
-     * @param pedidoRepo, PrPedidos pedidoNuevo
-     * @return PrPedidos
-     */
-    private PrPedidos saveNewObject(PrPedidos pedidoRepo, PrPedidos pedidoNuevo) throws InvocationTargetException, IllegalAccessException {
-         // 1- Se comprueba que campos son nullable = false e insertable = true de la entidad del repositorio y se guardan sus nombres
-         HashMap<Field, Object> objectToMap = new HashMap<Field, Object>();
-         Field[] fields = pedidoRepo.getClass().getDeclaredFields();
-         Object result;
-        for (Field field : fields) {
-            field.setAccessible(true);
-            Column col = field.getAnnotation(Column.class);
-            if ((col != null)) {
-                result = runGetter(field, pedidoNuevo);
-                if((!col.nullable()) || (col.insertable())){
-                    objectToMap.put(field, result);
-                }
-            }
-        }
-        // 2- Se lanzan los setters asociados al objeto del repositorio de todos los campos no nulos del nuevo objeto
-        pedidoRepo = (PrPedidos) runSetter(pedidoRepo, objectToMap);
-        // 3- Se llama al método save del repositorio asociado a la entidad que se pasa como primer parametro
-        pedidoRepository.save(pedidoRepo);
-        return pedidoRepo;
-    }
-
-    /**
-     * Método que modifica los campos que se pueden modificar del objeto
-     * @param objectRepo
-     * @param objectHashMap
-     * @return El objeto modificado.
-     */
-    private Object runSetter(Object objectRepo, HashMap<Field, Object> objectHashMap) throws InvocationTargetException, IllegalAccessException {
-        for(Field field : objectHashMap.keySet()){
-            field.setAccessible(true);
-            for(Method method : objectRepo.getClass().getMethods()){
-                if ((method.getName().startsWith("set")) && (method.getName().length() == (field.getName().length() + 3)))
-                {
-                    if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
-                    {
-                        if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
-                            method.invoke(objectRepo, objectHashMap.get(field));
-                        }
-                    }
-                }
-            }
-        }
-        return objectRepo;
-    }
-
-    /**
-     * Método que ejecuta los métodos get de un Objeto
-     * @param field Método que esta siendo evaluado
-     * @param o  Objeto del que se van a obtener los metodos get
-     * @return Object - Valor del objeto devuelto ejecutando los getters correspondientes
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
-        for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
-            {
-                if (method.getName().toLowerCase().endsWith(field.getName().toLowerCase()))
-                {
-                    if(method.getName().toLowerCase().contains(field.getName().toLowerCase())){
-                        return method.invoke(o);
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     /**
@@ -471,100 +390,19 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
         try {
-            for(Integer idPedido : idPedidosList){
+            for (Integer idPedido : idPedidosList) {
                 log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
                 try {
-                   // pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
                     super.deleteById(idPedido);
                 } catch (NullPointerException npe) {
-                    throw  new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
                 }
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Actualiza la fecha de Baja del Objeto a partir de su id
-     * @param idPedidoDel
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    private void deletePedidoById(Integer idPedidoDel) throws InvocationTargetException, IllegalAccessException {
-        Optional<PrPedidos> pedidoDel = ((JpaRepository<PrPedidos,Integer>)pedidoRepository).findById(idPedidoDel);
-        if(pedidoDel.isPresent()){
-            PrPedidos pedido = pedidoDel.get();
-            CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-            CriteriaUpdate<PrPedidos> deletePedidos = cb.createCriteriaUpdate(PrPedidos.class);
-            Root<PrPedidos> root = deletePedidos.from(PrPedidos.class);
-            // Se ejecutan los set en BBDD de los campos no nulos
-            HashMap<String, Object> objectToMap = getNombreMetodoMapAll(pedido);
-            Iterator<String> it = objectToMap.keySet().iterator();
-            while (it.hasNext()){
-                String clave = it.next();
-                if(clave.equals("fechaBaja")){
-                    deletePedidos.set(root.get(clave),new Date(System.currentTimeMillis()));
-                }
-            }
-
-            // Se obtiene el Id del objeto
-            Field[] field = pedido.getClass().getDeclaredFields();
-            Object idClassValue = null;
-            for(Field f : field){
-                f.setAccessible(true);
-                idClassValue = runOneGetById(f,pedido);
-                if(idClassValue != null){
-                    deletePedidos.where(cb.equal(root.get(f.getName()), idClassValue));
-                    break;
-                }
-            }
-            entityManager.createQuery(deletePedidos).executeUpdate();
-        }
-    }
-
-    /**
-     * Método que asocia el nombre del atributo con el valor de su metodo get asociado
-     * @param object
-     * @return HashMap<String,Object>
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public HashMap<String, Object> getNombreMetodoMapAll(Object object) throws InvocationTargetException, IllegalAccessException {
-        return super.getNombreMetodoMapAll(object);
-    }
-
-    /**
-     * Método que obtiene el Id de un Objeto a partir de las anotaciones de su atributos
-     * @param field
-     * @param o
-     * @return Object
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
-     */
-    public Object runOneGetById(Field field, Object o) throws InvocationTargetException, IllegalAccessException {
-        String idFind = null;
-        Annotation[] as = field.getAnnotations();
-        for(Annotation anot : as){
-            if(anot.annotationType() == Id.class){
-                idFind = field.getName();
-            }
-        }
-
-        for(Method method : o.getClass().getMethods()){
-            if ((method.getName().startsWith("get")) && (method.getName().length() == (idFind.length() + 3)))
-            {
-                if (method.getName().toLowerCase().endsWith(idFind.toLowerCase()))
-                {
-                    if(method.getName().toLowerCase().contains(idFind.toLowerCase())){
-                        return method.invoke(o);
-                    }
-                }
-            }
-        }
-        return null;
     }
 
     /**

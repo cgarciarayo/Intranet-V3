@@ -10,4 +10,5 @@ import java.util.Optional;
 public interface GenericRepository<T>{
     Page<T> findAll(Specification<T> spec, Pageable page);
     Optional<T> findById(Integer integer);
+    <S extends T> S save(S var1);
 }
