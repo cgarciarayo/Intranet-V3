@@ -160,14 +160,6 @@
         }}</v-list-item-title>
       </template>
       <v-list-item
-        :href="team"
-        target="_blank"
-      >
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.team")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item
         :href="corporateBenefits"
         target="_blank"
       >
@@ -218,19 +210,9 @@
           $t("menu.system.incidents")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item :href="vpn" target="_blank">
+      <v-list-item :href="resources" target="_blank">
         <v-list-item-title style="color:white">{{
-          $t("menu.system.vpn")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item :href="securityCertificate" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.system.securityCertificate")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item :href="certificateFuture" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.system.certificateFuture")
+          $t("menu.system.resources")
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
@@ -909,7 +891,7 @@ export default {
       isDirector: false,
       isManager: false,
       isPL: false,
-      vpn: "",
+      resources: "https://drive.google.com/drive/folders/0B_7EFnQGBZXed0FIM0FVc2F2eG8?resourcekey=0-6ncZgqRoEz_LaB7vcfpp8Q",
       certificateFuture: "",
       securityCertificate: "",
       calendarioMadrid: "https://drive.google.com/file/d/1WUuD3H9CNmuSk-7RIgTvwn1w20w9Lzn6/view",
