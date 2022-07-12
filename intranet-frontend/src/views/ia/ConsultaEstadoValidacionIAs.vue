@@ -14,57 +14,50 @@
                   :searchFunction="searchStatusValidations"
                   :exportFunction="confirmExport"
                   />
+
        <!-- tabla con los datos de los estados de managers -->
         <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalManagers" >
           <v-row class="pa-6" justify="center">
             <div><h2>{{ $t("lManagers") }}</h2></div>
           </v-row>
-
           <v-col v-for="(manager,i) in this.listaFinalManagers" :key="i">
-            
-              <v-card-title class="rounded-xl mt-5 px-3">
-                    <b>{{ manager.idCiaEmpleado+' - '+manager.nombre }}</b>
-              </v-card-title>
-
-              <componenteTabla
+            <componenteTabla
                        class="mx-n3"
                       :elements="manager.empleados"
                       :headers="headersManager"
                       :flagValidacionIA="true"
+                      :flag-title="true"
+                      :card-title="manager.idCiaEmpleado +' - '+ manager.nombre"
                       :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                               status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
                             />
           </v-col>
         </div>
+
       <!-- tabla con los datos de los estados de responsables tecnicos -->
         <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalRTs">
-            <v-row class="pa-6" justify="center">
-                <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
-            </v-row>
-
+          <v-row class="pa-6" justify="center">
+              <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
+          </v-row>
           <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
-            
-              <v-card-title class="rounded-xl mt-5 px-3">
-                  <b>{{ rt.idCiaEmpleado+' - '+rt.nombre }}</b>
-              </v-card-title>
-
-              <componenteTabla
-                       class="mx-n3"
-                      :elements="rt.projects" 
-                      :headers="headersRT" 
-                      :flagValidacionIA="true"
-                      :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
-                              status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
-                            />
+            <componenteTabla
+                     class="mx-n3"
+                    :elements="rt.projects"
+                    :headers="headersRT"
+                    :flagValidacionIA="true"
+                    :flag-title="true"
+                    :card-title=" rt.idCiaEmpleado + ' - ' + rt.nombre"
+                    :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+                            status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
+                          />
           </v-container>
-        </div>  
-
+        </div>
   </div>
 </template>
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import { gestionarAvisos } from "@/mixins/gestionAvisos";
+import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -110,41 +103,29 @@ export default {
       return this.$route.meta.title;
     },
     headersManager() {
-
       let header = [];
-
       let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
       header.push(p);
-
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "100", align: "left", sortable: false }
+      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false }
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "100", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false }
         header.push(ob)
-
       })
-
       return header;
     },
-
     headersRT() {
       let header = [];
-
       let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
       header.push(o)
-
       let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-
         let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false }
         header.push(ob)
-
       })
-
       return header;
     },
      isDark(){
@@ -155,14 +136,8 @@ export default {
   methods: {
 
     getPeriodoByDate(date) {
-      let fecha;
-      if (date !== "") {
-        fecha = new Date(date)
-      } else {
-        fecha = new Date()
-      }
+      let fecha = date !== "" ? new Date(date) : new Date()
       let fechas = []
-
       fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10);
       fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10);
       fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10);
@@ -174,70 +149,52 @@ export default {
     },
 
     listaEmpleadosManager() {
-
       let lista = [];
       //creamos la lista a mostrar en la tabla de managers
       this.statusValidationsManagers.forEach(function(manager) {
-
         let ob = {
               idCiaEmpleado: manager.idCiaEmpleado,
               nombre: manager.nombre,
               empleados: []
           }
-
           manager.empleados.forEach(function(empleado){
-
             let emp = {
               idCiaEmpleado: empleado.idCiaEmpleado,
               nombre: empleado.nombre
             }
-
             empleado.periodos.forEach(function(fecha){
-
               emp[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
                                       color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
-              
            })
-
            ob.empleados.push(emp)
           })
-
           lista.push(ob)
       })
-      //console.log(lista)
       this.listaFinalManagers = lista
     },
 
     listaProyectosRTs() {
-
       let listaRT = [];
       //creamos la lista a mostrar en la tabla de RT
       this.statusValidationsRTs.forEach(function(validation) {
-
           let rt = {
             idCiaEmpleado: validation.idCiaEmpleado,
             nombre: validation.nombre,
             projects: []
           }
-
           validation.proyectos.forEach(function(proyecto){
-
             let pro = {
               codigo: proyecto.codigo,
               nombre: proyecto.nombre
             }
-
             proyecto.periodos.forEach(function(fecha){
-
               pro[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
                                       color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
-
             })
             rt.projects.push(pro)
           })
           listaRT.push(rt)
       })
-    //console.log(listaRT)
     this.listaFinalRTs = listaRT
     },
 
@@ -251,49 +208,66 @@ export default {
       })
     },
 
-    confirmExport() {
-        //establecemos el valor de las variables accediendo al valor del componente hijo
-        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
-        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
-        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
-        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
 
-        imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
-          .then((response) => {
-            const url = window.URL.createObjectURL(new Blob([response.data]))
-            const link = document.createElement("a")
-            link.href = url
-            link.setAttribute("download", "IAs Estado Validaciones " + this.fechaInicio +" " +this.fechaFin +".xlsx")
-            document.body.appendChild(link)
-            link.click()
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-      
+    confirmExport(){
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
+      if(this.managerSelectedIds.length===0 && this.rTSelectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAValidationStatus'),this.$t('lExportIAValidationStatus'),
+            this.$t('bCancel'),this.$t('bExport')).then((result) => {
+          if (result.isConfirmed) {
+            this.exportFichajes()
+          }
+        })
+      }else{
+        this.exportFichajes()
+      }
     },
-    searchStatusValidations() {
-        
-        this.message = this.$t('lPerformingSearch')
 
-        this.finalManagers = false
-        this.finalRTs = false
-        //establecemos el valor de las variables accediendo al valor del componente hijo
-        this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
-        this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
-        this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
-        this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
-        
-         if(this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0){
-          // consultamos RT
-          this.getRTStatusValidations().then((response) => {
-            if(response === 0){
-              this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
-            }
-          })
+    exportFichajes() {
+      this.message = this.$t('lProcessingExcel')
+      this.dialogLoadSpinner = true
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+
+      imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
+        .then((response) => {
+          const url = window.URL.createObjectURL(new Blob([response.data]))
+          const link = document.createElement("a")
+          link.href = url
+          link.setAttribute("download", "IAs Estado Validaciones " + this.fechaInicio +" " +this.fechaFin +".xlsx")
+          document.body.appendChild(link)
+          link.click()
+          this.dialogLoadSpinner = false
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          console.log(error)
+        })
+    },
+
+    searchStatusValidations() {
+      this.message = this.$t('lPerformingSearch')
+      this.dialogLoadSpinner = true
+
+      this.finalManagers = false
+      this.finalRTs = false
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
+      this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
+      this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
+
+      if(this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0){
+       // consultamos RT
+       this.getRTStatusValidations().then((response) => {
+         if(response === 0){
+           gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+         }
+       })
           
-        }else if(this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0){
+      }else if(this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0){
           //consultamos manager
           this.getManagerStatusValidations().then((response) => {
             if(response === 0){
@@ -302,37 +276,29 @@ export default {
             }
             })
           
-        }else {
-          // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
-          //consultamos manager y RT utilizando el encadenamiento de promesas
-          let result1 = 0
-          let result12 = 0
-         this.getManagerStatusValidations().then((response) => {
+      }else {
+        // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
+        //consultamos manager y RT utilizando el encadenamiento de promesas
+        let result1 = 0
+        let result12 = 0
+        this.getManagerStatusValidations().then((response) => {
           result1 = response
-          this.getRTStatusValidations().then((res) => {
-            result12 = res
-                
-              }).then(() => {
-                
-                if(result1 === 0 && result12 === 0) {
-                  this.dialogLoadSpinner = false
-                  gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
-                }else {
-                  this.dialogLoadSpinner = false
-                }
-               })
+          this.getRTStatusValidations().then((res) => {result12 = res}).then(() => {
+            if(result1 === 0 && result12 === 0) {
+              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+            }else {
+            }
+           })
          })
    
         }
-        this.dialogLoadSpinner = false
     },
     //Método para obtener validaciones del Manager
     getManagerStatusValidations(){
      return new Promise((resolve) => {
-
         imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
         .then((response) => {
-          this.dialogLoadSpinner = true
+          this.dialogLoadSpinner = false
           this.statusValidationsManagers = response.data
             if (this.statusValidationsManagers.length !== 0) {
               this.finalManagers = true
@@ -350,10 +316,9 @@ export default {
     //Método para obtener validaciones del Responsable Técnico
     getRTStatusValidations(){
      return new Promise((resolve) => {
-
         imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
         .then((response) => {
-          this.dialogLoadSpinner = true
+          this.dialogLoadSpinner = false
           this.statusValidationsRTs = response.data
           if(this.statusValidationsRTs.length !== 0){
             this.listaProyectosRTs()
