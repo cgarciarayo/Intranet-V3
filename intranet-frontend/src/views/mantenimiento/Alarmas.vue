@@ -12,7 +12,7 @@
                         :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :viewAlarm="true"
-                      :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
+                      :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 

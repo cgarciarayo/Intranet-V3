@@ -86,7 +86,7 @@
 
         </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
+                      :call-delete="deleteItem"></componente-tabla>
 
   </div>
 </template>

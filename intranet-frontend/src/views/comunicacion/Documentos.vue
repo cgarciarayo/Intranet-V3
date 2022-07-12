@@ -92,7 +92,7 @@
       </v-form>
     </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" v-if="documents.length !== 0"></componente-tabla>
+                      :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 

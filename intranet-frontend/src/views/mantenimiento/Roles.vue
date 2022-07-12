@@ -105,7 +105,7 @@
 
     </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                       v-if="elements.length !== 0" :flagRoles="true"></componente-tabla>
+                      :flagRoles="true"></componente-tabla>
   </div>
 </template>
 

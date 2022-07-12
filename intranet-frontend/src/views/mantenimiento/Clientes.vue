@@ -216,8 +216,7 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                       v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"></componente-tabla>
 
   </div>
 </template>
