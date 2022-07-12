@@ -254,10 +254,9 @@ status*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 .v-application .secondary:enabled{
   color: $text-button-cancel !important;
-  border-color: $blue-primary;
-  border-style: solid !important;
-  border-width: 1px 1px 1px 1px !important;
   font-size: $normal-font-size-button;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
 
 }
 .v-application .secondary:hover{
