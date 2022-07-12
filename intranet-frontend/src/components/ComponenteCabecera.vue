@@ -296,7 +296,6 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <br v-if="p"/>
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
