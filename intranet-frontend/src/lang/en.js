@@ -832,7 +832,7 @@ const messages = {
       rsc: 'RSC',
       innovation: 'Innovation',
       communication: {
-        title: 'Communication',
+        title: 'Corporate image',
         liveOnAir: "Live ons Air",
         templates: "Templates corporate",
         icons: " Icons",

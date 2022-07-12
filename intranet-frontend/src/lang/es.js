@@ -868,7 +868,7 @@ const messages = {
       rsc: 'RSC',
       innovation: 'Innovación',
       communication: {
-        title: 'Comunicación',
+        title: 'Imagen corporativa',
         liveOnAir: "Live ons Air",
         templates: "Plantillas Corporativas",
         icons: " Iconos",
