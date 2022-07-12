@@ -1289,7 +1289,7 @@ const messages = {
   e1786: 'Modifying non existing Project Type',
   // ====== Contactos (1790 - 1799) ======
   e1790: 'CtContactos not found',
-  e1791: 'CtContactos already exists',
+  e1791: 'Ya existe un contacto con este Email',
   e1792: 'Modifying non-existing CtContactos',
   e1793: 'Invalid CtContactos id',
   e1794: 'Invalid id Cliente on CtContactos',
