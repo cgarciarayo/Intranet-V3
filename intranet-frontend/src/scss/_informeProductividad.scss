@@ -1,11 +1,19 @@
 // Estilos para la página principal
 #componente-tabla-informe-productividad {
-  th {
-    color: black;
+  .texto-total-dark {
+    color: white;
+    text-align: center !important;
   }
-  .texto-total {
+  .texto-total-dark-left {
+    color: white;
+    text-align: left !important;
+  }
+  .texto-total-light {
     color: #026fc1;
     text-align: center;
+  }
+  .texto-light {
+    color: black;
   }
   .Completada {
     color: #74c371;

@@ -42,20 +42,20 @@
                      :id="nReport.toString()"
                      :ref="nReport.toString()"
         >
-          <v-simple-table width="100" class="ma-0 pa-0">
+          <v-simple-table width="100" :class="isDark? 'ma-0 pa-0 scrollBarHorizontal1_dark' : 'ma-0 pa-0 scrollBarHorizontal1_light'">
             <thead>
             <tr>
-              <th scope="col" rowspan="2" :class="isDark ? headerTableDark : headerTableLight">{{ $t("hFatherProjectCode") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor text--white">{{ $t("hCode") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lProject") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lType") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lEU") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lClient") }}</th>
-              <th scope="col" rowspan="2" class="headerTableColor" v-show="withActivity">
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hCode") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lProject") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lType") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lEU") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lClient") }}</th>
+              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'" v-show="withActivity">
                 {{ $t("lActivity") }}
               </th>
               <th
-                  class="text-center headerTableColor"
+                  :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'"
                   :colspan="mes.imputaciones.length + 1"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
@@ -72,13 +72,13 @@
             <tr>
               <template v-for="(estadosMes, keyMes) in report.estados">
                 <th
-                    :class="imputacion"
+                    :class="isDark? imputacion + ' text-center headerTableColor' : imputacion + ' text-center headerTableColor'"
                     v-for="(imputacion, indexHE) in estadosMes.estados"
                     :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
                 >
                   {{ indexHE + 1 }}ª sem
                 </th>
-                <th :key="keyMes + estadosMes.month" class="font-weight-bold headerTableColor text-center">
+                <th :key="keyMes + estadosMes.month" :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'">
                   {{ $t("hTotal") }}
                 </th>
               </template>
@@ -89,8 +89,8 @@
                 v-for="(imputacion, index) in report.imputacionesSemanales"
                 :key="index + imputacion.idProyecto + imputacion.actividad"
             >
-              <td>{{ imputacion.idProyectoPadre }}</td>
-              <td>{{ imputacion.idProyecto }}</td>
+              <td class="text-center font-weight-bold">{{ imputacion.idProyectoPadre }}</td>
+              <td class="texto-total-light font-weight-bold">{{ imputacion.idProyecto }}</td>
               <td>{{ imputacion.proyecto }}</td>
               <td>{{ imputacion.tipoProyecto }}</td>
               <td>{{ imputacion.unidadEjecucion }}</td>
@@ -108,7 +108,7 @@
                 >
                   {{ totalHoras.totalHoras }}
                 </td>
-                <td class="texto-total font-weight-bold headerTableColor" :key="'total-' + indexMes">
+                <td :class="isDark? 'texto-total-dark font-weight-bold headerTableColor' : 'texto-total-light font-weight-bold headerTableColor'" :key="'total-' + indexMes">
                   {{
                       sumaFilaMes(imputacionMes.imputaciones)
                   }}
@@ -138,7 +138,7 @@
                   }}
                 </td>
                 <td
-                    class="texto-total font-weight-black headerTableColor"
+                    :class="isDark? 'texto-total-dark font-weight-black headerTableColor' : 'texto-total-light font-weight-black headerTableColor'"
                     :key="
                         'total-' +
                           report.empleado.idCiaEmpleado +
