@@ -20,7 +20,7 @@
                                 v-model.trim="editedItem.nombre"
                                 :label="$t('lName')"
                                 type="text"
-                                :rules="[rules.length30ValidationMax]"
+                                :rules="[rules.length30ValidationMax, rules.validations.required]"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="3">
