@@ -862,6 +862,8 @@ const messages = {
       securityCertificate: 'Certificado de seguridad',
       certificateFuture: 'Certificados Future'
     },
+    rgpd: 'RGPD',
+    normasIso: 'Normas ISO',
     dividers: {
       communityFuture: 'COMUNIDAD FUTURE',
       teamBuilding: 'Teambuilding',
