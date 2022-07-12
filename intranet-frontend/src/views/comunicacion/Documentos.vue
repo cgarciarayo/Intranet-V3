@@ -79,9 +79,9 @@
             </v-container>
           </v-card-text>
           <v-card-actions class="pb-4">
-            <v-row class="mx-2 mb-3 justify-start">
+            <v-row class="mr-2 mb-3 justify-end">
               <v-col cols="auto">
-                <v-btn  color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>

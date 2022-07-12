@@ -11,7 +11,7 @@
       <v-card tile>
         <v-card-title>
           <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
-        <v-card-text class="pt-4">
+        <v-card-text>
           <v-row justify="space-between">
             <v-col cols="12" md="6">
               <v-autocomplete outlined class="text-field-class"
@@ -65,7 +65,7 @@
         <v-card-actions>
           <v-row class="mx-2 mb-3 justify-start">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
             <v-col cols="auto">
               <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
@@ -78,11 +78,11 @@
     <v-dialog v-model="dialogEditRoles"
               persistent
               max-width="40%">
-      <v-card tile class="pb-4">
+      <v-card tile>
         <v-card-title>
           <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
         </v-card-title>
-        <v-card-text class="pb-0 pt-4">
+        <v-card-text class="pb-0">
           <v-col cols="12" md="12">
                       <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
                         <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
@@ -92,9 +92,9 @@
           </v-col>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mx-2 mb-3 justify-start">
+          <v-row class="mx-2 justify-start">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
             <v-col cols="auto">
               <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
