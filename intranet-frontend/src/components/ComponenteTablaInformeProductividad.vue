@@ -1,0 +1,361 @@
+<template>
+  <div id="componente-tabla-informe-productividad" v-if="this.elements.length > 0">
+    <v-card
+        elevation="0" color="background3"
+        v-for="(report, nReport) in elements"
+        :key="report.empleado.idCiaEmpleado"
+        class="rounded-xl mt-5 mx-3 card-consultas">
+        <span xlass="card-consultas">
+          <h3 class="pl-3 pt-3">
+          {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
+          {{ getSurnames(report.empleado) }} </h3>
+        </span>
+      <v-card-subtitle>
+        <v-card-subtitle class="pa-0 ma-0">
+          <v-row>
+            <v-col cols="auto">
+              <span class="Completada-fondo"></span>
+              <label>{{$t('lCompletado')}}</label>
+            </v-col>
+            <v-col cols="auto">
+              <span class="Validada-fondo"></span>
+              <label>{{$t('lValidado')}}</label>
+            </v-col>
+            <v-col cols="auto">
+              <span class="Rechazada-fondo"></span>
+              <label>{{$t('lRechazado')}}</label>
+            </v-col>
+            <v-col cols="auto">
+              <span class="Modificada-fondo"></span>
+              <label>{{$t('lModificado')}}</label>
+            </v-col>
+            <v-col cols="auto">
+              <span class="Pendiente-fondo"></span>
+              <label>{{$t('lPending')}}</label>
+            </v-col>
+          </v-row>
+        </v-card-subtitle>
+      </v-card-subtitle>
+      <v-card-text width="100" class="ma-0 pa-0">
+        <v-container fluid
+                     class="ma-0 pa-0"
+                     :id="nReport.toString()"
+                     :ref="nReport.toString()"
+        >
+          <v-simple-table width="100" class="ma-0 pa-0">
+            <thead>
+            <tr>
+              <th scope="col" rowspan="2" :class="isDark ? headerTableDark : headerTableLight">{{ $t("hFatherProjectCode") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor text--white">{{ $t("hCode") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lProject") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lType") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lEU") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor">{{ $t("lClient") }}</th>
+              <th scope="col" rowspan="2" class="headerTableColor" v-show="withActivity">
+                {{ $t("lActivity") }}
+              </th>
+              <th
+                  class="text-center headerTableColor"
+                  :colspan="mes.imputaciones.length + 1"
+                  v-for="mes in report.imputacionesSemanales[0]
+                      .imputacionesMes"
+                  :key="mes.month + mes.year"
+              >
+                {{ mes.month }} {{ mes.year }}
+              </th>
+              <th
+                  v-for="mes in report.imputacionesSemanales[0]
+                      .imputacionesMes"
+                  :key="mes + Math.random()"
+              ></th>
+            </tr>
+            <tr>
+              <template v-for="(estadosMes, keyMes) in report.estados">
+                <th
+                    :class="imputacion"
+                    v-for="(imputacion, indexHE) in estadosMes.estados"
+                    :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
+                >
+                  {{ indexHE + 1 }}ª sem
+                </th>
+                <th :key="keyMes + estadosMes.month" class="font-weight-bold headerTableColor text-center">
+                  {{ $t("hTotal") }}
+                </th>
+              </template>
+            </tr>
+            </thead>
+            <tbody>
+            <tr
+                v-for="(imputacion, index) in report.imputacionesSemanales"
+                :key="index + imputacion.idProyecto + imputacion.actividad"
+            >
+              <td>{{ imputacion.idProyectoPadre }}</td>
+              <td>{{ imputacion.idProyecto }}</td>
+              <td>{{ imputacion.proyecto }}</td>
+              <td>{{ imputacion.tipoProyecto }}</td>
+              <td>{{ imputacion.unidadEjecucion }}</td>
+              <td>{{ imputacion.cliente }}</td>
+              <td v-show="withActivity">{{ imputacion.actividad }}</td>
+              <template
+                  v-for="(imputacionMes,
+                    indexMes) in imputacion.imputacionesMes"
+              >
+                <td
+                    class="text-center"
+                    v-for="(totalHoras,
+                      indexH) in imputacionMes.imputaciones"
+                    :key="indexH + Math.random() + totalHoras.totalHoras"
+                >
+                  {{ totalHoras.totalHoras }}
+                </td>
+                <td class="texto-total font-weight-bold headerTableColor" :key="'total-' + indexMes">
+                  {{
+                      sumaFilaMes(imputacionMes.imputaciones)
+                  }}
+                </td>
+              </template>
+            </tr>
+            <tr>
+              <td class="text-right font-weight-bold" :colspan="colspanTotal">
+                {{ $t("lTotalHours") }}
+              </td>
+              <template v-for="(estadosMes, keyMes) in report.estados">
+                <td
+                    v-for="(imputacion, indexHE) in estadosMes.estados"
+                    :key="
+                        report.empleado.idCiaEmpleado +
+                          estadosMes.month +
+                          indexHE
+                      "
+                    class="text-center font-weight-black"
+                >
+                  {{
+                    totalColumna[nReport][
+                    keyMes * estadosMes.estados.length +
+                    indexHE +
+                    keyMes
+                        ]
+                  }}
+                </td>
+                <td
+                    class="texto-total font-weight-black headerTableColor"
+                    :key="
+                        'total-' +
+                          report.empleado.idCiaEmpleado +
+                          estadosMes.month
+                      "
+                >
+                  {{
+                    totalColumna[nReport][
+                    (keyMes + 1) * estadosMes.estados.length + keyMes
+                        ]
+                  }}
+                </td>
+              </template>
+            </tr>
+            </tbody>
+          </v-simple-table>
+        </v-container>
+      </v-card-text>
+    </v-card>
+  </div>
+</template>
+
+<script>
+import validations from "@/mixins/validations";
+export default {
+  name: "ComponenteTablaInformeProductividad",
+  props:{
+    elements:{type:Array, required: true},
+    withActivity:{type:Boolean, required: true}
+  },
+  data() {
+    return {
+      dialogLoadSpinner: false,
+      message: '',
+      activitiesIdsSelected: [],
+      employeesIdsCiaSelected: [],
+      executionUnitsIdsSelected: [],
+      projectsIdsSelected: [],
+      productivityReports: [],
+      fechaInicioAux: "",
+      fechaFinAux: "",
+      rules: validations,
+      totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
+      colspanTotal: 6,
+      footerProps: {
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [
+          5,
+          10,
+          20,
+          { text: this.$t("lAll"), value: -1 },
+        ],
+      },
+      productivityReportsHeaders: [
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%'},
+        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%' },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%'},
+      ],
+      headerTableDark: "headerTableColor text--white",
+      headerTableLight: "headerTableColor text--black"
+    }
+  },
+  methods:{
+    getSurnames(empleado) {
+      let apellidos = empleado.primerApellido;
+      if (
+          empleado.segundoApellido !== null &&
+          empleado.segundoApellido !== ""
+      ) {
+        apellidos = empleado.primerApellido + " " + empleado.segundoApellido;
+      }
+      return apellidos;
+    },
+    getEstadoClass(estado) {
+      let color;
+      switch (estado) {
+        case "Validada":
+          color = "green--text";
+          break;
+        case "Modificada":
+          color = "green--text";
+          break;
+        case "Pendiente":
+          color = "green--text";
+          break;
+        case "Rechazada":
+          color = "red--text";
+          break;
+        case "Completada":
+          color = "blue--text";
+          break;
+        default:
+          color = "";
+      }
+      return "text-center " + color;
+    },
+    sumaFilaMes(listaHoras) {
+      let total = 0;
+      listaHoras.forEach((horas) => {
+        total += horas.totalHoras;
+      });
+      return total;
+    },
+    sumaColumna(tableId, col) {
+
+      if (this.elements.length === 0) {
+        return;
+      }
+      let div = this.$refs[tableId][0];
+      let tab = div.getElementsByTagName("TABLE")[0];
+      let n = tab.rows.length;
+      let i,
+          s = null,
+          tr,
+          td;
+
+      if (col < 0) {
+        return null;
+      }
+
+      s = 0;
+      for (i = 2; i < n - 1; i++) {
+        tr = tab.rows[i];
+        if (tr.cells.length > col + 7) {
+          td = tr.cells[col + 7];
+          s += parseFloat(td.innerText);
+        }
+      }
+      return s;
+    },
+    getColor (estado) {
+      if (estado === 'Baja') return 'red'
+      else if (estado === 'Media') return 'yellow'
+      else return 'green'
+    },
+
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+
+     return result.format(value)
+    },
+
+    colorStates(item){
+      switch (item.estadoImputacion.idEstadoImputacion) {
+        case 1:
+          return "#F5B7B1"
+        case 2:
+          return  "#2874A6"
+        case 3:
+          return  "#7DCEA0"
+        case 4:
+          return "#F5B7B1"
+        case 5:
+          return "#AED6F1"
+        case 6:
+          return "#F5B7B1"
+      }
+    },
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
+  },
+  watch: {
+    withActivity: function() {
+      if (this.withActivity === false) {
+        this.activitiesIdsSelected = [];
+        this.colspanTotal = 6;
+      } else {
+        this.colspanTotal = 7;
+      }
+    },
+    elements: function(oldElements, elements) {
+      this.$nextTick(function() {
+        if (elements.length === 0) {
+          return;
+        }
+        let total = [];
+        let totalColumnaAux = [];
+        let nSemana = 0;
+        this.totalColumna = [
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+          [0, 0, 0, 0, 0, 0],
+        ];
+        for (let i = 0; i < elements.length; i++) {
+          totalColumnaAux = [];
+          nSemana = 0;
+          for (let j = 0; j < elements[i].estados.length; j++) {
+            for (let k = 0;k < elements[i].estados[j].estados.length; k++) {
+              totalColumnaAux.push(this.sumaColumna(i, nSemana));
+              nSemana++;
+            }
+            totalColumnaAux.push(this.sumaColumna(i, nSemana));
+            nSemana++;
+          }
+          total.push(totalColumnaAux);
+        }
+        this.totalColumna = total;
+      });
+    },
+  }
+}
+</script>
+
+<style scoped>
+.v-data-table  .v-data-table__wrapper table thead tr th{
+  font-size: 14px!important;
+}
+
+</style>

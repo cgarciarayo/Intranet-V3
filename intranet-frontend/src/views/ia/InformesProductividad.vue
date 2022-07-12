@@ -12,12 +12,18 @@
                   :flagSelectorEmployee="true"
                   :flagUE="true"
                   :flagSelectorProject="true"
-                  :flagSelectorActividad="true"
-                  :flagReset="true"
+                  :flagSelectorActividad="false"
+                  :flagConActividad="true"
+                  :flagReset="false"
                   :filterActiveFunction="toggleCheckbox"
                   :consultFunction="getProductivityReport"
                   :exportFunction="confirmExport"
                   />
+    <componente-tabla-informe-productividad
+      v-if="productivityReports && productivityReports.length > 0"
+      :elements="productivityReports"
+      :with-activity="withActivity"
+    />
      <div v-if="this.productivityReports.length > 0">
         <v-card
           elevation="0" color="background3"
@@ -196,10 +202,12 @@ import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion }
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaInformeProductividad from "@/components/ComponenteTablaInformeProductividad";
 
 export default {
   mixins:[dateFormatting],
   components: {
+    ComponenteTablaInformeProductividad,
     ComponenteCabecera,
     LoadSpinner,
   },
@@ -377,7 +385,6 @@ export default {
 
         imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
-            console.log(response);
             this.productivityReports = response.data
 
             if (response.data.length === 0) {

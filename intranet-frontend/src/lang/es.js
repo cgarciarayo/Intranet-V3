@@ -420,7 +420,7 @@ const messages = {
   lTo: 'hasta',
   lTotalCosts: 'Costes Totales',
   lTotalTime: 'Tiempo total',
-  lTotalHours: 'Horas Total',
+  lTotalHours: 'Total horas',
   lTotalHoursCalculated: 'Total horas calculadas',
   lTotalexpectedHours: 'Total horas esperadas',
   lTotalHoursCharged: 'Total horas imputadas',
@@ -721,6 +721,7 @@ const messages = {
   hTotal: 'Total',
   hProjectName: 'Nombre Proyecto',
   hProjectCode: 'Código Proyecto',
+  hFatherProjectCode: 'C. Padre',
   hApplicant: 'Solicitante',
   hJustification: 'Justificación',
   hRequired: 'Obligatorio',
@@ -858,7 +859,7 @@ const messages = {
     system: {
       title: 'Sistemas',
       incidents: 'Incidencias',
-      vpn: 'Acceso VPN',
+      resources: 'Recursos',
       securityCertificate: 'Certificado de seguridad',
       certificateFuture: 'Certificados Future'
     },

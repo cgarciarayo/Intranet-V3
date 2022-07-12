@@ -695,6 +695,7 @@ const messages = {
   hTotal: 'Total',
   hProjectName: 'Project name',
   hProjectCode: 'Project code',
+  hFatherProjectCode: 'Father C.',
   hApplicant: 'Applicant',
   hJustification: 'Justification',
   hRequired: 'Required',
@@ -822,7 +823,7 @@ const messages = {
     system: {
       title: 'Systems',
       incidents: 'Incidents',
-      vpn: 'Access VPN',
+      resources: 'Resources',
       securityCertificate: 'Security Certificate',
       certificateFuture: 'Certificates Future'
     },
