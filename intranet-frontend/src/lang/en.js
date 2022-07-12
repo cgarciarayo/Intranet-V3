@@ -823,7 +823,7 @@ const messages = {
     system: {
       title: 'Systems',
       incidents: 'Incidents',
-      vpn: 'Access VPN',
+      resources: 'Resources',
       securityCertificate: 'Security Certificate',
       certificateFuture: 'Certificates Future'
     },

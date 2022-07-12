@@ -859,7 +859,7 @@ const messages = {
     system: {
       title: 'Sistemas',
       incidents: 'Incidencias',
-      vpn: 'Acceso VPN',
+      resources: 'Recursos',
       securityCertificate: 'Certificado de seguridad',
       certificateFuture: 'Certificados Future'
     },
