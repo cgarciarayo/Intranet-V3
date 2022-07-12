@@ -130,7 +130,7 @@
           <v-card-actions>
             <v-row class="ml-3 mx-2 mb-3 justify-left">
               <v-col cols="auto">
-                <v-btn color="primary" @click="closeTarjetaInvitado">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="secondary" @click="closeTarjetaInvitado">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveTarjetaInvitado">{{ $t('bSave') }}</v-btn>
@@ -265,7 +265,7 @@
           <v-card-actions>
             <v-row class="ml-3 mr-2 mb-3 justify-left">
               <v-col cols="auto">
-                <v-btn color="primary" @click="closeUpdateTarjetaInvitado">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="secondary" @click="closeUpdateTarjetaInvitado">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="updateTarjetaInvitado">{{ $t('bSave') }}</v-btn>
@@ -345,7 +345,7 @@
           <v-card-actions>
             <v-row class="ml-3 mr-2 mb-3 justify-left">
               <v-col cols="auto">
-                <v-btn color="primary" @click="closeTarjetaEmpleado">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="secondary" @click="closeTarjetaEmpleado">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveTarjetaEmpleado(newTarEmp)">{{ $t('bSave') }}</v-btn>
@@ -489,7 +489,7 @@
           <v-card-actions>
             <v-row class="ml-3 mr-2 mb-3 justify-left">
               <v-col cols="auto">
-                <v-btn color="primary" @click="closeUpdateTarjetaEmpleado">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="secondary" @click="closeUpdateTarjetaEmpleado">{{ $t('bCancel') }}</v-btn>
               </v-col>
               <v-col cols="auto">
                 <v-btn color="primary" @click="updateTarjetaEmpleado(editedTarEmp)">{{ $t('bSave') }}</v-btn>

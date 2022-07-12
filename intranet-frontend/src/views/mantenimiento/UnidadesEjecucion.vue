@@ -73,8 +73,12 @@
 
               <v-card-actions>
                 <v-row class="d-flex flex-row justify-start ml-5 mb-3" no-gutters>
-                  <v-btn color="primary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-col cols="auto">
+                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  </v-col>
+                  <v-col cols="auto">
+                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  </v-col>
                 </v-row>
               </v-card-actions>
             </v-card>
