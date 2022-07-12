@@ -355,7 +355,7 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-row class="mx-10 mb-3">
+            <v-row class="ml-2 mb-3">
               <v-col cols="auto">
                 <v-btn color="secondary"
                        @click="dialog = false;
