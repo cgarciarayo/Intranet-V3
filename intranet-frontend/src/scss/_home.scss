@@ -23,5 +23,9 @@
     button {
       max-width: 6px;
     }
+    // ripple-off
+    button::before {
+      opacity: 0 !important;
+    }
   }  
 }

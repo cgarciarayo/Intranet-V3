@@ -370,7 +370,7 @@ const messages = {
   lAlertSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates? If there are any requests for vacations on this day they will be canceled',
   lSavingProject: 'Saving Project',
   lSector: 'Sector',
-  lSendIA: 'Once the imputation has been sent, you will not be able to modify it',
+  lSendIA: 'Will send the modified imputation',
   lSee: 'See',
   lSeeOverlap:'See Overlap',
   lSeeActive: 'See Actives',

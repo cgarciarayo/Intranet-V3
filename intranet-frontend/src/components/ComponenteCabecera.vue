@@ -473,7 +473,6 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
-        <v-btn v-if="flagReset" class="mb-4 mr-3" right color="primary" @click="reset">{{$t('bReset')}}</v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
@@ -567,14 +566,18 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="primary" @click="activitiesFilterDialog = false">{{
-              $t("bCancel")
-            }}</v-btn>
-            <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
-              $t("bAddActivity")
-            }}</v-btn>
-            <v-spacer></v-spacer>
+            <v-row class="mx-2 mb-3 justify-start">
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+                  $t("bCancel")
+                }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
+                  $t("bAddActivity")
+                }}</v-btn>
+              </v-col>
+            </v-row>
           </v-card-actions>
         </v-card>
       </v-dialog>

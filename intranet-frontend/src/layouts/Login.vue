@@ -30,14 +30,16 @@
               <v-card-text class="box">
                 <!-- login alerts/errors -->
                 <div class="mt-10 mb-8">
-                  <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
-                          class="transition-swing" transition="scale-transition">
-                    <span>{{ $t('lLoginError') }}</span>
-                  </v-alert>
-                  <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                          class="transition-swing" transition="scale-transition">
-                    <span>{{ $t('login.expired') }}</span>
-                  </v-alert>
+                    <v-row class="justify-center px-6">
+                    <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
+                            class="transition-swing" transition="scale-transition">
+                      <span>{{ $t('lLoginError') }}</span>
+                    </v-alert>
+                    <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
+                            class="transition-swing justify-center" transition="scale-transition">
+                      <span>{{ $t('login.expired') }}</span>
+                    </v-alert>
+                  </v-row>
                 </div>  
                 <!-- login form -->
                 <v-row class="justify-center px-6">

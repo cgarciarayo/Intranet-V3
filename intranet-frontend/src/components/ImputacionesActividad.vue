@@ -590,8 +590,7 @@ export default {
               gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));
             });
         } else if (result.isDismissed) {
-          //TODO Revisar caso
-          console.log("Dismissed");
+         
         }
       });
     },
