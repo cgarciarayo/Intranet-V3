@@ -509,12 +509,13 @@
       <v-tabs-items v-model="tab" >
         <v-tab-item>
           <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editItemEmpleado"
-                            :call-delete="deleteEmployeeCardItem"
-                            :item-class="itemTextColor"></componente-tabla>
+                            :call-delete="deleteEmployeeCardItem">
+          </componente-tabla>
         </v-tab-item>
         <v-tab-item>
           <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editItemTarjetaInvitado"
-                            :call-delete="deleteExternalUserCardItem"></componente-tabla>
+                            :call-delete="deleteExternalUserCardItem">
+          </componente-tabla>
         </v-tab-item>
       </v-tabs-items>
     </v-card>
@@ -590,19 +591,18 @@ export default {
       headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100 },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lIntranetCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false, filterable: true, width: 100 },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: 100 },
+        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100 },
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersGuestCards: [
         { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: 100 },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCardAccessControl'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false, filterable: true, width: 100 },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: false, filterable: false, width: 100 },
+        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100 },
         { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
 
@@ -936,12 +936,6 @@ export default {
       this.getAllEmployeeCards()
     },
 
-    itemTextColor (item) {
-      if (item.tarjetaControlAcceso !== item.tarjeta) {
-        return "textColor";
-      }
-    },
-
     changeOffice(){
       if (this.editedTarEmp.procedencia === 'Cuenca'){
         this.editedTarEmp.accesoAlmacen = false
@@ -1042,8 +1036,3 @@ export default {
 }
 
 </script>
-<style>
-.textColor {
-  color: red;
-}
-</style>
