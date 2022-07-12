@@ -826,17 +826,22 @@ const messages = {
       securityCertificate: 'Security Certificate',
       certificateFuture: 'Certificates Future'
     },
+    rgpd: 'RGPD',
+    normasIso: 'ISO standards',
     dividers: {
       communityFuture: 'COMMUNITY FUTURE',
       teamBuilding: 'Teambuilding',
       rsc: 'RSC',
       innovation: 'Innovation',
       communication: {
-        title: 'Communication',
+        title: 'Corporate image',
         liveOnAir: "Live ons Air",
         templates: "Templates corporate",
         icons: " Icons",
-        journalist: "Mom, I want to be editor"
+        journalist: "Mom, I want to be an editor",
+        logotipos: 'FutureSpace logos',
+        manualIdentidad: 'Identity manual',
+        otrosRecursos: 'Other resources'
       },
       event: 'Events',
       training: {
