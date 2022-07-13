@@ -15,6 +15,7 @@
                   :itemsEstadoVacaciones="estadosArray"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport"
+                  :flagExpandDateRange="true"
                   />
 
     <componente-tabla v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
@@ -27,13 +28,16 @@
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
                       class="class_tables_consultaIAs"
-    />
+                      />
 
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
-                                          :headers-final="headersFinal" :data-table="listaFinal"
-                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive">
-    </componente-tabla-responsiva-consulta>
+                                          :headers-final="headersFinal" 
+                                          :data-table="listaFinal"
+                                          :flag-vacaciones="true" 
+                                          :flag-abstract="true" 
+                                          :abstract="getAbstract"
+                                          class="class_tables_responsive"
+                                          />
   </div>
 </template>
 

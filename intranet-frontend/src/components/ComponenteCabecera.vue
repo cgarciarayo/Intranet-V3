@@ -45,8 +45,8 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <!--          Filtro por fecha FIN desde-->
         <v-col cols="12" sm="3" v-if="flagFinalMonth">
-          <!--          Filtro por fecha FIN desde-->
           <v-menu
               class="px-4 ma-4"
               v-model="calendarFinalMonth"
@@ -70,7 +70,7 @@
                 v-if="calendarFinalMonth"
                 v-model="filterFinalMonth"
                 :min="filterStartMonth"
-                :max="nowDate"
+                :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
                 width="380"
                 locale="es-ES" type="month">
             </v-date-picker>
@@ -666,6 +666,7 @@ export default {
     flagSingleSelection: {type: Boolean},
     flagDesglose:{type:Boolean},
     flagMonthlyBreakdown: {type:Boolean},
+    flagExpandDateRange: {type: Boolean},
     //Estados imputaciones
     flagEstadosImputaciones: {type: Boolean},
     estadosImputaciones:{type:Array},
@@ -674,6 +675,7 @@ export default {
     return{
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
+      lastDayOfTheYear: new Date().getFullYear()+"-12-31",
       filterActive:true,
       filterEquipoTrabajo:false,
       filterOferta:false,
