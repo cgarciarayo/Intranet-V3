@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
-import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
@@ -67,6 +67,11 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
                                  @Param("observaciones") String observaciones,
                             @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta);
 
-
+    /** Actualizar el estado de imputación de un periodo **/
+    @Modifying
+    @Transactional
+    @Query(value=" UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idPeriodoImputacion = :idPeriodo")
+    void postIdEstadoImputacion(@Param("idEstado") Integer idEstado,
+                                @Param("idPeriodo") Integer idPeriodo);
 
 }
