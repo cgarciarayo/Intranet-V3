@@ -12,6 +12,7 @@
                               :flag-selector-employee="true"
                               :export-function="confirmExport"
                               :search-function="searchHorasTotales"
+                              :flagMonthlyBreakdown="true"
                               />
 
         <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas ma-3">
@@ -93,9 +94,9 @@ export default {
      */
     searchHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
-      this.fechaInicio=this.$refs.componenteCabecera.filterInitialDate
-      this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       if(this.$refs.form.validate()) {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
@@ -196,6 +197,7 @@ export default {
   },
 
   computed: {
+    
     pageTitle () {
       return this.$route.meta.title
     },
