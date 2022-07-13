@@ -239,6 +239,7 @@
               item-text="estado"
               :label="$t('lState')"
               clearable
+              @click:clear="selectEstadoVacaciones = ''"
 
               >
             </v-autocomplete>

@@ -109,23 +109,22 @@ export default {
       /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
       this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.getVacationRequestQueryDirector(this.selectedIdsEmployees.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
-              if(this.empleadosVacaciones.length === 0){
-                this.dialogLoadSpinner = false
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
-              } else {
-                this.employeesSelected = true
-              }
+              this.dialogLoadSpinner = false
+              if(this.empleadosVacaciones.length === 0) gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+               
+            })
+            .catch((error) => {
+              console.log(error)
               this.dialogLoadSpinner = false
             })
     },
@@ -152,9 +151,8 @@ export default {
         /**Para acceder a variables del hijo */
         this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
         this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaDirector(this.selectedIdsEmployees.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
