@@ -567,13 +567,13 @@
           <v-card-actions>
             <v-row>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
-                  $t("bCancel")
-                }}</v-btn>
-                </v-col>
-                <v-col cols="auto">
                 <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
                   $t("bAddActivity")
+                }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+                  $t("bCancel")
                 }}</v-btn>
               </v-col>
             </v-row>

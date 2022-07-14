@@ -152,13 +152,17 @@
           </v-card-text>
 
           <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="secondary"
-                   @click="dialogEditManager = false; $refs.form[0].resetValidation()"
-            >{{ $t('bCancel') }}
-            </v-btn>
-            <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-            <v-spacer></v-spacer>
+            <v-row class="mx-2 mb-3 justify-start">
+              <v-col cols="auto">
+                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="secondary"
+                      @click="dialogEditManager = false; $refs.form[0].resetValidation()"
+                >{{ $t('bCancel') }}
+                </v-btn>
+              </v-col>
+            </v-row>
           </v-card-actions>
         </v-card>
       </v-form>
@@ -239,8 +243,8 @@
         <v-card-actions>
           <v-row>
             <v-col class="col-12">
-              <v-btn class="ml-5 mb-4 mr-3" right color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
               <v-btn class="mb-4" right color="primary" @click="saveAssignEmployees()">{{ $t('bSave') }}</v-btn>
+              <v-btn class="ml-5 mb-4 mr-3" right color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>

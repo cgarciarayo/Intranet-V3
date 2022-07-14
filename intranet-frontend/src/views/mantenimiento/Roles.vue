@@ -65,10 +65,10 @@
         <v-card-actions>
           <v-row class="mx-0 mb-3 justify-start">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -94,10 +94,10 @@
         <v-card-actions>
           <v-row class="mx-2 mb-3 justify-start">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>

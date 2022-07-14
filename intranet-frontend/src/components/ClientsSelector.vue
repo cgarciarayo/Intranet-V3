@@ -39,15 +39,7 @@
           </v-layout>
         </v-card-text>
         <v-card-actions class="pb-5 px-6">
-          <v-row>
-            <v-col cols="auto">
-              <v-btn
-                  color="secondary"
-                  @click="cancel"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-            </v-col>  
+          <v-row> 
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -56,6 +48,14 @@
                 {{ $t('bSave') }}
               </v-btn>
             </v-col>
+            <v-col cols="auto">
+              <v-btn
+                  color="secondary"
+                  @click="cancel"
+              >
+                {{ $t('bCancel') }}
+              </v-btn>
+            </v-col> 
           </v-row>
         </v-card-actions>
       </v-card>
