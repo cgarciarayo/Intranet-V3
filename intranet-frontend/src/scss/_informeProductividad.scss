@@ -81,6 +81,86 @@
     margin-right:5px;
     border-radius: 2px;
   }
+  @media screen and (min-width: 1264px) {
+    .tabla-th-1 {
+      min-width: 95px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    .tabla-th-2 {
+      min-width: 85px;
+      position: sticky;
+      left: 95px;
+      z-index: 2;
+    }
+    .tabla-th-3 {
+      min-width: 140px;
+      position: sticky;
+      left: 180px;
+      z-index: 2;
+    }
+    .tabla-th-4 {
+      min-width: 150px;
+      position: sticky;
+      left: 320px;
+      z-index: 2;
+    }
+    .tabla-th-5 {
+      min-width: 125px;
+      position: sticky;
+      left: 470px;
+      z-index: 2;
+    }
+    .tabla-th-6 {
+      min-width: 105px;
+      position: sticky;
+      left: 595px;
+      z-index: 2;
+    }
+    .tabla-th-7 {
+      min-width: 185px;
+      position: sticky;
+      left: 700px;
+      z-index: 2;
+    }
+    .tabla-tr-1 {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    .tabla-tr-2 {
+      position: sticky;
+      left: 95px;
+      z-index: 2;
+    }
+    .tabla-tr-3 {
+      position: sticky;
+      left: 180px;
+      z-index: 2;
+    }
+    .tabla-tr-4 {
+      position: sticky;
+      left: 320px;
+      z-index: 2;
+    }
+    .tabla-tr-5 {
+      position: sticky;
+      left: 470px;
+      z-index: 2;
+    }
+    .tabla-tr-6 {
+      position: sticky;
+      left: 595px;
+      z-index: 2;
+    }
+    .tabla-tr-7 {
+      position: sticky;
+      left: 700px;
+      z-index: 2;
+    }
+  }
+  /*
   table thead th:nth-of-type(1) {
     min-width: 100px;
     position: sticky;
@@ -165,4 +245,6 @@
     left: 770px;
     z-index: 2;
   }
+
+   */
 }
