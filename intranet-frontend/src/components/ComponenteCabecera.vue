@@ -144,7 +144,7 @@
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                append-icon="search" @click="dialogProyectoSelector = true">
+                                append-icon="mdi-sitemap-outline" @click="dialogProyectoSelector = true">
             </v-text-field>
         </v-col>
         <!-- Checkbox para seleccionar actividad-->
@@ -156,7 +156,7 @@
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
+                        :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-account-cog-outline"
                         :label="$t('lEU')" @click="openDialogUE"
                         clearable readonly @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[];">
           </v-text-field>
@@ -165,7 +165,7 @@
           <!--    Filtros por empleados   -->
           <v-text-field outlined class="text-field-class" :value="emplolyeesNames.join(', ')"
                 :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
-                readonly append-icon="mdi-magnify"
+                readonly append-icon="mdi-account-multiple-plus-outline"
                 @click="dialogEmpleadoSelector = true"
                 @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
               </v-text-field>
@@ -173,7 +173,7 @@
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
-                        append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="openDialogRC">
+                        append-icon="mdi-briefcase-check-outline" :label="$t('lRoleFilter2')" @click="openDialogRC">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
@@ -193,7 +193,7 @@
         <v-col cols="12" sm="3" v-if="flagRT">
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
-                        type="text"  append-icon="mdi-magnify" :disabled="rtDisabled"
+                        type="text"  append-icon="mdi-xml" :disabled="rtDisabled"
                         :label="$t('lRoleFilter1')" @click="openDialogRT">
           </v-text-field>
         </v-col>
@@ -211,7 +211,7 @@
         <v-col cols="12" sm="3" v-if="flagCliente">
           <!--          Filtros por Cliente-->
           <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter"
-              @click="openDialogCliente" readonly :label="headers[7].text" append-icon="mdi-magnify">
+              @click="openDialogCliente" readonly :label="headers[7].text" append-icon="mdi-briefcase-search-outline">
           </v-text-field>
          </v-col>
          <!--          Filtros por Manager-->
@@ -221,7 +221,7 @@
                   outlined
                   :value="managersNames.join(', ')"
                   type="text"
-                  append-icon="mdi-magnify"
+                  append-icon="mdi-account-tie-outline"
                   :label="$t('lManagers')"
                   :disabled="manDisabled"
                   @click="openDialogSelectorManager"
@@ -473,22 +473,25 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
-        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
-        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth 
-                                                || flagFinalDate && !filterFinalDate  
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)" 
-                                      class="mb-4 mr-3" right   
-                                      color="primary" 
+        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
+                                                || flagFinalDate && !filterFinalDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                      class="mb-4 mr-3" right
+                                      color="primary"
                                       @click="find">{{ $t('bSearch') }}
         </v-btn>
-        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth 
+        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)" 
-                                     class="mb-4 ml-0 mr-3" right 
-                                     append-icon="el-icon-document" 
-                                     color="primary" 
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                     class="mb-4 ml-0 mr-3" right
+                                     append-icon="el-icon-document"
+                                     color="primary"
                                      @click="exportExcel">{{ $t('bExport') }}
         </v-btn>
+        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate) " class="mb-4 mr-3" right color="primary" @click="find">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth || flagFinalDate && !filterFinalDate)" class="mb-4 ml-0 mr-3" right append-icon="el-icon-document" color="primary" @click="exportExcel">{{$t('bExport')}}</v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
         <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3">{{ $t('bAddTemporaryCard') }}</v-btn>
         <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4">{{ $t('bAddGuestCard') }}</v-btn>
@@ -581,13 +584,13 @@
           <v-card-actions>
             <v-row>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
-                  $t("bCancel")
-                }}</v-btn>
-                </v-col>
-                <v-col cols="auto">
                 <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
                   $t("bAddActivity")
+                }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+                  $t("bCancel")
                 }}</v-btn>
               </v-col>
             </v-row>

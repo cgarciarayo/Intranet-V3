@@ -220,10 +220,10 @@
           <v-col md="auto">
             <v-btn
                 class="ma-5"
-                color="secondary"
-                @click="cancelCalendar"
+                color="primary"
+                @click="validateSaveCalendar"
             >
-              {{ $t('bCancel') }}
+              {{ $t('bSave') }}
             </v-btn>
             <v-btn
                 v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
@@ -235,10 +235,10 @@
             </v-btn>
             <v-btn
                 class="ma-5"
-                color="primary"
-                @click="validateSaveCalendar"
+                color="secondary"
+                @click="cancelCalendar"
             >
-              {{ $t('bSave') }}
+              {{ $t('bCancel') }}
             </v-btn>
           </v-col>
         </v-row>
