@@ -234,7 +234,7 @@ export default {
         "Disfrutada",
         "Validada",
         "Rechazada",
-        "yellow lighten-1",
+        "Modificada",
         "white",
       ],
       expanded: [],
