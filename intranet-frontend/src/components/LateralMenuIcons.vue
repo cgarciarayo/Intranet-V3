@@ -660,11 +660,6 @@
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.managers.IAs")
-        }}</v-list-item-title>
-      </v-list-item>
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")

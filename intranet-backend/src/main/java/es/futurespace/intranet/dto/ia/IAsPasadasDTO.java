@@ -5,6 +5,7 @@ import java.util.Objects;
 
 public class IAsPasadasDTO {
 
+    private Integer idPeriodoImputacion;
     private Integer idCiaEmpleado;
     private Date fechaInicio;
     private Date fechaFin;
@@ -15,13 +16,15 @@ public class IAsPasadasDTO {
     public IAsPasadasDTO() {
     }
     /** Constructor con parámetros **/
-    public IAsPasadasDTO(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String estadoImputacion) {
+    public IAsPasadasDTO(Integer idPeriodoImputacion, Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String estadoImputacion) {
+        this.idPeriodoImputacion = idPeriodoImputacion;
         this.idCiaEmpleado = idCiaEmpleado;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.idEstadoImputacion = idEstadoImputacion;
         this.estadoImputacion = estadoImputacion;
     }
+
     /**Getters and Setters **/
     public Integer getIdCiaEmpleado() {
         return idCiaEmpleado;
@@ -62,24 +65,34 @@ public class IAsPasadasDTO {
     public void setEstadoImputacion(String estadoImputacion) {
         this.estadoImputacion = estadoImputacion;
     }
+
+    public Integer getIdPeriodoImputacion() {
+        return idPeriodoImputacion;
+    }
+
+    public void setIdPeriodoImputacion(Integer idPeriodoImputacion) {
+        this.idPeriodoImputacion = idPeriodoImputacion;
+    }
+
     /**Equals and HashCode **/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         IAsPasadasDTO that = (IAsPasadasDTO) o;
-        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion);
+        return Objects.equals(idPeriodoImputacion, that.idPeriodoImputacion) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCiaEmpleado, fechaInicio, fechaFin, idEstadoImputacion, estadoImputacion);
+        return Objects.hash(idPeriodoImputacion, idCiaEmpleado, fechaInicio, fechaFin, idEstadoImputacion, estadoImputacion);
     }
     /**toString **/
     @Override
     public String toString() {
         return "IAsPasadasDTO{" +
-                "idCiaEmpleado=" + idCiaEmpleado +
+                "idPeriodoImputacion=" + idPeriodoImputacion +
+                ", idCiaEmpleado=" + idCiaEmpleado +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
                 ", idEstadoImputacion=" + idEstadoImputacion +

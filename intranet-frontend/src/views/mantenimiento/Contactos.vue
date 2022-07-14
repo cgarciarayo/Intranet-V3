@@ -20,7 +20,7 @@
                                 v-model.trim="editedItem.nombre"
                                 :label="$t('lName')"
                                 type="text"
-                                :rules="[rules.length30ValidationMax]"
+                                :rules="[rules.length30ValidationMax, rules.validations.required]"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="3">
@@ -192,6 +192,7 @@ import ClientsSelector from '@/components/ClientsSelector.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import { mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -385,8 +386,8 @@ export default {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         contactosService.updateContact(this.editedItem)

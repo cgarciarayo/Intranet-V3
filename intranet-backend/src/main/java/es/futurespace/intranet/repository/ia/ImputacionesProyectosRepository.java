@@ -501,5 +501,10 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                        @Param("fechaFin") Date fechaFin,
                                                        @Param("idCiaRT") Integer idCiaRT);
 
+    @Modifying
+    @Query(value="UPDATE IaImputacionesProyectos ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idImputacionProyecto = :idImputacionProyecto")
+    void updateIdImputacionProyecto(@Param("idEstado") Integer idEstado,
+                                    @Param("idImputacionProyecto") Integer idImputacionProyecto);
+
 
 }

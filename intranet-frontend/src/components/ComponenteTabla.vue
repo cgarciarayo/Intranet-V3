@@ -2,6 +2,9 @@
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
 
+      <v-card-title v-if="flagTitle" class="pt-5">
+        <span class="font-weight-bold"> {{ cardTitle }} </span>
+      </v-card-title>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
           <span class="font-weight-bold"> {{ cardTitle }} </span>
@@ -532,6 +535,7 @@ export default {
     redirect: {type: Boolean },
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
+    flagTitle:{type: Boolean},
     cardTitle: {type: String},
     flagSearch: {type: Boolean},
     flagClientRent: {type: Boolean},

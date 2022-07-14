@@ -74,6 +74,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final String SABADO = "SATURDAY";
     private static final String DOMINGO = "SUNDAY";
 
+    private static final Integer MODIFICADA = 5;
+
     private static final Integer FUTURE_SPACE_ID_CIA = 0;
 
 
@@ -444,6 +446,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
+
         if (controlVista == 1) {
             // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
             if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
@@ -702,6 +705,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                    //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
+                    log.info("Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}",imputacionesProyectos.getIdProyecto(),
+                            imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA,imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
