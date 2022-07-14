@@ -45,13 +45,13 @@
           <v-simple-table width="100" :class="isDark? 'ma-0 pa-0 scrollBarHorizontal1_dark' : 'ma-0 pa-0 scrollBarHorizontal1_light'">
             <thead>
             <tr>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head1' : 'texto-light headerTableColor head1'">{{ $t("hFatherProjectCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head2' : 'texto-light headerTableColor head2'">{{ $t("hCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head3' : 'texto-light headerTableColor head3'">{{ $t("lProject") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head4' : 'texto-light headerTableColor head4'">{{ $t("lType") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head5' : 'texto-light headerTableColor head5'">{{ $t("lEU") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head6' : 'texto-light headerTableColor head6'">{{ $t("lClient") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor head7' : 'texto-light headerTableColor head7'" v-show="withActivity">
+              <th style="min-width: 95px;position: sticky;left: 0;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
+              <th style="min-width: 85px;position: sticky;left: 95px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hCode") }}</th>
+              <th style="min-width: 140px;position: sticky;left: 180px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lProject") }}</th>
+              <th style="min-width: 150px;position: sticky;left: 320px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lType") }}</th>
+              <th style="min-width: 125px;position: sticky;left: 470px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lEU") }}</th>
+              <th style="min-width: 105px;position: sticky;left: 595px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lClient") }}</th>
+              <th style="min-width: 185px;position: sticky;left: 700px;z-index: 2;" scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'" v-show="withActivity">
                 {{ $t("lActivity") }}
               </th>
               <th
@@ -73,14 +73,14 @@
               <template v-for="(estadosMes, keyMes) in report.estados">
                 <th
                     v-for="(imputacion, indexHE) in estadosMes.estados"
-                    :class="isDark? imputacion + ' text-center headerTableColor' : imputacion + ' text-center headerTableColor'"
+                    :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor' : imputacion + ' font-weight-bold text-center headerTableColor'"
                     :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
                     style="z-index: 1; width: 60px"
                 >
                   {{ indexHE + 1 }}ª sem
                 </th>
                 <th :key="keyMes + estadosMes.month"
-                    :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'"
+                    :class="isDark? 'font-weight-bold texto-total-dark headerTableColor' : 'font-weight-bold texto-light text-center headerTableColor'"
                     style="z-index: 1"
                 >
                   {{ $t("hTotal") }}
@@ -93,9 +93,9 @@
                 v-for="(imputacion, index) in report.imputacionesSemanales"
                 :key="index + imputacion.idProyecto + imputacion.actividad"
             >
-              <td :class="isDark? 'fondo-dark text-center font-weight-bold' : 'fondo-light text-center font-weight-bold'">{{ imputacion.idProyectoPadre }}</td>
-              <td :class="isDark? 'fondo-dark texto-total-light font-weight-bold' : 'fondo-light texto-total-light font-weight-bold'">{{ imputacion.idProyecto }}</td>
-              <td :class="isDark? 'fondo-dark' : 'fondo-light'">
+              <td style="position: sticky;left: 0;z-index: 2;" :class="isDark? 'fondo-dark text-center font-weight-bold' : 'fondo-light text-center font-weight-bold'">{{ imputacion.idProyectoPadre }}</td>
+              <td style="position: sticky;left: 95px;z-index: 2;" :class="isDark? 'fondo-dark texto-total-light font-weight-bold' : 'fondo-light texto-total-light font-weight-bold'">{{ imputacion.idProyecto }}</td>
+              <td style="position: sticky;left: 180px;z-index: 2;" :class="isDark? 'fondo-dark' : 'fondo-light'">
                 <template  v-if="imputacion.proyecto !== null && imputacion.proyecto.length > 20">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
@@ -106,8 +106,8 @@
                 </template>
                 <template v-else>{{imputacion.proyecto}}</template>
               </td>
-              <td :class="isDark? 'fondo-dark' : 'fondo-light'">{{ imputacion.tipoProyecto }}</td>
-              <td :class="isDark? 'fondo-dark' : 'fondo-light'" >
+              <td style="position: sticky;left: 320px;z-index: 2;" :class="isDark? 'fondo-dark' : 'fondo-light'">{{ imputacion.tipoProyecto }}</td>
+              <td style="position: sticky;left: 470px;z-index: 2;" :class="isDark? 'fondo-dark' : 'fondo-light'" >
                 <template  v-if="imputacion.unidadEjecucion !== null && imputacion.unidadEjecucion.length > 35">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
@@ -118,7 +118,7 @@
                 </template>
                 <template v-else>{{imputacion.unidadEjecucion}}</template>
               </td>
-              <td :class="isDark? 'fondo-dark' : 'fondo-light'">
+              <td style="position: sticky;left: 595px;z-index: 2;" :class="isDark? 'fondo-dark' : 'fondo-light'">
                 <template  v-if="imputacion.cliente !== null && imputacion.cliente.length > 25">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
@@ -129,7 +129,7 @@
                 </template>
                 <template v-else>{{imputacion.cliente}}</template>
               </td>
-              <td :class="isDark? 'fondo-dark' : 'fondo-light'" v-show="withActivity">{{ imputacion.actividad }}</td>
+              <td style="position: sticky;left: 700px;z-index: 2;" :class="isDark? 'fondo-dark' : 'fondo-light'" v-show="withActivity">{{ imputacion.actividad }}</td>
               <template
                   v-for="(imputacionMes,
                     indexMes) in imputacion.imputacionesMes"
@@ -150,18 +150,31 @@
               </template>
             </tr>
             <tr>
-              <td :class="isDark? 'fondo-dark text-right font-weight-bold' : 'fondo-light text-right font-weight-bold'" :colspan="colspanTotal">
+              <td style="position: sticky;left: 0;z-index: 2;" :class="isDark? 'fondo-dark text-right font-weight-bold' : 'fondo-light text-right font-weight-bold'" :colspan="colspanTotal">
                 {{ $t("lTotalHours") }}
               </td>
-              <td v-for="(total, keyMes) in totalRow(report)"
+              <template v-for="(total, keyMes) in totalRow(report)">
+                <td
+                  v-if="(keyMes+1)%6 !== 0"
+                  :key="keyMes"
+                  class="text-center font-weight-black"
+                  style="z-index: 1"
+                >
+                  {{
+                    total
+                  }}
+                </td>
+                <td
+                    v-else
                     :key="keyMes"
-                    class="text-center font-weight-black"
+                    class="headerTableColor texto-total-light font-weight-black"
                     style="z-index: 1"
                 >
                   {{
                     total
                   }}
                 </td>
+              </template>
             </tr>
             </tbody>
           </v-simple-table>
@@ -329,14 +342,14 @@ export default {
             if (primera) {
               totalColumnaAux.push(0)
             }
-            totalColumnaAux[(nMes * 5) + nSemana + nTotales] = imputacionSemanal.imputacionesMes[nMes].imputaciones[nSemana].totalHoras
+            totalColumnaAux[(nMes * 5) + nSemana + nTotales] += imputacionSemanal.imputacionesMes[nMes].imputaciones[nSemana].totalHoras
             totalMes += totalColumnaAux[(nMes * 5) + nSemana + nTotales]
             nSemana++
           }
           if (primera) {
             totalColumnaAux.push(0)
           }
-          totalColumnaAux[(nMes * 5) + nSemana + nTotales] = totalMes
+          totalColumnaAux[(nMes * 5) + nSemana + nTotales] += totalMes
           nTotales++
           nMes++;
         }
