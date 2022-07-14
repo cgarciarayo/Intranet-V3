@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="ImputacionesActividadSemanal">
 
     <componente-cabecera 
                 ref="componenteCabecera"
@@ -9,52 +9,85 @@
                 :flagSelectorEmployee="true"
                 :flagSingleSelection="true"
                 @saveEmpleados="saveEmpleadoSelector"
+                @updateParent="parentUpdated"
                   />
 
     <v-form ref="form" lazy-validation>
       
-      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
-            <v-card-title class="pb-0">
+      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas" id="tabla-imputacion-IAs">
+            <h3 class="pb-0 pt-4 ml-4">
               {{ $t("tTemplate") }} {{ selectedEmpleados[0].nombre == undefined ? '' : " - " + selectedEmpleados[0].nombre + " " + selectedEmpleados[0].primerApellido + " " + selectedEmpleados[0].segundoApellido }}
-            </v-card-title>
-            <template>
-              <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer>
+            </h3>
+
+            <v-row class="d-flex justify-end mr-4 mb-4">
+              <v-tooltip content-class="custom-tooltip" bottom>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIALargoPlazo()">
+                    <v-icon>mdi-content-save-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{this.$t('bSave')}}</span>
+              </v-tooltip>
+              <v-tooltip content-class="custom-tooltip" bottom>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRow()">
+                    <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{this.$t('bAddRow')}}</span>
+              </v-tooltip>
+            </v-row>
+
+              <v-data-table class="form mx-4" :headers="headers" :items="rows" hide-default-footer :class="{headerTablaDark: isDark, headerTablaLight: !isDark}">
+
                 <template v-slot:[`item.idProyecto`]="{ item }">
-                  <v-text-field class="text-field-class input-number mt-5" outlined
+                  <v-text-field solo flat class="text-field-class inputCode pl-0"
+                                background-color="transparent" id="proyectname-ias-texfield"
                       v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)"
-                      @blur="setProjectTextField(item)" append-icon="mdi-magnify" @click:append="openProyectoSelector(item)"
+                      @blur="setProjectTextField(item)" append-icon="mdi-magnify"
+                      value="0">
+                    <template v-slot:append>
+                      <v-icon color="#026FC1" @click="openProyectoSelector(item)">
+                        mdi-pencil
+                      </v-icon>
+                    </template>
+                  </v-text-field>
+                </template>
+
+                <template v-slot:[`item.nombre`]="{ item }">
+                  <p :class="item.textClass">{{ item.nombre }}</p>
+                </template>
+                <template v-slot:[`item.actividad`]="{ item }">
+                  <v-select
+                      solo flat background-color="transparent"
+                      class="inputActivity"
+                      v-model="item.actividad" :items="item.activities"
+                      item-text="nombre" return-object
+                      :label="$t('lActivity')"
+                      :error="item.actividadNull" @change="item.actividadNull = false"
+                  ></v-select>
+                </template>
+
+                <template v-slot:[`item.Horas`]="{ item }">
+                  <v-text-field class="text-field-class" flat solo
+                      @input="sumaFila(item); item.Horas <= 24 ? sumaColumnaTotal() : ''" @keypress="onlyForCurrency($event, item.Horas)"
+                      @blur="valueOr0(item)" v-model="item.Horas" @focus="item.Horas = ''"
+                       min="0" hide-details
                       value="0">
                   </v-text-field>
                 </template>
-                <template v-slot:[`item.nombre`]="{ item }">
-                  <div :class="item.textClass">{{ item.nombre }}</div>
-                </template>
-                <template v-slot:[`item.actividad`]="{ item }">
-                  <v-autocomplete outlined class="text-field-class mt-5"
-                      v-model="item.actividad" :items="item.activities"
-                      item-text="nombre" return-object
-                      :label="$t('tSelectActivity')"
-                      :error="item.actividadNull" @change="item.actividadNull = false"
-                  ></v-autocomplete>
-                </template>
-                <template v-slot:[`item.Horas`]="{ item }">
-                  <v-text-field class="text-field-class" outlined
-                      @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.Horas)"
-                      @blur="valueOr0(item)" v-model="item.Horas"
-                      :class="item.horasClass" min="0" hide-details
-                      value="0" align="center">
-                  </v-text-field>
-                </template>
+
                 <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip content-class="custom-tooltip" top>
+                  <div class="mb-3">
+                    <!--<v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
-                      >mdi-plus</v-icon
-                      >
-                    </template>
-                    <span>{{ $t("bAddRow") }}</span>
-                  </v-tooltip>
+                       <v-icon
+                           color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
+                       >mdi-plus</v-icon
+                       >
+                     </template>
+                     <span>{{ $t("bAddRow") }}</span>
+                   </v-tooltip>-->
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
@@ -63,19 +96,30 @@
                     </template>
                     <span>{{ $t("bDeleteRow") }}</span>
                   </v-tooltip>
+                  </div>
                 </template>
-                <template v-slot:[`body.append`]="{ headers, items }">
+                <template v-slot:[`body.append`]>
+                  <!--
                   <tr style="text-align: center">
                     <td v-for="(header, i) in headers" :key="i">
-                      <div v-if="header.value == 'Horas'">
+                      <div v-if="header.value == 'Horas'" class="d-flex justify-center">
                         <v-chip :color="colorHoras(items)">{{sumaColumnaHoras(items) }}</v-chip>
                       </div>
-                      <div v-else><!-- empty table cells for columns that don't need a sum --></div>
+                      <div v-else> empty table cells for columns that don't need a sum </div>
+                    </td>
+                  </tr>-->
+
+                  <!--Dejar así para que el pintado no lleve lógica y sea más eficiente a la hora de pintarse
+                  Pendiente cambiar chip por v-text-field para que quede con la misma estética y alineado-->
+                  <tr><td></td> <td></td> <td> <span class="font-weight-bold ml-3">{{ $t("hTotal") }}</span></td>
+                    <td>
+                      <v-text-field v-model="total" :class="totalColor(total)" readonly dense solo flat background-color="transparent">
+                      </v-text-field>
                     </td>
                   </tr>
                 </template>
               </v-data-table>
-            </template>
+
             <proyecto-selector
                 :dialogProyectoSelector.sync="dialogProyectoSelector"
                 :proyectoSelected.sync="proyectoSelected"
@@ -83,22 +127,26 @@
                 @cancel="dialogProyectoSelector = false"
                 @save="saveProyectoSelector"
                 class="elevation-2"/>
-        <v-card-actions>
-          <v-btn right color="primary" class="ml-4" @click="saveIALargoPlazo()"
+
+          <!--<v-btn right color="primary" class="ml-4 mb-2" @click="saveIALargoPlazo()"
           >{{ this.$t("bSave") }}
-          </v-btn>
+          </v-btn>-->
           <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
             {{ $t("e1106") }}
           </v-snackbar>
           <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
             {{ $t("e1107") }}
           </v-snackbar>
-        </v-card-actions>
+
       </v-card>
       <v-row>
         <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('lMessageLongTerm') }}</v-col>
       </v-row>
     </v-form>
+
+    <v-card>
+
+    </v-card>
   </div>
 </template>
 <script>
@@ -161,7 +209,7 @@ export default {
           value: "nombre",
           sortable: false,
           filterable: false,
-          align: "center",
+          align: "left",
           width: "35%",
         },
         {
@@ -176,7 +224,7 @@ export default {
           value: "Horas",
           sortable: false,
           width: "6%",
-          align: "center",
+          align: "right",
         },
         {
           text: "",
@@ -201,9 +249,20 @@ export default {
       imputaciones: [],
       alertSaveIA: false,
       alertHorasSaveIA: false,
+      total: '',
     };
   },
   methods: {
+
+    parentUpdated(){
+      this.selectedEmpleados = [0]
+    },
+
+    totalColor(num) {
+      return parseFloat(num.toString().replace(",", ".")) > 24.0
+          ? 'warnColor'
+          : ''
+    },
 
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
@@ -299,7 +358,10 @@ export default {
     setProjectTextField(item) {
       proyectoService.retrieveProjectInfoIA(item.idProyecto).then(
         (result) => {
-          if (result.data) {
+
+          if (result.data) { //result.data no tiene el campo proyecto por eso salen tantos errores de consola
+            //Revisar esta lógica, que se pretende hacer?
+            //Se estan asignando datos del data al resultado que retorna el servicio llamado 'result'
             result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
             result.data.proyecto.actividad = this.proyecto0.activities[2];
             result.data.proyecto.activities = [this.proyecto0.activities[2]];
@@ -402,8 +464,10 @@ export default {
       ).then((result) => {
         if (result.isConfirmed && this.rows.length > 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
+          this.restaColumnaTotal(item)
         } else if (result.isConfirmed && this.rows.length === 2) {
           this.rows.splice(this.rows.indexOf(item), 1);
+          this.restaColumnaTotal(item)
           this.deleteEnabled = false;
         } else if (result.isDismissed) {
           console.log("Dismissed");
@@ -413,30 +477,28 @@ export default {
     valueOr0(item) {
       item.Horas = item.Horas || 0;
       if (item.Horas > 24) item.Horas = 24;
+      this.sumaColumnaTotal()
       this.$forceUpdate();
     },
     onlyForCurrency($event, item) {
-      let keyCode = $event.keyCode ? $event.keyCode : $event.which;
+      let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
+
       // 44 coma
       // 46 punto
-      if (
-        (keyCode < 48 || keyCode > 57) &&
-        ((keyCode !== 44 && keyCode !== 46) ||
-          item.indexOf(",") !== -1 ||
-          item.indexOf(".") !== -1)
-      ) {
+      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
         $event.preventDefault();
       }
 
-      if (
-        item != null &&
-        ((item.indexOf(",") > -1 && item.split(",")[1].length > 1) ||
-          (item.indexOf(".") > -1 && item.split(".")[1].length > 1))
-      ) {
+      else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+          ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
         $event.preventDefault();
       }
 
-      if (parseFloat(item + $event.key) > 99) {
+      else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+        $event.preventDefault();
+      }
+
+      else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
         $event.preventDefault();
       }
     },
@@ -451,6 +513,18 @@ export default {
         suma += parseFloat(item.Horas.toString().replace(",", ".")) || 0;
       });
       return (+suma.toFixed(2)).toString().replace(".", ",");
+    },
+    sumaColumnaTotal(){
+      let suma = 0
+      this.rows.forEach((item) => {
+        suma += parseFloat(item.Horas.toString().replace(",", ".")) || 0;
+      });
+      this.total = (+suma.toFixed(2)).toString().replace(".", ",");
+    },
+    restaColumnaTotal(item){
+      let resta = this.total
+      resta -=  parseFloat(item.Horas.toString().replace(",", ".")) || 0;
+      this.total = (+resta.toFixed(2)).toString().replace(".", ",");
     },
     colorHoras(items) {
       let suma = parseFloat(
@@ -509,6 +583,12 @@ export default {
     isEnabled() {
       return this.rows.length > 1;
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+    totales(){
+      return this.sumaColumnaHoras(this.rows)
+    }
 
   },
   mounted() {
@@ -589,7 +669,6 @@ export default {
             });
         });
     });
-    //console.log(this.$route.name)
   },
 };
 </script>

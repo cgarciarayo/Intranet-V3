@@ -232,7 +232,7 @@
                 :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
                 readonly append-icon="mdi-magnify"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false; updateParent()">
               </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
@@ -851,7 +851,10 @@ export default {
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
     },
-
+    //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
+    updateParent(){
+      this.$emit("updateParent")
+    },
     toggleFilterCheckbox(){
        this.filterActiveFunction()
     },

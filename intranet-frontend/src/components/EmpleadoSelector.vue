@@ -228,7 +228,6 @@ export default {
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
-        console.log('ha entrado aqui tambien')
       }
       else {
 
