@@ -372,23 +372,20 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO') " +
+                  "OR hasRole('ROLE_RESP_COMERCIAL')")
     @GetMapping(value = "/proyecto/getAllActiveProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException{
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-    /*    User.UserBuilder yo = User.builder().username(userLogged).roles();
-        System.out.println(yo.roles());*/
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null ||
-
-                        //(SecurityUtils.isCurrentUserInRole("ROLE_ADMIN") == false)
-                (SecurityUtils.isCurrentUserInRole("ROLE_COMUNICACION") == false)
-                //&& (SecurityUtils.isCurrentUserInRole("ROLE_JEFE_PROYECTO") == false)
-                //&& (SecurityUtils.isCurrentUserInRole("ROLE_RESP_COMERCIAL") == false))
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null
+/*                || !SecurityUtils.isCurrentUserInRole("ROLE_ADMIN")
+                || !SecurityUtils.isCurrentUserInRole("ROLE_DIRECTOR")
+                || !SecurityUtils.isCurrentUserInRole("ROLE_JEFE_PROYECTO")
+                || !SecurityUtils.isCurrentUserInRole("ROLE_RESP_COMERCIAL")*/
         ) {
-
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
         HttpStatus httpStatus = HttpStatus.OK;
