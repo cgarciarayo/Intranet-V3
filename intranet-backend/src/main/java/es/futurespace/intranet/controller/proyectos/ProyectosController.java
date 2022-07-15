@@ -23,6 +23,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -374,13 +379,23 @@ public class ProyectosController {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+    /*    User.UserBuilder yo = User.builder().username(userLogged).roles();
+        System.out.println(yo.roles());*/
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null ||
+
+                        //(SecurityUtils.isCurrentUserInRole("ROLE_ADMIN") == false)
+                (SecurityUtils.isCurrentUserInRole("ROLE_COMUNICACION") == false)
+                //&& (SecurityUtils.isCurrentUserInRole("ROLE_JEFE_PROYECTO") == false)
+                //&& (SecurityUtils.isCurrentUserInRole("ROLE_RESP_COMERCIAL") == false))
+        ) {
+
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info("[{}] - Getting all active projects",userLogged);
         try {
+            SecurityUtils.isCurrentUserInRole("ROLE_ADMIN");
             return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
 
         } catch (Exception e) {
