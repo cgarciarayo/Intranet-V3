@@ -508,21 +508,6 @@ status*/
   margin-top: 6px !important;
 }
 
-//Tabla web de consulta IAS
-.class_tables_consultaIAs {
-
-  @media (max-width: 1300px) {
-    display: none;
-  }
-}
-
-//Tabla responsiva de consulta IAS
-.class_tables_responsive {
-  display: none;
-  @media (max-width: 1300px) {
-    display: block;
-  }
-}
 
 
 //Boton por defecto global
