@@ -4,14 +4,14 @@
         elevation="0" color="background3"
         v-for="(report, nReport) in elements"
         :key="report.empleado.idCiaEmpleado"
-        class="rounded-xl mt-5 mx-3 card-consultas">
-        <span xlass="card-consultas">
-          <h3 class="pl-3 pt-3">
+        class="rounded-xl mt-5 pb-6 mx-3 card-consultas">
+        <span class="card-consultas">
+          <h3 class="pl-3">
           {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
           {{ getSurnames(report.empleado) }} </h3>
         </span>
       <v-card-subtitle>
-        <v-card-subtitle class="pa-0 ma-0">
+        <v-card-subtitle class="pa-0 ma-0 pb-5">
           <v-row>
             <v-col cols="auto">
               <span class="Completada-fondo"></span>
@@ -55,7 +55,7 @@
                 {{ $t("lActivity") }}
               </th>
               <th
-                  :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'"
+                  :class="isDark? 'texto-total-dark headerTableColor padding-mes' : 'texto-light text-center headerTableColor padding-mes'"
                   :colspan="mes.imputaciones.length + 1"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
