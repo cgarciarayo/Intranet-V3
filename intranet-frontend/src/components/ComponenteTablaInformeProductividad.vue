@@ -167,7 +167,7 @@
                 <td
                     v-else
                     :key="keyMes"
-                    class="headerTableColor texto-total-light font-weight-black"
+                    :class="isDark? 'headerTableColor text-center font-weight-black':'headerTableColor texto-total-light font-weight-black'"
                     style="z-index: 1"
                 >
                   {{
