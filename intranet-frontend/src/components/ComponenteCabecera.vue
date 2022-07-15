@@ -140,18 +140,14 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+      </v-row>
+      <v-row>
         <v-col cols="12" sm="3" v-if="flagSelectorProject">
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
                                 append-icon="mdi-sitemap-outline" @click="dialogProyectoSelector = true">
             </v-text-field>
-        </v-col>
-        <!-- Checkbox para seleccionar actividad-->
-        <v-col cols="12" sm="3" v-if="flagConActividad">
-          <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
-          :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
           <!--    Filtro por unidades de ejecución-->
@@ -423,6 +419,14 @@
 
             </v-date-picker>
           </v-menu>
+        </v-col>
+      </v-row>
+      <v-row>
+        <!-- Checkbox para seleccionar actividad-->
+        <v-col cols="12" sm="3" v-if="flagConActividad">
+          <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
+                      :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
+          </v-checkbox>
         </v-col>
         <!-- Filtra por actividad -->
         <v-col cols="12" sm="3" v-if="flagSelectorActividad">
