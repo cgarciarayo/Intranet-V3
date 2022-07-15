@@ -110,7 +110,7 @@
 
             class="px-sm-5"
             show-expand
-            mobile-breakpoint="830"
+            mobile-breakpoint="1100"
             @item-expanded="onExpand"
             hide-default-footer
 
@@ -132,8 +132,8 @@
 
 
           <template v-if="!flagConsultaEmpleado && !flagVacaciones" v-slot:expanded-item="{headers, item}" >
-            <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
-              <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
+            <td :colspan="headers.length" class="setMaxWidth-tableInside">
+              <v-simple-table class="mt-3 mb-3" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
                 <v-data-table-header
                     class="header-size"
                     :class="{headerDark: isDark ,headerLight: !isDark}"
@@ -148,7 +148,7 @@
           </template>
 
           <template v-else-if="flagConsultaEmpleado" v-slot:expanded-item="{headers, item}" >
-            <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
+            <td :colspan="headers.length" class="setMaxWidth-tableInside" >
               <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
                 <v-data-table-header
                     class="header-size"
@@ -173,7 +173,7 @@
           </template>
 
           <template v-else-if="flagVacaciones" v-slot:expanded-item="{headers, item}" >
-            <td :colspan="headers.length" style="max-width: 25px" class="pl-n6 pr-n6" >
+            <td :colspan="headers.length" class="setMaxWidth-tableInside">
               <v-simple-table class="mt-3 mb-3 class-table__inside" :class="{scrollBarHorizontal2_dark: isDark, scrollBarHorizontal2_light: !isDark}" >
                 <v-data-table-header
                     class="header-size"
