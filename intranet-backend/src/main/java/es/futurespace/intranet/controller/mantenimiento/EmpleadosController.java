@@ -16,6 +16,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -124,6 +125,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
+    @PreAuthorize("hasRole('ROLE_USER')")
     @GetMapping(value = "/empleados/idCia",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia)
@@ -132,7 +134,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
+        if (userLoggedIn == null || ( !SecurityUtils.isCurrentUserInRole("ROLE_ADMIN") && !Objects.equals(SecurityUtils.getCurrentUserUidCia(), idCia))) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
