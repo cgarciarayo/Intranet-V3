@@ -435,6 +435,7 @@ function getIAsEmpleadosEstados(params) {
     method: 'get',
     url: '/api/ia/IAempleadosEstado',
     params: {
+      idCiaEmpleado: params.idCiaEmpleado,
       fechaInicio: params.fechaInicio,
       fechaFin: params.fechaFin,
       estadosIAs: params.estadosIAs.toString(),
