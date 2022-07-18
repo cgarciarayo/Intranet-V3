@@ -21,6 +21,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -568,6 +569,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si salta un error no identificado
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO')")
     @PutMapping(value = "/vacaciones/validacionVacacionesPL",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
