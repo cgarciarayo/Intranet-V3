@@ -207,6 +207,7 @@
           ref="tablaImputaciones"
           @save-button="(disabled) => this.saveButton = disabled"
           @rows-beginning="(value) => this.rows = value"
+          @update-rows="(value) => this.rowsAux = value"
       >
       </tabla-imputacion-ias>
     </v-card>
@@ -284,6 +285,7 @@ export default {
         { text: this.$t('lDaysOfWeek'), value: 'dias', sortable: false, width: '50%', align: 'start' },
       ],
       rows: [],
+      rowsAux: [],
       rowsBeginning: [],
       rowsRechazada: [],
       rowsRechazadaBeginning: [],
@@ -604,8 +606,16 @@ export default {
       item.sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".",",")
       this.$forceUpdate();
-      if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
-          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || this.checkActivityNotNull()) {
+      if (parseInt(item.sumaFila) === 0) {
+        if (rechazada) {
+          this.saveButtonRechazada = true
+        }
+        else {
+          this.saveButton = true
+        }
+      }
+      else if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+          this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull()) {
         if (rechazada) {
           this.saveButtonRechazada = true
         }
@@ -625,12 +635,13 @@ export default {
 
     },
     checkActivityNotNull() {
+      let aux = true
       this.rows.forEach(row => {
         if (row.actividad == null) {
-          return false
+          aux = false
         }
       })
-      return true
+      return aux
     },
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       let horas = []
@@ -680,6 +691,17 @@ export default {
       this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
       this.deleteEnabledRechazada = true
     },
+    checkNotZero() {
+      let aux = true
+      let sumaFila = 0
+      this.rowsAux.forEach(item => {
+        sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
+        if (sumaFila === 0) {
+          aux = false
+        }
+      })
+      return aux
+    },
     removeRow () {
       if(this.rowsToDelete.length !==0) {
         // TODO
@@ -692,7 +714,8 @@ export default {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(parseInt(i) - deletedRows, 1)
               deletedRows++
-              this.saveButton = false
+              this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+                  this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
             } else if (result.isConfirmed && this.rows.length === 1) {
               gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
               this.rows.splice(parseInt(i) - deletedRows, 1)
