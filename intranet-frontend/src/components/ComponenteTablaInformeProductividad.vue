@@ -45,17 +45,19 @@
           <v-simple-table width="100" :class="isDark? 'ma-0 pa-0 scrollBarHorizontal1_dark' : 'ma-0 pa-0 scrollBarHorizontal1_light'">
             <thead>
             <tr>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-2 texto-total-dark-left headerTableColor' : 'tabla-th-2 texto-light headerTableColor'">{{ $t("hCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-3 texto-total-dark-left headerTableColor' : 'tabla-th-3 texto-light headerTableColor'">{{ $t("lProject") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-4 texto-total-dark-left headerTableColor' : 'tabla-th-4 texto-light headerTableColor'">{{ $t("lType") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-5 texto-total-dark-left headerTableColor' : 'tabla-th-5 texto-light headerTableColor'">{{ $t("lEU") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-6 texto-total-dark-left headerTableColor' : 'tabla-th-6 texto-light headerTableColor'">{{ $t("lClient") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'tabla-th-7 texto-total-dark-left headerTableColor' : 'tabla-th-7 texto-light headerTableColor'" v-show="withActivity">
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-2 texto-total-dark-left headerTableColor' : 'tabla-th-2 texto-light headerTableColor'">{{ $t("hCode") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-3 texto-total-dark-left headerTableColor' : 'tabla-th-3 texto-light headerTableColor'">{{ $t("lProject") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-4 texto-total-dark-left headerTableColor' : 'tabla-th-4 texto-light headerTableColor'">{{ $t("lType") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-5 texto-total-dark-left headerTableColor' : 'tabla-th-5 texto-light headerTableColor'">{{ $t("lEU") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-6 texto-total-dark-left headerTableColor' : 'tabla-th-6 texto-light headerTableColor'">{{ $t("lClient") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-7 texto-total-dark-left headerTableColor' : 'tabla-th-7 texto-light headerTableColor'" v-show="withActivity">
                 {{ $t("lActivity") }}
               </th>
               <th
+                  scope="col"
                   :class="isDark? 'texto-total-dark headerTableColor padding-mes' : 'texto-light text-center headerTableColor padding-mes'"
+                  style="height: 30px"
                   :colspan="mes.imputaciones.length + 1"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
@@ -64,6 +66,8 @@
                 {{ mes.month }} {{ mes.year }}
               </th>
               <th
+                  scope="col"
+                  style="height: 30px"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
                   :key="mes + Math.random()"
@@ -75,13 +79,13 @@
                     v-for="(imputacion, indexHE) in estadosMes.estados"
                     :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor vertical-align' : imputacion + ' font-weight-bold text-center headerTableColor vertical-align'"
                     :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
-                    style="z-index: 1; width: 60px"
+                    style="z-index: 1; width: 60px;height: 30px"
                 >
                   {{ indexHE + 1 }}ª sem
                 </th>
                 <th :key="keyMes + estadosMes.month"
                     :class="isDark? 'font-weight-bold texto-total-dark headerTableColor vertical-align' : 'font-weight-bold texto-light text-center headerTableColor vertical-align'"
-                    style="z-index: 1"
+                    style="z-index: 1; height: 30px"
                 >
                   {{ $t("hTotal") }}
                 </th>
