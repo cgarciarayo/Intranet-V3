@@ -73,14 +73,14 @@
               <template v-for="(estadosMes, keyMes) in report.estados">
                 <th
                     v-for="(imputacion, indexHE) in estadosMes.estados"
-                    :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor' : imputacion + ' font-weight-bold text-center headerTableColor'"
+                    :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor vertical-align' : imputacion + ' font-weight-bold text-center headerTableColor vertical-align'"
                     :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
                     style="z-index: 1; width: 60px"
                 >
                   {{ indexHE + 1 }}ª sem
                 </th>
                 <th :key="keyMes + estadosMes.month"
-                    :class="isDark? 'font-weight-bold texto-total-dark headerTableColor' : 'font-weight-bold texto-light text-center headerTableColor'"
+                    :class="isDark? 'font-weight-bold texto-total-dark headerTableColor vertical-align' : 'font-weight-bold texto-light text-center headerTableColor vertical-align'"
                     style="z-index: 1"
                 >
                   {{ $t("hTotal") }}
