@@ -55,7 +55,7 @@ public class DomiciliosEmpleadoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
+        if (userLoggedIn == null || !SecurityUtils.isCurrentUserInRole("ROLE_ADMIN")) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
