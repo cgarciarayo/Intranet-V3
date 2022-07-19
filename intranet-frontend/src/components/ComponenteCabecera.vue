@@ -140,8 +140,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-      </v-row>
-      <v-row>
+      <v-col v-if="multipleRows()" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorProject">
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
@@ -1144,6 +1143,22 @@ export default {
           "." +
           date.getFullYear();
     },
+    multipleRows() {
+      let cont = 0
+      let filters = [this.flagInitialMonth,this.flagFinalMonth,this.flagInitialDate,this.flagFinalDate,
+        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagName,this.flagStatus,
+        this.flagRT,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
+        this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
+        this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
+        this.flagWarantyDateBetween]
+
+      filters.forEach(filter => {
+        if (filter) {
+          cont++
+        }
+      })
+      return cont > 4
+    }
   },
 }
 </script>
