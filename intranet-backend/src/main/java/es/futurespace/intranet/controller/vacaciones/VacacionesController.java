@@ -154,8 +154,7 @@ public class VacacionesController {
         HttpStatus httpStatus= HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -217,7 +216,7 @@ public class VacacionesController {
         HttpStatus httpStatus= HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
