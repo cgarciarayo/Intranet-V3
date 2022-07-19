@@ -905,7 +905,7 @@ export default {
      * Obtiene las unidades de ejecución
      */
     getUnidadesEjecucion(filterActive) {
-      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(filterActive)
+      unidadesEjecucionService.getAllUnits()
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
