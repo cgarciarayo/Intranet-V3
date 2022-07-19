@@ -83,7 +83,7 @@ public class DomiciliosEmpleadoController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+        }else if( !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo listar los domicilios el dueño del los mismos o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
@@ -114,7 +114,7 @@ public class DomiciliosEmpleadoController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+        }else if( !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo puede listar los domicilios el dueño del los mismos o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
@@ -145,7 +145,7 @@ public class DomiciliosEmpleadoController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()){
+        }else if( !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()){
             log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo listar los domicilios el dueño del los mismos o un ADMIN "+ ErroresEnum.UNAUTHORIZED);
         }
@@ -179,7 +179,7 @@ public class DomiciliosEmpleadoController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()){
+        }else if( !listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()){
             log.error("Solo puede crear el domicilio el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo crear cambiar el domicilio el dueño del mismo o un ADMIN "+ ErroresEnum.UNAUTHORIZED);
         }
@@ -211,7 +211,7 @@ public class DomiciliosEmpleadoController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()){
+        }else if( !listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()){
             log.error("Solo puede cambiar el domicilio el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo puede cambiar el domicilio el dueño del mismo o un ADMIN "+ ErroresEnum.UNAUTHORIZED);
         }
