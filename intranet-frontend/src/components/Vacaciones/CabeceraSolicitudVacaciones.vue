@@ -1,0 +1,172 @@
+<template>
+  <div class="mx-2">
+
+    <v-card color="background3" elevation="0" rounded="xl">
+
+      <v-row>
+        <div v-if=this.pageTitle class="mt-6 ml-8"><h2>{{this.pageTitle}}</h2></div>
+      </v-row>
+
+      <v-row class="mt-7 px-5">
+        <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
+          <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(8, 161, 180, 0.5); color: white">
+                <v-icon>
+                  mdi-calendar
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</h3>
+            </v-row>
+            <v-row>
+            <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPasado }}</span>
+            </v-card-text>
+            </v-row>
+            <v-progress-circular
+                v-show="infoVacaciones.vacacionesPasado<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+          </v-card>
+        </v-col>
+
+        <v-col cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
+
+          <v-card height="130px" class="mt-2" style="background-color: rgb(81, 180, 78, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(5, 148, 79, 0.5); color: white">
+                <v-icon>
+                  mdi-weather-partly-cloudy
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear())}}</h3>
+            </v-row>
+
+            <v-row>
+            <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente }}</span>
+            </v-card-text>
+            </v-row>
+            <v-progress-circular
+                v-show="infoVacaciones.vacacionesPresente<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+
+          </v-card>
+
+        </v-col>
+
+        <v-col cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
+
+          <v-card height="130px" class="mt-2" style="background-color: rgb(248, 224, 16, 0.5); min-width: 280px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: #FAE743; color: white">
+                <v-icon>
+                  mdi-check
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('tDaysConsumed') }}</h3>
+              </v-row>
+              <v-row>
+              <v-tooltip content-class="custom-tooltip" top :max-width="300">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-card-text
+
+                      v-show="infoVacaciones.vacacionesTotal>=0 && infoVacaciones.vacacionesTotal>=(infoVacaciones.vacacionesPresente
+                       + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo)"
+                      v-bind="attrs"
+                      v-on="on"
+                  >
+                    <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesTotal - (infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesPasado
+                        + infoVacaciones.vacacionesSobreesfuerzo) }}</span>
+                    <span style="font-size:4ex; color:white">/{{ infoVacaciones.vacacionesTotal }}</span>
+                  </v-card-text>
+                </template>
+                <span>{{ $t('lVacationDaysExplanation') }}</span>
+              </v-tooltip>
+            </v-row>
+
+
+            <v-progress-circular
+                v-show="infoVacaciones.vacacionesTotal<0 || infoVacaciones.vacacionesTotal<(infoVacaciones.vacacionesPresente
+                + infoVacaciones.vacacionesPasado + infoVacaciones.vacacionesSobreesfuerzo)"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+
+          </v-card>
+
+        </v-col>
+
+        <v-col cols="12" md="6" lg="3" class="px-2 " style="min-width: 280px !important;">
+
+          <v-card height="130px" class="mt-2" style="background-color: rgb(247, 101, 101, 0.8); min-width: 280px !important;" rounded="xl" elevation="0">
+            <v-row class="mx-2">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: red; color: white">
+                <v-icon>
+                  mdi-close
+                </v-icon>
+              </v-btn>
+              <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lExpiration') }}</h3>
+            </v-row>
+            <v-row>
+              <v-card-text  v-show="fechaCaducidad>=0">
+                <span style="font-size:4ex; color: white">17 de Mayo</span>
+              </v-card-text>
+            </v-row>
+            <v-progress-circular
+                v-show="!fechaCaducidad<0"
+                justify="center"
+                :size="60"
+                color="primary"
+                indeterminate
+            >
+            </v-progress-circular>
+
+          </v-card>
+
+        </v-col>
+
+      </v-row>
+
+      <v-row>
+        <v-btn color="primary" @click="request" class="ml-7 mb-5 mt-5">{{ $t('bRequest') }}</v-btn>
+      </v-row>
+
+    </v-card>
+  </div>
+</template>
+<script>
+
+export default {
+  name: 'infoVacaciones',
+  props:{
+    pageTitle:{type: String, required: true},
+    infoVacaciones:{Type:Object,required:true},
+    addRequestFunction:{type:Function},
+    fechaCaducidad:{type: Date}
+  },
+  data(){
+    return{
+
+    }
+  },
+  methods:{
+    request(){
+      this.addRequestFunction()
+    }
+  }
+}
+
+</script>

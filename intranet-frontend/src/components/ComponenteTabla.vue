@@ -35,7 +35,21 @@
                           hide-details
                           >
             </v-text-field>
+
         </v-card-title>
+
+      <!-- Cabecera para el input de búsqueda por estado -->
+      <v-card-title v-if="flagSearchByState" >
+        <v-text-field class="text-field-class"
+                      outlined v-model="search"
+                      append-icon="mdi-magnify"
+                      :label="$t('ttSearchByState')"
+                      single-line
+                      hide-details
+        >
+        </v-text-field>
+
+      </v-card-title>
 
       <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
         <tr >
@@ -172,6 +186,33 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+
+        <!-- Historial solicitud de vacaciones -->
+        <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+          {{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}
+        </template>
+        <template v-slot:[`item.periodosVacaciones`]="{item}">
+          {{ item.periodosVacaciones.length}}
+        </template>
+        <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
+          {{ item.diasTotalesPeriodo}}
+        </template>
+        <template v-slot:[`item.solicitudVacaciones.estadoVacaciones.estado`]="{item}">
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+            <span
+                v-bind="attrs"
+                v-on="on"
+            >
+              {{item.solicitudVacaciones.estadoVacaciones.estado}}
+            </span>
+            </template>
+            <span>{{item.solicitudVacaciones.estadoVacaciones.descripcion}}</span>
+          </v-tooltip>
+        </template>
+
+        <!-- Historial solicitud de vacaciones final -->
+
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
             :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
@@ -468,6 +509,18 @@
                   mdi-pencil
                 </v-icon>
         </template>
+
+        <template v-else-if="flagHistorialSolicitudesVacaciones" v-slot:[`item.actions`]="{ item }">
+          <v-icon
+           @click="callDelete(item)"
+           style="color: red"
+           :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                      item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
+          >
+            mdi-close-circle-outline
+          </v-icon>
+        </template>
+
         <!-- acciones de menu -->
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -490,6 +543,11 @@
             </v-list>
           </v-menu>
         </template>
+
+
+
+
+
       </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
@@ -546,6 +604,8 @@ export default {
     flagVistaContactos: {type: Boolean},
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
+    flagHistorialSolicitudesVacaciones:{type:Boolean},
+    flagSearchByState:{type:Boolean},
   },
   data() {
     return {
@@ -684,5 +744,6 @@ export default {
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
+
 
 </style>

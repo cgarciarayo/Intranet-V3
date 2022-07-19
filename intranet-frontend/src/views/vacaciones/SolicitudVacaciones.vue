@@ -6,16 +6,22 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <componente-cabecera  :page-title="pageTitle"
-                          :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null">
-    </componente-cabecera>
+
+    <cabecera-solicitud-vacaciones class="my-10" :info-vacaciones="infoHolidays ? infoHolidays: ''"
+                          :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
+    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad"></cabecera-solicitud-vacaciones>
+
+    <componente-tabla :flag-search-by-state="true" v-show="!isCalendarLoaded" :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
+                      :call-delete="cancelVacationRequestDialog"></componente-tabla>
+
+
     <v-row>
       <v-col cols="12" sm="12" md="9">
-        <componente-tabla-expandible v-show="!isCalendarLoaded" :elements="vacationRequestsList"
+        <!--<componente-tabla-expandible v-show="!isCalendarLoaded" :elements="vacationRequestsList"
                                        :call-delete="cancelVacationRequestDialog" :headers="headers"
                                        :search="search" :loading="!isVacationRequestListLoaded"
                                      key-table="solicitudesVacaciones.idSolicitudVacaciones">
-        </componente-tabla-expandible>
+        </componente-tabla-expandible>-->
 
         <!-- Card de calendario para solicitar los días de vacaciones -->
         <v-card v-show="isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
@@ -178,11 +184,10 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
-import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-
+import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
+import componenteTabla from "@/components/ComponenteTabla";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -207,8 +212,8 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
-    componenteTablaExpandible,
-    ComponenteCabecera
+    cabeceraSolicitudVacaciones,
+    componenteTabla
   },
   data () {
     return {
@@ -222,6 +227,7 @@ export default {
       isCalendarLoaded: false,
       isVacationRequestListLoaded: false,
       vacationRequestsList: [],
+      dataTable: [],
       calendarItemsList: [],
       selectedDatesList: [],
       dataSourceCalendar: [],
@@ -302,13 +308,11 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%', },
-        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '30%', },
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left', width: '15%', },
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '20%' },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
-        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false }
-
+        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor pt-5" },
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', width: '15%',class: "headerTableColor pt-5" },
+        { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor pt-5" },
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor pt-5" },
+        { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor pt-5" },
       ],
     }
   },
@@ -553,11 +557,16 @@ export default {
     fetchVacationRequests (idCiaEmpleado) {
       vacacionesService.getVacationRequest(idCiaEmpleado)
           .then((response) => {
-            this.vacationRequestsList = response.data
-
-            this.isVacationRequestListLoaded = true
+            try{
+              this.vacationRequestsList = response.data
+              this.calculateDays()
+              this.isVacationRequestListLoaded = true
+            }catch (e) {
+              console.log(e)
+            }
           })
           .catch((error) => {
+            console.log(error)
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -587,8 +596,6 @@ export default {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
-
-
     },
 
     fetchVacationCalendar (idCiaEmpleado) {
@@ -710,11 +717,40 @@ export default {
     getUserIdCia(){
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
     },
+    calculateDays(){
+      this.dataTable = []
 
+      for(let i = 0; i< this.vacationRequestsList.length; i++){
+        let diasPeriodo = 0
+        let object = this.vacationRequestsList[i]
+        for(let j=0; j<this.vacationRequestsList[i].periodosVacaciones.length; j++){
+          let fechaInicio = new Date(this.vacationRequestsList[i].periodosVacaciones[j].fechaInicio)
+          let fechaFin = new Date(this.vacationRequestsList[i].periodosVacaciones[j].fechaFin)
+          let diferenciaTiempo = fechaFin - fechaInicio
+          let diferenciaDias = diferenciaTiempo/(1000 * 60 * 60 * 24) + 1
+          diasPeriodo += diferenciaDias
+        }
+        object['diasTotalesPeriodo'] = diasPeriodo
+        this.dataTable.push(object)
+      }
+
+    }
   },
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
+    },
+    infoHolidays(){
+      return {
+        vacacionesPasado: this.diasVacacionesPasado ,
+        vacacionesPresente: this.diasVacacionesPresente,
+        vacacionesSobreesfuerzo: this.diasVacacionesSobreEsfuerzo ,
+        vacacionesTotal: this.diasVacacionesTotal ,
+        vacacionesPasadoTotal: this.diasVacacionesPasadoTotal ,
+        vacacionesPresenteTotal: this.diasVacacionesPresenteTotal ,
+        vacacionesSobreesfuerzoTotal: this.diasVacacionesSobreEsfuerzoTotal ,
+        vacacionesPasadoCaducan: this.diasVacacionesPasadoCaducan ,
+      }
     },
   },
   created () {
@@ -723,6 +759,7 @@ export default {
     this.fetchVacationCalendar(-1)
     this.getAdminUser()
     this.getUserIdCia()
+
   },
 
 }
