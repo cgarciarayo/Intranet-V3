@@ -98,7 +98,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
-      console.log(this.$router.currentRoute.fullPath)
+      
     },
 
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
