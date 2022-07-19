@@ -419,8 +419,18 @@
                       readonly append-icon="mdi-magnify" @click="openDialogManager">
         </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagEstadosImputaciones">
+          <v-select
+              class="text-field-class v-selector-class"
+              outlined
+              :items="estadosImputaciones"
+              :disabled="manDisabled"
+              v-model="estadoSelected"
+              :label="$t('lState')"
+          ></v-select>
+        </v-col>
       </v-row>
-      <v-row>
+      <v-row class="pt-0">
         <!-- Checkbox para seleccionar actividad-->
         <v-col cols="12" sm="3" v-if="flagConActividad">
           <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
@@ -430,27 +440,15 @@
         <!-- Filtra por actividad -->
         <v-col cols="12" sm="3" v-if="flagSelectorActividad">
           <v-text-field
-                outlined
-                class="text-field-class"
-                :label="$t('lActivity')"
-                v-model="activitiesIdsSelected"
-                append-icon="mdi-magnify"
-                @click="openActivitySelector()"
-                :disabled="!withActivity">
-              </v-text-field>
+              outlined
+              class="text-field-class"
+              :label="$t('lActivity')"
+              v-model="activitiesIdsSelected"
+              append-icon="mdi-magnify"
+              @click="openActivitySelector()"
+              :disabled="!withActivity">
+          </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagEstadosImputaciones">
-          <v-select
-            class="text-field-class v-selector-class"
-            outlined
-            :items="estadosImputaciones"
-            :disabled="manDisabled"
-            v-model="estadoSelected"
-            :label="$t('lState')"
-          ></v-select>
-        </v-col>
-      </v-row>
-      <v-row class="pt-0">
         <v-col cols="12" sm="2" v-if="flagFilterActive">
           <v-checkbox v-model="filterActive" :label="$t('lSeeActive')" @change="toggleFilterCheckbox" class="pt-0 mt-0 ml-0">
           </v-checkbox>
