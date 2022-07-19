@@ -78,8 +78,7 @@ public class DomiciliosEmpleadoController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -109,8 +108,7 @@ public class DomiciliosEmpleadoController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -140,8 +138,7 @@ public class DomiciliosEmpleadoController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -174,8 +171,7 @@ public class DomiciliosEmpleadoController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -206,8 +202,7 @@ public class DomiciliosEmpleadoController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String listRoles = SecurityUtils.getCurrentUser().getRoles().stream()
-                            .map(r -> r.getNombre()).collect(Collectors.joining(","));
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
