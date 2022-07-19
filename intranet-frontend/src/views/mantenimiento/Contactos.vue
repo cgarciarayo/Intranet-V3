@@ -20,7 +20,7 @@
                                 v-model.trim="editedItem.nombre"
                                 :label="$t('lName')"
                                 type="text"
-                                :rules="[rules.length30ValidationMax]"
+                                :rules="[rules.length30ValidationMax, rules.validations.required]"
                   ></v-text-field>
                 </v-col>
                 <v-col cols="3">
@@ -162,10 +162,10 @@
           <v-card-actions>
             <v-row class="mx-2 mb-3 justify-start">
               <v-col cols="auto">
-                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -179,8 +179,8 @@
                      @cancel="cancelClientSelector"
                      @save="saveClientSelector"
                      class="elevation-2" />
-    <componente-tabla :loading-data="loadingData" :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" :flag-vista-contactos="true"></componente-tabla>
+    <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
 
@@ -192,6 +192,7 @@ import ClientsSelector from '@/components/ClientsSelector.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import { mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -385,8 +386,8 @@ export default {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         contactosService.updateContact(this.editedItem)
@@ -446,6 +447,15 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   mounted () {

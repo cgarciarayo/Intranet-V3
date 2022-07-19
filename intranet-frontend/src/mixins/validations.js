@@ -30,6 +30,12 @@ const alphanumericPlusRegex = /^[\w\sÀ-ÿ\-/]*$/
 const numericRegex = /^[0-9]*$/
 
 /**
+ * No only special cheracter
+ * @type {RegExp}
+ */
+const noOnlySpecialCharactersRegex = /[A-Za-z0-9]/
+
+/**
  * Probability Regex allowing decimals
  * @type {RegExp}
  */
@@ -147,7 +153,10 @@ const validations = {
     requiredNumeric: value => value !== null || i18n.t('lRequired'),
     cif: value => (!value || (value) && cifRegex.test(value) )|| i18n.t('lInvalidCIF'),
     phoneNumber: value => (!value || (value) && phoneNumberRegex.test(value)  && (value.length <= 13)) || i18n.t('lInvalidContactNumber'),
-    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl')
+    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
+    noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
+    noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
+       
 
 }
 

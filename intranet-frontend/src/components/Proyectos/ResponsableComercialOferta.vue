@@ -44,16 +44,16 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
-              color="secondary"
-              @click="cancel"
-          >
-            {{ $t('bCancel') }}
-          </v-btn>
-          <v-btn
               color="primary"
               @click="save"
           >
             {{ $t('bSave') }}
+          </v-btn>
+          <v-btn
+              color="secondary"
+              @click="cancel"
+          >
+            {{ $t('bCancel') }}
           </v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>

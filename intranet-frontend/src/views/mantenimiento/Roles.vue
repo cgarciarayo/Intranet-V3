@@ -11,7 +11,7 @@
       <v-card tile>
         <v-card-title>
           <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
-        <v-card-text>
+        <v-card-text class="pt-4">
           <v-row justify="space-between">
             <v-col cols="12" md="6">
               <v-autocomplete outlined class="text-field-class"
@@ -63,12 +63,12 @@
           </v-row>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mx-2 mb-3 justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+          <v-row class="mx-0 mb-3 justify-start">
             <v-col cols="auto">
               <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -79,10 +79,10 @@
               persistent
               max-width="40%">
       <v-card tile>
-        <v-card-title>
+        <v-card-title class="pb-4">
           <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
         </v-card-title>
-        <v-card-text class="pb-0">
+        <v-card-text class="pb-0 pt-4">
           <v-col cols="12" md="12">
                       <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
                         <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
@@ -92,20 +92,20 @@
           </v-col>
         </v-card-text>
         <v-card-actions>
-          <v-row class="mx-2 justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+          <v-row class="mx-2 mb-3 justify-start">
             <v-col cols="auto">
               <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
       </v-card>
 
     </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                       :search="search" v-if="elements.length !== 0" :flagRoles="true"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :flagRoles="true"></componente-tabla>
   </div>
 </template>
 
@@ -292,6 +292,15 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+    }
   }
 }
 </script>

@@ -23,7 +23,9 @@
                         outlined
                         class="text-field-class"
                         v-model.trim="editedItem.nombre"
-                        :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                        :rules="[rules.validations.required, rules.validations.notEmptyText, 
+                        rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
+                        rules.validations.noOnlynumber]"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :label="$t('lName')"
                       ></v-text-field>
@@ -70,17 +72,21 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-row class="d-flex flex-row justify-start ml-5 mb-3" no-gutters>
-                  <v-btn color="primary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-row class="d-flex flex-row justify-start mx-2 mb-3">
+                  <v-col cols="auto">
+                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  </v-col>
+                  <v-col cols="auto">
+                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  </v-col>
                 </v-row>
               </v-card-actions>
             </v-card>
           </v-form>
 
         </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
 
   </div>
 </template>
@@ -117,6 +123,7 @@ export default {
         maxLengthName: value => {
           return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
+         
       },
       editedIndex: -1,
       editedItem: {
@@ -209,7 +216,7 @@ export default {
             this.getEU(this.filterActive)
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
           })
-          .catch(() => {
+          .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -219,7 +226,7 @@ export default {
             this.getEU(this.filterActive)
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
           })
-          .catch(() => {
+          .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -277,6 +284,15 @@ export default {
         return this.editedItem.empleadoPM.nombre + ' ' + this.editedItem.empleadoPM.primerApellido + ' ' + this.editedItem.empleadoPM.segundoApellido
       }
       return null
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   }
 }

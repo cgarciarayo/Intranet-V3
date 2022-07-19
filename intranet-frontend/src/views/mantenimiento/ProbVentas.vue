@@ -34,18 +34,18 @@
           <v-card-actions class="px-4">
             <v-row class="mb-3 justify-start">
               <v-col cols="auto">
-                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
@@ -275,6 +275,15 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.probabilidad
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   mounted () {

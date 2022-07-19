@@ -12,6 +12,7 @@ import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -19,21 +20,22 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import javax.mail.MessagingException;
+import javax.persistence.EntityManager;
+import java.io.*;
 import java.nio.file.Paths;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
+
 
 
 @Service
-public class PedidosProyectoServiceImpl implements PedidosProyectoService {
+public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
 
 
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
@@ -42,6 +44,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String PEDIDOS = "PrPedidos";
 
+    private final EntityManager entityManager;
 
     private final ClienteRepository clienteRepository;
 
@@ -50,7 +53,10 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
-    public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
+    public PedidosProyectoServiceImpl(EntityManager entityManager, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
+
+        super(pedidoRepository,entityManager);
+        this.entityManager = entityManager;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -122,18 +128,20 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
                         //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
                         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                        PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
+                        PrProyectos proyectoFinalizadoSinEstadoFinalizado =
+                                ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
 
                         // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
                         if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
-                            proyecto = proyectoRepository.findById(idProyecto).orElse(null);
+                            proyecto = ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
                         }
 
                         //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                         // si no que sigue en PEDIDO, se permite el guardado
                         else if (proyectoFinalizadoSinEstadoFinalizado!=null ){
                           //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
-                            proyecto = proyectoRepository.findById(idProyecto).orElse(null);
+                            proyecto =
+                                    ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
                         }
 
                         else {
@@ -212,6 +220,59 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             throw e;
         }
     }
+
+    /**
+     * Crea múltiples pedidos en base de datos
+     * @param pedidosList
+     * @param userLoggedIn
+     * @return List<Pedidos>
+     * @throws Exception
+     */
+    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
+        try {
+            List<PrPedidos> nuevosPedidos = new ArrayList<>();
+            for(PrPedidos pedido: pedidosList){
+                PrPedidos pedidoNuevo = null;
+                log.debug("REST request to create new order by {}", userLoggedIn);
+                if(pedido!=null) {
+                    if (pedido.getProyecto() != null) {
+                        //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
+                        Optional<ClClientes> clienteOptional = Optional.ofNullable(clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente()));
+                        if(clienteOptional.isPresent()){
+                            ClClientes cliente = clienteOptional.get();
+                            PrProyectos proyecto = pedido.getProyecto();
+                            proyecto.setCliente(cliente);
+                            pedido.setProyecto(proyecto);
+                        }
+
+                    }
+                    else{
+                        //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
+                        Optional<PrProyectos> proyectoOptional= Optional.ofNullable(proyectoRepository.findProyectoById(pedido.getIdProyecto()));
+                        if(proyectoOptional.isPresent()){
+                            PrProyectos proyecto = proyectoOptional.get();
+                            pedido.setProyecto(proyecto);
+                        }
+                    }
+
+                    String urlPedido = parseUrl(pedido);
+                    try {
+                        PrPedidos pedidoRepo = new PrPedidos();
+                        pedidoNuevo = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                        nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
+                    } catch (DataAccessException e) {
+                        log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
+                        throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
+                    }
+                }
+            }
+            return nuevosPedidos;
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
+
     /**
      * Método para controlar los errores producidos en los métodos relativos a Pedidos
      * @param userLoggedIn usuario logeado
@@ -312,6 +373,32 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 throw  new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
         } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para eliminar múltiples pedidos
+     * @param idPedidosList
+     * @param userLoggedIn
+     * @throws Exception
+     */
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
+    @Override
+    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
+        try {
+            for (Integer idPedido : idPedidosList) {
+                log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
+                try {
+                    super.deleteById(idPedido);
+                } catch (NullPointerException npe) {
+                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+                }
+            }
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;

@@ -15,6 +15,7 @@
                   :itemsEstadoVacaciones="estadosArray"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport"
+                  :flagExpandDateRange="true"
                   />
 
     <componente-tabla v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
@@ -27,13 +28,16 @@
                               status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
                       :flag-abstract="true" :abstract="getAbstract"
                       class="class_tables_consultaIAs"
-    />
+                      />
 
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
-                                          :headers-final="headersFinal" :data-table="listaFinal"
-                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive">
-    </componente-tabla-responsiva-consulta>
+                                          :headers-final="headersFinal" 
+                                          :data-table="listaFinal"
+                                          :flag-vacaciones="true" 
+                                          :flag-abstract="true" 
+                                          :abstract="getAbstract"
+                                          class="class_tables_responsive"
+                                          />
   </div>
 </template>
 
@@ -105,23 +109,22 @@ export default {
       /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
       this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.getVacationRequestQueryDirector(this.selectedIdsEmployees.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
-              if(this.empleadosVacaciones.length === 0){
-                this.dialogLoadSpinner = false
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
-              } else {
-                this.employeesSelected = true
-              }
+              this.dialogLoadSpinner = false
+              if(this.empleadosVacaciones.length === 0) gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+               
+            })
+            .catch((error) => {
+              console.log(error)
               this.dialogLoadSpinner = false
             })
     },
@@ -148,9 +151,8 @@ export default {
         /**Para acceder a variables del hijo */
         this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
         this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaDirector(this.selectedIdsEmployees.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));

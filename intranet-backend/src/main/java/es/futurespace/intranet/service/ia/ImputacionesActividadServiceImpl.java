@@ -7,7 +7,6 @@ import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.iaMigracion.EmImputacionesHoras;
 import es.futurespace.intranet.entity.iaMigracion.EmPeriodoImputaciones;
 import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
@@ -34,11 +33,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.security.core.parameters.P;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
-
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
@@ -51,7 +49,6 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.Period;
 import java.time.format.TextStyle;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -76,6 +73,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final String VIERNES = "FRIDAY";
     private static final String SABADO = "SATURDAY";
     private static final String DOMINGO = "SUNDAY";
+
+    private static final Integer MODIFICADA = 5;
 
     private static final Integer FUTURE_SPACE_ID_CIA = 0;
 
@@ -309,6 +308,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     int nMes = 0;
                     for (LocalDate mes : meses) {
                         imputacionMes.setMonth(mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es", "ES")));
+                        imputacionMes.setMonth(imputacionMes.getMonth().substring(0, 1).toUpperCase() + imputacionMes.getMonth().substring(1));
                         imputacionMes.setYear(mes.getYear());
 
                         semanas = calculateMonthWorkWeeks(Date.valueOf(mes));
@@ -446,6 +446,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
+
         if (controlVista == 1) {
             // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
             if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
@@ -530,7 +531,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
 
@@ -703,6 +705,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                    //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
+                    log.info("Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}",imputacionesProyectos.getIdProyecto(),
+                            imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA,imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -753,7 +759,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!proyectosRepository.findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
 

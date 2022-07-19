@@ -113,10 +113,10 @@
           <v-row class="mx-0">
             <v-btn
                 class="mr-5 mt-5"
-                color="secondary"
-                @click="recargarVistaSolicitudes"
+                color="primary"
+                @click="confirmarAceptacion(empleadoTWSeleccionado)"
             >
-              {{ $t('bCancel') }}
+              {{ $t('bValidate') }}
             </v-btn>
             <v-btn
                 class="mr-5 mt-5"
@@ -127,10 +127,10 @@
             </v-btn>
             <v-btn
                 class="mt-5"
-                color="primary"
-                @click="confirmarAceptacion(empleadoTWSeleccionado)"
+                color="secondary"
+                @click="recargarVistaSolicitudes"
             >
-              {{ $t('bValidate') }}
+              {{ $t('bCancel') }}
             </v-btn>
           </v-row>
         </v-card-text>

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 
+import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
@@ -22,7 +23,7 @@ public interface GestionTarjetasService {
     AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
 
-    List<AcTarjetas> getAllActiveExternalUserCards () throws IntranetException;
+    List<AcTarjetasDTO> getAllActiveExternalUserCards () throws IntranetException, java.text.ParseException;
 
     List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys () throws IntranetException, ParseException;
 

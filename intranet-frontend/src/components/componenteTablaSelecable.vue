@@ -122,6 +122,17 @@ export default {
         this.objectsList=[]
       }
     },
+    // en esta vista se limita al 10 el numero de empleados que se pueden seleccionar 
+    selectedObject(val, oldVal) { 
+      if(this.$route.name === 'desgloseMensual'){
+        if (val.length > 10) {
+        this.$nextTick(() => {
+          this.selectedObject = oldVal  
+        })
+      }
+      }
+      
+    },
   },
   computed:{
     isDark(){

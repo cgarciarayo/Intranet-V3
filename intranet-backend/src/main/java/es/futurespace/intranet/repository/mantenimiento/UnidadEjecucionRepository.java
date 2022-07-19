@@ -16,6 +16,11 @@ import java.util.List;
 @Transactional
 public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecucion, Integer> {
 
+	//Busca una Unidad de Ejecución por nombre y que no esté dada de baja
+
+	@Query(value="SELECT lower(ue.nombre) FROM CtUnidadesEjecucion ue WHERE lower(ue.nombre) = lower(:nombre) AND ue.fechaBaja IS NULL")
+	List<String> verification(@Param("nombre") String nombre);
+
 	//Devuelve una lista con las unidades de ejecución activas
 	@Query(value = "SELECT p FROM CtUnidadesEjecucion p" +
 			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP ) ORDER BY p.nombre ASC")

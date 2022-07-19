@@ -195,12 +195,12 @@
             </v-container>
           </v-card-text>
           <v-card-actions>
-            <v-row class="mr-2 mb-3 justify-end">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
+            <v-row class="mx-2 mb-3 justify-left">
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -216,8 +216,7 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :search="userTextFilter" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"></componente-tabla>
 
   </div>
 </template>
@@ -461,16 +460,15 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-  },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
 
-  watch:{
+          return !this.userTextFilter.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
 
-    userTextFilter: {
-      handler(){
-        this.retrieveClientes()
-      },
-    },
-
+        })
+    }
   },
 
   created () {

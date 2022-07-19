@@ -540,15 +540,14 @@
                                 
                               </v-container>
                               <v-card-actions class="pa-4">
-                                
+                                <v-btn color="primary" @click="saveValidators">
+                                  {{ $t("bSave") }}
+                                </v-btn>
                                 <v-btn
                                   color="secondary"
                                   @click="cancelValidators"
                                 >
                                   {{ $t("bCancel") }}
-                                </v-btn>
-                                <v-btn color="primary" @click="saveValidators">
-                                  {{ $t("bSave") }}
                                 </v-btn>
                               </v-card-actions>
                             </v-card>
@@ -716,14 +715,14 @@
                                 </v-container>
 
                                 <v-card-actions class="pa-3 pb-5">
+                                  <v-btn color="primary" @click="saveWorkTeam">
+                                    {{ $t("bSave") }}
+                                  </v-btn>
                                   <v-btn  
                                     color="secondary"
                                     @click="cancelWorkTeam"
                                   >
                                     {{ $t("bCancel") }}
-                                  </v-btn>
-                                  <v-btn color="primary" @click="saveWorkTeam">
-                                    {{ $t("bSave") }}
                                   </v-btn>
                                 </v-card-actions>
 
@@ -943,22 +942,27 @@
                                     </v-container>
                                   </v-card-text>
                                   <v-card-actions>
-                                    <v-spacer></v-spacer>
-                                    <v-btn
-                                      color="secondary"
-                                      @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
-                                    >
-                                      {{ $t("bCancel") }}
-                                    </v-btn>
-                                    <v-btn
-                                      color="primary"
-                                      @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
-                                          : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
-                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
-                                                  || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
-                                    >
-                                      {{ $t("bSave") }}
-                                    </v-btn>
+                                    <v-row class="mx-2 mb-3 justify-start">
+                                      <v-col cols="auto">
+                                        <v-btn
+                                          color="primary"
+                                          @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
+                                              : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
+                                          :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
+                                                      || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
+                                        >
+                                          {{ $t("bSave") }}
+                                        </v-btn>
+                                      </v-col>
+                                      <v-col cols="auto">
+                                        <v-btn
+                                          color="secondary"
+                                          @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
+                                        >
+                                          {{ $t("bCancel") }}
+                                        </v-btn>
+                                      </v-col>
+                                    </v-row>
                                   </v-card-actions>
                                 </v-card>
                               </v-form>
@@ -1068,26 +1072,31 @@
                                     </v-container>
                                   </v-card-text>
                                   <v-card-actions>
-                                    <v-spacer></v-spacer>
-                                    <v-btn
-                                      color="secondary"
-                                      @click="
-                                        ordersDialog = false;
-                                        $refs.form.reset();
-                                      "
-                                    >
-                                      {{ $t("bCancel") }}
-                                    </v-btn>
-                                    <v-btn
-                                      color="primary"
-                                      @click="
-                                        !setChanges
-                                          ? saveOrder(orderSelected.url)
-                                          : createOrder(orderSelected.url)
-                                      "
-                                    >
-                                      {{ $t("bSave") }}
-                                    </v-btn>
+                                    <v-row class="mx-2 mb-3 justify-start">
+                                      <v-col cols="auto">
+                                        <v-btn
+                                          color="primary"
+                                          @click="
+                                            !setChanges
+                                              ? saveOrder(orderSelected.url)
+                                              : createOrder(orderSelected.url)
+                                          "
+                                        >
+                                          {{ $t("bSave") }}
+                                        </v-btn>
+                                      </v-col>
+                                      <v-col cols="auto">
+                                        <v-btn
+                                          color="secondary"
+                                          @click="
+                                            ordersDialog = false;
+                                            $refs.form.reset();
+                                          "
+                                        >
+                                          {{ $t("bCancel") }}
+                                        </v-btn>
+                                      </v-col>
+                                    </v-row>
                                   </v-card-actions>
                                 </v-card>
                               </v-form>
@@ -1113,11 +1122,9 @@
         </v-tabs-items>
         <v-card-actions class="mt-5 ml-2">
          <v-row class="d-flex flex-row">
-          <v-btn class="mr-3" right color="secondary" @click="cancel">
-            {{ $t("bCancel") }}
-          </v-btn>
           <v-btn
             right
+            class="mr-3" 
             color="primary"
             @click="saveCreateProyect"
             :disabled="
@@ -1128,6 +1135,9 @@
             "
           >
             {{ $t("bSave") }}
+          </v-btn>
+          <v-btn right color="secondary" @click="cancel">
+            {{ $t("bCancel") }}
           </v-btn>
          </v-row>
         </v-card-actions>
@@ -1478,27 +1488,29 @@ export default {
           })
     },
     getAllResponsablesComerciales() {
-      let idRolResponsableComercial = 7
-      empleadosService.getEmployeesByIdRol(idRolResponsableComercial)
+      this.responsablesComerciales = []
+      empleadosService.getRcsFromProjectsByUser(true)
           .then((response) => {
             this.responsablesComerciales = response.data
+            
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
     getAllResponsablesTecnicos() {
-      let idRolResponsableTecnico = 5
-      empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
-          .then((response) => {
-            this.responsablesTecnicos = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      this.responsablesTecnicos = []
+      empleadosService.getRtsFromProjectsByUser(true)
+            .then((response) => {
+              this.responsablesTecnicos = response.data
+              
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
     },
 
     getProjectTypes() {

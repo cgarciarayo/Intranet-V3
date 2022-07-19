@@ -77,8 +77,6 @@ public class ContactoController {
 		} catch (Exception e){
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
-		} finally{
-			log.info(FINALLY_RESPONSE, userLogged, httpStatus);
 		}
 	}
 

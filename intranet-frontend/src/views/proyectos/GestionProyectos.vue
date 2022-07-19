@@ -248,31 +248,31 @@ export default {
     },
 
     getDataChild(){
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.unidadesEjecucionSelectedIds=this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
-      this.searchVariableByCode=this.$refs.componenteCabecera.searchVariableByCode
-      this.searchVariableByName=this.$refs.componenteCabecera.searchVariableByName
-      this.proyectosPadreSelectedIds=this.$refs.componenteCabecera.proyectosPadreSelectedFilter
-      this.filterStartDateDesde=this.$refs.componenteCabecera.filterStartDateDesde
-      this.filterStartDateHasta=this.$refs.componenteCabecera.filterStartDateHasta
-      this.filterEndDateDesde=this.$refs.componenteCabecera.filterEndDateDesde
-      this.filterEndDateHasta=this.$refs.componenteCabecera.filterEndDateHasta
+      this.filterActive= this.$refs.componenteCabecera.filterActive
+      this.unidadesEjecucionSelectedIds= this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.searchVariableByCode= this.$refs.componenteCabecera.searchVariableByCode
+      this.searchVariableByName= this.$refs.componenteCabecera.searchVariableByName
+      this.proyectosPadreSelectedIds= this.$refs.componenteCabecera.proyectosPadreSelectedFilter
+      this.filterStartDateDesde= this.$refs.componenteCabecera.filterStartDateDesde
+      this.filterStartDateHasta= this.$refs.componenteCabecera.filterStartDateHasta
+      this.filterEndDateDesde= this.$refs.componenteCabecera.filterEndDateDesde
+      this.filterEndDateHasta= this.$refs.componenteCabecera.filterEndDateHasta
       this.filterWarrantyDateDesde=this.$refs.componenteCabecera.filterWarrantyDateDesde
-      this.filterWarrantyDateHasta=this.$refs.componenteCabecera.filterWarrantyDateHasta
-      this.estadosSelected=this.$refs.componenteCabecera.estadosSelected
-      this.clientesSelectedFilter=this.$refs.componenteCabecera.clientesSelectedFilter
-      this.rtsSelectedIds=this.$refs.componenteCabecera.rtsSelectedIds
-      this.rcsSelectedIds=this.$refs.componenteCabecera.rcsSelectedIds
-      this.filterEquipoTrabajo=this.$refs.componenteCabecera.filterEquipoTrabajo
-      this.filterOferta=this.$refs.componenteCabecera.filterOferta
-      this.filterPedido=this.$refs.componenteCabecera.filterPedido
+      this.filterWarrantyDateHasta= this.$refs.componenteCabecera.filterWarrantyDateHasta
+      this.estadosSelected= this.$refs.componenteCabecera.estadosSelected
+      this.clientesSelectedFilter= this.$refs.componenteCabecera.clientesSelectedFilter
+      this.rtsSelectedIds= this.$refs.componenteCabecera.rtsSelectedIds
+      this.rcsSelectedIds= this.$refs.componenteCabecera.rcsSelectedIds
+      this.filterEquipoTrabajo= this.$refs.componenteCabecera.filterEquipoTrabajo
+      this.filterOferta= this.$refs.componenteCabecera.filterOferta
+      this.filterPedido= this.$refs.componenteCabecera.filterPedido
     },
     clickSearchButton(){
       this.getDataChild()
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
                       this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
                       this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-      this.getClientes()
+
     },
     sorting() {
       if (this.optionsTable.sortBy.length === 1 && this.optionsTable.sortDesc.length === 1) {

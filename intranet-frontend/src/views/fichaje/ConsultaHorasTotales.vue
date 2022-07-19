@@ -91,7 +91,7 @@
                     <v-row class="mt-3 d-flex flex-row justify-space-between">
                       <v-col cols="auto">
                         <v-row>
-                          <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+                          <p class="mb-0 mt-3 pr-0">{{$t('lRowsPerPage')}}</p>
                           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
                         </v-row>
                       </v-col>
@@ -100,7 +100,7 @@
                       </v-col>
                       <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
                         <v-row justify="end">
-                          <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+                          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
                           <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
                         </v-row>
                       </v-col>

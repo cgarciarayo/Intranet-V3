@@ -9,7 +9,7 @@
         <v-tab-item>
           <v-card tile>
             <v-card-title><h2 class="headline">{{$t("tNewPeriodicAlarm") }}</h2></v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-4">
               <v-form ref="periodicForm">
               <v-row>
                 <v-col cols="12" md="4">
@@ -134,12 +134,12 @@
               </v-form>
             </v-card-text>
             <v-card-actions>
-              <v-row class="mr-2 mb-3 justify-end">
-                <v-col cols="auto">
-                  <v-btn color="primary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-                </v-col>
+              <v-row class="mx-2 mb-3 justify-start">
                 <v-col cols="auto">
                   <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
             </v-card-actions>
@@ -151,7 +151,7 @@
             <v-card-title>
               <h2 class="headline">{{$t("tNewEventAlarm") }}</h2>
             </v-card-title>
-            <v-card-text>
+            <v-card-text class="pt-4">
               <v-form ref="eventForm">
               <v-row justify="space-between">
                 <!-- Cuadro de texto de nombre-->
@@ -209,12 +209,12 @@
               </v-form>
             </v-card-text>
             <v-card-actions>
-              <v-row class="mr-2 mb-3 justify-end">
-                <v-col cols="auto">
-                  <v-btn color="primary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-                </v-col>
+              <v-row class="mx-2 mb-3 justify-start">
                 <v-col cols="auto">
                   <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+                <v-col cols="auto">
+                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
             </v-card-actions>
