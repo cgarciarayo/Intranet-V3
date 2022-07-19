@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajesExternos;
@@ -163,7 +164,7 @@ public class GestionTarjetasServiceImplTest {
 
         //When
         Exception exception = null;
-        List<AcTarjetas> result = null;
+        List<AcTarjetasDTO> result = null;
         try{
             result = gestionTarjetasService.getAllActiveExternalUserCards();
         } catch (Exception e){
