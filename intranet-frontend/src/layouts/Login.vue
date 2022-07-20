@@ -12,9 +12,9 @@
     </v-row>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="10" md="10" lg="10" xl="12">
-        <div class="justify-lg-start mt-10">
+        <div class="justify-lg-start">
           <v-row class="mx-5" align="center" justify="center">
-            <v-col class= "my-0 py-0 mt-10" justify="center" align="center">
+            <v-col class= "my-0 py-0" justify="center" align="center">
               <h2 style="color: white" class="mb-6 title-login">
                 {{ $t('login.title') }}
               </h2>
