@@ -790,7 +790,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Boolean saveIASemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+    public Boolean saveIASemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO, Date fechaInicioLargoPlazo, Date fechaFinLargoPlazo) throws IntranetException {
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTOSemanaLargoPlazo(imputacionActividadDTO);
@@ -802,9 +802,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             LocalDate ldFechaFin = fechaFin.toLocalDate();
             LocalDate ldFechaPuntero;
             Date fechaPuntero;
+            List<LocalDate> diasFuture = new ArrayList<>(); // TODO: ¿Es necesario?
+            List<LocalDate> diasFestivo = new ArrayList<>();
+            LocalDate ldFechaInicioLargoPlazo = null;
+            LocalDate ldFechaFinLargoPlazo = null;
+            if (null != fechaInicioLargoPlazo) {
+                ldFechaInicioLargoPlazo = fechaInicioLargoPlazo.toLocalDate();
+            }
+            if (null != fechaFinLargoPlazo) {
+                ldFechaFinLargoPlazo = fechaFinLargoPlazo.toLocalDate();
+            }
             List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
             Collections.sort(calendarios, Comparator.comparing(CaCalendarios::getFechaCalendario));
-            Float horasEsperadasDiaEspecial;
+            Integer idImputacionProyecto = null;
+            Integer idImputacionProyectoDiaFuture = null;
+            Integer idImputacionProyectoDiaFestivo = null;
             Float horasImputadas;
             // Si no hay registros inserta uno nuevo
             IaPeriodoImputaciones periodoImputaciones =
@@ -850,103 +862,153 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
-                    // Inserta un registro en iaImputacionesProyectos con los datos recibidos
-                    nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
-                    nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
-                    nuevaImputacionProyecto.setIdProyecto(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
-                    nuevaImputacionProyecto.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                    nuevaImputacionProyecto.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
-
-                    IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
-                    Integer idImputacionProyecto = savedImputacionProyecto.getIdImputacionProyecto();
-                    listaImputacionesProyectos.add(idImputacionProyecto);
-
                     ldFechaPuntero = ldFechaInicio;
                     int dia = 0;
-                    boolean diaEspecial = false;
+                    boolean diaNoEspecial = false;
                     boolean diaFuture = false;
                     boolean diaFestivo = false;
-                    Integer idImputacionProyectoDiaFuture = null;
-                    Integer idImputacionProyectoDiaFestivo = null;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1)) && dia < 7) {
-                        if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && (Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID) || Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID))) {
-                            diaEspecial = true;
-                        }
-                        if (diaEspecial && dia < calendarios.size() && Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID)) {
-                            diaFuture = true;
-                        }
-                        if (diaEspecial && dia < calendarios.size() && Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID)) {
-                            diaFestivo = true;
+                        if (((null != ldFechaInicioLargoPlazo) && (ldFechaPuntero.isEqual(ldFechaInicioLargoPlazo) || ldFechaPuntero.isAfter(ldFechaInicioLargoPlazo))) || ((null == fechaInicioLargoPlazo) && (null == fechaFinLargoPlazo)) || ((null != ldFechaFinLargoPlazo) && (ldFechaPuntero.isBefore(ldFechaFinLargoPlazo) || ldFechaPuntero.isEqual(ldFechaFinLargoPlazo)))) {
+                            if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID)) {
+                                diaFuture = true;
+                            } else if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID)) {
+                                diaFestivo = true;
+                            } else {
+                                diaNoEspecial = true;
+                            }
                         }
 
                         ldFechaPuntero = ldFechaPuntero.plusDays(1);
                         dia++;
                     }
-                    if (diaFuture) {
-                        // Inserta un registro en iaImputacionesProyectos con los datos correspondientes
-                        IaImputacionesProyectos nuevaImputacionProyectoDiaFuture = new IaImputacionesProyectos();
-                        nuevaImputacionProyectoDiaFuture.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        nuevaImputacionProyectoDiaFuture.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevaImputacionProyectoDiaFuture.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
-                        nuevaImputacionProyectoDiaFuture.setIdProyecto(FUTURE_SPACE_ID_CIA);
-                        nuevaImputacionProyectoDiaFuture.setIdTipoActividad(ACTIVITY_TYPE_FUTURE_DAY_ID);
-                        nuevaImputacionProyectoDiaFuture.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
+                    // Inserta un registro en iaImputacionesProyectos con los datos recibidos si existe algún día no especial
+                    if (diaNoEspecial) {
+                        nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
+                        nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
+                        nuevaImputacionProyecto.setIdProyecto(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
+                        nuevaImputacionProyecto.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
+                        nuevaImputacionProyecto.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
 
-                        IaImputacionesProyectos savedImputacionProyectoDiaFuture = imputacionesProyectosRepository.save(nuevaImputacionProyectoDiaFuture);
-                        idImputacionProyectoDiaFuture = savedImputacionProyectoDiaFuture.getIdImputacionProyecto();
+                        IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+                        idImputacionProyecto = savedImputacionProyecto.getIdImputacionProyecto();
+                        listaImputacionesProyectos.add(idImputacionProyecto);
+                    }
+                    // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día Future
+                    if (i == 0 && diaFuture) {
+                        nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
+                        nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
+                        nuevaImputacionProyecto.setIdProyecto(FUTURE_SPACE_ID_CIA);
+                        nuevaImputacionProyecto.setIdTipoActividad(ACTIVITY_TYPE_FUTURE_DAY_ID);
+                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
+
+                        IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+                        idImputacionProyectoDiaFuture = savedImputacionProyecto.getIdImputacionProyecto();
                         listaImputacionesProyectos.add(idImputacionProyectoDiaFuture);
                     }
-                    if (diaFestivo) {
-                        // Inserta un registro en iaImputacionesProyectos con los datos correspondientes
-                        IaImputacionesProyectos nuevaImputacionProyectoDiaFestivo = new IaImputacionesProyectos();
-                        nuevaImputacionProyectoDiaFestivo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        nuevaImputacionProyectoDiaFestivo.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevaImputacionProyectoDiaFestivo.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
-                        nuevaImputacionProyectoDiaFestivo.setIdProyecto(FUTURE_SPACE_ID_CIA);
-                        nuevaImputacionProyectoDiaFestivo.setIdTipoActividad(ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID);
-                        nuevaImputacionProyectoDiaFestivo.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
+                    // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día festivo
+                    if (i == 0 && diaFestivo) {
+                        nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
+                        nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
+                        nuevaImputacionProyecto.setIdProyecto(FUTURE_SPACE_ID_CIA);
+                        nuevaImputacionProyecto.setIdTipoActividad(ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID);
+                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
 
-                        IaImputacionesProyectos savedImputacionProyectoDiaFestivo = imputacionesProyectosRepository.save(nuevaImputacionProyectoDiaFestivo);
-                        idImputacionProyectoDiaFestivo = savedImputacionProyectoDiaFestivo.getIdImputacionProyecto();
+                        IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
+                        idImputacionProyectoDiaFestivo = savedImputacionProyecto.getIdImputacionProyecto();
                         listaImputacionesProyectos.add(idImputacionProyectoDiaFestivo);
                     }
                     // Inserta un registro en iaImputacionesHoras por cada día laboral de la semana
                     ldFechaPuntero = ldFechaInicio;
                     fechaPuntero = fechaInicio;
                     dia = 0;
-                    diaEspecial = false;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1)) && dia < 7) {
-                        IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
-                        imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
-                        imputacionesDia.setFechaImputacion(fechaPuntero);
+                        // día dentro del rango de Largo Plazo
+                        if (((null != ldFechaInicioLargoPlazo) && (ldFechaPuntero.isEqual(ldFechaInicioLargoPlazo) || ldFechaPuntero.isAfter(ldFechaInicioLargoPlazo))) || ((null == fechaInicioLargoPlazo) && (null == fechaFinLargoPlazo)) || ((null != ldFechaFinLargoPlazo) && (ldFechaPuntero.isBefore(ldFechaFinLargoPlazo) || ldFechaPuntero.isEqual(ldFechaFinLargoPlazo)))) {
+                            if (diaNoEspecial) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyecto);
+                                if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && (Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID) || Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID))) {
+                                    imputacionesDia.setHorasImputadas(0.0f);
+                                } else {
+                                    imputacionesDia.setHorasImputadas(imputacionActividadDTO.getImputaciones().get(i).getHoras().get(dia));
+                                }
 
-                        horasImputadas = imputacionActividadDTO.getImputaciones().get(i).getHoras().get(dia);
-                        // Setea las horas imputadas con horasEsperadasDiaEspecial si idTipoDia es 1 o 2 (Día Future o festivo)
-                        if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && (Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID) || Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID))) {
-                            diaEspecial = true;
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
+                            if (i == 0 && diaFuture && !diasFuture.contains(ldFechaPuntero)) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyectoDiaFuture);
+                                if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID)) {
+                                    imputacionesDia.setHorasImputadas(calendarios.get(dia).getTipoJornada().getHoras().floatValue());
+                                    diasFuture.add(ldFechaPuntero);
+                                } /*else {
+                                    imputacionesDia.setHorasImputadas(7.3f);
+                                }*/
 
-                            horasEsperadasDiaEspecial = calendarios.get(dia).getTipoJornada().getHoras().floatValue();
-                            horasImputadas = horasEsperadasDiaEspecial;
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
+                            if (i == 0 && diaFestivo && !diasFestivo.contains(ldFechaPuntero)) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyectoDiaFestivo);
+                                if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID)) {
+                                    imputacionesDia.setHorasImputadas(calendarios.get(dia).getTipoJornada().getHoras().floatValue());
+                                    diasFestivo.add(ldFechaPuntero);
+                                } /*else {
+                                    imputacionesDia.setHorasImputadas(0.0f);
+                                }*/
+
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
                         }
-                        imputacionesDia.setHorasImputadas(horasImputadas);
+                        // día fuera del rango de Largo Plazo
+                        else {
+                            if (diaNoEspecial) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyecto);
+                                imputacionesDia.setHorasImputadas(0.0f);
 
-                        idImputacionProyecto = savedImputacionProyecto.getIdImputacionProyecto();
-                        if (diaEspecial && dia < calendarios.size() && Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID)) {
-                            idImputacionProyecto = idImputacionProyectoDiaFuture;
-                        }
-                        if (diaEspecial && dia < calendarios.size() && Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID)) {
-                            idImputacionProyecto = idImputacionProyectoDiaFestivo;
-                        }
-                        imputacionesDia.setIdImputacionProyecto(idImputacionProyecto);
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
+                            if (diaFuture) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyectoDiaFuture);
+                                imputacionesDia.setHorasImputadas(5.7f);
 
-                        imputacionesHorasRepository.save(imputacionesDia);
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
+                            if (diaFestivo) {
+                                IaImputacionesHoras imputacionesDia = new IaImputacionesHoras();
+                                imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                                imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                                imputacionesDia.setFechaImputacion(fechaPuntero);
+                                imputacionesDia.setIdImputacionProyecto(idImputacionProyectoDiaFestivo);
+                                imputacionesDia.setHorasImputadas(0.0f);
+
+                                imputacionesHorasRepository.save(imputacionesDia);
+                            }
+                        }
 
                         fechaPuntero = addOneDay(fechaPuntero);
                         ldFechaPuntero = ldFechaPuntero.plusDays(1);
                         dia++;
-                        diaEspecial = false;
                     }
                 } else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
@@ -962,9 +1024,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1)) && dia < 7) {
                         // Actualiza las horas imputadas con horasEsperadasDiaEspecial si idTipoDia es 1 o 2 (Día Future o festivo)
                         horasImputadas = imputacionActividadDTO.getImputaciones().get(i).getHoras().get(dia);
-                        if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && (Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID) || Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID))) {
-                            horasEsperadasDiaEspecial = calendarios.get(dia).getTipoJornada().getHoras().floatValue();
-                            horasImputadas = horasEsperadasDiaEspecial;
+                        if (((null != ldFechaInicioLargoPlazo) && (ldFechaPuntero.isEqual(ldFechaInicioLargoPlazo) || ldFechaPuntero.isAfter(ldFechaInicioLargoPlazo))) || ((null == fechaInicioLargoPlazo) && (null == fechaFinLargoPlazo)) || ((null != ldFechaFinLargoPlazo) && (ldFechaPuntero.isBefore(ldFechaFinLargoPlazo) || ldFechaPuntero.isEqual(ldFechaFinLargoPlazo)))) {
+                            if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && (Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID) || Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID))) {
+                                horasImputadas = calendarios.get(dia).getTipoJornada().getHoras().floatValue();
+                            }
                         }
                         imputacionesHorasRepository.updateHorasImputadas(listaImputaciones.get(6 - dia).getIdImputacion(),
                                 horasImputadas,
@@ -1012,18 +1075,18 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         List<ActividadLargoPlazoDTO> imputaciones = imputacionLargoPlazo.getImputaciones();
 
-        Date fechaInicio = imputacionLargoPlazo.getFechaInicio();
-        Date fechaFin = imputacionLargoPlazo.getFechaFin();
-        LocalDate ldFechaInicio = fechaInicio.toLocalDate();
-        LocalDate ldFechaFin = fechaFin.toLocalDate();
+        Date fechaInicioLargoPlazo = imputacionLargoPlazo.getFechaInicio();
+        Date fechaFinLargoPlazo = imputacionLargoPlazo.getFechaFin();
+        LocalDate ldFechaInicioLargoPlazo = fechaInicioLargoPlazo.toLocalDate();
+        LocalDate ldFechaFinLargoPlazo = fechaFinLargoPlazo.toLocalDate();
 
-        int initialDayOfWeek = DayOfWeek.from(ldFechaInicio).getValue();
+        int initialDayOfWeek = DayOfWeek.from(ldFechaInicioLargoPlazo).getValue();
         if (1 == initialDayOfWeek) {
             idEstadoPrimeraSemana = ID_ESTADO_VALIDADO;
         } else {
             idEstadoPrimeraSemana = ID_ESTADO_COMPLETADO;
         }
-        int finalDayOfWeek = DayOfWeek.from(ldFechaFin).getValue();
+        int finalDayOfWeek = DayOfWeek.from(ldFechaFinLargoPlazo).getValue();
         if (7 == finalDayOfWeek) {
             idEstadoUltimaSemana = ID_ESTADO_VALIDADO;
         } else {
@@ -1031,13 +1094,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
 
         // Primera semana:
-        Date iniLunes = Date.valueOf(ldFechaInicio.plusDays(1 - initialDayOfWeek));
-        Date iniMartes = Date.valueOf(ldFechaInicio.plusDays(2 - initialDayOfWeek));
-        Date iniMiercoles = Date.valueOf(ldFechaInicio.plusDays(3 - initialDayOfWeek));
-        Date iniJueves = Date.valueOf(ldFechaInicio.plusDays(4 - initialDayOfWeek));
-        Date iniViernes = Date.valueOf(ldFechaInicio.plusDays(5 - initialDayOfWeek));
+        Date iniLunes = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(1 - initialDayOfWeek));
+        Date iniMartes = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(2 - initialDayOfWeek));
+        Date iniMiercoles = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(3 - initialDayOfWeek));
+        Date iniJueves = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(4 - initialDayOfWeek));
+        Date iniViernes = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(5 - initialDayOfWeek));
 
-        Date iniDomingo = Date.valueOf(ldFechaInicio.plusDays(7 - initialDayOfWeek));
+        Date iniDomingo = Date.valueOf(ldFechaInicioLargoPlazo.plusDays(7 - initialDayOfWeek));
 
         List<ImputacionDTO> primeraImputacionDTOList = new ArrayList<>();
 
@@ -1072,23 +1135,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 });
                 // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
-                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicioLargoPlazo, iniLunes, iniMartes,
                         iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
 
             } else {
-                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+                primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicioLargoPlazo, iniLunes, iniMartes,
                         iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, idPrimerPeriodoImputacion);
             }
 
         } else {
-            primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicio, iniLunes, iniMartes,
+            primeraSemana(idEstadoPrimeraSemana, idCiaEmpleado, imputaciones, fechaInicioLargoPlazo, iniLunes, iniMartes,
                     iniMiercoles, iniJueves, iniViernes, iniDomingo, primeraImputacionDTOList, null);
         }
         // FIN Primera semana
 
         // De la segunda a la penúltima semana:
-        for (LocalDate date = ldFechaInicio.plusDays(8 - initialDayOfWeek);
-             date.isBefore(ldFechaFin.plusDays(1 - finalDayOfWeek)); date = date.plusDays(7)) {
+        for (LocalDate date = ldFechaInicioLargoPlazo.plusDays(8 - initialDayOfWeek);
+             date.isBefore(ldFechaFinLargoPlazo.plusDays(1 - finalDayOfWeek)); date = date.plusDays(7)) {
 
             List<ImputacionDTO> imputacionDTOList = new ArrayList<>();
 
@@ -1114,18 +1177,18 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             ImputacionActividadDTO imputacionActividadDTO =
                     new ImputacionActividadDTO(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(6)), ID_ESTADO_VALIDADO, imputacionDTOList);
 
-            saveIASemanaLargoPlazo(imputacionActividadDTO);
+            saveIASemanaLargoPlazo(imputacionActividadDTO, null, null);
         }
         // FIN De la segunda a la penúltima semana
 
         // Última semana:
-        Date ultDomingo = Date.valueOf(ldFechaFin.plusDays(7 - finalDayOfWeek));
-        Date ultSabado = Date.valueOf(ldFechaFin.plusDays(6 - finalDayOfWeek));
-        Date ultViernes = Date.valueOf(ldFechaFin.plusDays(5 - finalDayOfWeek));
-        Date ultJueves = Date.valueOf(ldFechaFin.plusDays(4 - finalDayOfWeek));
-        Date ultMiercoles = Date.valueOf(ldFechaFin.plusDays(3 - finalDayOfWeek));
-        Date ultMartes = Date.valueOf(ldFechaFin.plusDays(2 - finalDayOfWeek));
-        Date ultLunes = Date.valueOf(ldFechaFin.plusDays(1 - finalDayOfWeek));
+        Date ultDomingo = Date.valueOf(ldFechaFinLargoPlazo.plusDays(7 - finalDayOfWeek));
+        Date ultSabado = Date.valueOf(ldFechaFinLargoPlazo.plusDays(6 - finalDayOfWeek));
+        Date ultViernes = Date.valueOf(ldFechaFinLargoPlazo.plusDays(5 - finalDayOfWeek));
+        Date ultJueves = Date.valueOf(ldFechaFinLargoPlazo.plusDays(4 - finalDayOfWeek));
+        Date ultMiercoles = Date.valueOf(ldFechaFinLargoPlazo.plusDays(3 - finalDayOfWeek));
+        Date ultMartes = Date.valueOf(ldFechaFinLargoPlazo.plusDays(2 - finalDayOfWeek));
+        Date ultLunes = Date.valueOf(ldFechaFinLargoPlazo.plusDays(1 - finalDayOfWeek));
 
         List<ImputacionDTO> ultimaImputacionDTOList = new ArrayList<>();
 
@@ -1160,16 +1223,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 });
                 // Si el proyecto-actividad de Largo Plazo coincide con los ya imputados, el siguiente método ya deja las horas ya imputadas fuera de rango
-                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFinLargoPlazo, ultDomingo, ultSabado,
                         ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, idUltimoPeriodoImputacion);
 
             } else {
-                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+                ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFinLargoPlazo, ultDomingo, ultSabado,
                         ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, idUltimoPeriodoImputacion);
             }
 
         } else {
-            ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFin, ultDomingo, ultSabado,
+            ultimaSemana(idEstadoUltimaSemana, idCiaEmpleado, imputaciones, fechaFinLargoPlazo, ultDomingo, ultSabado,
                     ultViernes, ultJueves, ultMiercoles, ultMartes, ultLunes, ultimaImputacionDTOList, null);
         }
         // FIN Última semana
@@ -1177,42 +1240,42 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return true;
     }
 
-    private void ultimaSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaFin, Date ultDomingo, Date ultSabado, Date ultViernes, Date ultJueves, Date ultMiercoles, Date ultMartes, Date ultLunes, List<ImputacionDTO> ultimaImputacionDTOList, Integer idUltimoPeriodoImputacion) throws IntranetException {
+    private void ultimaSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaFinLargoPlazo, Date ultDomingo, Date ultSabado, Date ultViernes, Date ultJueves, Date ultMiercoles, Date ultMartes, Date ultLunes, List<ImputacionDTO> ultimaImputacionDTOList, Integer idUltimoPeriodoImputacion) throws IntranetException {
         imputaciones.forEach(imputacion -> {
 
             List<Float> horasImpUltimoPeriodo = new ArrayList<>();
 
-            Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFin, ultDomingo, idUltimoPeriodoImputacion, imputacion, false);
+            Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFinLargoPlazo, ultDomingo, idUltimoPeriodoImputacion, imputacion, false);
             Float horasUltimoDomingo = ultimoDomingo.getValue();
             horasImpUltimoPeriodo.add(horasUltimoDomingo);
             Boolean sobreescribirUltimoSabado = ultimoDomingo.getKey();
 
-            Pair<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFin, ultSabado, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoSabado);
+            Pair<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFinLargoPlazo, ultSabado, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoSabado);
             Float horasUltimoSabado = ultimoSabado.getValue();
             horasImpUltimoPeriodo.add(horasUltimoSabado);
             Boolean sobreescribirUltimoViernes = ultimoSabado.getKey();
 
-            Pair<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFin, ultViernes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoViernes);
+            Pair<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFinLargoPlazo, ultViernes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoViernes);
             Float horasUltimoViernes = ultimoViernes.getValue();
             horasImpUltimoPeriodo.add(horasUltimoViernes);
             Boolean sobreescribirUltimoJueves = ultimoViernes.getKey();
 
-            Pair<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFin, ultJueves, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoJueves);
+            Pair<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFinLargoPlazo, ultJueves, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoJueves);
             Float horasUltimoJueves = ultimoJueves.getValue();
             horasImpUltimoPeriodo.add(horasUltimoJueves);
             Boolean sobreescribirUltimoMiercoles = ultimoJueves.getKey();
 
-            Pair<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFin, ultMiercoles, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMiercoles);
+            Pair<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFinLargoPlazo, ultMiercoles, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMiercoles);
             Float horasUltimoMiercoles = ultimoMiercoles.getValue();
             horasImpUltimoPeriodo.add(horasUltimoMiercoles);
             Boolean sobreescribirUltimoMartes = ultimoMiercoles.getKey();
 
-            Pair<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFin, ultMartes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMartes);
+            Pair<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFinLargoPlazo, ultMartes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMartes);
             Float horasUltimoMartes = ultimoMartes.getValue();
             horasImpUltimoPeriodo.add(horasUltimoMartes);
             Boolean sobreescribirUltimoLunes = ultimoMartes.getKey();
 
-            Pair<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFin, ultLunes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoLunes);
+            Pair<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFinLargoPlazo, ultLunes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoLunes);
             Float horasUltimoLunes = ultimoLunes.getValue();
             horasImpUltimoPeriodo.add(horasUltimoLunes);
 
@@ -1227,35 +1290,35 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         ImputacionActividadDTO ultimaImputacionActividadDTO =
                 new ImputacionActividadDTO(idCiaEmpleado, ultLunes, ultDomingo, idEstado, ultimaImputacionDTOList);
 
-        saveIASemanaLargoPlazo(ultimaImputacionActividadDTO);
+        saveIASemanaLargoPlazo(ultimaImputacionActividadDTO, null, fechaFinLargoPlazo);
     }
 
-    private void primeraSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaInicio, Date iniLunes, Date iniMartes, Date iniMiercoles, Date iniJueves, Date iniViernes, Date iniDomingo, List<ImputacionDTO> primeraImputacionDTOList, Integer idPrimerPeriodoImputacion) throws IntranetException {
+    private void primeraSemana(int idEstado, Integer idCiaEmpleado, List<ActividadLargoPlazoDTO> imputaciones, Date fechaInicioLargoPlazo, Date iniLunes, Date iniMartes, Date iniMiercoles, Date iniJueves, Date iniViernes, Date iniDomingo, List<ImputacionDTO> primeraImputacionDTOList, Integer idPrimerPeriodoImputacion) throws IntranetException {
         imputaciones.forEach(imputacion -> {
 
             List<Float> horasImpPrimerPeriodo = new ArrayList<>();
 
-            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicio, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
+            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicioLargoPlazo, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
             Float horasPrimerLunes = primerLunes.getValue();
             horasImpPrimerPeriodo.add(horasPrimerLunes);
             Boolean sobreescribirPrimerMartes = primerLunes.getKey();
 
-            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicio, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
+            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicioLargoPlazo, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
             Float horasPrimerMartes = primerMartes.getValue();
             horasImpPrimerPeriodo.add(horasPrimerMartes);
             Boolean sobreescribirPrimerMiercoles = primerMartes.getKey();
 
-            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicio, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
+            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicioLargoPlazo, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
             Float horasPrimerMiercoles = primerMiercoles.getValue();
             horasImpPrimerPeriodo.add(horasPrimerMiercoles);
             Boolean sobreescribirPrimerJueves = primerMiercoles.getKey();
 
-            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicio, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
+            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicioLargoPlazo, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
             Float horasPrimerJueves = primerJueves.getValue();
             horasImpPrimerPeriodo.add(horasPrimerJueves);
             Boolean sobreescribirPrimerViernes = primerJueves.getKey();
 
-            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicio, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
+            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicioLargoPlazo, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
             Float horasPrimerViernes = primerViernes.getValue();
             horasImpPrimerPeriodo.add(horasPrimerViernes);
 
@@ -1271,7 +1334,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         ImputacionActividadDTO primeraImputacionActividadDTO =
                 new ImputacionActividadDTO(idCiaEmpleado, iniLunes, iniDomingo, idEstado, primeraImputacionDTOList);
 
-        saveIASemanaLargoPlazo(primeraImputacionActividadDTO);
+        saveIASemanaLargoPlazo(primeraImputacionActividadDTO, fechaInicioLargoPlazo, null);
     }
 
     private Pair<Boolean, Float> setHorasDiaSemana(Date fecha, Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion, boolean sobreescribir) {

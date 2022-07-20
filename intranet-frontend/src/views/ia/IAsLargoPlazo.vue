@@ -172,14 +172,6 @@ export default {
   },
   data() {
     return {
-      // Fechas de inicio y fin TODO: Borrar
-/*       fechaInicio: "",
-      fechaFin: "", */
-
-      // Modales de tiempo. TODO: Borrar
-/*       modalInit: false,
-      modalFin: false, */
-
       // Reglas de validación
       rules: {
         val: validations,
@@ -189,10 +181,6 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [0],
       selectedIdsEmployees: [],
-      // TODO. Borrar
-/*       selectedIds: [],
-      empleadosIdsYNombres: [], */
-
 
       estadoIA: "",
 
@@ -276,16 +264,8 @@ export default {
         this.selectedIdsEmployees.push(emp.idCiaEmpleado);
       }
       this.dialogEmpleadoSelector = false;
-// TODO. Borrar
-/*       this.selectedIds = [];
-      this.empleadosIdsYNombres = [];
-      this.selectedEmpleados = empleados;
-      for (let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado);
-        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
-      }
-      this.dialogEmpleadoSelector = false; */
     },
+
     rowsEquals(rows, rows2) {
       let equals = true;
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
@@ -538,43 +518,6 @@ export default {
         return "primary";
       }
     },
-    // TODO Borrar
-/*     minFechaFin(val) {
-      var initialDayOfWeek = new Date(
-        new Date(this.fechaInicio).setDate(new Date(this.fechaInicio).getDate())
-      ).getDay();
-      if (initialDayOfWeek == 0) {
-        initialDayOfWeek = 7;
-      }
-      let minFechaFin = new Date(
-        new Date(this.fechaInicio).setDate(
-          new Date(this.fechaInicio).getDate() + 8 - initialDayOfWeek
-        )
-      )
-        .toISOString()
-        .substring(0, 10);
-      return val >= minFechaFin;
-    },
-    maxFechaIni(val) {
-      if (this.fechaFin != "") {
-        var finalDayOfWeek = new Date(
-          new Date(this.fechaFin).setDate(new Date(this.fechaFin).getDate())
-        ).getDay();
-        if (finalDayOfWeek == 0) {
-          finalDayOfWeek = 7;
-        }
-        let maxFechaIni = new Date(
-          new Date(this.fechaFin).setDate(
-            new Date(this.fechaFin).getDate() - finalDayOfWeek
-          )
-        )
-          .toISOString()
-          .substring(0, 10);
-        return val <= maxFechaIni;
-      } else {
-        return true;
-      }
-    }, */
   },
   computed: {
     pageTitle() {
