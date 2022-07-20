@@ -190,7 +190,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(106deg, rgba(114,206,242,0.75) 90%, rgba(255,255,255,1) 100%),
+        linear-gradient(106deg, rgba(100,211,255,0.75) 90%, #fff),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
