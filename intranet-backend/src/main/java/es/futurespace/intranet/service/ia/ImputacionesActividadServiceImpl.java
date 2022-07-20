@@ -802,7 +802,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             LocalDate ldFechaFin = fechaFin.toLocalDate();
             LocalDate ldFechaPuntero;
             Date fechaPuntero;
-            List<LocalDate> diasFuture = new ArrayList<>(); // TODO: ¿Es necesario?
+            List<LocalDate> diasFuture = new ArrayList<>();
             List<LocalDate> diasFestivo = new ArrayList<>();
             LocalDate ldFechaInicioLargoPlazo = null;
             LocalDate ldFechaFinLargoPlazo = null;
@@ -896,28 +896,30 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
                     // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día Future
                     if (i == 0 && diaFuture) {
-                        nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
-                        nuevaImputacionProyecto.setIdProyecto(FUTURE_SPACE_ID_CIA);
-                        nuevaImputacionProyecto.setIdTipoActividad(ACTIVITY_TYPE_FUTURE_DAY_ID);
-                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
+                        IaImputacionesProyectos nuevaImputacionProyectoDiaFuture = new IaImputacionesProyectos();
+                        nuevaImputacionProyectoDiaFuture.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        nuevaImputacionProyectoDiaFuture.setFechaAlta(new Date(System.currentTimeMillis()));
+                        nuevaImputacionProyectoDiaFuture.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
+                        nuevaImputacionProyectoDiaFuture.setIdProyecto(FUTURE_SPACE_ID_CIA);
+                        nuevaImputacionProyectoDiaFuture.setIdTipoActividad(ACTIVITY_TYPE_FUTURE_DAY_ID);
+                        nuevaImputacionProyectoDiaFuture.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
 
-                        IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
-                        idImputacionProyectoDiaFuture = savedImputacionProyecto.getIdImputacionProyecto();
+                        IaImputacionesProyectos savedImputacionProyectoDiaFuture = imputacionesProyectosRepository.save(nuevaImputacionProyectoDiaFuture);
+                        idImputacionProyectoDiaFuture = savedImputacionProyectoDiaFuture.getIdImputacionProyecto();
                         listaImputacionesProyectos.add(idImputacionProyectoDiaFuture);
                     }
                     // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día festivo
                     if (i == 0 && diaFestivo) {
-                        nuevaImputacionProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                        nuevaImputacionProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
-                        nuevaImputacionProyecto.setIdProyecto(FUTURE_SPACE_ID_CIA);
-                        nuevaImputacionProyecto.setIdTipoActividad(ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID);
-                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
+                        IaImputacionesProyectos nuevaImputacionProyectoDiaFestivo = new IaImputacionesProyectos();
+                        nuevaImputacionProyectoDiaFestivo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        nuevaImputacionProyectoDiaFestivo.setFechaAlta(new Date(System.currentTimeMillis()));
+                        nuevaImputacionProyectoDiaFestivo.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
+                        nuevaImputacionProyectoDiaFestivo.setIdProyecto(FUTURE_SPACE_ID_CIA);
+                        nuevaImputacionProyectoDiaFestivo.setIdTipoActividad(ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID);
+                        nuevaImputacionProyectoDiaFestivo.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
 
-                        IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
-                        idImputacionProyectoDiaFestivo = savedImputacionProyecto.getIdImputacionProyecto();
+                        IaImputacionesProyectos savedImputacionProyectoDiaFestivo = imputacionesProyectosRepository.save(nuevaImputacionProyectoDiaFestivo);
+                        idImputacionProyectoDiaFestivo = savedImputacionProyectoDiaFestivo.getIdImputacionProyecto();
                         listaImputacionesProyectos.add(idImputacionProyectoDiaFestivo);
                     }
                     // Inserta un registro en iaImputacionesHoras por cada día laboral de la semana
@@ -950,9 +952,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), FUTURE_DAY_ID)) {
                                     imputacionesDia.setHorasImputadas(calendarios.get(dia).getTipoJornada().getHoras().floatValue());
                                     diasFuture.add(ldFechaPuntero);
-                                } /*else {
-                                    imputacionesDia.setHorasImputadas(7.3f);
-                                }*/
+                                } else {
+                                    imputacionesDia.setHorasImputadas(0.0f);
+                                }
 
                                 imputacionesHorasRepository.save(imputacionesDia);
                             }
@@ -965,9 +967,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 if (dia < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(dia).getFechaCalendario()).toLocalDate()) && Objects.equals(calendarios.get(dia).getIdTipoDia(), PUBLIC_HOLIDAY_DAY_ID)) {
                                     imputacionesDia.setHorasImputadas(calendarios.get(dia).getTipoJornada().getHoras().floatValue());
                                     diasFestivo.add(ldFechaPuntero);
-                                } /*else {
+                                } else {
                                     imputacionesDia.setHorasImputadas(0.0f);
-                                }*/
+                                }
 
                                 imputacionesHorasRepository.save(imputacionesDia);
                             }
@@ -990,7 +992,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
                                 imputacionesDia.setFechaImputacion(fechaPuntero);
                                 imputacionesDia.setIdImputacionProyecto(idImputacionProyectoDiaFuture);
-                                imputacionesDia.setHorasImputadas(5.7f);
+                                imputacionesDia.setHorasImputadas(0.0f);
 
                                 imputacionesHorasRepository.save(imputacionesDia);
                             }
