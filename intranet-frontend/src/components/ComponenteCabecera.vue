@@ -140,6 +140,71 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagInitialLongTermDate">
+          <!--          Filtro desde fecha (Largo Plazo)-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarStartDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
+                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:append="on.click">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarStartDate = false"
+                v-if="calendarStartDate"
+                v-model="filterInitialDate"
+                :max="filterFinalDate"
+                :allowed-dates="maxInitialLongTermDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagFinalLongTermDate">
+          <!--          Filtro hasta fecha (Largo Plazo)-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarFinalDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            :disabled="filterInitialDate.length === 0"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalDate)"
+                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFinalDate = false"
+                v-if="calendarFinalDate"
+                v-model="filterFinalDate"
+                :min="filterInitialDate"
+                :allowed-dates="minFinalLongTermDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
@@ -652,7 +717,9 @@ export default {
     flagFinalMonth:{type:Boolean},
     flagFinalMonthBR:{type:Boolean},
     flagInitialDate:{type:Boolean},
+    flagInitialLongTermDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
+    flagFinalLongTermDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
@@ -808,7 +875,10 @@ export default {
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
     },
-
+    //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
+    updateParent(){
+      this.$emit("updateParent")
+    },
     toggleFilterCheckbox(){
        this.filterActiveFunction()
     },
@@ -1140,6 +1210,42 @@ export default {
               : date.getMonth() + 1) +
           "." +
           date.getFullYear();
+    },
+    maxInitialLongTermDate(val) {
+      if (this.filterFinalDate != "") {
+        var finalDayOfWeek = new Date(
+          new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
+        ).getDay();
+        if (finalDayOfWeek == 0) {
+          finalDayOfWeek = 7;
+        }
+        let maxInitialLongTermDate = new Date(
+          new Date(this.filterFinalDate).setDate(
+            new Date(this.filterFinalDate).getDate() - finalDayOfWeek
+          )
+        )
+          .toISOString()
+          .substring(0, 10);
+        return val <= maxInitialLongTermDate;
+      } else {
+        return true;
+      }
+    },
+    minFinalLongTermDate(val) {
+      var initialDayOfWeek = new Date(
+        new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
+      ).getDay();
+      if (initialDayOfWeek == 0) {
+        initialDayOfWeek = 7;
+      }
+      let minFinalLongTermDate = new Date(
+        new Date(this.filterInitialDate).setDate(
+          new Date(this.filterInitialDate).getDate() + 8 - initialDayOfWeek
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      return val >= minFinalLongTermDate;
     },
     multipleRows() {
       let cont = 0

@@ -276,6 +276,7 @@ const messages = {
   lMedicalDischarge: 'Baja médica',
   lMeetingsClientSuplier: 'Reuniones con cliente/proveedor',
   lMeetingsClientSuplierDescription: 'Horas dedicadas a reuniones con clientes o proveedores antes de la existencia de un proyecto y de un código asociado al mismo.',
+  lMessageLongTerm: 'Se tendrán en cuenta los días Future y festivos',
   lMinLength2: 'Mínimo 2 caracteres',
   lMinLength4: 'Mínimo 4 caracteres',
   lMinLength10: 'Mínimo 10 caracteres',
