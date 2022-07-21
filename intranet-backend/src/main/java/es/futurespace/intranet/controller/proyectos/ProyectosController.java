@@ -58,6 +58,8 @@ public class ProyectosController {
      * @param idProyecto id del proyecto del que se quiere obtener la información
      * @return un DTO con la información del proyecto necesaria
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @GetMapping(value = "/proyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto) throws IntranetException{
@@ -96,6 +98,8 @@ public class ProyectosController {
      * @param idProyecto id del proyecto del que se quiere obtener la información
      * @return un DTO con la información del proyecto necesaria
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @GetMapping(value = "/proyecto/infoIA/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException{
@@ -134,6 +138,8 @@ public class ProyectosController {
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @PutMapping(value = "/proyecto/{idProyecto}",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
@@ -172,6 +178,8 @@ public class ProyectosController {
      * @return responseEntity
      * @throws IntranetException
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @PutMapping(value = "/proyecto/updateproyectos",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -210,6 +218,8 @@ public class ProyectosController {
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_RESP_COMERCIAL')")
     @PostMapping(value = "/proyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
@@ -247,6 +257,8 @@ public class ProyectosController {
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')" +
+            "OR hasRole('ROLE_DIRECTOR')")
     @PostMapping(value = "/proyecto/creaproyectos",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException{
@@ -278,7 +290,6 @@ public class ProyectosController {
     }
 
 
-
     /**
      * Método para obtener una lista de proyectos con la que rellenar una página de la tabla de front. La lista está
      * contenida en un Page con los datos de la pagina y ordenación
@@ -290,6 +301,8 @@ public class ProyectosController {
      * @return un objeto page con la lista de proyectos
      * @throws IntranetException si el usuario no tiene autorización o si falla alguna operación
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @GetMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
@@ -337,6 +350,8 @@ public class ProyectosController {
      * @return una lista de proyectos con los datos justos y necesarios (es decir, código, nombre y poco mas)
      * @throws IntranetException si el usuario no tiene autorización o si falla alguna operación
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @GetMapping(value = "/proyecto/parentProjectsLimitedFromProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getParentProjectsOfProjects(
@@ -372,27 +387,21 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO') " +
-                  "OR hasRole('ROLE_RESP_COMERCIAL')")
+
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllActiveProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException{
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null
-/*                || !SecurityUtils.isCurrentUserInRole("ROLE_ADMIN")
-                || !SecurityUtils.isCurrentUserInRole("ROLE_DIRECTOR")
-                || !SecurityUtils.isCurrentUserInRole("ROLE_JEFE_PROYECTO")
-                || !SecurityUtils.isCurrentUserInRole("ROLE_RESP_COMERCIAL")*/
-        ) {
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info("[{}] - Getting all active projects",userLogged);
         try {
-            SecurityUtils.isCurrentUserInRole("ROLE_ADMIN");
             return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
 
         } catch (Exception e) {
@@ -409,6 +418,8 @@ public class ProyectosController {
      * Método que devuelve una lista de empleados que pueden ser validadores de un proyecto
      * @return un lista de empleados
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+                  "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/validadores",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosCanBeValidators() throws IntranetException{
@@ -432,10 +443,13 @@ public class ProyectosController {
         }
 
     }
+
     /**
      * Método para saber si el usuario tiene el rol de ADMIN
      * @return un empleado
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/adminUser",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getAdminUser() throws IntranetException{
@@ -463,6 +477,8 @@ public class ProyectosController {
     /**
      * método para oobtener los proyectos hijos del proyecto
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/hijos/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto) throws IntranetException{
@@ -486,6 +502,8 @@ public class ProyectosController {
 
     }
 
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @PostMapping(value = "/gestionProyectos/exportProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response) throws IntranetException {
@@ -510,6 +528,8 @@ public class ProyectosController {
      * Método que devuelve una lista de ids de los proyectos asociados a un RT
      * @return un lista de ids de proyectos
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getProjectsIdsByRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
@@ -539,6 +559,8 @@ public class ProyectosController {
      * @param idsUE lista con los ids de las UE
      * @return un lista de  proyectos
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllProjectsByIdsUE",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException{
@@ -567,6 +589,8 @@ public class ProyectosController {
      * @param idCiaRT identificaror del responsable técnico
      * @return un lista de  proyectos
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllProjectsByIdRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
@@ -595,6 +619,8 @@ public class ProyectosController {
      * @param idCiaRC identificaror del responsable técnico
      * @return un lista de  proyectos
      * */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllProjectsByIdRC",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException{
@@ -624,6 +650,8 @@ public class ProyectosController {
      * @param idCiaValidador identificador del validador
      * @return un lista de  proyectos
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllProjectsByIdValidador",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
@@ -654,6 +682,8 @@ public class ProyectosController {
      * @param idCiaManager identificador del Manager
      * @return un lista de  proyectos
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "/proyecto/getAllProjectsByIdManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
@@ -683,6 +713,8 @@ public class ProyectosController {
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Lista de ids de los empleados asociados a unos proyectos determinados
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "proyectos/getAllEmployeesIdsByProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds){
@@ -720,6 +752,8 @@ public class ProyectosController {
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Empleados de los proyectos asociados a unos proyectos determinados
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_RESP_COMERCIAL')")
     @GetMapping(value = "proyectos/getAllEmployeesByProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllEmployeessByProjects(@RequestParam List<Integer> projectsIds){
@@ -756,6 +790,8 @@ public class ProyectosController {
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Empleados de los proyectos asociados a unos proyectos determinados
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_RESP_COMERCIAL')")
     @GetMapping(value = "proyectos/getRTsByIdProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getRTsByIdProjects(@RequestParam List<Integer> projectsIds){
@@ -792,6 +828,8 @@ public class ProyectosController {
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Empleados de los proyectos asociados a unos proyectos determinados
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping(value = "proyectos/getRCsByIdProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getRCsByIdProjects(@RequestParam List<Integer> projectsIds){
@@ -828,6 +866,8 @@ public class ProyectosController {
      * @param search parámetro que contiene las condiciones de búsqueda, page permite devolver la lista por páginas
      * @return Proyectos asociados a los parámetros de búsqueda
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR')")
     @GetMapping("proyectos/getbyspecs")
     @ResponseBody
     public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
