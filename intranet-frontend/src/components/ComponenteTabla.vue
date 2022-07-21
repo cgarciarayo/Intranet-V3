@@ -413,6 +413,12 @@
             {{item.nombreEstado}}
           </v-chip>
         </template>
+        <template v-slot:[`item.fechaJornada`]="{item}">
+          {{ new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
+        </template>
+        <template v-slot:[`item.tiempoTotal`]="{item}">
+          {{secondsToHms(item.tiempoTotal)}}
+        </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{
@@ -590,6 +596,27 @@ export default {
     }
   },
   methods:{
+    /**
+     * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
+     * con las horas totales
+     * @param d segundos de un día
+     * @returns {string} Cadena con horas y minutos
+     */
+    secondsToHms(d) {
+      d = Number(d);
+      let h = Math.floor(d / 3600)
+      let m = Math.floor(d % 3600 / 60)
+      if(h===0 && m === 0){
+        return '--'
+      } else {
+        if(h<10)
+          h = "0" + h;
+        if(m<10)
+          m = "0" + m;
+        return h + ':' + m
+      }
+
+    },
 
     getColor (estado) {
       if (estado === 'Baja') return 'red'
