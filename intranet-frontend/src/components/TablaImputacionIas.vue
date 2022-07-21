@@ -43,7 +43,7 @@
             :item-disabled="activitiesDisabled"
             item-text="nombre"
             return-object class="inputActivity"
-            :label="$t('lActivity')"
+            :label="$t('lSelectActivity')"
             autowidth  :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull"
             @change="item.actividadNull = false;checkActivityNotNull();"
@@ -158,7 +158,7 @@
       </template>
       <template v-slot:[`header.dias`]="{ header}">
         <v-row>
-          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px"> {{getPeriodo()}}</span>
+          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px">{{getPeriodo()}}</span>
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
@@ -348,7 +348,7 @@ export default {
     },
     getPeriodo(){
       if(this.periodoFinal !=null && this.periodoInicial!=null){
-        return '(' +this.periodoInicial.split('-').reverse().join('.') + '/'
+        return '(' +this.periodoInicial.split('-').reverse().join('.') + ' - '
             + this.periodoFinal.split('-').reverse().join('.') +')'
       }
     },

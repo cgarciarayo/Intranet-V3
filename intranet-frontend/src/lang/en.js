@@ -383,6 +383,7 @@ const messages = {
   lSelectionInterviewsDescription: 'Hours dedicated to carrying out candidate selection interviews.',
   lSelect: 'Select',
   lSelectRol: 'Select a Role',
+  lSelectActivity: 'Seleccione activity',
   lSigningDate: 'Signing Date',
   lStartDate: 'Start Date',
   lState: 'State',
