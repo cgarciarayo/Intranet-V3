@@ -99,8 +99,8 @@
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 text-red" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 text-green" v-else>{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>

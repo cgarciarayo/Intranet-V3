@@ -19,7 +19,26 @@
     color: $primaryColor !important;
     border: thin solid $primaryColor !important;
 }
+.theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:disabled {
+    border: thin solid !important;
+    border-radius: 6px;
+}
+.theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:disabled {
+    border: thin solid grey!important;
+    border-radius: 6px;
+    color: white !important;
+    background-color: transparent !important;
+}
 
+// Colores estados
+#ImputacionesActividadSemanal .color-pendiente {
+    color: #ED273F;
+    font-weight: 700;
+}
+#ImputacionesActividadSemanal .color-completada {
+    color: #51B44E;
+    font-weight: 700;
+}
 
 // MAQUETACION Y ESTILOS TABLAS REPORTE IAS
 #tabla-imputacion-IAs {
