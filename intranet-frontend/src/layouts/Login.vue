@@ -10,15 +10,15 @@
               class="logoMini">
           </v-img>
     </v-row>
-    <v-row align="center"  justify="center">
-      <v-col cols="12" sm="10" md="8" lg="5" xl="4">
-        <div class="justify-lg-start mt-10">
-          <v-row class="titleLogin mx-5" align="center" justify="center">
+    <v-row align="center" justify="center">
+      <v-col cols="12" sm="10" md="10" lg="10" xl="12">
+        <div class="justify-lg-start">
+          <v-row class="mx-5" align="center" justify="center">
             <v-col class= "my-0 py-0" justify="center" align="center">
-              <h2 style="color: white" class="mb-3">
+              <h2 style="color: white" class="mb-6 title-login">
                 {{ $t('login.title') }}
               </h2>
-              <p style="color: white" class="mb-8">
+              <p style="color: white" class="mb-8 subtitle-login">
                 {{ $t('login.subtitle') }}
               </p>
             </v-col>
@@ -29,15 +29,17 @@
             <v-card class="login-area box mx-5 transparent" flat>
               <v-card-text class="box">
                 <!-- login alerts/errors -->
-                <div class="mt-n6 mb-8">
-                  <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
-                          class="transition-swing" transition="scale-transition">
-                    <span>{{ $t('lLoginError') }}</span>
-                  </v-alert>
-                  <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
-                          class="transition-swing" transition="scale-transition">
-                    <span>{{ $t('login.expired') }}</span>
-                  </v-alert>
+                <div class="mt-10 mb-8">
+                    <v-row class="justify-center px-6">
+                    <v-alert :value="loginError === 'unauthorized'" color="error" icon="warning" prominent
+                            class="transition-swing" transition="scale-transition">
+                      <span>{{ $t('lLoginError') }}</span>
+                    </v-alert>
+                    <v-alert :value="!loginError && expired" color="warning" icon="watch_later" prominent
+                            class="transition-swing justify-center" transition="scale-transition">
+                      <span>{{ $t('login.expired') }}</span>
+                    </v-alert>
+                  </v-row>
                 </div>  
                 <!-- login form -->
                 <v-row class="justify-center px-6">
@@ -48,7 +50,6 @@
                       :disabled="loading"
                       solo
                       flat
-                      outlined
                       :rules="[rules.required]">
                     <v-icon slot="prepend-inner" class="icon" color="white">mdi-account</v-icon>
                   </v-text-field>
@@ -58,7 +59,6 @@
                       :placeholder="$t('lPassword')"
                       solo
                       flat
-                      outlined
                       v-model="password"
                       :disabled="loading"
                       :rules="[rules.required]"
@@ -71,9 +71,9 @@
               </v-card-text>
               <v-card-actions>
                 <!-- default button -->
-                <v-row class="justify-center ma-0" >
-                  <v-col cols="6">
-                    <v-btn class="primary" block dark type="submit" :loading="loading" :disabled="loading" rounded>
+                <v-row class="justify-center ma-0">
+                  <v-col cols="auto">
+                    <v-btn class="primary button-rounded" block dark type="submit" :loading="loading" :disabled="loading" rounded>
                       {{ $t("bLogin") }}
                     </v-btn>
                   </v-col>
@@ -190,7 +190,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(106deg, rgba(114,206,242,0.75) 90%, rgba(255,255,255,1) 100%),
+        linear-gradient(106deg, rgba(100,211,255,0.75) 90%, #fff),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;
@@ -206,9 +206,18 @@
        on the container's size */
     background-size: cover;
   }
-  .titleLogin{
+  .title-login{
     position: relative;
     top: 0;
     padding: 40px 0px 0px 0px;
+    font-size: 45px !important;
+  }
+  .subtitle-login{
+    font-size: 20px !important;
+  }
+  .button-rounded{
+    border-radius: 60px !important;
+    text-transform: uppercase !important;
+    font-weight: 900 !important;
   }
 </style>

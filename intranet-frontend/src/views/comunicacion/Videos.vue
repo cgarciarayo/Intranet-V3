@@ -84,15 +84,21 @@
           </v-container>
         </v-card-text>
 
-        <v-card-actions class="pb-4 justify-end" >
-          <v-btn color="primary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-          <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+        <v-card-actions class="pb-4">
+          <v-row class="mx-2 mb-3 justify-start">
+            <v-col cols="auto">
+              <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
         </v-card-actions>
       </v-card>
     </v-form>
   </v-dialog>
-  <componente-tabla :elements="videos" :headers="headers" :call-edit="editItem"
-                    :call-delete="deleteItem" :search="search" v-if="videos.lenght !== 0"></componente-tabla>
+  <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                    :call-delete="deleteItem"></componente-tabla>
 </div>
 </template>
 
@@ -139,7 +145,16 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
+    filteredElements(){
+      return this.videos.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
+}
   },
   methods: {
     filterSearchFunction(search) {

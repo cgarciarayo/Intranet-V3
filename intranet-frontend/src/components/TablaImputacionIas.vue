@@ -43,10 +43,10 @@
             :item-disabled="activitiesDisabled"
             item-text="nombre"
             return-object class="inputActivity"
-            :label="$t('lActivity')"
+            :label="$t('lSelectActivity')"
             autowidth  :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull"
-            @change="item.actividadNull = false;checkActivityNotNull()"
+            @change="item.actividadNull = false;checkActivityNotNull();"
         ></v-select>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
@@ -54,12 +54,12 @@
             <template v-slot:[`item.L`]="{ item }">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
               <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                             @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
+                             @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
               </v-text-field>
             </template>
             <template v-slot:[`item.M`]="{ item }">
               <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
-              <v-text-field placeholder="0" @input="sumaFila(item)" @blur="valueOr0(item)"
+              <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
                             v-model="item.M"  :class="item.mClass" min="0"
                             dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
               </v-text-field>
@@ -68,7 +68,7 @@
               <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
-                  @input="sumaFila(item)"
+                  @input="sumaFila(item);checkActivityNotNull()"
                   @focus="item.X = ''"
                   @keypress="onlyForCurrency($event, item.X)"
                   @blur="valueOr0(item)"
@@ -84,7 +84,7 @@
               <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
-                  @input="sumaFila(item)"
+                  @input="sumaFila(item);checkActivityNotNull()"
                   @focus="item.J = ''"
                   @keypress="onlyForCurrency($event, item.J)"
                   @blur="valueOr0(item)"
@@ -101,7 +101,7 @@
               <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
               <v-text-field
                   placeholder="0"
-                  @input="sumaFila(item)"
+                  @input="sumaFila(item);checkActivityNotNull()"
                   @focus="item.V = ''"
                   @keypress="onlyForCurrency($event, item.V)"
                   @blur="valueOr0(item)"
@@ -119,7 +119,7 @@
                 <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
-                    @input="sumaFila(item)"
+                    @input="sumaFila(item);checkActivityNotNull()"
                     @focus="item.S = ''"
                     @keypress="onlyForCurrency($event, item.S)"
                     @blur="valueOr0(item)"
@@ -138,7 +138,7 @@
                 <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                 <v-text-field
                     placeholder="0"
-                    @input="sumaFila(item)"
+                    @input="sumaFila(item);checkActivityNotNull()"
                     @focus="item.D = ''"
                     @keypress="onlyForCurrency($event, item.D)"
                     @blur="valueOr0(item)"
@@ -158,7 +158,7 @@
       </template>
       <template v-slot:[`header.dias`]="{ header}">
         <v-row>
-          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px"> {{getPeriodo()}}</span>
+          <span> {{header.text}} </span><span style="color: #026FC1; padding-left: 10px">{{getPeriodo()}}</span>
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
@@ -243,6 +243,7 @@ export default {
     calendario:{type:Object},
     fechasActual:{type:Array},
     fechasAnterior:{type:Array},
+    updateRows:{type:Boolean}
   },
   data() {
     return{
@@ -324,22 +325,30 @@ export default {
       return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
     }
   },
+  watch: {
+    updateRows: () => {
+      this.$emit(this.idRows)
+    }
+  },
   methods: {
     checkActivityNotNull() {
       let isNotNull = true
+      let sumaFila = 0
       this.idRows.forEach(row => {
-        if (row.actividad == null) {
+        sumaFila = (parseFloat((row.dias[0].L + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].M + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].X + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].J + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].V + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].S + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].D + "").replace(",",".")) || 0)
+        if (row.actividad == null || sumaFila === 0) {
           isNotNull = false
         }
       })
-      if (isNotNull) {
-        this.$emit('save-button', false)
+      if (isNotNull && !(this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+      this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24)) {
+        this.$emit("save-button", false)
       }
       return isNotNull
     },
     getPeriodo(){
       if(this.periodoFinal !=null && this.periodoInicial!=null){
-        return '(' +this.periodoInicial.split('-').reverse().join('.') + '/'
+        return '(' +this.periodoInicial.split('-').reverse().join('.') + ' - '
             + this.periodoFinal.split('-').reverse().join('.') +')'
       }
     },
@@ -427,15 +436,19 @@ export default {
           + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
       this.$forceUpdate();
-      if (parseFloat((this.totales[0].L).replace(",",".")) > 24 || parseFloat((this.totales[0].M).replace(",",".")) > 24 ||
+      if (parseInt(item.sumaFila) === 0) {
+        this.$emit("save-button", true)
+      }
+      else if (parseFloat((this.totales[0].L).replace(",",".")) > 24 || parseFloat((this.totales[0].M).replace(",",".")) > 24 ||
           parseFloat((this.totales[0].X).replace(",",".")) > 24 || parseFloat((this.totales[0].J).replace(",",".")) > 24 ||
           parseFloat((this.totales[0].V).replace(",",".")) > 24 || parseFloat((this.totales[0].S).replace(",",".")) > 24 ||
-          parseFloat((this.totales[0].D).replace(",",".")) > 24) {
+          parseFloat((this.totales[0].D).replace(",",".")) > 24 || !this.checkActivityNotNull()) {
         this.$emit("save-button", true)
       }
       else {
         this.$emit("save-button", false)
       }
+      this.$emit("rows-beginning", this.idRows)
       return item.sumaFila
     },
     sumaColumnaL (items) {

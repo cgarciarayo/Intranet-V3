@@ -481,10 +481,10 @@ export default{
 
     },
     validateIA(ia, estado, comentario){
-      console.log(ia)
+
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
+        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'))
         this.getIAs()
-        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
       }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))

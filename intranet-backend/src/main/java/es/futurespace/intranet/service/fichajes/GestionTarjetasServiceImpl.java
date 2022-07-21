@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 
+import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.*;
@@ -36,6 +37,8 @@ import javax.mail.MessagingException;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -43,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -303,30 +307,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      *
      * @return devuelve la lista de tarjetas de usuarios externos
      */
-    public List<AcTarjetas> getAllActiveExternalUserCards() {
+    public List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException{
 
         List<AcTarjetas> tarjetasInvitados;
-
+        List<AcTarjetasDTO> listaDTO;
         try {
             // Obtiene los usuarios externos activos
-
             tarjetasInvitados = gestionTarjetasRepository.getAllActiveExternalUserCards();
-
-            int i;
-            for (i = 0; i < tarjetasInvitados.size(); i++) {
-                if (tarjetasInvitados.get(i).getTipoTarjeta().equals(PERMANENT_NUMBER)) {
-                    tarjetasInvitados.get(i).setTipoTarjeta(PERMANENT);
-                } else {
-                    tarjetasInvitados.get(i).setTipoTarjeta(TEMPORAL);
-                }
-
-            }
+            SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+            listaDTO = tarjetasInvitados.stream().map(t -> new AcTarjetasDTO(t.getTarjeta(),t.getIdCiaEmpleado(),t.getIdUsuario(),
+                    t.getTipoTarjeta().equals(PERMANENT_NUMBER) ? PERMANENT : TEMPORAL, t.getDescripcion(), t.getAccesoCPD(),
+                    t.getAccesoAlmacen(), t.getProcedencia(), df.format(t.getFechaAltaTarjeta()),
+                    t.getFechaBajaTarjeta() != null ? df.format(t.getFechaBajaTarjeta()) : null)).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error("Error getting list of external users", e);
             throw e;
         }
-        return tarjetasInvitados;
+        return listaDTO;
     }
 
     /**
@@ -377,10 +375,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
             acTarjetas.setIdUsuario(gestionTarjetasRepository.getLastGenerateUserId() + 1);
-            gestionTarjetasRepository.saveAndFlush(acTarjetas);
 
             //Añade la tarjeta  a la raspberry indicada
             addCard2RaspBerry(Integer.toString(acTarjetas.getIdUsuario()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
+
+            gestionTarjetasRepository.saveAndFlush(acTarjetas);
 
             return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
 

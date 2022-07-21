@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.List;
 
 /**
  * Esta clase es el repository de Contactos que sirve de interfaz para realizar operaciones con la base de datos y la tabla
@@ -72,5 +73,6 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 						@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
 						@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+	List<CtContactos> getCtContactosByEmail(@Param("email") String email);
 
 }

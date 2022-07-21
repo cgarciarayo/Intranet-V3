@@ -14,17 +14,19 @@
         <v-card tile>
           <v-card-title>
             <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
+          <v-card-text class="pt-4">
             <v-container>
               <v-row justify="space-between">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    v-model.trim="editedItem.nombre"
-                    :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :label="$t('lName')"
-                ></v-text-field>
+                <v-col cols="12" md="12">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model.trim="editedItem.nombre"
+                      :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :label="$t('lName')"
+                  ></v-text-field>
+                </v-col>
               </v-row>
             </v-container>
           </v-card-text>
@@ -32,18 +34,18 @@
           <v-card-actions>
             <v-row class="mx-2 mb-3 justify-start">
               <v-col cols="auto">
-                <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
     </div>
 </template>
 
@@ -205,6 +207,15 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   },
   mounted () {

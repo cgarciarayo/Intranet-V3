@@ -21,6 +21,9 @@ public interface PedidosProyectoService {
     //Método para dar de alta pedidos
     PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws Exception;
 
+    //Método para dar de alta multiples pedidos
+    List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception;
+
     // Método para actualizar los pedidos relativos a un proyecto
     PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception;
 
@@ -29,6 +32,9 @@ public interface PedidosProyectoService {
 
     // Método para eliminar un pedido
     void deletePedido(int idPedido, String userLoggedIn) throws Exception;
+
+    // Método para eliminar una lista de pedidos de la BBDD
+    void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception;
 
     // Generalización de guardar un pedido
     void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception;

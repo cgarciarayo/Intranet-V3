@@ -254,10 +254,9 @@ status*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 .v-application .secondary:enabled{
   color: $text-button-cancel !important;
-  border-color: $blue-primary;
-  border-style: solid !important;
-  border-width: 1px 1px 1px 1px !important;
   font-size: $normal-font-size-button;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
 
 }
 .v-application .secondary:hover{
@@ -509,21 +508,6 @@ status*/
   margin-top: 6px !important;
 }
 
-//Tabla web de consulta IAS
-.class_tables_consultaIAs {
-
-  @media (max-width: 1300px) {
-    display: none;
-  }
-}
-
-//Tabla responsiva de consulta IAS
-.class_tables_responsive {
-  display: none;
-  @media (max-width: 1300px) {
-    display: block;
-  }
-}
 
 
 //Boton por defecto global
@@ -534,13 +518,16 @@ status*/
   font-size: $normal-font-size-button !important;;
   border-radius: 6px;
   padding: 5px 60px;
-  text-transform: none !important;
+  text-transform: none;
+  box-shadow: none !important;
 }
-
 //Media query botones
 @media (max-width: 600px) {
   .v-btn:not(.v-btn--round).v-size--default {
     padding: 3px 15px !important;
+  }
+  .v-btn--rounded.v-size--default{
+    size: 65%;
   }
 }
 //Mi espacio
@@ -576,7 +563,7 @@ status*/
 //Formacion Online
 //Botones
 .btn_formacionOnlione_light {
-  background-color: $backgroundLight2 !important;
+  background-color: $backgroundLight4!important;
   text-transform: none;
   color: $primaryColor !important;
   border-color: $primaryColor !important;
@@ -1107,3 +1094,5 @@ status*/
 @import 'tooltips';
 @import 'login';
 @import 'vistaImputaciones';
+@import 'home';
+@import "informeProductividad";

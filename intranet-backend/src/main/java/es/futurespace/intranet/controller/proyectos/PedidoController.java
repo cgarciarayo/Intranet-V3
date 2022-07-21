@@ -88,7 +88,8 @@ public class PedidoController {
      */
     @PutMapping(value = "/bajaPedido",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {
+    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") java.lang.Integer idPedido){
+    //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try{
@@ -104,6 +105,25 @@ public class PedidoController {
         }
     }
 
+    @PutMapping(value = "/bajaPedidos",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            log.info("[{}] {} - Dar de baja pedidos de la lista: [{}]", userLoggedIn, RequestMethod.PUT, idPedidosList);
+            httpStatus = HttpStatus.OK;
+            pedidosProyectoService.deletePedidos(idPedidosList, userLoggedIn);
+            return new ResponseEntity<>(idPedidosList, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+
     /**
      * POST /crearPedidos: Pone fechaBaja a un pedido determinado
      * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
@@ -111,7 +131,7 @@ public class PedidoController {
      */
     @PostMapping(value = "/crearPedido",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> altaPedidos(@RequestBody PrPedidos pedido) {
+    public ResponseEntity<PrPedidos> altaPedido(@RequestBody PrPedidos pedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -123,6 +143,28 @@ public class PedidoController {
             log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/crearPedidos",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrPedidos>> altaPedidos(@RequestBody List<PrPedidos> pedidosList) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        try{
+            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
+            httpStatus = HttpStatus.OK;
+            return new ResponseEntity<>(pedidosProyectoService.createPedidos(pedidosList, userLoggedIn), httpStatus);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);

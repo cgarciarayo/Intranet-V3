@@ -277,9 +277,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 if (estado) {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto));
+                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(RECHAZADA,idPeriodoImputacion);
                     Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, COMPLETADA);
                     log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
                 }
@@ -319,7 +322,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * **/
     private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias){
 
-        return ias.stream().map(p -> new IAsPasadasDTO( p.getIdCiaEmpleado(),p.getFechaInicio(),
+        return ias.stream().map(p -> new IAsPasadasDTO( p.getIdPeriodoImputacion(),p.getIdCiaEmpleado(),p.getFechaInicio(),
                                                         p.getFechaFin(), p.getIdEstadoImputacion(),
                                                         p.getEstadoImputacion().getNombre())).collect(Collectors.toList());
     }

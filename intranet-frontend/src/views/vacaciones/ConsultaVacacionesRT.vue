@@ -31,10 +31,13 @@
                       />
 
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
-                                          :headers-final="headersFinal" :data-table="listaFinal"
-                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive">
-    </componente-tabla-responsiva-consulta>
+                                          :headers-final="headersFinal" 
+                                          :data-table="listaFinal"
+                                          :flag-vacaciones="true" 
+                                          :flag-abstract="true" 
+                                          :abstract="getAbstract"
+                                          class="class_tables_responsive"
+                                          />
 
   </div>
 </template>
@@ -78,8 +81,6 @@ export default {
       userLoggedIn: {},
       idUserLoggedIn: null,
       rolesEmployee:{},
-      esAdmin: false,
-      esRT: false,
       // Variables para el selector de proyectos
       selectedProyectoId: [],
       selectedProjects: [],
@@ -105,14 +106,13 @@ export default {
     searchVacations(){
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
       this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
       //activamos LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.getVacationRequestQueryRT(this.selectedEmployeesIds.toString(),this.selectedProyectoId.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
@@ -145,16 +145,14 @@ export default {
         /**Para acceder a variables del hijo */
         this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
         this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
-        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones ?? ""
         this.selectedEmployeesIds = this.$refs.componenteCabecera.selectedIdsEmployees
         this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
         this.selectedProjects = this.$refs.componenteCabecera.selectedProName
-      
         //activamos LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lProcessingExcel')
 
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProyectoId.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado, this.selectedProjects.toString())
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -177,16 +175,7 @@ export default {
       this.idUserLoggedIn = user.idCiaEmpleado
       this.checkRolUsser()
     },
-    checkRolUsser(){
-      for (let i =0; i<this.rolesEmployee.length; i++){
-        if(this.rolesEmployee[i].idRol===1){ //rol de admin
-          this.esAdmin=true
-        }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
-          this.esRT=true
-        }
-      }
-    },
-  
+    
   },
   computed: {
     pageTitle() {

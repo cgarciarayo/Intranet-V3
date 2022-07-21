@@ -77,8 +77,8 @@
           <v-card-actions class="px-8 pb-8">
             <v-row no-gutters>
               <v-col class="col-12">
-                <v-btn class="mr-5" color="primary" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
+                <v-btn color="primary" class="mr-5" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
+                <v-btn color="secondary" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>

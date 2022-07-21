@@ -72,17 +72,21 @@
               </v-card-text>
 
               <v-card-actions>
-                <v-row class="d-flex flex-row justify-start ml-5 mb-3" no-gutters>
-                  <v-btn color="primary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-row class="d-flex flex-row justify-start mx-2 mb-3">
+                  <v-col cols="auto">
+                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  </v-col>
+                  <v-col cols="auto">
+                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  </v-col>
                 </v-row>
               </v-card-actions>
             </v-card>
           </v-form>
 
         </v-dialog>
-    <componente-tabla :elements="elements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :search="search" v-if="elements.length !== 0"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
 
   </div>
 </template>
@@ -280,6 +284,15 @@ export default {
         return this.editedItem.empleadoPM.nombre + ' ' + this.editedItem.empleadoPM.primerApellido + ' ' + this.editedItem.empleadoPM.segundoApellido
       }
       return null
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+
+          return !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+
+        })
     }
   }
 }
