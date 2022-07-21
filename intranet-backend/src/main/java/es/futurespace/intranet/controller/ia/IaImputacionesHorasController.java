@@ -70,7 +70,8 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.USER +"')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @PostMapping(value = "/ia/informes/empleado/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,
