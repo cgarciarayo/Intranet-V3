@@ -530,7 +530,7 @@
           <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
-        <v-col cols="12" sm="2"  v-if="flagDesglose">
+        <v-col cols="12" sm="3"  v-if="flagDesglose">
           <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
