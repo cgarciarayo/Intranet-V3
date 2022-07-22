@@ -331,8 +331,5 @@ export default {
     this.fechas = fechas;
     this.getEstadosIAs();
   },
-  mounted(){
-    this.$refs.componenteCabecera.filterInitialDate = new Date().toISOString().slice(0, 10)
-  }
 };
 </script>
