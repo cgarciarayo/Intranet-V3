@@ -139,7 +139,7 @@ public class ProyectosController {
      * @return responseEntity
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
+            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
     @PutMapping(value = "/proyecto/{idProyecto}",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
@@ -179,7 +179,7 @@ public class ProyectosController {
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
+            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
     @PutMapping(value = "/proyecto/updateproyectos",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -387,6 +387,7 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
                   "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = "/proyecto/getAllActiveProjects",
