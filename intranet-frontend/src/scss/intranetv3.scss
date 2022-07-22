@@ -1117,6 +1117,13 @@ status*/
     font-size: 15px;
     color: black;
   }
+  .calendar .calendar-header table th:hover {
+    border-radius: 15px;
+    background-color: white;
+  }
+  .calendar .calendar-header .year-title:hover {
+    color: $primaryColor;
+  }
 }
 
 #calendarDark{
@@ -1143,6 +1150,11 @@ status*/
   .calendar table.month td.day .day-content{
     border-radius: 0px;
   }
+  .calendar .calendar-header table th:hover {
+    border-radius: 10px;
+    background-color: $backgroundDark3;
+  }
+
 }
 
 //// PARTIALS

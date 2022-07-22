@@ -46,12 +46,13 @@
             <Calendar
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear(),0,1)"
-                :max-date="new Date(new Date().getFullYear(),11,31)"
+                :min-date="new Date(new Date().getFullYear() - 1,0,1)"
+                :max-date="new Date(new Date().getFullYear() + 1,11,31)"
                 :disabled-week-days="[0,6]"
                 render-style="custom"
                 :custom-day-renderer="customDayRender"
                 @click-day="clickDay"
+                @year-changed = "yearChanged"
             >
             </Calendar>
           </v-col>
@@ -185,6 +186,11 @@ export default {
     }
   },
   methods:{
+    yearChanged(event){
+      let year = null
+      year = event.calendar.options.startYear
+      year != null ? this.$emit('newYear', year) : ''
+    },
     clickDay(event){
       let date = new Date(event.date)
       let isDateSelected = this.selectedDatesList.find(item => item.setHours(0) === date.setHours(0)) !== undefined
@@ -335,6 +341,7 @@ export default {
       if(this.selectedDatesList.length === 0) return
       this.dialogLoadSpinner = true
       this.message = 'Procesando solicitud de vacaciones'
+      console.log(this.selectedDatesList, idCiaEmpleado)
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))

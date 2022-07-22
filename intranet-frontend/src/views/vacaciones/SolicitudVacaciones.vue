@@ -90,7 +90,7 @@
     -->
     <v-row>
       <v-col cols="12">
-        <CalendarioSolicitudVacaciones :user="user" id="calendarLight" @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && !isDark" :custom-day-render="customDayRendererLight" :data-source-calendar="this.dataSourceCalendar"
+        <CalendarioSolicitudVacaciones @newYear="updateCalendarData" :user="user" id="calendarLight" @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && !isDark" :custom-day-render="customDayRendererLight" :data-source-calendar="this.dataSourceCalendar"
         :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones :user="user" id="calendarDark"  @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark" :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar"
@@ -171,6 +171,7 @@ export default {
       diasVacacionesSobreEsfuerzoTotal:-1,
       diasVacacionesTotal: -1,
       infoDias : {},
+      currentYear: null,
       estadosVacaciones:{
         pendientePL:{
           id: 10,
@@ -250,6 +251,12 @@ export default {
   },
   methods: {
 
+    updateCalendarData(v1){
+      this.currentYear = v1
+      this.fetchVacationRequests(this.idCiaEmpleado)
+      this.fetchUserVacationData(this.idCiaEmpleado)
+      this.fetchVacationCalendar(this.idCiaEmpleado)
+    },
     //Metodos de este script
     updateParentWidthChildrenData(v1, v2){
       this.isCalendarLoaded = v1
@@ -698,7 +705,7 @@ export default {
           })
     },
     fetchVacationCalendar (idCiaEmpleado) {
-      vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
+      vacacionesService.getVacationCalendar(this.currentYear == null ? new Date().getFullYear() : this.currentYear, idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
             this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
@@ -779,7 +786,6 @@ export default {
       let today = new Date();
       let diferenciaRestante = this.fechaCaducidad - today
       let diasRestantes = Math.floor(diferenciaRestante /(1000 * 60 * 60 * 24) + 1)
-      console.log(diasRestantes)
       if(diasRestantes <= 10){
         return true
       }else{

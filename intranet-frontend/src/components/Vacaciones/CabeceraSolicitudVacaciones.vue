@@ -144,7 +144,7 @@
             </v-row>
             <v-row>
               <v-card-text  v-show="fechaCaducidad>=0">
-                <span style="font-size:4ex; color: white">17 de Mayo</span>
+                <span style="font-size:4ex; color: white">{{ this.fechaCaducidad }}</span>
               </v-card-text>
             </v-row>
             <v-progress-circular
