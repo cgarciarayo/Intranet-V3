@@ -15,7 +15,7 @@ export const gestionProyectosService = {
 }
 
 // executes the request to get all contacts
-function retrieveProjects (params) {
+function retrieveProjects (params, vistaOrigen) {
     return AXIOS({
         method: 'get',
         url: '/api/gestionProyectos/getProyectosPageable',
@@ -41,6 +41,7 @@ function retrieveProjects (params) {
             filterEquipoTrabajo: params.filterEquipoTrabajo,
             filterOferta: params.filterOferta,
             filterPedido: params.filterPedido,
+            vistaOrigen: vistaOrigen
         },
         headers: {
             'Content-Type': 'application/json',
@@ -76,7 +77,7 @@ function getParentProjectsLimitedFromProjects(fromActiveProjects) {
     })
 }
 
-function exportProjects (params) {
+function exportProjects (params, vistaOrigen) {
     return AXIOS({
         method: 'post',
         url: '/api/gestionProyectos/exportProjects',
@@ -102,6 +103,7 @@ function exportProjects (params) {
             filterEquipoTrabajo: params.filterEquipoTrabajo,
             filterOferta: params.filterOferta,
             filterPedido: params.filterPedido,
+            vistaOrigen: vistaOrigen
         },
         responseType: 'blob',
         headers: {

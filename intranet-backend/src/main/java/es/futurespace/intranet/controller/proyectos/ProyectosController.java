@@ -288,7 +288,7 @@ public class ProyectosController {
     @GetMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
-            Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO)
+            Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
@@ -305,7 +305,7 @@ public class ProyectosController {
             solicitudListaProyectosDTO.setPageable(pageable);
 
             Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(
-                    solicitudListaProyectosDTO);
+                    solicitudListaProyectosDTO, vistaOrigen);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO,headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
@@ -476,13 +476,13 @@ public class ProyectosController {
 
     @PostMapping(value = "/gestionProyectos/exportProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response) throws IntranetException {
+    public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         ModelAndView modelAndView = new ModelAndView();
 
         try {
-            modelAndView = gestionProyectosService.getProyectosExcelView(solicitudListaProyectosDTO, response);
+            modelAndView = gestionProyectosService.getProyectosExcelView(solicitudListaProyectosDTO, response, vistaOrigen);
             modelAndView.setStatus(httpStatus);
             return modelAndView;
         } catch (IntranetException e) {

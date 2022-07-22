@@ -410,7 +410,7 @@
           $t("menu.others.projectLeader.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'proyectos' }">
+      <v-list-item @click="proyectosRT()">
         <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.projects")
         }}</v-list-item-title>
@@ -488,6 +488,11 @@
           $t("menu.others.comercialResponsable.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item @click="proyectosRC()">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.comercialResponsable.projects")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item
         link
         :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }"
@@ -576,6 +581,11 @@
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item @click="proyectosDirector()">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.directors.projects")
+        }}</v-list-item-title>
+      </v-list-item>      
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -911,6 +921,10 @@ export default {
       normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
       cuenca: false,
+      vistaRT: 'ResponsableTécnico',
+      vistaRC: 'ResponsableComercial',
+      vistaDirector: 'Director',
+      path: ''
 
     };
   },
@@ -985,6 +999,24 @@ export default {
         }
       }
     },
+    proyectosRT(){
+      this.path = `/intranet/gestionProyectos/${this.vistaRT}/proyectos/`
+      if(this.$route.path !== this.path) {
+      this.$router.push('/intranet/gestionProyectos/' + this.vistaRT + '/proyectos/')
+      }
+    },
+    proyectosRC(){
+      this.path = `/intranet/gestionProyectos/${this.vistaRC}/proyectos/`
+      if(this.$route.path !== this.path) {
+      this.$router.push('/intranet/gestionProyectos/' + this.vistaRC + '/proyectos/')
+      }
+    },
+    proyectosDirector(){
+      this.path = `/intranet/gestionProyectos/${this.vistaDirector}/proyectos/`
+      if(this.$route.path !== this.path) {
+      this.$router.push('/intranet/gestionProyectos/' + this.vistaDirector + '/proyectos/')
+      }
+    }
   },
   computed:{
     isDark(){

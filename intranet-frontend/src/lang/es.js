@@ -918,6 +918,7 @@ const messages = {
       },
       comercialResponsable: {
         title: 'Responsable Comercial',
+        projects: "Proyectos",
         consults: {
           title: "Consultas",
           IAs: "IAs",
@@ -944,6 +945,7 @@ const messages = {
       },
       directors: {
         title: 'Directores',
+        projects: "Proyectos",
         consults: {
           title: "Consultas",
           holidays: "Vacaciones",
