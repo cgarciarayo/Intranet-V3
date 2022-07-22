@@ -1089,6 +1089,62 @@ status*/
   line-height: 0px;
 }
 
+.flecha_icon_dark{
+  color: #FFFFFF !important;
+}
+.flecha_icon_light{
+  color: $primaryColor !important;
+}
+
+#calendarLight{
+  .calendar table.month th.month-title{
+    color: black;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: black;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundLight2;
+    border-radius: 10px;
+    border-color: $backgroundLight2;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: black;
+  }
+}
+
+#calendarDark{
+  .calendar table.month th.month-title{
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundDark1;
+    border-radius: 10px;
+    border-color: $backgroundDark1;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: white;
+  }
+  .calendar table.month td.day .day-content{
+    border-radius: 0px;
+  }
+}
+
 //// PARTIALS
 @import 'tables';
 @import 'tooltips';

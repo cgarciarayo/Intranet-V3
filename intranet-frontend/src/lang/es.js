@@ -368,6 +368,7 @@ const messages = {
   lRequired: 'Campo obligatorio',
   lRequiredPlaceholder: 'Requerido',
   lRequest: 'Solicitud',
+  lRequestHolidays: 'Solicitud de vacaciones',
   lRequestProcessing: 'Procesando respuesta',
   lRoleAdmin: 'ADMINISTRADOR',
   lRoleAdminIQA: 'ADMINISTRADOR DE IQA',

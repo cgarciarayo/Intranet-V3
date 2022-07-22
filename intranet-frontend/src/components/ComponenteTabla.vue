@@ -189,10 +189,13 @@
 
         <!-- Historial solicitud de vacaciones -->
         <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-          {{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}
+          <!--{{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}-->
+          {{formatDateFechaAlta(item.solicitudesVacaciones.fechaAlta)}}
         </template>
         <template v-slot:[`item.periodosVacaciones`]="{item}">
-          {{ item.periodosVacaciones.length}}
+          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center">
+            <span >{{formatDatePeriodo(periodo.fechaInicio) }}</span>  <v-icon class="mx-3" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon><span >{{ formatDatePeriodo(periodo.fechaFin)}}</span>
+          </div>
         </template>
         <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
           {{ item.diasTotalesPeriodo}}
@@ -731,6 +734,111 @@ export default {
       } else
       return true
     },
+    formatDatePeriodo(date){
+      let fecha = new Date(date)
+      let numMonth = fecha.getMonth()
+      let year = fecha.getFullYear()
+      let month = null;
+      let day = fecha.getDate()
+
+
+
+      switch(numMonth) {
+        case 0:
+          month = "Ene";
+          break;
+        case 1:
+          month = "Feb";
+          break;
+        case 2:
+          month = "Mar";
+          break;
+        case 3:
+          month = "Abr";
+          break;
+        case 4:
+          month = "May";
+          break;
+        case 5:
+          month = "Jun";
+          break;
+        case 6:
+          month = "Jul";
+          break;
+        case 7:
+          month = "Ago";
+          break;
+        case 8:
+          month = "Sep";
+          break;
+        case 9:
+          month = "Oct";
+          break;
+        case 10:
+          month = "Nov";
+          break;
+        case 11:
+          month = "Dic";
+          break;
+      }
+
+      fecha = day + ' de ' + month + ' ' + year
+
+      return fecha
+    },
+    formatDateFechaAlta(date){
+      let fecha = new Date(date)
+      let numMonth = fecha.getMonth()
+      let year = fecha.getFullYear()
+      let month = null;
+      let day = fecha.getDate()
+
+
+
+      switch(numMonth) {
+        case 0:
+          month = "Enero";
+          break;
+        case 1:
+          month = "Febrero";
+          break;
+        case 2:
+          month = "Marzo";
+          break;
+        case 3:
+          month = "Abril";
+          break;
+        case 4:
+          month = "Mayo";
+          break;
+        case 5:
+          month = "Junio";
+          break;
+        case 6:
+          month = "Julio";
+          break;
+        case 7:
+          month = "Agosto";
+          break;
+        case 8:
+          month = "Septiembre";
+          break;
+        case 9:
+          month = "Octubre";
+          break;
+        case 10:
+          month = "Noviembre";
+          break;
+        case 11:
+          month = "Diciembre";
+          break;
+      }
+
+      fecha = day + ' de ' + month + ' ' + year
+
+      return fecha
+    }
+
   },
   computed:{
     isDark(){

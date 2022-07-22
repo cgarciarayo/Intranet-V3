@@ -10,6 +10,7 @@
       <v-row class="mt-7 px-5">
         <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
           <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
+
             <v-row class="mx-2">
               <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: rgb(8, 161, 180, 0.5); color: white">
                 <v-icon>
@@ -17,6 +18,27 @@
                 </v-icon>
               </v-btn>
               <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</h3>
+
+              <v-tooltip bottom v-if="avisoNotificacion" content-class="custom-tooltip">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn
+                      x-small icon
+                      elevation="1"
+                      class="mt-2 ml-n3"
+                      color="primary"
+                      dark
+                      v-bind="attrs"
+                      v-on="on"
+                      style="background-color: red; color: white"
+                  >
+                    <v-icon small style="color: white">
+                      mdi-bell
+                    </v-icon>
+                  </v-btn>
+                </template>
+                <span>Tiene pendiente {{infoVacaciones.diasVacacionesPasado}} días del año pasado que caducarán en {{this.fechaCaducidad}}</span>
+              </v-tooltip>
+
             </v-row>
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
@@ -155,7 +177,8 @@ export default {
     pageTitle:{type: String, required: true},
     infoVacaciones:{Type:Object,required:true},
     addRequestFunction:{type:Function},
-    fechaCaducidad:{type: Date}
+    fechaCaducidad:{type: Date},
+    avisoNotificacion:{type: Boolean}
   },
   data(){
     return{
