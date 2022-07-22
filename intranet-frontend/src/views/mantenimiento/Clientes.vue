@@ -216,8 +216,14 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"></componente-tabla>
-
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="elements"
+                                   :call-edit="editItem"
+                                   :total-pages="totalPages"
+                                   :total-items="totalItems"
+                                   :search="userTextFilter"
+                                    @updateData="retrieveClientes"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
@@ -229,8 +235,8 @@ import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
-import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
 const originView = 'selectorEmpleadosByPuesto'
 
@@ -239,8 +245,8 @@ export default {
   name: 'clientes',
   components: {
     empleadoByPuestoSelector,
-    componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    ComponenteTablaPaginacionBack
   },
 
 
@@ -250,15 +256,8 @@ export default {
       sectores: [],
       tiposCliente: [],
       paises: [],
-      pageOptions: {
-        page:1,
-        itemsPerPage:10,
-        totalItems:0,
-        sortBy:['idCliente'],
-        sortDesc:[false],
-        sorting: 'idCliente' + ',' + 'asc'
-
-      },
+      totalPages: 0,
+      totalItems: 0,
       provincias: [],
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
@@ -333,6 +332,7 @@ export default {
   methods: {
     filterSearchFunction(search) {
       this.userTextFilter = search
+      this.retrieveClientes()
     },
     addItem() {
       this.editItem(this.editedItem)
@@ -353,9 +353,7 @@ export default {
     },
     saveEmpleadoSelector(empleado) {
       this.dialogEmpleadoByPuestoSelector = false
-      empleado != null ?
-          this.editedItem.empleadoTAM = empleado :
-          this.editedItem.empleadoTAM = null
+      this.editedItem.empleadoTAM = empleado != null ? empleado : null
     },
     saveItemConfirm() {
       if (this.validate()) {
@@ -363,20 +361,27 @@ export default {
         this.close()
       }
     },
-    retrieveClientes() {
+    retrieveClientes(options) {
+      if(options == undefined)
+        options ={
+          page:1,
+          itemsPerPage:10,
+          sorting: 'idCliente' + ',' + 'asc',
+          userTextFilter:this.userTextFilter,
+        }
       this.elements = []
-      this.loading =true
-      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
+      this.loading = true
+      clientesService.getClientsPageable(this.userTextFilter,options)
             .then((response) => {
               this.elements = response.data.content
-              this.pageOptions.totalItems=response.data.totalElements
-              this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
-              this.loading=false
+              this.totalPages = response.data.totalPages
+              this.totalItems = response.data.totalElements
+              this.loading = false
 
             })
             .catch((error) => {
               if(error.response)
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
 
     },
