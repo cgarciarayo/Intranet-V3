@@ -62,6 +62,23 @@
         right: 3px;
     }
 
+    td .v-icon.v-icon {
+        font-size: 30px !important;
+    }
+    th .v-icon.v-icon {
+        font-size: 20px !important;
+    }
+
+    #tabla-principal {
+        thead>tr>th:first-of-type {
+            background-color: var(--v-headerTableColor-base) !important;
+            border-color: var(--v-headerTableColor-base) !important;
+            padding-left: 10px !important;
+        }
+        tbody>tr>td:first-of-type {
+            padding-left: 10px !important;
+        }
+    }
     // TABLA DIAS
 
     #inner-week-table .v-data-table__wrapper {
@@ -196,6 +213,7 @@
     tbody>tr>td:nth-of-type(7)
     {
         background-color: rgba(0,0,0,.05) !important;
+        //background-color: #EEF4FB !important;
     }
     tbody>tr>td:last-of-type {
         visibility:hidden;
