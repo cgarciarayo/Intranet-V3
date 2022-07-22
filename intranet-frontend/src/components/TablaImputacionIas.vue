@@ -9,13 +9,15 @@
         :single-select="false"
         item-key="subId"
         show-select
+        :checkbox-color="headerTableColor"
         v-model="rowsToDelete"
-        :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"
+        id="tabla-principal"
     >
       <template v-slot:[`header.actividad`] ="{header}">
         <div class="d-flex flex-row justify-start help-button" >
-          <v-icon small class="mr-2" @click="infoHelp = true" color="primary" >mdi-help-circle</v-icon>
+          <v-icon small class="mr-2" @click="infoHelp = true" color="#1B1B1B" >mdi-help-circle</v-icon>
           <span >{{ header.text }}</span>
         </div>
       </template>
@@ -47,6 +49,7 @@
             autowidth  :menu-props="{ bottom: true, offsetY: true }"
             :error="item.actividadNull"
             @change="item.actividadNull = false;checkActivityNotNull();"
+            append-icon="mdi-triangle-small-down"
         ></v-select>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
