@@ -32,6 +32,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -83,6 +84,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('"+AuthoritiesConstants.USER+"')")
     @GetMapping(value = "/ia/ia-por-semana", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIAPorSemana(@RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
@@ -91,9 +93,13 @@ public class ImputacionesActividadController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }else if(userUidCia != idCiaEmpleado.intValue()){
+            log.error("Sólo puede consultar su propia IA semanal {}", ImputacionesActividadController.class.getSimpleName());
+            throw new IntranetException("No puede consultar la ia semanal de otro empleado" + ErroresEnum.UNAUTHORIZED);
         }
         log.info("[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ",
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);

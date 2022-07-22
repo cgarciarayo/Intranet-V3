@@ -310,7 +310,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
+    @PreAuthorize("hasRole('ROLE_ADMIN') ")
     @PostMapping(value = "/empleado/assignManager",produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
 

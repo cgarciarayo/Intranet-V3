@@ -71,7 +71,7 @@ public class DomiciliosEmpleadoController {
     }
 
     /** obtiene el domicilio habitual de un empleado **/
-    @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_USER')")
     @GetMapping(value = "/domicilios/empleado/habitual", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
