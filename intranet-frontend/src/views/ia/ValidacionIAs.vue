@@ -234,7 +234,6 @@ export default{
       employeesWithoutIAs: [],
       nombreProyectoCompleto: null,
       // Mes inicial y final
-      fechaInicio: '',
       fechaFin: '',
       fechas: [],
       // Meses del año
@@ -554,11 +553,6 @@ export default{
     this.dateSelection(new Date())
     this.userRoles()
   },
-  mounted() {
-    
-      this.$refs.componenteCabecera.filterInitialDate = this.today.toISOString().split('T')[0]
-      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
-  }
 }
 </script>
 

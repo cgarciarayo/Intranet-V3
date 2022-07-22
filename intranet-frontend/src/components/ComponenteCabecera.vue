@@ -91,7 +91,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:append="on.click">
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
               </v-text-field>
             </template>
             <v-date-picker
@@ -155,7 +155,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:append="on.click">
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
               </v-text-field>
             </template>
             <v-date-picker
@@ -491,6 +491,8 @@
               :items="estadosImputaciones"
               :disabled="manDisabled"
               v-model="estadoSelected"
+              clearable
+              @click:clear="estadoSelected = ''"
               :label="$t('lState')"
           ></v-select>
         </v-col>
@@ -726,7 +728,6 @@ export default {
     flagSelectorActividad:{type:Boolean},
     flagConActividad:{type:Boolean},
     flagEmpleadosVacacionesPasadas:{type:Boolean},
-    flagReset:{type:Boolean},
     estados:{type:Array},
     list:{type:Array},
     itemsEstadoVacaciones:{type:Array},
@@ -868,7 +869,7 @@ export default {
       activitiesIdsSelected: [],
       withActivity: false,
       //Estados de imputaciones
-      estadoSelected: "Todos",
+      estadoSelected: '',
     }
   },
   methods:{
@@ -911,16 +912,6 @@ export default {
    */
   consult(){
     this.consultFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
-  },
-  reset(){
-    if (this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
-
-      this.filterStartMonth=this.filterFinalMonth=""
-      this.selectedIdsEmployees=this.selectedProyectoId=this.unidadesEjecucionSelectedIds=this.activitiesIdsSelected=this.emplolyeesNames=[]
-      this.withActivity = false
-      this.filterActiveFunction(this.withActivity)
-
-    }
   },
     /**
      * Abrir el diálogo de manager
