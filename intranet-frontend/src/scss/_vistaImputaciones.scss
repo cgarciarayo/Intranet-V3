@@ -108,8 +108,10 @@
             background-color: #091E2E
         }
         .v-input__slot {
-            position: relative;
+            //position: relative;
             top: -10px;
+            align-items: center;
+            justify-content: center;
         }
         .v-text-field__details {
             display: none;
@@ -183,7 +185,7 @@
             .v-subheader {
                 max-height: 30px !important;
                 justify-content: center;
-                width: 64px !important;
+                //width: 64px !important;
                 font-size: 11px;
             }
             .v-input>.v-input__control>.v-input__slot{
