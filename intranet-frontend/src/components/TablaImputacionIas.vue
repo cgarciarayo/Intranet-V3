@@ -17,7 +17,7 @@
     >
       <template v-slot:[`header.actividad`] ="{header}">
         <div class="d-flex flex-row justify-start help-button" >
-          <v-icon class="mr-2" @click="infoHelp = true" color="#1B1B1B" >mdi-help-circle</v-icon>
+          <v-icon class="mr-2" @click="infoHelp = true" :color="isDark ? 'white' : '#1B1B1B'" >mdi-help-circle</v-icon>
           <span >{{ header.text }}</span>
         </div>
       </template>
