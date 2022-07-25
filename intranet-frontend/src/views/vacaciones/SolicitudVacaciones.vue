@@ -90,8 +90,16 @@
     -->
     <v-row>
       <v-col cols="12">
-        <CalendarioSolicitudVacaciones @newYear="updateCalendarData" :user="user" id="calendarLight" @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && !isDark" :custom-day-render="customDayRendererLight" :data-source-calendar="this.dataSourceCalendar"
-        :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >
+        <CalendarioSolicitudVacaciones
+            :user="user"
+            id="calendarLight"
+            @dataFromCalendar="updateParentWidthChildrenData"
+            v-show="isCalendarLoaded && !isDark"
+            :custom-day-render="customDayRendererLight"
+            :data-source-calendar="this.dataSourceCalendar"
+          :info-days="infoDias"
+            :fecha-caducidad="this.fechaCaducidad"
+            :id-cia-empleado="this.idCiaEmpleado" >
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones :user="user" id="calendarDark"  @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark" :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar"
                                        :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >
@@ -161,6 +169,7 @@ export default {
       calendarItemsList: [],
       selectedDatesList: [],
       dataSourceCalendar: [],
+      globalCalendarItemsList: [],
       fechaCaducidad: null,
       diasVacacionesPasado: -1,
       diasVacacionesPasadoTotal: -1,
@@ -251,12 +260,6 @@ export default {
   },
   methods: {
 
-    updateCalendarData(v1){
-      this.currentYear = v1
-      this.fetchVacationRequests(this.idCiaEmpleado)
-      this.fetchUserVacationData(this.idCiaEmpleado)
-      this.fetchVacationCalendar(this.idCiaEmpleado)
-    },
     //Metodos de este script
     updateParentWidthChildrenData(v1, v2){
       this.isCalendarLoaded = v1
@@ -448,7 +451,7 @@ export default {
             }))
       })
 
-      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.calendarItemsList.map(calendarItem => {
+      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.globalCalendarItemsList.map(calendarItem => {
         return {
           startDate: new Date(calendarItem.key),
           endDate: new Date(calendarItem.key),
@@ -457,6 +460,30 @@ export default {
       )
 
       this.isCalendarLoaded = true
+    },
+    updateVacationCalendar(){
+      this.selectedDatesList = []
+      this.dataSourceCalendar = []
+
+
+      this.vacationRequestsList.forEach(vacationRequest => {
+        this.dataSourceCalendar = this.dataSourceCalendar.concat(
+            vacationRequest.periodosVacaciones.map(periodo => {
+              return {
+                startDate: new Date(periodo.fechaInicio),
+                endDate: new Date(periodo.fechaFin),
+                name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
+              }
+            }))
+      })
+
+      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.calendarItemsList.map(calendarItem => {
+        return {
+          startDate: new Date(calendarItem.key),
+          endDate: new Date(calendarItem.key),
+          name: calendarItem.value
+        }})
+      )
     },
     calculateWorkdaysBetweenDates(startDate, endDate){
       let specialDaysInRange = this.dataSourceCalendar.filter(item => (item.name === DIA_FUTURE || item.name === DIA_FESTIVO)
@@ -509,7 +536,8 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
-          element.parentElement.style.border = 'solid #546E7A'
+          element.parentElement.style.backgroundColor = '#909090'
+          element.parentElement.style.color = '#000000'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
           element.parentElement.style.backgroundColor = '#9E9E9E';
@@ -572,7 +600,8 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
-          element.parentElement.style.border = 'solid #546E7A'
+          element.parentElement.style.backgroundColor = '#909090'
+          element.parentElement.style.color = '#000000'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
           element.parentElement.style.backgroundColor = '#9E9E9E';
@@ -705,23 +734,46 @@ export default {
           })
     },
     fetchVacationCalendar (idCiaEmpleado) {
-      vacacionesService.getVacationCalendar(this.currentYear == null ? new Date().getFullYear() : this.currentYear, idCiaEmpleado)
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear()  , idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
             this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
             this.fechaCaducidad.setHours(0)
 
-            if(this.fechaCaducidad.getTime() < new Date().getTime()){
-              vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
-                  .then((response) => {
+            this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
 
+            if(this.fechaCaducidad.getTime() < new Date().getTime()){
+              vacacionesService.getVacationCalendar(new Date().getFullYear() , idCiaEmpleado)
+                  .then((response) => {
                     if(response.data.length != 0){
                       this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
-                    }
 
+                    }
                     this.fechaCaducidad.setHours(0)
                   })
             }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear() -1 , idCiaEmpleado)
+          .then((response) => {
+            let datesInfo = response.data
+            datesInfo.forEach(element => this.globalCalendarItemsList.push(element))
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+
+      vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear()  + 1 , idCiaEmpleado)
+          .then((response) => {
+
+            let datesInfo = response.data
+            datesInfo.forEach(element => this.globalCalendarItemsList.push(element))
+
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -791,7 +843,7 @@ export default {
       }else{
         return false
       }
-    }
+    },
   },
   created () {
     this.fetchVacationRequests(-1)

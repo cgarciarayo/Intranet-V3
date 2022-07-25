@@ -14,23 +14,23 @@
         <v-row>
           <v-col class="text-center pa-3" align-self="end">
             {{  $t('lDayValidateEnjoy') }}
-            <span style="background-color:#05944F; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center pa-3" align-self="end">
             {{  $t('lDayRequest') }}
-            <span style="background-color:#FAE743; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#FAE743; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center pr-0" align-self="end">
             {{ $t('lDayFuture') }}
-            <span style="background-color:#026FC1;  padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center pl-0 pr-0" align-self="end">
             {{ $t('lDayFestive') }}
-            <span style="background-color:#F5207C; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center pl-0 pr-0" align-self="end">
             {{ $t('lExpiration') }}
-            <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+            <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
           </v-col>
         </v-row>
         <v-row>
@@ -52,7 +52,6 @@
                 render-style="custom"
                 :custom-day-renderer="customDayRender"
                 @click-day="clickDay"
-                @year-changed = "yearChanged"
             >
             </Calendar>
           </v-col>
@@ -186,11 +185,7 @@ export default {
     }
   },
   methods:{
-    yearChanged(event){
-      let year = null
-      year = event.calendar.options.startYear
-      year != null ? this.$emit('newYear', year) : ''
-    },
+
     clickDay(event){
       let date = new Date(event.date)
       let isDateSelected = this.selectedDatesList.find(item => item.setHours(0) === date.setHours(0)) !== undefined
@@ -332,16 +327,13 @@ export default {
     },
 
     cancelCalendarSelection(){
-      this.isCalendarLoaded = false
       this.selectedDatesList = []
-
       this.updateParent()
     }, //Metodo que cancela la solicitud de vacaciones
     saveVacationRequests(idCiaEmpleado){
       if(this.selectedDatesList.length === 0) return
       this.dialogLoadSpinner = true
       this.message = 'Procesando solicitud de vacaciones'
-      console.log(this.selectedDatesList, idCiaEmpleado)
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
@@ -363,7 +355,7 @@ export default {
     },
     updateParent(){
       this.$emit('dataFromCalendar',
-          this.isCalendarLoaded,
+          false,
           this.selectedDatesList)
     }
 
@@ -371,7 +363,7 @@ export default {
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
-    }
+    },
   }
 }
 </script>

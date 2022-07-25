@@ -24,7 +24,7 @@
                   <v-btn
                       x-small icon
                       elevation="1"
-                      class="mt-2 ml-n3"
+                      class="mt-2 ml-n5"
                       color="primary"
                       dark
                       v-bind="attrs"
@@ -88,9 +88,9 @@
 
         <v-col cols="12" md="6" lg="3" class="px-2" style="min-width: 280px !important;">
 
-          <v-card height="130px" class="mt-2" style="background-color: rgb(248, 224, 16, 0.5); min-width: 280px !important;" rounded="xl" elevation="0">
+          <v-card height="130px" class="mt-2" style="background-color: rgb(250, 231, 67, 0.8); min-width: 280px !important;" rounded="xl" elevation="0">
             <v-row class="mx-2">
-              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: #FAE743; color: white">
+              <v-btn icon elevation="1" class="mt-6 mr-2 ml-2" style="background-color: #EDD81B; color: white">
                 <v-icon>
                   mdi-check
                 </v-icon>
@@ -144,7 +144,7 @@
             </v-row>
             <v-row>
               <v-card-text  v-show="fechaCaducidad>=0">
-                <span style="font-size:4ex; color: white">{{ this.fechaCaducidad }}</span>
+                <span style="font-size:4ex; color: white" class="ml-4">{{fechaCaducidad != null ? fechaCaducidadFormatted : ''}}</span>
               </v-card-text>
             </v-row>
             <v-progress-circular
@@ -188,6 +188,56 @@ export default {
   methods:{
     request(){
       this.addRequestFunction()
+    }
+  },
+  computed:{
+    fechaCaducidadFormatted(){
+
+      let numMonth = this.fechaCaducidad.getMonth()
+      let year =  this.fechaCaducidad.getFullYear()
+      let month = null;
+      let day =  this.fechaCaducidad.getDate()
+
+      switch(numMonth) {
+        case 0:
+          month = "Ene";
+          break;
+        case 1:
+          month = "Feb";
+          break;
+        case 2:
+          month = "Mar";
+          break;
+        case 3:
+          month = "Abr";
+          break;
+        case 4:
+          month = "May";
+          break;
+        case 5:
+          month = "Jun";
+          break;
+        case 6:
+          month = "Jul";
+          break;
+        case 7:
+          month = "Ago";
+          break;
+        case 8:
+          month = "Sep";
+          break;
+        case 9:
+          month = "Oct";
+          break;
+        case 10:
+          month = "Nov";
+          break;
+        case 11:
+          month = "Dic";
+          break;
+      }
+
+      return day + ' de ' + month + ' ' + year
     }
   }
 }
