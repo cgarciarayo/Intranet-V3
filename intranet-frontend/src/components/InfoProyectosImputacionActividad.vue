@@ -1,7 +1,7 @@
 <template>
 
     <!-- TODO: Componentizar este v-dialog -->
-    <v-card class="py-6">
+    <v-card id="info-proyectos-imputacion-actividad" class="py-6" :color="!isDark ? '#F3F7FB' : ''">
       <h2 class="ml-10 mt-1 mb-6">{{ $t('lActivityDescription') }}</h2>
       <hr>
       <v-spacer />

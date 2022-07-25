@@ -1,4 +1,8 @@
-// BOTONES REPORTE IAS 
+#info-proyectos-imputacion-actividad .theme--light.v-application .theme--light.v-card {
+    background-color: #F3F7FB !important;
+}
+
+// BOTONES REPORTE IAS
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
     border: thin solid $primaryColor !important;
     border-radius: 6px;
@@ -62,8 +66,12 @@
         right: 3px;
     }
 
-    td .v-icon.v-icon {
+    td .desplegable .v-icon.v-icon {
         font-size: 30px !important;
+    }
+    td .desplegable .v-icon.v-icon ::after {
+        font-size: 30px !important;
+        color: #026FC1;
     }
     th .v-icon.v-icon {
         font-size: 20px !important;
@@ -91,14 +99,15 @@
             }
         }
         // Weekend
-        tbody>tr>td:nth-of-type(6),
-        tbody>tr>td:nth-of-type(7)
+        .td-light
         {
-            background-color: rgba(0,0,0,.05);
+            background-color: #EEF4FB
+        }
+        .td-dark
+        {
+            background-color: #091E2E
         }
         .v-input__slot {
-            margin: 0 !important;
-            padding: 0 !important;
             position: relative;
             top: -10px;
         }
@@ -174,8 +183,6 @@
             .v-subheader {
                 max-height: 30px !important;
                 justify-content: center;
-                padding-right: 10px;
-                margin-left: 3px;
                 width: 64px !important;
                 font-size: 11px;
             }
