@@ -1089,6 +1089,114 @@ status*/
   line-height: 0px;
 }
 
+.flecha_icon_dark{
+  color: #FFFFFF !important;
+}
+.flecha_icon_light{
+  color: $primaryColor !important;
+}
+
+#calendarLight{
+  .calendar table.month th.month-title{
+    color: black;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: black;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundLight2;
+    border-radius: 10px;
+    border-color: $backgroundLight2;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: black;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 15px;
+    background-color: white;
+  }
+  .calendar .calendar-header .year-title:hover {
+    color: $primaryColor;
+  }
+}
+
+#calendarDark{
+  .calendar table.month th.month-title{
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundDark1;
+    border-radius: 10px;
+    border-color: $backgroundDark1;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: white;
+  }
+  .calendar table.month td.day .day-content{
+    border-radius: 0px;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 10px;
+    background-color: $backgroundDark3;
+  }
+
+}
+
+.badge{
+  background-color: #ccc;
+  color: white;
+  border-radius: 5px;
+  border: 2px solid;
+  padding: 5px 10px;
+  min-width: 100px;
+  max-width: 150px;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+.solicitudPendiente{
+  border-color: rgb(250, 231, 67);
+  background-color: rgb(250, 231, 67, 0.05);
+  color: rgb(250, 231, 67);
+}
+.solicitudCancelada{
+  border-color: rgb(193, 22, 32);
+  background-color: rgb(193, 22, 32, 0.05);
+  color: rgb(193, 22, 32);
+}
+.solicitudValidada{
+  border-color: rgb(2, 111, 193);
+  background-color: rgb(2, 111, 193, 0.05);
+  color: rgb(2, 111, 193);
+}
+.solicitudDisfrutada{
+  border-color: rgb(81, 180, 78);
+  background-color: rgb(81, 180, 78, 0.05);
+  color: rgb(81, 180, 78);
+}
+.disabledIcon{
+  color: grey;
+}
+.iconNotice{
+  color:#FBBB61 !important;
+}
+
+
+
 //// PARTIALS
 @import 'tables';
 @import 'tooltips';
