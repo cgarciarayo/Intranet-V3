@@ -448,7 +448,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = "/vacaciones/validacionVacacionesPLManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity< List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager( ){
