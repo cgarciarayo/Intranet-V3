@@ -5,13 +5,13 @@
         v-for="(report, nReport) in elements"
         :key="report.empleado.idCiaEmpleado"
         class="rounded-xl mt-5 pb-6 mx-3 card-consultas">
-        <span class="card-consultas">
+        <v-card-title class="card-consultas">
           <h3 class="pl-3">
           {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
           {{ getSurnames(report.empleado) }} </h3>
-        </span>
+        </v-card-title>
       <v-card-subtitle>
-        <v-card-subtitle class="pa-0 ma-0 pb-5">
+        <v-card-subtitle class="pa-0 ma-0 mt-3 pb-5 pl-3">
           <v-row>
             <v-col cols="auto">
               <span class="Completada-fondo"></span>
@@ -36,7 +36,7 @@
           </v-row>
         </v-card-subtitle>
       </v-card-subtitle>
-      <v-card-text width="100" class="ma-0 pa-0">
+      <v-card-text width="100" class="ma-0 pa-0 pl-7 pr-7">
         <v-container fluid
                      class="ma-0 pa-0"
                      :id="nReport.toString()"
