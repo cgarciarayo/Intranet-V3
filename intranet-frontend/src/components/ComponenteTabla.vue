@@ -200,18 +200,30 @@
         <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
           {{ item.diasTotalesPeriodo}}
         </template>
-        <template v-slot:[`item.solicitudVacaciones.estadoVacaciones.estado`]="{item}">
-          <v-tooltip content-class="custom-tooltip" bottom>
-            <template v-slot:activator="{ on, attrs }">
-            <span
-                v-bind="attrs"
-                v-on="on"
-            >
-              {{item.solicitudVacaciones.estadoVacaciones.estado}}
-            </span>
-            </template>
-            <span>{{item.solicitudVacaciones.estadoVacaciones.descripcion}}</span>
-          </v-tooltip>
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
+
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Pendiente'"
+                  :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                  :type="'solicitudPendiente'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Cancelada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudCancelada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Validada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudValidada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudDisfrutada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Rechazada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudCancelada'">
+              </badge>
+
+
         </template>
 
         <!-- Historial solicitud de vacaciones final -->
@@ -522,6 +534,29 @@
           >
             mdi-close-circle-outline
           </v-icon>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                  :disabled="!item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')"
+                  :class="{iconNotice: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada'),
+                  disabledIcon: !item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')}"
+                  v-bind="attrs"
+                  v-on="on"
+              >
+                mdi-chat-plus-outline
+              </v-icon>
+            </template>
+            <span>Estado: {{ item.solicitudesVacaciones.estadoVacaciones.descripcion }} </span>
+            <span v-if="(item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada'))
+                        && (item.solicitudesVacaciones.descripcion != null)">
+              - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
+          </v-tooltip>
+          <v-icon
+              v-if="item.solicitudesVacaciones.estadoVacaciones.estado.includes('Disfrutada')"
+              style=" color: #51B44E !important;"
+          >
+            mdi-check-circle-outline
+          </v-icon>
         </template>
 
         <!-- acciones de menu -->
@@ -579,11 +614,13 @@
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import Badge from '../components/ui/BaseBadge.vue'
 
 export default {
   name: "ComponenteTabla",
   components: {
-    TooltipTabla
+    TooltipTabla,
+    Badge
   },
   props:{
     headers:{type:Array, required:true},

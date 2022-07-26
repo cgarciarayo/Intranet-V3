@@ -747,7 +747,6 @@ export default {
                   .then((response) => {
                     if(response.data.length != 0){
                       this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
-
                     }
                     this.fechaCaducidad.setHours(0)
                   })
