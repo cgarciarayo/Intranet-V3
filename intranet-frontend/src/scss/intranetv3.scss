@@ -526,9 +526,6 @@ status*/
   .v-btn:not(.v-btn--round).v-size--default {
     padding: 3px 15px !important;
   }
-  .v-btn--rounded.v-size--default{
-    size: 65%;
-  }
 }
 //Mi espacio
 //Boton de descargar informe de mi espacio
@@ -1193,6 +1190,13 @@ status*/
 }
 .iconNotice{
   color:#FBBB61 !important;
+}
+
+.text_dark{
+  color: white !important;
+}
+.text_light{
+  color: $primaryColor !important;
 }
 
 

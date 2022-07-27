@@ -5,6 +5,9 @@
       <v-card-title v-if="flagTitle" class="pt-5">
         <span class="font-weight-bold"> {{ cardTitle }} </span>
       </v-card-title>
+      <v-card-title v-if="flagEmpleadoData">
+        <span  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</span> <span class="ml-1">- {{empleadoData.nombreCompleto}}</span>
+      </v-card-title>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
           <span class="font-weight-bold"> {{ cardTitle }} </span>
@@ -200,6 +203,12 @@
         <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
           {{ item.diasTotalesPeriodo}}
         </template>
+        <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
+          <v-row>
+            <h4 class="font-weight-bold align-end mt-6">{{ $t('lSeeOverlap') }}</h4>
+            <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
+          </v-row>
+        </template>
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
 
               <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Pendiente'"
@@ -222,11 +231,29 @@
                      :title="item.solicitudesVacaciones.estadoVacaciones.estado"
                      :type="'solicitudCancelada'">
               </badge>
-
-
         </template>
 
+
         <!-- Historial solicitud de vacaciones final -->
+        <!-- Validación de vacaciones PL-->
+        <template v-slot:[`diasTotalesConsumidos`]>
+            {{diasTotalesConsumidos}}
+        </template>
+
+        <template v-slot:[`item.validar`] = "{item}">
+          <span>Revisar</span>
+          <v-btn icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
+            <v-icon >mdi-calendar-search</v-icon>
+          </v-btn>
+        </template>
+
+        <template v-slot:[`item.empleado`]= "{item}">
+          {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        </template>
+        <template v-slot:[`item.estadoVacaciones`]= "{item}">
+          {{item.estadoVacaciones.estado}}
+        </template>
+
 
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
@@ -652,6 +679,10 @@ export default {
     loadingData:{type:Boolean},
     flagHistorialSolicitudesVacaciones:{type:Boolean},
     flagSearchByState:{type:Boolean},
+    callCheck:{type:Function},
+    flagEmpleadoData:{Type:Boolean},
+    empleadoData:{Type:Object},
+    callShowSolape:{type:Function}
   },
   data() {
     return {
@@ -901,7 +932,17 @@ export default {
       fecha = day + ' de ' + month + ' ' + year
 
       return fecha
+    },
+    calculateDays(item){
+      return item.solicitudVacaciones.diasPasadosConsumidos + item.solicitudVacaciones.diasPresenteConsumidos + item.solicitudVacaciones.diasSobreEsfuerzoConsumidos
+    },
+    confirmarRevisar(item){
+      this.callCheck(item)
+    },
+    confirmarVerSolape(item){
+      this.callShowSolape(item)
     }
+
 
   },
   computed:{

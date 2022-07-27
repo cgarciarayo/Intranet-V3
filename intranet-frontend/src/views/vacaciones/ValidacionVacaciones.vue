@@ -5,12 +5,7 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <componente-cabecera  :page-title="pageTitle"
-                          :search="search"
-                          :filter-search-function="filterSearchFunction"
-                          :flag-search="true">
-    </componente-cabecera>
-
+    <!--
     <v-list v-show="vistaSolicitudes" v-for="(item,index) in validacion" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
         <v-list-item-content class="py-0 mb-5">
@@ -21,7 +16,25 @@
           </componente-tabla-expandible>
         </v-list-item-content>
       </v-list-item>
+    </v-list>-->
+
+    <v-list v-show="vistaSolicitudes" v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
+      <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
+        <v-list-item-content class="py-0 mb-5">
+          <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
+          :empleado-data="getDataEmpleado(item.empleado)" :loading-data="dialogLoadSpinner" :call-check="reviewValidation"
+          :flag-title="true" :card-title="pageTitle"></componente-tabla>
+        </v-list-item-content>
+      </v-list-item>
     </v-list>
+
+    <div>
+    <v-row v-if="solapesList.length!==0">
+      <v-col cols="12">
+        <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"></componente-tabla>
+      </v-col>
+    </v-row>
+    </div>
 
     <div v-show="vistaCalendario" class="transparent">
       <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
@@ -37,7 +50,7 @@
           <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
                                        :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
                                        :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones"
-                                       :title-table="this.$t('lOverlap')">
+                                       :title-table="this.$t('lOverlap')" >
           </componente-tabla-expandible>
         </v-col>
       </v-row>
@@ -150,8 +163,8 @@ import {
 } from "@/mixins/gestionAvisos";
 import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
-import ComponenteCabecera from "@/components/ComponenteCabecera";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
+import componenteTabla from "@/components/ComponenteTabla.vue";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -182,12 +195,13 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
-    ComponenteCabecera,
+    componenteTabla,
     componenteTablaExpandible,
   },
   data () {
     return {
       validacion: [],
+      allElementsMapped:[],
       search: '',
       vistaSolicitudes: true,
       vistaCalendario: false,
@@ -214,17 +228,20 @@ export default {
       headers: [
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
-        {value: 'actions', align: 'right', sortable: false, filterable: false},
-        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false},
+        { text: 'Validar',value: 'validar', align: 'left', filterable: false},
       ],
 
       headersSolape: [
-        { text: this.$t('lCodeRequest'), value: 'idSolicitudVacaciones',align: 'left'},
+        { text: this.$t('lCodeEmployee'), value: 'idSolicitudVacaciones',align: 'left'},
         { text: this.$t('lEmployee'), value:'empleado', align: 'left'},
+        { text: this.$t('lVacationPeriod'),value: 'periodosVacaciones', align: 'left'},
+        { text: this.$t('lVacationTotalDays'),value: 'diasTotalesConsumidos' , align: 'left'},
         { text: this.$t('lState'), value:'estadoVacaciones', align: 'left'},
         { text: this.$t('tProjects'), value: 'idProyectos', align: 'left'},
-        { text: this.$t('lPeriods'), value: 'data-table-expand',align: 'left', sortable: false, filterable: false },
+        { text: this.$t('lOverlap'), value:'showSolape', align: 'left'},
+
       ],
       estadosVacaciones:{
         pendientePL:{
@@ -295,6 +312,12 @@ export default {
     getFullName(empleado){
       return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
     },
+    getDataEmpleado(empleado){
+      return{
+        idCiaEmpleado: empleado.idCiaEmpleado,
+        nombreCompleto: empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
+      }
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -302,10 +325,15 @@ export default {
       this.validacion = []
       vacacionesService.getValidateByPL()
           .then((response) => {
-            this.validacion = response.data
-            if(this.validacion.length === 0){
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+            try{
+              this.validacion = response.data
+              if(this.validacion.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+              }
+            }catch (e) {
+              console.log(e)
             }
+
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -635,7 +663,6 @@ export default {
         case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
       }
     },
-
   },
   computed: {
     pageTitle: function () {
@@ -653,6 +680,49 @@ export default {
         return ""
       }
     },
+    elementsTable(){
+      let elements = []
+
+      this.validacion.forEach(function(item){
+        let object = {empleado: item.empleado}
+        let solicitudes = []
+        item.validacionesVacacionesDTOList.forEach(function(solicitud){
+          solicitud['diasTotalesConsumidos'] =
+              solicitud.solicitudesVacaciones.diasPasadoConsumidos +
+              solicitud.solicitudesVacaciones.diasPresenteConsumidos +
+              solicitud.solicitudesVacaciones.diasSobreEsfuerzoConsumidos
+          solicitudes.push(solicitud)
+        })
+        object['validacionesVacacionesDTOList']=solicitudes
+        elements.push(object)
+      }
+      )
+      return elements
+    },
+    elementsOverflow(){
+      let elements = []
+      this.solapesList.forEach(function (item){
+        let days = 0
+        item.periodosVacaciones.forEach(function(periodo){
+          let fechaInicio = new Date(periodo.fechaInicio)
+          let fechaFin = new Date(periodo.fechaFin)
+          let diferencia = fechaFin - fechaInicio
+          days = Math.floor(diferencia /(1000 * 60 * 60 * 24) + 1)
+        })
+        let object = {
+          empleado: item.empleado,
+          estadoVacaciones: item.estadoVacaciones,
+          idProyectos: item.idProyectos,
+          idSolicitudVacaciones: item.idSolicitudVacaciones,
+          showSolape: item.showSolape,
+          periodosVacaciones: item.periodosVacaciones,
+          diasTotalesConsumidos: days,
+        }
+        elements.push(object)
+
+      })
+      return elements
+    }
   },
   mounted () {
       this.getValidations()
