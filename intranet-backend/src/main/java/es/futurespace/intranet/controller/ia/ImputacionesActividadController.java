@@ -970,7 +970,8 @@ public class ImputacionesActividadController {
      * /** Consulta IAs empleado con estado
      **/
     @GetMapping(value = "/ia/IAempleadosEstado", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IAsPasadasDTO>> getIaEstados(@RequestParam java.sql.Date fechaInicio,
+    public ResponseEntity<List<IAsPasadasDTO>> getIaEstados(@RequestParam Integer idCiaEmpleado,
+                                                            @RequestParam java.sql.Date fechaInicio,
                                                             @RequestParam java.sql.Date fechaFin,
                                                             @RequestParam List<Integer> estadosIAs) throws IntranetException {
 
