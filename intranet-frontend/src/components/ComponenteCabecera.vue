@@ -221,6 +221,37 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+                <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
+                    <!--Filtro por fecha inicio hasta-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarStartDateEndActive"
+              ref="menuStartDateEnd"
+              :close-on-content-click="false"
+              min-width="auto"
+              transition="scale-transition"
+              offset-y
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
+                            :label="headers[3].text  + ' ' + $t('lTo') " clearable
+                            v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''" @click:append="on.click">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarStartDateEndActive=false"
+                v-if="calendarStartDateEndActive"
+                v-model="filterStartDateHasta"
+                :min="filterStartDateDesde"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+            </v-date-picker>
+          </v-menu>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagFinalDateBetween">
           <!--          Filtro por fecha FIN desde-->
           <v-menu
@@ -284,39 +315,9 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
-          <!--          Filtro por fecha inicio desde-->
-          <v-menu
-              class="px-4 ma-4"
-              v-model="calendarStartDateEndActive"
-              ref="menuStartDateEnd"
-              :close-on-content-click="false"
-              min-width="auto"
-              transition="scale-transition"
-              offset-y
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field outlined
-                            class="text-field-class"
-                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterStartDateHasta)" readonly
-                            :label="headers[3].text  + ' ' + $t('lTo') " clearable
-                            v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''" @click:append="on.click">
-              </v-text-field>
-            </template>
-            <v-date-picker
-                @input="calendarStartDateEndActive=false"
-                v-if="calendarStartDateEndActive"
-                v-model="filterStartDateHasta"
-                :min="filterStartDateDesde"
-                width="300"
-                locale="es-ES"
-                first-day-of-week="1"
-            >
-            </v-date-picker>
-          </v-menu>
-        </v-col>
+       <!-- 
         <v-col cols="12" sm="3" v-if="flagFinalDateBetween">
-          <!--          Filtro por fecha FIN desde-->
+                   Filtro por fecha FIN hasta
           <v-menu
               class="px-4 ma-4"
               v-model="calendarEndDateEndActive"
@@ -347,7 +348,7 @@
           </v-menu>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagWarantyDateBetween">
-          <!--          Filtro por fecha Garantia desde-->
+                   Filtro por fecha Garantia hasta
           <v-menu
               class="px-4 ma-4"
               v-model="calendarWarrantyDateEndActive"
@@ -378,8 +379,8 @@
 
             </v-date-picker>
           </v-menu>
-        </v-col>
-      <v-col v-if="multipleRows()" cols="6"></v-col>
+        </v-col>-->
+      <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorProject">
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
@@ -740,6 +741,8 @@ export default {
     //Estados imputaciones
     flagEstadosImputaciones: {type: Boolean},
     estadosImputaciones:{type:Array},
+    //Gestión proyectos
+    flagGestionProyectos: {type:Boolean}
   },
   data(){
     return{
