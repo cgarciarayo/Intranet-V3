@@ -117,14 +117,14 @@ $validada:#7DCEA0;
 }
 
 // Estilos desplegable (v-select)
-.theme--light .v-list .v-list-item:hover {
+.theme--light .v-list .v-list-item[id]:hover {
   background-color: $backgroundLight2 !important;
   font-weight: bold;
 }
-.v-list .v-list-item--active .v-list-item__title {
+.v-list .v-list-item--active .v-list-item__title[id] {
   font-weight: bold !important;
 }
-.theme--dark .v-list .v-list-item:hover {
+.theme--dark .v-list .v-list-item[id]:hover {
   background-color: $primaryColor !important;
   font-weight: bold;
 }
