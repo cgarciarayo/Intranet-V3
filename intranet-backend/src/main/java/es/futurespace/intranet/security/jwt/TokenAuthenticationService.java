@@ -71,7 +71,7 @@ class TokenAuthenticationService {
                         e,
                         "0");
                 return user != null ?
-                       new UsernamePasswordAuthenticationToken(currentUser, null, emptyList()) :
+                       new UsernamePasswordAuthenticationToken(currentUser, null, grantedAuthorities) :
                         null;
             } catch (Exception e) {
                 e.printStackTrace();

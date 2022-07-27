@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.vacaciones;
 
+import es.futurespace.intranet.controller.mantenimiento.DomiciliosEmpleadoController;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
@@ -13,6 +14,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
@@ -21,6 +23,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -30,6 +33,7 @@ import java.net.URI;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
@@ -143,28 +147,33 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @GetMapping(value = "/vacaciones/solicitud",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(@Param("idCiaEmpleado") Integer idCiaEmpleado) {
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') OR hasRole('" + AuthoritiesConstants.USER +"')")
+    @GetMapping(value = "/vacaciones/solicitud", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin;
-        Integer userUidCia;
-        if (idCiaEmpleado == -1){
-            userLogin = SecurityUtils.getCurrentUserLogin();
-            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()){
+            log.error("Solo puede solicitar vacaiones el mismo empleado o un ADMIN, Lanzando {}", VacacionesController.class.getSimpleName());
+            throw new IntranetException("Solo puede solicitar vacaiones el mismo empleado o un ADMIN "+ ErroresEnum.UNAUTHORIZED);
         }
 
         else{
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
             userUidCia = idCiaEmpleado;
         }
 
 
         try{
-            log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get vacation Requests", userLoggedIn, RequestMethod.GET);
 
-            checkCurrentUser(userLogin);
+            checkCurrentUser(userLoggedIn);
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
 
@@ -186,7 +195,7 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -198,29 +207,33 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron crear las solicitudes
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') OR hasRole('" + AuthoritiesConstants.USER +"')")
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados, @Param("idCiaEmpleado") Integer idCiaEmpleado) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin;
-        Integer userUidCia;
-        if (idCiaEmpleado == -1){
-            userLogin = SecurityUtils.getCurrentUserLogin();
-            userUidCia = SecurityUtils.getCurrentUserUidCia();
-        }
+    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException{
 
+        HttpStatus httpStatus= HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()){
+            log.error("Solo puede solicitar vacaiones el mismo empleado o un ADMIN, Lanzando {}", VacacionesController.class.getSimpleName());
+            throw new IntranetException("Solo puede solicitar vacaiones el mismo empleado o un ADMIN "+ ErroresEnum.UNAUTHORIZED);
+        }
         else{
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
             userUidCia = idCiaEmpleado;
         }
 
         try{
-            log.info("[{}] {} - Create vacation requests",
-                    userLogin, RequestMethod.POST);
+            log.info("[{}] {} - Create vacation requests", userLoggedIn, RequestMethod.POST);
 
-            checkCurrentUser(userLogin);
-
+            checkCurrentUser(userLoggedIn);
             List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
@@ -243,7 +256,7 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -435,6 +448,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = "/vacaciones/validacionVacacionesPLManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity< List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager( ){
@@ -568,6 +582,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si salta un error no identificado
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO')")
     @PutMapping(value = "/vacaciones/validacionVacacionesPL",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
@@ -737,6 +752,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"')")
     @GetMapping(value = "/vacaciones/consultaVacacionesAdmin",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
@@ -828,6 +844,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.DIRECTOR +"')")
     @GetMapping(value = "/vacaciones/consultaVacacionesDirector",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(@RequestParam List<Integer> idEmpleadosList,
@@ -874,6 +891,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER +"')")
     @GetMapping(value = "/vacaciones/consultaVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
@@ -921,6 +939,7 @@ public class VacacionesController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.JEFE_PROYECTO +"')")
     @GetMapping(value = "/vacaciones/consultaVacacionesRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(@RequestParam List<Integer> idEmpleadosList,
@@ -966,6 +985,7 @@ public class VacacionesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"')")
     @PostMapping(value = "/vacaciones/consultaVacacionesAdmin/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam List<Integer> idEmpleadosList,
@@ -996,6 +1016,7 @@ public class VacacionesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.DIRECTOR +"')")
     @PostMapping(value = "/vacaciones/consultaVacacionesDirector/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesDirectorExcel(@RequestParam List<Integer> idEmpleadosList,
@@ -1025,6 +1046,7 @@ public class VacacionesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER +"')")
     @PostMapping(value = "/vacaciones/consultaVacacionesManager/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesManagerExcel(@RequestParam List<Integer> idEmpleadosList,
@@ -1055,6 +1077,7 @@ public class VacacionesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.JEFE_PROYECTO +"')")
     @PostMapping(value = "/vacaciones/consultaVacacionesRT/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesRTExcel(@RequestParam List<Integer> idEmpleadosList,
