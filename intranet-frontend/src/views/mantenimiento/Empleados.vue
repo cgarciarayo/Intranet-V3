@@ -360,7 +360,7 @@
                 <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary"
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                        @click="dialog = false;
                          $refs.form.reset(); bankAccountNumberIsEmpty = true;
                          decryptedActualBankAccountSliced = ''"
@@ -466,7 +466,10 @@ export default {
           p => !toSearch.toLowerCase().includes(p))
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
     filterSearchFunction(search) {

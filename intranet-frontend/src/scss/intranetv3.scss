@@ -116,6 +116,19 @@ $validada:#7DCEA0;
   font-size: 14px !important;
 }
 
+// Estilos desplegable (v-select)
+.theme--light .v-list .v-list-item:hover {
+  background-color: $backgroundLight2 !important;
+  font-weight: bold;
+}
+.v-list .v-list-item--active .v-list-item__title {
+  font-weight: bold !important;
+}
+.theme--dark .v-list .v-list-item:hover {
+  background-color: $primaryColor !important;
+  font-weight: bold;
+}
+
 // GENERALS
 
 body {
@@ -437,7 +450,7 @@ status*/
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-accept:hover{
-  color: $text-button-white!important;
+  color: $text-button-white !important;
   background: $error-button-mouse-over !important;
   font-size: $normal-font-size-button !important;
   min-width: 8.6rem !important;
@@ -609,6 +622,36 @@ status*/
   color: white !important;
   border: none !important;
   background-color: $primaryColor !important;
+}
+
+//Botones Cancelar - Selectores
+.btn_selector_light{
+  background-color: $backgroundLight4 !important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_light:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  border-color: $blue-mouse-over !important;
+  border: 1px solid !important;
+}
+
+.btn_selector_dark{
+  background-color: transparent !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_dark:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  border: none !important;
 }
 
 .class-button-equal {
@@ -1094,7 +1137,7 @@ status*/
 }
 
 .swal2-cancel:hover{
-  background-color: $backgroundDark3 !important;
+  background-color: $blue-mouse-over !important;
   min-width: 8.6rem;
   height: 32px;
   line-height: 0px;
