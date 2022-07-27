@@ -544,7 +544,7 @@
                                   {{ $t("bSave") }}
                                 </v-btn>
                                 <v-btn
-                                  color="secondary"
+                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                                   @click="cancelValidators"
                                 >
                                   {{ $t("bCancel") }}
@@ -719,7 +719,7 @@
                                     {{ $t("bSave") }}
                                   </v-btn>
                                   <v-btn  
-                                    color="secondary"
+                                    :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                                     @click="cancelWorkTeam"
                                   >
                                     {{ $t("bCancel") }}
@@ -956,7 +956,7 @@
                                       </v-col>
                                       <v-col cols="auto">
                                         <v-btn
-                                          color="secondary"
+                                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                                           @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
                                         >
                                           {{ $t("bCancel") }}
@@ -1087,7 +1087,7 @@
                                       </v-col>
                                       <v-col cols="auto">
                                         <v-btn
-                                          color="secondary"
+                                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                                           @click="
                                             ordersDialog = false;
                                             $refs.form.reset();
@@ -1136,7 +1136,7 @@
           >
             {{ $t("bSave") }}
           </v-btn>
-          <v-btn right color="secondary" @click="cancel">
+          <v-btn right :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancel">
             {{ $t("bCancel") }}
           </v-btn>
          </v-row>
@@ -2002,6 +2002,9 @@ export default {
     },
     fechaGarantiaProyectoFormatted(){
       return this.parseDate(this.proyectoDTO.proyecto.fechaGarantia)
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     }
   },
   mounted() {
