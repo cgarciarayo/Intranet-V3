@@ -62,7 +62,7 @@
                     </v-btn>
                     <v-btn
                         class="ma-1"
-                        color="secondary"
+                        :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                         @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
                     >
                       {{ $t('bReject') }}
@@ -221,6 +221,9 @@ export default {
     },
     message: function (){
       return this.$t('lFilter')
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
 

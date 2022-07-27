@@ -208,10 +208,10 @@
         <v-card-actions>
           <v-row class="ml-3 mx-2 mb-3 justify-left">
             <v-col cols="auto">
-              <v-btn color="secondary" @click="closeTarjeta">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeTarjeta">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -388,6 +388,11 @@ export default {
   mounted() {
     this.dateNow()
   },
+  computed: {
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+  }
 }
 </script>
 
