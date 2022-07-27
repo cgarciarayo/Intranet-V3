@@ -157,7 +157,7 @@
                 <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary"
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                       @click="dialogEditManager = false; $refs.form[0].resetValidation()"
                 >{{ $t('bCancel') }}
                 </v-btn>
@@ -244,7 +244,7 @@
           <v-row>
             <v-col class="col-12">
               <v-btn class="mb-4" right color="primary" @click="saveAssignEmployees()">{{ $t('bSave') }}</v-btn>
-              <v-btn class="ml-5 mb-4 mr-3" right color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn class="ml-5 mb-4 mr-3" right :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -722,6 +722,9 @@ export default {
     },
     pageTitle() {
       return this.$route.meta.title
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   mounted () {

@@ -139,7 +139,7 @@
                   <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
                 </v-col>
                 <v-col cols="auto">
-                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
             </v-card-actions>
@@ -214,7 +214,7 @@
                   <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
                 </v-col>
                 <v-col cols="auto">
-                  <v-btn color="secondary" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
             </v-card-actions>
@@ -435,6 +435,11 @@ export default {
   },
   created() {
     this.clearValidations()
+  },
+  computed: {
+    isDark(){
+      return this.$vuetify.theme.dark;
+    }
   }
 }
 

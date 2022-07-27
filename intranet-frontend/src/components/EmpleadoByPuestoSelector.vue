@@ -47,7 +47,7 @@
             </v-col>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
+                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                   @click="cancel"
               >
                 {{ $t('bCancel') }}
@@ -155,6 +155,9 @@ export default {
   computed: {
     pageTitle () {
       return this.$t('tSelectEmployeeTamSdm')
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   watch: {
