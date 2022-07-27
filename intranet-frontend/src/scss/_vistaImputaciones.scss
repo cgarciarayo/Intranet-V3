@@ -1,4 +1,11 @@
-// BOTONES REPORTE IAS 
+#info-proyectos-imputacion-actividad .theme--light.v-application .theme--light.v-card {
+    background-color: #F3F7FB !important;
+}
+// Negrita código de proyecto
+#proyectname-ias-texfield {
+    font-weight: bold;
+}
+// BOTONES REPORTE IAS
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
     border: thin solid $primaryColor !important;
     border-radius: 6px;
@@ -19,7 +26,26 @@
     color: $primaryColor !important;
     border: thin solid $primaryColor !important;
 }
+.theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:disabled {
+    border: thin solid !important;
+    border-radius: 6px;
+}
+.theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:disabled {
+    border: thin solid grey!important;
+    border-radius: 6px;
+    color: white !important;
+    background-color: transparent !important;
+}
 
+// Colores estados
+#ImputacionesActividadSemanal .color-pendiente {
+    color: #ED273F;
+    font-weight: 700;
+}
+#ImputacionesActividadSemanal .color-completada {
+    color: #51B44E;
+    font-weight: 700;
+}
 
 // MAQUETACION Y ESTILOS TABLAS REPORTE IAS
 #tabla-imputacion-IAs {
@@ -43,6 +69,27 @@
         right: 3px;
     }
 
+    td .desplegable .v-icon.v-icon {
+        font-size: 30px !important;
+    }
+    td .desplegable .v-icon.v-icon ::after {
+        font-size: 30px !important;
+        color: #026FC1;
+    }
+    th .v-icon.v-icon {
+        font-size: 20px !important;
+    }
+
+    #tabla-principal {
+        thead>tr>th:first-of-type {
+            background-color: var(--v-headerTableColor-base) !important;
+            border-color: var(--v-headerTableColor-base) !important;
+            padding-left: 10px !important;
+        }
+        tbody>tr>td:first-of-type {
+            padding-left: 10px !important;
+        }
+    }
     // TABLA DIAS
 
     #inner-week-table .v-data-table__wrapper {
@@ -55,16 +102,22 @@
             }
         }
         // Weekend
-        tbody>tr>td:nth-of-type(6),
-        tbody>tr>td:nth-of-type(7)
+        .td-light
         {
-            background-color: rgba(0,0,0,.05);
+            background-color: #EEF4FB
+        }
+        .td-dark
+        {
+            background-color: #091E2E
+        }
+        .td-width {
+            max-width: 70px;
         }
         .v-input__slot {
-            margin: 0 !important;
-            padding: 0 !important;
-            position: relative;
+            //position: relative;
             top: -10px;
+            align-items: center;
+            justify-content: center;
         }
         .v-text-field__details {
             display: none;
@@ -138,9 +191,7 @@
             .v-subheader {
                 max-height: 30px !important;
                 justify-content: center;
-                padding-right: 10px;
-                margin-left: 3px;
-                width: 64px !important;
+                //width: 64px !important;
                 font-size: 11px;
             }
             .v-input>.v-input__control>.v-input__slot{
@@ -154,7 +205,6 @@
                 text-align: center;
                 font-size: 14px;
                 max-width: 56px;
-                font-weight: 600;
             }
             .v-input input:hover {
                 background: rgba(0,0,0,.05)
@@ -172,11 +222,7 @@
     //background-color: #F3F7FB !important;
     tbody>tr>td {
         height: 54px;
-    }
-    tbody>tr>td:nth-of-type(6),
-    tbody>tr>td:nth-of-type(7)
-    {
-        background-color: rgba(0,0,0,.05) !important;
+        width: 75px;
     }
     tbody>tr>td:last-of-type {
         visibility:hidden;
@@ -184,9 +230,37 @@
     .v-input__slot {
         margin: 0 !important;
         padding: 0 !important;
+        justify-content: center;
+    }
+    .v-text-field__slot input:hover {
+        background-color: transparent;
     }
     .v-text-field__details {
         display: none;
+    }
+}
+.td-dark-total {
+    background-color: #0a1a26 !important;
+}
+.td-light-total {
+    background-color: #F3F7FB !important;
+}
+.td-dark-total>.v-data-table__wrapper {
+    background-color: #0a1a26 !important;
+    tbody > tr > td {
+        height: 54px;
+        width: 75px;
+    }
+    tbody > tr > td:nth-of-type(6),
+    tbody > tr > td:nth-of-type(7) {
+        background-color: #091E2E !important;
+    }
+}
+.td-light-total>.v-data-table__wrapper {
+    background-color: #F3F7FB !important;
+    tbody > tr > td:nth-of-type(6),
+    tbody > tr > td:nth-of-type(7) {
+        background-color: #EEF4FB !important;
     }
 }
 

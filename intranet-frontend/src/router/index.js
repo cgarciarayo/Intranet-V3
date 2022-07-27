@@ -291,7 +291,7 @@ const routes = [
         meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
       },
       {
-        path: '/intranet/gestionProyectos/proyectos',
+        path: '/intranet/gestionProyectos/:originView/proyectos',
         name: 'proyectos',
         component: GestionProyectos,
         meta: {requiresAuth: true, title: i18n.t('tGestionProyectos')}

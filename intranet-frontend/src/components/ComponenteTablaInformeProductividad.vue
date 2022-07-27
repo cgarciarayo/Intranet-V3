@@ -4,14 +4,14 @@
         elevation="0" color="background3"
         v-for="(report, nReport) in elements"
         :key="report.empleado.idCiaEmpleado"
-        class="rounded-xl mt-5 mx-3 card-consultas">
-        <span xlass="card-consultas">
-          <h3 class="pl-3 pt-3">
+        class="rounded-xl mt-5 pb-6 mx-3 card-consultas">
+        <v-card-title class="card-consultas">
+          <h3 class="pl-3">
           {{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }}
           {{ getSurnames(report.empleado) }} </h3>
-        </span>
+        </v-card-title>
       <v-card-subtitle>
-        <v-card-subtitle class="pa-0 ma-0">
+        <v-card-subtitle class="pa-0 ma-0 mt-3 pb-5 pl-3">
           <v-row>
             <v-col cols="auto">
               <span class="Completada-fondo"></span>
@@ -36,7 +36,7 @@
           </v-row>
         </v-card-subtitle>
       </v-card-subtitle>
-      <v-card-text width="100" class="ma-0 pa-0">
+      <v-card-text width="100" class="ma-0 pa-0 pl-7 pr-7">
         <v-container fluid
                      class="ma-0 pa-0"
                      :id="nReport.toString()"
@@ -45,17 +45,19 @@
           <v-simple-table width="100" :class="isDark? 'ma-0 pa-0 scrollBarHorizontal1_dark' : 'ma-0 pa-0 scrollBarHorizontal1_light'">
             <thead>
             <tr>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("hCode") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lProject") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lType") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lEU") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'">{{ $t("lClient") }}</th>
-              <th scope="col" rowspan="2" :class="isDark? 'texto-total-dark-left headerTableColor' : 'texto-light headerTableColor'" v-show="withActivity">
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-1 texto-total-dark-left headerTableColor' : 'tabla-th-1 texto-light headerTableColor'">{{ $t("hFatherProjectCode") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-2 texto-total-dark-left headerTableColor' : 'tabla-th-2 texto-light headerTableColor'">{{ $t("hCode") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-3 texto-total-dark-left headerTableColor' : 'tabla-th-3 texto-light headerTableColor'">{{ $t("lProject") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-4 texto-total-dark-left headerTableColor' : 'tabla-th-4 texto-light headerTableColor'">{{ $t("lType") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-5 texto-total-dark-left headerTableColor' : 'tabla-th-5 texto-light headerTableColor'">{{ $t("lEU") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-6 texto-total-dark-left headerTableColor' : 'tabla-th-6 texto-light headerTableColor'">{{ $t("lClient") }}</th>
+              <th style="height: 60px" scope="col" rowspan="2" :class="isDark? 'tabla-th-7 texto-total-dark-left headerTableColor' : 'tabla-th-7 texto-light headerTableColor'" v-show="withActivity">
                 {{ $t("lActivity") }}
               </th>
               <th
-                  :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'"
+                  scope="col"
+                  :class="isDark? 'texto-total-dark headerTableColor padding-mes' : 'texto-light text-center headerTableColor padding-mes'"
+                  style="height: 30px"
                   :colspan="mes.imputaciones.length + 1"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
@@ -64,6 +66,8 @@
                 {{ mes.month }} {{ mes.year }}
               </th>
               <th
+                  scope="col"
+                  style="height: 30px"
                   v-for="mes in report.imputacionesSemanales[0]
                       .imputacionesMes"
                   :key="mes + Math.random()"
@@ -72,13 +76,17 @@
             <tr>
               <template v-for="(estadosMes, keyMes) in report.estados">
                 <th
-                    :class="isDark? imputacion + ' text-center headerTableColor' : imputacion + ' text-center headerTableColor'"
                     v-for="(imputacion, indexHE) in estadosMes.estados"
+                    :class="isDark? imputacion + ' font-weight-bold text-center headerTableColor vertical-align' : imputacion + ' font-weight-bold text-center headerTableColor vertical-align'"
                     :key="report.empleado.idCiaEmpleado + estadosMes.month + indexHE"
+                    style="z-index: 1; width: 60px;height: 30px"
                 >
                   {{ indexHE + 1 }}ª sem
                 </th>
-                <th :key="keyMes + estadosMes.month" :class="isDark? 'texto-total-dark headerTableColor' : 'texto-light text-center headerTableColor'">
+                <th :key="keyMes + estadosMes.month"
+                    :class="isDark? 'font-weight-bold texto-total-dark headerTableColor vertical-align' : 'font-weight-bold texto-light text-center headerTableColor vertical-align'"
+                    style="z-index: 1; height: 30px"
+                >
                   {{ $t("hTotal") }}
                 </th>
               </template>
@@ -89,13 +97,43 @@
                 v-for="(imputacion, index) in report.imputacionesSemanales"
                 :key="index + imputacion.idProyecto + imputacion.actividad"
             >
-              <td class="text-center font-weight-bold">{{ imputacion.idProyectoPadre }}</td>
-              <td class="texto-total-light font-weight-bold">{{ imputacion.idProyecto }}</td>
-              <td>{{ imputacion.proyecto }}</td>
-              <td>{{ imputacion.tipoProyecto }}</td>
-              <td>{{ imputacion.unidadEjecucion }}</td>
-              <td>{{ imputacion.cliente }}</td>
-              <td v-show="withActivity">{{ imputacion.actividad }}</td>
+              <td :class="isDark? 'tabla-tr-1 fondo-dark text-center font-weight-bold' : 'tabla-tr-1 fondo-light text-center font-weight-bold'">{{ imputacion.idProyectoPadre }}</td>
+              <td :class="isDark? 'tabla-tr-2 fondo-dark texto-total-light font-weight-bold' : 'tabla-tr-2 fondo-light texto-total-light font-weight-bold'">{{ imputacion.idProyecto }}</td>
+              <td :class="isDark? 'tabla-tr-3 fondo-dark' : 'tabla-tr-3 fondo-light'">
+                <template  v-if="imputacion.proyecto !== null && imputacion.proyecto.length > 20">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.proyecto.substring(0,20) + "..." }}</span>
+                    </template>
+                    <span>{{imputacion.proyecto}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.proyecto}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-4 fondo-dark' : 'tabla-tr-4 fondo-light'">{{ imputacion.tipoProyecto }}</td>
+              <td :class="isDark? 'tabla-tr-5 fondo-dark' : 'tabla-tr-5 fondo-light'" >
+                <template  v-if="imputacion.unidadEjecucion !== null && imputacion.unidadEjecucion.length > 35">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.unidadEjecucion.substring(0,35) + "..." }}</span>
+                    </template>
+                    <span>{{imputacion.unidadEjecucion}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.unidadEjecucion}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-6 fondo-dark' : 'tabla-tr-6 fondo-light'">
+                <template  v-if="imputacion.cliente !== null && imputacion.cliente.length > 25">
+                  <v-tooltip content-class="custom-tooltip" top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <span v-bind="attrs" v-on="on">{{ imputacion.cliente.substring(0,25) + "..." }}</span>
+                    </template>
+                    <span>{{imputacion.cliente}}</span>
+                  </v-tooltip>
+                </template>
+                <template v-else>{{imputacion.cliente}}</template>
+              </td>
+              <td :class="isDark? 'tabla-tr-7 fondo-dark' : 'tabla-tr-7 fondo-light'" v-show="withActivity">{{ imputacion.actividad }}</td>
               <template
                   v-for="(imputacionMes,
                     indexMes) in imputacion.imputacionesMes"
@@ -116,39 +154,28 @@
               </template>
             </tr>
             <tr>
-              <td class="text-right font-weight-bold" :colspan="colspanTotal">
+              <td :class="isDark? 'tabla-tr-1 fondo-dark text-right font-weight-bold' : 'tabla-tr-1 fondo-light text-right font-weight-bold'" :colspan="colspanTotal">
                 {{ $t("lTotalHours") }}
               </td>
-              <template v-for="(estadosMes, keyMes) in report.estados">
+              <template v-for="(total, keyMes) in totalRow(report)">
                 <td
-                    v-for="(imputacion, indexHE) in estadosMes.estados"
-                    :key="
-                        report.empleado.idCiaEmpleado +
-                          estadosMes.month +
-                          indexHE
-                      "
-                    class="text-center font-weight-black"
+                  v-if="(keyMes+1)%6 !== 0"
+                  :key="keyMes"
+                  class="text-center font-weight-black"
+                  style="z-index: 1"
                 >
                   {{
-                    totalColumna[nReport][
-                    keyMes * estadosMes.estados.length +
-                    indexHE +
-                    keyMes
-                        ]
+                    total
                   }}
                 </td>
                 <td
-                    :class="isDark? 'texto-total-dark font-weight-black headerTableColor' : 'texto-total-light font-weight-black headerTableColor'"
-                    :key="
-                        'total-' +
-                          report.empleado.idCiaEmpleado +
-                          estadosMes.month
-                      "
+                    v-else
+                    :key="keyMes"
+                    :class="isDark? 'headerTableColor text-center font-weight-black':'headerTableColor texto-total-light font-weight-black'"
+                    style="z-index: 1"
                 >
                   {{
-                    totalColumna[nReport][
-                    (keyMes + 1) * estadosMes.estados.length + keyMes
-                        ]
+                    total
                   }}
                 </td>
               </template>
@@ -243,12 +270,13 @@ export default {
       });
       return total;
     },
-    sumaColumna(tableId, col) {
+    sumaColumna(col) {
 
+      console.log(this.$refs)
       if (this.elements.length === 0) {
         return;
       }
-      let div = this.$refs[tableId][0];
+      let div = this.$refs[0][0];
       let tab = div.getElementsByTagName("TABLE")[0];
       let n = tab.rows.length;
       let i,
@@ -298,6 +326,41 @@ export default {
           return "#F5B7B1"
       }
     },
+    totalRow(report) {
+      if (this.elements.length === 0) {
+        return;
+      }
+      let totalColumnaAux = [];
+      let nSemana
+      let nMes
+      let primera = true
+      let totalMes
+      let nTotales
+      for (let imputacionSemanal of report.imputacionesSemanales) {
+        nMes = 0
+        nTotales = 0
+        for (let imputacionMes of imputacionSemanal.imputacionesMes) {
+          nSemana = 0
+          totalMes = 0
+          for (let imputacion of imputacionMes.imputaciones) {
+            if (primera) {
+              totalColumnaAux.push(0)
+            }
+            totalColumnaAux[(nMes * 5) + nSemana + nTotales] += imputacionSemanal.imputacionesMes[nMes].imputaciones[nSemana].totalHoras
+            totalMes += totalColumnaAux[(nMes * 5) + nSemana + nTotales]
+            nSemana++
+          }
+          if (primera) {
+            totalColumnaAux.push(0)
+          }
+          totalColumnaAux[(nMes * 5) + nSemana + nTotales] += totalMes
+          nTotales++
+          nMes++;
+        }
+        primera = false
+      }
+      return totalColumnaAux
+    }
   },
   computed:{
     isDark(){
@@ -312,43 +375,7 @@ export default {
       } else {
         this.colspanTotal = 7;
       }
-    },
-    elements: function(oldElements, elements) {
-      this.$nextTick(function() {
-        if (elements.length === 0) {
-          return;
-        }
-        let total = [];
-        let totalColumnaAux = [];
-        let nSemana = 0;
-        this.totalColumna = [
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-          [0, 0, 0, 0, 0, 0],
-        ];
-        for (let i = 0; i < elements.length; i++) {
-          totalColumnaAux = [];
-          nSemana = 0;
-          for (let j = 0; j < elements[i].estados.length; j++) {
-            for (let k = 0;k < elements[i].estados[j].estados.length; k++) {
-              totalColumnaAux.push(this.sumaColumna(i, nSemana));
-              nSemana++;
-            }
-            totalColumnaAux.push(this.sumaColumna(i, nSemana));
-            nSemana++;
-          }
-          total.push(totalColumnaAux);
-        }
-        this.totalColumna = total;
-      });
-    },
+    }
   }
 }
 </script>

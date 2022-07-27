@@ -254,10 +254,9 @@ status*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 .v-application .secondary:enabled{
   color: $text-button-cancel !important;
-  border-color: $blue-primary;
-  border-style: solid !important;
-  border-width: 1px 1px 1px 1px !important;
   font-size: $normal-font-size-button;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
 
 }
 .v-application .secondary:hover{
@@ -309,7 +308,7 @@ status*/
   }
 
   .primary--text {
-    color: $blueGrad1 !important;
+    color: $blueGrad2 !important;
   }
 
   .theme--light.v-card {
@@ -509,21 +508,6 @@ status*/
   margin-top: 6px !important;
 }
 
-//Tabla web de consulta IAS
-.class_tables_consultaIAs {
-
-  @media (max-width: 1300px) {
-    display: none;
-  }
-}
-
-//Tabla responsiva de consulta IAS
-.class_tables_responsive {
-  display: none;
-  @media (max-width: 1300px) {
-    display: block;
-  }
-}
 
 
 //Boton por defecto global
@@ -1104,6 +1088,114 @@ status*/
   height: 32px;
   line-height: 0px;
 }
+
+.flecha_icon_dark{
+  color: #FFFFFF !important;
+}
+.flecha_icon_light{
+  color: $primaryColor !important;
+}
+
+#calendarLight{
+  .calendar table.month th.month-title{
+    color: black;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: black;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundLight2;
+    border-radius: 10px;
+    border-color: $backgroundLight2;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: black;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 15px;
+    background-color: white;
+  }
+  .calendar .calendar-header .year-title:hover {
+    color: $primaryColor;
+  }
+}
+
+#calendarDark{
+  .calendar table.month th.month-title{
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundDark1;
+    border-radius: 10px;
+    border-color: $backgroundDark1;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: white;
+  }
+  .calendar table.month td.day .day-content{
+    border-radius: 0px;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 10px;
+    background-color: $backgroundDark3;
+  }
+
+}
+
+.badge{
+  background-color: #ccc;
+  color: white;
+  border-radius: 5px;
+  border: 2px solid;
+  padding: 5px 10px;
+  min-width: 100px;
+  max-width: 150px;
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+.solicitudPendiente{
+  border-color: rgb(250, 231, 67);
+  background-color: rgb(250, 231, 67, 0.05);
+  color: rgb(250, 231, 67);
+}
+.solicitudCancelada{
+  border-color: rgb(193, 22, 32);
+  background-color: rgb(193, 22, 32, 0.05);
+  color: rgb(193, 22, 32);
+}
+.solicitudValidada{
+  border-color: rgb(2, 111, 193);
+  background-color: rgb(2, 111, 193, 0.05);
+  color: rgb(2, 111, 193);
+}
+.solicitudDisfrutada{
+  border-color: rgb(81, 180, 78);
+  background-color: rgb(81, 180, 78, 0.05);
+  color: rgb(81, 180, 78);
+}
+.disabledIcon{
+  color: grey;
+}
+.iconNotice{
+  color:#FBBB61 !important;
+}
+
+
 
 //// PARTIALS
 @import 'tables';

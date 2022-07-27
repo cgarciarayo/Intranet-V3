@@ -8,7 +8,7 @@
                          :flag-filter-active="true"
                          :filter-active-function="getAllValues">
     </componente-cabecera>
-      <componente-tabla :elements="filteredElements" :headers="headers" v-if="elements.length !== 0"></componente-tabla>
+      <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">

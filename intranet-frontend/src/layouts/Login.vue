@@ -12,9 +12,9 @@
     </v-row>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="10" md="10" lg="10" xl="12">
-        <div class="justify-lg-start mt-10">
+        <div class="justify-lg-start">
           <v-row class="mx-5" align="center" justify="center">
-            <v-col class= "my-0 py-0 mt-10" justify="center" align="center">
+            <v-col class= "my-0 py-0" justify="center" align="center">
               <h2 style="color: white" class="mb-6 title-login">
                 {{ $t('login.title') }}
               </h2>
@@ -190,7 +190,7 @@
   .login-bg {
     /* Location of the image */
     background-image:
-        linear-gradient(106deg, rgba(114,206,242,0.75) 90%, rgba(255,255,255,1) 100%),
+        linear-gradient(106deg, rgba(100,211,255,0.75) 90%, #fff),
         url("../assets/login_backgrounds/Login.png");
     /* Background image is centered vertically and horizontally at all times */
     background-position: center center;

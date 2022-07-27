@@ -1,4 +1,5 @@
 package es.futurespace.intranet.controller.fichajes;
+import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -107,7 +108,7 @@ public class GestionTarjetasController {
      *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
     @GetMapping(value = "/gestionTarjetas/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AcTarjetas>> getAllActiveExternalUserCards () throws IntranetException {
+    public ResponseEntity<List<AcTarjetasDTO>> getAllActiveExternalUserCards () throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -118,7 +119,7 @@ public class GestionTarjetasController {
         log.info(LOG_INFO + " get all active external users cards.", userLoggedIn, RequestMethod.GET);
 
         try{
-            List<AcTarjetas> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
+            List<AcTarjetasDTO> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
             return new ResponseEntity<>(acTarjetas, httpStatus);
 
         } catch (Exception e){

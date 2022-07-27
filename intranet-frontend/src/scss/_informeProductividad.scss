@@ -4,6 +4,12 @@
     color: white;
     text-align: center !important;
   }
+  .padding-mes {
+    vertical-align: bottom;
+  }
+  .vertical-align {
+    vertical-align: top;
+  }
   .texto-total-dark-left {
     color: white;
     text-align: left !important;
@@ -14,6 +20,12 @@
   }
   .texto-light {
     color: black;
+  }
+  .fondo-dark {
+    background-color: #204051 !important;
+  }
+  .fondo-light {
+    background-color: white !important;
   }
   .Completada {
     color: #74c371;
@@ -74,5 +86,84 @@
     padding-right:19px;
     margin-right:5px;
     border-radius: 2px;
+  }
+  @media screen and (min-width: 1264px) {
+    .tabla-th-1 {
+      min-width: 95px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    .tabla-th-2 {
+      min-width: 85px;
+      position: sticky;
+      left: 95px;
+      z-index: 2;
+    }
+    .tabla-th-3 {
+      min-width: 140px;
+      position: sticky;
+      left: 180px;
+      z-index: 2;
+    }
+    .tabla-th-4 {
+      min-width: 150px;
+      position: sticky;
+      left: 320px;
+      z-index: 2;
+    }
+    .tabla-th-5 {
+      min-width: 180px;
+      position: sticky;
+      left: 470px;
+      z-index: 2;
+    }
+    .tabla-th-6 {
+      min-width: 145px;
+      position: sticky;
+      left: 650px;
+      z-index: 2;
+    }
+    .tabla-th-7 {
+      min-width: 185px;
+      position: sticky;
+      left: 795px;
+      z-index: 2;
+    }
+    .tabla-tr-1 {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    .tabla-tr-2 {
+      position: sticky;
+      left: 95px;
+      z-index: 2;
+    }
+    .tabla-tr-3 {
+      position: sticky;
+      left: 180px;
+      z-index: 2;
+    }
+    .tabla-tr-4 {
+      position: sticky;
+      left: 320px;
+      z-index: 2;
+    }
+    .tabla-tr-5 {
+      position: sticky;
+      left: 470px;
+      z-index: 2;
+    }
+    .tabla-tr-6 {
+      position: sticky;
+      left: 650px;
+      z-index: 2;
+    }
+    .tabla-tr-7 {
+      position: sticky;
+      left: 795px;
+      z-index: 2;
+    }
   }
 }

@@ -357,14 +357,14 @@
           <v-card-actions>
             <v-row class="mx-2 mb-3">
               <v-col cols="auto">
+                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
                 <v-btn color="secondary"
                        @click="dialog = false;
                          $refs.form.reset(); bankAccountNumberIsEmpty = true;
                          decryptedActualBankAccountSliced = ''"
                 >{{ $t('bCancel') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
-                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>

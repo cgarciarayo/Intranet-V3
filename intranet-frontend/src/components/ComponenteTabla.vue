@@ -35,7 +35,21 @@
                           hide-details
                           >
             </v-text-field>
+
         </v-card-title>
+
+      <!-- Cabecera para el input de búsqueda por estado -->
+      <v-card-title v-if="flagSearchByState" >
+        <v-text-field class="text-field-class"
+                      outlined v-model="search"
+                      append-icon="mdi-magnify"
+                      :label="$t('ttSearchByState')"
+                      single-line
+                      hide-details
+        >
+        </v-text-field>
+
+      </v-card-title>
 
       <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
         <tr >
@@ -172,6 +186,48 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+
+        <!-- Historial solicitud de vacaciones -->
+        <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+          <!--{{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}-->
+          {{formatDateFechaAlta(item.solicitudesVacaciones.fechaAlta)}}
+        </template>
+        <template v-slot:[`item.periodosVacaciones`]="{item}">
+          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center">
+            <span >{{formatDatePeriodo(periodo.fechaInicio) }}</span>  <v-icon class="mx-3" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon><span >{{ formatDatePeriodo(periodo.fechaFin)}}</span>
+          </div>
+        </template>
+        <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
+          {{ item.diasTotalesPeriodo}}
+        </template>
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
+
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Pendiente'"
+                  :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                  :type="'solicitudPendiente'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Cancelada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudCancelada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Validada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudValidada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudDisfrutada'">
+              </badge>
+              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Rechazada'"
+                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
+                     :type="'solicitudCancelada'">
+              </badge>
+
+
+        </template>
+
+        <!-- Historial solicitud de vacaciones final -->
+
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
             :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
@@ -413,6 +469,12 @@
             {{item.nombreEstado}}
           </v-chip>
         </template>
+        <template v-slot:[`item.fechaJornada`]="{item}">
+          {{ new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
+        </template>
+        <template v-slot:[`item.tiempoTotal`]="{item}">
+          {{secondsToHms(item.tiempoTotal)}}
+        </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{
@@ -468,6 +530,41 @@
                   mdi-pencil
                 </v-icon>
         </template>
+
+        <template v-else-if="flagHistorialSolicitudesVacaciones" v-slot:[`item.actions`]="{ item }">
+          <v-icon
+           @click="callDelete(item)"
+           style="color: red"
+           :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                      item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
+          >
+            mdi-close-circle-outline
+          </v-icon>
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon
+                  :disabled="!item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')"
+                  :class="{iconNotice: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada'),
+                  disabledIcon: !item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')}"
+                  v-bind="attrs"
+                  v-on="on"
+              >
+                mdi-chat-plus-outline
+              </v-icon>
+            </template>
+            <span>Estado: {{ item.solicitudesVacaciones.estadoVacaciones.descripcion }} </span>
+            <span v-if="(item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada'))
+                        && (item.solicitudesVacaciones.descripcion != null)">
+              - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
+          </v-tooltip>
+          <v-icon
+              v-if="item.solicitudesVacaciones.estadoVacaciones.estado.includes('Disfrutada')"
+              style=" color: #51B44E !important;"
+          >
+            mdi-check-circle-outline
+          </v-icon>
+        </template>
+
         <!-- acciones de menu -->
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -490,6 +587,11 @@
             </v-list>
           </v-menu>
         </template>
+
+
+
+
+
       </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
@@ -518,11 +620,13 @@
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import Badge from '../components/ui/BaseBadge.vue'
 
 export default {
   name: "ComponenteTabla",
   components: {
-    TooltipTabla
+    TooltipTabla,
+    Badge
   },
   props:{
     headers:{type:Array, required:true},
@@ -546,6 +650,8 @@ export default {
     flagVistaContactos: {type: Boolean},
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
+    flagHistorialSolicitudesVacaciones:{type:Boolean},
+    flagSearchByState:{type:Boolean},
   },
   data() {
     return {
@@ -590,6 +696,27 @@ export default {
     }
   },
   methods:{
+    /**
+     * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
+     * con las horas totales
+     * @param d segundos de un día
+     * @returns {string} Cadena con horas y minutos
+     */
+    secondsToHms(d) {
+      d = Number(d);
+      let h = Math.floor(d / 3600)
+      let m = Math.floor(d % 3600 / 60)
+      if(h===0 && m === 0){
+        return '--'
+      } else {
+        if(h<10)
+          h = "0" + h;
+        if(m<10)
+          m = "0" + m;
+        return h + ':' + m
+      }
+
+    },
 
     getColor (estado) {
       if (estado === 'Baja') return 'red'
@@ -671,6 +798,111 @@ export default {
       } else
       return true
     },
+    formatDatePeriodo(date){
+      let fecha = new Date(date)
+      let numMonth = fecha.getMonth()
+      let year = fecha.getFullYear()
+      let month = null;
+      let day = fecha.getDate()
+
+
+
+      switch(numMonth) {
+        case 0:
+          month = "Ene";
+          break;
+        case 1:
+          month = "Feb";
+          break;
+        case 2:
+          month = "Mar";
+          break;
+        case 3:
+          month = "Abr";
+          break;
+        case 4:
+          month = "May";
+          break;
+        case 5:
+          month = "Jun";
+          break;
+        case 6:
+          month = "Jul";
+          break;
+        case 7:
+          month = "Ago";
+          break;
+        case 8:
+          month = "Sep";
+          break;
+        case 9:
+          month = "Oct";
+          break;
+        case 10:
+          month = "Nov";
+          break;
+        case 11:
+          month = "Dic";
+          break;
+      }
+
+      fecha = day + ' de ' + month + ' ' + year
+
+      return fecha
+    },
+    formatDateFechaAlta(date){
+      let fecha = new Date(date)
+      let numMonth = fecha.getMonth()
+      let year = fecha.getFullYear()
+      let month = null;
+      let day = fecha.getDate()
+
+
+
+      switch(numMonth) {
+        case 0:
+          month = "Enero";
+          break;
+        case 1:
+          month = "Febrero";
+          break;
+        case 2:
+          month = "Marzo";
+          break;
+        case 3:
+          month = "Abril";
+          break;
+        case 4:
+          month = "Mayo";
+          break;
+        case 5:
+          month = "Junio";
+          break;
+        case 6:
+          month = "Julio";
+          break;
+        case 7:
+          month = "Agosto";
+          break;
+        case 8:
+          month = "Septiembre";
+          break;
+        case 9:
+          month = "Octubre";
+          break;
+        case 10:
+          month = "Noviembre";
+          break;
+        case 11:
+          month = "Diciembre";
+          break;
+      }
+
+      fecha = day + ' de ' + month + ' ' + year
+
+      return fecha
+    }
+
   },
   computed:{
     isDark(){
@@ -684,5 +916,6 @@ export default {
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
+
 
 </style>

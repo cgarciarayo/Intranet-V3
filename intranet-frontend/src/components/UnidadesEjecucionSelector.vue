@@ -38,18 +38,18 @@
           <v-row>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
-                  @click="cancel"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn
                   color="primary"
                   @click="save"
               >
                 {{ $t('bSave') }}
+              </v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn
+                  color="secondary"
+                  @click="cancel"
+              >
+                {{ $t('bCancel') }}
               </v-btn>
             </v-col>
           </v-row>

@@ -55,19 +55,18 @@
                   <div v-else>
                     <v-btn
                         class="ma-1"
-                        color="secondary"
-                        @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
-                    >
-                      {{ $t('bReject') }}
-                    </v-btn>
-                    <v-btn
-                        class="ma-1"
                         color="primary"
                         @click="confirmarValidacion(item, estadosSolicitudes.validada.id)"
                     >
                       {{ $t('bValidate') }}
                     </v-btn>
-
+                    <v-btn
+                        class="ma-1"
+                        color="secondary"
+                        @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
+                    >
+                      {{ $t('bReject') }}
+                    </v-btn>
                   </div>
                 </div>
               </td>

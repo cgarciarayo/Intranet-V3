@@ -30,7 +30,7 @@
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
-import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos"
+import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion, gestionarErrores} from "../../mixins/gestionAvisos"
 import componenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla"
 
@@ -98,7 +98,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
-      console.log(this.$router.currentRoute.fullPath)
+      
     },
 
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
@@ -131,7 +131,8 @@ export default {
           filterOferta: filterOferta,
           filterPedido: filterPedido,
         }
-        gestionProyectosService.retrieveProjects(params)
+        
+        gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
@@ -205,7 +206,7 @@ export default {
             filterOferta: filterOferta,
             filterPedido: filterPedido,
           }
-          gestionProyectosService.exportProjects(params)
+          gestionProyectosService.exportProjects(params, this.$route.params.originView)
               .then((response) => {
                 try{
                   this.loadingExcel = false
@@ -285,7 +286,7 @@ export default {
   computed: {
         pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
   mounted() {
     this.getEstadosProyecto()
@@ -301,6 +302,13 @@ export default {
             '','','','', false,false,false)
       }
     });
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+            '',
+            '','','','', false,false,false)
+      }
+    )
   },
 }
 </script>

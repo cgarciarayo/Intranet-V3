@@ -41,18 +41,18 @@
           <v-row>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
-                  @click="cancel"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn
                   color="primary"
                   @click="save"
               >
                 {{ $t('bSave') }}
+              </v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn
+                  color="secondary"
+                  @click="cancel"
+              >
+                {{ $t('bCancel') }}
               </v-btn>
             </v-col>
           </v-row>
@@ -234,7 +234,6 @@ export default {
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
-        console.log('ha entrado aqui tambien')
       }
       else {
 

@@ -31,13 +31,13 @@
            </v-container>
          </v-card-text>
 
-         <v-card-actions class="pb-5 px-7">
-           <v-row class="justify-start" no-gutters>
-             <v-col cols="auto">
-               <v-btn color="secondary" @click="close" class="mr-5">{{ $t('bCancel') }}</v-btn>
+         <v-card-actions>
+           <v-row class="justify-start mx-2 mb-3">
+              <v-col cols="auto">
+               <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
              </v-col>
              <v-col cols="auto">
-               <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+               <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
              </v-col>
            </v-row>
          </v-card-actions>
@@ -45,7 +45,7 @@
      </v-form>
    </v-dialog>
    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                     :call-delete="deleteItem" v-if="elements.length !== 0"></componente-tabla>
+                     :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 

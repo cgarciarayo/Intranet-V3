@@ -91,7 +91,7 @@
                             class="text-field-class"
                             append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
                             :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
-                            v-bind="attrs" v-on="on" @click:append="on.click">
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
               </v-text-field>
             </template>
             <v-date-picker
@@ -140,120 +140,75 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorProject">
-          <!--    Filtro por proyectos-->
-          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
-                                :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                append-icon="search" @click="dialogProyectoSelector = true">
-            </v-text-field>
-        </v-col>
-        <!-- Checkbox para seleccionar actividad-->
-        <v-col cols="12" sm="3" v-if="flagConActividad">
-          <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
-          :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagUE">
-          <!--    Filtro por unidades de ejecución-->
-          <v-text-field outlined class="text-field-class v-selector-class"
-                        :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-magnify"
-                        :label="$t('lEU')" @click="openDialogUE"
-                        clearable readonly @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[];">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
-          <!--    Filtros por empleados   -->
-          <v-text-field outlined class="text-field-class" :value="emplolyeesNames.join(', ')"
-                :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
-                readonly append-icon="mdi-magnify"
-                @click="dialogEmpleadoSelector = true"
-                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
+        <v-col cols="12" sm="3" v-if="flagInitialLongTermDate">
+          <!--          Filtro desde fecha (Largo Plazo)-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarStartDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterInitialDate)"
+                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="filterInitialDate = ''">
               </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagRC">
-          <!--          Filtros por responsables comerciales-->
-          <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
-                        append-icon="mdi-magnify" :label="$t('lRoleFilter2')" @click="openDialogRC">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagName">
-          <!--          Filtros por Nombre-->
-          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
-                        :label="headers[1].text" append-icon="mdi-magnify">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagStatus">
-          <!-- Filtro por Estado -->
-          <v-select      outlined class="text-field-class v-selector-class"
-                           v-model="estadosSelected"  :items="estados"
-                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
-                          clearable>
-          </v-select>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagRT">
-          <!--          Filtro por responsables técnico-->
-          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
-                        type="text"  append-icon="mdi-magnify" :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagCode">
-          <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
-                        :label="headers[0].text " append-icon="mdi-magnify" hide-details>
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagOriginProject">
-          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
-                        :label="headers[2].text " append-icon="mdi-magnify" hide-details>
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagCliente">
-          <!--          Filtros por Cliente-->
-          <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter"
-              @click="openDialogCliente" readonly :label="headers[7].text" append-icon="mdi-magnify">
-          </v-text-field>
-         </v-col>
-         <!--          Filtros por Manager-->
-        <v-col cols="12" sm="3" v-if="flagManagers">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="managersNames.join(', ')"
-                  type="text"
-                  append-icon="mdi-magnify"
-                  :label="$t('lManagers')"
-                  :disabled="manDisabled"
-                  @click="openDialogSelectorManager"
-                  clearable
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; managersNames=[]; empDisabled=false;"
-              >
-              </v-text-field>
-        </v-col>
-         <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
-            <v-autocomplete
-              outlined
-              class="text-field-class"
-              v-model="selectEstadoVacaciones"
-              :items="itemsEstadoVacaciones"
-              item-text="estado"
-              :label="$t('lState')"
-              clearable
-              @click:clear="selectEstadoVacaciones = ''"
+            </template>
+            <v-date-picker
+                @input="calendarStartDate = false"
+                v-if="calendarStartDate"
+                v-model="filterInitialDate"
+                :max="filterFinalDate"
+                :allowed-dates="maxInitialLongTermDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
 
-              >
-            </v-autocomplete>
+            </v-date-picker>
+          </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagSelector">
-        <v-text-field outlined class="text-field-class"
-                      :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
-                      readonly append-icon="mdi-magnify" @click="openDialogManager">
-        </v-text-field>
+        <v-col cols="12" sm="3" v-if="flagFinalLongTermDate">
+          <!--          Filtro hasta fecha (Largo Plazo)-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarFinalDate"
+              ref="menuWarrantyDateEnd"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            :disabled="filterInitialDate.length === 0"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(filterFinalDate)"
+                            :label="$t('lEndDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:clear="filterFinalDate=''" @click:append="on.click">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFinalDate = false"
+                v-if="calendarFinalDate"
+                v-model="filterFinalDate"
+                :min="filterInitialDate"
+                :allowed-dates="minFinalLongTermDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
-              ref="menuStartDateStart" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
+                  ref="menuStartDateStart" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
             <template v-slot:activator="{ on, attrs }">
               <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
                             :value="setSeparatorToDatePickerDays(filterStartDateDesde)" readonly clearable
@@ -262,7 +217,7 @@
               </v-text-field>
             </template>
             <v-date-picker @input="calendarStartDateStartActive = false" v-if="calendarStartDateStartActive"
-                v-model="filterStartDateDesde" :max="filterStartDateHasta" width="300" locale="es-ES" first-day-of-week="1">
+                           v-model="filterStartDateDesde" :max="filterStartDateHasta" width="300" locale="es-ES" first-day-of-week="1">
             </v-date-picker>
           </v-menu>
         </v-col>
@@ -424,30 +379,143 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <!-- Filtra por actividad -->
-        <v-col cols="12" sm="3" v-if="flagSelectorActividad">
-          <v-text-field
-                outlined
-                class="text-field-class"
-                :label="$t('lActivity')"
-                v-model="activitiesIdsSelected"
-                append-icon="mdi-magnify"
-                @click="openActivitySelector()"
-                :disabled="!withActivity">
+      <v-col v-if="multipleRows()" cols="6"></v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorProject">
+          <!--    Filtro por proyectos-->
+          <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
+                                :label="$t('tGestionProyectosProyecto')"  type="text" readonly
+                                append-icon="mdi-sitemap-outline" @click="dialogProyectoSelector = true">
+            </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagUE">
+          <!--    Filtro por unidades de ejecución-->
+          <v-text-field outlined class="text-field-class v-selector-class"
+                        :value="unidadesEjecucionSelectedIds" type="text" append-icon="mdi-account-cog-outline"
+                        :label="$t('lEU')" @click="openDialogUE"
+                        clearable readonly @click:clear="unidadesEjecucionList = []; unidadesEjecucionSelectedIds=[]; unidadesEjecucionSelected=[];">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
+          <!--    Filtros por empleados   -->
+          <v-text-field outlined class="text-field-class" :value="emplolyeesNames.join(', ')"
+                :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
+                readonly append-icon="mdi-account-multiple-plus-outline"
+                @click="dialogEmpleadoSelector = true"
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
               </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagRC">
+          <!--          Filtros por responsables comerciales-->
+          <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
+                        append-icon="mdi-briefcase-check-outline" :label="$t('lRoleFilter2')" @click="openDialogRC">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagName">
+          <!--          Filtros por Nombre-->
+          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
+                        :label="headers[1].text" append-icon="mdi-magnify">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagStatus">
+          <!-- Filtro por Estado -->
+          <v-select      outlined class="text-field-class v-selector-class"
+                           v-model="estadosSelected"  :items="estados"
+                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
+                          clearable>
+          </v-select>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagRT">
+          <!--          Filtro por responsables técnico-->
+          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
+                        type="text"  append-icon="mdi-xml" :disabled="rtDisabled"
+                        :label="$t('lRoleFilter1')" @click="openDialogRT">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagCode">
+          <!--          Filtro por Código-->
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
+                        :label="headers[0].text " append-icon="mdi-magnify" hide-details>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagOriginProject">
+          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
+                        :label="headers[2].text " append-icon="mdi-magnify" hide-details>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagCliente">
+          <!--          Filtros por Cliente-->
+          <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter"
+              @click="openDialogCliente" readonly :label="headers[7].text" append-icon="mdi-briefcase-search-outline">
+          </v-text-field>
+         </v-col>
+         <!--          Filtros por Manager-->
+        <v-col cols="12" sm="3" v-if="flagManagers">
+              <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="managersNames.join(', ')"
+                  type="text"
+                  append-icon="mdi-account-tie-outline"
+                  :label="$t('lManagers')"
+                  :disabled="manDisabled"
+                  @click="openDialogSelectorManager"
+                  clearable
+                  @click:clear="managerSelected=[]; managerSelectedIds=[]; managersNames=[]; empDisabled=false;"
+              >
+              </v-text-field>
+        </v-col>
+         <v-col cols="12" sm="3" v-if="flagEstadosVacaciones">
+            <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="selectEstadoVacaciones"
+              :items="itemsEstadoVacaciones"
+              item-text="estado"
+              :label="$t('lState')"
+              clearable
+              @click:clear="selectEstadoVacaciones = ''"
+
+              >
+            </v-autocomplete>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagSelector">
+        <v-text-field outlined class="text-field-class"
+                      :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
+                      readonly append-icon="mdi-magnify" @click="openDialogManager">
+        </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagEstadosImputaciones">
           <v-select
-            class="text-field-class v-selector-class"
-            outlined
-            :items="estadosImputaciones"
-            :disabled="manDisabled"
-            v-model="estadoSelected"
-            :label="$t('lState')"
+              class="text-field-class v-selector-class"
+              outlined
+              :items="estadosImputaciones"
+              :disabled="manDisabled"
+              v-model="estadoSelected"
+              clearable
+              @click:clear="estadoSelected = ''"
+              :label="$t('lState')"
           ></v-select>
         </v-col>
       </v-row>
       <v-row class="pt-0">
+        <!-- Checkbox para seleccionar actividad-->
+        <v-col cols="12" sm="3" v-if="flagConActividad">
+          <v-checkbox v-model="withActivity" :label="$t('lWithActivity')" @change="toggleFilterCheckbox"
+                      :disabled="((flagFinalMonth && !filterFinalMonth) || (flagFinalDate && !filterFinalDate))" class="pt-0 mt-0 ml-0">
+          </v-checkbox>
+        </v-col>
+        <!-- Filtra por actividad -->
+        <v-col cols="12" sm="3" v-if="flagSelectorActividad">
+          <v-text-field
+              outlined
+              class="text-field-class"
+              :label="$t('lActivity')"
+              v-model="activitiesIdsSelected"
+              append-icon="mdi-magnify"
+              @click="openActivitySelector()"
+              :disabled="!withActivity">
+          </v-text-field>
+        </v-col>
         <v-col cols="12" sm="2" v-if="flagFilterActive">
           <v-checkbox v-model="filterActive" :label="$t('lSeeActive')" @change="toggleFilterCheckbox" class="pt-0 mt-0 ml-0">
           </v-checkbox>
@@ -464,7 +532,7 @@
           <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
-        <v-col cols="12" sm="2"  v-if="flagDesglose">
+        <v-col cols="12" sm="3"  v-if="flagDesglose">
           <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
         </v-col>
@@ -473,20 +541,20 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
-        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bConsult')}}</v-btn>
-        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth 
-                                                || flagFinalDate && !filterFinalDate  
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)" 
-                                      class="mb-4 mr-3" right   
-                                      color="primary" 
+        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
+                                                || flagFinalDate && !filterFinalDate
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                      class="mb-4 mr-3" right
+                                      color="primary"
                                       @click="find">{{ $t('bSearch') }}
         </v-btn>
-        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth 
+        <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
-                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)" 
-                                     class="mb-4 ml-0 mr-3" right 
-                                     append-icon="el-icon-document" 
-                                     color="primary" 
+                                                || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
+                                     class="mb-4 ml-0 mr-3" right
+                                     append-icon="el-icon-document"
+                                     color="primary"
                                      @click="exportExcel">{{ $t('bExport') }}
         </v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
@@ -581,13 +649,13 @@
           <v-card-actions>
             <v-row>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
-                  $t("bCancel")
-                }}</v-btn>
-                </v-col>
-                <v-col cols="auto">
                 <v-btn color="primary" @click="saveActivitySelector(activitiesSelected)">{{
                   $t("bAddActivity")
+                }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
+                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+                  $t("bCancel")
                 }}</v-btn>
               </v-col>
             </v-row>
@@ -651,14 +719,15 @@ export default {
     flagFinalMonth:{type:Boolean},
     flagFinalMonthBR:{type:Boolean},
     flagInitialDate:{type:Boolean},
+    flagInitialLongTermDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
+    flagFinalLongTermDate:{type:Boolean},
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
     flagSelectorActividad:{type:Boolean},
     flagConActividad:{type:Boolean},
     flagEmpleadosVacacionesPasadas:{type:Boolean},
-    flagReset:{type:Boolean},
     estados:{type:Array},
     list:{type:Array},
     itemsEstadoVacaciones:{type:Array},
@@ -800,14 +869,17 @@ export default {
       activitiesIdsSelected: [],
       withActivity: false,
       //Estados de imputaciones
-      estadoSelected: "Todos",
+      estadoSelected: '',
     }
   },
   methods:{
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
     },
-
+    //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
+    updateParent(){
+      this.$emit("updateParent")
+    },
     toggleFilterCheckbox(){
        this.filterActiveFunction()
     },
@@ -840,16 +912,6 @@ export default {
    */
   consult(){
     this.consultFunction(this.filterStartMonth,this.filterFinalMonth, this.selectedIdsEmployees,this.selectedProyectoId, this.unidadesEjecucionSelectedIds,this.activitiesIdsSelected)
-  },
-  reset(){
-    if (this.flagSelectorActividad && this.flagInitialMonth&&this.flagFinalMonth && this.flagSelectorEmployee && this.flagUE &&this.flagSelectorProject){
-
-      this.filterStartMonth=this.filterFinalMonth=""
-      this.selectedIdsEmployees=this.selectedProyectoId=this.unidadesEjecucionSelectedIds=this.activitiesIdsSelected=this.emplolyeesNames=[]
-      this.withActivity = false
-      this.filterActiveFunction(this.withActivity)
-
-    }
   },
     /**
      * Abrir el diálogo de manager
@@ -901,7 +963,7 @@ export default {
      * Obtiene las unidades de ejecución
      */
     getUnidadesEjecucion(filterActive) {
-      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(filterActive)
+      unidadesEjecucionService.getAllUnits()
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -1140,6 +1202,58 @@ export default {
           "." +
           date.getFullYear();
     },
+    maxInitialLongTermDate(val) {
+      if (this.filterFinalDate != "") {
+        var finalDayOfWeek = new Date(
+          new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
+        ).getDay();
+        if (finalDayOfWeek == 0) {
+          finalDayOfWeek = 7;
+        }
+        let maxInitialLongTermDate = new Date(
+          new Date(this.filterFinalDate).setDate(
+            new Date(this.filterFinalDate).getDate() - finalDayOfWeek
+          )
+        )
+          .toISOString()
+          .substring(0, 10);
+        return val <= maxInitialLongTermDate;
+      } else {
+        return true;
+      }
+    },
+    minFinalLongTermDate(val) {
+      var initialDayOfWeek = new Date(
+        new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
+      ).getDay();
+      if (initialDayOfWeek == 0) {
+        initialDayOfWeek = 7;
+      }
+      let minFinalLongTermDate = new Date(
+        new Date(this.filterInitialDate).setDate(
+          new Date(this.filterInitialDate).getDate() + 8 - initialDayOfWeek
+        )
+      )
+        .toISOString()
+        .substring(0, 10);
+      return val >= minFinalLongTermDate;
+    },
+    multipleRows() {
+      let cont = 0
+      let filters = [this.flagInitialMonth,this.flagFinalMonth,this.flagInitialDate,this.flagFinalDate,
+        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagName,this.flagStatus,
+        this.flagRT,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
+        this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
+        this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
+        this.flagWarantyDateBetween]
+
+      filters.forEach(filter => {
+        if (filter) {
+          cont++
+        }
+      })
+      return cont > 4
+    }
   },
 }
 </script>
