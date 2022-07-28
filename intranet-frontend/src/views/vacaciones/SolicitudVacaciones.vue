@@ -845,11 +845,12 @@ export default {
     },
   },
   created () {
-    this.fetchVacationRequests(-1)
-    this.fetchUserVacationData(JSON.parse(this.$store.getters.user).idCiaEmpleado)
-    this.fetchVacationCalendar(-1)
-    this.getAdminUser()
     this.getUserIdCia()
+    this.fetchVacationRequests(this.idCiaEmpleado)
+    this.fetchUserVacationData(this.idCiaEmpleado)
+    this.fetchVacationCalendar(this.idCiaEmpleado)
+    this.getAdminUser()
+
 
   },
 
