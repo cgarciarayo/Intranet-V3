@@ -846,11 +846,10 @@ export default {
   },
   created () {
     this.getUserIdCia()
+    this.getAdminUser()
     this.fetchVacationRequests(this.idCiaEmpleado)
     this.fetchUserVacationData(this.idCiaEmpleado)
     this.fetchVacationCalendar(this.idCiaEmpleado)
-    this.getAdminUser()
-
 
   },
 
