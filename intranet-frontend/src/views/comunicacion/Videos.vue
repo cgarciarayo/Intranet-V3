@@ -90,7 +90,7 @@
               <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -154,7 +154,10 @@ export default {
           p => !toSearch.toLowerCase().includes(p))
 
         })
-}
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
     filterSearchFunction(search) {

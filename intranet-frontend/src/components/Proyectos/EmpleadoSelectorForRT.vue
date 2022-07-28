@@ -57,7 +57,7 @@
             {{ $t('bSave') }}
           </v-btn>
           <v-btn
-              color="secondary"
+              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
               @click="cancel"
           >
             {{ $t('bCancel') }}
@@ -189,6 +189,9 @@ export default {
       }else {
         return this.pageTitle
       }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   watch: {

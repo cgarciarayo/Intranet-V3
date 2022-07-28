@@ -120,14 +120,14 @@
             </v-btn>
             <v-btn
                 class="mr-5 mt-5"
-                color="secondary"
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="confirmarRechazo(empleadoTWSeleccionado)"
             >
               {{ $t('bReject') }}
             </v-btn>
             <v-btn
                 class="mt-5"
-                color="secondary"
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="recargarVistaSolicitudes"
             >
               {{ $t('bCancel') }}
@@ -652,6 +652,9 @@ export default {
       }else{
         return ""
       }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   mounted () {

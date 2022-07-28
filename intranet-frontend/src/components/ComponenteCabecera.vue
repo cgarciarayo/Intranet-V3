@@ -655,7 +655,7 @@
                 }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="activitiesFilterDialog = false">{{
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="activitiesFilterDialog = false">{{
                   $t("bCancel")
                 }}</v-btn>
               </v-col>
@@ -1258,6 +1258,11 @@ export default {
       return cont > 4
     }
   },
+  computed: {
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+  }
 }
 </script>
 

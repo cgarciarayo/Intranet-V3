@@ -33,13 +33,13 @@
                   </div>
                 </v-row>
                 <div id="card-title" class="ml-4 mt-6">
-                  <p style="font-weight: 600;
+                  <h3 style="font-weight: 0;
                         overflow: hidden;
                            text-overflow: ellipsis;
                            display: -webkit-box;
                            -webkit-line-clamp: 2; /* number of lines to show */
                                    line-clamp: 2;
-                           -webkit-box-orient: vertical;">{{ key.title }}</p>
+                           -webkit-box-orient: vertical;">{{ key.title }}</h3>
                 </div>
               </div>
             </v-card>

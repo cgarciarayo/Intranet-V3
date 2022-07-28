@@ -132,7 +132,7 @@
                   <v-btn
                       v-show="isVacationDaysModified() || isWorkdayHoursModified()"
                       class="ma-5"
-                      color="secondary"
+                      :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                       @click="cancelForm"
                   >
                     {{ $t('bCancel') }}
@@ -228,14 +228,14 @@
             <v-btn
                 v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
                 class="ma-5"
-                color="primary"
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="validateDeleteCalendar"
             >
               {{ $t('ttDelete') }}
             </v-btn>
             <v-btn
                 class="ma-5"
-                color="secondary"
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="cancelCalendar"
             >
               {{ $t('bCancel') }}
@@ -749,7 +749,10 @@ export default {
   computed: {
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   }
 }
 </script>
