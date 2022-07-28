@@ -22,6 +22,7 @@
                          :flag-final-date-between="true"
                          :flag-waranty-date-between="true"
                          :estados="estadosProyecto"
+                         :flag-gestion-proyectos="true"
     ></componente-cabecera>
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
   </div>

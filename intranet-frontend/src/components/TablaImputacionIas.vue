@@ -55,70 +55,80 @@
       <template v-slot:[`item.dias`]="{ item }">
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
             <template v-slot:[`item.L`]="{ item }">
-              <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
-              <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                             @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
-              </v-text-field>
+              <td class="td-width">
+                <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
+                <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
+                               @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
+                </v-text-field>
+              </td>
             </template>
             <template v-slot:[`item.M`]="{ item }">
-              <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
-              <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
-                            v-model="item.M"  :class="item.mClass" min="0"
-                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
-              </v-text-field>
+              <td class="td-width">
+                <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
+                <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
+                              v-model="item.M"  :class="item.mClass" min="0"
+                              dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
+                </v-text-field>
+              </td>
             </template>
             <template v-slot:[`item.X`]="{ item }">
-              <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
-              <v-text-field
-                  placeholder="0"
-                  @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.X = ''"
-                  @keypress="onlyForCurrency($event, item.X)"
-                  @blur="valueOr0(item)"
-                  v-model="item.X"
-                  :class="item.xClass"
-                  min="0"
-                  dense solo flat background-color="transparent"
-                  value="0"
-              >
-              </v-text-field>
+              <td class="td-width">
+                <v-subheader>{{ $t('hDays.Wednesday') }}</v-subheader>
+                <v-text-field
+                    placeholder="0"
+                    @input="sumaFila(item);checkActivityNotNull()"
+                    @focus="item.X = ''"
+                    @keypress="onlyForCurrency($event, item.X)"
+                    @blur="valueOr0(item)"
+                    v-model="item.X"
+                    :class="item.xClass"
+                    min="0"
+                    dense solo flat background-color="transparent"
+                    value="0"
+                >
+                </v-text-field>
+              </td>
             </template>
             <template v-slot:[`item.J`]="{ item }">
-              <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
-              <v-text-field
-                  placeholder="0"
-                  @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.J = ''"
-                  @keypress="onlyForCurrency($event, item.J)"
-                  @blur="valueOr0(item)"
-                  v-model="item.J"
-                  :class="item.jClass"
-                  min="0"
-                  dense solo flat background-color="transparent"
-                  value="0"
-                  align="center"
-              >
-              </v-text-field>
+              <td class="td-width">
+                <v-subheader>{{ $t('hDays.Thursday') }}</v-subheader>
+                <v-text-field
+                    placeholder="0"
+                    @input="sumaFila(item);checkActivityNotNull()"
+                    @focus="item.J = ''"
+                    @keypress="onlyForCurrency($event, item.J)"
+                    @blur="valueOr0(item)"
+                    v-model="item.J"
+                    :class="item.jClass"
+                    min="0"
+                    dense solo flat background-color="transparent"
+                    value="0"
+                    align="center"
+                >
+                </v-text-field>
+              </td>
             </template>
             <template v-slot:[`item.V`]="{ item }">
-              <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
-              <v-text-field
-                  placeholder="0"
-                  @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.V = ''"
-                  @keypress="onlyForCurrency($event, item.V)"
-                  @blur="valueOr0(item)"
-                  v-model="item.V"
-                  :class="item.vClass"
-                  min="0"
-                  dense solo flat background-color="transparent"
-                  value="0"
-                  align="center"
-              >
-              </v-text-field>
+              <td class="td-width">
+                <v-subheader>{{ $t('hDays.Friday') }}</v-subheader>
+                <v-text-field
+                    placeholder="0"
+                    @input="sumaFila(item);checkActivityNotNull()"
+                    @focus="item.V = ''"
+                    @keypress="onlyForCurrency($event, item.V)"
+                    @blur="valueOr0(item)"
+                    v-model="item.V"
+                    :class="item.vClass"
+                    min="0"
+                    dense solo flat background-color="transparent"
+                    value="0"
+                    align="center"
+                >
+                </v-text-field>
+              </td>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <td :class="isDark ? 'td-dark text-center' : 'td-light text-center'">
+              <td :class="isDark ? 'td-dark td-width text-center' : 'td-light td-width text-center'">
                 <div class="pa-0">
                   <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                   <v-text-field
@@ -139,7 +149,7 @@
 
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <td :class="isDark ? 'td-dark text-center' : 'td-light text-center'">
+              <td :class="isDark ? 'td-dark td-width text-center' : 'td-light td-width text-center'">
                 <div class="pa-0">
                   <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                   <v-text-field
@@ -157,9 +167,11 @@
               </td>
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
-              <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
-              <p v-if="item.sumaFila != 0">{{item.sumaFila}}</p>
-              <p v-else>--</p>
+              <td class="td-width text-center">
+                <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
+                <p class="font-weight-bold" v-if="item.sumaFila != 0">{{item.sumaFila}}</p>
+                <p v-else>--</p>
+              </td>
             </template>
           </v-data-table>
       </template>
@@ -171,11 +183,11 @@
       <template v-slot:[`body.append`]>
         <tr><td style="border: none; height: 20px;"></td></tr>
         <tr :style="{ backgroundColor: totalBackground + '!important'}">
-          <td></td><td></td><td></td><td>
+          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'">
             <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
-          <td>
-            <v-data-table id="total-day-table" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
+          <td class="font-weight-bold">
+            <v-data-table id="total-day-table" :class="isDark ? 'td-dark-total' : 'td-light-total'" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
                 <v-text-field v-model="item.L" :class="totalColor(item.L)" readonly dense solo flat background-color="transparent">
                 </v-text-field>

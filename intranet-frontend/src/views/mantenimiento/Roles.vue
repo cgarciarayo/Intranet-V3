@@ -68,7 +68,7 @@
               <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -97,7 +97,7 @@
               <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -300,7 +300,10 @@ export default {
           p => !toSearch.toLowerCase().includes(p))
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   }
 }
 </script>
