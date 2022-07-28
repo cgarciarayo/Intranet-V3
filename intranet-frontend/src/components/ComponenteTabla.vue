@@ -233,6 +233,10 @@
               </badge>
         </template>
 
+        <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
+          <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
+        </template>
+
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->
@@ -251,7 +255,27 @@
           {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
         </template>
         <template v-slot:[`item.estadoVacaciones`]= "{item}">
-          {{item.estadoVacaciones.estado}}
+
+          <badge v-if="item.estadoVacaciones.estado == 'Pendiente'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Cancelada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Validada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Disfrutada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Rechazada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
         </template>
 
 

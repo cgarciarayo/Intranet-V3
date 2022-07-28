@@ -31,7 +31,8 @@
     <div>
     <v-row v-if="solapesList.length!==0">
       <v-col cols="12">
-        <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"></componente-tabla>
+        <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
+        :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" flag-title="true"></componente-tabla>
       </v-col>
     </v-row>
     </div>
@@ -234,7 +235,7 @@ export default {
       ],
 
       headersSolape: [
-        { text: this.$t('lCodeEmployee'), value: 'idSolicitudVacaciones',align: 'left'},
+        { text: this.$t('lCodeEmployee'), value: 'empleado.idCiaEmpleado',align: 'left'},
         { text: this.$t('lEmployee'), value:'empleado', align: 'left'},
         { text: this.$t('lVacationPeriod'),value: 'periodosVacaciones', align: 'left'},
         { text: this.$t('lVacationTotalDays'),value: 'diasTotalesConsumidos' , align: 'left'},
