@@ -220,13 +220,18 @@ export default {
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
         this.message = this.$t("lPerformingSearch");
+        let estados = this.$refs.componenteCabecera.estadoSelected
+        if (estados === null || estados === '' || estados === -1) {
+          estados = 0
+        }
+        console.log(estados)
         if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
           imputacionesActividadService
             .getEstadosImputacionesEmpleados(
               this.$refs.componenteCabecera.selectedIdsEmployees,
               this.getPeriodoByDate(this.fechaInicio)[0],
               this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+              this.estadosImputaciones.indexOf(estados)
             )
             .then((response) => {
               console.log(response.data);
