@@ -37,7 +37,7 @@
     </v-row>
     </div>
 
-    <div v-show="vistaCalendario" class="transparent">
+    <div v-show="vistaCalendario" class="transparent mt-3">
       <!--
        <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
          <v-card-title class="pa-0">
@@ -581,6 +581,7 @@ export default {
       })
     },
     confirmarRechazo(){
+      this.dialogLoadSpinner=true
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {

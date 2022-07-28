@@ -11,37 +11,37 @@
       <v-row v-if="user" justify="start"><h4 class="ml-7 mt-3" :class="{autor__dark: isDark, autor__light: !isDark}">{{ user.idCiaEmpleado + ' ' }}</h4> <h4 class="mt-3 ml-2">{{this.user.nombre + ' ' + this.user.primerApellido + ' ' + this.user.segundoApellido}}</h4></v-row>
 
       <v-card-subtitle class="ma-4">
-        <v-row>
-          <v-col class="text-center pa-3" align-self="end">
+        <v-row class="d-flex flex-row justify-space-between">
+          <div class="mr-5">
             {{  $t('lDayValidateEnjoy') }}
             <span style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pa-3" align-self="end">
+          </div>
+          <div class="mr-5">
             {{  $t('lDayRequest') }}
             <span style="background-color:#FAE743; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lDayFuture') }}
             <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pl-0 pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lDayFestive') }}
             <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pl-0 pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lExpiration') }}
             <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
-          <v-col v-if="flagValidacionVacaciones" class="text-center pl-0 pr-0" align-self="end">
+          </div>
+          <div v-if="flagValidacionVacaciones" class="mr-5">
             {{  $t('lDayOverlap') }}
             <span style="background-color:#09CBE3; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col v-if="flagValidacionVacaciones" cols="12" sm="6" md="4" lg="2" class="text-center px-0">
+          </div>
+          <div v-if="flagValidacionVacaciones" class="mr-5">
             {{  $t('lDayRequestPartner') }}
             <span style="background-color: #FBBB61; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
+          </div>
         </v-row>
-        <v-row v-if="flagSolicitudVacaciones">
+        <v-row v-if="flagSolicitudVacaciones" class="mr-5">
           <v-col class= "text-center pa-3 e red--text" >
             {{this.$t('lMsgVacationRange')}}
           </v-col>
