@@ -99,7 +99,9 @@
             :data-source-calendar="this.dataSourceCalendar"
           :info-days="infoDias"
             :fecha-caducidad="this.fechaCaducidad"
-            :id-cia-empleado="this.idCiaEmpleado" >
+            :id-cia-empleado="this.idCiaEmpleado"
+            :year-margin="1"
+            :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones :user="user" id="calendarDark"  @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark" :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar"
                                        :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >

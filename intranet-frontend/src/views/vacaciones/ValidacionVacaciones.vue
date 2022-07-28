@@ -32,31 +32,35 @@
     <v-row v-if="solapesList.length!==0">
       <v-col cols="12">
         <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
-        :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" flag-title="true"></componente-tabla>
+        :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"></componente-tabla>
       </v-col>
     </v-row>
     </div>
 
     <div v-show="vistaCalendario" class="transparent">
-      <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
-        <v-card-title class="pa-0">
-          <v-row class="mx-0">
-                <h2>{{tituloRevisionSolicitud}}</h2>
-          </v-row>
-        </v-card-title>
-      </v-card>
+      <!--
+       <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
+         <v-card-title class="pa-0">
+           <v-row class="mx-0">
+                 <h2>{{tituloRevisionSolicitud}}</h2>
+           </v-row>
+         </v-card-title>
+       </v-card>
 
-      <v-row class="mx-0" v-if="solapesList.length!==0">
-        <v-col class="px-0 pt-0">
-          <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
-                                       :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
-                                       :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones"
-                                       :title-table="this.$t('lOverlap')" >
-          </componente-tabla-expandible>
-        </v-col>
-      </v-row>
+       <v-row class="mx-0" v-if="solapesList.length!==0">
+         <v-col class="px-0 pt-0">
+           <componente-tabla-expandible :elements="solapesList" :headers="headersSolape" class="mt-n5"
+                                        :call-show-solape="changeEmpleadoSeleccionadoSolapes" :search="search"
+                                        :loading="dialogLoadSpinner" key-table="idSolicitudVacaciones"
+                                        :title-table="this.$t('lOverlap')" >
+           </componente-tabla-expandible>
+         </v-col>
+       </v-row>-->
+
+
 
       <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5">
+        <!--
         <v-card-subtitle class="my-4 px-0">
           <v-row class="justify-lg-space-between mx-0">
             <v-col cols="12" sm="6" md="4" lg="2" class="text-center px-0">
@@ -148,6 +152,81 @@
             </v-btn>
           </v-row>
         </v-card-text>
+        -->
+        <v-row class="mx-0 mt-4">
+          <h3>{{ this.$t('lDaysPartner') }}</h3>
+        </v-row>
+        <v-row class="mx-0">
+          <template>
+            <div class="col m4 px-0" style="max-width: 700px">
+              <v-select
+                  outlined
+                  class="text-field-class v-selector-class px-0"
+                  v-model="empleadoTWSeleccionado"
+                  :items="empleadosTW"
+                  item-value="empleado.idCiaEmpleado"
+                  :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
+                  :label="$t('lEmployee')"
+                  persistent-hint
+                  return-object
+                  :clearable=true
+                  @click:clear="clearDaysEmpleadoTW"
+                  @change="showDaysEmployeeTW"
+              >
+              </v-select>
+            </div>
+          </template>
+        </v-row>
+
+        <v-row>
+          <v-col cols="12">
+            <CalendarioSolicitudVacaciones
+                v-show="!isDark"
+                id="calendarLight"
+                :custom-day-render="customDayRendererLight"
+                :data-source-calendar="dataSourceCalendar"
+                :calendar-key="calendarKey"
+                :year-margin="0"
+                :flag-validacion-vacaciones="true"
+            >
+            </CalendarioSolicitudVacaciones>
+            <CalendarioSolicitudVacaciones
+                v-show="isDark"
+                id="calendarDark"
+                :custom-day-render="customDayRendererDark"
+                :data-source-calendar="dataSourceCalendar"
+                :calendar-key="calendarKey"
+                :year-margin="0"
+                :flag-validacion-vacaciones="true"
+            >
+            </CalendarioSolicitudVacaciones>
+          </v-col>
+        </v-row>
+        <v-row class="mx-0 mb-4">
+          <v-btn
+              class="mr-5 mt-5"
+              color="primary"
+              @click="confirmarAceptacion(empleadoTWSeleccionado)"
+          >
+            {{ $t('bValidate') }}
+          </v-btn>
+          <v-btn
+              class="mr-5 mt-5"
+              color="secondary"
+              @click="confirmarRechazo(empleadoTWSeleccionado)"
+          >
+            {{ $t('bReject') }}
+          </v-btn>
+          <v-btn
+              class="mt-5"
+              color="secondary"
+              @click="recargarVistaSolicitudes"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
+        </v-row>
+
+
       </v-card>
     </div>
   </div>
@@ -166,6 +245,7 @@ import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import componenteTabla from "@/components/ComponenteTabla.vue";
+import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -184,20 +264,20 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 const DIA_SOLICITADO = "Solicitado"
 const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
-//Es muy importante que los colores en formato rgb(x, y, z) mantengan el mismo formato y los mismos espacios entre
-// números para poder comparar el contenido de las variables
-const COLOR_DIA_SOLICITADO = 'rgb(240, 240, 129)'
-const COLOR_SOLICITUD_COMPANERO = 'solid rgb(240, 240, 129)'
-const COLOR_DIA_COINCIDENTE = '#85DC6F'
-const COLOR_DIA_FESTIVO = '#D98880'
-const COLOR_DIA_FUTURE = '#5DADE2'
+//Colores de fondo con transparencia
+const COLOR_DIA_SOLICITADO = 'rgb(250, 231, 67, 0.1)'
+const COLOR_SOLICITUD_COMPANERO = 'rgb(251, 187, 97, 0.1)'
+const COLOR_DIA_COINCIDENTE = 'rgb(9, 203, 227, 0.1)'
+const COLOR_DIA_FESTIVO = 'rgb(245, 32, 124, 0.1)'
+const COLOR_DIA_FUTURE = 'rgb(2, 111, 193,0.1)'
+const COLOR_DIA_CADUCIDAD='#909090'
 
 export default {
   components: {
-    Calendar,
+    //Calendar,
     LoadSpinner,
     componenteTabla,
-    componenteTablaExpandible,
+    CalendarioSolicitudVacaciones
   },
   data () {
     return {
@@ -529,7 +609,7 @@ export default {
      * Mét0do que renderiza el contenido del array de días para pintar cada uno del color que
      * corresponde
      */
-    customDayRenderer: function(element,  date){
+    customDayRendererLight: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
@@ -538,34 +618,42 @@ export default {
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
+      element.style.color = '#000000';
+
       for(let dataSourceItem of eventsList){
 
         switch(dataSourceItem.name){
           case DIA_SOLICITADO:
             element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
+            element.style.color = 'rgb(250, 231, 67)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
           case DIA_FESTIVO:
             element.parentElement.style.backgroundColor = COLOR_DIA_FESTIVO;
+            element.style.color = 'rgb(245, 32, 124)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FESTIVO;
             break;
           case DIA_FUTURE:
             element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
+            element.style.color = 'rgb(2, 111, 193)';
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FUTURE;
             break;
           case DIA_CADUCIDAD:
-            element.parentElement.style.border = 'solid #546E7A';
+            element.parentElement.style.backgroundColor = COLOR_DIA_CADUCIDAD;
+            element.style.color = 'rgb(0,0,0)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_CADUCIDAD;
             break;
           case ESTADO_SOLICITUD_COMP:
             if (element.parentElement.dayTipe === DIA_SOLICITADO){
               element.parentElement.style.backgroundColor = COLOR_DIA_COINCIDENTE;
+              element.style.color = 'rgb(9, 203, 227)'
             }else{
-              element.parentElement.style.border = COLOR_SOLICITUD_COMPANERO;
+              element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
+              element.style.color = 'rgb(251, 187, 97)'
             }
             element.parentElement.className = "day disabled"
             break;
@@ -575,7 +663,8 @@ export default {
       }
 
       if(isWeekend){
-        element.className = "red--text"
+        element.style.color = 'red'
+        element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
 
       }
 
@@ -583,6 +672,69 @@ export default {
         element.parentElement.className = "day disabled"
       }
     },
+    customDayRendererDark: function(element,  date){
+      let today = new Date()
+      let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
+
+      let eventsList = this.dataSourceCalendar.filter(item =>
+          new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
+          && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
+
+      element.style.color = '#ffffff';
+
+      for(let dataSourceItem of eventsList){
+
+        switch(dataSourceItem.name){
+          case DIA_SOLICITADO:
+            element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
+            element.style.color = 'rgb(250, 231, 67)'
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_SOLICITADO;
+            break;
+          case DIA_FESTIVO:
+            element.parentElement.style.backgroundColor = COLOR_DIA_FESTIVO;
+            element.style.color = 'rgb(245, 32, 124)'
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_FESTIVO;
+            break;
+          case DIA_FUTURE:
+            element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
+            element.style.color = 'rgb(2, 111, 193)';
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_FUTURE;
+            break;
+          case DIA_CADUCIDAD:
+            element.parentElement.style.backgroundColor = COLOR_DIA_CADUCIDAD;
+            element.style.color = 'rgb(255,255,255)'
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_CADUCIDAD;
+            break;
+          case ESTADO_SOLICITUD_COMP:
+            if (element.parentElement.dayTipe === DIA_SOLICITADO){
+              element.parentElement.style.backgroundColor = COLOR_DIA_COINCIDENTE;
+              element.style.color = 'rgb(9, 203, 227)'
+            }else{
+              element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
+              element.style.color = 'rgb(251, 187, 97)'
+            }
+            element.parentElement.className = "day disabled"
+            break;
+          default:
+            break;
+        }
+      }
+
+      if(isWeekend){
+        element.style.color = 'red'
+        element.style.backgroundColor= '#0A1A26'
+      }
+
+      if(workdayDaysBetweenToday > 10){
+        element.parentElement.className = "day disabled"
+      }
+    },
+
 
     /**
      * Mét0do que carga los días festivos y dias future, entre otros, en el array de días
@@ -723,6 +875,9 @@ export default {
 
       })
       return elements
+    },
+    isDark(){
+      return this.$vuetify.theme.dark
     }
   },
   mounted () {
