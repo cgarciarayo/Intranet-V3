@@ -152,12 +152,11 @@
           </v-row>
         </v-card-text>
         -->
-        <v-row class="mx-0 mt-4">
+        <v-row class="ml-2 mt-4">
           <h3>{{ this.$t('lDaysPartner') }}</h3>
         </v-row>
-        <v-row class="mx-0">
-          <template>
-            <div class="col m4 px-0" style="max-width: 700px">
+        <v-row class="ml-0">
+            <v-col cols="12" sm="3">
               <v-select
                   outlined
                   class="text-field-class v-selector-class px-0"
@@ -173,8 +172,7 @@
                   @change="showDaysEmployeeTW"
               >
               </v-select>
-            </div>
-          </template>
+            </v-col>
         </v-row>
 
         <v-row>
@@ -201,7 +199,7 @@
             </CalendarioSolicitudVacaciones>
           </v-col>
         </v-row>
-        <v-row class="mx-0 mb-4">
+        <v-row class="ml-2 mb-4">
           <v-btn
               class="mr-5 mt-5"
               color="primary"
