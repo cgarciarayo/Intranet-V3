@@ -109,6 +109,7 @@ export default {
 
       
       let params = {
+        idCiaEmpleado: this.user.idCiaEmpleado,
         fechaInicio: this.$refs.componenteCabecera.filterStartMonth+ "-01",
         fechaFin: this.$refs.componenteCabecera.filterFinalMonth+ "-31",
         estadosIAs: this.selectedEstadoIAsId,

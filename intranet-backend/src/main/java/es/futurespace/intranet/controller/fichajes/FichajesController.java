@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -262,6 +264,7 @@ public class FichajesController {
      * @param fechaFin Fecha de fin para la busqueda
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @GetMapping(value = "/fichajes/ids/",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Pair<Integer,String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
@@ -287,6 +290,7 @@ public class FichajesController {
      * @param fechaFin Fecha de fin para la busqueda
      * @return Response con un error o con la lista de los fichajes por usuario
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @GetMapping(value = "/fichajesErroneos/",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
@@ -312,6 +316,7 @@ public class FichajesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @PostMapping(value = "/fichajes/exportarInforme/",
     produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
@@ -339,6 +344,7 @@ public class FichajesController {
      * @param desglose Boolean que determina si se envía la información por días o no
      * @return Response con un error o con la lista de los fichajes por empleado
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @GetMapping(value = "/fichajes/horasTotales",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesHorasTotalesDTO>> getAllHorasTotalesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
@@ -365,6 +371,7 @@ public class FichajesController {
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @PostMapping(value = "/fichajes/horasTotales/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam(required = false) List<Integer> listaIds,
