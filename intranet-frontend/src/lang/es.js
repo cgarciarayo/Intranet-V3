@@ -80,7 +80,7 @@ const messages = {
   lCreatedProject: 'Proyecto Creado',
   lDadProyect: 'Proyecto Padre',
   lDays: 'Días',
-  lDaysPartner: 'Días del compañero',
+  lDaysPartner: 'Vacaciones de otros miembros del equipo',
   lDayFuture: 'Días Future',
   lDaysFS: 'Días Future Space',
   lDaysFSDescription: 'Días libres para disfrutar, sin gastar vacaciones, marcados en el calendario laboral.',

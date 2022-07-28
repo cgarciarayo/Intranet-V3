@@ -28,16 +28,15 @@
       </v-list-item>
     </v-list>
 
-    <div>
-    <v-row v-if="solapesList.length!==0">
-      <v-col cols="12">
-        <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
-        :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"></componente-tabla>
-      </v-col>
-    </v-row>
-    </div>
 
     <div v-show="vistaCalendario" class="transparent mt-3">
+
+      <v-row v-if="solapesList.length!==0">
+        <v-col cols="12">
+          <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
+                            :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"></componente-tabla>
+        </v-col>
+      </v-row>
       <!--
        <v-card elevation="0" color="background3" class="rounded-xl mb-5 mt-7 mx-3 pa-5">
          <v-card-title class="pa-0">
@@ -59,7 +58,7 @@
 
 
 
-      <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5">
+      <v-card elevation="0" color="background3" class="rounded-xl  mx-3 pa-5 mt-3">
         <!--
         <v-card-subtitle class="my-4 px-0">
           <v-row class="justify-lg-space-between mx-0">
