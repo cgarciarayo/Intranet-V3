@@ -843,9 +843,6 @@ export default {
         return false
       }
     },
-    isDark(){
-      return this.$vuetify.theme.dark;
-    },
   },
   created () {
     this.getUserIdCia()
