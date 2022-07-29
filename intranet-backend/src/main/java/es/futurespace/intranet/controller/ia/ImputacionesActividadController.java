@@ -35,6 +35,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -96,10 +97,11 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(userUidCia != idCiaEmpleado.intValue()){
+        }else if(!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()){
             log.error("Sólo puede consultar su propia IA semanal {}", ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException("No puede consultar la ia semanal de otro empleado" + ErroresEnum.UNAUTHORIZED);
         }
