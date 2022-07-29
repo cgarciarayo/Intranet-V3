@@ -7,33 +7,41 @@
     />
 
     <v-card color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
-      <v-row justify="start"><h3 class="ml-7 mt-4">{{ $t('lRequestHolidays')}}</h3></v-row>
-      <v-row justify="start"><h4 class="ml-7 mt-3" :class="{autor__dark: isDark, autor__light: !isDark}">{{ this.user.idCiaEmpleado + ' ' }}</h4> <h4 class="mt-3 ml-2">{{this.user.nombre + ' ' + this.user.primerApellido + ' ' + this.user.segundoApellido}}</h4></v-row>
+      <v-row justify="start" v-if="flagSolicitudVacaciones"><h3 class="ml-7 mt-4">{{ $t('lRequestHolidays')}}</h3></v-row>
+      <v-row v-if="user" justify="start"><h4 class="ml-7 mt-3" :class="{autor__dark: isDark, autor__light: !isDark}">{{ user.idCiaEmpleado + ' ' }}</h4> <h4 class="mt-3 ml-2">{{this.user.nombre + ' ' + this.user.primerApellido + ' ' + this.user.segundoApellido}}</h4></v-row>
 
       <v-card-subtitle class="ma-4">
-        <v-row>
-          <v-col class="text-center pa-3" align-self="end">
+        <v-row class="d-flex flex-row justify-space-between">
+          <div class="mr-5">
             {{  $t('lDayValidateEnjoy') }}
             <span style="background-color:#05944F; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pa-3" align-self="end">
+          </div>
+          <div class="mr-5">
             {{  $t('lDayRequest') }}
             <span style="background-color:#FAE743; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lDayFuture') }}
             <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pl-0 pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lDayFestive') }}
             <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pl-0 pr-0" align-self="end">
+          </div>
+          <div class="mr-5">
             {{ $t('lExpiration') }}
             <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
+          </div>
+          <div v-if="flagValidacionVacaciones" class="mr-5">
+            {{  $t('lDayOverlap') }}
+            <span style="background-color:#09CBE3; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+          </div>
+          <div v-if="flagValidacionVacaciones" class="mr-5">
+            {{  $t('lDayRequestPartner') }}
+            <span style="background-color: #FBBB61; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+          </div>
         </v-row>
-        <v-row>
+        <v-row v-if="flagSolicitudVacaciones" class="mr-5">
           <v-col class= "text-center pa-3 e red--text" >
             {{this.$t('lMsgVacationRange')}}
           </v-col>
@@ -46,19 +54,20 @@
             <Calendar
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
-                :min-date="new Date(new Date().getFullYear() - 1,0,1)"
-                :max-date="new Date(new Date().getFullYear() + 1,11,31)"
+                :min-date="new Date(new Date().getFullYear() - yearMargin,0,1)"
+                :max-date="new Date(new Date().getFullYear() + yearMargin,11,31)"
                 :disabled-week-days="[0,6]"
                 render-style="custom"
                 :custom-day-renderer="customDayRender"
                 @click-day="clickDay"
+                :calendar-key="calendarKey"
             >
             </Calendar>
           </v-col>
         </v-row>
       </v-card-text>
 
-      <v-card-actions class="px-8 pb-8">
+      <v-card-actions class="px-8 pb-8" v-if="flagSolicitudVacaciones">
         <v-row no-gutters>
           <v-col class="col-12">
             <v-btn color="primary" class="mr-5" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
@@ -105,10 +114,14 @@ export default {
   props:{
     customDayRender:{Type: Function, required: true},
     dataSourceCalendar:{Type: Object, requiered: true},
-    infoDays :{Type: Object, required: true},
-    fechaCaducidad: {Type: Date, required: true},
-    idCiaEmpleado: {Type: Number, required: true},
-    user:{Type: Object, required: false},
+    infoDays :{Type: Object},
+    fechaCaducidad: {Type: Date},
+    idCiaEmpleado: {Type: Number},
+    calendarKey: {Type: Number},
+    user:{Type: Object},
+    yearMargin:{Type:Number},
+    flagSolicitudVacaciones:{Type:Boolean},
+    flagValidacionVacaciones:{Type:Boolean},
   },
   data(){
     return{
