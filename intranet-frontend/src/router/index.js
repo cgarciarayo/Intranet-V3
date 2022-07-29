@@ -138,7 +138,7 @@ const routes = [
         meta: {requiresAuth: true, title: i18n.t('tConsultaAdmin')}
       },
       {
-        path: '/intranet/ia/validacion',
+        path: '/intranet/ia/validacion/:originView',
         name: 'validacionIAs',
         component: ValidacionIAs,
         meta: {requiresAuth: true, title: i18n.t('tValidacionIAs')}

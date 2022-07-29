@@ -196,7 +196,7 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn class="mb-5" color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+              <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
@@ -249,8 +249,6 @@ export default{
       showLoading:false,
 
       // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
       mostrarIAs: false,
       mostrarIAsRechazadas: false,
 
@@ -342,7 +340,7 @@ export default{
       this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
       let p1 = new Promise((resolve, reject) => {
         //las IAs con estado=2 son las que están completadas y pendientes de validar
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2)
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
             .then((response) => {
               this.iasItems = response.data
               this.mostrarIAs = Object.values(this.iasItems).length !== 0;
@@ -355,7 +353,7 @@ export default{
       });
       let p2 = new Promise((resolve, reject) => {
         //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5)
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
             .then((responseRejectedIAs) => {
               this.iasRechazadasItems = responseRejectedIAs.data
               this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
@@ -548,10 +546,21 @@ export default{
     pageTitle () {
       return this.$route.meta.title;
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   created(){
     this.dateSelection(new Date())
     this.userRoles()
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.userRoles()
+        this.iasItems = []
+        this.iasRechazadasItems = []
+        this.$refs.componenteCabecera.filterInitialDate = ''
+      }
+    )
   },
 }
 </script>
