@@ -1907,7 +1907,7 @@ export default {
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
-              this.$router.push('/intranet/gestionProyectos/proyectos')
+              this.$router.go(-1)
               this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
@@ -1918,7 +1918,7 @@ export default {
       }else {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
-              this.$router.push('/intranet/gestionProyectos/proyectos')
+              this.$router.go(-1)
               this.dialogLoadSpinner = false;
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
