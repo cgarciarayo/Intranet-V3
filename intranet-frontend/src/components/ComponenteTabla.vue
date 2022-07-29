@@ -73,6 +73,9 @@
         </tr>
 
       </table>
+      <v-row v-if="messageOverlaps" class="ml-4">
+        <span>Coincidencias de periodos de vacaciones con el resto del equipo</span>
+      </v-row>
       <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
@@ -706,7 +709,8 @@ export default {
     callCheck:{type:Function},
     flagEmpleadoData:{Type:Boolean},
     empleadoData:{Type:Object},
-    callShowSolape:{type:Function}
+    callShowSolape:{type:Function},
+    messageOverlaps:{Type: Boolean},
   },
   data() {
     return {

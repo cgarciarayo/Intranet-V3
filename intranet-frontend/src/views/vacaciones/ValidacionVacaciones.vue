@@ -34,7 +34,8 @@
       <v-row v-if="solapesList.length!==0">
         <v-col cols="12">
           <componente-tabla :elements="elementsOverflow" :headers="headersSolape " :call-show-solape="changeEmpleadoSeleccionadoSolapes"
-                            :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"></componente-tabla>
+                            :loading-data="dialogLoadSpinner" :card-title="tituloRevisionSolicitud" :flag-title="true"
+          :message-overlaps="true"></componente-tabla>
         </v-col>
       </v-row>
       <!--
@@ -153,7 +154,7 @@
         </v-card-text>
         -->
         <v-row class="ml-2 mt-4">
-          <h3>{{ this.$t('lDaysPartner') }}</h3>
+          <span class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</span>
         </v-row>
         <v-row class="ml-0">
             <v-col cols="12" sm="3">
