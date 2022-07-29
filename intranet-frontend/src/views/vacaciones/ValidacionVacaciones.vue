@@ -471,7 +471,7 @@ export default {
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
     showDaysEmployeeTW(solicitud){
-      if(solicitud!==undefined){
+      if(solicitud!==null){
         this.empleadoSeleccionado = solicitud.empleado.idCiaEmpleado
       }
 
