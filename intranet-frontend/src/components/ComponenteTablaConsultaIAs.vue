@@ -63,6 +63,7 @@
               v-for="header in headersFinal"
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
+              :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.idCiaEmpleado }}
@@ -83,7 +84,7 @@
               {{ item.total }}
             </div>
             <div v-else style="text-align: center"
-                 :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
+
             >
               {{item[header.value] ? item[header.value].horas : ''}}
             </div>
