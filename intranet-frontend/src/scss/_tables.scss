@@ -548,17 +548,11 @@
 
 // Estilos header tablas consultas
 .headerTablaDark th span {
-  display: flex;
-  justify-content: start !important;
-  align-items: center !important;
   font-size: 15px !important;
   color: white;
 }
 
 .headerTablaLight th span {
-  display: flex;
-  justify-content: start !important;
-  align-items: start !important;
   font-size: 15px !important;
   color: black;
 }
