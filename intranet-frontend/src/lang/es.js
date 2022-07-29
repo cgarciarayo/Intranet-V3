@@ -918,6 +918,7 @@ const messages = {
       validatorsSpace: {
         title: 'Espacio de Validadores',
         IAs: "IAs",
+        IaValidation: "Validación IA",
         holidays: "Vacaciones"
       },
       comercialResponsable: {

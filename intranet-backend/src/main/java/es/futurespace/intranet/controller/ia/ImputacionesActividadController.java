@@ -1181,7 +1181,7 @@ public class ImputacionesActividadController {
     @GetMapping(value = "/ia/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                                 @RequestParam java.sql.Date fechaFin,
-                                                                                                                @RequestParam Integer idEstadoImputacion) throws IntranetException {
+                                                                                                                @RequestParam Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
 
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -1192,7 +1192,7 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion);
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
