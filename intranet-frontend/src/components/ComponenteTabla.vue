@@ -54,8 +54,8 @@
 
       </v-card-title>
 
-      <v-row class="d-flex justify-center mx-4">
-      <table id="tablaResumen" v-if="flagAbstract" class="tablaResumen my-3" style="width: 100%">
+      <v-row class="d-flex justify-center mx-4" v-if="flagAbstract">
+      <table id="tablaResumen"  class="tablaResumen my-3" style="width: 100%">
         <tr >
           <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: auto">Estados</th>
           <th scope="col" style="width: auto;" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
