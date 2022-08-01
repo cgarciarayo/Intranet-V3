@@ -36,7 +36,7 @@
                     </v-icon>
                   </v-btn>
                 </template>
-                <span>Tiene pendiente {{infoVacaciones.diasVacacionesPasado}} días del año pasado que caducarán en {{this.fechaCaducidad}}</span>
+                <span>Tiene pendiente {{infoVacaciones.diasVacacionesPasado}} días del año pasado que caducarán en {{fechaCaducidadFormatted}}</span>
               </v-tooltip>
 
             </v-row>
