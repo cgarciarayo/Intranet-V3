@@ -1,10 +1,9 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.config.CorsFilter;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
-import es.futurespace.intranet.security.jwt.JWTLoginFilter;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,11 +12,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
@@ -56,7 +57,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
   @Override
   public void configure(AuthenticationManagerBuilder auth) throws Exception {
-    //Autenticación mediante Directorio Activo
+    //Autenticación mediante LDAP
     try {
       log.info("Configuring LDAP authentication");
 
@@ -105,25 +106,26 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
   @Override
   protected void configure(HttpSecurity http) throws Exception {
 
-    http.authorizeRequests();
+    JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
+    jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
+    http.csrf().disable();
+    http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     http.addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class);
     http.cors();
-    http.csrf().disable();
-    http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
+    //http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
     // .loginProcessingUrl("/api/authentication")
     http.authorizeRequests().antMatchers("/api/**").permitAll();
+    http.authorizeRequests().anyRequest().authenticated();
 
     /**
     Filtro de peticiones api/login
     */
-    http.addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),
-      UsernamePasswordAuthenticationFilter.class);
+    http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
     /**
     Filtra peticiones para comprobar la presencia del JWT en el header
     */
-    http.addFilterBefore(new JWTAuthenticationFilter(empleadosRepository),
-      UsernamePasswordAuthenticationFilter.class);
+    http.addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
 
   }
 
@@ -133,6 +135,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", new CorsConfiguration());
     return source;
+  }
+
+  @Bean
+  @Override
+  public AuthenticationManager authenticationManagerBean() throws Exception{
+    return super.authenticationManagerBean();
   }
 
   @Bean
