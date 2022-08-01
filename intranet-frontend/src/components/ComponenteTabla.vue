@@ -251,10 +251,34 @@
         </template>
 
         <template v-slot:[`item.validar`] = "{item}">
-          <span>Revisar</span>
-          <v-btn icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
+          <span v-if="flagValidacionVacacionesPL">Revisar</span>
+          <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
             <v-icon >mdi-calendar-search</v-icon>
           </v-btn>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="green" @click="confirmarValidate(item)"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-check-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>Validar</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" @click="confirmarRechazo(item)"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>Rechazar</span>
+          </v-tooltip>
+
+
         </template>
 
         <template v-slot:[`item.empleado`]= "{item}">
@@ -715,6 +739,10 @@ export default {
     empleadoData:{Type:Object},
     callShowSolape:{type:Function},
     messageOverlaps:{Type: Boolean},
+    callAccept:{type:Function},
+    callReject:{type:Function},
+    flagValidacionVacacionesPL:{Type:Boolean},
+    flagValidacionVacacionesManager:{Type:Boolean},
   },
   data() {
     return {
@@ -759,6 +787,12 @@ export default {
     }
   },
   methods:{
+    confirmarRechazo(item){
+      this.callReject(item)
+    },
+    confirmarValidate(item){
+      this.callAccept(item)
+    },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
      * con las horas totales

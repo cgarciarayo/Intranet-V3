@@ -23,7 +23,7 @@
         <v-list-item-content class="py-0 mb-5">
           <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
           :empleado-data="getDataEmpleado(item.empleado)" :loading-data="dialogLoadSpinner" :call-check="reviewValidation"
-          :flag-title="true" :card-title="pageTitle"></componente-tabla>
+          :flag-title="true" :card-title="pageTitle" :flag-validacion-vacaciones-p-l="true"></componente-tabla>
         </v-list-item-content>
       </v-list-item>
     </v-list>
@@ -309,7 +309,8 @@ export default {
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false},
         { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false},
-        { text: 'Validar',value: 'validar', align: 'left', filterable: false},
+        { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false},
+
       ],
 
       headersSolape: [
