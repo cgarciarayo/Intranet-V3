@@ -3,7 +3,7 @@
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
 
       <v-card-title v-if="flagTitle" class="pt-5">
-        <span class="font-weight-bold"> {{ cardTitle }} </span>
+        <h3 class="font-weight-bold"> {{ cardTitle }} </h3>
       </v-card-title>
       <v-card-title v-if="flagEmpleadoData">
         <span  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</span> <span class="ml-1">- {{empleadoData.nombreCompleto}}</span>
@@ -202,12 +202,16 @@
           {{formatDateFechaAlta(item.solicitudesVacaciones.fechaAlta)}}
         </template>
         <template v-slot:[`item.periodosVacaciones`]="{item}">
-          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center">
-            <span >{{formatDatePeriodo(periodo.fechaInicio) }}</span>  <v-icon class="mx-3" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon><span >{{ formatDatePeriodo(periodo.fechaFin)}}</span>
+          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center my-4">
+            <v-row>
+            <div style="width: 110px !important;"><span>{{formatDatePeriodo(periodo.fechaInicio) }}</span></div>
+            <div><v-icon class="mx-4" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon></div>
+            <div><span class="mr-4">{{ formatDatePeriodo(periodo.fechaFin)}}</span></div>
+            </v-row>
           </div>
         </template>
         <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
-          {{ item.diasTotalesPeriodo}}
+          <span class="ml-10">{{ item.diasTotalesPeriodo}}</span>
         </template>
         <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
           <v-row>

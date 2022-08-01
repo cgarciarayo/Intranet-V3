@@ -154,7 +154,7 @@
         </v-card-text>
         -->
         <v-row class="ml-2 mt-4">
-          <span class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</span>
+          <h3 class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</h3>
         </v-row>
         <v-row class="ml-0">
             <v-col cols="12" sm="3">

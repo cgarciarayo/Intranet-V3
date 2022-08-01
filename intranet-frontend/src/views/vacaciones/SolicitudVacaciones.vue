@@ -252,7 +252,7 @@ export default {
       },
       headers: [
         { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'center' , width: '15%',class: "headerTableColor pt-5" },
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left' , width: '15%',class: "headerTableColor pt-5" },
         { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor pt-5" },
         { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor pt-5" },
         { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor pt-5" },
