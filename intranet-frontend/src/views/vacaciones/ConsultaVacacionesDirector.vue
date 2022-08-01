@@ -183,7 +183,7 @@ export default {
         text: this.$t('lCode'),
         value: 'codigo',
         width: '100',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -192,7 +192,7 @@ export default {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -201,7 +201,7 @@ export default {
         text: this.$t('lManager'),
         value: 'manager',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -210,7 +210,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -231,7 +231,7 @@ export default {
           text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
           width: "90",
-          class: ['headerTableColor', "pt-2"],
+          class: ['headerTableColor'],
           cellClass:'headerTableColor',
           align: "center",
           sortable: false,

@@ -176,7 +176,7 @@ export default {
       let p = {
         text: this.$t('hCode'),
         value: 'codigo',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         width: '100',
         align: 'left',
         sortable: false,
@@ -186,7 +186,7 @@ export default {
         text: this.$t('hFullName'),
         value: 'nombreCompleto',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -195,7 +195,7 @@ export default {
         text: this.$t('hManager'),
         value: 'manager',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -204,7 +204,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -225,7 +225,7 @@ export default {
           text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
           width: "90",
-          class: ['headerTableColor', "pt-2"],
+          class: ['headerTableColor'],
           cellClass:'headerTableColor',
           align: "center",
           sortable: false,
