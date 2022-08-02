@@ -87,13 +87,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         */
 
       String encodedPassword =
-              new BCryptPasswordEncoder().encode("root");
-      /**
-       Bypass de la conexión ldap, eliminar cuando el ldap funcione correctamente
-       */
+              new BCryptPasswordEncoder().encode("palvarez");
+
       auth
               .inMemoryAuthentication()
-              .withUser("dazanon")
+              .withUser("palvarez")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
 
@@ -108,24 +106,25 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
     JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
     jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
-    http.csrf().disable();
-    http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
     http.addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class);
-    http.cors();
+    http.cors()
+            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and().authorizeRequests()
+            .antMatchers("/api/**").permitAll()
+            .anyRequest().authenticated()
+            .and().csrf().disable()
     //http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
     // .loginProcessingUrl("/api/authentication")
-    http.authorizeRequests().antMatchers("/api/**").permitAll();
-    http.authorizeRequests().anyRequest().authenticated();
 
     /**
     Filtro de peticiones api/login
     */
-    http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
     /**
     Filtra peticiones para comprobar la presencia del JWT en el header
     */
-    http.addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
 
   }
 

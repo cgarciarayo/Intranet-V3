@@ -36,6 +36,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     static final String SECRET = "secretBackTemplate";
     static final String TOKEN_PREFIX = "Bearer";
     static final String HEADER_STRING = "Authorization";
+    static final String REFRESH_TOKEN = "Refresh Token";
 
     private final AuthenticationManager authenticationManager;
 
@@ -69,19 +70,27 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
             HttpServletResponse res, FilterChain chain,
             Authentication auth) {
         //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
-        this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), "9197"));
+        this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), "9196"));
     }
 
     protected void addJWTAuthentication(HttpServletResponse res, String usernameAndUidCia) {
-        String JWT = Jwts.builder()
+
+        String access_token = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 
-        res.addHeader("Access-Control-Expose-Headers",
-                HEADER_STRING);
+        String refresh_token = Jwts.builder()
+                .setSubject(usernameAndUidCia)
+                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
+                .signWith(SignatureAlgorithm.HS512, SECRET)
+                .compact();
 
-        res.addHeader(HEADER_STRING, TOKEN_PREFIX + " " + JWT);
+        res.addHeader("Access-Control-Expose-Headers", HEADER_STRING);
+
+        res.addHeader(HEADER_STRING, TOKEN_PREFIX + " " + access_token);
+
+        res.addHeader(REFRESH_TOKEN, TOKEN_PREFIX + " " + refresh_token);
     }
 }
