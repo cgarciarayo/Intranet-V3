@@ -251,11 +251,11 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left' , width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor pt-5" },
-        { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor pt-5" },
+        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor"},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left' , width: '15%',class: "headerTableColor"},
+        { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor"},
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor"},
+        { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor" },
       ],
       user:{},
     }

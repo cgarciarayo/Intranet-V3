@@ -205,7 +205,7 @@
           <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center my-4">
             <v-row>
             <div style="width: 110px !important;"><span>{{formatDatePeriodo(periodo.fechaInicio) }}</span></div>
-            <div><v-icon class="mx-4" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon></div>
+            <div><v-icon class="mx-2" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon></div>
             <div><span class="mr-4">{{ formatDatePeriodo(periodo.fechaFin)}}</span></div>
             </v-row>
           </div>
@@ -239,7 +239,7 @@
               </badge>
               <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Rechazada'"
                      :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudCancelada'">
+                     :type="'solicitudRechazada'">
               </badge>
         </template>
 
@@ -618,14 +618,21 @@
         </template>
 
         <template v-else-if="flagHistorialSolicitudesVacaciones" v-slot:[`item.actions`]="{ item }">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
           <v-icon
            @click="callDelete(item)"
            style="color: red"
            :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
+           v-bind="attrs"
+           v-on="on"
           >
             mdi-close-circle-outline
           </v-icon>
+            </template>
+            <span>Cancelar solicitud</span>
+          </v-tooltip>
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
@@ -644,8 +651,10 @@
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
           <v-icon
-              v-if="item.solicitudesVacaciones.estadoVacaciones.estado.includes('Disfrutada')"
-              style=" color: #51B44E !important;"
+              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
+              :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
+                  disabledIcon: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')||
+                item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
           >
             mdi-check-circle-outline
           </v-icon>

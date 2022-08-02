@@ -1239,11 +1239,19 @@ status*/
   background-color: rgb(81, 180, 78, 0.05);
   color: rgb(81, 180, 78);
 }
+.solicitudRechazada{
+  border-color: rgb(251, 187, 97);
+  background-color: rgb(251, 187, 97, 0.05);
+  color: rgb(251, 187, 97);
+}
 .disabledIcon{
   color: grey;
 }
 .iconNotice{
   color:#FBBB61 !important;
+}
+.iconDisfrutada{
+  color: #51B44E !important;
 }
 
 .text_dark{
