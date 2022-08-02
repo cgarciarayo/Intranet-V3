@@ -6,7 +6,7 @@
         <h3 class="font-weight-bold"> {{ cardTitle }} </h3>
       </v-card-title>
       <v-card-title v-if="flagEmpleadoData">
-        <span  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</span> <span class="ml-1">- {{empleadoData.nombreCompleto}}</span>
+        <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-1">- {{empleadoData.nombreCompleto}}</h3>
       </v-card-title>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
