@@ -47,8 +47,9 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse res) {
 
-        /*String username = request.getParameter("username");
-        String password = request.getParameter("password");*/
+        /*
+         Bypass ldap, descomentar cuando funcione correctamenteString username = request.getParameter("username");
+         String password = request.getParameter("password");*/
         AccountCredentials creds = null;
         try {
             creds = new ObjectMapper().readValue(request.getInputStream(), AccountCredentials.class);
@@ -56,7 +57,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
             e.printStackTrace();
         }
         /**
-         Bypass ldap, descomentar cuando funcione correctamente
+         *
          */
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(creds.getUsername(), creds.getPassword(), Collections.emptyList());
@@ -81,16 +82,16 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 
-        String refresh_token = Jwts.builder()
+        /*String refresh_token = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
                 .signWith(SignatureAlgorithm.HS512, SECRET)
-                .compact();
+                .compact();*/
 
         res.addHeader("Access-Control-Expose-Headers", HEADER_STRING);
 
         res.addHeader(HEADER_STRING, TOKEN_PREFIX + " " + access_token);
-
-        res.addHeader(REFRESH_TOKEN, TOKEN_PREFIX + " " + refresh_token);
+/*
+        res.addHeader(REFRESH_TOKEN, TOKEN_PREFIX + " " + refresh_token);*/
     }
 }
