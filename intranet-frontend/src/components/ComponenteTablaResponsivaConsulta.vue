@@ -126,9 +126,9 @@
             </span>
           </template>
 
-          <template v-slot:[`item.codigo`]="{item}">
+          <template v-slot:[`item.idCiaEmpleado`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{item.codigo}}
+              {{item.idCiaEmpleado}}
             </span>
           </template>
 
@@ -250,7 +250,7 @@ export default {
   data() {
     return {
       estadoImputaciones: [
-        "background2",
+        "background3",
         "Cancelada",
         "Disfrutada",
         "Validada",

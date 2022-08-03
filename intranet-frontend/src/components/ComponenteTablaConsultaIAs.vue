@@ -66,7 +66,7 @@
               :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{ item.idCiaEmpleado }}
+              <span style="font-weight: bold;">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
               {{item.empleados}}

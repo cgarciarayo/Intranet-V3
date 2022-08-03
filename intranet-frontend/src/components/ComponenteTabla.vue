@@ -410,6 +410,32 @@
               <br>
             </span>
         </template>
+
+        <template v-slot:[`item.idCiaEmpleado`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.idCiaEmpleado}}
+            </span>
+        </template>
+
+        <template v-slot:[`item.tipo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.tipo}}
+            </span>
+        </template>
+
+        <!--
+        <template v-slot:[`item.solicitudesVacaciones.idSolicitudVacaciones`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.solicitudesVacaciones.idSolicitudVacaciones}}
+            </span>
+        </template>-->
+
+        <template v-slot:[`item.codigo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.codigo}}
+            </span>
+        </template>
+
         <!------------- slots para rentabilidad ------------------->
         <template v-slot:[`item.valorOferta`]="{ item}">
             {{ formatterEuro(item.valorOferta) }}
