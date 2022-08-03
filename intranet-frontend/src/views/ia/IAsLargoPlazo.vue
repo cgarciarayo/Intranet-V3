@@ -191,6 +191,7 @@ export default {
           sortable: false,
           align: "center",
           width: "10%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lName"),
@@ -199,6 +200,7 @@ export default {
           filterable: false,
           align: "left",
           width: "35%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lActivity"),
@@ -206,6 +208,7 @@ export default {
           align: "center",
           sortable: false,
           width: "35%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lHours"),
@@ -213,6 +216,7 @@ export default {
           sortable: false,
           width: "6%",
           align: "right",
+          class: "headerTableColor"
         },
         {
           text: "",
@@ -220,6 +224,7 @@ export default {
           sortable: false,
           width: "4%",
           align: "center",
+          class: "headerTableColor"
         },
       ],
       rows: [],

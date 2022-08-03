@@ -391,6 +391,7 @@ export default {
         value: "idCiaEmpleado",
         width: "100",
         align: "left",
+        class: "headerTableColor"
       }
       header.push(p)
 
@@ -399,6 +400,7 @@ export default {
         value: "nombre",
         width: "100",
         align: 'left',
+        class: "headerTableColor"
       }
       header.push(q)
 
@@ -422,7 +424,8 @@ export default {
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
+          class: "headerTableColor"
         };
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
@@ -447,7 +450,8 @@ export default {
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
+          class: "headerTableColor"
         };
         header.push(o);
       }
