@@ -122,31 +122,31 @@ export default {
       loadingExcel: false,
 
       headersProyectoRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%'  },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
-        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'left', sortable: false, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'left', sortable: false, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: false, filterable: true, width: '11%' },
-        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '8%' ,class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true,class: "headerTableColor" },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true,class: "headerTableColor"},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'left', sortable: false, filterable: true, width: '9%',class: "headerTableColor" },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'left', sortable: false, filterable: true, width: '9%',class: "headerTableColor" },
+        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: false, filterable: true, width: '11%',class: "headerTableColor" },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor" }
       ],
 
       headersProyectoSinRentabilidad: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%' },
-        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '5%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%' },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '2%',class: "headerTableColor"  },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, width: '8%',class: "headerTableColor" },
+        { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: false, filterable: true, width: '10%',class: "headerTableColor"},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '7%' ,class: "headerTableColor"},
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '5%',class: "headerTableColor" },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: false, filterable: true, width: '7%',class: "headerTableColor" },
+        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%',class: "headerTableColor" },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor" }
       ],
 
       // Listas de proyectos
