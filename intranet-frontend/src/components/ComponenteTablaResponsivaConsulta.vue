@@ -67,7 +67,7 @@
       </v-row>
 
       <v-row class=" d-flex flex-row justify-center mx-5">
-        <table id="tablaResumenResponsive" style="width: 100%" class="class-table-abstract-responsive mt-8">
+        <table id="tablaResumenResponsive" v-if="flagAbstract" style="width: 100%" class="class-table-abstract-responsive mt-8">
           <tr >
             <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left " :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}">Estados</th>
             <th scope="col"  :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
@@ -120,6 +120,18 @@
             :page.sync="page"
         >
 
+          <template v-slot:[`item.codigo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.codigo}}
+            </span>
+          </template>
+
+          <template v-slot:[`item.codigo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.codigo}}
+            </span>
+          </template>
+
           <template v-slot:[`item.data-table-expand`]="{ item, expand, isExpanded }">
             <td v-if="item.actividad !==  'Total horas calculadas'" class="text-start">
               <v-btn icon
@@ -141,8 +153,12 @@
                     :headers="headersFinal.slice(5)"
                     disable-sort>
                 </v-data-table-header>
-                <td v-for="(i) in Object.values(item).slice(6)" :key="i.index" class="class-tables__cell"
-                    :class="[estadoImputaciones[i.state]]">{{i.horas}}
+                <td v-for="(i) in Object.values(item).slice(6)" :key="i.index" class="class-tables__cell class_border"
+                    :class="[estadoImputaciones[i.state]]"
+                      style="border-top: thin solid rgba(0,0,0,.12) !important;
+                          border-bottom: thin solid rgba(0,0,0,.12) !important;">
+
+                  {{i.horas}}
                 </td>
               </v-simple-table>
             </td>
@@ -157,8 +173,10 @@
                     :headers="headersFinal.slice(5)"
                     disable-sort>
                 </v-data-table-header>
-                <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell"
-                    :class="item.actividad !== 'Total horas imputadas' ? estadoImputaciones[getIndexColor(item[header.value])]: diferencia(header.value)">
+                <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell "
+                    :class="item.actividad !== 'Total horas imputadas' ? estadoImputaciones[getIndexColor(item[header.value])]: diferencia(header.value)"
+                     style=" border-top: thin solid rgba(0,0,0,.12) !important;
+                          border-bottom: thin solid rgba(0,0,0,.12) !important;">
                   <div v-if="item.actividad === 'Total horas esperadas'">
                     {{ item[header.value] ? item[header.value] : 0 }}
                   </div>
@@ -182,8 +200,10 @@
                     :headers="headersFinal.slice(4)"
                     disable-sort>
                 </v-data-table-header>
-            <td  v-for="header in headersFinal.slice(4)" :key="header.codigo" class="class-tables__cell"
-                 :class="item[header.value] !== 0 ? item[header.value] : 'background2'">
+            <td  v-for="header in headersFinal.slice(4)" :key="header.codigo" class="class-tables__cell "
+                 style=" border-top: thin solid rgba(0,0,0,.12) !important;
+                          border-bottom: thin solid rgba(0,0,0,.12) !important;"
+                 :class="item[header.value] !== 0 ? item[header.value] : 'white'">
               {{ item[header.value] }}
             </td>
             </v-simple-table>
@@ -282,9 +302,9 @@ export default {
       let horasJornada = this.dataTable[this.dataTable.length-1]
       let totalImputadoEmpleado = this.dataTable[this.dataTable.length-2]
       if(horasJornada[index])
-        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : 'background2'
+        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : 'white'
       else
-        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : 'background2'
+        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : 'white'
     }
   },
   computed: {

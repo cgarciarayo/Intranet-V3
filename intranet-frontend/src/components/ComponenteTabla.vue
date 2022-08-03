@@ -23,7 +23,7 @@
 
 
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
-        <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-1">- {{empleadoData.nombreCompleto}}</h3>
+        <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
@@ -261,7 +261,7 @@
         </template>
 
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
-          <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
+          <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
 
 
@@ -442,17 +442,18 @@
               v-for="(header,n) in headers"
               class=" headcol  pt-1 pb-1"
               :key="n"
+              :class="item[header.value] !== undefined ? item[header.value].color : ''"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}" >
-              {{ item.idCiaEmpleado }}
+              <span style="font-weight: bold">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'codigo'" class="ml-5">
-              {{ item.codigo  }}
+              <span style="font-weight: bold">{{ item.codigo  }}</span>
             </div>
             <div v-else-if="header.value === 'nombre'" class="ml-5">
               {{ item.nombre  }}
             </div>
-            <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+            <div v-else style="text-align: center" >
                   {{ item[header.value] ? item[header.value].value : '' }}
             </div>
           </td>
@@ -469,7 +470,7 @@
                 :key="n"
             >
               <div v-if="header.value==='codigo'" class="px-4 my-3" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-                {{ item.codigo }}
+                <span style="font-weight: bold">{{ item.codigo }}</span>
               </div>
               <div v-else-if="header.value==='nombreCompleto'" class="px-4">
                 {{ item.nombreCompleto }}
@@ -596,7 +597,7 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}
             </span>
 
