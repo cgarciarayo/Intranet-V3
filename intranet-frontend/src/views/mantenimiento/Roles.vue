@@ -147,14 +147,14 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
       ],
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true ,class: "headerTableColor"},
       ]
     }
   },

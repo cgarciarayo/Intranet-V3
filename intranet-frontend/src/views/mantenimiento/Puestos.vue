@@ -98,10 +98,10 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate ', align: 'left', width: '50%' },
-        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '25%' },
-        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '25%', type: 'checkbox'},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate ', align: 'left', width: '50%',class: "headerTableColor" },
+        { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '25%' ,class: "headerTableColor"},
+        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '25%', type: 'checkbox',class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' ,class: "headerTableColor"}
       ],
       defaultPosition: {
         costeHora: null,

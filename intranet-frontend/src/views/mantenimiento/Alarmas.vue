@@ -73,13 +73,13 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "15%", align: 'left'},
-        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "15%", align: "left"},
-        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "20%"},
-        {text: this.$t("lState"), value: "estado", align: 'left', width: "25%", sortable: false,},
-        { value: "actions", align: 'left', sortable: false, filterable: false},
+        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "15%", align: 'left',class: "headerTableColor"},
+        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "15%", align: "left",class: "headerTableColor"},
+        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "20%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "estado", align: 'left', width: "25%", sortable: false,class: "headerTableColor"},
+        { value: "actions", align: 'left', sortable: false, filterable: false,class: "headerTableColor"},
       ],
       alarmSend:{}
     }

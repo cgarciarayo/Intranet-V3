@@ -76,11 +76,11 @@ export default {
 
       buscar: false,
       headers: [
-        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",},
-        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",},
-        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",},
-        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",},
-        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",},
+        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",class: "headerTableColor"},
+        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",class: "headerTableColor"},
+        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",class: "headerTableColor"},
+        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",class: "headerTableColor"},
       ],
       itemsIAs: [],
       objectDataTable: [],

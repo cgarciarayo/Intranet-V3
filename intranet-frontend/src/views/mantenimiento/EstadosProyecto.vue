@@ -82,8 +82,8 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true ,class: "headerTableColor"},
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' ,class: "headerTableColor"}
       ],
       defaultEstadosProyecto: {
         idEstadoProyecto: -1,

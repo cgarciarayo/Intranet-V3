@@ -121,10 +121,10 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        {text: this.$t('lType'), value: 'tipo', align: 'left', width: '5%'},
-        {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
-        {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%'},
+        {text: this.$t('lType'), value: 'tipo', align: 'left', width: '5%',class: "headerTableColor"},
+        {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%',class: "headerTableColor"},
         //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {

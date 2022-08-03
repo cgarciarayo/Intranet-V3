@@ -104,26 +104,26 @@ export default {
     },
     headersManager() {
       let header = [];
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(p);
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false }
+      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false ,class: "headerTableColor" }
         header.push(ob)
       })
       return header;
     },
     headersRT() {
       let header = [];
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
+      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(o)
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false ,class: "headerTableColor" }
         header.push(ob)
       })
       return header;
