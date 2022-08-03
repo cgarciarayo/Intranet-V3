@@ -387,9 +387,12 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-                  "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
+    /**
+     * @PreAuthorize comentado debido a problemas con el acceso a Mi IA.
+     * TODO: Implementar nuevo endpoint con datos restringidos y descomentar este PreAuthorize
+     * */
+    /*@PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
+                  "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")*/
     @GetMapping(value = "/proyecto/getAllActiveProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException{
@@ -417,6 +420,7 @@ public class ProyectosController {
     /**
      * Método que devuelve una lista de empleados que pueden ser validadores de un proyecto
      * @return un lista de empleados
+     *
      * */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
