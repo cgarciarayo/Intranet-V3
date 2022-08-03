@@ -84,7 +84,7 @@ export default {
         {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
         {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 , class:['headerTableColor']},
         {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false, class:['headerTableColor']},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class:['headerTableColor', 'mt-3']}
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class:['headerTableColor']}
       ],
       defaultProject: {idProyecto: -1},
       loadingData: false,
