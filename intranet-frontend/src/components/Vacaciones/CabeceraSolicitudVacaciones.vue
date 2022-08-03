@@ -1,7 +1,7 @@
 <template>
   <div class="mx-2">
 
-    <v-card color="background3" elevation="0" rounded="xl">
+    <v-card color="background3" elevation="0" rounded="xl" class="mx-1">
 
       <v-row>
         <div v-if=this.pageTitle class="mt-6 ml-8"><h2>{{this.pageTitle}}</h2></div>

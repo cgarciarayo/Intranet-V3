@@ -11,8 +11,8 @@
                           :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
     :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"></cabecera-solicitud-vacaciones>
 
-    <componente-tabla :flag-search-by-state="true" v-show="!isCalendarLoaded" :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
-                      :call-delete="cancelVacationRequestDialog"></componente-tabla>
+    <componente-tabla class="mb-8" :flag-search-by-state="true"  :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
+                      :call-delete="cancelVacationRequestDialog" :flag-title="true" :card-title="this.$t('lRecordHolidays')" :flag-historial-vacaciones="true"></componente-tabla>
 
 
     <!--<v-row>
@@ -506,6 +506,7 @@ export default {
     customDayRendererLight: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -513,6 +514,10 @@ export default {
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
       element.style.color = '#000000';
+
+      if(intensiveWorkingDay){
+        element.parentElement.style.backgroundColor= '#F3F7FB'
+      }
 
       for(let i=0; i<eventsList.length; i++){
         let dataSourceItem = eventsList[i]
@@ -542,12 +547,14 @@ export default {
           element.parentElement.style.color = '#000000'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+          element.style.backgroundColor = '#9E9E9E';
         }
       }
 
+
+
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
       }
 
@@ -570,6 +577,7 @@ export default {
     customDayRendererDark: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let intensiveWorkingDay = date.getMonth() === 8 || date.getMonth() === 9
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -610,8 +618,12 @@ export default {
         }
       }
 
+      if(intensiveWorkingDay){
+        element.style.backgroundColor= '#F30000'
+      }
+
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor= '#0A1A26'
       }
 

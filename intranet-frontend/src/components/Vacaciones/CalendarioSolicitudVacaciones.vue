@@ -377,6 +377,6 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
-  }
+  },
 }
 </script>
