@@ -323,29 +323,29 @@ export default {
 
       //Headers of data table for employees assigned to a manager
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%'},
-        {text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
-        {text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,  sortable: false, filterable: false},
-        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,  sortable: false, filterable: false,class: "headerTableColor"},
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        {text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
-        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'left', sortable: false, filterable: false, width: '10%'},
-        {text: this.$t('lNameManager'), value: 'manNombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
-        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        {text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
+        {text: this.$t('lCodeManager'), value: 'idCiaManager', align: 'left', sortable: false, filterable: false, width: '10%',class: "headerTableColor"},
+        {text: this.$t('lNameManager'), value: 'manNombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
+        {text: this.$t('lSurnameManager'), value: 'manPrimerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
       ],
       managerSearch:'',
       //Headers of data table for select managers to search
       selectManagersHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '13%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '17%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '20%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '20%'},
-        {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'left', sortable: false, filterable: false, width: '15%'},
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '13%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '17%' ,class: "headerTableColor"},
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', filterable: true, width: '20%',class: "headerTableColor"},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, filterable: false, width: '20%',class: "headerTableColor"},
+        {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'left', sortable: false, filterable: false, width: '15%',class: "headerTableColor"},
       ],
 
       dialogEmpleadoSelector: false,
