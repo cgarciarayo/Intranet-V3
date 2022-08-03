@@ -22,7 +22,7 @@
         </v-row>
 
 
-      <v-row v-if="flagEmpleadoData" class="ml-3 mt-3">
+      <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
         <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-1">- {{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
