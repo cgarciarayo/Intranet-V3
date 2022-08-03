@@ -313,7 +313,24 @@ export default {
       })
       //console.log(lista)
       this.contadorTotal(lista)
-      lista.push(this.totalImputado)
+      let ob = {}
+      const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
+      totalImputadoArray.forEach(function(element){
+
+        let year = Object.keys(element)[0]
+        if(Object.values(element) == 'Total horas imputadas'){
+          ob['actividad'] = 'Total horas imputadas'
+          ob['key'] = 'Total horas imputadas'
+        }else if(Object.keys(element) == 'total'){
+          ob['total'] = Object.values(element)[0]
+        }else if(Object.values(element) != 0 && !isNaN(Object.values(element))){
+          ob[year] = {value: Object.values(element)[0], color: 'Diferencia_horas'}
+        }else{
+          ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
+        }
+      })
+
+      lista.push(ob)
       lista.push(this.horasJornada)
       return lista;
     },

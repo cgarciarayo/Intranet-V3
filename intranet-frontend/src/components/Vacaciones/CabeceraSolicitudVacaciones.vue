@@ -1,7 +1,7 @@
 <template>
   <div class="mx-2">
 
-    <v-card color="background3" elevation="0" rounded="xl">
+    <v-card color="background3" elevation="0" rounded="xl" class="mx-1">
 
       <v-row>
         <div v-if=this.pageTitle class="mt-6 ml-8"><h2>{{this.pageTitle}}</h2></div>
@@ -19,12 +19,16 @@
               </v-btn>
               <h3 style="font-size:18px!important; color: white" class="mt-8">{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</h3>
 
+            </v-row>
+            <v-row>
+            <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPasado }}</span>
               <v-tooltip bottom v-if="avisoNotificacion" content-class="custom-tooltip">
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
                       x-small icon
                       elevation="1"
-                      class="mt-2 ml-n5"
+                      class="ml-3 mb-3"
                       color="primary"
                       dark
                       v-bind="attrs"
@@ -36,13 +40,8 @@
                     </v-icon>
                   </v-btn>
                 </template>
-                <span>Tiene pendiente {{infoVacaciones.diasVacacionesPasado}} días del año pasado que caducarán en {{this.fechaCaducidad}}</span>
+                <span>Tiene pendiente {{infoVacaciones.diasVacacionesPasado}} días del año pasado que caducarán en {{fechaCaducidad != null ? fechaCaducidadFormatted : ''}}</span>
               </v-tooltip>
-
-            </v-row>
-            <v-row>
-            <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
-              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPasado }}</span>
             </v-card-text>
             </v-row>
             <v-progress-circular

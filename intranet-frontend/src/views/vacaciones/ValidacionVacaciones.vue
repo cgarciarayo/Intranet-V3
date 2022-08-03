@@ -23,7 +23,7 @@
         <v-list-item-content class="py-0 mb-5">
           <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
           :empleado-data="getDataEmpleado(item.empleado)" :loading-data="dialogLoadSpinner" :call-check="reviewValidation"
-          :flag-title="true" :card-title="pageTitle"></componente-tabla>
+          :flag-title="true" :card-title="pageTitle" :flag-validacion-vacaciones-p-l="true"></componente-tabla>
         </v-list-item-content>
       </v-list-item>
     </v-list>
@@ -154,7 +154,7 @@
         </v-card-text>
         -->
         <v-row class="ml-2 mt-4">
-          <span class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</span>
+          <h3 class="font-weight-bold" style="font-size:3ex">{{ this.$t('lDaysPartner') }}</h3>
         </v-row>
         <v-row class="ml-0">
             <v-col cols="12" sm="3">
@@ -305,21 +305,22 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
-        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false},
-        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false},
-        { text: 'Validar',value: 'validar', align: 'left', filterable: false},
+        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left',class: "headerTableColor"},
+        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left',class: "headerTableColor"},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false,class: "headerTableColor"},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false,class: "headerTableColor"},
+        { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,class: "headerTableColor"},
+
       ],
 
       headersSolape: [
-        { text: this.$t('lCodeEmployee'), value: 'empleado.idCiaEmpleado',align: 'left'},
-        { text: this.$t('lEmployee'), value:'empleado', align: 'left'},
-        { text: this.$t('lVacationPeriod'),value: 'periodosVacaciones', align: 'left'},
-        { text: this.$t('lVacationTotalDays'),value: 'diasTotalesConsumidos' , align: 'left'},
-        { text: this.$t('lState'), value:'estadoVacaciones', align: 'left'},
-        { text: this.$t('tProjects'), value: 'idProyectos', align: 'left'},
-        { text: this.$t('lOverlap'), value:'showSolape', align: 'left'},
+        { text: this.$t('lCodeEmployee'), value: 'empleado.idCiaEmpleado',align: 'left',class: "headerTableColor"},
+        { text: this.$t('lEmployee'), value:'empleado', align: 'left',class: "headerTableColor"},
+        { text: this.$t('lVacationPeriod'),value: 'periodosVacaciones', align: 'left',class: "headerTableColor"},
+        { text: this.$t('lVacationTotalDays'),value: 'diasTotalesConsumidos' , align: 'left',class: "headerTableColor"},
+        { text: this.$t('lState'), value:'estadoVacaciones', align: 'left',class: "headerTableColor"},
+        { text: this.$t('tProjects'), value: 'idProyectos', align: 'left',class: "headerTableColor"},
+        { text: this.$t('lOverlap'), value:'showSolape', align: 'left',class: "headerTableColor"},
 
       ],
       estadosVacaciones:{

@@ -5,20 +5,26 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+    <!--
     <componente-cabecera  :page-title="pageTitle"
                           :search="search"
                           :filter-search-function="filterSearchFunction"
                           :flag-search="true">
     </componente-cabecera>
-
-      <v-list v-for="(item,index) in validacionManager" :key="index" class="py-0 transparent">
+    -->
+      <v-list v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
         <v-list-item v-if="searchFunction(item)" class="pa-0">
           <v-list-item-content class="py-0 mb-5">
-            <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-accept="confirmarAceptacion"
+            <!--<componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-accept="confirmarAceptacion"
                                          :call-reject="confirmarRechazo" :headers="headers" :search="search"
                                          key-table="solicitudesVacaciones.idSolicitudVacaciones"
                                          :title-table="getFullName(item.empleado)">
-            </componente-tabla-expandible>
+            </componente-tabla-expandible>-->
+            <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
+                              :empleado-data="getDataEmpleado(item.empleado)" :flag-validacion-vacaciones-manager="true" :call-accept="confirmarAceptacion"
+                              :call-reject="confirmarRechazo"
+            >
+            </componente-tabla>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -37,13 +43,15 @@ import {
 } from "@/mixins/gestionAvisos";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
+import componenteTabla from "@/components/ComponenteTabla";
 
 
 export default {
   components: {
     LoadSpinner,
-    ComponenteCabecera,
-    componenteTablaExpandible,
+    //ComponenteCabecera,
+    //componenteTablaExpandible,
+    componenteTabla
   },
   data () {
     return {
@@ -58,16 +66,22 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
-        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width:'350px'},
-        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
+        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left', class:'headerTableColor'},
+        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left', class:'headerTableColor'},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false, class:'headerTableColor'},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false, class:'headerTableColor'},
+        { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false, class:'headerTableColor'},
 
       ],
     }
   },
   methods: {
+    getDataEmpleado(empleado){
+      return{
+        idCiaEmpleado: empleado.idCiaEmpleado,
+        nombreCompleto: empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
+      }
+    },
     getFullName(empleado){
       return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
     },
@@ -158,6 +172,25 @@ export default {
     },
     message: function (){
       return this.$t('tProcessingValidationResponse')
+    },
+    elementsTable(){
+      let elements = []
+
+      this.validacionManager.forEach(function(item){
+            let object = {empleado: item.empleado}
+            let solicitudes = []
+            item.validacionesVacacionesDTOList.forEach(function(solicitud){
+              solicitud['diasTotalesConsumidos'] =
+                  solicitud.solicitudesVacaciones.diasPasadoConsumidos +
+                  solicitud.solicitudesVacaciones.diasPresenteConsumidos +
+                  solicitud.solicitudesVacaciones.diasSobreEsfuerzoConsumidos
+              solicitudes.push(solicitud)
+            })
+            object['validacionesVacacionesDTOList']=solicitudes
+            elements.push(object)
+          }
+      )
+      return elements
     }
   },
   mounted () {
