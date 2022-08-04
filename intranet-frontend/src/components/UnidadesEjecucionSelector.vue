@@ -5,7 +5,7 @@
       max-width="45%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
-      <v-card>
+      <v-card >
         <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-card-title>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
