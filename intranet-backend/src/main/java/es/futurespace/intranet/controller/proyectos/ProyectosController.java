@@ -33,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/api")
@@ -449,7 +450,7 @@ public class ProyectosController {
      * @return un empleado
      * */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
+            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_USER')")
     @GetMapping(value = "/proyecto/adminUser",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getAdminUser() throws IntranetException{
@@ -460,6 +461,7 @@ public class ProyectosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
+
         try{
             log.info("[{}] {} - Admin User", userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getAdminUser(), HttpStatus.OK);
