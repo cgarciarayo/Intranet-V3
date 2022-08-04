@@ -499,7 +499,7 @@
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
-              class=" headcol  pt-1 pb-1"
+              class=" headcol  py-2"
               :key="n"
               :class="item[header.value] !== undefined ? item[header.value].color : ''"
           >
