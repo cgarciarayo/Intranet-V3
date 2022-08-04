@@ -1,5 +1,6 @@
 <template>
   <div>
+
     <LoadSpinner
       :dialogLoadSpinner.sync="dialogLoadSpinner"
       :message.sync="message"
