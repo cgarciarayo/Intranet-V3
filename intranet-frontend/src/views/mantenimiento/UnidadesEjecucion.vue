@@ -140,10 +140,10 @@ export default {
         idCiaPM: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        { text: this.$t('lDirector'), value: 'empleadoDirector', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true },
-        { text: this.$t('lProductManager'), value: 'empleadoPM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lDirector'), value: 'empleadoDirector', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lProductManager'), value: 'empleadoPM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
       ]
     }
   },

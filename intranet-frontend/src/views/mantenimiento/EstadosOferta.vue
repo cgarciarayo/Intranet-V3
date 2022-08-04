@@ -91,8 +91,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' ,class: "headerTableColor"}
       ],
       defaultPosition: {
         idEstadoOferta: -1,

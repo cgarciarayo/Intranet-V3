@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.controller.vacaciones.VacacionesController;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
@@ -25,6 +26,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -127,15 +129,22 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
+            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER') or hasRole('ROLE_USER')")
     @GetMapping(value = "/empleados/idCia", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && !listRoles.contains("ROLE_ADMIN")
+                && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && userUidCia != idCia.intValue()){
+                log.error("Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}",
+                          EmpleadosController.class.getSimpleName());
+                  throw new IntranetException("Un usuario sin privilegios no puede acceder a la informacion de otro empleado "+ ErroresEnum.UNAUTHORIZED);
         }
 
         log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, idCia);

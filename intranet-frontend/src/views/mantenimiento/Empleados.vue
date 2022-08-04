@@ -427,11 +427,11 @@ export default {
       },
       futureHolidaysDaysTitle: '',
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false },
-        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%' },
-        { value: 'actions', align: 'right', sortable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false ,class: "headerTableColor"},
+        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%',class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor" }
       ],
       holidaysDaysTitle: '',
       idCiaEditable: true,

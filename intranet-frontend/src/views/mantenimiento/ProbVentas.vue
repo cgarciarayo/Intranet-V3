@@ -84,8 +84,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%' },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%',class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
       ],
       defaultProbVentas: {
         idProbabilidadesVentas: -1,

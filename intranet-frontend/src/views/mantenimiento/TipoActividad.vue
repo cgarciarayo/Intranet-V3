@@ -84,8 +84,8 @@ export default {
         idCiaUsuarioAlta: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
       ],
       defaultActivity: {
         nombre: '',
