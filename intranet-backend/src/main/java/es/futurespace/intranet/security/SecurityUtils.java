@@ -43,7 +43,9 @@ public final class SecurityUtils {
     private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, "AES");
 
     /**
-     * Contains Key: ipClient - Value: ipClientAdress and Key:userAgent - Value: userAgentName
+     * Contains:
+     * 1 -> Key: ipClient - Value: ipClientAdress
+     * 2 -> Key: userAgent - Value: userAgentName
      */
     static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
 
