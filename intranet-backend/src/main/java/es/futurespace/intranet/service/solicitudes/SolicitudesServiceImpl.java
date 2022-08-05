@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.solicitudes;
 
+import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
@@ -45,10 +46,12 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
+    //TODO: Cambiar el EmEmpleado que sacaría de EmDiasSobreesfuerzo y usar el idCia para mandarle el objeto al mail (71)
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
         this.checkAdminPermissions();
 
-        EmDiasSobreesfuerzo sobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
+        EmDiasSobreesfuerzo sobreesfuerzo =
+                solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
         if (sobreesfuerzo == null)
             throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
 
@@ -65,7 +68,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         try {
             if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
-                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(),
+                        solicitudSobreesfuerzo, sobreesfuerzo.getIdCiaEmpleado(), sobreesfuerzo.getEmSolicitor());
             else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
         }catch (Exception e){
