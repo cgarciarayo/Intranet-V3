@@ -43,9 +43,9 @@ public final class SecurityUtils {
     private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, "AES");
 
     /**
-     * Contains Key: ipClient - Value: ipClientAdress
+     * Contains Key: ipClient - Value: ipClientAdress and Key:userAgent - Value: userAgentName
      */
-    static final Map<String, Object> ipClientCredentials = new HashMap<String, Object>();
+    static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
 
 
     private SecurityUtils() {
@@ -70,9 +70,10 @@ public final class SecurityUtils {
      * Guarda la dirección ip del Cliente cuando se autentica correctamente
      * @param req
      */
-    public static void addIpClient(HttpServletRequest req){
+    public static void addClientCredentials(HttpServletRequest req){
         // Se añade la dirección ip del cliente autenticado
-        ipClientCredentials.put("ipClient", SecurityUtils.getClientIp(req));
+        clientCredentials.put("ipClient", SecurityUtils.getClientIp(req));
+        clientCredentials.put("userAgent", SecurityUtils.getUserAgent(req));
     }
 
     /**
@@ -92,6 +93,19 @@ public final class SecurityUtils {
     }
 
     /**
+     * Método que obtiene el User-Agent a partir de la HTTP request
+     * @param request
+     * @return
+     */
+    public static String getUserAgent(HttpServletRequest request) {
+        String userAgent = "";
+        if (request != null) {
+            userAgent = request.getHeader("User-Agent");
+        }
+        return userAgent;
+    }
+
+    /**
      * Comprueba si el token es válido o no, si ha expirado, o si la ip del cliente es distinta de la
      * dirección ip que le llega en el token de la petición HTTP.
      * @param token
@@ -100,11 +114,11 @@ public final class SecurityUtils {
     public static Boolean validateToken(HttpServletRequest request) {
 
         final String ipAddress = SecurityUtils.getClientIp(request);
+        final String userAgent = SecurityUtils.getUserAgent(request);
         // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
         // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 105-106
-        if(!ipAddress.equals(ipClientCredentials.get("ipClient")))
+        if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
             return false;
-
         return true;
     }
 

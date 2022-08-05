@@ -62,7 +62,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
             HttpServletRequest req,
             HttpServletResponse res, FilterChain chain,
             Authentication auth) {
-        SecurityUtils.addIpClient(req);       // Almacena la direccion IP del cliente que se autentica correctamente
+        SecurityUtils.addClientCredentials(req);       // Almacena las credenciales del cliente autenticado
         //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
         this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), "9196"));
     }
