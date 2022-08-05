@@ -227,8 +227,8 @@ export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
+          ,this.$t('bYes'),this.$t('bNo')).then((result) => {
             if (result.isConfirmed) {
               let p1 = new Promise((resolve, reject) => {
               resolve(this.saveIA())
@@ -858,7 +858,7 @@ export default {
     this.fechasAnterior = fecha.GetDaysOfWeek(false);
     this.estadoIA = "Pendiente";
     this.user = JSON.parse(this.$store.getters.user);
-    proyecto.service.retrieveProjectInfo(0)
+    proyectoService.retrieveProjectInfo(0)
         .then((result) => {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
