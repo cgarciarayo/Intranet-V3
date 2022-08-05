@@ -101,7 +101,7 @@ public final class SecurityUtils {
 
         final String ipAddress = SecurityUtils.getClientIp(request);
         // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
-        // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 110-111
+        // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 105-106
         if(!ipAddress.equals(ipClientCredentials.get("ipClient")))
             return false;
 
