@@ -3,7 +3,7 @@
     <v-card-text class="mb-0">
       <v-container>
         <v-divider class="my-3"></v-divider>
-        <h3>{{ $t('tCostEffectivenessState') }}</h3>
+        <h2>{{ $t('tCostEffectivenessState') }}</h2>
         <v-row>
           <v-col cols="12" md="4">
             <v-text-field
@@ -89,7 +89,7 @@
         <v-spacer></v-spacer>
         <v-divider class="my-3"></v-divider>
         <v-row v-show= "showEjecuciones()">
-          <h3>{{ $t('tEjecutionData') }}</h3>
+          <h2>{{ $t('tEjecutionData') }}</h2>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
         </v-row>

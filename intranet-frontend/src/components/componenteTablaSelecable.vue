@@ -139,6 +139,9 @@ export default {
       return this.$vuetify.theme.dark
     }
 
+  },
+  mounted(){
+    this.selectedObject = this.selectedElements
   }
 }
 </script>

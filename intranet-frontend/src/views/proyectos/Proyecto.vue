@@ -461,102 +461,74 @@
                         </v-autocomplete>
                       </v-col>
                     </v-row>
-                    <v-divider class="my-3"></v-divider>
+
                     <!--Validadores-->
-                    <v-row>
+                    <v-row class="mb-8">
                       <h2>{{ $t("tValidators") }}</h2>
                       <v-spacer></v-spacer>
                       <v-btn
                         right
                         color="primary"
-                        @click="validatorDialog = true;getAllValidators()"
+                        @click="validatorDialog = true; getAllValidators();"
                       >
                         {{ $t("bAddValidators") }}
                       </v-btn>
                     </v-row>
                     <!--Tabla Validadores-->
-                    <v-row>
-                      <v-data-table
-                        :headers="validatorsHeaders"
-                        :items="this.proyectoDTO.validadores"
-                        sort-by="idCiaEmpleado"
-                        class="elevation-1 rounded-xl"
-                        :no-data-text="$t('tNoValidatorsAssigned')"
-                        style="width: 100%; margin-top: 15px"
-                        hide-default-footer
+                      <v-dialog
+                        content-class="rounded-xl"
+                        v-model="validatorDialog"
+                        persistent
+                        max-width="1000px"
+                        hide-overlay
+                        transition="dialog-bottom-transition"
                       >
-                     
-                        <template v-slot:[`item.actions`]="{ item }">
-                          <v-tooltip content-class="custom-tooltip" top>
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-icon
-                                color="error"
-                                v-bind="attrs"
-                                v-on="on"
-                                @click="deleteValidator(item)"
-                              >
-                                mdi-delete
-                              </v-icon>
-                            </template>
-                            <span>{{ $t("ttDeactivate") }}</span>
-                          </v-tooltip>
-                        </template>
+                        <v-card class=" rounded-xl">
+                          <v-container>
+                          <h2 class="ml-5 pt-5 pb-5">{{ $t("tValidators") }}</h2>
+                          <v-card-title>
+                            <v-text-field
+                              outlined
+                              class="text-field-class"
+                              v-model="validatorSearch"
+                              append-icon="mdi-magnify"
+                              :label="$t('lFilterCiaCode')"
+                              single-line
+                              hide-details
+                            ></v-text-field>
 
-                        <template v-slot:top >
-                          <v-dialog
-                            content-class="rounded-xl"
-                            v-model="validatorDialog"
-                            persistent
-                            max-width="1000px"
-                            hide-overlay
-                            transition="dialog-bottom-transition"
-                          >
-                            <v-card class=" rounded-xl">
-                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tValidators") }}</h2>
-                              <v-card-title>
-                                <v-text-field
-                                  outlined
-                                  class="text-field-class"
-                                  v-model="validatorSearch"
-                                  append-icon="mdi-magnify"
-                                  :label="$t('lFilterCiaCode')"
-                                  single-line
-                                  hide-details
-                                ></v-text-field>
-                                
-                              </v-card-title>
-                              <v-container>
-                                <v-data-table                            
-                                  v-model="validatorsSelected"
-                                  :headers="headers"
-                                  :items="allValidators"
-                                  :search="validatorSearch"
-                                  :footer-props="footerProps"
-                                  item-key="idCiaEmpleado"
-                                  show-select
-                                  class="elevation-1 rounded-xl"
-                                >
-                                </v-data-table>
-                                
-                              </v-container>
-                              <v-card-actions class="pa-4">
-                                <v-btn color="primary" @click="saveValidators">
-                                  {{ $t("bSave") }}
-                                </v-btn>
-                                <v-btn
-                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                  @click="cancelValidators"
-                                >
-                                  {{ $t("bCancel") }}
-                                </v-btn>
-                              </v-card-actions>
-                            </v-card>
-                          </v-dialog>
-                        </template>
-                      </v-data-table>
-                  
-                    </v-row>
-                     
+                          </v-card-title>
+                            <componente-tabla-selecable
+                              :headers="headers"
+                              :elements="allValidators"
+                              :search="validatorSearch"
+                              :selection="false"
+                              :item-key="itemKey"
+                              :selected-elements="validatorsSelected"
+                              @saveObjects="saveVal"
+                            >
+                            </componente-tabla-selecable>
+                          </v-container>
+                          <v-card-actions class="pa-4">
+                            <v-btn color="primary" @click="saveValidators">
+                              {{ $t("bSave") }}
+                            </v-btn>
+                            <v-btn
+                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                              @click="cancelValidators"
+                            >
+                              {{ $t("bCancel") }}
+                            </v-btn>
+                          </v-card-actions>
+                        </v-card>
+                      </v-dialog>
+                      <componente-tabla
+                        :headers="validatorsHeaders"
+                        :elements="this.proyectoDTO.validadores"
+                        :no-data-text="$t('tNoValidatorsAssigned')"
+                        :call-delete="deleteValidator"
+                        :flag-validadores-y-equipo="true">
+                      </componente-tabla>
                   </v-container>
                 </v-card-text>
               </v-card>
@@ -566,7 +538,7 @@
               <v-card flat class="rounded-xl">
                 <v-card-text>
                   <v-container>
-                    <v-row class="ml-0 mr-0">
+                    <v-row class="ml-2 mr-0">
                       <h2>{{ $t("tWorkTeam") }}</h2>
                       <v-spacer></v-spacer>
                       <v-btn right color="primary" @click="showWorkTeamDialog"
@@ -575,34 +547,6 @@
                     </v-row>
                     <v-row>
                       <v-col cols="12" md="12">
-                        <v-data-table
-                          :headers="workTeamHeaders"
-                          :items="workTeam"
-                           :page.sync="page"
-                          hide-default-footer  
-                          @page-count="pageCount = $event" 
-                          :items-per-page="itemsPerPage"
-                          sort-by="idCiaEmpleado"
-                          sort-desc
-                          class="rounded-xl"
-                        >
-                          <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip content-class="custom-tooltip" top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  color="error"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  :disabled="item.idCiaEmpleado === proyectoDTO.proyecto.idCiaRT"
-                                  @click="deleteWorkTeam(item)">
-                                mdi-delete
-                              </v-icon>
-                            </template>
-                            <span>{{ $t('ttDeactivate') }}</span>
-                          </v-tooltip>
-                        </template>
-
-                          <template v-slot:top>
                             <v-dialog
                               content-class="rounded-xl"
                               v-model="workTeamDialog"
@@ -610,6 +554,7 @@
                               max-width="1000px"
                             >
                               <v-card class="rounded-xl">
+                                <v-container >
                                 <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
                                 <v-card-title>
                                   <!--<v-form ref="formFechasEmpleado"> -->
@@ -694,24 +639,20 @@
                                             ></v-date-picker>
                                         </v-menu>
                                     </v-col>
-
                                   </v-row>
-                                  <!--</v-form> -->
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
                                 </v-card-title>
-                                <v-container >
-                                  <v-data-table
-                                    v-model="workTeamSelected"
+                                  <componente-tabla-selecable
                                     :headers="headers"
-                                    :items="allWorkTeam"
+                                    :elements="allWorkTeam"
                                     :search="workTeamSearch"
-                                    :footer-props="footerProps"
-                                    item-key="idCiaEmpleado"
-                                    show-select 
-                                    class="elevation-1 rounded-xl"
+                                    :item-key="itemKey"
+                                    :selection="false"
+                                    :selected-elements="workTeamSelected"
+                                    @saveObjects="saveEquipo"
                                   >
-                                  </v-data-table>
+                                  </componente-tabla-selecable>
                                 </v-container>
 
                                 <v-card-actions class="pa-3 pb-5">
@@ -728,17 +669,16 @@
 
                               </v-card>
                             </v-dialog>
-                          </template>
-                        </v-data-table>
-                        <template>
-                          <div class="custom-pagination">
-                            <v-pagination
-                                 v-if="deshabilitarPaginacion(pageCount)"  
-                                 v-model="page" 
-                                 :length="pageCount"
-                            ></v-pagination>
-                          </div>
-                        </template>
+                          <componente-tabla
+                          :headers="workTeamHeaders"
+                          :elements="this.proyectoDTO.empleadosEquipo"
+                          :page.sync="page"
+                          @page-count="pageCount = $event"
+                          :items-per-page="itemsPerPage"
+                          :call-delete="deleteWorkTeam"
+                          :flag-validadores-y-equipo="true"
+                        >
+                        </componente-tabla>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -759,7 +699,7 @@
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
-                      <h3>{{ $t("tOffers") }}</h3>
+                      <h2>{{ $t("tOffers") }}</h2>
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
                       <v-btn right color="primary" @click="altaOferta"
@@ -768,222 +708,150 @@
                     </v-row>
                     <v-row>
                       <v-col cols="12" md="12">
-                        <v-data-table
-                          class="rounded-xl"
-                          :headers="offersHeader"
-                          :items="offers"
-                          :page.sync="page"
-                          hide-default-footer  
-                          @page-count="pageCount = $event" 
-                          :items-per-page="itemsPerPage"
-                          sort-desc
-                        >
-                          <template v-slot:[`item.url`]="{ item }">
-                            <template>
-                              {{ item.url.split("/")[7] }}
-                              <!--                            {{item.url}}-->
-                            </template>
-                          </template>
-                          <template v-slot:[`item.numeroVersion`]="{ item }">
-                            <template>
-                              {{ item.numeroVersion }}
-                            </template>
-                          </template>
-                          <template v-slot:[`item.numeroRevision`]="{ item }">
-                            <template>
-                              {{ item.numeroRevision }}
-                            </template>
-                          </template>
+                        <v-dialog
+                          v-model="offerDialog"
+                          persistent
+                          max-width="1000px"
+                          >
+                          <v-form ref="form">
+                            <v-card tile>
+                              <v-card-title>
+                                <h2>{{ $t("tOffers") }}</h2>
+                              </v-card-title>
+                              <v-card-text>
+                                <v-container>
+                                  <v-row>
+                                    <v-col cols="12" md="4">
+                                      <v-text-field
+                                        outlined
+                                        class="text-field-class mr-4"
+                                        v-model="
+                                          offerSelected.numeroVersion
+                                        "
+                                        :label="$t('lVersion')"
+                                        :rules="[
+                                          rules.val.required,
+                                          rules.val.noNegativeValue,
+                                          v => (v && v.length <= 2) || 'La versión debe de ser menor de 100'
+                                        ]"
+                                        type="number"
+                                        min="0"
+                                      ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="4">
+                                      <v-text-field
+                                        outlined
+                                        class="text-field-class mr-4"
+                                        v-model="
+                                          offerSelected.numeroRevision
+                                        "
+                                        :label="$t('lRevision')"
+                                        :rules="[
+                                          rules.val.required,
+                                          rules.val.noNegativeValue,
+                                          v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
+                                        ]"
+                                        type="number"
+                                        min="0"
 
-                          <template v-slot:[`item.autor`]="{ item }">
-                            <template>
-                              {{ item.empleadoResponsableComercial.nombre }}
-                              {{
-                                item.empleadoResponsableComercial.primerApellido
-                              }}
-                            </template>
-                          </template>
-                          <template v-slot:[`item.nombre`]="{ item }">
-                            <template>
-                              {{ item.estadoOferta.nombre }}
-                            </template>
-                          </template>
+                                      ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="4">
+                                      <v-autocomplete
+                                        outlined
+                                        class="text-field-class"
+                                        v-model="offerSelected.idEstadoOferta"
+                                        :items="offersStatus"
+                                        :item-text="(item) => item.nombre.toString()"
+                                        :label="$t('lState')"
+                                        :placeholder="$t('lRequiredPlaceholder')"
+                                        :rules="[rules.val.required]"
+                                    >
+                                    </v-autocomplete>
+                                  </v-col>
+                                </v-row>
+                                <v-row>
+                                  <v-col cols="12" md="6">
+                                    <v-file-input
+                                        @change="getFileName"
+                                        outlined
+                                        class="text-field-class adjuntar"
+                                        multiple
+                                        :label="$t('lFile')"
+                                    ></v-file-input>
+                                  </v-col>
+                                  <v-col cols="12" md="6">
+                                    <v-text-field
+                                        :value="nombreEmpleado"
+                                        class="mr-4 text-field-class"
+                                        outlined
+                                        readonly
+                                        :label="$t('lAuthor')"
+                                        :rules="[rules.required]"
+                                        append-icon="mdi-magnify"
+                                        @click="dialogEmpleadoSelector = true"
+                                        @click:clear="
+                                          selectedEmpleado = null;
 
-                          <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip content-class="custom-tooltip" top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  color="primary"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  class="mr-2"
-                                  @click="editOffer(item)"
-                                >
-                                  mdi-pencil
-                                </v-icon>
-                              </template>
-                              <span>{{ $t("ttEdit") }}</span>
-                            </v-tooltip>
-                            <v-tooltip content-class="custom-tooltip" top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  color="error"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  @click="deleteOffer(item)"
-                                >
-                                  mdi-delete
-                                </v-icon>
-                              </template>
-                              <span>{{ $t("ttDeactivate") }}</span>
-                            </v-tooltip>
-                          </template>
-
-                          <template v-slot:top>
-                            <v-dialog
-                              v-model="offerDialog"
-                              persistent
-                              max-width="1000px"
+                                        "
+                                      >
+                                      </v-text-field>
+                                      <empleado-selector
+                                        :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                                        :empleadoSelected.sync="selectedEmpleado"
+                                        :singleSelection="true"
+                                        @cancel="dialogEmpleadoSelector = false"
+                                        @save="saveEmpleadoSelector"
+                                        class="elevation-2"
+                                      >
+                                      </empleado-selector>
+                                    </v-col>
+                                  </v-row>
+                                </v-container>
+                              </v-card-text>
+                              <v-card-actions>
+                                <v-row class="mx-2 mb-3 justify-start">
+                                  <v-col cols="auto">
+                                    <v-btn
+                                      color="primary"
+                                      @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
+                                          : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
+                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
+                                                  || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
+                                    >
+                                      {{ $t("bSave") }}
+                                    </v-btn>
+                                  </v-col>
+                                  <v-col cols="auto">
+                                    <v-btn
+                                      :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                                      @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
+                                    >
+                                      {{ $t("bCancel") }}
+                                    </v-btn>
+                                  </v-col>
+                                </v-row>
+                              </v-card-actions>
+                            </v-card>
+                          </v-form>
+                        </v-dialog>
+                        <componente-tabla
+                              :headers="offersHeader"
+                              :elements="offers"
+                              :page.sync="page"
+                              @page-count="pageCount = $event"
+                              :items-per-page="itemsPerPage"
+                              :call-edit="editOffer"
+                              :call-delete="deleteOffer"
+                              :flag-ofertas="true"
                             >
-                              <v-form ref="form">
-                                <v-card tile>
-                                  <v-card-title>
-                                    <h2>{{ $t("tOffers") }}</h2>
-                                  </v-card-title>
-                                  <v-card-text>
-                                    <v-container>
-                                      <v-row>
-                                        <v-col cols="12" md="4">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class mr-4"
-                                            v-model="
-                                              offerSelected.numeroVersion
-                                            "
-                                            :label="$t('lVersion')"
-                                            :rules="[
-                                              rules.val.required,
-                                              rules.val.noNegativeValue,
-                                              v => (v && v.length <= 2) || 'La versión debe de ser menor de 100'
-                                            ]"
-                                            type="number"
-                                            min="0"
-                                          ></v-text-field>
-                                        </v-col>
-                                        <v-col cols="12" md="4">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class mr-4"
-                                            v-model="
-                                              offerSelected.numeroRevision
-                                            "
-                                            :label="$t('lRevision')"
-                                            :rules="[
-                                              rules.val.required,
-                                              rules.val.noNegativeValue,
-                                              v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
-                                            ]"
-                                            type="number"
-                                            min="0"
-
-                                          ></v-text-field>
-                                        </v-col>
-                                        <v-col cols="12" md="4">
-                                          <v-autocomplete
-                                            outlined
-                                            class="text-field-class"
-                                            v-model="offerSelected.idEstadoOferta"
-                                            :items="offersStatus"
-                                            :item-text="(item) => item.nombre.toString()"
-                                            :label="$t('lState')"
-                                            :placeholder="$t('lRequiredPlaceholder')"
-                                            :rules="[rules.val.required]"
-                                        >
-                                        </v-autocomplete>
-                                      </v-col>
-                                    </v-row>
-                                    <v-row>
-                                      <v-col cols="12" md="6">
-                                        <v-file-input
-                                            @change="getFileName"
-                                            outlined
-                                            class="text-field-class adjuntar"
-                                            multiple
-                                            :label="$t('lFile')"
-                                        ></v-file-input>
-                                      </v-col>
-                                      <v-col cols="12" md="6">
-                                        <v-text-field
-                                            :value="nombreEmpleado"
-                                            class="mr-4 text-field-class"
-                                            outlined
-                                            readonly
-                                            :label="$t('lAuthor')"
-                                            :rules="[rules.required]"
-                                            append-icon="mdi-magnify"
-                                            @click="dialogEmpleadoSelector = true"
-                                            @click:clear="
-                                              selectedEmpleado = null;
-
-                                            "
-                                          >
-                                          </v-text-field>
-                                          <empleado-selector
-                                            :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                                            :empleadoSelected.sync="selectedEmpleado"
-                                            :singleSelection="true"
-                                            @cancel="dialogEmpleadoSelector = false"
-                                            @save="saveEmpleadoSelector"
-                                            class="elevation-2"
-                                          >
-                                          </empleado-selector>
-                                        </v-col>
-                                      </v-row>
-                                    </v-container>
-                                  </v-card-text>
-                                  <v-card-actions>
-                                    <v-row class="mx-2 mb-3 justify-start">
-                                      <v-col cols="auto">
-                                        <v-btn
-                                          color="primary"
-                                          @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
-                                              : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
-                                          :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
-                                                      || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
-                                        >
-                                          {{ $t("bSave") }}
-                                        </v-btn>
-                                      </v-col>
-                                      <v-col cols="auto">
-                                        <v-btn
-                                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                          @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
-                                        >
-                                          {{ $t("bCancel") }}
-                                        </v-btn>
-                                      </v-col>
-                                    </v-row>
-                                  </v-card-actions>
-                                </v-card>
-                              </v-form>
-                            </v-dialog>
-                          </template>
-                        </v-data-table>
-                        <template>
-                          <div class="custom-pagination">
-                            <v-pagination
-                                v-if="deshabilitarPaginacion(pageCount)" 
-                                v-model="page" 
-                                :length="pageCount"
-                              ></v-pagination>
-                          </div>
-                        </template>
+                        </componente-tabla>
                       </v-col>
                     </v-row>
                     <v-spacer></v-spacer>
-                    <v-divider class="my-3"></v-divider>
+                    <v-divider class="my-8"></v-divider>
                     <v-row class="ml-0 mr-0">
-                      <h3>{{ $t("tOrders") }}</h3>
+                      <h2>{{ $t("tOrders") }}</h2>
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
                       <v-btn
@@ -996,58 +864,6 @@
                     </v-row>
                     <v-row>
                       <v-col cols="12" md="12">
-                        <v-data-table
-                          class="rounded-xl"
-                          :headers="ordersHeaders"
-                          :items="orders" 
-                          :page.sync="page"
-                          hide-default-footer  
-                          @page-count="pageCount = $event" 
-                          :items-per-page="itemsPerPage"
-                          sort-by="idCiaEmpleado"
-                          sort-desc
-                        >
-                          <template v-slot:[`item.uri`]="{ item }">
-                            <template>
-                              {{ item.uri.split("/")[7] }}
-                            </template>
-                          </template>
-                          <template v-slot:[`item.autor`]="{ item }">
-                            <template>
-                              {{ item.empleadoAlta.nombre }}
-                              {{ item.empleadoAlta.primerApellido }}
-                            </template>
-                          </template>
-                          <template v-slot:[`item.actions`]="{ item }">
-                            <v-tooltip content-class="custom-tooltip" top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  color="primary"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  class="mr-2"
-                                  @click="editOrder(item)"
-                                >
-                                  mdi-pencil
-                                </v-icon>
-                              </template>
-                              <span>{{ $t("ttEdit") }}</span>
-                            </v-tooltip>
-                            <v-tooltip content-class="custom-tooltip" top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                  color="error"
-                                  v-bind="attrs"
-                                  v-on="on"
-                                  @click="deleteOrder(item)"
-                                >
-                                  mdi-delete
-                                </v-icon>
-                              </template>
-                              <span>{{ $t("ttDeactivate") }}</span>
-                            </v-tooltip>
-                          </template>
-                          <template v-slot:top>
                             <v-dialog
                               v-model="ordersDialog"
                               persistent
@@ -1101,17 +917,17 @@
                                 </v-card>
                               </v-form>
                             </v-dialog>
-                          </template>
-                        </v-data-table>
-                        <template>
-                          <div class="custom-pagination">
-                            <v-pagination
-                               v-if="deshabilitarPaginacion(pageCount)" 
-                                v-model="page" 
-                                :length="pageCount"
-                              ></v-pagination>
-                          </div>
-                        </template>
+                            <componente-tabla
+                              :headers="ordersHeaders"
+                              :elements="orders"
+                              :page.sync="page"
+                              @page-count="pageCount = $event"
+                              :items-per-page="itemsPerPage"
+                              :call-edit="editOrder"
+                              :call-delete="deleteOrder"
+                              :flag-pedidos="true"
+                            >
+                            </componente-tabla>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -1167,6 +983,8 @@ import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import dateFormatting from "../../mixins/dateFormatting";
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
 
 const originView = "Proyecto";
 export default {
@@ -1178,6 +996,8 @@ export default {
     ClientsSelector,
     proyectoSelector,
     LoadSpinner,
+    componenteTabla,
+    ComponenteTablaSelecable
   },
   data() {
     return {
@@ -1190,6 +1010,7 @@ export default {
       message: null,
       progressColor: "blue",
 
+      itemKey: 'idCiaEmpleado',
       tabs: null,
       disabledTabs: [false, false, false, false, false],
       now: null,
@@ -1317,14 +1138,14 @@ export default {
         {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '15%',class: "headerTableColor"},
         {text: this.$t('lVersion'), value: 'numeroVersion', align: 'left', sortable: false, width: '15%',class: "headerTableColor"},
         {text: this.$t('lRevision'), value: 'numeroRevision', align: 'left', sortable: false, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lState'), value: 'nombre', align: 'left', sortable: false, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lState'), value: 'estadoOferta', align: 'left', sortable: false, width: '15%',class: "headerTableColor"},
         {value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor"}
       ],
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '30%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '25%',class: "headerTableColor"},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%',class: "headerTableColor"},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
+        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '30%'},
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '25%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%'},
       ],
       headersSons: [
         {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%',class: "headerTableColor"},
@@ -1552,7 +1373,6 @@ export default {
       this.allValidators = []
       proyectoService.getEmpleadosCanBeValidators().then((response) => {
         this.allValidators = response.data
-
         let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
             this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT!==-1){
@@ -1624,7 +1444,9 @@ export default {
 
       this.getAllValidators()
     },
-
+    saveVal(val){
+      this.validatorsSelected = val
+    },
     saveValidators() {
       this.proyectoDTO.validadores = this.validatorsSelected
       this.validatorDialog = false
@@ -1653,16 +1475,13 @@ export default {
           })
 
     },
-    getWorkTeamProyecto() {
-      this.workTeam = []
-
-    },
-
     showWorkTeamDialog() {
       this.getAllWorkTeam()
       this.workTeamDialog = true;
     },
-
+    saveEquipo(equipo){
+      this.workTeamSelected = equipo
+    },
     saveWorkTeam() {
       for(const empleado of this.workTeamSelected){
         let emAux = empleado
@@ -1987,8 +1806,6 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-
-
   },
   computed: {
     pageTitle() {
