@@ -858,7 +858,7 @@ export default {
     this.fechasAnterior = fecha.GetDaysOfWeek(false);
     this.estadoIA = "Pendiente";
     this.user = JSON.parse(this.$store.getters.user);
-    proyecto.service.retrieveProjectInfo(0)
+    proyectoService.retrieveProjectInfo(0)
         .then((result) => {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
