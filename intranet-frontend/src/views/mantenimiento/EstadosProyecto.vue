@@ -11,9 +11,8 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+        <v-card tile color="background1" class="pa-5">
+          <v-row class="ml-3 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
           <v-card-text class="pt-4">
             <v-container>
               <v-row justify="space-between">
@@ -29,7 +28,6 @@
             </v-container>
           </v-card-text>
 
-          <v-card-actions>
             <v-row class="mx-0 mb-3 justify-start">
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm" class="mr-3">{{ $t('bSave') }}</v-btn>
@@ -38,7 +36,7 @@
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
-          </v-card-actions>
+
         </v-card>
       </v-form>
     </v-dialog>
