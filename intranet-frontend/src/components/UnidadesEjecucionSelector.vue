@@ -5,8 +5,8 @@
       max-width="45%"
       overlay-opacity="0"
       transition="dialog-bottom-transition">
-      <v-card >
-        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-card-title>
+      <v-card color="background1" class="pa-5">
+        <v-row class="pt-10 ml-5 pb-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -34,8 +34,8 @@
                   @saveObjects="saveUE">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+
+          <v-row class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -53,7 +53,6 @@
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
   </v-dialog>
 </template>
