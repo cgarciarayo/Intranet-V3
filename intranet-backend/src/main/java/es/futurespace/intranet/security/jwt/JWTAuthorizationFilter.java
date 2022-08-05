@@ -64,13 +64,13 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
         String token = request.getHeader(HEADER_STRING);
         if (token != null) {
             try {
-                // Se comprueba que el token es valido o no
+                // Check if token is valid
                 if(!SecurityUtils.validateToken(request)){
                     logger.error("Error al iniciar la aplicacion");
                     throw new IllegalAccessException("Peticion no autorizada " + HttpStatus.UNAUTHORIZED);
                 };
 
-                // Obtain authentication from JWT.
+                // Obtain authentication from JWT
                 String userAndUidCia = Jwts.parser()
                         .setSigningKey(SECRET)
                         .parseClaimsJws(token.replace(TOKEN_PREFIX, ""))
