@@ -2,6 +2,7 @@ package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,10 +15,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
+import javax.servlet.http.HttpServletRequest;
 import java.security.GeneralSecurityException;
 import java.security.Security;
 import java.util.Base64;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Utility class for Spring Security.
@@ -38,6 +42,12 @@ public final class SecurityUtils {
      */
     private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, "AES");
 
+    /**
+     * Contains Key: ipClient - Value: ipClientAdress
+     */
+    static final Map<String, Object> ipClientCredentials = new HashMap<String, Object>();
+
+
     private SecurityUtils() {
     }
 
@@ -56,6 +66,47 @@ public final class SecurityUtils {
         return error;
     }
 
+    /**
+     * Guarda la dirección ip del Cliente cuando se autentica correctamente
+     * @param req
+     */
+    public static void addIpClient(HttpServletRequest req){
+        // Se añade la dirección ip del cliente autenticado
+        ipClientCredentials.put("ipClient", SecurityUtils.getClientIp(req));
+    }
+
+    /**
+     * Método que obtiene la dirección IP del cliente que envía la petición HTTP
+     * @param request
+     * @return remoteAddr
+     */
+    public static String getClientIp(HttpServletRequest request) {
+        String remoteAddr = "";
+        if (request != null) {
+            remoteAddr = request.getHeader("X-FORWARDED-FOR");
+            if (remoteAddr == null || "".equals(remoteAddr)) {
+                remoteAddr = request.getRemoteAddr();
+            }
+        }
+        return remoteAddr;
+    }
+
+    /**
+     * Comprueba si el token es válido o no, si ha expirado, o si la ip del cliente es distinta de la
+     * dirección ip que le llega en el token de la petición HTTP.
+     * @param token
+     * @return
+     */
+    public static Boolean validateToken(HttpServletRequest request) {
+
+        final String ipAddress = SecurityUtils.getClientIp(request);
+        // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
+        // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 110-111
+        if(!ipAddress.equals(ipClientCredentials.get("ipClient")))
+            return false;
+
+        return true;
+    }
 
     /**
      * Get the current user.
@@ -167,6 +218,7 @@ public final class SecurityUtils {
         return expires < System.currentTimeMillis();
     }
 
+
     /**
      * Decrypts the given string
      *
@@ -257,4 +309,6 @@ public final class SecurityUtils {
             return "";
         }
     }
+
+
 }

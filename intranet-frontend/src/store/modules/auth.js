@@ -92,6 +92,8 @@ const actions = {
   [CLEAR_TOKEN] ({ commit }) {
     // remove the item from the sessionStorage
     sessionStorage.removeItem('token')
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
     sessionStorage.removeItem('user')
   },
 
@@ -138,13 +140,8 @@ const mutations = {
     // update the token in the local storage
     tokenData.token = token
     sessionStorage.setItem('token', JSON.stringify(tokenData))
-  },
-  // removes the token, user and username states
-  [AUTH_LOGOUT]: (state) => {
-    state.token = ''
-    state.username = ''
-    state.user = ''
   }
+
 }
 
 export default {

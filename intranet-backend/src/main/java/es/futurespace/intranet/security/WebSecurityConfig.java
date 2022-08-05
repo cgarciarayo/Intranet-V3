@@ -110,10 +110,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     http.cors()
             .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and().authorizeRequests()
-            .antMatchers("/api/**").permitAll()
+            .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
+            //.antMatchers("/api/**").permitAll()
             .anyRequest().authenticated()
             .and().csrf().disable()
-    //http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
+    // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
     // .loginProcessingUrl("/api/authentication")
 
@@ -125,9 +126,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     Filtra peticiones para comprobar la presencia del JWT en el header
     */
             .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
-
   }
-
 
   @Bean
   CorsConfigurationSource corsConfigurationSource() {

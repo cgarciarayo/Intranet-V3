@@ -98,7 +98,7 @@
 
 <script>
   import { mapGetters } from 'vuex'
-  import { AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
+  import { AUTH_REQUEST, AUTH_LOGOUT, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
   import validations from '@/mixins/validations'
 
   export default {
@@ -161,7 +161,14 @@
       }
     },
 
-    created () {     
+    logout(){
+      this.$vuetify.theme.dark=false
+      this.$router.push('/')
+      // execute logout
+      this.$store.dispatch(AUTH_LOGOUT,true)
+    },
+
+    created () {
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {

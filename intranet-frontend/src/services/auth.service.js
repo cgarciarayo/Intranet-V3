@@ -19,5 +19,5 @@ function authenticate (username, password) {
 
 // executes the logout for the given username
 function logout () {
-    return AXIOS.get('/auth/logout')
+  return AXIOS.get('/auth/logout')
 }
