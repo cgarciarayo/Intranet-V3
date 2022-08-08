@@ -33,7 +33,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     private final EmailService emailService;
 
     @Autowired
-    public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository, EmpleadosRepository empleadosRepository, EmailService emailService) {
+    public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository,
+                                  EmpleadosRepository empleadosRepository, EmailService emailService) {
         this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
         this.empleadosRepository = empleadosRepository;
         this.emailService = emailService;
@@ -46,7 +47,6 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    //TODO: Cambiar el EmEmpleado que sacaría de EmDiasSobreesfuerzo y usar el idCia para mandarle el objeto al mail (71)
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
         this.checkAdminPermissions();
 
@@ -68,10 +68,13 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         try {
             if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
-                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(),
-                        solicitudSobreesfuerzo, sobreesfuerzo.getIdCiaEmpleado(), sobreesfuerzo.getEmSolicitor());
+                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
             else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
-                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
         }catch (Exception e){
             e.printStackTrace();
         }
