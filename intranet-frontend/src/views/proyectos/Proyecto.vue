@@ -787,7 +787,7 @@
                                         outlined
                                         readonly
                                         :label="$t('lAuthor')"
-                                        :rules="[rules.required]"
+                                        :rules="[rules.val.required]"
                                         append-icon="mdi-magnify"
                                         @click="dialogEmpleadoSelector = true"
                                         @click:clear="
@@ -842,7 +842,7 @@
                               @page-count="pageCount = $event"
                               :items-per-page="itemsPerPage"
                               :call-edit="editOffer"
-                              :call-delete="deleteOffer"
+                              :call-delete="confirmDeleteOffer"
                               :flag-ofertas="true"
                             >
                         </componente-tabla>
@@ -924,7 +924,7 @@
                               @page-count="pageCount = $event"
                               :items-per-page="itemsPerPage"
                               :call-edit="editOrder"
-                              :call-delete="deleteOrder"
+                              :call-delete="confirmDeleteOrder"
                               :flag-pedidos="true"
                             >
                             </componente-tabla>
@@ -1626,6 +1626,9 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    confirmDeleteOffer(item){
+      this.deleteOffer(item)
+    },
     deleteOffer(item) {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
@@ -1643,12 +1646,11 @@ export default {
                 gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
               })
-              this.orders.splice(i,1)
-              this.orders.push()
+                this.offers.splice(i,1)
+                this.offers.push()
             }
           })
-          this.offers.splice(i,1)
-          this.offers.push()
+
         }
       }
       this.proyectoDTO.ofertas=this.offers
@@ -1696,6 +1698,9 @@ export default {
       this.nameUrl = event[0].name
       this.offerSelected.url=this.nameUrl;
       this.orderSelected.uri=this.nameUrl;
+    },
+    confirmDeleteOrder(item){
+      this.deleteOrder(item)
     },
     deleteOrder(item) {
       for(let i=0; i< this.orders.length;i++){
