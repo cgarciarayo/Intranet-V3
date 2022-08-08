@@ -45,15 +45,13 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
   })
 };
 
-export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, cancelButtonText, confirmButtonText, denyButtonText)=>{
+export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, confirmButtonText, denyButtonText)=>{
   return swal.fire({
     title: title,
     text: text,
     icon: icon,
-    showCancelButton: true,
     showDenyButton: true,
     denyButtonText: denyButtonText,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
     customClass: {
       confirmButton: "swal-button-accept-primary",
@@ -65,7 +63,7 @@ export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, cancel
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,
-    allowOutsideClick: false
+    allowOutsideClick: true
   })
 };
 

@@ -6,10 +6,10 @@
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
-      <v-card class="pa-5">
-        <v-card-title v-if=this.pageTitle>
+      <v-card color="background1">
+        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -35,8 +35,7 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+          <v-row  class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -54,7 +53,6 @@
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
     </div>
   </v-dialog>

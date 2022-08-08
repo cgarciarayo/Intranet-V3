@@ -227,8 +227,8 @@ export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
+          ,this.$t('bYes'),this.$t('bNo')).then((result) => {
             if (result.isConfirmed) {
               let p1 = new Promise((resolve, reject) => {
               resolve(this.saveIA())

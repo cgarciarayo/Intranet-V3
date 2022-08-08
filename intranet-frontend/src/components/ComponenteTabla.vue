@@ -113,6 +113,39 @@
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
+
+        <!-- Dias de sobreesfuerzo -->
+        <template v-slot:[`item.emSolicitor`]="{item}">
+
+          <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
+
+        </template>
+        <template v-slot:[`item.estadoSolicitud`]="{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudRechazada'">
+          </badge>
+
+        </template>
+
+
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
@@ -466,7 +499,7 @@
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
-              class=" headcol  pt-1 pb-1"
+              class=" headcol  py-2"
               :key="n"
               :class="item[header.value] !== undefined ? item[header.value].color : ''"
           >

@@ -1,5 +1,6 @@
 <template>
   <div>
+
     <LoadSpinner
       :dialogLoadSpinner.sync="dialogLoadSpinner"
       :message.sync="message"
@@ -389,7 +390,7 @@ export default {
       let p = {
         text: this.$t('lCode'),
         value: "idCiaEmpleado",
-        width: "100",
+        width: "110",
         align: "left",
         class: "headerTableColor"
       }
@@ -398,7 +399,7 @@ export default {
       let q = {
         text: this.$t('lEmployee'),
         value: "nombre",
-        width: "100",
+        width: "250",
         align: 'left',
         class: "headerTableColor"
       }
