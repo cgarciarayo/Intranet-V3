@@ -103,8 +103,17 @@
             :year-margin="1"
             :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
-        <CalendarioSolicitudVacaciones :user="user" id="calendarDark"  @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark" :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar"
-                                       :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >
+        <CalendarioSolicitudVacaciones
+            :user="user"
+            id="calendarDark"
+            @dataFromCalendar="updateParentWidthChildrenData"
+            v-show="isCalendarLoaded && isDark"
+            :custom-day-render="customDayRendererDark"
+            :data-source-calendar="this.dataSourceCalendar"
+            :info-days="infoDias"
+            :fecha-caducidad="this.fechaCaducidad"
+            :id-cia-empleado="this.idCiaEmpleado"
+            :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
@@ -523,7 +532,8 @@ export default {
         let dataSourceItem = eventsList[i]
 
         if(dataSourceItem.name === ESTADO_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+          element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
+          element.style.color = '#FAE743'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
@@ -538,8 +548,8 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.1)';
-          element.style.color = 'rgb(2, 111, 193)';
+          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+          element.style.color = '#026fc1';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
@@ -577,7 +587,7 @@ export default {
     customDayRendererDark: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
-      let intensiveWorkingDay = date.getMonth() === 8 || date.getMonth() === 9
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -586,27 +596,33 @@ export default {
 
       element.style.color = '#ffffff';
 
+      if(intensiveWorkingDay){
+        element.style.backgroundColor= '#123142'
+      }
+
+
       for(let i=0; i<eventsList.length; i++){
         let dataSourceItem = eventsList[i]
 
         if(dataSourceItem.name === ESTADO_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+          element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
+          element.style.color = '#FAE743'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
             || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
-          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.1)'
-          element.style.color = '#05944F';
+          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
+          element.style.color = '#97C04C';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FESTIVO){
-          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
-          element.style.color = '#F5207C';
+          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+          element.style.color = 'rgb(245, 32, 124)'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.1)';
-          element.style.color = 'rgb(2, 111, 193)';
+          element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+          element.style.color = '#C2E5FF';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
@@ -618,9 +634,6 @@ export default {
         }
       }
 
-      if(intensiveWorkingDay){
-        element.style.backgroundColor= '#F30000'
-      }
 
       if(isWeekend){
         //element.style.color = 'red'

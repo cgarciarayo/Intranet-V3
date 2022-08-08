@@ -264,7 +264,7 @@ const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
 //Colores de fondo con transparencia
 const COLOR_DIA_SOLICITADO = 'rgb(250, 231, 67, 0.1)'
-const COLOR_SOLICITUD_COMPANERO = 'rgb(251, 187, 97, 0.1)'
+const COLOR_SOLICITUD_COMPANERO = 'rgb(237, 138, 0, 0.1)'
 const COLOR_DIA_COINCIDENTE = 'rgb(9, 203, 227, 0.1)'
 const COLOR_DIA_FESTIVO = 'rgb(245, 32, 124, 0.1)'
 const COLOR_DIA_FUTURE = 'rgb(2, 111, 193,0.1)'
@@ -308,7 +308,7 @@ export default {
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left',class: "headerTableColor"},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left',class: "headerTableColor"},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false,class: "headerTableColor"},
-        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false,class: "headerTableColor"},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'start', filterable: false,class: "headerTableColor"},
         { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,class: "headerTableColor"},
 
       ],
@@ -613,19 +613,23 @@ export default {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
-
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
       element.style.color = '#000000';
 
+      if(intensiveWorkingDay){
+        element.parentElement.style.backgroundColor= '#F3F7FB'
+      }
+
       for(let dataSourceItem of eventsList){
 
         switch(dataSourceItem.name){
           case DIA_SOLICITADO:
             element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
-            element.style.color = 'rgb(250, 231, 67)'
+            element.style.color = '#FAE743'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
@@ -635,6 +639,12 @@ export default {
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FESTIVO;
             break;
+
+          case ESTADO_DISFRUTADA || ESTADO_DISFRUTADA_PENDIENTE || ESTADO_VALIDADA:
+            element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
+            element.style.color = '#97C04C';
+            element.parentElement.className = "day disabled"
+                break;
           case DIA_FUTURE:
             element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
             element.style.color = 'rgb(2, 111, 193)';
@@ -653,7 +663,7 @@ export default {
               element.style.color = 'rgb(9, 203, 227)'
             }else{
               element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
-              element.style.color = 'rgb(251, 187, 97)'
+              element.style.color = '#ED8A00'
             }
             element.parentElement.className = "day disabled"
             break;
@@ -663,9 +673,8 @@ export default {
       }
 
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
-
       }
 
       if(workdayDaysBetweenToday > 10){
@@ -676,12 +685,17 @@ export default {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
 
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
       element.style.color = '#ffffff';
+
+      if(intensiveWorkingDay){
+        element.style.backgroundColor= '#123142'
+      }
 
       for(let dataSourceItem of eventsList){
 
@@ -693,14 +707,14 @@ export default {
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
           case DIA_FESTIVO:
-            element.parentElement.style.backgroundColor = COLOR_DIA_FESTIVO;
+            element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
             element.style.color = 'rgb(245, 32, 124)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FESTIVO;
             break;
           case DIA_FUTURE:
-            element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
-            element.style.color = 'rgb(2, 111, 193)';
+            element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+            element.style.color = '#C2E5FF';
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FUTURE;
             break;
@@ -716,7 +730,7 @@ export default {
               element.style.color = 'rgb(9, 203, 227)'
             }else{
               element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
-              element.style.color = 'rgb(251, 187, 97)'
+              element.style.color = '#ED8A00'
             }
             element.parentElement.className = "day disabled"
             break;
@@ -725,8 +739,9 @@ export default {
         }
       }
 
+
+
       if(isWeekend){
-        element.style.color = 'red'
         element.style.backgroundColor= '#0A1A26'
       }
 

@@ -40,9 +40,13 @@
             {{  $t('lDayRequestPartner') }}
             <span style="background-color: #FBBB61; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </div>
-          <div class="mr-5">
+          <div class="mr-5" v-if="!isDark">
             {{  $t('lWorkingScheduleIntensive') }}
             <span style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+          </div>
+          <div class="mr-5" v-if="isDark">
+            {{  $t('lWorkingScheduleIntensive') }}
+            <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </div>
         </v-row>
         <v-row v-if="flagSolicitudVacaciones" class="mr-5">
