@@ -40,7 +40,7 @@ export default {
         //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
         { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
         { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', sortable:true, class:'headerTableColor' },
-        { text: 'validación', value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
+        { text: this.$t('tValidate'), value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
       ],
 
       estadosSolicitudes:{
