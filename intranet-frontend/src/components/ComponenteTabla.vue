@@ -23,7 +23,7 @@
 
 
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
-        <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
+        <h3  class="text_light">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
@@ -300,8 +300,8 @@
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->
-        <template v-slot:[`diasTotalesConsumidos`]>
-            {{diasTotalesConsumidos}}
+        <template v-slot:[`item.diasTotalesConsumidos`]="{item}">
+            <span class="ml-10">{{item.diasTotalesConsumidos}}</span>
         </template>
 
         <template v-slot:[`item.validar`] = "{item}">
@@ -318,7 +318,7 @@
                 <v-icon >mdi-check-circle-outline</v-icon>
               </v-btn>
             </template>
-            <span>Validar</span>
+            <span>{{$t('tValidate')}}</span>
           </v-tooltip>
 
           <v-tooltip bottom>
@@ -329,7 +329,7 @@
                 <v-icon >mdi-close-circle-outline</v-icon>
               </v-btn>
             </template>
-            <span>Rechazar</span>
+            <span>{{$t('bReject')}}</span>
           </v-tooltip>
 
 

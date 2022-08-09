@@ -1163,17 +1163,44 @@ status*/
     background-color: $backgroundLight2;
     border-radius: 10px;
     border-color: $backgroundLight2;
+    height: 42px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .calendar .calendar-header .year-title{
     font-size: 15px;
     color: black;
+    background-color: white;
+    border-radius: 15px !important;
+    color: $primaryColor !important;
+
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
   }
   .calendar .calendar-header table th:hover {
-    border-radius: 15px;
-    background-color: white;
+    border-radius: 15px !important;
+    background-color: white !important;
+    width: 150px !important;
+    height: 30px !important;
   }
   .calendar .calendar-header .year-title:hover {
-    color: $primaryColor;
+    color: $primaryColor !important;
   }
 }
 
@@ -1193,17 +1220,43 @@ status*/
     background-color: $backgroundDark1;
     border-radius: 10px;
     border-color: $backgroundDark1;
+    height: 42px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .calendar .calendar-header .year-title{
     font-size: 15px;
     color: white;
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    color: white !important;
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
   }
   .calendar table.month td.day .day-content{
     border-radius: 0px;
   }
   .calendar .calendar-header table th:hover {
-    border-radius: 10px;
     background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
   }
 
 }
