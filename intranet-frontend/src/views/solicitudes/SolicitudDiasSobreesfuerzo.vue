@@ -176,7 +176,7 @@
                 min="0"
                 ref="input"
                 :rules="[rules.numberRule]"
-                v-model.number="sobreesfuerzo.numeroDias"
+                v-model.number.trim="sobreesfuerzo.numeroDias"
             ></v-text-field>
           </v-col>
         </v-row>
@@ -185,7 +185,7 @@
             <v-textarea
                 class="text-field-class"
                 outlined
-                v-model="sobreesfuerzo.justificacion"
+                v-model.trim="sobreesfuerzo.justificacion"
                 color="white"
             >
               <template v-slot:label
@@ -238,21 +238,26 @@ export default {
           return ((value && value.trim().length <= 20) || this.$t('lMaxLength20'))
         },
         numberRule: (value) => {
-          return ((!isNaN(parseFloat(value)) && v >= 1 && v <= 999) || this.$t('lOnlyNumbersBetween1And999'))
+          return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
       },
       
       timestamp: "",
+      numeroDias: '',
+      justificacion: '',
+      fechaAlta: '',
+      fechaModi: '',
+      idCiaUsuarioModi: '',
       sobreesfuerzo: {
-        idSolicitudSE: null,
+        //idSolicitudSE: null,
         idCiaEmpleado: null,
         idCiaSolicitor: null,
-        idProyecto: null,
+        //idProyecto: null,
         numeroDias: null,
         justificacion: null,
         idEstado: null,
         fechaAlta: null,
-        fechaMOdi: null,
+        fechaModi: null,
         idCiaUsuarioModi: null,
       },
       // Variables para el selector de empleados
@@ -272,9 +277,15 @@ export default {
   methods: {
     saveSobreesfuerzo() {
 
+      //this.sobreesfuerzo.idCiaEmpleado = this.selectedEmpleados.idCiaEmpleado
+      this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia
+      //this.sobreesfuerzo.numeroDias = this.numeroDias
+      //this.sobreesfuerzo.justificacion = this.justificacion
+
+      console.log(this.sobreesfuerzo)
+
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
-            response.sobreesfuerzo
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'))
           })
           .catch((error) => {
@@ -307,7 +318,7 @@ export default {
       for (let pro of proyectos) {
         this.selectedProjectsIds.push(pro.idProyecto)
       }
-      this.sobreesfuerzo.idProyecto = this.selectedProjectsIds[0];
+      //this.sobreesfuerzo.idProyecto = this.selectedProjectsIds[0];
       this.dialogProyectoSelector = false
     },
     openDialogEmpleados() {
@@ -323,6 +334,10 @@ export default {
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
+    },
+    userLoggedInIdCia(){
+      let user = JSON.parse(this.$store.getters.user)
+      return user.idCiaEmpleado
     }
   },
   mounted() {
