@@ -249,7 +249,7 @@ export default {
       fechaModi: '',
       idCiaUsuarioModi: '',
       sobreesfuerzo: {
-        //idSolicitudSE: null,
+        idSolicitudSE: null,
         idCiaEmpleado: null,
         idCiaSolicitor: null,
         //idProyecto: null,
@@ -277,10 +277,7 @@ export default {
   methods: {
     saveSobreesfuerzo() {
 
-      //this.sobreesfuerzo.idCiaEmpleado = this.selectedEmpleados.idCiaEmpleado
       this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia
-      //this.sobreesfuerzo.numeroDias = this.numeroDias
-      //this.sobreesfuerzo.justificacion = this.justificacion
 
       console.log(this.sobreesfuerzo)
 
@@ -341,7 +338,7 @@ export default {
     }
   },
   mounted() {
-    this.sobreesfuerzo.fechaAlta = new Date(Date.now())
+    //this.sobreesfuerzo.fechaAlta = new Date(Date.now())
     //this.timestamp = Date.now();
   }
 

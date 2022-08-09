@@ -17,31 +17,19 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
     })
 }
 function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
-    let data = {
-        //idSolicitudSE: sobreesfuezo.idSolicitudSE,
-        idCiaEmpleado: sobreesfuezo.idCiaEmpleado,
-        idCiaSolicitor: sobreesfuezo.idCiaSolicitor,
-        numeroDias: sobreesfuezo.numeroDias,
-        justificacion: sobreesfuezo.justificacion,
-        idEstado: idEstado,
-        //fechaAlta: sobreesfuezo.fechaAlta,
-        fechaModi: sobreesfuezo.fechaModi,
-        idCiaUsuarioModi: sobreesfuezo.idCiaUsuarioModi,
-    }
-    console.log(data)
     return AXIOS({
         method: 'post',
         url: '/api/solicitudes/sobreesfuerzo/save',
         data: JSON.stringify({
-            //idSolicitudSE: sobreesfuezo.idSolicitudSE,
+            idSolicitudSE: sobreesfuezo.idSolicitudSE,
             idCiaEmpleado: sobreesfuezo.idCiaEmpleado,
             idCiaSolicitor: sobreesfuezo.idCiaSolicitor,
             numeroDias: sobreesfuezo.numeroDias,
             justificacion: sobreesfuezo.justificacion,
             idEstado: idEstado,
-            //fechaAlta: sobreesfuezo.fechaAlta,
-            //fechaModi: sobreesfuezo.fechaModi,
-            //idCiaUsuarioModi: sobreesfuezo.idCiaUsuarioModi,
+            fechaAlta: sobreesfuezo.fechaAlta,
+            fechaModi: sobreesfuezo.fechaModi,
+            idCiaUsuarioModi: sobreesfuezo.idCiaUsuarioModi,
         }),
         headers: {
             'Content-Type': 'application/json',
