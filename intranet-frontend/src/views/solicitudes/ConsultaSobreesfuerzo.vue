@@ -25,7 +25,6 @@ export default {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
-
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
         {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
@@ -35,7 +34,6 @@ export default {
         {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ],
-
       estadosSolicitudes: {
         pendiente: {
           id: 1,
