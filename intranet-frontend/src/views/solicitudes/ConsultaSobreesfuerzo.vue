@@ -184,7 +184,7 @@ export default {
     searchFunction(item) {
       let field2Filter = item.idCiaEmpleado
        /*TODO Ya no existe atributo emEmpleado en la entidad, 
-       TODO enviar nombre Y APELLIDOS desde back mediante consulta SQL por idCIA del solicitor
+       enviar nombre Y apellidos desde back mediante consulta SQL por idCIA del solicitor
       { { item.emSolicitor.nombre } } { { item.emSolicitor.primerApellido } }
       { { item.emSolicitor.segundoApellido } } + ' - ' + 
       item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido*/
