@@ -63,7 +63,7 @@
                       <v-text-field
                           class="text-field-class" outlined
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
+                          :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
@@ -76,7 +76,7 @@
                           outlined
                           class="text-field-class"
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
+                          :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
@@ -726,13 +726,12 @@
                                         outlined
                                         class="text-field-class mr-4"
                                         v-model="
-                                          offerSelected.numeroVersion
+                                          numeroVersion
                                         "
                                         :label="$t('lVersion')"
                                         :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
-                                          v => (v && v.length <= 2) || 'La versión debe de ser menor de 100'
                                         ]"
                                         type="number"
                                         min="0"
@@ -743,13 +742,12 @@
                                         outlined
                                         class="text-field-class mr-4"
                                         v-model="
-                                          offerSelected.numeroRevision
+                                          numeroRevision
                                         "
                                         :label="$t('lRevision')"
                                         :rules="[
                                           rules.val.required,
                                           rules.val.noNegativeValue,
-                                          v => (v && v.length <= 2) || 'La revisión debe de ser menor de 100'
                                         ]"
                                         type="number"
                                         min="0"
@@ -760,7 +758,7 @@
                                       <v-autocomplete
                                         outlined
                                         class="text-field-class"
-                                        v-model="offerSelected.idEstadoOferta"
+                                        v-model="idEstadoOferta"
                                         :items="offersStatus"
                                         :item-text="(item) => item.nombre.toString()"
                                         :label="$t('lState')"
@@ -772,12 +770,13 @@
                                 </v-row>
                                 <v-row>
                                   <v-col cols="12" md="6">
-                                    <v-file-input
-                                        @change="getFileName"
+                                    <v-file-input                                
+                                        @change="getOfferFileName($event)"
                                         outlined
                                         class="text-field-class adjuntar"
                                         multiple
                                         :label="$t('lFile')"
+                                        :disabled="!setChanges"
                                     ></v-file-input>
                                   </v-col>
                                   <v-col cols="12" md="6">
@@ -787,12 +786,10 @@
                                         outlined
                                         readonly
                                         :label="$t('lAuthor')"
-                                        :rules="[rules.val.required]"
                                         append-icon="mdi-magnify"
                                         @click="dialogEmpleadoSelector = true"
                                         @click:clear="
                                           selectedEmpleado = null;
-
                                         "
                                       >
                                       </v-text-field>
@@ -814,10 +811,10 @@
                                   <v-col cols="auto">
                                     <v-btn
                                       color="primary"
-                                      @click="selectedEmpleado = null; !setChanges ? saveOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)
-                                          : createOffer(offerSelected.numeroVersion,offerSelected.numeroRevision,offerSelected.idEstadoOferta)"
-                                      :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta
-                                                  || offerSelected.numeroRevision > 100 || offerSelected.numeroVersion > 100"
+                                      @click="selectedEmpleado = null; !setChanges ? saveOffer()
+                                          : createOffer()"
+                                      :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta || !this.urlOffer
+                                                  || this.numeroRevision > 100 || this.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
                                     </v-btn>
@@ -825,7 +822,7 @@
                                   <v-col cols="auto">
                                     <v-btn
                                       :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                      @click="offerDialog = false;  selectedEmpleado = null; nombreEmpleado = null;"
+                                      @click="offerDialog=false; selectedEmpleado = null; nombreEmpleado = null; $refs.form.reset(); closeOffer()"
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
@@ -858,7 +855,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6"
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0"
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -881,9 +878,10 @@
                                       <v-file-input
                                           outlined
                                           class="text-field-class"
-                                        @change="getFileName"
-                                        multiple
-                                        :label="$t('lFile')"
+                                          @change="getOrderFileName($event)"
+                                          multiple
+                                          :label="$t('lFile')"
+                                          :disabled="!setChanges"
                                       ></v-file-input>
                                     </v-container>
                                   </v-card-text>
@@ -894,8 +892,8 @@
                                           color="primary"
                                           @click="
                                             !setChanges
-                                              ? saveOrder(orderSelected.url)
-                                              : createOrder(orderSelected.url)
+                                              ? saveOrder()
+                                              : createOrder()
                                           "
                                         >
                                           {{ $t("bSave") }}
@@ -1123,15 +1121,18 @@ export default {
       ordersDialog: false,
       orders: [],
       orderSelected: [],
-      selectedIds: [],
       selectedEmpleado: null,
-      nombreEmpleado: null,
+      nombreEmpleado: '',
       idCiaEmpleadoSelec: null,
       dialogEmpleadoSelector: false,
       setChanges: false,
-      orderIsSelected: false,
-      nameUrl: null,
-
+      numeroVersion: null,
+      numeroRevision: null,
+      idEstadoOferta: null,
+      urlOffer: null,
+      uriOrder: null,
+      offerFile: null,
+      orderFile: null,
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%',class: "headerTableColor"},
@@ -1444,6 +1445,7 @@ export default {
 
       this.getAllValidators()
     },
+    /*RESPONSABLES*/
     saveVal(val){
       this.validatorsSelected = val
     },
@@ -1463,6 +1465,7 @@ export default {
       this.validatorsSelected = this.proyectoDTO.validadores
     },
 
+    /*EQUIPO DE TRABAJO*/
     getAllWorkTeam() {
       this.allValidators = []
       rolesService.retrieveRolesExcept(8)
@@ -1537,9 +1540,9 @@ export default {
       this.workTeam.splice(index, 1)
       this.workTeamSelected = this.workTeam
     },
+    /*DOCUMENTACIÓN*/
     altaOferta(){
-      this.setChanges=true
-      this.nameUrl=null
+      this.setChanges=true    
       this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
@@ -1552,13 +1555,21 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
-    createOffer(numeroVersion, numeroRevision, idEstadoOferta){
+    closeOffer(){
+      this.offerSelected = Object.assign({}, [])
+      //this.urlOffer=null
+      this.numeroVersion = null
+      this.numeroRevision = null
+      this.idEstadoOferta = null
+    },
+    createOffer(){
       this.offerDialog = false
-      this.offerSelected.numeroVersion = parseInt(numeroVersion)
-      this.offerSelected.numeroRevision = parseInt(numeroRevision)
+      this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
+      this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
+      this.offerSelected.url = this.urlOffer
       this.offerSelected.numeroOferta = 1
       this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
-      estadosOfertaService.getEstadoOfertaByName(idEstadoOferta.toString())
+      estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
@@ -1573,6 +1584,7 @@ export default {
                   })
                   this.setChanges=false
                   this.getProjectInfo()
+                  this.closeOffer()
                 })
                 .catch((error) => {
                   gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1585,20 +1597,25 @@ export default {
           })
     },
     editOffer(item) {
-      this.nameUrl=null
+      //this.nameUrl=null
       this.offerSelected = Object.assign({}, item)
       this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
       this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
           this.offerSelected.empleadoResponsableComercial.nombre + ' ' +
           this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
           this.offerSelected.empleadoResponsableComercial.segundoApellido
+      this.numeroVersion = this.offerSelected.numeroVersion
+      this.numeroRevision = this.offerSelected.numeroRevision
+      this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
+      this.urlOffer =  this.offerSelected.url
       this.offerDialog = true
     },
-    saveOffer(numeroVersion, numeroRevision, idEstadoOferta) {
-      this.offerSelected.numeroVersion = parseInt(numeroVersion)
-      this.offerSelected.numeroRevision = parseInt(numeroRevision)
+    saveOffer() {
+      this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
+      this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
-      estadosOfertaService.getEstadoOfertaByName(idEstadoOferta.toString())
+      this.offerSelected.url = this.urlOffer
+      estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
             empleadosService.getEmployeesByIdCia(this.idCiaEmpleadoSelec)
@@ -1610,6 +1627,7 @@ export default {
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
+                    this.closeOffer()
                     gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
                   }).catch((error) => {
                     gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1645,19 +1663,20 @@ export default {
               }).catch((error) => {
                 gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-              })
-                this.offers.splice(i,1)
-                this.offers.push()
+              })    
             }
           })
-
+            
         }
       }
       this.proyectoDTO.ofertas=this.offers
     },
+    getOffers(){
+      return this.offers
+    },
     altaPedido(){
       this.setChanges=true
-      this.nameUrl=null
+      //this.nameUrl=null
       pedidosService.emptyOrder().then((response) =>{
         this.orderSelected=response.data
         this.ordersDialog=true
@@ -1668,10 +1687,16 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
+    closeOrder(){
+      this.orderSelected = Object.assign({}, [])
+      this.uriOrder = null
+    },
     createOrder(){
+      this.orderSelected.uri = this.uriOrder
       pedidosService.createOrder(this.orderSelected).then(() =>{
         this.setChanges=false
         this.getProjectInfo()
+        this.closeOrder()
         this.ordersDialog=false
         gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
       }).catch((error) => {
@@ -1680,24 +1705,30 @@ export default {
       })
     },
     editOrder(item) {
-      this.nameUrl=null
+      //this.nameUrl=null
       this.orderSelected = Object.assign({}, item)
+      this.uriOrder = this.orderSelected.uri
       this.ordersDialog=true
     },
     saveOrder(){
+      this.orderSelected.uri = this.uriOrder
       pedidosService.updateOrder(this.orderSelected).then(() =>{
         this.ordersDialog = false;
         this.getProjectInfo()
+        this.closeOrder()
         gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
       }).catch((error) => {
         gestionarErrores(error, 'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
-    getFileName(event) {
-      this.nameUrl = event[0].name
-      this.offerSelected.url=this.nameUrl;
-      this.orderSelected.uri=this.nameUrl;
+    getOfferFileName(event) {
+      this.offerFile = event ? event[0] : null
+      this.urlOffer = this.offerFile ? this.offerFile.name : null
+    },
+    getOrderFileName(event) {
+      this.orderFile = event ? event[0] : null
+      this.uriOrder = this.orderFile ? this.orderFile.name : null
     },
     confirmDeleteOrder(item){
       this.deleteOrder(item)
@@ -1712,12 +1743,12 @@ export default {
             if (result.isConfirmed) {
               pedidosService.deleteOrder(idToDelete).then(() =>{
                 gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+                  this.orders.splice(i,1)
+                  this.orders.push()
               }).catch((error) => {
                 gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
               })
-              this.orders.splice(i,1)
-              this.orders.push()
             }
           })
 
