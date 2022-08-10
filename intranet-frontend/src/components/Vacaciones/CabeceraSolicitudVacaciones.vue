@@ -3,11 +3,11 @@
 
     <v-card color="background3" elevation="0" rounded="xl" class="mx-1">
 
-      <v-row>
-        <div v-if=this.pageTitle class="mt-6 ml-8"><h2>{{this.pageTitle}}</h2></div>
+      <v-row v-if="pageTitle">
+        <div  class="mt-6 ml-8"><h2>{{pageTitle}}</h2></div>
       </v-row>
 
-      <v-row class="mt-7 px-5">
+      <v-row class="mt-7 px-5 pt-2">
         <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
           <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
 
@@ -173,11 +173,12 @@
 export default {
   name: 'infoVacaciones',
   props:{
-    pageTitle:{type: String, required: true},
+    pageTitle:{type: String},
     infoVacaciones:{Type:Object,required:true},
     addRequestFunction:{type:Function},
     fechaCaducidad:{type: Date},
-    avisoNotificacion:{type: Boolean}
+    avisoNotificacion:{type: Boolean},
+    flagSolicitudVacacionesAdmin:{type: Boolean},
   },
   data(){
     return{
