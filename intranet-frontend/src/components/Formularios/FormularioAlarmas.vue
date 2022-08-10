@@ -1,15 +1,15 @@
 <template>
   <v-dialog v-model="dialog" persistent max-width="1200px">
-      <v-tabs v-model="tab" grow>
+      <v-tabs v-model="tab" grow background-color="background1">
         <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
         <v-tab>{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
         <v-tab-item>
-          <v-card tile>
-            <v-card-title><h2 class="headline">{{$t("tNewPeriodicAlarm") }}</h2></v-card-title>
-            <v-card-text class="pt-4">
+          <v-card color="background1">
+            <v-row class="pt-4 ml-3 mb-3"><h3 class="pt-5 ml-3">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
+            <div class="pt-4 px-6">
               <v-form ref="periodicForm">
               <v-row>
                 <v-col cols="12" md="4">
@@ -108,8 +108,8 @@
                 </v-col>
               </v-row>
               <v-divider></v-divider>
-              <v-row>
-                <h3 class="msg-divider">{{ $t("tNotificationEmail") }}</h3>
+              <v-row >
+                <h3 class="pt-5 ml-3">{{ $t("tNotificationEmail") }}</h3>
               </v-row>
               <v-row>
                 <v-col>
@@ -132,9 +132,8 @@
                 </v-col>
               </v-row>
               </v-form>
-            </v-card-text>
-            <v-card-actions>
-              <v-row class="mx-2 mb-3 justify-start">
+
+              <v-row class=" py-4 justify-start">
                 <v-col cols="auto">
                   <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
                 </v-col>
@@ -142,16 +141,16 @@
                   <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
-            </v-card-actions>
+            </div>
           </v-card>
         </v-tab-item>
         <!-- Tabulacion de alarma de evento -->
         <v-tab-item>
-          <v-card tile>
-            <v-card-title>
-              <h2 class="headline">{{$t("tNewEventAlarm") }}</h2>
-            </v-card-title>
-            <v-card-text class="pt-4">
+          <v-card tile color="background1">
+            <v-row class="pt-4 ml-6 mb-3">
+              <h3>{{$t("tNewEventAlarm") }}</h3>
+            </v-row>
+            <div class="pt-4 px-6">
               <v-form ref="eventForm">
               <v-row justify="space-between">
                 <!-- Cuadro de texto de nombre-->
@@ -179,8 +178,8 @@
                 </v-col>
               </v-row>
               <v-divider></v-divider>
-              <v-row>
-                <h3 class="msg-divider">{{ $t("tNotificationEmail") }}</h3>
+              <v-row class="pt-4 mb-2">
+                <h3 class="ml-3" >{{ $t("tNotificationEmail") }}</h3>
               </v-row>
               <v-row>
                 <v-col>
@@ -207,9 +206,8 @@
                 </v-col>
               </v-row>
               </v-form>
-            </v-card-text>
-            <v-card-actions>
-              <v-row class="mx-2 mb-3 justify-start">
+            </div>
+              <v-row class="mx-2 pb-3 justify-start">
                 <v-col cols="auto">
                   <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
                 </v-col>
@@ -217,7 +215,6 @@
                   <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
                 </v-col>
               </v-row>
-            </v-card-actions>
           </v-card>
         </v-tab-item>
       </v-tabs-items>
@@ -447,8 +444,5 @@ export default {
 
 <style scoped>
 
-.msg-divider {
-  padding-left: 12px;
-  padding-top: 12px;
-}
+
 </style>

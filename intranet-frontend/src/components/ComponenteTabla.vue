@@ -23,7 +23,7 @@
 
 
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
-        <h3  :class="{text_dark: isDark, text_light: !isDark}">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
+        <h3  class="text_light">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
@@ -113,6 +113,39 @@
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
+
+        <!-- Dias de sobreesfuerzo -->
+        <template v-slot:[`item.emSolicitor`]="{item}">
+
+          <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
+
+        </template>
+        <template v-slot:[`item.estadoSolicitud`]="{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudRechazada'">
+          </badge>
+
+        </template>
+
+
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
@@ -270,8 +303,8 @@
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->
-        <template v-slot:[`diasTotalesConsumidos`]>
-            {{diasTotalesConsumidos}}
+        <template v-slot:[`item.diasTotalesConsumidos`]="{item}">
+            <span class="ml-10">{{item.diasTotalesConsumidos}}</span>
         </template>
 
         <template v-slot:[`item.validar`] = "{item}">
@@ -288,7 +321,7 @@
                 <v-icon >mdi-check-circle-outline</v-icon>
               </v-btn>
             </template>
-            <span>Validar</span>
+            <span>{{$t('tValidate')}}</span>
           </v-tooltip>
 
           <v-tooltip bottom>
@@ -299,7 +332,7 @@
                 <v-icon >mdi-close-circle-outline</v-icon>
               </v-btn>
             </template>
-            <span>Rechazar</span>
+            <span>{{$t('bReject')}}</span>
           </v-tooltip>
 
 
@@ -497,7 +530,7 @@
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
-              class=" headcol  pt-1 pb-1"
+              class=" headcol  py-2"
               :key="n"
               :class="item[header.value] !== undefined ? item[header.value].color : ''"
           >

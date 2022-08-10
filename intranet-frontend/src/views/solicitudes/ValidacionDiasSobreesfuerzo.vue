@@ -1,93 +1,14 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
-      <v-row class=" px-10 ">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-
-    <div class="ma-5" >
-      <v-card v-show="vistaSolicitudes" elevation="0" color="background3" class="rounded-xl pa-5">
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              outlined
-              class="text-field-class mr-6" append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-card-title>
-
-        <v-data-table
-            :headers=headers
-            :items=validacion
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idCiaEmpleado">
-              <td v-for="header in headers" class="text-center" :key="header.idCiaEmpleado">
-                <div v-if="searchFunction(item)">
-                  <div v-if="header.value==='idCiaEmpleado'">
-                    {{ item.idCiaEmpleado }}
-                  </div>
-                  <div v-else-if="header.value==='empleado'">
-                    {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
-                  </div>
-                  <div v-else-if="header.value==='emSolicitor'">
-                    {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }}
-                    {{ item.emSolicitor.segundoApellido }}
-                  </div>
-                  <div v-else-if="header.value==='numeroDias'">
-                    {{ item.numeroDias }}
-                  </div>
-                  <div v-else-if="header.value==='codPro'">
-                    0
-                  </div>
-                  <div v-else-if="header.value==='justificacion'">
-                    {{ item.justificacion }}
-                  </div>
-                  <div v-else-if="header.value==='estadoSolicitud'">
-                    <v-chip class="ma-2" :color="statusColorRenderer( item.estadoSolicitud.estado)">
-                      {{ item.estadoSolicitud.estado }}
-                    </v-chip>
-                  </div>
-                  <div v-else>
-                    <v-btn
-                        class="ma-1"
-                        color="primary"
-                        @click="confirmarValidacion(item, estadosSolicitudes.validada.id)"
-                    >
-                      {{ $t('bValidate') }}
-                    </v-btn>
-                    <v-btn
-                        class="ma-1"
-                        :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                        @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
-                    >
-                      {{ $t('bReject') }}
-                    </v-btn>
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-
-                  <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-        </template>
-      </v-card>
-
-    </div>
-    </v-card>
+    <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true" :flag-validacion-vacaciones-manager="true"
+    :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>
 
 <script>
 
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
+import componenteTabla from "@/components/ComponenteTabla";
 import {
   gestionarAvisos,
   gestionarErrores,
@@ -102,6 +23,9 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 
 export default {
+  components:{
+    componenteTabla
+  },
   data () {
     return {
       validacion: [],
@@ -109,14 +33,14 @@ export default {
       search: '',
 
       headers:[
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left' },
-        { text: this.$t('lEmployee'), value: 'empleado', align: 'left'  },
-        { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', filterable:false },
-        { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', filterable:false },
-        { text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false },
-        { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', filterable:false },
-        { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', filterable:false },
-        {value: 'acciones', align: 'right', filterable:false }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left',sortable:true, class:'headerTableColor' },
+        { text: this.$t('lEmployee'), value: 'empleado', align: 'left' ,sortable:true, class:'headerTableColor' },
+        { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', sortable:true , class:'headerTableColor'},
+        { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', sortable:true, class:'headerTableColor'},
+        //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
+        { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('tValidate'), value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
       ],
 
       estadosSolicitudes:{
@@ -189,22 +113,22 @@ export default {
       }
     },
 
-    confirmarValidacion(solicitud, idEstado){
+    confirmarValidacion(solicitud){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'),
         this.$t('bCancel'),this.$t('bValidate'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
           if (result.isConfirmed) {
-            this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, null)
+            this.fetchValidarSolicitudSobreesfuerzo(solicitud, this.estadosSolicitudes.validada.id, null)
           }
       })
     },
 
-    confirmarRechazo(solicitud, idEstado) {
+    confirmarRechazo(solicitud) {
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
-          this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, result.value)
+          this.fetchValidarSolicitudSobreesfuerzo(solicitud,  this.estadosSolicitudes.rechazada.id, result.value)
         }
       })
     },

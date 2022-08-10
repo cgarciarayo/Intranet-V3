@@ -238,7 +238,7 @@ export default {
           return ((value && value.trim().length <= 20) || this.$t('lMaxLength20'))
         },
         numberRule: (value) => {
-          return ((!isNaN(parseFloat(value)) && v >= 1 && v <= 999) || this.$t('lOnlyNumbersBetween1And999'))
+          return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
       },
       
@@ -271,18 +271,15 @@ export default {
   },
   methods: {
     saveSobreesfuerzo() {
-
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
-            response.sobreesfuerzo
+            console.log(response.data)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'))
           })
           .catch((error) => {
-            //gestionarErrores(error, 'error', this.$t('tErrorAlert'),
             gestionarErrores(error, 'success', this.$t('tOkoverexertiondays'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-
     },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.

@@ -1,94 +1,13 @@
 <template>
   <div>
-    <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
-      <v-row class=" px-10 ">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
-      </v-row>
-
-
-    <div class="ma-5">
-      <v-card v-show="vistaSolicitudes"  elevation="0" color="background3" class="rounded-xl pa-5">
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-card-title>
-
-        <v-data-table
-            :headers=headers
-            :items=validacion
-        >
-          <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idCiaEmpleado">
-              <td v-for="header in headers" class="text-center" :key="header.idCiaEmpleado">
-                <div v-if="searchFunction(item)">
-                  <div v-if="header.value==='idCiaEmpleado'">
-                    {{ item.idCiaEmpleado }}
-                  </div>
-                  <div v-else-if="header.value==='empleado'">
-                    {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
-                  </div>
-                  <div v-else-if="header.value==='emSolicitor'">
-                    {{ item.emSolicitor.nombre }} {{ item.emSolicitor.primerApellido }}
-                    {{ item.emSolicitor.segundoApellido }}
-                  </div>
-                  <div v-else-if="header.value==='numeroDias'">
-                    {{ item.numeroDias }}
-                  </div>
-                  <div v-else-if="header.value==='codPro'">
-                    0
-                  </div>
-                  <div v-else-if="header.value==='justificacion'">
-                    {{ item.justificacion }}
-                  </div>
-                  <div v-else-if="header.value==='estadoSolicitud'">
-                    <v-chip class="ma-2" :color="statusColorRenderer( item.estadoSolicitud.estado)">
-                      {{ item.estadoSolicitud.estado }}
-                    </v-chip>
-                  </div>
-                  <!--                  <div v-else>
-                    <v-btn
-                        class="ma-1"
-                        color="secondary"
-                        @click="confirmarRechazo(item, estadosSolicitudes.rechazada.id)"
-                    >
-                      {{ $t('bReject') }}
-                    </v-btn>
-                    <v-btn
-                        class="ma-1"
-                        color="primary"
-                        @click="confirmarValidacion(item, estadosSolicitudes.validada.id)"
-                    >
-                      {{ $t('bValidate') }}
-                    </v-btn>
-                  </div>-->
-                </div>
-              </td>
-            </tr>
-          </template>
-        </v-data-table>
-
-        <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{ props.pageStart }}-{{ props.pageStop }} {{ $t('lFooterOf') }} {{ props.itemsLength }}
-        </template>
-      </v-card>
-
-    </div>
-    </v-card>
+    <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true"></componente-tabla>
   </div>
 </template>
 
 <script>
 /* Constantes comunes */
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
+import componenteTabla from "@/components/ComponenteTabla";
 import {gestionarAvisos, gestionarErrores,
 } from "@/mixins/gestionAvisos";
 
@@ -98,6 +17,9 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 
 export default {
+  components:{
+    componenteTabla
+  },
   data() {
     return {
       validacion: [],
@@ -105,13 +27,13 @@ export default {
       search: '',
 
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left'},
-        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable: false},
-        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable: false},
-        {text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable: false},
-        {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false},
-        {text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable: false},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
+        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable: false, class:'headerTableColor'},
+        //{text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ],
 
       estadosSolicitudes: {
