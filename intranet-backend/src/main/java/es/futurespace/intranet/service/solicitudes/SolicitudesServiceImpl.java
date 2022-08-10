@@ -82,7 +82,9 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) {
-        solicitudesSobreesfuerzoRepository.save(emDiasSobreesfuerzo);
+        solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
+                emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
+                emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado());
     }
 
 
