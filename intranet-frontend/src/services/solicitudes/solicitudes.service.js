@@ -39,7 +39,7 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
 
 }
 
-function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
+function validarSolicitudSobreesfuerzo(solicitud, idEstado) {
     return AXIOS({
         method: 'put',
         url: '/api/solicitudes/sobreesfuerzo/validacion',
