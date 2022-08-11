@@ -191,4 +191,20 @@ public class EmDiasSobreesfuerzo implements Serializable {
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 '}';
     }
+
+    public void setEmSolicitor(EmEmpleados emSolitor) {
+        this.emSolicitor = emSolitor;
+    }
+
+    public void setEmpleado(EmEmpleados empleado) {
+        this.empleado = empleado;
+    }
+
+    public EmEmpleados getEmpleado() {
+        return empleado;
+    }
+
+    public EmEmpleados getEmSolicitor() {
+        return emSolicitor;
+    }
 }
