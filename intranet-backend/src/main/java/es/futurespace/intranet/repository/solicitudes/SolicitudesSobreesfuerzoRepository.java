@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.solicitudes;
 
+import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,7 +16,8 @@ import java.util.List;
 @Transactional
 public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDiasSobreesfuerzo, Integer> {
 
-    /** Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD **/
+    /** Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD
+     * @return**/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE" )
     EmDiasSobreesfuerzo getSolicitudSobreesfuerzoById(@Param("idSolicitudSE") Integer idSolicitudSE);
 
@@ -29,4 +31,12 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
             "ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol")
     Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi,  @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,  @Param("idSol") Integer idSol);
 
+
+    /** Guardado manual en BBDD para evitar fallos con atributos no insertables **/
+    @Modifying
+    @Query(value = "INSERT INTO EM_DIAS_SOBREESFUERZO " +
+            "(`idCiaEmpleado`, `idCiaSolicitor`, `numeroDias`, `justificacion`, `idEstado`)"+
+            " VALUES (?1, ?2, ?3, ?4, ?5)",nativeQuery = true)
+    void saveSobreesfuerzo(Integer idCiaEmpleado,Integer idCiaSolicitor, Integer numeroDias,String justificacion,
+                           Integer idEstado);
 }

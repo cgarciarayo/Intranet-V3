@@ -25,7 +25,6 @@ export default {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
-
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
         {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
@@ -35,7 +34,6 @@ export default {
         {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ],
-
       estadosSolicitudes: {
         pendiente: {
           id: 1,
@@ -111,7 +109,13 @@ export default {
 
 
     searchFunction(item) {
-      let field2Filter = item.idCiaEmpleado + ' - ' + item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
+      let field2Filter = item.idCiaEmpleado
+       /*TODO Ya no existe atributo emEmpleado en la entidad, 
+       enviar nombre Y apellidos desde back mediante consulta SQL por idCIA del solicitor
+      { { item.emSolicitor.nombre } } { { item.emSolicitor.primerApellido } }
+      { { item.emSolicitor.segundoApellido } } + ' - ' + 
+      item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido*/
+        
       return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
     },
   },

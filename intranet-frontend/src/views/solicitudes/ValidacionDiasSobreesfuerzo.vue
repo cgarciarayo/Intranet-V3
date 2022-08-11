@@ -1,7 +1,7 @@
 <template>
   <div>
     <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true" :flag-validacion-vacaciones-manager="true"
-    :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
+                      :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>
 
@@ -113,22 +113,22 @@ export default {
       }
     },
 
-    confirmarValidacion(solicitud){
+    confirmarValidacion(solicitud, idEstado){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'),
         this.$t('bCancel'),this.$t('bValidate'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
           if (result.isConfirmed) {
-            this.fetchValidarSolicitudSobreesfuerzo(solicitud, this.estadosSolicitudes.validada.id, null)
+            this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, null)
           }
       })
     },
 
-    confirmarRechazo(solicitud) {
+    confirmarRechazo(solicitud, idEstado) {
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
-          this.fetchValidarSolicitudSobreesfuerzo(solicitud,  this.estadosSolicitudes.rechazada.id, result.value)
+          this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, result.value)
         }
       })
     },
