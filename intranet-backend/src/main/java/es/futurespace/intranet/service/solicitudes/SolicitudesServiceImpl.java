@@ -43,7 +43,19 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
         this.checkAdminPermissions();
-        return solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
+
+        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
+
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            empleado.setManager(null);
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            emSolitor.setManager(null);
+
+            solicitud.setEmSolicitor(emSolitor);
+            solicitud.setEmpleado(empleado);
+        }
+        return sobreEsfuerzoList;
     }
 
     @Override
@@ -81,7 +93,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) {
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException{
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
                 emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado());
