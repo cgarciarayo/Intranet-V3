@@ -1,5 +1,5 @@
 <template>
-  <v-card flat>
+  <v-card color="background3" flat>
     <v-card-text class="mb-0">
       <v-container>
         <v-divider class="my-3"></v-divider>

@@ -49,7 +49,7 @@
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
 
-            <v-card flat class="rounded-xl" >
+            <v-card flat class="rounded-xl" color="background3" >
               <v-card-text>
                 <v-container class="pb-0">
                   <v-row>
@@ -420,7 +420,7 @@
           </v-tab-item>
           <!--          Pestaña de Responsables-->
           <v-tab-item>
-            <v-card flat class="rounded-xl">
+            <v-card flat class="rounded-xl" color="background3">
               <v-card-text>
                 <v-container>
                   <v-row>
@@ -483,21 +483,24 @@
                         hide-overlay
                         transition="dialog-bottom-transition"
                       >
-                        <v-card class=" rounded-xl">
+                        <v-card class=" rounded-xl" color="background1">
                           <v-container>
                           <h2 class="ml-5 pt-5 pb-5">{{ $t("tValidators") }}</h2>
-                          <v-card-title>
-                            <v-text-field
-                              outlined
-                              class="text-field-class"
-                              v-model="validatorSearch"
-                              append-icon="mdi-magnify"
-                              :label="$t('lFilterCiaCode')"
-                              single-line
-                              hide-details
-                            ></v-text-field>
+                          <v-card-text>
+                            <v-row>
+                              <v-col cols="12" sm="6">
+                                <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  v-model="validatorSearch"
+                                  append-icon="mdi-magnify"
+                                  :label="$t('lFilterCiaCode')"
+                                  single-line
+                                  hide-details
+                                ></v-text-field>
+                              </v-col>
+                            </v-row>
 
-                          </v-card-title>
                             <componente-tabla-selecable
                               :headers="headers"
                               :elements="allValidators"
@@ -508,6 +511,7 @@
                               @saveObjects="saveVal"
                             >
                             </componente-tabla-selecable>
+                          </v-card-text>
                           </v-container>
                           <v-card-actions class="pa-4">
                             <v-btn color="primary" @click="saveValidators">
@@ -535,7 +539,7 @@
             </v-tab-item>
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
-              <v-card flat class="rounded-xl">
+              <v-card flat class="rounded-xl" color="background3">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-2 mr-0">
@@ -553,10 +557,10 @@
                               persistent
                               max-width="1000px"
                             >
-                              <v-card class="rounded-xl">
+                              <v-card class="rounded-xl" color="background1">
                                 <v-container >
                                 <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
-                                <v-card-title>
+                                <v-card-text>
                                   <!--<v-form ref="formFechasEmpleado"> -->
                                   <v-row>
                                     <v-col>
@@ -642,7 +646,6 @@
                                   </v-row>
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
-                                </v-card-title>
                                   <componente-tabla-selecable
                                     :headers="headers"
                                     :elements="allWorkTeam"
@@ -653,6 +656,7 @@
                                     @saveObjects="saveEquipo"
                                   >
                                   </componente-tabla-selecable>
+                                  </v-card-text>
                                 </v-container>
 
                                 <v-card-actions class="pa-3 pb-5">
@@ -695,7 +699,7 @@
             </v-tab-item>
             <!--          Pestaña de Documentación-->
             <v-tab-item>
-              <v-card flat class="rounded-xl">
+              <v-card flat class="rounded-xl" color="background3">
                 <v-card-text>
                   <v-container>
                     <v-row class="ml-0 mr-0">
