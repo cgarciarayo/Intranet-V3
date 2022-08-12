@@ -110,7 +110,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     http.cors()
             .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and().authorizeRequests()
-            .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
+            .antMatchers("/api/authentication", "/api/token/refresh/**").permitAll()
+            // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
             //.antMatchers("/api/**").permitAll()
             .anyRequest().authenticated()
             .and().csrf().disable()
@@ -119,7 +120,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     // .loginProcessingUrl("/api/authentication")
 
     /**
-    Filtro de peticiones api/login
+    Filtro de peticiones api/authentication
     */
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
     /**

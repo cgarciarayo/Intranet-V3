@@ -147,7 +147,6 @@
         this.expired = false
         // mark the flag as loading
         this.loading = true
-
         // execute the login
         this.$store.dispatch(AUTH_REQUEST, {
           username: this.username,
@@ -163,9 +162,9 @@
 
     logout(){
       this.$vuetify.theme.dark=false
-      this.$router.push('/')
       // execute logout
       this.$store.dispatch(AUTH_LOGOUT,true)
+      this.$router.push('/')      
     },
 
     created () {

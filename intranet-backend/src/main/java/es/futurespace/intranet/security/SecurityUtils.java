@@ -1,7 +1,9 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,15 +19,18 @@ import javax.crypto.spec.SecretKeySpec;
 import javax.servlet.http.HttpServletRequest;
 import java.security.GeneralSecurityException;
 import java.security.Security;
-import java.util.Base64;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Utility class for Spring Security.
  */
 public final class SecurityUtils {
+
+    static final long EXPIRATIONTIME = 60;
+    static final String SECRET = "secretBackTemplate";
+    static final String TOKEN_PREFIX = "Bearer";
+    static final String HEADER_STRING = "Authorization";
+
     /**
      * Instance of logger
      */
@@ -68,7 +73,7 @@ public final class SecurityUtils {
     }
 
     /**
-     * Guarda la dirección ip del Cliente cuando se autentica correctamente
+     * Guarda las credenciales del Cliente cuando se autentica correctamente
      * @param req
      */
     public static void addClientCredentials(HttpServletRequest req){
@@ -114,12 +119,12 @@ public final class SecurityUtils {
      */
     public static Boolean validateToken(HttpServletRequest request) {
 
-        final String ipAddress = SecurityUtils.getClientIp(request);
-        final String userAgent = SecurityUtils.getUserAgent(request);
+//        final String ipAddress = SecurityUtils.getClientIp(request);
+//        final String userAgent = SecurityUtils.getUserAgent(request);
         // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
         // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 105-106
-        if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
-            return false;
+        /*if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
+            return false;*/
         return true;
     }
 
@@ -221,18 +226,17 @@ public final class SecurityUtils {
      * given
      */
     public static boolean tokenExpired(String authToken) {
-        // if the token is null, return true
-        if (null == authToken) return true;
-        // decrypt the auth token
-        String decrypted = decrypt(authToken);
-        // split the token in parts
-        String[] parts = decrypted.split(":");
-        // get the timestamp
-        long expires = Long.parseLong(parts[1]);
-        // check if it's expired or not
-        return expires < System.currentTimeMillis();
+        Date expirationTime = Jwts.parser()
+                .setSigningKey(SECRET)
+                .parseClaimsJws(authToken.replace(TOKEN_PREFIX, ""))
+                .getBody()
+                .getExpiration();
+        Date newDate = new Date();
+        if(expirationTime.before(newDate)) {
+            return false;
+        }
+        return true;
     }
-
 
     /**
      * Decrypts the given string
