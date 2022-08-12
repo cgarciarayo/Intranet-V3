@@ -109,7 +109,7 @@
       </v-row>
       <v-data-table v-if="historial" :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                    :loading="this.loadingData" class="elevation-0 table mt-3 mb-3"
+                    :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
@@ -150,7 +150,7 @@
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "flagVistaContactos || flagRoles ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
@@ -183,10 +183,13 @@
         </template> -->
         <!-- TODO ¿Tooltips para enlaces videos? -->
         <template v-slot:[`item.url`]="{ item }">
-          <tooltip-tabla
+          <tooltip-tabla v-if="!flagOfertas"
             :tooltipText= "item.url"
             textMaxLength= 25
           ></tooltip-tabla>
+          <template v-if="flagOfertas">
+            {{ item.url.split("/")[7] }}
+          </template>
         </template>
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
@@ -469,6 +472,34 @@
             </span>
         </template>
 
+        <!-- PROYECTO (DOCUMENTACIÓN) -->
+        <template v-slot:[`item.uri`]="{ item }">
+          <template>
+            {{ item.uri.split("/")[7] }}
+          </template>
+        </template>
+        <template v-slot:[`item.autor`]="{ item }">
+            <tooltip-tabla        
+              :tooltipText= "flagPedidos ? item.empleadoAlta.nombre + ' ' + item.empleadoAlta.primerApellido + ' ' + item.empleadoAlta.segundoApellido : item.empleadoResponsableComercial.nombre + ' ' + item.empleadoResponsableComercial.primerApellido + ' ' + item.empleadoResponsableComercial.segundoApellido"
+              textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.numeroVersion`]="{ item }">
+          <template>
+            {{ item.numeroVersion }}
+          </template>
+        </template>
+        <template v-slot:[`item.numeroRevision`]="{ item }">
+          <template>
+            {{ item.numeroRevision }}
+          </template>
+        </template>
+        <template v-slot:[`item.estadoOferta`]="{ item }">
+          <template>
+            {{ item.estadoOferta.nombre}}
+          </template>
+        </template>
+
         <!------------- slots para rentabilidad ------------------->
         <template v-slot:[`item.valorOferta`]="{ item}">
             {{ formatterEuro(item.valorOferta) }}
@@ -748,7 +779,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
+              <v-list-item @click="editItem(item)" v-if="callEdit">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
@@ -822,6 +853,7 @@ export default {
     Abstract: {type:Object},
     flagAbstract :{type: Boolean},
     flagVistaContactos: {type: Boolean},
+    flagValidadoresYEquipo: {type: Boolean},
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
     flagHistorialSolicitudesVacaciones:{type:Boolean},
@@ -836,6 +868,8 @@ export default {
     flagValidacionVacacionesPL:{Type:Boolean},
     flagValidacionVacacionesManager:{Type:Boolean},
     flagHistorialVacaciones:{Type:Boolean},
+    flagOfertas: {type:Boolean},
+    flagPedidos: {type:Boolean}
   },
   data() {
     return {

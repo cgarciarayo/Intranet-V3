@@ -1,16 +1,16 @@
 <template>
-  <v-card flat>
+  <v-card color="background3" flat>
     <v-card-text class="mb-0">
       <v-container>
         <v-divider class="my-3"></v-divider>
-        <h3>{{ $t('tCostEffectivenessState') }}</h3>
+        <h2>{{ $t('tCostEffectivenessState') }}</h2>
         <v-row>
           <v-col cols="12" md="4">
             <v-text-field
                 v-model="estadosOfertaProyecto.valorOferta"
                 class="mr-4"
                 :label="$t('lOfferValue')"
-                :rules="[rules.required]"
+                :rules="[rules.validations.required]"
                 type="number"
                 append-icon="mdi-currency-eur"
                 :disabled = disabledRentInicalyValorOferta()
@@ -21,7 +21,7 @@
                 v-model="estadosOfertaProyecto.rentabilidadInicial"
                 class="mr-4"
                 :label="$t('lCostEffectivenessInitial')"
-                :rules="[rules.required]"
+                :rules="[rules.validations.required]"
                 type="number"
                 append-icon="mdi-percent-outline"
                 oninput="if (this.value > 100) this.value = 100; if (this.value < 0) this.value = 0;"
@@ -33,7 +33,7 @@
                 v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
                 class="mr-4"
                 :label="$t('lCostEffectivenessMinimumTarget')"
-                :rules="[rules.required]"
+                :rules="[rules.validations.required]"
                 type="number"
                 append-icon="mdi-percent-outline"
                 oninput="if (this.value > 100) this.value = 100; if (this.value < 0) this.value = 0;"
@@ -89,7 +89,7 @@
         <v-spacer></v-spacer>
         <v-divider class="my-3"></v-divider>
         <v-row v-show= "showEjecuciones()">
-          <h3>{{ $t('tEjecutionData') }}</h3>
+          <h2>{{ $t('tEjecutionData') }}</h2>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
         </v-row>

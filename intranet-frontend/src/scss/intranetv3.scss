@@ -669,7 +669,7 @@ status*/
 }
 
 //Clases para reducir margenes al tratar la responsividad del formulario de gestion de proyectos
-.class-reduce-margin__top {
+.class-margin__top {
   @media (max-width: 960px) {
     margin-top: -40px !important;
   }

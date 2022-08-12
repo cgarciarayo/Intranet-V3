@@ -88,7 +88,7 @@ public class PedidoController {
      */
     @PutMapping(value = "/bajaPedido",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") java.lang.Integer idPedido){
+    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido){
     //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
