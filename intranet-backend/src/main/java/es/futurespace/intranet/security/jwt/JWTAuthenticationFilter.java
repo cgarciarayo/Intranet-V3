@@ -93,7 +93,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         String refresh_token = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(60)))
+                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 
