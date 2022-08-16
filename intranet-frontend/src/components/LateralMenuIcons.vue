@@ -884,6 +884,7 @@
 </template>
 
 <script>
+import { AUTH_LOGOUT } from '@/store/actions/auth';
 export default {
   props: {
     menu: { type: Array, required: true },
@@ -951,6 +952,10 @@ export default {
     logout() {
       this.$vuetify.theme.dark=false
       this.$router.push('/')
+      this.$store.dispatch(AUTH_LOGOUT).then(() => {
+              // update the flag
+              this.expired = true
+        })
     },
     getDocumentation() {
       for (let a of this.communications) {

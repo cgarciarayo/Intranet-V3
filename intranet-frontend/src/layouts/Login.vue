@@ -98,7 +98,7 @@
 
 <script>
   import { mapGetters } from 'vuex'
-  import { AUTH_REQUEST, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
+  import { AUTH_REQUEST, AUTH_LOGOUT, CLEAR_TOKEN, SET_ERROR } from '@/store/actions/auth'
   import validations from '@/mixins/validations'
 
   export default {
@@ -147,7 +147,6 @@
         this.expired = false
         // mark the flag as loading
         this.loading = true
-
         // execute the login
         this.$store.dispatch(AUTH_REQUEST, {
           username: this.username,
@@ -161,7 +160,14 @@
       }
     },
 
-    created () {     
+    logout(){
+      this.$vuetify.theme.dark=false
+      // execute logout
+      this.$store.dispatch(AUTH_LOGOUT,true)
+      this.$router.push('/')      
+    },
+
+    created () {
       // when entering the login, remove previous
       this.$store.dispatch(CLEAR_TOKEN)
         .then(() => {
