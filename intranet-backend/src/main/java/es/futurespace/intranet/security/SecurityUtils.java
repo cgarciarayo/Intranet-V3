@@ -1,7 +1,6 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -114,17 +113,16 @@ public final class SecurityUtils {
     /**
      * Comprueba si el token es válido o no, si ha expirado, o si la ip del cliente es distinta de la
      * dirección ip que le llega en el token de la petición HTTP.
-     * @param token
+     * @param request
      * @return
      */
     public static Boolean validateToken(HttpServletRequest request) {
-
-//        final String ipAddress = SecurityUtils.getClientIp(request);
-//        final String userAgent = SecurityUtils.getUserAgent(request);
+        final String ipAddress = SecurityUtils.getClientIp(request);
+        final String userAgent = SecurityUtils.getUserAgent(request);
         // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
-        // Si se quieren hacer pruebas en POSTMAN se comentan las lineas 105-106
-        /*if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
-            return false;*/
+        // Si se quieren hacer pruebas en POSTMAN se descomentan las siguientes 2 lineas
+        if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
+            return false;
         return true;
     }
 
@@ -328,6 +326,4 @@ public final class SecurityUtils {
             return "";
         }
     }
-
-
 }

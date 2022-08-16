@@ -49,7 +49,6 @@ public class JwtTokenController {
                     tokenCredentials.put("refresh_token", token);
                 }
 
-                // Check if token is expired
                 if (token.equals(tokenCredentials.get("access_token"))) {
                     if (!SecurityUtils.tokenExpired(token)) {
                         log.error("Token has expired " + HttpStatus.UNAUTHORIZED);
@@ -98,7 +97,6 @@ public class JwtTokenController {
                     return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
                 }
         }
-
         return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 }
