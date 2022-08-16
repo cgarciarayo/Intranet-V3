@@ -10,7 +10,8 @@
     <componente-cabecera  :page-title="pageTitle"
                           :flag-selector-employee="!isCalendarLoaded"
                           :flag-single-selection="true"
-                          @saveEmpleados="saveEmpleadoSelector">
+                          @saveEmpleados="saveEmpleadoSelector"
+                          @clearEmployee="clearEmployee">
     </componente-cabecera>
 
     <!-- Card cabecera de solicitud de vacaciones -->
@@ -18,13 +19,13 @@
 
 
 
-    <cabecera-solicitud-vacaciones v-if="selectedEmpleados" :info-vacaciones="infoHolidays ? infoHolidays: ''"
+    <cabecera-solicitud-vacaciones class="mt-n5" v-if="selectedEmpleados" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                                    :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
                                    :fecha-caducidad="this.fechaCaducidad" ></cabecera-solicitud-vacaciones>
 
             <!-- Card del listado de solicitud de vacaciones -->
     <componente-tabla
-        v-show="isVacationRequestListLoaded"
+        v-show="isVacationRequestListLoaded && selectedEmpleados"
         :elements="vacationRequestsList"
         :call-delete="cancelVacationRequest"
         :headers="headers"
@@ -39,6 +40,7 @@
     <v-row>
       <v-col cols="12">
         <CalendarioSolicitudVacaciones
+            class="mt-3"
             :user="selectedEmpleados"
             id="calendarLight"
             @dataFromCalendar="updateParentWidthChildrenData"
@@ -52,6 +54,7 @@
             :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
         <CalendarioSolicitudVacaciones
+            class="mt-3"
             :user="selectedEmpleados"
             id="calendarDark"
             @dataFromCalendar="updateParentWidthChildrenData"
@@ -66,83 +69,7 @@
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
-    <v-row>
-      <v-col cols="12" sm="12" md="9">
-
-
-
-        <!-- Card de calendario para solicitar los días de vacaciones -->
-        <v-card v-show="isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
-          <v-card-title class="justify-center">
-            <h3 class="ma-4">{{ $t('lTypeOfDay')}}</h3>
-          </v-card-title>
-          <v-card-subtitle class="mx-4 mb-4">
-            <v-row>
-              <v-col class="text-center " align-self="end">
-                {{  $t('lDayValidateEnjoy') }}
-                <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayRequest') }}
-                <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pr-0" align-self="end">
-                {{ $t('lDayFuture') }}
-                <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lDayFestive') }}
-                <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lExpiration') }}
-                <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-              </v-col>
-
-            </v-row>
-            <v-row>
-              <v-col class= "text-center pa-3 e red--text" >
-                {{ $t('lMsgVacationRange') }}
-              </v-col>
-            </v-row>
-          </v-card-subtitle>
-          <v-card-text>
-            <v-row>
-              <v-col class="ma-5 mt-0">
-                <Calendar
-                    :data-source="dataSourceCalendar"
-                    :language="$i18n.locale"
-                    :min-date="new Date(new Date().getFullYear(),0,1)"
-                    :max-date="new Date(new Date().getFullYear(),11,31)"
-                    :disabled-week-days="[0,6]"
-                    render-style="custom"
-                    :custom-day-renderer="customDayRenderer"
-                    @click-day="clickDay"
-                >
-                </Calendar>
-              </v-col>
-            </v-row>
-          </v-card-text>
-          <v-card-actions class="px-8 pb-8">
-            <v-row no-gutters>
-              <v-col class="col-12">
-                <v-btn color="primary" class="mr-5" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
-              </v-col>
-            </v-row>
-          </v-card-actions>
-        </v-card>
-
-      </v-col>
-
-    </v-row>
-
-
-    
-
   </div>
-
-
 </template>
 
 
@@ -152,12 +79,11 @@ import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSol
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
-import Calendar from 'v-year-calendar'
+
 import componenteTabla from "@/components/ComponenteTabla";
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
-//import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
 
@@ -183,9 +109,7 @@ var isDaySelectedPast;
 
 export default {
   components: {
-    Calendar,
     LoadSpinner,
-    //componenteTablaExpandible,
     componenteTabla,
     cabeceraSolicitudVacaciones,
     ComponenteCabecera,
@@ -206,6 +130,7 @@ export default {
       calendarItemsList: [],
       selectedDatesList: [],
       dataSourceCalendar: [],
+      globalCalendarItemsList: [],
       infoDias: {},
       fechaCaducidad: null,
       diasVacacionesPasado: -1,
@@ -293,6 +218,9 @@ export default {
     }
   },
   methods: {
+    clearEmployee(clear){
+      this.selectedEmpleados = clear
+    },
     clickDay(event){
       let date = new Date(event.date)
       let isDateSelected = this.selectedDatesList.find(item => item.setHours(0) === date.setHours(0)) !== undefined
@@ -533,7 +461,7 @@ export default {
             }))
       })
 
-      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.calendarItemsList.map(calendarItem => {
+      this.dataSourceCalendar = this.dataSourceCalendar.concat( this.globalCalendarItemsList.map(calendarItem => {
         return {
           startDate: new Date(calendarItem.key),
           endDate: new Date(calendarItem.key),
@@ -595,6 +523,8 @@ export default {
             this.calendarItemsList = response.data
             this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
             this.fechaCaducidad.setHours(0)
+
+            this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
 
             if(this.fechaCaducidad.getTime() < new Date().getTime()){
               vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
