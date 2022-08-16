@@ -284,6 +284,15 @@ export default {
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'))
+            this.selectedProjects = [];
+            this.selectedProjectsIds = [];
+            this.selectedEmpleados = [];
+            this.selectedIds = [];
+            this.sobreesfuerzo.numeroDias = ''
+            this.sobreesfuerzo.justificacion = null
+            this.sobreesfuerzo.idCiaSolicitor = null
+            this.sobreesfuerzo.idCiaEmpleado = null
+            this.empleadosIdsYNombres = []
           })
           .catch((error) => {
             //gestionarErrores(error, 'error', this.$t('tErrorAlert'),
