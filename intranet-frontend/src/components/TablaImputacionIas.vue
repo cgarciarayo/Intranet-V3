@@ -168,7 +168,7 @@
             </template>
             <template v-slot:[`item.sumaFila`]="{ item }">
               <td class="td-width text-center">
-                <v-subheader style="color: #026FC1" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
+                <v-subheader style="color: #026FC1; justify-content: center" class="text-uppercase">{{ $t('hTotal') }}</v-subheader>
                 <p class="font-weight-bold" v-if="item.sumaFila != 0">{{item.sumaFila}}</p>
                 <p v-else>--</p>
               </td>
@@ -279,12 +279,12 @@ export default {
       dialogProyectoSelector:false,
       subheaders: [
         { text: this.$t('hDays.Monday'), value: 'L', sortable: false, width: '1%', align: 'center' },
-        { text: 'M', value: 'M', sortable: false, width: '%', align: 'center' },
-        { text: 'X', value: 'X', sortable: false, width: '%', align: 'center' },
-        { text: 'J', value: 'J', sortable: false, width: '%', align: 'center' },
-        { text: 'V', value: 'V', sortable: false, width: '%', align: 'center' },
-        { text: 'S', value: 'S', sortable: false, width: '%', align: 'center' },
-        { text: 'D', value: 'D', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Tuesday'), value: 'M', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Wednesday'), value: 'X', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Thursday'), value: 'J', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Friday'), value: 'V', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Saturday'), value: 'S', sortable: false, width: '%', align: 'center' },
+        { text: this.$t('hDays.Sunday'), value: 'D', sortable: false, width: '%', align: 'center' },
         { text: this.$t('hTotal'), value: 'sumaFila', sortable: false, width: '%', align: 'center' },
       ],
       rowsToDelete:[],
