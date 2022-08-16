@@ -11,8 +11,8 @@
                           :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
     :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"></cabecera-solicitud-vacaciones>
 
-    <componente-tabla :flag-search-by-state="true" v-show="!isCalendarLoaded" :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
-                      :call-delete="cancelVacationRequestDialog"></componente-tabla>
+    <componente-tabla class="mb-8" :flag-search-by-state="true"  :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
+                      :call-delete="cancelVacationRequestDialog" :flag-title="true" :card-title="this.$t('lRecordHolidays')" :flag-historial-vacaciones="true"></componente-tabla>
 
 
     <!--<v-row>
@@ -80,7 +80,7 @@
             <v-row no-gutters>
               <v-col class="col-12">
                 <v-btn color="primary" class="mr-5" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
-                <v-btn color="secondary" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -99,10 +99,21 @@
             :data-source-calendar="this.dataSourceCalendar"
           :info-days="infoDias"
             :fecha-caducidad="this.fechaCaducidad"
-            :id-cia-empleado="this.idCiaEmpleado" >
+            :id-cia-empleado="this.idCiaEmpleado"
+            :year-margin="1"
+            :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
-        <CalendarioSolicitudVacaciones :user="user" id="calendarDark"  @dataFromCalendar="updateParentWidthChildrenData" v-show="isCalendarLoaded && isDark" :custom-day-render="customDayRendererDark" :data-source-calendar="this.dataSourceCalendar"
-                                       :info-days="infoDias" :fecha-caducidad="this.fechaCaducidad" :id-cia-empleado="this.idCiaEmpleado" >
+        <CalendarioSolicitudVacaciones
+            :user="user"
+            id="calendarDark"
+            @dataFromCalendar="updateParentWidthChildrenData"
+            v-show="isCalendarLoaded && isDark"
+            :custom-day-render="customDayRendererDark"
+            :data-source-calendar="this.dataSourceCalendar"
+            :info-days="infoDias"
+            :fecha-caducidad="this.fechaCaducidad"
+            :id-cia-empleado="this.idCiaEmpleado"
+            :flag-solicitud-vacaciones="true">
         </CalendarioSolicitudVacaciones>
       </v-col>
     </v-row>
@@ -249,11 +260,11 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'center' , width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor pt-5" },
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor pt-5" },
-        { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor pt-5" },
+        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '15%',class: "headerTableColor"},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left' , width: '15%',class: "headerTableColor"},
+        { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '15%',class: "headerTableColor"},
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%',class: "headerTableColor"},
+        { text: this.$t('lActions'), value: 'actions', filterable: false, width: '5%',class: "headerTableColor" },
       ],
       user:{},
     }
@@ -504,6 +515,7 @@ export default {
     customDayRendererLight: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -512,11 +524,16 @@ export default {
 
       element.style.color = '#000000';
 
+      if(intensiveWorkingDay){
+        element.parentElement.style.backgroundColor= '#F3F7FB'
+      }
+
       for(let i=0; i<eventsList.length; i++){
         let dataSourceItem = eventsList[i]
 
         if(dataSourceItem.name === ESTADO_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+          element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
+          element.style.color = '#FAE743'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
@@ -531,8 +548,8 @@ export default {
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.1)';
-          element.style.color = 'rgb(2, 111, 193)';
+          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+          element.style.color = '#026fc1';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
@@ -540,12 +557,14 @@ export default {
           element.parentElement.style.color = '#000000'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+          element.style.backgroundColor = '#9E9E9E';
         }
       }
 
+
+
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
       }
 
@@ -568,6 +587,7 @@ export default {
     customDayRendererDark: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
 
       let eventsList = this.dataSourceCalendar.filter(item =>
@@ -576,27 +596,33 @@ export default {
 
       element.style.color = '#ffffff';
 
+      if(intensiveWorkingDay){
+        element.style.backgroundColor= '#123142'
+      }
+
+
       for(let i=0; i<eventsList.length; i++){
         let dataSourceItem = eventsList[i]
 
         if(dataSourceItem.name === ESTADO_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+          element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
+          element.style.color = '#FAE743'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
             || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
-          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.1)'
-          element.style.color = '#05944F';
+          element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
+          element.style.color = '#97C04C';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FESTIVO){
-          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
-          element.style.color = '#F5207C';
+          element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+          element.style.color = 'rgb(245, 32, 124)'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.1)';
-          element.style.color = 'rgb(2, 111, 193)';
+          element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+          element.style.color = '#C2E5FF';
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
@@ -608,8 +634,9 @@ export default {
         }
       }
 
+
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor= '#0A1A26'
       }
 
@@ -845,11 +872,11 @@ export default {
     },
   },
   created () {
-    this.fetchVacationRequests(-1)
-    this.fetchUserVacationData(JSON.parse(this.$store.getters.user).idCiaEmpleado)
-    this.fetchVacationCalendar(-1)
-    this.getAdminUser()
     this.getUserIdCia()
+    this.getAdminUser()
+    this.fetchVacationRequests(this.idCiaEmpleado)
+    this.fetchUserVacationData(this.idCiaEmpleado)
+    this.fetchVacationCalendar(this.idCiaEmpleado)
 
   },
 

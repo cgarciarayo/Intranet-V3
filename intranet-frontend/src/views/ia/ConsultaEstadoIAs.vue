@@ -1,5 +1,6 @@
 <template>
   <div>
+
     <LoadSpinner
       :dialogLoadSpinner.sync="dialogLoadSpinner"
       :message.sync="message"
@@ -220,13 +221,18 @@ export default {
         this.fechaFin=this.$refs.componenteCabecera.filterFinalDate
         this.dialogLoadSpinner = true;
         this.message = this.$t("lPerformingSearch");
+        let estados = this.$refs.componenteCabecera.estadoSelected
+        if (estados === null || estados === '' || estados === -1) {
+          estados = 0
+        }
+        console.log(estados)
         if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
           imputacionesActividadService
             .getEstadosImputacionesEmpleados(
               this.$refs.componenteCabecera.selectedIdsEmployees,
               this.getPeriodoByDate(this.fechaInicio)[0],
               this.getPeriodoByDate(this.fechaFin)[6],
-              this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected)
+              this.estadosImputaciones.indexOf(estados)
             )
             .then((response) => {
               console.log(response.data);
@@ -384,16 +390,18 @@ export default {
       let p = {
         text: this.$t('lCode'),
         value: "idCiaEmpleado",
-        width: "100",
+        width: "110",
         align: "left",
+        class: "headerTableColor"
       }
       header.push(p)
 
       let q = {
         text: this.$t('lEmployee'),
         value: "nombre",
-        width: "100",
+        width: "250",
         align: 'left',
+        class: "headerTableColor"
       }
       header.push(q)
 
@@ -417,7 +425,8 @@ export default {
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
+          class: "headerTableColor"
         };
         inicio.setDate(inicio.getDate() + 7);
         header.push(o);
@@ -442,7 +451,8 @@ export default {
           width: "100",
           align: "center",
           fixed: false,
-          sortable: false
+          sortable: false,
+          class: "headerTableColor"
         };
         header.push(o);
       }

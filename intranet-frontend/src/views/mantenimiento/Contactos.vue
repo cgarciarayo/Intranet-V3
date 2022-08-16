@@ -8,10 +8,9 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="1000px">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
+        <v-card tile color="background1" class="pa-5">
+          <v-row class="px-5 py-5"><h3>{{ itemDialogTitle }}</h3></v-row>
+
             <v-container>
               <v-row>
                 <v-col cols="3">
@@ -158,9 +157,9 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-start">
+
+          <v-row>
+            <v-row class="mx-3 mb-3 justify-start">
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
@@ -168,7 +167,7 @@
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
-          </v-card-actions>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>
@@ -264,11 +263,11 @@ export default {
         pais: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        { text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor" },
+        { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor" }
       ],
       defaultContact: {
         idContacto: null,

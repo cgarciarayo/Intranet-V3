@@ -9,14 +9,14 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="25%">
+    <v-dialog v-model="dialogSave" persistent max-width="30%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text class="py-0">
+        <v-card tile color="background1" class="pa-3">
+          <v-row class="pl-5 pt-5">
+            <h3 class="mt-5 ml-2 mb-4">{{ itemDialogTitle }}</h3>
+          </v-row>
             <v-container>
-              <v-row justify="space-between">
+              <v-row>
                 <v-col cols="12" md="12">
                   <v-text-field class="text-field-class" outlined
                                 v-model.trim="editedItem.nombre"
@@ -27,17 +27,15 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-left">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
+
+
+            <v-row class="d-flex flex-row justify-start pb-4">
+
+                <v-btn class="ml-6 mr-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
+
             </v-row>
-          </v-card-actions>
+
         </v-card>
       </v-form>
     </v-dialog>
@@ -80,8 +78,8 @@ export default {
         idCompromiso: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor" }
       ],
       defaultCommitment: {
         nombre: '',

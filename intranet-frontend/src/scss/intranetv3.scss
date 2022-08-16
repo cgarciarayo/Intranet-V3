@@ -117,14 +117,14 @@ $validada:#7DCEA0;
 }
 
 // Estilos desplegable (v-select)
-.theme--light .v-list .v-list-item:hover {
+.theme--light .v-list .v-list-item[id]:hover {
   background-color: $backgroundLight2 !important;
   font-weight: bold;
 }
-.v-list .v-list-item--active .v-list-item__title {
+.v-list .v-list-item--active .v-list-item__title[id] {
   font-weight: bold !important;
 }
-.theme--dark .v-list .v-list-item:hover {
+.theme--dark .v-list .v-list-item[id]:hover {
   background-color: $primaryColor !important;
   font-weight: bold;
 }
@@ -550,9 +550,6 @@ status*/
   .v-btn:not(.v-btn--round).v-size--default {
     padding: 3px 15px !important;
   }
-  .v-btn--rounded.v-size--default{
-    size: 65%;
-  }
 }
 //Mi espacio
 //Boton de descargar informe de mi espacio
@@ -672,7 +669,7 @@ status*/
 }
 
 //Clases para reducir margenes al tratar la responsividad del formulario de gestion de proyectos
-.class-reduce-margin__top {
+.class-margin__top {
   @media (max-width: 960px) {
     margin-top: -40px !important;
   }
@@ -1166,17 +1163,44 @@ status*/
     background-color: $backgroundLight2;
     border-radius: 10px;
     border-color: $backgroundLight2;
+    height: 42px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .calendar .calendar-header .year-title{
     font-size: 15px;
     color: black;
+    background-color: white;
+    border-radius: 15px !important;
+    color: $primaryColor !important;
+
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
   }
   .calendar .calendar-header table th:hover {
-    border-radius: 15px;
-    background-color: white;
+    border-radius: 15px !important;
+    background-color: white !important;
+    width: 150px !important;
+    height: 30px !important;
   }
   .calendar .calendar-header .year-title:hover {
-    color: $primaryColor;
+    color: $primaryColor !important;
   }
 }
 
@@ -1196,17 +1220,43 @@ status*/
     background-color: $backgroundDark1;
     border-radius: 10px;
     border-color: $backgroundDark1;
+    height: 42px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .calendar .calendar-header .year-title{
     font-size: 15px;
     color: white;
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    color: white !important;
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
   }
   .calendar table.month td.day .day-content{
     border-radius: 0px;
   }
   .calendar .calendar-header table th:hover {
-    border-radius: 10px;
     background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
   }
 
 }
@@ -1242,12 +1292,28 @@ status*/
   background-color: rgb(81, 180, 78, 0.05);
   color: rgb(81, 180, 78);
 }
+.solicitudRechazada{
+  border-color: rgb(251, 187, 97);
+  background-color: rgb(251, 187, 97, 0.05);
+  color: rgb(251, 187, 97);
+}
 .disabledIcon{
   color: grey;
 }
 .iconNotice{
   color:#FBBB61 !important;
 }
+.iconDisfrutada{
+  color: #51B44E !important;
+}
+
+.text_dark{
+  color: white !important;
+}
+.text_light{
+  color: $primaryColor !important;
+}
+
 
 
 

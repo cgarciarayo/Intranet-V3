@@ -80,7 +80,7 @@ const messages = {
   lCreatedProject: 'Proyecto Creado',
   lDadProyect: 'Proyecto Padre',
   lDays: 'Días',
-  lDaysPartner: 'Días del compañero',
+  lDaysPartner: 'Vacaciones de otros miembros del equipo',
   lDayFuture: 'Días Future',
   lDaysFS: 'Días Future Space',
   lDaysFSDescription: 'Días libres para disfrutar, sin gastar vacaciones, marcados en el calendario laboral.',
@@ -88,7 +88,7 @@ const messages = {
   lDayFestive: 'Días Festivo',
   lDayRequest: 'Día Solicitado',
   lDayRequestPartner: 'Día Compañero',
-  lDayOverlap: 'Día Solape',
+  lDayOverlap: 'Día Coincidente',
   lHolidaysPeriod: 'Período de Vacaciones',
   lDayValidateEnjoy: 'Dia Validado/Disfrutado',
   lDateAfterCurrent: 'Fecha seleccionada no puede ser después que la actual',
@@ -313,7 +313,7 @@ const messages = {
   lOrder: 'Pedido',
   lOtherCosts: 'Otros Costes',
   lOtherProjects: 'Otros proyectos',
-  lOverlap: 'Solapes',
+  lOverlap: 'Coincidencias',
   lOverexertionValidationAccept: '¿Está de acuerdo en validar la solicitud de sobreesfuerzo?',
   lOverexertionValidationReject: '¿Está de acuerdo en rechazar la solicitud de sobreesfuerzo?',
   lOverexertionDaysCompensation: 'Días compensación por sobreesfuerzo extras',
@@ -398,7 +398,7 @@ const messages = {
   lSector: 'Sector',
   lSendIA: 'Enviará la imputación modificada',
   lSee: 'Ver',
-  lSeeOverlap:'Ver Solape',
+  lSeeOverlap:'Ver Coincidencia',
   lSeeActive: 'Ver Activas',
   lSeeActives2: "Ver sólo activos",
   lSeeActiveManagers: "Ver solo activos",
@@ -918,6 +918,7 @@ const messages = {
       validatorsSpace: {
         title: 'Espacio de Validadores',
         IAs: "IAs",
+        IaValidation: "Validación IA",
         holidays: "Vacaciones"
       },
       comercialResponsable: {

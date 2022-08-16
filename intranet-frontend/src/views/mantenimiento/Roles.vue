@@ -8,10 +8,10 @@
     </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
-      <v-card tile>
-        <v-card-title>
-          <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
-        <v-card-text class="pt-4">
+      <v-card tile color="background1" class="pa-5">
+        <v-row class="ml-3 py-3">
+          <h3>{{$t('tAssignRoles')}}</h3></v-row>
+        <div class="mx-2">
           <v-row justify="space-between">
             <v-col cols="12" md="6">
               <v-autocomplete outlined class="text-field-class"
@@ -61,17 +61,15 @@
                   </span>
             </v-col>
           </v-row>
-        </v-card-text>
-        <v-card-actions>
-          <v-row class="mx-0 mb-3 justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
+        </div>
+
+          <v-row class="mx-0 mb-3">
+
+              <v-btn class="mr-5 ml-2" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+
           </v-row>
-        </v-card-actions>
+
       </v-card>
     </v-dialog>
     <!-- Dialog de editar los roles de un empleado-->
@@ -147,14 +145,14 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
       ],
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true ,class: "headerTableColor"},
       ]
     }
   },

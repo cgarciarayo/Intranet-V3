@@ -9,7 +9,7 @@
         :single-select="false"
         item-key="subId"
         show-select
-        :checkbox-color="headerTableColor"
+        :checkbox-color="'iconColor'"
         v-model="rowsToDelete"
         :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"

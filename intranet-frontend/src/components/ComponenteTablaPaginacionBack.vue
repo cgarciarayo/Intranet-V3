@@ -25,7 +25,11 @@
           hide-default-footer
           @update:items-per-page="updateData"
       >
-
+        <template v-slot:[`item.idCliente`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.idCliente}}
+            </span>
+        </template>
 
         <!-- acciones de menu -->
         <template v-slot:[`item.actions`]="{item}">

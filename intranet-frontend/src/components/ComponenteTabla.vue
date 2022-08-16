@@ -2,9 +2,29 @@
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
 
-      <v-card-title v-if="flagTitle" class="pt-5">
-        <span class="font-weight-bold"> {{ cardTitle }} </span>
-      </v-card-title>
+
+        <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
+          <h3 class="font-weight-bold mt-1 "> {{ cardTitle }} </h3>
+          <div class="ml-2" v-show="flagHistorialSolicitudesVacaciones && !historial">
+            <v-btn icon plain color="iconColor" @click="historialTrue">
+              <v-icon>
+                mdi-chevron-down
+              </v-icon>
+            </v-btn>
+          </div>
+          <div class="ml-2" v-show="flagHistorialSolicitudesVacaciones && historial">
+            <v-btn icon plain color="iconColor" @click="historialFalse">
+              <v-icon>
+                mdi-chevron-up
+              </v-icon>
+            </v-btn>
+          </div>
+        </v-row>
+
+
+      <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
+        <h3  class="text_light">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
+      </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
           <span class="font-weight-bold"> {{ cardTitle }} </span>
@@ -26,7 +46,7 @@
           </v-checkbox>
         </v-card-title>
         <!-- Cabecera para el input de búsqueda -->
-        <v-card-title v-if="flagSearch" >
+        <v-card-title v-if="flagSearch " >
             <v-text-field class="text-field-class"
                           outlined v-model="search" 
                           append-icon="mdi-magnify"
@@ -39,7 +59,7 @@
         </v-card-title>
 
       <!-- Cabecera para el input de búsqueda por estado -->
-      <v-card-title v-if="flagSearchByState" >
+      <v-card-title v-if="flagSearchByState && historial" >
         <v-text-field class="text-field-class"
                       outlined v-model="search"
                       append-icon="mdi-magnify"
@@ -51,26 +71,32 @@
 
       </v-card-title>
 
-      <table id="tablaResumen" v-if="flagAbstract" class="ml-4 tablaResumen my-3">
+      <v-row class="d-flex justify-center mx-4" v-if="flagAbstract">
+      <table id="tablaResumen"  class="tablaResumen my-3" style="width: 100%">
         <tr >
-          <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: 100px">Estados</th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" > <v-icon dense class="mt-n1 mr-1">mdi-account-check</v-icon><span>Validada</span> </th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
-          <th scope="col" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon><span>Rechazada</span> </th>
-          <th scope="col" class="border_top_right border_bottom_right" style="width: 130px" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1 ">mdi-close</v-icon><span>Cancelada</span> </th>
+          <th scope="row" class="d-flex justify-start pl-2 border_top_left border_bottom_left" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" style="width: auto">Estados</th>
+          <th scope="col" style="width: auto;" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-exclamation</v-icon><span>Pendiente</span></th>
+          <th scope="col" style="width: auto;" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" > <v-icon dense class="mt-n1 mr-1">mdi-account-check</v-icon><span>Validada</span> </th>
+          <th scope="col" style="width: auto;" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" ><v-icon dense class="mt-n1 mr-1">mdi-umbrella-beach-outline</v-icon><span>Disfrutada</span>  </th>
+          <th scope="col" style="width: auto;" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"> <v-icon dense class="mt-0 mr-1">mdi-cancel</v-icon><span>Rechazada</span> </th>
+          <th scope="col" class="border_top_right border_bottom_right" style="width: auto" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}"><v-icon dense class="mt-0 mr-1 ">mdi-close</v-icon><span>Cancelada</span> </th>
         </tr>
         <tr >
           <th scope="row" :class="{header_cell_abstract_dark: isDark, header_cell_abstract_light: !isDark}" class="d-flex justify-start pl-2 border_top_left border_bottom_left">Solicitudes</th>
-          <td style="width: 100px; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
-          <td style="width: 130px"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
-          <td style="width: 130px; " class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ Abstract.Cancelada }}</span></td>
+          <td style="width: auto; "><span class="d-flex justify-center">{{ Abstract.Pendiente }}</span></td>
+          <td style="width: auto;"><span class="d-flex justify-center">{{ Abstract.Validada }}</span></td>
+          <td style="width: auto;"><span class="d-flex justify-center">{{ Abstract.Disfrutada }}</span></td>
+          <td style="width: auto;"><span class="d-flex justify-center">{{ Abstract.Rechazada }}</span></td>
+          <td style="width: auto; " class="border_top_right border_bottom_right"><span class="d-flex justify-center ">{{ Abstract.Cancelada }}</span></td>
         </tr>
-
       </table>
-      <v-row class="d-flex flex-row justify-space-between mb-8">
+
+      </v-row>
+      <v-row v-if="messageOverlaps" class="ml-4">
+        <span>Coincidencias de periodos de vacaciones con el resto del equipo</span>
+      </v-row>
+
+      <v-row class="d-flex flex-row justify-space-between mb-8" v-if="historial" >
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
@@ -81,17 +107,50 @@
           <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
-      <v-data-table :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
+      <v-data-table v-if="historial" :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
-                    :loading="this.loadingData" class="elevation-0 table mt-3 mb-3"
+                    :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
+
+        <!-- Dias de sobreesfuerzo -->
+        <template v-slot:[`item.emSolicitor`]="{item}">
+
+          <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
+
+        </template>
+        <template v-slot:[`item.estadoSolicitud`]="{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudRechazada'">
+          </badge>
+
+        </template>
+
+
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if = "(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
-            :tooltipText= "flagVistaContactos || flagRoles ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+            :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <!-- TODO -->
@@ -124,10 +183,13 @@
         </template> -->
         <!-- TODO ¿Tooltips para enlaces videos? -->
         <template v-slot:[`item.url`]="{ item }">
-          <tooltip-tabla
+          <tooltip-tabla v-if="!flagOfertas"
             :tooltipText= "item.url"
             textMaxLength= 25
           ></tooltip-tabla>
+          <template v-if="flagOfertas">
+            {{ item.url.split("/")[7] }}
+          </template>
         </template>
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
@@ -193,12 +255,22 @@
           {{formatDateFechaAlta(item.solicitudesVacaciones.fechaAlta)}}
         </template>
         <template v-slot:[`item.periodosVacaciones`]="{item}">
-          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center">
-            <span >{{formatDatePeriodo(periodo.fechaInicio) }}</span>  <v-icon class="mx-3" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon><span >{{ formatDatePeriodo(periodo.fechaFin)}}</span>
+          <div v-for="periodo in item.periodosVacaciones" :key="periodo.key" class="justify-center my-4">
+            <v-row>
+            <div style="width: 110px !important;"><span>{{formatDatePeriodo(periodo.fechaInicio) }}</span></div>
+            <div class="mr-2"><v-icon class="mx-2" :class="{flecha_icon_dark: isDark, flecha_icon_light: !isDark}" small>mdi-arrow-right-box</v-icon></div>
+            <div><span>{{ formatDatePeriodo(periodo.fechaFin)}}</span></div>
+            </v-row>
           </div>
         </template>
         <template v-slot:[`item.diasTotalesPeriodo`]="{item}">
-          {{ item.diasTotalesPeriodo}}
+          <span class="ml-10">{{ item.diasTotalesPeriodo}}</span>
+        </template>
+        <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
+          <v-row>
+            <h4 class="font-weight-bold align-end mt-6">{{ $t('lSeeOverlap') }}</h4>
+            <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
+          </v-row>
         </template>
         <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
 
@@ -220,13 +292,79 @@
               </badge>
               <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Rechazada'"
                      :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudCancelada'">
+                     :type="'solicitudRechazada'">
               </badge>
+        </template>
+
+        <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
+          <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
+        </template>
+
+
+        <!-- Historial solicitud de vacaciones final -->
+        <!-- Validación de vacaciones PL-->
+        <template v-slot:[`item.diasTotalesConsumidos`]="{item}">
+            <span class="ml-10">{{item.diasTotalesConsumidos}}</span>
+        </template>
+
+        <template v-slot:[`item.validar`] = "{item}">
+          <span v-if="flagValidacionVacacionesPL">Revisar</span>
+          <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
+            <v-icon >mdi-calendar-search</v-icon>
+          </v-btn>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="green" @click="confirmarValidate(item)"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-check-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('tValidate')}}</span>
+          </v-tooltip>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" @click="confirmarRechazo(item)"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
 
 
         </template>
 
-        <!-- Historial solicitud de vacaciones final -->
+        <template v-slot:[`item.empleado`]= "{item}">
+          {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        </template>
+        <template v-slot:[`item.estadoVacaciones`]= "{item}">
+
+          <badge v-if="item.estadoVacaciones.estado == 'Pendiente'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Cancelada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Validada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Disfrutada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoVacaciones.estado == 'Rechazada'"
+                 :title="item.estadoVacaciones.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+        </template>
+
 
         <template v-slot:[`item.cliente`]="{ item }">
           <tooltip-tabla
@@ -308,6 +446,60 @@
               <br>
             </span>
         </template>
+
+        <template v-slot:[`item.idCiaEmpleado`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.idCiaEmpleado}}
+            </span>
+        </template>
+
+        <template v-slot:[`item.tipo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.tipo}}
+            </span>
+        </template>
+
+        <!--
+        <template v-slot:[`item.solicitudesVacaciones.idSolicitudVacaciones`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.solicitudesVacaciones.idSolicitudVacaciones}}
+            </span>
+        </template>-->
+
+        <template v-slot:[`item.codigo`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.codigo}}
+            </span>
+        </template>
+
+        <!-- PROYECTO (DOCUMENTACIÓN) -->
+        <template v-slot:[`item.uri`]="{ item }">
+          <template>
+            {{ item.uri.split("/")[7] }}
+          </template>
+        </template>
+        <template v-slot:[`item.autor`]="{ item }">
+            <tooltip-tabla        
+              :tooltipText= "flagPedidos ? item.empleadoAlta.nombre + ' ' + item.empleadoAlta.primerApellido + ' ' + item.empleadoAlta.segundoApellido : item.empleadoResponsableComercial.nombre + ' ' + item.empleadoResponsableComercial.primerApellido + ' ' + item.empleadoResponsableComercial.segundoApellido"
+              textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.numeroVersion`]="{ item }">
+          <template>
+            {{ item.numeroVersion }}
+          </template>
+        </template>
+        <template v-slot:[`item.numeroRevision`]="{ item }">
+          <template>
+            {{ item.numeroRevision }}
+          </template>
+        </template>
+        <template v-slot:[`item.estadoOferta`]="{ item }">
+          <template>
+            {{ item.estadoOferta.nombre}}
+          </template>
+        </template>
+
         <!------------- slots para rentabilidad ------------------->
         <template v-slot:[`item.valorOferta`]="{ item}">
             {{ formatterEuro(item.valorOferta) }}
@@ -338,19 +530,20 @@
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
-              class=" headcol  pt-1 pb-1"
+              class=" headcol  py-2"
               :key="n"
+              :class="item[header.value] !== undefined ? item[header.value].color : ''"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="ml-5" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}" >
-              {{ item.idCiaEmpleado }}
+              <span style="font-weight: bold">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'codigo'" class="ml-5">
-              {{ item.codigo  }}
+              <span style="font-weight: bold">{{ item.codigo  }}</span>
             </div>
             <div v-else-if="header.value === 'nombre'" class="ml-5">
               {{ item.nombre  }}
             </div>
-            <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value].color : ''">
+            <div v-else style="text-align: center" >
                   {{ item[header.value] ? item[header.value].value : '' }}
             </div>
           </td>
@@ -363,10 +556,11 @@
             <td
                 v-for="(header,n) in headers"
                 class="headcol centrar_texto pt-3 pb-3"
+                :class="item[header.value] !== undefined ? item[header.value] : ''"
                 :key="n"
             >
-              <div v-if="header.value==='codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-                {{ item.codigo }}
+              <div v-if="header.value==='codigo'" class="px-4 my-3" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+                <span style="font-weight: bold">{{ item.codigo }}</span>
               </div>
               <div v-else-if="header.value==='nombreCompleto'" class="px-4">
                 {{ item.nombreCompleto }}
@@ -377,7 +571,7 @@
               <div v-else-if="header.value==='total'" class="text-center px-4">
                 {{ item.total }}
               </div>
-              <div v-else style="text-align: center" :class="item[header.value] !== undefined ? item[header.value] : ''" class="px-4">
+              <div v-else style="text-align: center"  class="px-4">
                 {{ item[header.value] }}
               </div>
             </td>
@@ -493,7 +687,7 @@
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
-            <span :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}
             </span>
 
@@ -532,14 +726,22 @@
         </template>
 
         <template v-else-if="flagHistorialSolicitudesVacaciones" v-slot:[`item.actions`]="{ item }">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
           <v-icon
            @click="callDelete(item)"
            style="color: red"
            :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
+           v-bind="attrs"
+           v-on="on"
+           class="mr-1"
           >
             mdi-close-circle-outline
           </v-icon>
+            </template>
+            <span>Cancelar solicitud</span>
+          </v-tooltip>
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-icon
@@ -548,6 +750,7 @@
                   disabledIcon: !item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')}"
                   v-bind="attrs"
                   v-on="on"
+                  class="mr-1"
               >
                 mdi-chat-plus-outline
               </v-icon>
@@ -558,8 +761,10 @@
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
           <v-icon
-              v-if="item.solicitudesVacaciones.estadoVacaciones.estado.includes('Disfrutada')"
-              style=" color: #51B44E !important;"
+              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
+              :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
+                  disabledIcon: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')||
+                item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
           >
             mdi-check-circle-outline
           </v-icon>
@@ -574,7 +779,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
+              <v-list-item @click="editItem(item)" v-if="callEdit">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
@@ -594,7 +799,7 @@
 
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5">
+    <v-card color="background1" elevation="0" class="px-5" v-if="historial" >
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto"  >
           <v-row class="">
@@ -648,10 +853,23 @@ export default {
     Abstract: {type:Object},
     flagAbstract :{type: Boolean},
     flagVistaContactos: {type: Boolean},
+    flagValidadoresYEquipo: {type: Boolean},
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
     flagHistorialSolicitudesVacaciones:{type:Boolean},
     flagSearchByState:{type:Boolean},
+    callCheck:{type:Function},
+    flagEmpleadoData:{Type:Boolean},
+    empleadoData:{Type:Object},
+    callShowSolape:{type:Function},
+    messageOverlaps:{Type: Boolean},
+    callAccept:{type:Function},
+    callReject:{type:Function},
+    flagValidacionVacacionesPL:{Type:Boolean},
+    flagValidacionVacacionesManager:{Type:Boolean},
+    flagHistorialVacaciones:{Type:Boolean},
+    flagOfertas: {type:Boolean},
+    flagPedidos: {type:Boolean}
   },
   data() {
     return {
@@ -693,9 +911,22 @@ export default {
         {label: this.$t('lRoleRespComercial'), idRol:7},
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
+      historial: true,
     }
   },
   methods:{
+    historialFalse(){
+      this.historial=false
+    },
+    historialTrue(){
+      this.historial=true
+    },
+    confirmarRechazo(item){
+      this.callReject(item)
+    },
+    confirmarValidate(item){
+      this.callAccept(item)
+    },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
      * con las horas totales
@@ -901,7 +1132,17 @@ export default {
       fecha = day + ' de ' + month + ' ' + year
 
       return fecha
+    },
+    calculateDays(item){
+      return item.solicitudVacaciones.diasPasadosConsumidos + item.solicitudVacaciones.diasPresenteConsumidos + item.solicitudVacaciones.diasSobreEsfuerzoConsumidos
+    },
+    confirmarRevisar(item){
+      this.callCheck(item)
+    },
+    confirmarVerSolape(item){
+      this.callShowSolape(item)
     }
+
 
   },
   computed:{

@@ -48,27 +48,28 @@ export default {
           sortable: true,
           filterable: true,
           width: "25%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lEndDate"),
           value: "fechaFin",
           sortable: true,
           filterable: true,
-          width: "25%",
+          width: "25%",class: "headerTableColor"
         },
         {
           text: this.$t("lState"),
           value: "estadoImputacion",
           sortable: true,
           filterable: true,
-          width: "25%",
+          width: "25%",class: "headerTableColor"
         },
         {
           text: this.$t("lActions"),
           value: "actions",
           sortable: true,
           filterable: false,
-          width: "25%",
+          width: "25%",class: "headerTableColor"
         },
       ],
       itemsIAs: [],

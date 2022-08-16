@@ -11,10 +11,9 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text class="pt-4">
+        <v-card tile color="background1" class="pa-5">
+          <v-row><h3 class="ml-6 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="pt-4">
             <v-container>
               <v-row justify="space-between">
                 <v-col cols="12" md="12">
@@ -29,18 +28,16 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
+          </div>
 
-          <v-card-actions>
             <v-row class="mx-2 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
+
+                <v-btn class="ml-1 mr-5" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
+
             </v-row>
-          </v-card-actions>
+
         </v-card>
       </v-form>
     </v-dialog>
@@ -84,8 +81,8 @@ export default {
         idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' ,class: "headerTableColor"}
       ],
       defaultSector: {
         nombre: '',

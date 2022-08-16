@@ -22,6 +22,7 @@
                          :flag-final-date-between="true"
                          :flag-waranty-date-between="true"
                          :estados="estadosProyecto"
+                         :flag-gestion-proyectos="true"
     ></componente-cabecera>
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
   </div>
@@ -74,16 +75,16 @@ export default {
       waitingForProjects: false,
       estadosProyecto: [],
       headers: [
-        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 },
-        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 , class:['headerTableColor']},
+        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false, class:['headerTableColor']},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class:['headerTableColor']}
       ],
       defaultProject: {idProyecto: -1},
       loadingData: false,

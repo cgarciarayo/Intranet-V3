@@ -84,7 +84,7 @@
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -133,12 +133,12 @@ export default {
         idCiaUsuarioModi: '',
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left'/* TODO REVISAR , width: '15%' */},
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100 },
-        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left'/* TODO REVISAR , width: '10%',align:'left'*/},
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '15%' */},
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100,class: "headerTableColor" },
+        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '10%',align:'left'*/},
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       rules: validations,
       offices: [],
@@ -160,7 +160,10 @@ export default {
           p => !toSearch.toLowerCase().includes(p))
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
     filterSearchFunction(search) {

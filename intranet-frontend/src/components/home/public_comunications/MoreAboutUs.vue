@@ -1,13 +1,13 @@
 <template>
     <v-row id="more-about-us" class="d-flex flex-row justify-center">
       <v-col cols="12" class="py-0 my-0">
-        <v-card class="mt-6 pt-2 pb-0 mr-4 rounded-xl"  elevation="1" color="background3">
+        <v-card class="mt-6 pt-2 pb-0 pb-8 mr-4 rounded-xl"  elevation="1" color="background3">
           <v-row>
-            <h2 class="pl-10 pt-8 mx-5" ><span>{{ $t('tDiscoverMore')}}</span></h2>
+            <h2 class="pl-10 mt-8 mx-5" ><span>{{ $t('tDiscoverMore')}}</span></h2>
             <v-spacer></v-spacer>
           </v-row>
           <v-row>
-            <p class="pl-10 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
+            <p class="pl-10 pt-4 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
           </v-row>
           <v-row justify="center" class="px-15">
             <v-tabs class="rounded-lg" center-active>

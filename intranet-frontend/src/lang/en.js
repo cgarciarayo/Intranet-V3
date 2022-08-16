@@ -878,10 +878,12 @@ const messages = {
       validatorsSpace: {
         title: 'Validators Space',
         IAs: "AIs",
+        IaValidation: "IA Validation",
         holidays: "Holidays"
       },
       comercialResponsable: {
         title: 'Sales Manager',
+        projects: "Projects",
         consults: {
           title: "Consults",
           IAs: "AIs",
@@ -902,6 +904,7 @@ const messages = {
       },
       directors: {
         title: 'Directors',
+        projects: "Projects",
         consults: {
           title: "Consults",
           holidays: "Holidays",

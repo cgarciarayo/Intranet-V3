@@ -68,20 +68,20 @@ export default {
       itemsProjects: [],
       //headers
       headers: [
-        {text: this.$t("lCode"), value: "code", align: "left", sortable: false, filterable: true, width: "10%",},
-        {text: this.$t("lName"), value: "name", align: "left", sortable: false, filterable: true, width: "15%",},
-        {text: this.$t("lEU"), value: "unitExecution", align: "left", filterable: true, width: "20%", sortable: false},
-        {text: this.$t("lDevelopmentType"), value: "developmentType", align: "left", filterable: true, width: "15%", sortable: false},
-        {text: this.$t("lClient"), value: "client", align: "left", filterable: true, width: "10%", sortable: false},
-        {text: this.$t("lStartDate"), value: "fechaInicio", align: "left", filterable: true, width: "10%", sortable: false},
-        {text: this.$t("lEndDate"), value: "fechaFin", align: "left", filterable: true, width: "10%", sortable: false},
-        {text: this.$t("lWarrantyDate"), value: "fechaGarantia", align: "left", filterable: true, width: "10%", sortable: false},
-        {text: "", value: "data-table-expand",align: "center", sortable: false, filterable: false,},
+        {text: this.$t("lCode"), value: "code", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+        {text: this.$t("lName"), value: "name", align: "left", sortable: false, filterable: true, width: "15%",class: "headerTableColor"},
+        {text: this.$t("lEU"), value: "unitExecution", align: "left", filterable: true, width: "20%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lDevelopmentType"), value: "developmentType", align: "left", filterable: true, width: "15%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lClient"), value: "client", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lStartDate"), value: "fechaInicio", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lEndDate"), value: "fechaFin", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lWarrantyDate"), value: "fechaGarantia", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: "", value: "data-table-expand",align: "center", sortable: false, filterable: false,class: "headerTableColor"},
       ],
       headersDatails: [
-        {text: this.$t("lMonth"), value: "month", align: "left", sortable: false, filterable: true, width: "8%",},
-        {text: this.$t("lAdvenceLevel"), value: "progress", align: "left", sortable: false, filterable: true, width: "8%",},
-        {text: this.$t("lEarnings"), value: "earnings", align: "left", sortable: false, filterable: true, width: "10%",},
+        {text: this.$t("lMonth"), value: "month", align: "left", sortable: false, filterable: true, width: "8%",class: "headerTableColor"},
+        {text: this.$t("lAdvenceLevel"), value: "progress", align: "left", sortable: false, filterable: true, width: "8%",class: "headerTableColor"},
+        {text: this.$t("lEarnings"), value: "earnings", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
       ],
 
     };

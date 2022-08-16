@@ -71,10 +71,10 @@ export default {
         ],
       },
       productivityReportsHeaders: [
-        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%'},
-        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%' },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%'},
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%',class: "headerTableColor"},
+        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%',class: "headerTableColor" },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' ,class: "headerTableColor"},
+        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%',class: "headerTableColor"},
       ],
     }
   },

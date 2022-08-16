@@ -8,11 +8,10 @@ export const pedidosService = {
 }
 
 function deleteOrder (idPedido) {
-    console.log(idPedido)
     return AXIOS({
         method: 'put',
         url: '/api/pedido/bajaPedido',
-        data: idPedido,
+        params: {idPedido: idPedido},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

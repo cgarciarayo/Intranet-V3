@@ -196,7 +196,7 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn class="mb-5" color="secondary" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+              <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
@@ -249,8 +249,6 @@ export default{
       showLoading:false,
 
       // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
       mostrarIAs: false,
       mostrarIAsRechazadas: false,
 
@@ -271,25 +269,25 @@ export default{
         val: validations
       },
       empleadosHeaders:[
-        {text: this.$t('lCode'), value: 'item.idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lName'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lSurname'), value: 'item.primerApellido', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'item.idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lSurname'), value: 'item.primerApellido', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       imputacionHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, width: '20%' },
-        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' },
-        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' },
-        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' },
-        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' },
-        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' },
-        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left' },
-        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left' },
-        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' },
-        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' },
-        { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, width: '20%',class: "headerTableColor" },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' ,class: "headerTableColor"},
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
+        { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
       ],
     }
   },
@@ -342,7 +340,7 @@ export default{
       this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
       let p1 = new Promise((resolve, reject) => {
         //las IAs con estado=2 son las que están completadas y pendientes de validar
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2)
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
             .then((response) => {
               this.iasItems = response.data
               this.mostrarIAs = Object.values(this.iasItems).length !== 0;
@@ -355,7 +353,7 @@ export default{
       });
       let p2 = new Promise((resolve, reject) => {
         //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5)
+        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
             .then((responseRejectedIAs) => {
               this.iasRechazadasItems = responseRejectedIAs.data
               this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
@@ -548,10 +546,21 @@ export default{
     pageTitle () {
       return this.$route.meta.title;
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   created(){
     this.dateSelection(new Date())
     this.userRoles()
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.userRoles()
+        this.iasItems = []
+        this.iasRechazadasItems = []
+        this.$refs.componenteCabecera.filterInitialDate = ''
+      }
+    )
   },
 }
 </script>

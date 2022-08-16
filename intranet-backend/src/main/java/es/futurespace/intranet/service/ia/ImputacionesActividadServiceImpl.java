@@ -1388,7 +1388,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     public List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> idEmpleados) {
         try {
             List<Integer> idEstados = new ArrayList<>();
-            if (estado == 0) {
+            if (estado == 0 || estado == -1) {
                 idEstados.add(1);
                 idEstados.add(2);
                 idEstados.add(3);
@@ -1405,7 +1405,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones =
                         periodoImputacionesRepository.getEstadosImputacionesEmpleados(fechaInicio, fechaFin, idEstados, idEmpleados);
             }
-
             List<ConsultaEstadoDTO> consultaEstado = new ArrayList<>();
             List<Integer> estados = new ArrayList<>();
             List<Integer> estadosFullSize = new ArrayList<>();
