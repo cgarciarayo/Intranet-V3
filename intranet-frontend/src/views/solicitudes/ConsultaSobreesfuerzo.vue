@@ -32,7 +32,7 @@ export default {
         {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable: false, class:'headerTableColor'},
         //{text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoSolicitud', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ],
       estadosSolicitudes: {
         pendiente: {
@@ -124,8 +124,7 @@ export default {
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
-    }
-    ,
+    },
     message: function () {
       return this.$t('lFilter')
     },
@@ -139,7 +138,3 @@ export default {
 }
 
 </script>
-
-<style scoped>
-
-</style>
