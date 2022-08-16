@@ -38,8 +38,8 @@ export default {
         { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', sortable:true , class:'headerTableColor'},
         { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', sortable:true, class:'headerTableColor'},
         //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
-        { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
-        { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('hJustification'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('lState'), value: 'estadoSolicitud.estado',  align: 'left', sortable:true, class:'headerTableColor' },
         { text: this.$t('tValidate'), value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
       ],
 
@@ -91,8 +91,8 @@ export default {
           })
     },
 
-    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo){
-      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
+    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado){
+      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'))
             this.fetchSolicitudesSobreesfuerzoValidacion()
@@ -113,22 +113,23 @@ export default {
       }
     },
 
-    confirmarValidacion(solicitud, idEstado){
+    confirmarValidacion(solicitud){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'),
         this.$t('bCancel'),this.$t('bValidate'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
           if (result.isConfirmed) {
-            this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, null)
+            this.fetchValidarSolicitudSobreesfuerzo(solicitud, 2)
           }
       })
     },
 
-    confirmarRechazo(solicitud, idEstado) {
+    confirmarRechazo(solicitud) {
+      console.log(solicitud)
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
-          this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, result.value)
+          this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
         }
       })
     },
