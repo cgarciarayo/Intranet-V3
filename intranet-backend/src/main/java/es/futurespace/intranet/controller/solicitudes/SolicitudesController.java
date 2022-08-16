@@ -80,7 +80,9 @@ public class SolicitudesController {
     }
     @PostMapping(value= "/solicitudes/sobreesfuerzo/save",produces = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
+    public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
+            throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         if (userLoggedIn == null) {

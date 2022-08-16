@@ -19,7 +19,7 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
 function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
     return AXIOS({
         method: 'post',
-        url: 'api/solicitudes/sobreesfuerzo/save',
+        url: '/api/solicitudes/sobreesfuerzo/save',
         data: JSON.stringify({
             idSolicitudSE: sobreesfuezo.idSolicitudSE,
             idCiaEmpleado: sobreesfuezo.idCiaEmpleado,
@@ -37,9 +37,10 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
             Authorization: sessionStorage.getItem('token')
         }
     })
+
 }
 
-function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
+function validarSolicitudSobreesfuerzo(solicitud, idEstado) {
     return AXIOS({
         method: 'put',
         url: '/api/solicitudes/sobreesfuerzo/validacion',
