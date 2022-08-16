@@ -109,7 +109,13 @@ export default {
 
 
     searchFunction(item) {
-      let field2Filter = item.idCiaEmpleado + ' - ' + item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
+      let field2Filter = item.idCiaEmpleado
+       /*TODO Ya no existe atributo emEmpleado en la entidad,
+       enviar nombre Y apellidos desde back mediante consulta SQL por idCIA del solicitor
+      { { item.emSolicitor.nombre } } { { item.emSolicitor.primerApellido } }
+      { { item.emSolicitor.segundoApellido } } + ' - ' +
+      item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido*/
+
       return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
     },
   },

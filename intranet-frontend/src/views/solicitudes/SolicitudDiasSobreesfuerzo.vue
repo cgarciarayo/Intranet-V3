@@ -176,7 +176,7 @@
                 min="0"
                 ref="input"
                 :rules="[rules.numberRule]"
-                v-model.number="sobreesfuerzo.numeroDias"
+                v-model.number.trim="sobreesfuerzo.numeroDias"
             ></v-text-field>
           </v-col>
         </v-row>
@@ -185,7 +185,7 @@
             <v-textarea
                 class="text-field-class"
                 outlined
-                v-model="sobreesfuerzo.justificacion"
+                v-model.trim="sobreesfuerzo.justificacion"
                 color="white"
             >
               <template v-slot:label
@@ -243,16 +243,21 @@ export default {
       },
       
       timestamp: "",
+      numeroDias: '',
+      justificacion: '',
+      fechaAlta: '',
+      fechaModi: '',
+      idCiaUsuarioModi: '',
       sobreesfuerzo: {
         idSolicitudSE: null,
         idCiaEmpleado: null,
         idCiaSolicitor: null,
-        idProyecto: null,
+        //idProyecto: null,
         numeroDias: null,
         justificacion: null,
         idEstado: null,
         fechaAlta: null,
-        fechaMOdi: null,
+        fechaModi: null,
         idCiaUsuarioModi: null,
       },
       // Variables para el selector de empleados
@@ -271,9 +276,13 @@ export default {
   },
   methods: {
     saveSobreesfuerzo() {
+
+      this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia
+
+      console.log(this.sobreesfuerzo)
+
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
-            console.log(response.data)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'))
             this.selectedProjects = [];
             this.selectedProjectsIds = [];
@@ -286,9 +295,11 @@ export default {
             this.empleadosIdsYNombres = []
           })
           .catch((error) => {
+            //gestionarErrores(error, 'error', this.$t('tErrorAlert'),
             gestionarErrores(error, 'success', this.$t('tOkoverexertiondays'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+
     },
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
@@ -313,7 +324,7 @@ export default {
       for (let pro of proyectos) {
         this.selectedProjectsIds.push(pro.idProyecto)
       }
-      this.sobreesfuerzo.idProyecto = this.selectedProjectsIds[0];
+      //this.sobreesfuerzo.idProyecto = this.selectedProjectsIds[0];
       this.dialogProyectoSelector = false
     },
     openDialogEmpleados() {
@@ -329,10 +340,14 @@ export default {
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
+    },
+    userLoggedInIdCia(){
+      let user = JSON.parse(this.$store.getters.user)
+      return user.idCiaEmpleado
     }
   },
   mounted() {
-    this.sobreesfuerzo.fechaAlta = new Date(Date.now())
+    //this.sobreesfuerzo.fechaAlta = new Date(Date.now())
     //this.timestamp = Date.now();
   }
 
