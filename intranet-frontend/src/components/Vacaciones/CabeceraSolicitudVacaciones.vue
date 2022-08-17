@@ -7,7 +7,7 @@
         <div  class="mt-6 ml-8"><h2>{{pageTitle}}</h2></div>
       </v-row>
 
-      <v-row class="mt-7 px-5 pt-2">
+      <v-row class="mt-7 px-5 pt-2 pb-1">
         <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
           <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
 
@@ -161,7 +161,7 @@
 
       </v-row>
 
-      <v-row>
+      <v-row v-if="flagShowButton">
         <v-btn color="primary" @click="request" class="ml-7 mb-5 mt-5">{{ $t('bRequest') }}</v-btn>
       </v-row>
 
@@ -179,6 +179,7 @@ export default {
     fechaCaducidad:{type: Date},
     avisoNotificacion:{type: Boolean},
     flagSolicitudVacacionesAdmin:{type: Boolean},
+    flagShowButton:{Type:Boolean},
   },
   data(){
     return{

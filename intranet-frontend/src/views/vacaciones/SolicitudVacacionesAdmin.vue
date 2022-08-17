@@ -7,21 +7,21 @@
         :progressColor.sync="progressColor"
     />
     
-    <componente-cabecera  :page-title="pageTitle"
-                          :flag-selector-employee="!isCalendarLoaded"
-                          :flag-single-selection="true"
-                          @saveEmpleados="saveEmpleadoSelector"
-                          @clearEmployee="clearEmployee">
+    <componente-cabecera
+        v-if="!isCalendarLoaded"
+        :page-title="pageTitle"
+        :flag-selector-employee="!isCalendarLoaded"
+        :flag-single-selection="true"
+        @saveEmpleados="saveEmpleadoSelector"
+        @clearEmployee="clearEmployee">
     </componente-cabecera>
 
     <!-- Card cabecera de solicitud de vacaciones -->
 
 
-
-
     <cabecera-solicitud-vacaciones class="mt-n5" v-if="selectedEmpleados" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                                    :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
-                                   :fecha-caducidad="this.fechaCaducidad" ></cabecera-solicitud-vacaciones>
+                                   :fecha-caducidad="this.fechaCaducidad" :flag-show-button="showButton" ></cabecera-solicitud-vacaciones>
 
             <!-- Card del listado de solicitud de vacaciones -->
     <componente-tabla
@@ -117,6 +117,7 @@ export default {
   },
   data () {
     return {
+      showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
       selectedEmpleados: null,
@@ -256,6 +257,7 @@ export default {
 
     },
     updateParentWidthChildrenData(v1, v2){
+      this.showButton = true
       this.isCalendarLoaded = v1
       this.selectedDatesList = v2
       this.fetchVacationRequests(this.idCiaEmpleado)
@@ -446,6 +448,7 @@ export default {
       })
     },
     loadVacationCalendar(){
+      this.showButton = false
       this.isCalendarLoaded = false
       this.selectedDatesList = []
       this.dataSourceCalendar = []
@@ -469,6 +472,8 @@ export default {
         }})
       )
       this.isCalendarLoaded = true
+      let options = {duration:2000}
+      this.$vuetify.goTo(350, options)
     },
 
     fetchVacationRequests (idCiaEmpleado) {

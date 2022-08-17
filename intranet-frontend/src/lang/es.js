@@ -194,7 +194,7 @@ const messages = {
   lHolidayExpiration: 'fecha límite de solicitud vacaciones',
   lHolidaysValidationAccept: '¿Está de acuerdo en validar el periodo de vacaciones?',
   lHolidaysValidationReject: '¿Está de acuerdo en rechazar el periodo de vacaciones?',
-  lJoiningDateVacationRequest: 'Fecha Alta de la Solicitud',
+  lJoiningDateVacationRequest: 'Fecha alta de la solicitud',
   lOkAlertVacationValidate: 'Se enviará un correo notificando la validación al empleado',
   lOkAlertVacationReject: 'Se enviará un correo notificando el rechazo de la solicitud al empleado',
   lHours: 'Horas',
