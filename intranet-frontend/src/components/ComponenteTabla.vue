@@ -4,7 +4,7 @@
 
 
         <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
-          <h3 class="font-weight-bold mt-1 "> {{ cardTitle }} </h3>
+          <h2 class="font-weight-bold mt-1 "> {{ cardTitle }} </h2>
           <div class="ml-2 mt-n1" v-show="flagHistorialSolicitudesVacaciones && !historial">
             <v-btn icon plain @click="historialTrue" large>
               <v-icon>
@@ -23,7 +23,7 @@
 
 
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
-        <h3  class="text_light">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
+        <h3  class="text_light font-weight-bold">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
@@ -265,7 +265,7 @@
         </template>
         <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
           <v-row>
-            <h4 class="font-weight-bold align-end mt-6">{{ $t('lSeeOverlap') }}</h4>
+            <span class="align-end mt-5">{{ $t('lSeeOverlap') }}</span>
             <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
           </v-row>
         </template>
