@@ -952,10 +952,7 @@ export default {
     logout() {
       this.$vuetify.theme.dark=false
       this.$router.push('/')
-      this.$store.dispatch(AUTH_LOGOUT).then(() => {
-              // update the flag
-              this.expired = true
-        })
+      this.$store.dispatch(AUTH_LOGOUT, true)
     },
     getDocumentation() {
       for (let a of this.communications) {

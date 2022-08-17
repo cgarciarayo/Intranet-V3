@@ -1,6 +1,7 @@
 package es.futurespace.intranet.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import es.futurespace.intranet.security.CurrentUser;
 import es.futurespace.intranet.security.SecurityUtils;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -73,6 +74,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
             Authentication auth) {
         SecurityUtils.addClientCredentials(req);       // Almacena las credenciales del cliente autenticado
         //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
+        /*this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), ((CurrentUser)auth.getPrincipal()).getUidEmpleadoCIA().toString()));*/
         this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), "9196"));
     }
 

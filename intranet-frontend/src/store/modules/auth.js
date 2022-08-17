@@ -135,6 +135,8 @@ const actions = {
           .catch(error => {
             commit(AUTH_ERROR, error.response.data.error)
             sessionStorage.removeItem('token')
+            sessionStorage.removeItem('refresh_token')
+            sessionStorage.removeItem('user')
             reject(error)
           })
       })
