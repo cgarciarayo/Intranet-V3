@@ -214,7 +214,6 @@ export default {
         { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion',class: "headerTableColor"},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',class: "headerTableColor"},
         { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', sortable: false,class: "headerTableColor" },
-        {text: this.$t('lActions'),value: 'actions', align: 'right', sortable: false, filterable: false,class: "headerTableColor" },
       ],
     }
   },
