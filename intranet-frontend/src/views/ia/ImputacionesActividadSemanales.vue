@@ -246,8 +246,8 @@ export default {
       })
     }
     else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
+          ,this.$t('bYes'),this.$t('bNo')).then((result) => {
         if (result.isConfirmed) {
           let p1 = new Promise((resolve, reject) => {
             resolve(this.saveIARechazadaLeave())
