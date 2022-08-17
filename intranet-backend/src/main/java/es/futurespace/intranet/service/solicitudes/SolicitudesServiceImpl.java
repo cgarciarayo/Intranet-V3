@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.solicitudes;
 
+import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
@@ -32,7 +33,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     private final EmailService emailService;
 
     @Autowired
-    public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository, EmpleadosRepository empleadosRepository, EmailService emailService) {
+    public SolicitudesServiceImpl(SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository,
+                                  EmpleadosRepository empleadosRepository, EmailService emailService) {
         this.solicitudesSobreesfuerzoRepository = solicitudesSobreesfuerzoRepository;
         this.empleadosRepository = empleadosRepository;
         this.emailService = emailService;
@@ -41,14 +43,27 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
         this.checkAdminPermissions();
-        return solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
+
+        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
+
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            empleado.setManager(null);
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            emSolitor.setManager(null);
+
+            solicitud.setEmSolicitor(emSolitor);
+            solicitud.setEmpleado(empleado);
+        }
+        return sobreEsfuerzoList;
     }
 
     @Override
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
         this.checkAdminPermissions();
 
-        EmDiasSobreesfuerzo sobreesfuerzo = solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
+        EmDiasSobreesfuerzo sobreesfuerzo =
+                solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
         if (sobreesfuerzo == null)
             throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
 
@@ -65,17 +80,23 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         try {
             if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
-                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+                emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
             else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
-                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo, sobreesfuerzo.getEmpleado(), sobreesfuerzo.getEmSolicitor());
+                emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
         }catch (Exception e){
             e.printStackTrace();
         }
     }
 
     @Override
-    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) {
-        solicitudesSobreesfuerzoRepository.save(emDiasSobreesfuerzo);
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException{
+        solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
+                emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
+                emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado());
     }
 
 

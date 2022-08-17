@@ -11,5 +11,5 @@ public interface SolicitudesService {
 
     void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException;
 
-    void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo);
+    void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;
 }

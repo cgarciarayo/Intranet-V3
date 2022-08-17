@@ -1,7 +1,7 @@
 <template>
   <div>
     <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true" :flag-validacion-vacaciones-manager="true"
-    :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
+                      :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>
 
@@ -38,8 +38,8 @@ export default {
         { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', sortable:true , class:'headerTableColor'},
         { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', sortable:true, class:'headerTableColor'},
         //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
-        { text: this.$t('hApplicant'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
-        { text: this.$t('lState'), value: 'estadoSolicitud',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('hJustification'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('lState'), value: 'estadoSolicitud.estado',  align: 'left', sortable:true, class:'headerTableColor' },
         { text: this.$t('tValidate'), value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
       ],
 
@@ -91,8 +91,8 @@ export default {
           })
     },
 
-    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo){
-      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
+    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado){
+      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'))
             this.fetchSolicitudesSobreesfuerzoValidacion()
@@ -118,17 +118,18 @@ export default {
         this.$t('bCancel'),this.$t('bValidate'),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
           if (result.isConfirmed) {
-            this.fetchValidarSolicitudSobreesfuerzo(solicitud, this.estadosSolicitudes.validada.id, null)
+            this.fetchValidarSolicitudSobreesfuerzo(solicitud, 2)
           }
       })
     },
 
     confirmarRechazo(solicitud) {
+      console.log(solicitud)
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel'),this.$t('bReject')).then((result) => {
         if (result.isConfirmed) {
-          this.fetchValidarSolicitudSobreesfuerzo(solicitud,  this.estadosSolicitudes.rechazada.id, result.value)
+          this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
         }
       })
     },
