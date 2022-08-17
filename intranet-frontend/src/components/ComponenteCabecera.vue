@@ -520,22 +520,14 @@
               :disabled="!withActivity">
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="2" v-if="flagFilterActive">
-          <v-checkbox v-model="filterActive" :label="$t('lSeeActive')" @change="toggleFilterCheckbox" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
-        <v-col cols="12" sm="2"  v-if="flagWorkTeam">
-          <v-checkbox v-model="filterEquipoTrabajo" hide-details :label="$t('tWorkTeam')" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
-        <v-col cols="12" sm="2"  v-if="flagOffer">
-          <v-checkbox v-model="filterOferta" hide-details :label="$t('lOffer')" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
-        <v-col cols="12" sm="2"  v-if="flagPedido">
-          <v-checkbox v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
+        <v-checkbox v-if="flagFilterActive" v-model="filterActive" hide-details :label="$t('lSeeActive')" @change="toggleFilterCheckbox" class="pt-0 mb-8 mt-2 ml-2 mr-8">
+        </v-checkbox>
+        <v-checkbox v-if="flagWorkTeam" v-model="filterEquipoTrabajo" hide-details :label="$t('tWorkTeam')" class="pt-0 mb-8 mt-2 ml-2 mr-8">
+        </v-checkbox>
+        <v-checkbox v-if="flagOffer" v-model="filterOferta" hide-details :label="$t('lOffer')" class="pt-0 mb-8 mt-2 ml-2 mr-8">
+        </v-checkbox>
+        <v-checkbox v-if="flagPedido" v-model="filterPedido" hide-details :label="$t('lOrder')" class="pt-0 mb-8 mt-2 ml-2 mr-8">
+        </v-checkbox>
         <v-col cols="12" sm="3"  v-if="flagDesglose">
           <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
           </v-checkbox>
