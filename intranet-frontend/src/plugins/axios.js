@@ -44,9 +44,10 @@ AXIOS.interceptors.response.use((response) => {
     store.dispatch(REFRESH_TOKEN, store.getters.refreshToken).then()
     sessionStorage.removeItem('refreshToken')
   } else if (error.response.status === 403) {
+    sessionStorage.removeItem('refreshToken')
     // is status is forbidden, redirect to 403 view    
-    router.push('/').then() 
     store.dispatch(AUTH_LOGOUT, true).then() 
+    router.push('/').then() 
   } else {
     // for other errors, reject the response
     return Promise.reject(error)
