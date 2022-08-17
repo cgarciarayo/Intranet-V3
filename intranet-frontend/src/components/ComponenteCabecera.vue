@@ -405,7 +405,8 @@
                 :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
                 readonly append-icon="mdi-account-multiple-plus-outline"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false">
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false;
+                clearEmployee()">
               </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRC">
@@ -871,6 +872,9 @@ export default {
     }
   },
   methods:{
+    clearEmployee(){
+      this.$emit('clearEmployee', null)
+    },
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
     },

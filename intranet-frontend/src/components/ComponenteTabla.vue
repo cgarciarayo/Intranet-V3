@@ -4,18 +4,18 @@
 
 
         <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
-          <h3 class="font-weight-bold mt-1 "> {{ cardTitle }} </h3>
-          <div class="ml-2" v-show="flagHistorialSolicitudesVacaciones && !historial">
-            <v-btn icon plain color="iconColor" @click="historialTrue">
+          <h2 class="font-weight-bold mt-1 "> {{ cardTitle }} </h2>
+          <div class="ml-2 mt-n1" v-show="flagHistorialSolicitudesVacaciones && !historial">
+            <v-btn icon plain @click="historialTrue" large>
               <v-icon>
-                mdi-chevron-down
+                mdi-menu-down
               </v-icon>
             </v-btn>
           </div>
-          <div class="ml-2" v-show="flagHistorialSolicitudesVacaciones && historial">
-            <v-btn icon plain color="iconColor" @click="historialFalse">
+          <div class="ml-2 mt-n1" v-show="flagHistorialSolicitudesVacaciones && historial">
+            <v-btn icon plain  @click="historialFalse" large>
               <v-icon>
-                mdi-chevron-up
+                mdi-menu-up
               </v-icon>
             </v-btn>
           </div>
@@ -23,7 +23,7 @@
 
 
       <v-row v-if="flagEmpleadoData" class="ml-3 pt-3">
-        <h3  class="text_light">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
+        <h3  class="text_light font-weight-bold">{{empleadoData.idCiaEmpleado}}</h3> <h3 class="ml-2">{{empleadoData.nombreCompleto}}</h3>
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
@@ -268,7 +268,7 @@
         </template>
         <template v-if="callShowSolape" v-slot:[`item.showSolape`]="{item}">
           <v-row>
-            <h4 class="font-weight-bold align-end mt-6">{{ $t('lSeeOverlap') }}</h4>
+            <span class="align-end mt-5">{{ $t('lSeeOverlap') }}</span>
             <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
           </v-row>
         </template>
@@ -308,7 +308,7 @@
         </template>
 
         <template v-slot:[`item.validar`] = "{item}">
-          <span v-if="flagValidacionVacacionesPL">Revisar</span>
+          <span v-if="flagValidacionVacacionesPL">{{$t('tReview')}}</span>
           <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
             <v-icon >mdi-calendar-search</v-icon>
           </v-btn>
@@ -761,7 +761,7 @@
                       item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
            v-bind="attrs"
            v-on="on"
-           class="mr-1"
+           class="mr-2"
           >
             mdi-close-circle-outline
           </v-icon>
@@ -776,7 +776,7 @@
                   disabledIcon: !item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')}"
                   v-bind="attrs"
                   v-on="on"
-                  class="mr-1"
+                  class="mr-2"
               >
                 mdi-chat-plus-outline
               </v-icon>
@@ -1175,6 +1175,16 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+
+  },
+  created() {
+    if (this.flagHistorialSolicitudesVacaciones) {
+      this.historial = false
+    } else {
+      this.historial = true
+    }
+
+
   }
 }
 </script>
