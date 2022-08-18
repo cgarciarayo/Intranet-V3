@@ -338,7 +338,11 @@
 
         </template>
 
-        <template v-slot:[`item.empleado`]= "{item}">
+
+        <template v-if ="flagVacacionesPasadas" v-slot:[`item.empleado`]= "{item}">
+          {{item.empleado}}
+        </template>
+        <template v-else v-slot:[`item.empleado`]= "{item}">
           {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
         </template>
         <template v-slot:[`item.emSolicitor`]= "{item}">
@@ -895,7 +899,11 @@ export default {
     flagValidacionVacacionesManager:{Type:Boolean},
     flagHistorialVacaciones:{Type:Boolean},
     flagOfertas: {type:Boolean},
-    flagPedidos: {type:Boolean}
+    flagPedidos: {type:Boolean},
+    flagVacacionesPasadas: {type:Boolean, default: false} //Este flag se usa principalmente para mostrar el nombre del
+    // empleado cuando viene el nombre completo en un string, en caso contrario se desglosará, se llama flag-vacaciones-pasadas
+    // porque esa vista es donde ocurre, no obstante pueden aparecer más en la aplicación ya que desde backend no se ha
+    // establecido un formato a la hora de enviar estos datos del empleado.
   },
   data() {
     return {
