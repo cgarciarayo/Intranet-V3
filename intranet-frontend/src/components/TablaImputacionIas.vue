@@ -58,7 +58,7 @@
               <td class="td-width">
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                               @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
+                               @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = item.L > 0 ? item.L : ''">
                 </v-text-field>
               </td>
             </template>
@@ -67,7 +67,7 @@
                 <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
                               v-model="item.M"  :class="item.mClass" min="0"
-                              dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
+                              dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = item.M > 0 ? item.M : ''">
                 </v-text-field>
               </td>
             </template>
@@ -77,7 +77,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.X = ''"
+                    @focus="item.X = item.X > 0 ? item.X : ''"
                     @keypress="onlyForCurrency($event, item.X)"
                     @blur="valueOr0(item)"
                     v-model="item.X"
@@ -95,7 +95,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.J = ''"
+                    @focus="item.J = item.J > 0 ? item.J : ''"
                     @keypress="onlyForCurrency($event, item.J)"
                     @blur="valueOr0(item)"
                     v-model="item.J"
@@ -114,7 +114,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.V = ''"
+                    @focus="item.V = item.V > 0 ? item.V : ''"
                     @keypress="onlyForCurrency($event, item.V)"
                     @blur="valueOr0(item)"
                     v-model="item.V"
@@ -134,7 +134,7 @@
                   <v-text-field
                       placeholder="0"
                       @input="sumaFila(item);checkActivityNotNull()"
-                      @focus="item.S = ''"
+                      @focus="item.S = item.S > 0 ? item.S : ''"
                       @keypress="onlyForCurrency($event, item.S)"
                       @blur="valueOr0(item)"
                       v-model="item.S"
@@ -155,7 +155,7 @@
                   <v-text-field
                       placeholder="0"
                       @input="sumaFila(item);checkActivityNotNull()"
-                      @focus="item.D = ''"
+                      @focus="item.D = item.D > 0 ? item.D : ''"
                       @keypress="onlyForCurrency($event, item.D)"
                       @blur="valueOr0(item)"
                       v-model="item.D"
