@@ -290,36 +290,6 @@ export default {
       rowsToDelete:[],
 
       infoHelp: false, //Modal para v-dialog con la información,
-      headersProyecto0:[
-        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left'},
-        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left'},
-      ],
-      itemsProyecto0:[
-        {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},
-        {actividad: this.$t('lOfficialHolidays'), descripcion: this.$t('lOfficialHolidaysDescription')},
-        {actividad: this.$t('lDisease'), descripcion: this.$t('lDiseaseDescription')},
-        {actividad: this.$t('lRegulatoryPermits'), descripcion: this.$t('lRegulatoryPermitsDescription')},
-        {actividad: this.$t('lInternalTraining'), descripcion: this.$t('lInternalTrainingDescription')},
-        {actividad: this.$t('lExternalTraining'), descripcion: this.$t('lExternalTrainingDescription')},
-        {actividad: this.$t('lMeetingsClientSuplier'), descripcion: this.$t('lMeetingsClientSuplierDescription')},
-        {actividad: this.$t('lInternalMeetings'), descripcion: this.$t('lInternalMeetingsDescirption')},
-        {actividad: this.$t('lUnitOrganizationPlanning'), descripcion: this.$t('lUnitOrganizationPlanningDescription')},
-        {actividad: this.$t('lInformationDocumentationSearch'), descripcion: this.$t('lInformationDocumentationSearchDescription')},
-        {actividad: this.$t('lUnassignedTime'), descripcion: this.$t('lUnassignedTimeDescription')},
-        {actividad: this.$t('lSelectionInterviews'), descripcion: this.$t('lSelectionInterviewsDescription')},
-        {actividad: this.$t('lDaysFS'), descripcion: this.$t('lDaysFSDescription')},
-        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription')},
-        {actividad: this.$t('lAdditionalVacationDays'), descripcion: this.$t('lAdditionalVacationDaysDescription')},
-        {actividad: this.$t('lAtItPermissions'), descripcion: this.$t('lAtItPermissionsDescription')},
-        {actividad: this.$t('lMartenityPaternityPermissions'), descripcion: this.$t('lMartenityPaternityPermissionsDescription')},
-        {actividad: this.$t('lMarriagePermit'), descripcion: this.$t('lMarriagePermitDescription')},
-        {actividad: this.$t('lManagement'), descripcion: this.$t('lManagement')},
-        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription0')},
-      ],
-      itemsOtrosProyectos:[
-        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription')},
-        {actividad: this.$t('lProjectDevelopment'), descripcion: this.$t('lProjectDevelopmentDescription')},
-      ],
     }
   },
   computed:{
@@ -420,7 +390,21 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
-      let proyecto = {}
+      let proyecto = {
+        actividad: null,
+        activities: null,
+        nombre: null,
+        idProyecto: null,
+        idProyectoPadre: null,
+        fechaFin: null,
+        fechaGarantia: null,
+        fechaInicio: null,
+        idCiaRC: null,
+        idCiaRT: null,
+        idCliente: null,
+        idEstadoProyecto: null,
+        idEstado: null
+      }
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
