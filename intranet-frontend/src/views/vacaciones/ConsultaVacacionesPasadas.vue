@@ -15,6 +15,7 @@
                       :elements="filteredEmpleados"
                       :headers="headers"
                       :flag-search="true"
+                      :flag-vacaciones-pasadas="true"
     />
   </div>
 </template>

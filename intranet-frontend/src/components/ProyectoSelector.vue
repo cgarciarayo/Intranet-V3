@@ -112,12 +112,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
         // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '18%' },
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
       ],
     }
   },
