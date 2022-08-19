@@ -58,7 +58,7 @@
               <td class="td-width">
                 <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
                 <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                               @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = ''">
+                               @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = item.L > 0 ? item.L : ''">
                 </v-text-field>
               </td>
             </template>
@@ -67,7 +67,7 @@
                 <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
                 <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
                               v-model="item.M"  :class="item.mClass" min="0"
-                              dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = ''">
+                              dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = item.M > 0 ? item.M : ''">
                 </v-text-field>
               </td>
             </template>
@@ -77,7 +77,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.X = ''"
+                    @focus="item.X = item.X > 0 ? item.X : ''"
                     @keypress="onlyForCurrency($event, item.X)"
                     @blur="valueOr0(item)"
                     v-model="item.X"
@@ -95,7 +95,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.J = ''"
+                    @focus="item.J = item.J > 0 ? item.J : ''"
                     @keypress="onlyForCurrency($event, item.J)"
                     @blur="valueOr0(item)"
                     v-model="item.J"
@@ -114,7 +114,7 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.V = ''"
+                    @focus="item.V = item.V > 0 ? item.V : ''"
                     @keypress="onlyForCurrency($event, item.V)"
                     @blur="valueOr0(item)"
                     v-model="item.V"
@@ -134,7 +134,7 @@
                   <v-text-field
                       placeholder="0"
                       @input="sumaFila(item);checkActivityNotNull()"
-                      @focus="item.S = ''"
+                      @focus="item.S = item.S > 0 ? item.S : ''"
                       @keypress="onlyForCurrency($event, item.S)"
                       @blur="valueOr0(item)"
                       v-model="item.S"
@@ -155,7 +155,7 @@
                   <v-text-field
                       placeholder="0"
                       @input="sumaFila(item);checkActivityNotNull()"
-                      @focus="item.D = ''"
+                      @focus="item.D = item.D > 0 ? item.D : ''"
                       @keypress="onlyForCurrency($event, item.D)"
                       @blur="valueOr0(item)"
                       v-model="item.D"
@@ -290,36 +290,6 @@ export default {
       rowsToDelete:[],
 
       infoHelp: false, //Modal para v-dialog con la información,
-      headersProyecto0:[
-        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left'},
-        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left'},
-      ],
-      itemsProyecto0:[
-        {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},
-        {actividad: this.$t('lOfficialHolidays'), descripcion: this.$t('lOfficialHolidaysDescription')},
-        {actividad: this.$t('lDisease'), descripcion: this.$t('lDiseaseDescription')},
-        {actividad: this.$t('lRegulatoryPermits'), descripcion: this.$t('lRegulatoryPermitsDescription')},
-        {actividad: this.$t('lInternalTraining'), descripcion: this.$t('lInternalTrainingDescription')},
-        {actividad: this.$t('lExternalTraining'), descripcion: this.$t('lExternalTrainingDescription')},
-        {actividad: this.$t('lMeetingsClientSuplier'), descripcion: this.$t('lMeetingsClientSuplierDescription')},
-        {actividad: this.$t('lInternalMeetings'), descripcion: this.$t('lInternalMeetingsDescirption')},
-        {actividad: this.$t('lUnitOrganizationPlanning'), descripcion: this.$t('lUnitOrganizationPlanningDescription')},
-        {actividad: this.$t('lInformationDocumentationSearch'), descripcion: this.$t('lInformationDocumentationSearchDescription')},
-        {actividad: this.$t('lUnassignedTime'), descripcion: this.$t('lUnassignedTimeDescription')},
-        {actividad: this.$t('lSelectionInterviews'), descripcion: this.$t('lSelectionInterviewsDescription')},
-        {actividad: this.$t('lDaysFS'), descripcion: this.$t('lDaysFSDescription')},
-        {actividad: this.$t('lOverexertionDaysCompensation'), descripcion: this.$t('lOverexertionDaysCompensationDescription')},
-        {actividad: this.$t('lAdditionalVacationDays'), descripcion: this.$t('lAdditionalVacationDaysDescription')},
-        {actividad: this.$t('lAtItPermissions'), descripcion: this.$t('lAtItPermissionsDescription')},
-        {actividad: this.$t('lMartenityPaternityPermissions'), descripcion: this.$t('lMartenityPaternityPermissionsDescription')},
-        {actividad: this.$t('lMarriagePermit'), descripcion: this.$t('lMarriagePermitDescription')},
-        {actividad: this.$t('lManagement'), descripcion: this.$t('lManagement')},
-        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription0')},
-      ],
-      itemsOtrosProyectos:[
-        {actividad: this.$t('lCommercialActivityPresale'), descripcion: this.$t('lCommercialActivityPresaleDescription')},
-        {actividad: this.$t('lProjectDevelopment'), descripcion: this.$t('lProjectDevelopmentDescription')},
-      ],
     }
   },
   computed:{
@@ -420,7 +390,21 @@ export default {
     },
     saveProyectoSelector(item) {
       this.dialogProyectoSelector=false
-      let proyecto = {}
+      let proyecto = {
+        actividad: null,
+        activities: null,
+        nombre: null,
+        idProyecto: null,
+        idProyectoPadre: null,
+        fechaFin: null,
+        fechaGarantia: null,
+        fechaInicio: null,
+        idCiaRC: null,
+        idCiaRT: null,
+        idCliente: null,
+        idEstadoProyecto: null,
+        idEstado: null
+      }
       proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
         if (result.data.idProyecto === 0) {
           proyecto.actividad = null
