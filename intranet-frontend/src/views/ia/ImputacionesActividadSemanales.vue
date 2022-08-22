@@ -7,6 +7,7 @@
         :flag-button-yes-or-no="buttonYesOrNo"
         @close="closeDialog"
         :icon="icon"
+        :persistent="isPersistent"
     >
 
     </dialog-avisos>
@@ -317,7 +318,7 @@ export default {
   },
   data () {
     return {
-
+      isPersistent: false,
       titleAviso: '',
       stringAviso: '',
       buttonYesOrNo: false,
@@ -381,6 +382,18 @@ export default {
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUpPromise():
+          this.$refs.modalDialog.popUp()
+
+    },
     closeDialog(){
       this.aviso == true ? this.aviso = false : ''
     },
@@ -506,11 +519,8 @@ export default {
       }
       this.setRowsList(false)
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-        this.titleAviso = this.$t('tSaveIA')
-        this.stringAviso = this.$t('lSaveIA')
-        this.buttonYesOrNo = false
-        this.icon = 'success'
-        this.$refs.modalDialog.popUp()
+
+        this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
         //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
         this.rowsBeginning = []
         this.rows.forEach(row => {
@@ -518,17 +528,14 @@ export default {
         })
       }).catch(error => {
         //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-        this.titleAviso = this.$t('e1104')
-        this.stringAviso = this.$t('e1105')
-        this.buttonYesOrNo = false
-        this.icon = 'error'
-        this.$refs.modalDialog.popUp()
+        this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
         console.log(error)
       })
       return true
     },
 
     saveIARechazada() {
+
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
@@ -544,7 +551,7 @@ export default {
       if (this.alertSaveIARechazada) {
         return false
       }
-      console.log('ha netrado')
+
       new Promise((resolve, reject) => {
         mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
             this.$t('bCancel'),this.$t('bSend')).then((result) => {
@@ -552,23 +559,13 @@ export default {
             this.setRowsList(true)
             imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
               //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-
-              this.titleAviso = this.$t('tSaveIA')
-              this.stringAviso = this.$t('lSaveIA')
-              this.buttonYesOrNo = false
-              this.icon = 'success'
-              this.$refs.modalDialog.popUp()
-
+              this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
               this.iaRechazada = false
 
               resolve(true)
             }).catch(error => {
               //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-              this.titleAviso = this.$t('e1104')
-              this.stringAviso = this.$t('e1105')
-              this.buttonYesOrNo = false
-              this.icon = 'error'
-              this.$refs.modalDialog.popUp()
+              this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
 
               console.log(error)
               resolve(false)
@@ -606,24 +603,14 @@ export default {
         this.setRowsList(true)
         imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
           //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-
-          this.titleAviso = this.$t('tSaveIA')
-          this.stringAviso = this.$t('lSaveIA')
-          this.buttonYesOrNo = false
-          this.icon = 'success'
-          this.$refs.modalDialog.popUp()
+          this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
 
           this.iaRechazada = false
           return true
         }).catch(error => {
 
           //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-
-          this.titleAviso = this.$t('e1104')
-          this.stringAviso = this.$t('e1105')
-          this.buttonYesOrNo = false
-          this.icon = 'error'
-          this.$refs.modalDialog.popUp()
+          this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
 
           console.log(error)
           return false
@@ -805,8 +792,47 @@ export default {
       if(this.rowsToDelete.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
-        console.log('entró!')
-        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
+
+        this.titleAviso =  this.$t('tDeleteImputation')
+        this.stringAviso = this.$t('lDeleteImputation')
+        this.buttonYesOrNo = true
+        this.icon = 'error'
+        this.isPersistent = true //Prop para que el dialog sea persistente
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              this.isPersistent = false
+              let deletedRows = 0
+              this.rowsToDelete.forEach(i =>{
+                if (result.isConfirmed && this.rows.length > 1) {
+                  //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+
+                  this.rows.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+                      this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
+                } else if (result.isConfirmed && this.rows.length === 1) {
+                  //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+
+                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+
+                  this.rows.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.deleteEnabled = false
+                  this.saveButton = true
+                  this.rows.push(this.proyecto0)
+                } else if (result.isDismissed) {
+                  //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
+                  this.gestionAvisos('error','',this.$t('lInformCancelDeleteActivity'),false, false)
+
+                }
+              })
+              // Empty rowsToDelete
+              this.rowsToDelete = []
+              this.$refs.tablaImputaciones.rowsToDelete = []
+            })
+
+       /* mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           let deletedRows = 0
           this.rowsToDelete.forEach(i =>{
@@ -850,13 +876,14 @@ export default {
           // Empty rowsToDelete
           this.rowsToDelete = []
           this.$refs.tablaImputaciones.rowsToDelete = []
-        })
+        })*/
       }
     },
     removeRowRechazada () {
       if(this.rowsToDeleteRechazada.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
+        console.log('ha entrado en borrar row rechazada')
         mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             this.$t('bCancel'), this.$t('bAccept')).then((result) => {
           let deletedRows = 0

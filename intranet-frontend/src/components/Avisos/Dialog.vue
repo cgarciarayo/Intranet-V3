@@ -1,5 +1,6 @@
 <template>
-  <v-dialog v-model="active" width="500px" @click:outside="isDimissed">
+  <div>
+  <v-dialog v-if="!persistent" v-model="active" width="500px" @click:outside="isDimissed">
     <v-card color="background1">
       <div class="py-10 px-10">
       <v-row class="d-flex flex-row justify-center mb-3">
@@ -21,15 +22,40 @@
       </div>
     </v-card>
   </v-dialog>
+  <v-dialog v-if="persistent" persistent v-model="active" width="500px" >
+    <v-card color="background1">
+      <div class="py-10 px-10">
+        <v-row class="d-flex flex-row justify-center mb-3">
+          <v-icon v-if="icon == 'question'" size="90" class="text_light">mdi-help-circle-outline</v-icon>
+          <v-icon v-else-if="icon == 'success'" size="90" style="color: yellowgreen">mdi-check-circle-outline</v-icon>
+          <v-icon v-else-if="icon == 'error'" size="90" style="color: red">mdi-close-circle-outline</v-icon>
+        </v-row>
+        <v-row class="d-flex flex-row justify-center mb-3">
+          <h2>{{this.title}}</h2>
+        </v-row>
+        <v-row class="d-flex flex-row justify-center mb-5">
+          <span>{{this.string}}</span>
+        </v-row>
+        <!--<v-btn @click="!isActive">Click out</v-btn>-->
+        <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
+          <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
+        </v-row>
+      </div>
+    </v-card>
+  </v-dialog>
+  </div>
 </template>
 <script>
 export default {
   name: 'DialogAvisos',
   props:{
+    persistent: {Type: Boolean, required:true, default: false},
     title: {Type: String, required: false},
     string:{Type: String, required: false},
     icon:{Type: String, required: false},
     flagButtonYesOrNo:{Type: Boolean, required:false},
+
 
 
   },
