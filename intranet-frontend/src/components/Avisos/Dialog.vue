@@ -3,7 +3,9 @@
     <v-card color="background1">
       <div class="py-10 px-10">
       <v-row class="d-flex flex-row justify-center mb-3">
-        <v-icon v-if="iconQuestion" size="90" class="text_light">mdi-help-circle-outline</v-icon>
+        <v-icon v-if="icon == 'question'" size="90" class="text_light">mdi-help-circle-outline</v-icon>
+        <v-icon v-else-if="icon == 'success'" size="90" style="color: yellowgreen">mdi-check-circle-outline</v-icon>
+        <v-icon v-else-if="icon == 'error'" size="90" style="color: red">mdi-close-circle-outline</v-icon>
       </v-row>
       <v-row class="d-flex flex-row justify-center mb-3">
         <h2>{{this.title}}</h2>
@@ -12,7 +14,7 @@
         <span>{{this.string}}</span>
       </v-row>
       <!--<v-btn @click="!isActive">Click out</v-btn>-->
-        <v-row class="d-flex flex-row justify-center">
+        <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
         </v-row>
@@ -26,7 +28,7 @@ export default {
   props:{
     title: {Type: String, required: false},
     string:{Type: String, required: false},
-    iconQuestion:{Type: Boolean, required: false},
+    icon:{Type: String, required: false},
     flagButtonYesOrNo:{Type: Boolean, required:false},
 
 
@@ -52,6 +54,9 @@ export default {
   methods:{
     popUp(){
       this.active = true
+    },
+    popUpPromise(){
+      this.active = true
       return new Promise( (resolve, reject) => { this.resolve = resolve })
     },
     confirm() {
@@ -75,13 +80,13 @@ export default {
       this.$emit('result', this.resultYesOrNo)
     },
     isDimissed(){
-      console.log('fuera')
-      this.resultDimissed.dimiss = 'backdrop'
-      this.resultDimissed.isConfirmed = false
-      this.resultDimissed.isDenied = false
-      this.resultDimissed.isDimissed = true
-      this.resolve(this.resultDimissed)
-      this.$emit('result', this.resultDimissed)
+      if(this.flagButtonYesOrNo){
+        this.resultDimissed.dimiss = 'backdrop'
+        this.resultDimissed.isConfirmed = false
+        this.resultDimissed.isDenied = false
+        this.resultDimissed.isDimissed = true
+        this.resolve(this.resultDimissed)
+      }
     }
   },
   computed:{
