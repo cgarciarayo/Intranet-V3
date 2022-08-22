@@ -8,4 +8,6 @@ public interface EmDatosSesionService {
     Date getUltimoInicioSesion(Integer idCiaEmpleado);
     void updateUltimaFecha(Integer idCiaEmpleado);
     void primeraIncorporacion(Integer idCiaEmpleado);
+    void updateInicioSesionFallidos(Integer idCiaEmpleado);
+    void desbloqueaCuenta(Integer idCiaEmpleado);
 }

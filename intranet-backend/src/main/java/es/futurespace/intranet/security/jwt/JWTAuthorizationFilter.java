@@ -52,6 +52,9 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        /* Una vez autenticado correctamente, se guardan las credenciales del usuario en el contexto de seguridad de
+        *  Spring Security -> SecurityContextHolder -> SecurityContext = Principal: Username; Credentials: null; Authorities: Roles;
+        * */
         SecurityContextHolder.getContext().setAuthentication(authentication);
         filterChain.doFilter(request, response);
     }

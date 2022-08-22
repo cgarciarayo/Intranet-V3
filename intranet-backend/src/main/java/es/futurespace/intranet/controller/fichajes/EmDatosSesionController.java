@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.EmDatosSesionService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -27,6 +28,8 @@ public class EmDatosSesionController {
 
     @Autowired
     private EmDatosSesionService emDatosSesionService;
+    @Autowired
+    private EmpleadosService empleadosService;
 
     @GetMapping(value = "/ultimoSesion",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -79,5 +82,53 @@ public class EmDatosSesionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public void actualizarSesion(@RequestParam Integer idCiaEmpleado) {
         emDatosSesionService.updateUltimaFecha(idCiaEmpleado);
+    }
+
+    @PostMapping(value = "/iniciosesionfallido",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void inicioSesionFallida(@RequestParam Integer idCiaEmpleado) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        try{
+            log.info("[{}] {} - User logged in ", userLogin, RequestMethod.GET);
+
+            // Check current user
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Se actualizan el número de inicios de sesión fallidos
+            emDatosSesionService.updateInicioSesionFallidos(idCiaEmpleado);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+        }
+        finally{
+            log.info(RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/desbloqueacuenta",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public void desbloqueaCuenta(@RequestParam Integer idCiaEmpleado) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        try{
+            log.info("[{}] {} - User logged in ", userLogin, RequestMethod.GET);
+
+            // Check current user
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Se comprueba si se puede desbloquear despues de un tiempo de desbloqueo
+            emDatosSesionService.desbloqueaCuenta(idCiaEmpleado);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+        }
+        finally{
+            log.info(RESPONSE, userLogin, httpStatus);
+        }
     }
 }

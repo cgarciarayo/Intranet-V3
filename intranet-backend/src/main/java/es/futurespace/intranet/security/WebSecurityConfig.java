@@ -114,6 +114,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
             //.antMatchers("/api/**").permitAll()
             .anyRequest().authenticated()
+            .and()
+            .formLogin()
+            .loginPage("/")
+            .permitAll()
+            .defaultSuccessUrl("/intranet/inicio")
+            .failureUrl("/?error=true")
             .and().csrf().disable()
     // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()

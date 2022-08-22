@@ -164,7 +164,7 @@ const mutations = {
     const tokenData = JSON.parse(sessionStorage.getItem('refreshToken') || '{}')
     // update the token in the local storage
     tokenData.token = token
-    sessionStorage.setItem('refreshToken', JSON.stringify(tokenData))
+    sessionStorage.removeItem('refreshToken')
   }
 }
 

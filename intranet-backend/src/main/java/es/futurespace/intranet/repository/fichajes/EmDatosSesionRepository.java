@@ -12,7 +12,6 @@ import java.util.Date;
 
 @Repository
 @Transactional
-
 public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, Integer> {
     @Query(value = "SELECT edm.ultimoInicioSesion FROM EmDatosSesion edm where edm.idCiaEmpleado = :idCiaEmpleado")
     Date getUltimoInicioSesion(@Param("idCiaEmpleado") Integer idCiaEmpleado);
@@ -25,4 +24,24 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
     @Modifying
     void updateUltimaFecha(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    @Query(value = "UPDATE EmDatosSesion e SET e.iniciosSesionFallidos = :iniciosSesionFallidos WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Modifying
+    void updateInicioSesionFallido(@Param("iniciosSesionFallidos") Integer iniciosSesionFallidos, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "UPDATE EmDatosSesion e SET e.fechaDesbloqueo = :fechaDesbloqueo, e.habilitada = 0  WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Modifying
+    void updateFechaDesbloqueo(@Param("fechaDesbloqueo") Date fechaDesbloqueo, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT edm.iniciosSesionFallidos FROM EmDatosSesion edm where edm.idCiaEmpleado = :idCiaEmpleado")
+    Integer getIniciosSesionFallidos(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT edm.fechaDesbloqueo FROM EmDatosSesion edm where edm.idCiaEmpleado = :idCiaEmpleado")
+    Date getFechaDesbloqueo(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT edm.habilitada FROM EmDatosSesion edm where edm.idCiaEmpleado = :idCiaEmpleado")
+    Integer getHabilitada(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "UPDATE EmDatosSesion e SET e.habilitada = :habilitada WHERE e.idCiaEmpleado = :idCiaEmpleado")
+    @Modifying
+    void updateHabilitada(@Param("habilitada") Integer habilitada, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 }
