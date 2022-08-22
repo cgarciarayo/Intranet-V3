@@ -7,12 +7,13 @@
         <v-icon v-if="icon == 'question'" size="90" class="text_light">mdi-help-circle-outline</v-icon>
         <v-icon v-else-if="icon == 'success'" size="90" style="color: yellowgreen">mdi-check-circle-outline</v-icon>
         <v-icon v-else-if="icon == 'error'" size="90" style="color: red">mdi-close-circle-outline</v-icon>
+        <v-icon v-else-if="icon == 'warning'" size="90" style="color: goldenrod">mdi-alert-circle-outline</v-icon>
       </v-row>
       <v-row class="d-flex flex-row justify-center mb-3">
-        <h2>{{this.title}}</h2>
+        <h2 class="mx-5" style="text-align: center !important;">{{this.title}}</h2>
       </v-row>
       <v-row class="d-flex flex-row justify-center mb-5">
-        <span>{{this.string}}</span>
+        <span class="mx-5" style="text-align: center !important;">{{this.string}}</span>
       </v-row>
       <!--<v-btn @click="!isActive">Click out</v-btn>-->
         <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
@@ -50,7 +51,7 @@
 export default {
   name: 'DialogAvisos',
   props:{
-    persistent: {Type: Boolean, required:true, default: false},
+    persistent: {Type: Boolean, default: false},
     title: {Type: String, required: false},
     string:{Type: String, required: false},
     icon:{Type: String, required: false},
@@ -93,7 +94,6 @@ export default {
       this.resultYesOrNo.isDismissed = false
       this.resultYesOrNo.value = true
       this.resolve(this.resultYesOrNo)
-      this.$emit('result', this.resultYesOrNo)
     },
     denied(){
       console.log('no')
@@ -103,7 +103,6 @@ export default {
       this.resultYesOrNo.isDismissed = false
       this.resultYesOrNo.value = false
       this.resolve(this.resultYesOrNo)
-      this.$emit('result', this.resultYesOrNo)
     },
     isDimissed(){
       if(this.flagButtonYesOrNo){

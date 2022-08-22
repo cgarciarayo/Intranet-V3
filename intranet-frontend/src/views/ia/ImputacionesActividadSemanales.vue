@@ -5,7 +5,6 @@
         :string="stringAviso"
         :title="titleAviso"
         :flag-button-yes-or-no="buttonYesOrNo"
-        @close="closeDialog"
         :icon="icon"
         :persistent="isPersistent"
     >
@@ -233,7 +232,6 @@ import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.ser
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
-import Avisos from "@/components/Avisos/Dialog.vue"
 import DialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
@@ -241,11 +239,7 @@ export default {
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
 
-      this.titleAviso = this.$t('tSaveChanges')
-      this.stringAviso = this.$t('lSaveChanges')
-      this.buttonYesOrNo = true
-      this.icon = 'question'
-
+      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), false, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -389,13 +383,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUpPromise():
-          this.$refs.modalDialog.popUp()
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp():''
 
-    },
-    closeDialog(){
-      this.aviso == true ? this.aviso = false : ''
     },
     /*answer(value){
       if (value !== undefined ){
@@ -792,15 +782,10 @@ export default {
       if(this.rowsToDelete.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
-
-        this.titleAviso =  this.$t('tDeleteImputation')
-        this.stringAviso = this.$t('lDeleteImputation')
-        this.buttonYesOrNo = true
-        this.icon = 'error'
-        this.isPersistent = true //Prop para que el dialog sea persistente
+        this.gestionAvisos('error',this.$t('tDeleteImputation'), this.$t('lDeleteImputation'), true, true )
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
-              this.isPersistent = false
+
               let deletedRows = 0
               this.rowsToDelete.forEach(i =>{
                 if (result.isConfirmed && this.rows.length > 1) {

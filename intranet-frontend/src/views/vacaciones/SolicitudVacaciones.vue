@@ -7,6 +7,15 @@
         :progressColor.sync="progressColor"
     />
 
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
+
     <cabecera-solicitud-vacaciones class="my-10" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                           :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
     :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"
@@ -25,7 +34,7 @@
             v-show="isCalendarLoaded && !isDark"
             :custom-day-render="customDayRendererLight"
             :data-source-calendar="this.dataSourceCalendar"
-          :info-days="infoDias"
+            :info-days="infoDias"
             :fecha-caducidad="this.fechaCaducidad"
             :id-cia-empleado="this.idCiaEmpleado"
             :year-margin="1"
@@ -56,6 +65,7 @@
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
+import DialogAvisos from "@/components/Avisos/Dialog";
 
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
@@ -89,10 +99,17 @@ export default {
     LoadSpinner,
     cabeceraSolicitudVacaciones,
     componenteTabla,
-    CalendarioSolicitudVacaciones
+    CalendarioSolicitudVacaciones,
+    DialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
@@ -199,6 +216,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     //Metodos de este script
     updateParentWidthChildrenData(v1, v2){
@@ -225,7 +252,8 @@ export default {
               this.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
+              //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
+              this.gestionAvisos('error',  this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()), false, false)
               return false
             }
           }
@@ -240,7 +268,8 @@ export default {
               this.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+              //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
               return false
             }
 
@@ -258,7 +287,8 @@ export default {
             return true
           }
           else {                                                    // NO quedan dias pendientes PRESENTE
-            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+            //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
             return false
           }
 
@@ -345,8 +375,9 @@ export default {
     },
     //Metodo para mostrar aviso de cancelacion de solicitud de vacaciones
     cancelVacationRequestDialog (item) {
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
-          this.$t('bCancel'),this.$t('bAccept')).then((result) => {
+          this.gestionAvisos('question',this.$t('tCancelRequest'), this.$t('lCancelRequest'), true, true )
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
         if (result.isConfirmed) {
           this.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones, this.idCiaEmpleado)
         } else if (result.isDismissed) {
@@ -360,7 +391,8 @@ export default {
       this.message = 'Procesando cancelación de vacaciones'
       vacacionesService.cancelVacationRequest(idSolicitudVacaciones, idCiaEmpleado)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+            //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
             this.fetchVacationRequests(idCiaEmpleado)
             this.fetchUserVacationData(idCiaEmpleado)
             this.fetchVacationCalendar(idCiaEmpleado)
@@ -688,7 +720,8 @@ export default {
             if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
                 this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
                 || this.diasVacacionesTotal < 0 ){
-              gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+              //gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+              this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'), false, false)
             }
 
           })
@@ -758,7 +791,8 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.selectedDatesList = []
             this.fetchVacationRequests(idCiaEmpleado)
             this.fetchUserVacationData(idCiaEmpleado)
