@@ -1,5 +1,13 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7">
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -283,14 +291,24 @@ import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos.js";
 import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
 import dateFormatting from "../../mixins/dateFormatting";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const DOMICILIO_HABITUAL = 0
 const DOMICILIO_PROVISIONAL = 1
 
 export default {
   mixins:[dateFormatting],
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       modalInit: false,
       modalFin: false,
 
@@ -365,6 +383,16 @@ export default {
   },
 
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getUserLogged() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.getDomicilios()
@@ -442,7 +470,8 @@ export default {
           solicitudCambioDomicilio.createDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -454,7 +483,8 @@ export default {
           solicitudCambioDomicilio.updateDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),

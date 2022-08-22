@@ -1,4 +1,14 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
+
       <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
         <v-row class="pb-5">
           <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -137,6 +147,7 @@
           <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
         </v-row>
       </v-card>
+  </div>
 </template>
 
 <script>
@@ -144,11 +155,21 @@ import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/sol
 import validations from '@/mixins/validations'
 import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/cryptoUtilsAES.js'
 import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
+import dialogAvisos from "@/components/Avisos/Dialog";
 const numericRegex = /^[0-9]*$/
 
 export default {
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       dialogSave: false,
       rules: {
         validations: validations,
@@ -206,6 +227,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getActualAccount () {
       solicitudCambioCuentaBancariaService.retrieveActualAccount()
         .then((response) => {
@@ -236,7 +267,8 @@ export default {
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
         .then(() => {
           this.getActualAccount()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
+          //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'), false, false)
         })
         .catch((error) => {
           console.log(error)
@@ -251,7 +283,8 @@ export default {
           this.close()
         } else {
           console.log('error');
-          gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'));
+          //gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'));
+          this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'), false, false)
         }
       }
     },
