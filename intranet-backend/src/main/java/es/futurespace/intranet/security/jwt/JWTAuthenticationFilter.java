@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
-    public static final long ACCESSTIME = 5;
+    public static final long ACCESSTIME = 15;
     public static final long EXPIRATIONTIME = 60;
     public static final String SECRET = "secretBackTemplate";
     public static final String TOKEN_PREFIX = "Bearer";
@@ -58,12 +58,9 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         } catch (IOException e) {
             e.printStackTrace();
         }
-        /**
-         *
-         */
+
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(creds.getUsername(), creds.getPassword(), Collections.emptyList());
-
         return authenticationManager.authenticate(authenticationToken);
     }
 
