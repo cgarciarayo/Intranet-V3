@@ -1,5 +1,16 @@
 <template>
   <div id="ImputacionesActividadSemanal">
+    <dialog-avisos
+        ref="modalDialog"
+        :is-active="aviso"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        @close="closeDialog"
+        :icon-question="true"
+    >
+
+    </dialog-avisos>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -222,13 +233,46 @@ import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.ser
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
+import Avisos from "@/components/Avisos/Dialog.vue"
+import DialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
+
+      this.titleAviso = this.$t('tSaveChanges')
+      this.stringAviso = this.$t('lSaveChanges')
+      this.buttonYesOrNo = true
+
+      this.$refs.modalDialog.popUp()
+          .then((result) => {
+            if (result.isConfirmed) {
+              let p1 = new Promise((resolve, reject) => {
+                resolve(this.saveIA())
+              });
+              p1.then(value => {
+                if (value) {
+                  console.log('se cumple')
+                  next()
+                }else{
+                  console.log('no se cumple')
+                }
+              })
+            } else if (result.isDenied) {
+              next()
+            } else if (result.isDismissed) {
+              next(false)
+            }
+          })
+
+      //Recoger los datos del hijo aqui
+
+
+
+      /*mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
           ,this.$t('bYes'),this.$t('bNo')).then((result) => {
+            console.log(result)
             if (result.isConfirmed) {
               let p1 = new Promise((resolve, reject) => {
               resolve(this.saveIA())
@@ -243,11 +287,10 @@ export default {
         } else if (result.isDismissed) {
           next(false)
         }
-      })
+      })*/
     }
     else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
-          ,this.$t('bYes'),this.$t('bNo')).then((result) => {
+      this.$refs.modalDialog.popUp().then((result) => {
         if (result.isConfirmed) {
           let p1 = new Promise((resolve, reject) => {
             resolve(this.saveIARechazadaLeave())
@@ -269,10 +312,16 @@ export default {
     }
   },
   components: {
-    tablaImputacionIas
+    DialogAvisos,
+    tablaImputacionIas,
   },
   data () {
     return {
+      aviso: false,
+      titleAviso: '',
+      stringAviso: '',
+      buttonYesOrNo: false,
+      result: null,
       estadoIA: '',
       initialDate:'',
       calendarInitialDate:false,
@@ -331,6 +380,15 @@ export default {
     },
   },
   methods: {
+    closeDialog(){
+      this.aviso == true ? this.aviso = false : ''
+    },
+    /*answer(value){
+      if (value !== undefined ){
+        console.log(value)
+        return value
+      }
+    },*/
     getPeriodo(){
       if(this.currentWeek && this.fechasActual.length !== 0){
         return this.fechasActual[0].split('-')[2] + " " +
