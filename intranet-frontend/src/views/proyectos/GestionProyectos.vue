@@ -1,5 +1,13 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :flag-filter-active="true"
@@ -34,15 +42,23 @@ import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.s
 import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion, gestionarErrores} from "../../mixins/gestionAvisos"
 import componenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'gestionProyectos',
   components:{
     componenteCabecera,
-    componenteTabla
+    componenteTabla,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       optionsTable: {
         page: 1,
         itemsPerPage: 20,
@@ -91,6 +107,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     addItem() {
       this.$router.push('/intranet/gestionProyectos/proyecto/');
     },
@@ -144,8 +170,11 @@ export default {
             })
             .catch((error) => {
               this.waitingForProjects=false
-                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                 */
+              this.gestionAvisos('error',this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
             })
       }
     },
@@ -160,17 +189,22 @@ export default {
           this.proyectosPadreSelectedIds.toString().length == 0 &&
           this.estadosSelected.toString().length == 0 &&
           this.clientesSelectedFilter.toString().length == 0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
-                      this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-          }
+        /*mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
+            this.$t('bCancel'),this.$t('bExport'))*/
+        this.gestionAvisos('question',this.$t('tExportProjects'),this.$t('lExportProjects'), true, true)
+            this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              console.log(result)
+              if (result.isConfirmed) {
+                this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+                          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
+              }
         })
       }else{
         if(this.projectsItems == 0){
-          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
+          //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
+          this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lDataError'), false, false)
         }else{
           this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
                       this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
@@ -222,8 +256,11 @@ export default {
                 catch (e){}
               })
               .catch((error) => {
-                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                 */
+                this.gestionAvisos('error',this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
                 this.loadingExcel = false
               })
         }
@@ -235,8 +272,11 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                 */
+            this.gestionAvisos('error',this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
     },
 

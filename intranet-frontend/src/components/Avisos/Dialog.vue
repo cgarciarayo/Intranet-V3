@@ -15,10 +15,22 @@
       <v-row class="d-flex flex-row justify-center mb-5">
         <span class="mx-5" style="text-align: center !important;">{{this.string}}</span>
       </v-row>
-      <!--<v-btn @click="!isActive">Click out</v-btn>-->
+        <v-row v-if="flagTextArea">
+          <v-textarea
+              class="mx-5"
+              solo
+              :label="textAreaLabel"
+              :value="textAreaText">
+
+          </v-textarea>
+        </v-row>
         <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
+        </v-row>
+        <v-row v-else-if="flagButtonCancelOrReject" class="d-flex flex-row justify-center">
+          <v-btn class="mr-3" color="primary" @click="cancel" >{{ this.$t('bCancel') }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="reject" >{{ this.$t('bReject') }}</v-btn>
         </v-row>
       </div>
     </v-card>
@@ -37,10 +49,24 @@
         <v-row class="d-flex flex-row justify-center mb-5">
           <span>{{this.string}}</span>
         </v-row>
-        <!--<v-btn @click="!isActive">Click out</v-btn>-->
+        <v-row v-if="flagTextArea" class="d-flex flex-row justify-center">
+          <v-col cols="12">
+            <v-textarea
+                class="mx-5"
+                solo
+                :label="textAreaLabel"
+                v-model="textAreaText">
+            </v-textarea>
+          </v-col>
+          <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío.'}}</p>
+        </v-row>
         <v-row v-if="flagButtonYesOrNo" class="d-flex flex-row justify-center">
           <v-btn class="mr-3" color="primary" @click="confirm">{{ this.$t('bYes') }}</v-btn>
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
+        </v-row>
+        <v-row v-else-if="flagButtonCancelOrReject" class="d-flex flex-row justify-center">
+          <v-btn class="mr-3" color="primary" @click="cancel" >{{ this.$t('bCancel')}}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="reject" >{{ this.$t('bReject') }}</v-btn>
         </v-row>
       </div>
     </v-card>
@@ -55,7 +81,11 @@ export default {
     title: {Type: String, required: false},
     string:{Type: String, required: false},
     icon:{Type: String, required: false},
-    flagButtonYesOrNo:{Type: Boolean, required:false},
+    flagButtonYesOrNo:{Type: Boolean, required:false, default: false},
+    flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},
+    flagTextArea:{Type:Boolean, required:false, default:false},
+    textAreaLabel:{Type: String, required: false, default: ''},
+    textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},
 
 
 
@@ -75,7 +105,10 @@ export default {
         isDimissed:''
       },
       active: false,
-      resolve: null
+      resolve: null,
+
+      textAreaText: '',
+      textAreaIsValid: true,
     }
   },
   methods:{
@@ -111,6 +144,26 @@ export default {
         this.resultDimissed.isDenied = false
         this.resultDimissed.isDimissed = true
         this.resolve(this.resultDimissed)
+      }
+    },
+    cancel(){
+      this.active = false
+      this.textAreaIsValid = true
+      this.textAreaText = ''
+    },
+    reject(){
+
+      this.resultYesOrNo.isConfirmed = true
+      this.resultYesOrNo.isDenied = false
+      this.resultYesOrNo.isDimissed = false
+      if(this.textAreaText == ''){
+        this.textAreaIsValid = false
+      }else{
+        this.active=false
+        this.resultYesOrNo.value = this.textAreaText
+        this.textAreaText = ''
+        this.textAreaIsValid = true
+        this.resolve(this.resultYesOrNo)
       }
     }
   },

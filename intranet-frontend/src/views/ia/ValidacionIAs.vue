@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>
       <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
         <v-row>
@@ -211,6 +224,7 @@ import validations from "@/mixins/validations";
 import { gestionarAvisos,  gestionarErrores, mostrarSolicitudConfirmarOperacionConTextArea } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
 export default{
@@ -218,11 +232,23 @@ export default{
   mixins:[dateFormatting],
 
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
 
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //current day
       today : new Date(),
       isOpen:false,
@@ -292,6 +318,17 @@ export default{
     }
   },
   methods: {
+
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     dateSelection(date){
       let fecha = new Date(date)
       let fechas = []
@@ -317,15 +354,16 @@ export default{
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
             if (laborablesEntreFechas > 4) {
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'))
+              //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'))
+              this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false )
               this.disableSearch = true
             } else {
               this.disableSearch = false
             }
 
           }).catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
         }
       }
@@ -346,8 +384,8 @@ export default{
               this.mostrarIAs = Object.values(this.iasItems).length !== 0;
               resolve(this.mostrarIAs)
             }).catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       });
@@ -359,14 +397,15 @@ export default{
               this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
               resolve(this.mostrarIAsRechazadas)
             }).catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       })
       Promise.all([p1, p2]).then(values => {
         if (!values[0] && !values[1]) {
-          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+          //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+          this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
         }
         this.showLoading = false
         this.loadDaysOnTable()
@@ -480,23 +519,46 @@ export default{
     validateIA(ia, estado, comentario){
 
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
-        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'))
-        this.getIAs()
+        //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'))
+        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
+
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
+
+      this.getIAs()
     },
 
     rejectIA(ia, estado, fechaInicio, fechaFin){
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
-          this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.validateIA(ia, estado, result.value)
-          this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-        }
+      this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            console.log(result)
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+            this.textAreaValidation = ''
+            this.validateIA(ia, estado, result.value)
+            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
+          }else{
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+            this.textAreaValidation = ''
+          }
       })
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
     },
 
     createStringProject(object, id){
@@ -510,26 +572,29 @@ export default{
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
         this.employeesWithoutIAs = response.data
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
 
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
-        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+        //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
 
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
           .then(() => {
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+            //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
