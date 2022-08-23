@@ -246,7 +246,8 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
+          //gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
+          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
     splitAccountParts (accountBank) {
@@ -272,7 +273,8 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
+          //gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
+          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
     saveItemConfirm () {
