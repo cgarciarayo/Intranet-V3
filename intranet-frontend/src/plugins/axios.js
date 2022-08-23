@@ -24,6 +24,7 @@ AXIOS.interceptors.response.use((response) => {
     // update the token
     // eslint-disable-next-line
     store.commit(REFRESH_TOKEN, response.headers['Authorization'])
+    state.sessionStorage.setItem('refreshToken', response.headers['refresh-token'])
   }
   // return the response
   return response
@@ -39,10 +40,14 @@ AXIOS.interceptors.response.use((response) => {
   // if the url path doesn't include auth and the error is a 401 (unauthorized), redirect to the login
   if (!error.config.url.includes('auth') && error.response.status === 401) {
     // execute the logout, marking it as expired
-    store.dispatch(AUTH_LOGOUT, true).then()
+    sessionStorage.setItem('token', store.getters.refreshToken)
+    store.dispatch(REFRESH_TOKEN, store.getters.refreshToken).then()
+    sessionStorage.removeItem('refreshToken')
   } else if (error.response.status === 403) {
-    // is status is forbidden, redirect to 403 view
-    router.push('/').then()
+    sessionStorage.removeItem('refreshToken')
+    // is status is forbidden, redirect to 403 view    
+    store.dispatch(AUTH_LOGOUT, true).then() 
+    router.push('/').then() 
   } else {
     // for other errors, reject the response
     return Promise.reject(error)

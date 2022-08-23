@@ -104,10 +104,10 @@ export default {
       beforeSelectedCliente: [{}],
       selectedClient: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%', class: 'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%', class: 'headerTableColor' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' , class: 'headerTableColor'},
+        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%', class: 'headerTableColor' }
       ],
     }
   },

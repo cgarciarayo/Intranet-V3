@@ -9,89 +9,17 @@
 
     <cabecera-solicitud-vacaciones class="my-10" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                           :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
-    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"></cabecera-solicitud-vacaciones>
+    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"
+    :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
 
     <componente-tabla class="mb-8" :flag-search-by-state="true"  :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
                       :call-delete="cancelVacationRequestDialog" :flag-title="true" :card-title="this.$t('lRecordHolidays')" :flag-historial-vacaciones="true"></componente-tabla>
 
-
-    <!--<v-row>
-      <v-col cols="12">
-        <componente-tabla-expandible v-show="!isCalendarLoaded" :elements="vacationRequestsList"
-                                       :call-delete="cancelVacationRequestDialog" :headers="headers"
-                                       :search="search" :loading="!isVacationRequestListLoaded"
-                                     key-table="solicitudesVacaciones.idSolicitudVacaciones">
-        </componente-tabla-expandible>
-
-         Card de calendario para solicitar los días de vacaciones
-        <v-card v-show="isCalendarLoaded" color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
-
-          <v-row justify="start"><h3 class="ml-7 mt-4">{{ $t('lRequestHolidays')}}</h3></v-row>
-          <v-row justify="start"><h4 class="ml-7 mt-3">Nombre del usuario e idCia</h4></v-row>
-
-          <v-card-subtitle class="ma-4">
-            <v-row>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayValidateEnjoy') }}
-                <span style="background-color:#05944F; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayRequest') }}
-                <span style="background-color:#FAE743; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pr-0" align-self="end">
-                {{ $t('lDayFuture') }}
-                <span style="background-color:#026FC1;  padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lDayFestive') }}
-                <span style="background-color:#F5207C; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0" align-self="end">
-                {{ $t('lExpiration') }}
-                <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-              </v-col>
-
-            </v-row>
-            <v-row>
-              <v-col class= "text-center pa-3 e red--text" >
-                {{this.$t('lMsgVacationRange')}}
-              </v-col>
-            </v-row>
-          </v-card-subtitle>
-          <v-card-text>
-            <v-row>
-              <v-col class="ma-5 mt-0">
-                <Calendar
-                    :data-source="dataSourceCalendar"
-                    :language="$i18n.locale"
-                    :min-date="new Date(new Date().getFullYear(),0,1)"
-                    :max-date="new Date(new Date().getFullYear(),11,31)"
-                    :disabled-week-days="[0,6]"
-                    render-style="custom"
-                    :custom-day-renderer="customDayRenderer"
-                    @click-day="clickDay"
-                >
-                </Calendar>
-              </v-col>
-            </v-row>
-          </v-card-text>
-          <v-card-actions class="px-8 pb-8">
-            <v-row no-gutters>
-              <v-col class="col-12">
-                <v-btn color="primary" class="mr-5" @click="saveVacationRequests(idCiaEmpleado)">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelCalendarSelection">{{ $t('bCancel') }}</v-btn>
-              </v-col>
-            </v-row>
-          </v-card-actions>
-        </v-card>
-      </v-col>
-    </v-row>
-    -->
-    <v-row>
+    <v-row ref="rowCalendar">
       <v-col cols="12">
         <CalendarioSolicitudVacaciones
             :user="user"
+            ref="calendar"
             id="calendarLight"
             @dataFromCalendar="updateParentWidthChildrenData"
             v-show="isCalendarLoaded && !isDark"
@@ -165,6 +93,7 @@ export default {
   },
   data () {
     return {
+      showButton: true,
       dialogLoadSpinner: false,
       selectedId: [],
       selectedEmpleados: [],
@@ -273,6 +202,7 @@ export default {
 
     //Metodos de este script
     updateParentWidthChildrenData(v1, v2){
+      this.showButton = true
       this.isCalendarLoaded = v1
       this.selectedDatesList = v2
       this.fetchVacationRequests(this.idCiaEmpleado)
@@ -446,9 +376,12 @@ export default {
           })
     },
     loadVacationCalendar(){
+      this.showButton = false
       this.isCalendarLoaded = false
       this.selectedDatesList = []
       this.dataSourceCalendar = []
+
+      //document.body.scrollIntoView({ behavior: 'smooth', inline: 'end', block: 'end' });
 
 
       this.vacationRequestsList.forEach(vacationRequest => {
@@ -470,7 +403,11 @@ export default {
         }})
       )
 
+
       this.isCalendarLoaded = true
+      let options = {duration:2000}
+      this.$vuetify.goTo(450, options)
+
     },
     updateVacationCalendar(){
       this.selectedDatesList = []
@@ -879,11 +816,18 @@ export default {
     this.fetchVacationCalendar(this.idCiaEmpleado)
 
   },
+  options () {
+    return {
+      duration: 450,
+      offset: 0,
+      easing: 'easeInOutCubic',
+    }
+  },
 
 }
 </script>
-<style>
-.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
-  color: inherit;
+<style scoped>
+.solid{
+  font-weight: bold !important;
 }
 </style>
