@@ -74,7 +74,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       /**
        Configuración de la conexión ldap, descomentar cuando funcione correctamente
        */
-      /*
+
       auth
         .ldapAuthentication()
         .contextSource()
@@ -84,9 +84,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .and()
         .userSearchFilter(userSearchFilter)
         .userDetailsContextMapper(intranetUserDetailsMapper);
-        */
 
-      String encodedPassword =
+
+      /*String encodedPassword =
               new BCryptPasswordEncoder().encode("palvarez");
 
       auth
@@ -94,6 +94,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
               .withUser("palvarez")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+
+       */
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
