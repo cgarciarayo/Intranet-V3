@@ -30,6 +30,15 @@ public class EmDatosSesion {
     @Column(name = "fechaFinSesion")
     private Date fechaFinSesion;
 
+    @Column(name = "habilitada")
+    private Integer habilitada;
+
+    @Column(name = "iniciosSesionFallidos")
+    private Integer iniciosSesionFallidos;
+
+    @Column(name = "fechaDesbloqueo")
+    private Date fechaDesbloqueo;
+
     public EmDatosSesion() {
     }
 
@@ -81,17 +90,30 @@ public class EmDatosSesion {
         this.fechaFinSesion = fechaFinSesion;
     }
 
+    public Integer getHabilitada() { return habilitada; }
+
+    public void setHabilitada(Integer habilitada) { this.habilitada = habilitada; }
+
+    public Integer getIniciosSesionFallidos() { return iniciosSesionFallidos; }
+
+    public void setIniciosSesionFallidos(Integer iniciosSesionFallidos) { this.iniciosSesionFallidos = iniciosSesionFallidos;  }
+
+    public Date getFechaDesbloqueo() { return fechaDesbloqueo; }
+
+    public void setFechaDesbloqueo(Date fechaDesbloqueo) { this.fechaDesbloqueo = fechaDesbloqueo; }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmDatosSesion that = (EmDatosSesion) o;
-        return Objects.equals(id, that.id) && Objects.equals(empleado, that.empleado) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(ultimoInicioSesion, that.ultimoInicioSesion) && Objects.equals(anteriorInicioSesion, that.anteriorInicioSesion) && Objects.equals(fechaFinSesion, that.fechaFinSesion);
+        return Objects.equals(id, that.id) && Objects.equals(empleado, that.empleado) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(ultimoInicioSesion, that.ultimoInicioSesion) && Objects.equals(anteriorInicioSesion, that.anteriorInicioSesion) && Objects.equals(fechaFinSesion, that.fechaFinSesion) && Objects.equals(habilitada, that.habilitada) && Objects.equals(iniciosSesionFallidos, that.iniciosSesionFallidos) && Objects.equals(fechaDesbloqueo, that.fechaDesbloqueo);
     }
+
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, empleado, idCiaEmpleado, ultimoInicioSesion, anteriorInicioSesion, fechaFinSesion);
+        return Objects.hash(id, empleado, idCiaEmpleado, ultimoInicioSesion, anteriorInicioSesion, fechaFinSesion, habilitada, iniciosSesionFallidos, fechaDesbloqueo);
     }
 
     @Override
@@ -103,6 +125,9 @@ public class EmDatosSesion {
                 ", ultimoInicioSesion=" + ultimoInicioSesion +
                 ", anteriorInicioSesion=" + anteriorInicioSesion +
                 ", fechaFinSesion=" + fechaFinSesion +
+                ", habilitada=" + habilitada +
+                ", iniciosSesionFallidos=" + iniciosSesionFallidos +
+                ", fechaDesbloqueo=" + fechaDesbloqueo +
                 '}';
     }
 }
