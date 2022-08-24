@@ -6,8 +6,8 @@ import java.util.Date;
 @Service
 public interface EmDatosSesionService {
     Date getUltimoInicioSesion(Integer idCiaEmpleado);
-    void updateUltimaFecha(Integer idCiaEmpleado);
-    void primeraIncorporacion(Integer idCiaEmpleado);
-    void updateInicioSesionFallidos(Integer idCiaEmpleado);
-    void desbloqueaCuenta(Integer idCiaEmpleado);
+    void updateUltimaFecha(String username);
+    boolean primeraIncorporacion(String username);
+    void updateInicioSesionFallidos(String username);
+    boolean desbloqueaCuentaByUsername(String username);
 }

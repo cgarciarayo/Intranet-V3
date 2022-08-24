@@ -13,12 +13,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
@@ -28,6 +30,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import javax.annotation.Resource;
 
 
 @Configuration
@@ -39,6 +43,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
   private static final Logger log = LogManager.getLogger(WebSecurityConfig.class);
+
+
 
   @Autowired
   private EmpleadosRepository empleadosRepository;
@@ -74,7 +80,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       /**
        Configuración de la conexión ldap, descomentar cuando funcione correctamente
        */
-      /*
+
       auth
         .ldapAuthentication()
         .contextSource()
@@ -84,8 +90,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .and()
         .userSearchFilter(userSearchFilter)
         .userDetailsContextMapper(intranetUserDetailsMapper);
-        */
 
+    /*
       String encodedPassword =
               new BCryptPasswordEncoder().encode("palvarez");
 
@@ -94,7 +100,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
               .withUser("palvarez")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
-
+    */
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
       throw e;
@@ -116,10 +122,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             .anyRequest().authenticated()
             .and()
             .formLogin()
-            .loginPage("/")
+              .defaultSuccessUrl("/intranet/inicio")
+              .loginPage("/")
+              .loginProcessingUrl("/api/authentication")
+              .failureUrl("/?error=true")
             .permitAll()
-            .defaultSuccessUrl("/intranet/inicio")
-            .failureUrl("/?error=true")
             .and().csrf().disable()
     // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
@@ -134,6 +141,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     */
             .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
   }
+
 
   @Bean
   CorsConfigurationSource corsConfigurationSource() {

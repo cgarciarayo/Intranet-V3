@@ -24,7 +24,6 @@ export const empleadosService = {
   getEmployeeByIdManagerList,
   getEmployeeByIdRTList,
   getEmployeesByIdsCia,
-  getUltimoInicio,
   getEmployeesByIdCiaValidador,
   getEmployeesByIdCiaRC,
 }
@@ -379,19 +378,7 @@ function getEmployeesByIdsCia (empleadosIds) {
     }
   })
 }
-function getUltimoInicio (idCiaEmpleado) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/ultimoSesion',
-    params:{idCiaEmpleado:idCiaEmpleado,
 
-    },
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 function getEmployeesByIdCiaValidador (idCiaValidador) {
   return AXIOS({
     method: 'get',
