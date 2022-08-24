@@ -4,6 +4,19 @@
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"
     />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -43,7 +56,9 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from "@/components/LoadSpinner";
+
 
 export default {
   name: "consultaValidador",
@@ -53,12 +68,24 @@ export default {
     ComponenteTablaResponsivaConsultaIAs,
     ComponenteCabecera,
     LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
 
       total: {},
       // Variables para el selector de empleados
@@ -91,7 +118,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
 
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     searchIAs() {
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
@@ -112,14 +148,13 @@ export default {
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
               this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
               this.dateSelected = true
               this.horasTotales()
             }
             this.dialogLoadSpinner = false
           })
-      
     },
 
     horasTotales() {
@@ -168,21 +203,19 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores(error,"error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos("error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             console.log(error)
           })
     },
 
     confirmExport() {
-
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"),this.$t("bCancel"),this.$t("bExport")).
-        then((result) => {
-
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
-        })
-      
+        this.gestionAvisos("question",this.$t("tExportIAs"),this.$t("lExportIAs"), true, true)
+        this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.exportConsulta();
+            }
+          })
     },
     createObject(data){
 

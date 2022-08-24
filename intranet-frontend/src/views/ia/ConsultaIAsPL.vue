@@ -51,10 +51,10 @@
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from "@/components/LoadSpinner";
 
 export default {
   name: "ConsultaPL",
