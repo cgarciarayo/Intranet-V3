@@ -1051,7 +1051,7 @@
           </v-icon>
         </template>
 
-        <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]="{item}">
+        <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -1059,12 +1059,12 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="confirmarRechazo(item)" v-if="callReject">
+              <v-list-item @click="confirmarRechazo(obj)" v-if="callReject">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('tReject') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="confirmarValidate(item)" v-if="callAccept">
+              <v-list-item  @click="confirmarValidate(obj)" v-if="callAccept">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('tValidate') }}</v-list-item-title>
                 </v-list-item-content>
@@ -1228,6 +1228,8 @@ export default {
     horasAnalistaJuniorInteligencia: {type:String},
     horasAnalistaDatos: {type:String},
     horasAnalistaDatosJunior: {type:String},
+    // Validación IAs
+    obj: {type:Array}
   },
   data() {
     return {
