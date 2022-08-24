@@ -419,6 +419,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> getAllRtsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
   /**
+   * Busca el idCiaEmpleado a partir del email del empleado
+   * @param email
+   * @return idCiaEmpleado
+   */
+  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email ")
+  Integer findIdByEmail(@Param("email") String email);
+
+  /**
    * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
    * obtiene los RTs de esos proyectos
    * @param idCiaEmpleado el código del empleado en cuestión
