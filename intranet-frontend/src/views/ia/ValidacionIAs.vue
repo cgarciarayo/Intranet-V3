@@ -221,7 +221,6 @@
 <script>
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
-import { gestionarAvisos,  gestionarErrores, mostrarSolicitudConfirmarOperacionConTextArea } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";

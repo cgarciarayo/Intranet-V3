@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
@@ -42,13 +55,12 @@
 
 <script>
 import LoadSpinner from "@/components/LoadSpinner"
-import validations from "@/mixins/validations";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import componenteTabla from "@/components/ComponenteTabla";
 import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -65,10 +77,21 @@ export default {
     LoadSpinner,
     ComponenteCabecera,
     componenteTabla,
-    componenteTablaResponsivaConsulta
+    componenteTablaResponsivaConsulta,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
@@ -98,7 +121,15 @@ export default {
     }
   },
   methods: {
-    
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     searchVacations(){
       /**Para acceder a variables del hijo */
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
@@ -115,7 +146,7 @@ export default {
             this.empleadosVacaciones = response.data
             this.dialogLoadSpinner = false
             if(this.empleadosVacaciones.length === 0){
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
             } else {
               this.employeesSelected = true
             }
@@ -127,12 +158,13 @@ export default {
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
 
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportConsulta()
+              }
+            })
       }else{
         this.exportConsulta()
       }
@@ -158,8 +190,8 @@ export default {
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           this.dialogLoadSpinner = false
         })
     },
