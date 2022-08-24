@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <load-spinner 
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
@@ -31,19 +44,17 @@
                                             :info-general="claves[index]"
                                             />
     </v-col>
-
-
   </div>
 </template>
 <script>
 
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ConsultaPL",
@@ -54,9 +65,21 @@ export default {
     ComponenteTablaResponsivaConsultaIAs,
     ComponenteCabecera,
     LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -91,6 +114,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
    
     searchIAs() {
         //activamos el LoadSpinner
@@ -112,7 +145,7 @@ export default {
             if (Object.values(this.empleadosImputaciones).length === 0) {
 
               this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
 
             } else {
               this.dateSelected = true
@@ -154,12 +187,11 @@ export default {
       
       if (this.selectedIdsEmployees.length === 0) {
 
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExportIAs"),this.$t("lExportIAs"), this.$t("bCancel"), this.$t("bExport"))
-        .then((result) => {
-
-          if (result.isConfirmed) this.exportConsulta()
-          
-        });
+        this.gestionAvisos('question',this.$t("tExportIAs"),this.$t("lExportIAs"),true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) this.exportConsulta()
+            });
       } else {
         this.exportConsulta();
       }
@@ -193,11 +225,9 @@ export default {
             this.dialogLoadSpinner = false
           })
           .catch((error) => {
-
             this.dialogLoadSpinner = false
-            gestionarErrores(error,"error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos("error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             console.log(error)
-            
           })
       
     },
