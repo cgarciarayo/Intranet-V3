@@ -150,6 +150,7 @@
                           :label="$t('lState')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
+                          @change="actualizarEstadoProyecto"
 
                       >
                       </v-autocomplete>
@@ -476,6 +477,7 @@
                     </v-row>
                     <!--Tabla Validadores-->
                       <v-dialog
+
                         content-class="rounded-xl"
                         v-model="validatorDialog"
                         persistent
@@ -692,11 +694,11 @@
             <!--          Pestaña de Rentabilidad-->
             <v-tab-item>
               <rentabilidad
+                ref="rentabilidad"
                 class="rounded-xl"
-                :tab-item-rentabilidad="true"
                 :estadoProyecto="proyectoDTO"
               />
-            </v-tab-item>
+            </v-tab-item><!-- :tab-item-rentabilidad="true" -->
             <!--          Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
@@ -1544,6 +1546,10 @@ export default {
       this.workTeam.splice(index, 1)
       this.workTeamSelected = this.workTeam
     },
+    /**RENTABILIDAD */
+    actualizarEstadoProyecto(){
+      this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto = this.proyectoDTO.proyecto.idEstadoProyecto
+    },
     /*DOCUMENTACIÓN*/
     altaOferta(){
       this.setChanges=true    
@@ -1601,7 +1607,6 @@ export default {
           })
     },
     editOffer(item) {
-      //this.nameUrl=null
       this.offerSelected = Object.assign({}, item)
       this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
       this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
@@ -1680,7 +1685,6 @@ export default {
     },
     altaPedido(){
       this.setChanges=true
-      //this.nameUrl=null
       pedidosService.emptyOrder().then((response) =>{
         this.orderSelected=response.data
         this.ordersDialog=true
@@ -1709,7 +1713,6 @@ export default {
       })
     },
     editOrder(item) {
-      //this.nameUrl=null
       this.orderSelected = Object.assign({}, item)
       this.uriOrder = this.orderSelected.uri
       this.ordersDialog=true
