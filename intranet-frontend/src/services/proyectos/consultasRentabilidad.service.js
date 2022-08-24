@@ -137,7 +137,7 @@ function getEjecucionesByIdProyecto(idProyecto){
     method: 'get',
     url: '/api/rentabilidad/ejecucionesProyecto',
     params: {
-      idProyecto:  idProyecto.toString(),
+      idProyecto:  idProyecto,
     },
     headers: {
       'Content-Type': 'application/json',
