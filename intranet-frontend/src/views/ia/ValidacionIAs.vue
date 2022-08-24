@@ -329,6 +329,17 @@ export default{
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
     dateSelection(date){
       let fecha = new Date(date)
       let fechas = []
@@ -549,18 +560,6 @@ export default{
           }
       })
     },
-    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
-      this.icon = icon
-      this.titleAviso = title
-      this.stringAviso = message
-      this.labelTextArea = label
-      this.flagTextArea = textArea
-      this.textAreaValidation = textAreaValidation
-      this.isPersistent = persistent
-      this.buttonAccpetOrReject = buttonAcceptOrReject
-      this.buttonYesOrNo = false
-    },
-
     createStringProject(object, id){
       let data = Object.values(object)
       let imputacion= Object(data[0])

@@ -5,6 +5,19 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <!--
     <v-list v-show="vistaSolicitudes" v-for="(item,index) in validacion" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
@@ -232,16 +245,10 @@
 
 <script>
 
+import dialogAvisos from "@/components/Avisos/Dialog";
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
-} from "@/mixins/gestionAvisos";
-import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import componenteTabla from "@/components/ComponenteTabla.vue";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
 
@@ -275,10 +282,22 @@ export default {
     //Calendar,
     LoadSpinner,
     componenteTabla,
-    CalendarioSolicitudVacaciones
+    CalendarioSolicitudVacaciones,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       validacion: [],
       allElementsMapped:[],
       search: '',
@@ -389,6 +408,28 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
+
     getFullName(empleado){
       return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
     },
@@ -408,7 +449,8 @@ export default {
             try{
               this.validacion = response.data
               if(this.validacion.length === 0){
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+                this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'),
+                    false, false)
               }
             }catch (e) {
               console.log(e)
@@ -416,8 +458,8 @@ export default {
 
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -452,8 +494,8 @@ export default {
             this.empleadosTW = response.data
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -556,12 +598,16 @@ export default {
     },
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     confirmarAceptacion(){
-      mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
+      /*mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
           this.$t('bCancel'),this.$t('bAccept'),
-          'swal-button-cancel','swal-button-accept-primary').then((result) => {
-        if (result.isConfirmed) {
-          this.aceptarSolicitud()
-        }
+          'swal-button-cancel','swal-button-accept-primary')*/
+          this.gestionAvisos('question', this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.aceptarSolicitud()
+              }
       })
     },
     aceptarSolicitud(){
@@ -569,37 +615,50 @@ export default {
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
       then(() => {
         this.dialogLoadSpinner=false
-        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
+        //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'), false, false)
         this.recargarVistaSolicitudes()
       })
       .catch((error) => {
         this.dialogLoadSpinner=false
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         this.recargarVistaSolicitudes()
       })
     },
     confirmarRechazo(){
-      this.dialogLoadSpinner=true
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+      /*mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.rechazarSolicitud(result.value)
-        }
-      })
+          this.$t('bCancel'),this.$t('bReject'))*/
+          this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
+               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+              true, true, true)
+
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            //Reseteo parámetros dialog
+            this.textAreaValidation = ''
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+
+            if (result.isConfirmed) {
+              this.rechazarSolicitud(result.value)
+            }
+          })
     },
     rechazarSolicitud(comentario){
+      this.dialogLoadSpinner = true
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario).
       then(() => {
         this.dialogLoadSpinner=false
-        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
+        //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'), false, false)
         this.recargarVistaSolicitudes()
       })
       .catch((error) => {
         this.dialogLoadSpinner=false
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         this.recargarVistaSolicitudes()
       })
     },
@@ -794,8 +853,8 @@ export default {
             this.calendarItemsList = response.data
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getSolape(idSolicitud){
@@ -807,8 +866,8 @@ export default {
             })
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     recargarVistaSolicitudes(){
