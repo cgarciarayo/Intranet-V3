@@ -243,11 +243,6 @@ export default {
       },
       
       timestamp: "",
-      numeroDias: '',
-      justificacion: '',
-      fechaAlta: '',
-      fechaModi: '',
-      idCiaUsuarioModi: '',
       sobreesfuerzo: {
         idSolicitudSE: null,
         idCiaEmpleado: null,
