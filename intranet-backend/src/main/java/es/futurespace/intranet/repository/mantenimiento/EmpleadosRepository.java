@@ -423,8 +423,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @param email
    * @return idCiaEmpleado
    */
-  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email ")
-  Integer findIdByEmail(@Param("email") String email);
+  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.email = :email ORDER BY e.fechaAltaCia DESC")
+  List<Integer> findIdByEmail(@Param("email") String email);
 
   /**
    * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
