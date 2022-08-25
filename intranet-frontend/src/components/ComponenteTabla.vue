@@ -912,11 +912,11 @@
         </span>
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
-          <span v-if="item.fechaInicio.includes('-')"> {{ item.fechaInicio.split('-').reverse().join('.') }} </span>
+          <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio.split('-').reverse().join('.') }} </span>
           <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
-          <span v-if="item.fechaFin.includes('-')"> {{ item.fechaFin.split('-').reverse().join('.') }} </span>
+          <span v-if="item.fechaFin ? item.fechaFin.includes('-') : null"> {{ item.fechaFin.split('-').reverse().join('.') }} </span>
           <span v-else-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">

@@ -75,7 +75,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             for (EmpleadoEquipoDTO empleado : empleadosList) {
-                createWorkTeam(empleado, proyecto);
+                this.createWorkTeam(empleado, proyecto);
             }
 
         } catch (MessagingException e){
@@ -99,7 +99,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             for (EmpleadoEquipoDTO empleado : empleadosList) {
-                createWorkTeam(empleado, proyecto);
+                this.createWorkTeam(empleado, proyecto);
             }
 
         } catch (MessagingException e){
@@ -126,7 +126,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             // Recorre la lista de empleados nuevos y los que no pertenezcan al equipo de trabajo los añade
             for(EmpleadoEquipoDTO empleado : empleadosNuevos){
                 if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
-                    createWorkTeam(empleado, proyecto);
+                    this.createWorkTeam(empleado, proyecto);
                     idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
                 }
             }
@@ -222,7 +222,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param proyecto proyecto al que se van a asignar los empleados
      * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    public void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException{
+    public void validateEquiposTrabajo(List<EmpleadoEquipoDTO> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
@@ -240,7 +240,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         if(!empleadosList.isEmpty()) {
             // Validar empleados
             boolean encontrado = false;
-            for (EmEmpleados empleado : empleadosList) {
+            for (EmpleadoEquipoDTO empleado : empleadosList) {
                 // Comprobar que el RT está en el equipo de trabajo
                 if(!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyecto.getIdCiaRT());
 
