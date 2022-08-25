@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -19,13 +32,11 @@
     />
   </div>
 </template>
-
-
 <script>
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ConsultaVacacionesPasadas",
@@ -33,10 +44,22 @@ export default {
   components: {
     ComponenteCabecera,
     componenteTabla,
+    dialogAvisos
   },
 
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //Variables usuario logged
       idCiaUsserLoggedIn: null,
       usserLoggedIn: {},
@@ -72,6 +95,16 @@ export default {
   },
 
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getUserLogged(){
     let user = JSON.parse(this.$store.getters.user)
     this.usserLoggedIn = user
@@ -99,7 +132,7 @@ export default {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
             if(this.empleadosVacaciones.length === 0){
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
             } else {
               this.employeesSelected = true
             }
@@ -110,14 +143,15 @@ export default {
     confirmExport(){
       /**Para acceder a variables del hijo */
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
-
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportPastVacationDays'),this.$t('lExportPastVacationsDays'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.exportConsulta()
+                }
+              })
       }else{
         this.exportConsulta()
       }
@@ -137,8 +171,8 @@ export default {
             document.body.appendChild(link);
             link.click();
           }).catch((error) => {
-        gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
     toggleFilterCheckbox () {

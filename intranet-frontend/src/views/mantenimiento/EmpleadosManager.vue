@@ -9,6 +9,19 @@
                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
                         :flag-managers="true">
                     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 <!--Dialogo para obtener los managers
 <v-dialog v-model="dialogManagerSelector" persistent max-width="80%">
 <v-card class="pa-5" color="background1">
@@ -257,10 +270,10 @@
 <script>
 
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
 import validations from "@/mixins/validations"
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
 const originView = 'empleadosDeManager'
@@ -269,9 +282,21 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       show:false,
       dialogManagerSelector:false,
       page:1,
@@ -352,6 +377,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     dialogSelector(){
       this.dialogManagerSelector= true
     },
@@ -419,12 +454,12 @@ export default {
                 index = index+1
               }
             }).catch((error) => {
-                gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
           }).catch((error2) => {
-            gestionarErrores(error2,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error2.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error2.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -463,8 +498,8 @@ export default {
               this.checkIfCanAssignNewEmployee()
             })
             .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
     },
 
@@ -473,15 +508,15 @@ export default {
         employee.idCiaManager = this.idCiaSelectedManager
         await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.idCiaSelectedManager)
             .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))})
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)})
       }
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees=[]
       this.assignSearch=''
       this.getAllManagerList()
       this.searchEmployeesAssigned2Manager()
-      gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'))
+      this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'), false, false)
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
       this.dialogAssignEmployee2ManagerActive = true
@@ -492,8 +527,8 @@ export default {
           })
           .catch((error) => {
             this.dialogAssignEmployee2ManagerActive = false
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -519,8 +554,8 @@ export default {
               link.click();
             })
             .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
     },
 
@@ -591,11 +626,11 @@ export default {
               this.getAllManagerList()
               this.searchEmployeesAssigned2Manager()
             }
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     checkIfCanAssignNewEmployee(){
