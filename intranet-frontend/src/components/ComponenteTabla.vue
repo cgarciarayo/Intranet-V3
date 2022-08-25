@@ -300,6 +300,15 @@
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
 
+        <!-- Validación de vacaciones RRHH-->
+        <template v-slot:[`item.solicitudesVacaciones.idCiaEmpleado`]="{item}">
+          <span style="font-weight: bold" class="codigoEmpleadoLight">{{item.solicitudesVacaciones.idCiaEmpleado}}</span>
+        </template>
+        <template v-slot:[`item.solicitudesVacaciones.empleado`]="{item}">
+          <span>{{item.solicitudesVacaciones.empleado.nombre}} {{item.solicitudesVacaciones.empleado.primerApellido}} {{item.solicitudesVacaciones.empleado.segundoApellido}}</span>
+        </template>
+
+
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->

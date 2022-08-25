@@ -1,6 +1,18 @@
 <template>
   <div id="ImputacionesActividadSemanal">
-
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera 
                 ref="componenteCabecera"
                 :pageTitle="this.pageTitle"
@@ -160,6 +172,7 @@ import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import proyectoSelector from "@/components/ProyectoSelector"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "largoPlazo",
@@ -169,9 +182,21 @@ export default {
   components: {
     ComponenteCabecera,
     proyectoSelector,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Reglas de validación
       rules: {
         val: validations,
@@ -246,11 +271,19 @@ export default {
     };
   },
   methods: {
-
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     parentUpdated(){
       this.selectedEmpleados = [0]
     },
-
     totalColor(num) {
       return parseFloat(num.toString().replace(",", ".")) > 24.0
           ? 'warnColor'
@@ -326,14 +359,14 @@ export default {
       this.setRowsList();
       imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo)
         .then((result) => {
-          gestionarAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"));
+          this.gestionAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"), false, false)
           this.rowsBeginning = [];
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
         })
         .catch((error) => {
-          gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));
+          this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
           console.log(error);
         });
     },
@@ -367,15 +400,14 @@ export default {
         },
         (reason) => {
           console.log(reason);
-          gestionarAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t(
-              "El proyecto con el código " +
-                item.idProyecto +
-                " no existe o no se encuentra activo"
-            )
-          );
+          this.gestionAvisos("error",
+              this.$t("tErrorAlert"),
+              this.$t(
+                  "El proyecto con el código " +
+                  item.idProyecto +
+                  " no existe o no se encuentra activo"
+              ), false
+          , false)
           item.idProyecto = this.idProyectoInput;
         }
       );
@@ -428,7 +460,7 @@ export default {
         })
         .catch((error) => {
           console.log(error);
-          gestionarAvisos("error", this.$t("e1101"), this.$t("e1103"));
+          this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false)
         });
     },
     addRow(item) {
@@ -440,24 +472,22 @@ export default {
       this.deleteEnabled = true;
     },
     removeRow(item) {
-      mostrarSolicitudConfirmarOperacion(
-        "question",
-        this.$t("tDeleteImputation"),
-        this.$t("lDeleteImputation"),
-        this.$t("bCancel"),
-        this.$t("bAccept")
-      ).then((result) => {
-        if (result.isConfirmed && this.rows.length > 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-          this.restaColumnaTotal(item)
-        } else if (result.isConfirmed && this.rows.length === 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-          this.restaColumnaTotal(item)
-          this.deleteEnabled = false;
-        } else if (result.isDismissed) {
-          console.log("Dismissed");
-        }
-      });
+      this.gestionAvisos( "question",
+          this.$t("tDeleteImputation"),
+          this.$t("lDeleteImputation"), true, true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed && this.rows.length > 2) {
+            this.rows.splice(this.rows.indexOf(item), 1);
+            this.restaColumnaTotal(item)
+          } else if (result.isConfirmed && this.rows.length === 2) {
+            this.rows.splice(this.rows.indexOf(item), 1);
+            this.restaColumnaTotal(item)
+            this.deleteEnabled = false;
+          } else if (result.isDismissed) {
+            console.log("Dismissed");
+          }
+        });
     },
     valueOr0(item) {
       item.Horas = item.Horas || 0;
