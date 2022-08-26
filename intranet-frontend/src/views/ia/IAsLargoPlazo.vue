@@ -167,7 +167,6 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import { gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';

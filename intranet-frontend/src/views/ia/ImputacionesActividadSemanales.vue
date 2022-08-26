@@ -226,7 +226,7 @@
 
 <script>
 
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionDeny} from "@/mixins/gestionAvisos"
+
 import {proyectoService} from "@/services/proyectos/proyecto.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
@@ -543,31 +543,34 @@ export default {
       }
 
       new Promise((resolve, reject) => {
-        mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
-            this.$t('bCancel'),this.$t('bSend')).then((result) => {
-          if (result.isConfirmed) {
-            this.setRowsList(true)
-            imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-              //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-              this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-              this.iaRechazada = false
+        this.gestionAvisos('warning',this.$t('tSendIA'),this.$t('lSendIA'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) =>
+                {
+                  if (result.isConfirmed) {
+                    this.setRowsList(true)
+                    imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+                      //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+                      this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
+                      this.iaRechazada = false
 
-              resolve(true)
-            }).catch(error => {
-              //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-              this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
+                      resolve(true)
+                    }).catch(error => {
+                      //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+                      this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
 
-              console.log(error)
-              resolve(false)
-            })
-          } else if (result.isDismissed) {
-            console.log("Dismissed")
-            resolve(false)
-          }
-          else {
-            resolve(false)
-          }
-        })
+                      console.log(error)
+                      resolve(false)
+                    })
+                  } else if (result.isDismissed) {
+                    console.log("Dismissed")
+                    resolve(false)
+                  }
+                  else {
+                    resolve(false)
+                  }
+                })
       }).then(value => {
         //return value[0] 
         // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
@@ -816,52 +819,6 @@ export default {
               this.rowsToDelete = []
               this.$refs.tablaImputaciones.rowsToDelete = []
             })
-
-       /* mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
-            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-          let deletedRows = 0
-          this.rowsToDelete.forEach(i =>{
-            if (result.isConfirmed && this.rows.length > 1) {
-              //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'success'
-              this.$refs.modalDialog.popUp()
-
-              this.rows.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
-                  this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
-            } else if (result.isConfirmed && this.rows.length === 1) {
-              //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'success'
-              this.$refs.modalDialog.popUp()
-
-              this.rows.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.deleteEnabled = false
-              this.saveButton = true
-              this.rows.push(this.proyecto0)
-            } else if (result.isDismissed) {
-              //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
-
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformCancelDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'error'
-              this.$refs.modalDialog.popUp()
-            }
-          })
-          // Empty rowsToDelete
-          this.rowsToDelete = []
-          this.$refs.tablaImputaciones.rowsToDelete = []
-        })*/
       }
     },
     removeRowRechazada () {
@@ -869,45 +826,45 @@ export default {
         // TODO
         // Revisar este barrido (¿?)
         console.log('ha entrado en borrar row rechazada')
-        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
-            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-          let deletedRows = 0
-          this.rowsToDeleteRechazada.forEach(i =>{
-            if (result.isConfirmed && this.rowsRechazada.length > 1) {
-              //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+        this.gestionAvisos('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) =>
+                {
+                  let deletedRows = 0
+                  this.rowsToDeleteRechazada.forEach(i =>{
+                    if (result.isConfirmed && this.rowsRechazada.length > 1) {
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'success'
+                      this.$refs.modalDialog.popUp()
 
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'success'
-              this.$refs.modalDialog.popUp()
+                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                      deletedRows++
+                      this.saveButtonRechazada = false
+                    } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
 
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.saveButtonRechazada = false
-            } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
-              //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'success'
+                      this.$refs.modalDialog.popUp()
 
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'success'
-              this.$refs.modalDialog.popUp()
+                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                      deletedRows++
+                      this.deleteEnabledRechazada = false
+                      this.saveButtonRechazada = true
+                      this.rowsRechazada.push(this.proyecto0)
+                    } else if (result.isDismissed) {
+                      //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
 
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.deleteEnabledRechazada = false
-              this.saveButtonRechazada = true
-              this.rowsRechazada.push(this.proyecto0)
-            } else if (result.isDismissed) {
-              //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
-
-              this.titleAviso = ''
-              this.stringAviso = this.$t('lInformCancelDeleteActivity')
-              this.buttonYesOrNo = false
-              this.icon = 'error'
-              this.$refs.modalDialog.popUp()
-            }
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformCancelDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'error'
+                      this.$refs.modalDialog.popUp()
+                    }
           })
           // Empty rowsToDelete
           this.rowsToDeleteRechazada = []

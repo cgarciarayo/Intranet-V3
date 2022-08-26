@@ -51,7 +51,6 @@
 <script>
 
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
@@ -160,7 +159,7 @@ export default {
     horasTotales() {
       let pro = {};
       let header = this.headersFinal;
-      header = header.slice(5, header.length);
+      header.slice(5, header.length);
       Object.values(this.empleadosImputaciones).forEach(function(emp, index) {
         if (emp.length !== 0) {
           let suma = [];
