@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
@@ -108,14 +107,20 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
     JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
     jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
-    http.addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class);
-    http.cors()
+    http
+            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+            .cors()
             .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and().authorizeRequests()
-            .antMatchers("/api/authentication", "/api/token/refresh/**").permitAll()
+            .antMatchers("/api/authentication", "/api/token/refresh/**").authenticated()
             // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
             //.antMatchers("/api/**").permitAll()
-            .anyRequest().authenticated()
+            .anyRequest().permitAll()
+            .and()
+            .formLogin()
+              .loginPage("/")
+              .permitAll()
+              .defaultSuccessUrl("/intranet/inicio")
             .and().csrf().disable()
     // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
