@@ -6,8 +6,8 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true"
-                        :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
-                        :flag-managers="true">
+                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
+                         :flag-employees-managers="true">
     </componente-cabecera>
     <v-dialog v-model="dialogEditManager" persistent width="fit-content">
       <v-form ref="form">
@@ -177,43 +177,11 @@ export default {
     dialogSelector(){
       this.dialogManagerSelector= true
     },
-    // NO SE UTILIZA, ELIMINAR?
-    // /**
-    //  * Selecciona todos los managers
-    //  * @param event
-    //  */
-    // determineTooltipTextForSelect(empleado){
-    //   let text = ''
-    //   if(empleado.roles.find(role => role.idRol === 6)===undefined) {
-    //     text = text + this.$t('tManagerWithNoRoleTooltip')
-    //   }
-    //   if(empleado.fechaBajaCia != null) {
-    //     if(Date.parse(empleado.fechaBajaCia) < Date.now()) {
-    //       text = text + this.$t('tManagerLeaveTooltip')
-    //     }else{
-    //       text = text + this.$t('mEmployeeDischargeDate')
-    //     }
-    //   }
-    //   return text
-    // },
-    // /**
-    //  * Determina el color para mostrar el manager
-    //  * @param manager
-    //  * @returns {string}
-    //  */
-    // determineTextColor(manager){
-    //   if(manager.roles.find(role => role.idRol === 6)===undefined){return "color:red"}
-    //   else{return "color:black"}
-    // },
-    // getDateInCorrectFormat(fecha){
-    //   if (fecha==null){return null}
-    //   return fecha.split('-').reverse().join('.')
-    // },
     /**
      * Obtiene todos los managers para seleccionar
      **/
     getAllManagerList () {
-      empleadosService.getAllManagers(this.filterActive, false)
+      empleadosService.getAllManagers(this.filterActive)
           .then((response) => {
             this.managersList=response.data
             let idCiaArray = []
@@ -336,7 +304,6 @@ export default {
             })
     },
     actionSelection (editedItem) {
-      console.log(this.$refs.form)
       if (this.$refs.form.validate()) {
         this.dialogEditManager = false
         if (editedItem.idEmpleado != null) {
@@ -344,32 +311,10 @@ export default {
         }
       }
     },
-    toggleFilterCheckbox (idCiaSelectedManagers) {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.idCiaSelectedManagersList=idCiaSelectedManagers
-      let i = -1
-      let selectedManagers = JSON.parse(JSON.stringify(this.idCiaSelectedManagersList))
-      if(this.idCiaSelectedManager.length!==0){
-        for(let idCiaEmpleado of selectedManagers){
-          //Check if manager is active
-          if(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia != null) {
-            if(Date.parse(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia) < Date.now()) {
-              i = this.idCiaSelectedManagersList.indexOf(idCiaEmpleado);
-              if ( i !== -1 ) {
-                this.idCiaSelectedManagersList.splice( i, 1 );
-              }
-            }
-          }
-        }
-        if(this.idCiaSelectedManagersList.length===0){
-          this.empleadosForEachManager = []
-          this.menu = []
-        }else{
-          this.searchEmployeesAssigned2Manager()
-        }
-      }
-      this.getAllManagerList()
-    },
+     toggleFilterCheckbox () {
+       this.filterActive=this.$refs.componenteCabecera.filterActive
+       this.getAllManagerList()
+     },
     editItem (item) {
       this.setAssignableManagersForEmpleado(item)
       this.editedIndex = this.employees.indexOf(item)
@@ -455,8 +400,6 @@ export default {
         while (true){
 
           if(i!==-1){
-            console.log(i)
-            console.log(this.allAssignableManagers[i])
             idCiaEmpleadoList.push(this.allAssignableManagers[i].idCiaEmpleado)
             this.allAssignableManagers.splice(i,1)
             i = this.allAssignableManagers.findIndex(empleadoInList => empleadoInList.idCiaManager === idCiaEmpleadoList[i2])

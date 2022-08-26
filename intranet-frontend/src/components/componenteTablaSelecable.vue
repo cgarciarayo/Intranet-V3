@@ -16,28 +16,28 @@
         id="tableSelecableLight"
         v-if="!isDark"
         :headers="headers"
-                  :items="elements"
-                  :page.sync="page"
-                  :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                  headerTablaDark: isDark, headerTablaLight: !isDark}"
-                  :item-key="itemKey"
-                  v-model="selectedObject"
-                  hide-default-footer
-                  @page-count="pageCount = $event"
-                  :items-per-page="itemsPerPage"
-                  :loading="this.elements.length === 0"
-                  class="elevation-0"
-                  show-select
-                  return-object
-                  :single-select= "selection"
-                  :loading-text="$t('lLoading')"
-                  :search="search"
-                  :no-reults="this.elements.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  :options="options"
-                  style="margin: 5px"
-                  @input="saveObjects"
-                  @toggle-select-all="toggleSelectAllItemsInAssignTable">
+        :items="elements"
+        :page.sync="page"
+        :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+        headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :item-key="itemKey"
+        v-model="selectedObject"
+        hide-default-footer
+        @page-count="pageCount = $event"
+        :items-per-page="itemsPerPage"
+        :loading="this.elements.length === 0"
+        class="elevation-0"
+        show-select
+        return-object
+        :single-select= "selection"
+        :loading-text="$t('lLoading')"
+        :search="search"
+        :no-reults="this.elements.length===0"
+        :no-data-text="this.$t('tNoDataAvailable')"
+        :options="options"
+        style="margin: 5px"
+        @input="saveObjects"
+        @toggle-select-all="toggleSelectAllItemsInAssignTable">
 
           
           <template v-slot:[`item.fechaInicio`]="{ item }">
