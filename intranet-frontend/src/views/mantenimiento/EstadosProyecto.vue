@@ -9,6 +9,19 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
         <v-card tile color="background1" class="pa-5">
@@ -48,17 +61,29 @@
 <script>
 import { estadosProyectoService } from '@/services/mantenimiento/estadosProyecto.service'
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -96,6 +121,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -111,13 +146,15 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
 
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
-           if (result.isConfirmed) {
-              this.deleteItemConfirm()
-           } else if (result.isDismissed) {
-            this.closeDelete()
-          }
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+         true, true)
+          this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+               if (result.isConfirmed) {
+                  this.deleteItemConfirm()
+               } else if (result.isDismissed) {
+                this.closeDelete()
+            }
       })
 
     },
@@ -148,8 +185,8 @@ export default {
           this.elements = response.data
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
 
         })
     },
@@ -157,11 +194,11 @@ export default {
       estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadoProyecto)
         .then(() => {
           this.getEstadosProyecto()
-          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     sendEstadosProyecto () {
@@ -169,21 +206,21 @@ export default {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       } else {
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       }
     },
