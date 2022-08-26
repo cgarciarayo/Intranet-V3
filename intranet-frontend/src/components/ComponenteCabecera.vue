@@ -454,7 +454,7 @@
           </v-text-field>
          </v-col>
          <!--          Filtros por Manager-->
-        <v-col cols="12" sm="3" v-if="flagManagers">
+        <v-col cols="12" sm="3" v-if="flagManagers || flagEmployeesManagers">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -576,7 +576,7 @@
                 :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
-    <empleado-selector v-if="flagManagers"
+    <empleado-selector v-if="flagManagers || flagEmployeesManagers"
           :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
           :empleadosList.sync="managerList" :page-title="this.$t('tSelectManagers')"
           :singleSelection="false" :disabled="!selectedIdsEmployees"
@@ -722,6 +722,7 @@ export default {
     flagWarantyDateBetween:{type:Boolean},
     flagEstadosVacaciones:{type:Boolean},
     flagManagers:{type:Boolean},
+    flagEmployeesManagers:{type:Boolean},
     flagSelectorActividad:{type:Boolean},
     flagConActividad:{type:Boolean},
     flagEmpleadosVacacionesPasadas:{type:Boolean},
@@ -1127,7 +1128,10 @@ export default {
     },
     getManagers() {
     this.managerList = []
-    empleadosService.getAllManagers(true)
+    if(!this.flagEmployeesManagers){
+      this.filterActive = true
+    } 
+    empleadosService.getAllManagers(this.filterActive)
       .then((response) => {
         this.managerList = response.data
         })
