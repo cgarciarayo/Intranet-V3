@@ -287,7 +287,6 @@
 
 <script>
 import validations from "@/mixins/validations";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos.js";
 import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
 import dateFormatting from "../../mixins/dateFormatting";

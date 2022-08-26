@@ -68,7 +68,6 @@ import LoadSpinner from "@/components/LoadSpinner";
 import DialogAvisos from "@/components/Avisos/Dialog";
 
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import componenteTabla from "@/components/ComponenteTabla";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
@@ -399,8 +398,6 @@ export default {
             this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.fetchVacationRequests(idCiaEmpleado)
@@ -662,8 +659,6 @@ export default {
         this.empleadoAdmin = this.empleadoAdmin !== '';
       })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -693,8 +688,6 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -732,8 +725,6 @@ export default {
 
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -758,8 +749,6 @@ export default {
             }
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -770,8 +759,6 @@ export default {
             datesInfo.forEach(element => this.globalCalendarItemsList.push(element))
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -784,8 +771,6 @@ export default {
 
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -815,8 +800,6 @@ export default {
             this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            /*gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))*/
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.selectedDatesList = []

@@ -57,7 +57,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
+
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';

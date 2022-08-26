@@ -244,7 +244,6 @@ import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
-import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
@@ -351,6 +350,17 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     filterSearchFunction(search) {
       this.userTextFilter = search
       this.retrieveClientes()
@@ -402,7 +412,7 @@ export default {
             })
             .catch((error) => {
               if(error.response)
-                gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
     },
@@ -412,8 +422,8 @@ export default {
             this.sectores = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveTiposCliente() {
@@ -422,8 +432,8 @@ export default {
             this.tiposCliente = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -433,8 +443,8 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveCliente() {
@@ -442,21 +452,21 @@ export default {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
     },

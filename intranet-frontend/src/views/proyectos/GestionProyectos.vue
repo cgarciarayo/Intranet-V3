@@ -39,7 +39,6 @@
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
-import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion, gestionarErrores} from "../../mixins/gestionAvisos"
 import componenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla"
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -170,9 +169,6 @@ export default {
             })
             .catch((error) => {
               this.waitingForProjects=false
-                /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                 */
               this.gestionAvisos('error',this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
             })
@@ -256,9 +252,6 @@ export default {
                 catch (e){}
               })
               .catch((error) => {
-                /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                 */
                 this.gestionAvisos('error',this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
                 this.loadingExcel = false
@@ -272,9 +265,6 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
-            /*gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                 */
             this.gestionAvisos('error',this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
