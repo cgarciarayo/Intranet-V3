@@ -110,16 +110,11 @@ export default {
       IdEmpleadoManager: null,
       search: '',
       itemKey: 'idCiaEmpleado',
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       optionsTable: {
         sortBy: ['idCiaEmpleado'],
         sortDesc: [false],
       },
       selectedEmpleado: [{}],
-      defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
@@ -209,7 +204,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
     retrieveEmpleadosByRC() {
       empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
           .then((response) => {
@@ -234,7 +228,6 @@ export default {
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
       else {
-
         let realSelectedEmpleado = this.selectedEmpleado
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
@@ -244,10 +237,7 @@ export default {
         this.afterSelectionEmpleado = this.selectedEmpleado
 
       }
-
-      // this.selectedEmpleado = this.defaultEmpleado
     },
-
     getManagerUser(){
       empleadosService.getManagerUser().then((response) => {
         this.IdEmpleadoManager = response.data.idCiaEmpleado
@@ -282,11 +272,8 @@ export default {
         }
       }
     },
-
     getDataView (){
-
       switch (this.$route.name) {
-
         case 'consultaVacacionesRT':
           if (this.empleadosList == null) {
             if (this.esAdmin)

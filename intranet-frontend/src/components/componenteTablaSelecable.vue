@@ -150,7 +150,6 @@ export default {
   props:{
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
-    selected:{type:Function},
     selectedElements:{type:Array},
     search:{type:String},
     itemKey:{type:String, required:true},
@@ -169,7 +168,8 @@ export default {
   },
   methods:{
     toggleSelectAllItemsInAssignTable(event){
-      this.selected(event,this.selectedObject)
+      if(event){this.saveObjects()}
+      else{this.selectedObject = []}
     },
     /**Envía al padre los objetos seleccionados en la tabla */
     saveObjects(){
@@ -203,14 +203,12 @@ export default {
         })
       }
       }
-      
     },
   },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
     }
-
   },
   mounted(){
     this.selectedObject = this.selectedElements
