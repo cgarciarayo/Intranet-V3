@@ -5,6 +5,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
 
@@ -59,37 +60,46 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService{
      * @param username
      */
     @Override
-    public void updateInicioSesionFallidos(String username){
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
-        Integer numeroIniciosFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
-        Integer habilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
-        Date fechaDesbloqueo = null;
+    public boolean updateInicioSesionFallidos(String username){
+        try{
+            Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
+            Integer numeroIniciosFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
+            Integer habilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
+            Date fechaDesbloqueo = null;
 
-        if(numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
+            if(numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
 
-        if(numeroIniciosFallidos <= INICIOS_FALLIDOS_PERMITIDOS && habilitada == CUENTA_HABILITADA){
-            numeroIniciosFallidos++;
-            emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos,idCiaEmpleado);
-            log.error("*****  Numero de inicios de sesion fallidos: {}  *****", numeroIniciosFallidos);
+            if(numeroIniciosFallidos <= INICIOS_FALLIDOS_PERMITIDOS && habilitada == CUENTA_HABILITADA){
+                numeroIniciosFallidos++;
+                emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos,idCiaEmpleado);
+                log.error("*****  Numero de inicios de sesion fallidos: {}  *****", numeroIniciosFallidos);
+            }
+            if(numeroIniciosFallidos == (INICIOS_FALLIDOS_PERMITIDOS+1) && habilitada == CUENTA_HABILITADA){
+                fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(TIEMPO_BLOQUEO));
+                emDatosSesionRepository.updateFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
+                emDatosSesionRepository.updateHabilitada(CUENTA_DESHABILITADA, idCiaEmpleado);
+                log.error("*****  Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
+                        "por superar el numero de inicios de sesion permitidos *****", username, fechaDesbloqueo);
+
+            } else if(numeroIniciosFallidos >= (INICIOS_FALLIDOS_PERMITIDOS+1) && habilitada == CUENTA_DESHABILITADA){
+                numeroIniciosFallidos++;
+                emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos,idCiaEmpleado);
+                log.error("*****  El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}", username, numeroIniciosFallidos);
+            }
+        }catch(IndexOutOfBoundsException indexOutOfBoundsException){
+            log.error("El usuario {} no existe en la base de datos: {}", username, indexOutOfBoundsException.getMessage());
+            return false;
+        }catch(BadCredentialsException badCredentialsException){
+            log.error("Credenciales incorrectas ****");
+            return false;
         }
-        if(numeroIniciosFallidos == (INICIOS_FALLIDOS_PERMITIDOS+1) && habilitada == CUENTA_HABILITADA){
-            fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(TIEMPO_BLOQUEO));
-            emDatosSesionRepository.updateFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
-            emDatosSesionRepository.updateHabilitada(CUENTA_DESHABILITADA, idCiaEmpleado);
-            log.error("*****  Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
-                    "por superar el numero de inicios de sesion permitidos *****", username, fechaDesbloqueo);
-
-        } else if(numeroIniciosFallidos >= (INICIOS_FALLIDOS_PERMITIDOS+1) && habilitada == CUENTA_DESHABILITADA){
-            numeroIniciosFallidos++;
-            emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos,idCiaEmpleado);
-            log.error("*****  El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}", username, numeroIniciosFallidos);
-        }
+        return true;
     }
 
     /**
      * Método que comprueba si la cuenta está habilitada o no, y si el tiempo actual es posterior al tiempo de desbloqueo,
      * en caso de que la cuenta este deshabilitada. habilitada = 0 [Cuenta deshabilitada] y habilitada = 1 [Cuenta habilitada]
-     * @param username
+     * @param boolean
      */
     @Override
     public boolean desbloqueaCuentaByUsername(String username){
