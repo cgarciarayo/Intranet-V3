@@ -187,8 +187,8 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        equipoTrabajo.setFechaInicio(formatString(empleado.getFechaInicio()));
-        equipoTrabajo.setFechaFin(formatString(empleado.getFechaFin()));
+        equipoTrabajo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
+        equipoTrabajo.setFechaFin(this.formatString(empleado.getFechaFin()));
         equipoTrabajo.setDedicacion(0);
 
         equiposTrabajoRepository.save(equipoTrabajo);
