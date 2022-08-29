@@ -43,50 +43,48 @@
 export default {
   name: 'DialogAvisos',
   props:{
-    persistent: {Type: Boolean, default: false},
-    title: {Type: String, required: false},
-    string:{Type: String, required: false},
-    icon:{Type: String, required: false},
-    flagButtonYesOrNo:{Type: Boolean, required:false, default: false},
-    flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},
-    flagTextArea:{Type:Boolean, required:false, default:false},
-    textAreaLabel:{Type: String, required: false, default: ''},
-    textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},
-
-
+    persistent: {Type: Boolean, default: false},//Prop de persistencia
+    title: {Type: String, required: false},//Prop de titulo
+    string:{Type: String, required: false},//Prop de texto que acompaña al título
+    icon:{Type: String, required: false},//Prop de icono
+    flagButtonYesOrNo:{Type: Boolean, required:false, default: false},//Flag para activar botonera de si o no
+    flagButtonCancelOrReject:{Type: Boolean, required:false, default: false},//flag para activar botonera de cancelar o rechazar
+    flagTextArea:{Type:Boolean, required:false, default:false},//Flag para activar text area
+    textAreaLabel:{Type: String, required: false, default: ''},// Prop para string por defecto del area de texto
+    textAreaValidation:{Type:String, required: false, default: 'Este campo no puede estar vacío'},//Prop para texto del mensaje de validación
 
   },
   data(){
     return{
-      resultYesOrNo:{
+      //Objetos que retorna el componente en función de la respuesta
+      resultYesOrNo:{//En caso de que espre respuesta
         value:'',
         isConfirmed:'',
         isDenied:'',
         isDimissed:''
       },
-      resultDimissed:{
+      resultDimissed:{//En caso de que no espere respuesta
         dimiss:'',
         isConfirmed:'',
         isDenied:'',
         isDimissed:''
       },
-      active: false,
-      resolve: null,
+      active: false, //activdor del v-dialog
+      resolve: null,//función que se usará para enviar la respuesta del pop up
 
-      textAreaText: '',
-      textAreaIsValid: true,
+      textAreaText: '', //Texto que aparece por defecto en el area de texto
+      textAreaIsValid: true, //Variable para saber si el texto introducido es válido
     }
   },
   methods:{
-    popUp(){
+    popUp(){//Activar pop up sin esperar respuesta
       this.active = true
     },
-    popUpPromise(){
+    popUpPromise(){//Activar pop up creando promesa ya que se espera una respuesta
       this.active = true
       return new Promise( (resolve, reject) => { this.resolve = resolve })
     },
-    confirm() {
-      console.log('si')
+    confirm() {//Método que se ejecuta cuando se acepta el dialog
       this.active = false
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
@@ -94,8 +92,7 @@ export default {
       this.resultYesOrNo.value = true
       this.resolve(this.resultYesOrNo)
     },
-    denied(){
-      console.log('no')
+    denied(){//Método que se ejecuta cuando se cancela el dialog
       this.active = false
       this.resultYesOrNo.isConfirmed = false
       this.resultYesOrNo.isDenied = true
@@ -103,7 +100,7 @@ export default {
       this.resultYesOrNo.value = false
       this.resolve(this.resultYesOrNo)
     },
-    isDimissed(){
+    isDimissed(){//Método que se ejecuta cuando se pincha fuera del dialog, sólo en caso de que el dialog permita ser cancelado
       if(this.flagButtonYesOrNo){
         this.resultDimissed.dimiss = 'backdrop'
         this.resultDimissed.isConfirmed = false
@@ -112,13 +109,12 @@ export default {
         this.resolve(this.resultDimissed)
       }
     },
-    cancel(){
+    cancel(){//Metodo que se ejecuta cuando se aprieta el boton cancelar
       this.active = false
       this.textAreaIsValid = true
       this.textAreaText = ''
     },
-    reject(){
-
+    reject(){//Método que se ejecuta cunado se aprieta el botón rechazar
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
@@ -134,7 +130,7 @@ export default {
     }
   },
   computed:{
-    isDark(){
+    isDark(){//Propiedad computada para el tema dark
       return this.$vuetify.theme.dark
     }
   }
