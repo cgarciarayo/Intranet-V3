@@ -562,11 +562,6 @@
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
-          <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.validateOverexertion")
-            }}</v-list-item-title>
-        </v-list-item>
         <v-list-item link :to="{ name: 'consultaSobreesfuerzo' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
@@ -679,6 +674,11 @@
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
         }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
+          }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }">
         <v-list-item-title style="color:white">{{

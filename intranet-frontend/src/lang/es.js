@@ -943,7 +943,6 @@ const messages = {
         overexertion: {
           title: "Sobreesfuerzo",
           overexertion: "Solicitud Sobreesfuerzo",
-          validateOverexertion: "Validación Sobreesfuerzo",
           consultoverexertion: "Consultas Sobreesfuerzo",
         },
 
@@ -993,6 +992,11 @@ const messages = {
                     projects:"Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
                     qualityProject: 'Calidad proyecto'
+                },
+                overexertion: {
+                  title: "Sobreesfuerzo",
+                  validateOverexertion: "Validación Sobreesfuerzo",
+                  consultoverexertion: "Consultas Sobreesfuerzo",
                 }
             },
             maintenance:{

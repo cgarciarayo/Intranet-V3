@@ -945,7 +945,8 @@ const messages = {
           projects: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        }
+        },
+        overexertion: "Overexertion"
       },
       maintenance: {
         title: 'Intranet maintenance',
