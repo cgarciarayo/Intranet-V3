@@ -598,9 +598,6 @@ export default {
     },
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     confirmarAceptacion(){
-      /*mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel'),this.$t('bAccept'),
-          'swal-button-cancel','swal-button-accept-primary')*/
           this.gestionAvisos('question', this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
           true, true)
           this.$refs.modalDialog.popUpPromise()
@@ -627,9 +624,6 @@ export default {
       })
     },
     confirmarRechazo(){
-      /*mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject'))*/
           this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
                this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
               true, true, true)

@@ -246,7 +246,6 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          //gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
           this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
@@ -273,7 +272,6 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          //gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
           this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },

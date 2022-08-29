@@ -260,29 +260,6 @@ export default {
               next(false)
             }
           })
-
-      //Recoger los datos del hijo aqui
-
-
-
-      /*mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges')
-          ,this.$t('bYes'),this.$t('bNo')).then((result) => {
-            console.log(result)
-            if (result.isConfirmed) {
-              let p1 = new Promise((resolve, reject) => {
-              resolve(this.saveIA())
-            });
-            p1.then(value => {
-              if (value) {
-                next()
-              }
-            })
-        } else if (result.isDenied) {
-          next()
-        } else if (result.isDismissed) {
-          next(false)
-        }
-      })*/
     }
     else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
       this.$refs.modalDialog.popUpPromise().then((result) => {

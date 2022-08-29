@@ -185,8 +185,6 @@ export default {
           this.proyectosPadreSelectedIds.toString().length == 0 &&
           this.estadosSelected.toString().length == 0 &&
           this.clientesSelectedFilter.toString().length == 0){
-        /*mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
-            this.$t('bCancel'),this.$t('bExport'))*/
         this.gestionAvisos('question',this.$t('tExportProjects'),this.$t('lExportProjects'), true, true)
             this.$refs.modalDialog.popUpPromise()
             .then((result) => {
