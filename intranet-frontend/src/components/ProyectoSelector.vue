@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogProyectoSelector"
       persistent
@@ -55,16 +69,18 @@
       </v-card>
     </div>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'proyectoSelector',
   components: {
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    dialogAvisos
   },
   props: {
     dialogProyectoSelector: {
@@ -89,6 +105,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
       esRT: false,
@@ -122,6 +149,17 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     retrieveProyectos (){
       this.elements = []
       gestionProyectosService.getAllActiveProjects().then((response) => {
@@ -129,8 +167,8 @@ export default {
             // Paginacion
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByRT (){
@@ -139,8 +177,8 @@ export default {
         this.elements = response.data
       })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByRC (){
@@ -149,8 +187,8 @@ export default {
         this.elements = response.data
       })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByValidador() {
@@ -159,8 +197,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByManager() {
@@ -169,8 +207,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     cancel() {

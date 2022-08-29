@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-card color="background3" flat>
     <v-card-text class="mb-0">
       <v-container>
@@ -317,17 +331,21 @@
       </v-col>
     </v-card-actions>
   </v-card>
+  </div>
 </template>
 
 <script>
 import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const currentYear = new Date().getFullYear();
 
   export default {
+    components:{
+      dialogAvisos
+    },
     name: 'rentabilidad',
     props: {
       tabItemRentabilidad: {
@@ -341,6 +359,17 @@ const currentYear = new Date().getFullYear();
     data() {
 
       return {
+        //Avisos
+        stringAviso: '',
+        titleAviso: '',
+        icon: '',
+        buttonYesOrNo: false,
+        labelTextArea : '',
+        flagTextArea : false,
+        textAreaValidation:'',
+        isPersistent : false,
+        buttonAccpetOrReject: false,
+
         rules: {
           validations: validations,
         },
@@ -404,6 +433,16 @@ const currentYear = new Date().getFullYear();
       }
     },
     methods: {
+      gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
 
       //////////////////// Métodos get \\\\\\\\\\\\\\\\\\\\
       getUserLoggedInRolesAndIdCia(){
@@ -416,8 +455,8 @@ const currentYear = new Date().getFullYear();
 
         })
         .catch((error) => {
-         gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
 
@@ -440,8 +479,8 @@ const currentYear = new Date().getFullYear();
 
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
 
@@ -451,8 +490,8 @@ const currentYear = new Date().getFullYear();
           this.rentabilidadProyecto = response.data
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
       },
@@ -472,8 +511,8 @@ const currentYear = new Date().getFullYear();
 
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
       },
@@ -486,8 +525,8 @@ const currentYear = new Date().getFullYear();
             })
 
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
 
@@ -535,21 +574,21 @@ const currentYear = new Date().getFullYear();
       saveEstadosOferta() {
 
         consultasRentabilidadService.saveEstadosOferta(this.estadosOfertaProyecto).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
 
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
 
