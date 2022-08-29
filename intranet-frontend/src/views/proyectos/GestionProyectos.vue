@@ -197,7 +197,6 @@ export default {
         })
       }else{
         if(this.projectsItems == 0){
-          //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
           this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lDataError'), false, false)
         }else{
           this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,

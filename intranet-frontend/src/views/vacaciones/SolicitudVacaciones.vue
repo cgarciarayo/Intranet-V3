@@ -251,7 +251,6 @@ export default {
               this.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
               this.gestionAvisos('error',  this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()), false, false)
               return false
             }
@@ -267,7 +266,7 @@ export default {
               this.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+
               this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
               return false
             }
@@ -286,7 +285,7 @@ export default {
             return true
           }
           else {                                                    // NO quedan dias pendientes PRESENTE
-            //gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+
             this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
             return false
           }
@@ -390,7 +389,6 @@ export default {
       this.message = 'Procesando cancelación de vacaciones'
       vacacionesService.cancelVacationRequest(idSolicitudVacaciones, idCiaEmpleado)
           .then(() => {
-            //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
             this.fetchVacationRequests(idCiaEmpleado)
             this.fetchUserVacationData(idCiaEmpleado)
@@ -719,7 +717,7 @@ export default {
             if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
                 this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
                 || this.diasVacacionesTotal < 0 ){
-              //gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+
               this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'), false, false)
             }
 
@@ -790,7 +788,7 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
           .then(() => {
-            //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.selectedDatesList = []
             this.fetchVacationRequests(idCiaEmpleado)

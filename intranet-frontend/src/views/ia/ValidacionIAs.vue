@@ -364,7 +364,6 @@ export default{
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
             if (laborablesEntreFechas > 4) {
-              //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'))
               this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false )
               this.disableSearch = true
             } else {
@@ -414,7 +413,6 @@ export default{
       })
       Promise.all([p1, p2]).then(values => {
         if (!values[0] && !values[1]) {
-          //gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
           this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
         }
         this.showLoading = false
@@ -529,7 +527,6 @@ export default{
     validateIA(ia, estado, comentario){
 
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
-        //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'))
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
 
       }).catch((error) => {
@@ -577,7 +574,6 @@ export default{
 
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
-        //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -588,7 +584,7 @@ export default{
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
           .then(() => {
-            //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),

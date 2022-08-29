@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog v-model="dialog" persistent max-width="1200px">
       <v-tabs v-model="tab" grow background-color="background1">
         <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
@@ -219,14 +233,15 @@
         </v-tab-item>
       </v-tabs-items>
   </v-dialog>
+  </div>
 </template>
 
 <script>
 import validations from "@/mixins/validations";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
 import {quillEditor} from "vue-quill-editor";
 import dateFormatting from "../../mixins/dateFormatting";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "FormularioAlarmas",
@@ -240,9 +255,21 @@ export default {
   },
   components: {
     quillEditor,
+    dialogAvisos
   },
   data(){
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       tab: null,
       dirtyTextField: false,
       modalTime: false,
@@ -324,6 +351,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     parseDate (date) {
       if (!date) return null
       const [day,month,year] = date.split('-')
@@ -343,8 +380,8 @@ export default {
       this.openCloseDialog()
     },
     gestionErrores(error) {
-      gestionarErrores(
-          error, "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+      this.gestionAvisos(
+           "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
       )
     },
     /**
@@ -404,7 +441,7 @@ export default {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
               this.openCloseDialog()
-              gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"));
+              this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
             .catch((error) => {
               this.gestionErrores(error)
@@ -414,7 +451,7 @@ export default {
             .updateAlarma(this.editedAlarm)
             .then(() => {
               this.openCloseDialog()
-              gestionarAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"))
+              this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
               this.gestionErrores(error)

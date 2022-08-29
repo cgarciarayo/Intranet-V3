@@ -5,6 +5,19 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
     <v-card color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
       <v-row justify="start" v-if="flagSolicitudVacaciones"><h3 class="ml-7 mt-4">{{ $t('lRequestHolidays')}}</h3></v-row>
@@ -91,9 +104,9 @@
 <script>
 
 import Calendar from 'v-year-calendar'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import LoadSpinner from "@/components/LoadSpinner";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -118,6 +131,7 @@ export default {
   components:{
     Calendar,
     LoadSpinner,
+    dialogAvisos
   },
   props:{
     customDayRender:{Type: Function, required: true},
@@ -133,6 +147,17 @@ export default {
   },
   data(){
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       selectedDatesList: [],
       calendarItemsList: [],
 
@@ -206,6 +231,16 @@ export default {
     }
   },
   methods:{
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     clickDay(event){
       let date = new Date(event.date)
@@ -257,7 +292,7 @@ export default {
               this.infoDays.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()), false, false)
               return false
             }
           }
@@ -272,7 +307,7 @@ export default {
               this.infoDays.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
               return false
             }
 
@@ -290,7 +325,7 @@ export default {
             return true
           }
           else {                                                    // NO quedan dias pendientes PRESENTE
-            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'), false, false)
             return false
           }
 
@@ -357,14 +392,14 @@ export default {
       this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList, idCiaEmpleado)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.selectedDatesList = []
             this.dialogLoadSpinner = false
             this.updateParent()//this.isCalendarLoaded = false
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.selectedDatesList = []
             this.dialogLoadSpinner = false
             this.updateParent()//this.isCalendarLoaded = false

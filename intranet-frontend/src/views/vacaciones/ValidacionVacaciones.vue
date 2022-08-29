@@ -612,7 +612,6 @@ export default {
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
       then(() => {
         this.dialogLoadSpinner=false
-        //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'), false, false)
         this.recargarVistaSolicitudes()
       })
@@ -645,7 +644,6 @@ export default {
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario).
       then(() => {
         this.dialogLoadSpinner=false
-        //gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'), false, false)
         this.recargarVistaSolicitudes()
       })

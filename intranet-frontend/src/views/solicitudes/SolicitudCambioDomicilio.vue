@@ -469,7 +469,6 @@ export default {
           solicitudCambioDomicilio.createDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
                 this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {
@@ -482,7 +481,6 @@ export default {
           solicitudCambioDomicilio.updateDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
                 this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {

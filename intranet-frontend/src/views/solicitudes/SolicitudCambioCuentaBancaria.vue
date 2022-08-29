@@ -266,7 +266,7 @@ export default {
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
         .then(() => {
           this.getActualAccount()
-          //gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
+
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'), false, false)
         })
         .catch((error) => {
@@ -282,7 +282,6 @@ export default {
           this.close()
         } else {
           console.log('error');
-          //gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'));
           this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'), false, false)
         }
       }

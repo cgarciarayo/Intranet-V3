@@ -488,13 +488,13 @@ export default {
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
 
         this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-        //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+
         this.rowsBeginning = []
         this.rows.forEach(row => {
           this.rowsBeginning.push(row)
         })
       }).catch(error => {
-        //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+
         this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
         console.log(error)
       })
@@ -528,13 +528,11 @@ export default {
                   if (result.isConfirmed) {
                     this.setRowsList(true)
                     imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-                      //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
                       this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
                       this.iaRechazada = false
 
                       resolve(true)
                     }).catch(error => {
-                      //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
                       this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
 
                       console.log(error)
@@ -572,14 +570,11 @@ export default {
       }
         this.setRowsList(true)
         imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-          //gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
           this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
 
           this.iaRechazada = false
           return true
         }).catch(error => {
-
-          //gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
           this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
 
           console.log(error)
@@ -769,7 +764,6 @@ export default {
               let deletedRows = 0
               this.rowsToDelete.forEach(i =>{
                 if (result.isConfirmed && this.rows.length > 1) {
-                  //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
                   this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
@@ -777,8 +771,6 @@ export default {
                   this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
                       this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
                 } else if (result.isConfirmed && this.rows.length === 1) {
-                  //gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-
                   this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
@@ -787,9 +779,7 @@ export default {
                   this.saveButton = true
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
-                  //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
                   this.gestionAvisos('error','',this.$t('lInformCancelDeleteActivity'),false, false)
-
                 }
               })
               // Empty rowsToDelete
@@ -834,7 +824,6 @@ export default {
                       this.saveButtonRechazada = true
                       this.rowsRechazada.push(this.proyecto0)
                     } else if (result.isDismissed) {
-                      //gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
 
                       this.titleAviso = ''
                       this.stringAviso = this.$t('lInformCancelDeleteActivity')

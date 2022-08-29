@@ -1,5 +1,18 @@
 <template>
   <div id="tabla-imputacion-IAs">
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-data-table
         class="form"
         :headers="headers"
@@ -251,15 +264,18 @@
 
 <script>
 import {proyectoService} from "@/services/proyectos/proyecto.service";
-import {gestionarAvisos} from "@/mixins/gestionAvisos";
 import proyectoSelector from "@/components/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
 export default {
   name: "TablaImputacionIas",
-  components:{proyectoSelector,
-    infoProyectosImputacionActividad},
+  components:{
+    proyectoSelector,
+    infoProyectosImputacionActividad,
+    dialogAvisos
+  },
   props:{
     headers:{type:Array,required:true},
     rows:{type:Array,required:true},
@@ -274,6 +290,17 @@ export default {
   },
   data() {
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       proyectoSelected:null,
       idProyectoInput:'',
       dialogProyectoSelector:false,
@@ -323,6 +350,7 @@ export default {
     }
   },
   computed:{
+
     idRows() {
       let newRows = []
       if (this.rows) {
@@ -358,6 +386,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     checkActivityNotNull() {
       let isNotNull = true
       let sumaFila = 0
@@ -414,7 +452,7 @@ export default {
             }
           }, (reason) => {
             console.log(reason)
-            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'))
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'), false, false)
             item.idProyecto = this.idProyectoInput
           })
     },
@@ -448,7 +486,7 @@ export default {
         this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(proyecto, true, true))
       }).catch(error => {
         console.log(error)
-        gestionarAvisos('error',this.$t('e1101'),this.$t('e1103'))
+        this.gestionAvisos('error',this.$t('e1101'),this.$t('e1103'), false, false)
       })
     },
     openProyectoSelector(item) {
