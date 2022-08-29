@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl pa-5 mb-5">
       <v-row class=" px-5">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -251,8 +264,8 @@
 import {calendarioService} from "@/services/mantenimiento/calendario.service";
 import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from '@/mixins/gestionAvisos.js'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
@@ -264,9 +277,21 @@ const FECHA_CADUCIDAD = "Fecha Caducidad"
 export default {
   components: {
     Calendar,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       calendarKey: 0,
       selectedOffice: null,
       selectedTypeOfDay: {
@@ -345,6 +370,16 @@ export default {
   },
 
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     loadCalendar(office, year) {
       this.isCalendarLoaded = false
 
@@ -365,8 +400,8 @@ export default {
             this.calendarKey = this.calendarKey + 1
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert') ,
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     fetchWorkdayHours(idOffice, year) {
@@ -387,8 +422,8 @@ export default {
             this.$refs.form.resetValidation()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert') ,
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     fetchVacationData(idOffice, year) {
@@ -403,8 +438,8 @@ export default {
             this.$refs.formVacationsDays.resetValidation()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert') ,
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     changeOffice(newOffice){
@@ -415,7 +450,7 @@ export default {
       if (this.selectedCalendarItemsList.length!==0
           && this.selectedTypeOfDay.currentValue !== this.selectedTypeOfDay.defaultValue){
         this.selectedTypeOfDay.currentValue = Object.assign({},this.selectedTypeOfDay.defaultValue)
-        gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lSaveChangesBeforeModifyTypeOfDay'))
+        this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lSaveChangesBeforeModifyTypeOfDay'), false, false)
       }
       else{
         this.selectedTypeOfDay.defaultValue = newTypeOfDay
@@ -470,45 +505,48 @@ export default {
     },
     validateDeleteCalendar(){
       if(this.selectedCalendarItemsList.length !== 0){
-        mostrarSolicitudConfirmarOperacion(
+        this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
             this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
-            this.$t('bCancel'),
-            this.$t('bAccept'))
-            .then((result) => {
-              if (result.isConfirmed) {
-                this.deleteCalendar(this.selectedCalendarItemsList)
-              }
-            })
+            true,
+            true)
+            this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteCalendar(this.selectedCalendarItemsList)
+                }
+              })
       }
     },
     validateSaveCalendar(){
      if( this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" ||this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
-       mostrarSolicitudConfirmarOperacion('warning', this.$t('tSaveItem'),
+       this.gestionAvisos('warning', this.$t('tSaveItem'),
            this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
-           this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-         if (result.isConfirmed) {
-           if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
-               || !this.$refs.form.validate()) return
+           true, true)
+           this.$refs.modalDialog.popUpPromise()
+               .then((result) => {
+                 if (result.isConfirmed) {
+                   if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
+                       || !this.$refs.form.validate()) return
 
-           if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
-               || this.horasJornadaNormal.defaultValue === null) {
-             gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
-             return
-           }
-           if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
-             this.saveVacationData({
-               periodoAplicacion: this.selectedYear,
-               fechaCaducidad: this.fechaCaducidad.currentValue,
-             })
-           } else {
-             this.saveCalendar(this.selectedCalendarItemsList)
-           }
-         } else if (result.isDismissed) {
-           this.closeDelete()
-         }
-       })
+                   if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+                       || this.horasJornadaNormal.defaultValue === null) {
+                     this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
+                     return
+                   }
+                   if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
+                     this.saveVacationData({
+                       periodoAplicacion: this.selectedYear,
+                       fechaCaducidad: this.fechaCaducidad.currentValue,
+                     })
+                   } else {
+                     this.saveCalendar(this.selectedCalendarItemsList)
+                   }
+                 } else if (result.isDismissed) {
+                   this.closeDelete()
+                 }
+              })
      }
      else{
        if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
@@ -516,7 +554,7 @@ export default {
 
        if(this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
            || this.horasJornadaNormal.defaultValue === null){
-         gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
+         this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
          return
        }
 
@@ -612,11 +650,12 @@ export default {
 
             this.$refs.formVacationsDays.resetValidation();
             this.$refs.form.resetValidation();
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
             this.cancelForm()
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveWorkdayHours(tiposJornadasList) {
@@ -635,11 +674,12 @@ export default {
             this.horasJornadaIntensiva.defaultValue = this.horasJornadaIntensiva.currentValue
 
             this.$refs.form.resetValidation();
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))})
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)})
 
           .catch((error) => {
             this.cancelForm()
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveVacationData(datosVacaciones){
@@ -658,11 +698,12 @@ export default {
 
               this.$refs.formVacationsDays.resetValidation();
             }
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
             this.cancelForm()
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveCalendar(calendarItemsList){
@@ -670,24 +711,26 @@ export default {
           .then(() => {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-            gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
 
     },
     deleteCalendar(calendarItemsList){
       calendarioService.deleteCalendar(calendarItemsList)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert') ,
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           })

@@ -154,7 +154,6 @@
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
 import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/cryptoUtilsAES.js'
-import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 import dialogAvisos from "@/components/Avisos/Dialog";
 const numericRegex = /^[0-9]*$/
 

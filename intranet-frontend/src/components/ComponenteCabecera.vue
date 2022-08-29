@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -667,12 +680,12 @@
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
-
 import empleadoSelector from "@/components/EmpleadoSelector"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/ProyectoSelector"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ComponenteCabecera.vue",
@@ -680,7 +693,8 @@ export default {
     UnidadesEjecucionSelector,
     empleadoSelector,
     ClientesSelectorWithFrontPagination,
-    proyectoSelector
+    proyectoSelector,
+    dialogAvisos
   },
   props:{
     pageTitle:{type: String, required: true},
@@ -742,6 +756,17 @@ export default {
   },
   data(){
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
       lastDayOfTheYear: new Date().getFullYear()+"-12-31",
@@ -872,6 +897,16 @@ export default {
     }
   },
   methods:{
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     clearEmployee(){
       this.$emit('clearEmployee', null)
     },
@@ -968,8 +1003,8 @@ export default {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -1004,8 +1039,8 @@ export default {
             this.rcFilterActive = this.rcsList.length > 1;
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -1058,12 +1093,8 @@ export default {
             this.rtsList = response.data;
           })
           .catch((error) => {
-            gestionarErrores(
-              error,
-              "error",
-              this.$t("tErrorAlert"),
-              this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-            );
+            this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
       } else{
         empleadosService.getRtsFromProjectsByUser(filterActive)
@@ -1072,8 +1103,8 @@ export default {
               this.rtFilterActive = this.rtsList.length > 1;
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
     }
     },
@@ -1121,8 +1152,8 @@ export default {
             this.clientesAll = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getManagers() {
@@ -1132,8 +1163,8 @@ export default {
         this.managerList = response.data
         })
       .catch((error) => {
-        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
     saveManagerSelector(managers){
