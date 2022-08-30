@@ -825,6 +825,7 @@ export default {
                       this.rowsRechazada.push(this.proyecto0)
                     } else if (result.isDismissed) {
 
+
                       this.titleAviso = ''
                       this.stringAviso = this.$t('lInformCancelDeleteActivity')
                       this.buttonYesOrNo = false
