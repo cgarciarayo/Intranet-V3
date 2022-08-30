@@ -23,7 +23,7 @@
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
               <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPasado }}</span>
-              <v-tooltip bottom v-if="avisoNotificacion" content-class="custom-tooltip">
+              <v-tooltip bottom v-if="fechaCaducidad != null ? avisoNotificacion : false" content-class="custom-tooltip">
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
                       x-small icon
@@ -177,7 +177,6 @@ export default {
     infoVacaciones:{Type:Object,required:true},
     addRequestFunction:{type:Function},
     fechaCaducidad:{type: Date},
-    avisoNotificacion:{type: Boolean},
     flagSolicitudVacacionesAdmin:{type: Boolean},
     flagShowButton:{Type:Boolean},
   },
@@ -239,6 +238,26 @@ export default {
       }
 
       return day + ' de ' + month + ' ' + year
+    },
+    avisoNotificacion(){
+      let numMonth = this.fechaCaducidad.getMonth()
+      let day =  this.fechaCaducidad.getDate()
+
+      const today = new Date()
+      const monthToday = today.getMonth()
+      const dayToday = today.getDate()
+
+      if(monthToday == numMonth){
+        let difference = dayToday-day
+        if(difference <= 10 && difference > 0){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
+
     }
   }
 }

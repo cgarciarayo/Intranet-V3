@@ -18,7 +18,7 @@
 
     <cabecera-solicitud-vacaciones class="my-10" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                           :add-request-function="!isCalendarLoaded ? loadVacationCalendar : null"
-    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad" :aviso-notificacion="sendNotification"
+    :page-title="pageTitle" :fecha-caducidad="this.fechaCaducidad"
     :flag-show-button="showButton"></cabecera-solicitud-vacaciones>
 
     <componente-tabla class="mb-8" :flag-search-by-state="true"  :flag-historial-solicitudes-vacaciones="true"  :elements="dataTable" :headers="headers"
@@ -828,7 +828,7 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
-    sendNotification(){
+   /*sendNotification(){
       let today = new Date();
       let diferenciaRestante = this.fechaCaducidad - today
       let diasRestantes = Math.floor(diferenciaRestante /(1000 * 60 * 60 * 24) + 1)
@@ -837,7 +837,7 @@ export default {
       }else{
         return false
       }
-    },
+    },*/
   },
   created () {
     this.getUserIdCia()
