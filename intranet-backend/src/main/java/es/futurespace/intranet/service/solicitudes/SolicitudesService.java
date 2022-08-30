@@ -9,6 +9,10 @@ public interface SolicitudesService {
 
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException;
 
+    List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException;
+
+    List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta() throws IntranetException;
+
     void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException;
 
     void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;

@@ -319,7 +319,7 @@
                  :type="'solicitudCancelada'">
           </badge>
           <badge v-if="item.estadoSolicitud.estado == 'Validada'"
-                 :title="item.estado"
+                 :title="item.estadoSolicitud.estado"
                  :type="'solicitudValidada'">
           </badge>
           <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"

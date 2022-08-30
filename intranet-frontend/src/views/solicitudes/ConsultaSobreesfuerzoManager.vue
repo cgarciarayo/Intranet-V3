@@ -66,7 +66,7 @@ export default {
   methods: {
 
     fetchSolicitudesSobreesfuerzoValidacion() {
-      solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
+      solicitudesService.retrieveSolicitudesSobreesfuerzoConsultaManager()
           .then((response) => {
             this.validacion = response.data
             if (this.validacion.length === 0) {

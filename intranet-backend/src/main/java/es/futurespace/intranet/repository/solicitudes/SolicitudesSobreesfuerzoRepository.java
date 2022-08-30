@@ -25,6 +25,10 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idEstado = :idEstado")
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoByIdEstado(@Param("idEstado") Integer idEstado);
 
+    /** Consulta todas las solicitudes ordenadas por fecha de modificacion **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
+    List<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta();
+
     /** Actualiza los datos de la solicitud **/
     @Modifying
     @Query(value = "UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, " +

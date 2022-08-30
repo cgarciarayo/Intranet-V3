@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -45,6 +46,43 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         this.checkAdminPermissions();
 
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
+
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            empleado.setManager(null);
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            emSolitor.setManager(null);
+
+            solicitud.setEmSolicitor(emSolitor);
+            solicitud.setEmpleado(empleado);
+        }
+        return sobreEsfuerzoList;
+    }
+
+    @Override
+    public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException {
+        this.checkAdminPermissions();
+        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
+        List<EmDiasSobreesfuerzo> sobreesfuerzoManagerList = new ArrayList<>();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+                empleado.setManager(null);
+                EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+                emSolitor.setManager(null);
+                if(userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
+                    solicitud.setEmSolicitor(emSolitor);
+                    solicitud.setEmpleado(empleado);
+                    sobreesfuerzoManagerList.add(solicitud);
+                }
+        }
+        return sobreesfuerzoManagerList;
+    }
+
+    @Override
+    public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta() throws IntranetException {
+        this.checkAdminPermissions();
+        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
 
         for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());

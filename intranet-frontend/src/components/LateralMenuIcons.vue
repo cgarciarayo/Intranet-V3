@@ -562,7 +562,7 @@
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaSobreesfuerzo' }">
+        <v-list-item link :to="{ name: 'consultaSobreesfuerzoManager' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
             }}</v-list-item-title>
@@ -726,6 +726,11 @@
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.employeeManager")
           }}</v-list-item-title>
+        </v-list-item>
+         <v-list-item link :to="{ name: 'consultaSobreesfuerzoAdmin' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
+            }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaVacacionesAdmin' }">
           <v-list-item-title style="color:white">{{

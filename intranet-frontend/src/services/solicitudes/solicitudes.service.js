@@ -2,6 +2,8 @@ import {AXIOS} from "@/plugins/axios";
 
 export const solicitudesService = {
     retrieveSolicitudesSobreesfuerzoValidacion,
+    retrieveSolicitudesSobreesfuerzoConsultaManager,
+    retrieveSolicitudesSobreesfuerzoConsultaAdmin,
     validarSolicitudSobreesfuerzo,
     solicitudDiasSobreesfuerzoSave,
 }
@@ -15,6 +17,26 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+function retrieveSolicitudesSobreesfuerzoConsultaManager() {
+  return AXIOS({
+      method: 'get',
+      url: '/api/solicitudes/sobreesfuerzo/consultaManager',
+      headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+function retrieveSolicitudesSobreesfuerzoConsultaAdmin() {
+  return AXIOS({
+      method: 'get',
+      url: '/api/solicitudes/sobreesfuerzo/consultaAdmin',
+      headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
     return AXIOS({
