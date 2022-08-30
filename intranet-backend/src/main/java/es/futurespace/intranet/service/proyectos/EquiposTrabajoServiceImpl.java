@@ -235,7 +235,11 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         log.info("[{}] - Validation of workteam for project {} has been started",userLogged,proyecto.getIdProyecto());
 
-        validateProyecto(proyecto.getIdProyecto(), userLogged);
+        // Para evitar conflictos a la hora de crear un proyecto
+        if(proyecto.getIdProyecto() != null){
+            validateProyecto(proyecto.getIdProyecto(), userLogged);
+        }
+
 
         if(proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null){
             log.error("[{}] any date is null. Throwing {}",
@@ -270,6 +274,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                         proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
+        } else {
+            log.info("[{}] - The RT does not appear in the workteam of the project {}",
+                    userLogged, proyecto.getIdProyecto());
+
+            log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                    proyecto.getIdProyecto());
+            throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
         }
     }
 
