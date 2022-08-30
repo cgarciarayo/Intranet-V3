@@ -470,14 +470,13 @@
                       <v-btn
                         right
                         color="primary"
-                        @click="validatorDialog = true; getAllValidators();"
+                        @click="validatorDialog = true"
                       >
                         {{ $t("bAddValidators") }}
                       </v-btn>
                     </v-row>
                     <!--Tabla Validadores-->
                       <v-dialog
-
                         content-class="rounded-xl"
                         v-model="validatorDialog"
                         persistent
@@ -502,7 +501,6 @@
                                 ></v-text-field>
                               </v-col>
                             </v-row>
-
                             <componente-tabla-selecable
                               :headers="headers"
                               :elements="allValidators"
@@ -530,7 +528,7 @@
                       </v-dialog>
                       <componente-tabla
                         :headers="validatorsHeaders"
-                        :elements="this.proyectoDTO.validadores"
+                        :elements="proyectoDTO.validadores"
                         :no-data-text="$t('tNoValidatorsAssigned')"
                         :call-delete="deleteValidator"
                         :flag-validadores-y-equipo="true">
@@ -547,23 +545,23 @@
                     <v-row class="ml-2 mr-0">
                       <h2>{{ $t("tWorkTeam") }}</h2>
                       <v-spacer></v-spacer>
-                      <v-btn right color="primary" @click="showWorkTeamDialog"
+                      <v-btn right color="primary" @click="workTeamDialog = true"
                         >{{ $t("bAddWorkTeam") }}
                       </v-btn>
                     </v-row>
                     <v-row>
                       <v-col cols="12" md="12">
-                            <v-dialog
-                              content-class="rounded-xl"
-                              v-model="workTeamDialog"
-                              persistent
-                              max-width="1000px"
-                            >
-                              <v-card class="rounded-xl" color="background1">
-                                <v-container >
-                                <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
-                                <v-card-text>
-                                  <!--<v-form ref="formFechasEmpleado"> -->
+                        <v-dialog
+                          content-class="rounded-xl"
+                          v-model="workTeamDialog"
+                          persistent
+                          max-width="1000px"
+                        >
+                          <v-card class="rounded-xl" color="background1">
+                            <v-container>
+                              <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
+                              <v-card-text>
+                                <v-form ref="formWorkTeam">
                                   <v-row>
                                     <v-col>
                                       <v-text-field
@@ -576,7 +574,7 @@
                                         hide-details
                                       ></v-text-field>
                                     </v-col>
-                                   <!-- fecha inicio empleado -->
+                                    <!-- fecha inicio empleado -->
                                     <v-col cols="12" sm = "3" md="3">
                                       <v-menu
                                         class="px-4 ma-4"
@@ -592,8 +590,43 @@
                                           <v-text-field
                                             outlined
                                             class="text-field-class"
-                                            :value = "setSeparatorToDatePickerDays(fechaInicioEm)"
+                                            :value="setSeparatorToDatePickerDays(fechaInicioEm)"
                                             :label="$t('lStartDate')"
+                                            append-icon="mdi-calendar"
+                                            @click:append="on.click"
+                                            readonly
+                                            :rules="[rules.val.required]"
+                                            v-bind="attrs"
+                                            v-on="on"
+                                          ></v-text-field>
+                                        </template>
+                                        <v-date-picker
+                                          v-model="fechaInicioEm"
+                                          :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                                          :max ="proyectoDTO.proyecto.fechaFin"
+                                          width="350"
+                                          locale="es-ES"
+                                          @input="fechaInicioEmDialog = false"
+                                        ></v-date-picker>
+                                      </v-menu>
+                                    </v-col>
+                                    <!-- fecha fin empleado -->
+                                    <v-col cols="12" sm = "3" md="3">
+                                      <v-menu
+                                          ref="fechaFin"
+                                          v-model="fechaFinEmDialog"
+                                          :close-on-content-click="false"
+                                          :nude-right="40"
+                                          transition="scale-transition"
+                                          offset-y
+                                          min-width="auto"
+                                        >
+                                        <template v-slot:activator="{ on, attrs }">
+                                          <v-text-field
+                                            outlined
+                                            class="text-field-class"
+                                            :value="setSeparatorToDatePickerDays(fechaFinEm)"
+                                            :label="$t('lEndDate')"
                                             append-icon="mdi-calendar"
                                             @click:append="on.click"
                                             readonly
@@ -601,90 +634,151 @@
                                             v-on="on"
                                           ></v-text-field>
                                         </template>
-                                          <v-date-picker
-                                            v-model="fechaInicioEm"
-                                            :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
-                                            :max ="proyectoDTO.proyecto.fechaFin"
-                                            width="350"
-                                            locale="es-ES"
-                                            @input="fechaInicioEmDialog = false"
+                                        <v-date-picker
+                                          v-model="fechaFinEm"
+                                          locale="es-ES"
+                                          :min="fechaInicioEm === null ? now : fechaInicioEm"
+                                          :max ="proyectoDTO.proyecto.fechaFin"
+                                          width="350"
+                                          @input="fechaFinEmDialog = false"
                                         ></v-date-picker>
-                                    </v-menu>
-                                    </v-col>
-                                     <!-- fecha fin empleado -->
-                                    <v-col cols="12" sm = "3" md="3">
-                                        <v-menu
-                                            ref="fechaFin"
-                                            v-model="fechaFinEmDialog"
-                                            :close-on-content-click="false"
-                                            :nude-right="40"
-                                            transition="scale-transition"
-                                            offset-y
-                                            min-width="auto"
-                                          >
-                                            <template v-slot:activator="{ on, attrs }">
-                                              <v-text-field
-                                                outlined
-                                                class="text-field-class"
-                                                :value = "setSeparatorToDatePickerDays(fechaFinEm)"
-                                                :label="$t('lEndDate')"
-                                                append-icon="mdi-calendar"
-                                                @click:append="on.click"
-                                                readonly
-                                                v-bind="attrs"
-                                                v-on="on"
-                                              ></v-text-field>
-                                            </template>
-                                              <v-date-picker
-                                                v-model="fechaFinEm"
-                                                locale="es-ES"
-                                                :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
-                                                :max ="proyectoDTO.proyecto.fechaFin"
-                                                width="350"
-                                                @input="fechaFinEmDialog = false"
-                                            ></v-date-picker>
-                                        </v-menu>
+                                      </v-menu>
                                     </v-col>
                                   </v-row>
-                                  <v-spacer></v-spacer>
-                                  <v-spacer></v-spacer>
-                                  <componente-tabla-selecable
-                                    :headers="headers"
-                                    :elements="allWorkTeam"
-                                    :search="workTeamSearch"
-                                    :item-key="itemKey"
-                                    :selection="false"
-                                    :selected-elements="workTeamSelected"
-                                    @saveObjects="saveEquipo"
-                                  >
-                                  </componente-tabla-selecable>
-                                  </v-card-text>
-                                </v-container>
-
-                                <v-card-actions class="pa-3 pb-5">
-                                  <v-btn color="primary" @click="saveWorkTeam">
-                                    {{ $t("bSave") }}
-                                  </v-btn>
-                                  <v-btn  
-                                    :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                    @click="cancelWorkTeam"
-                                  >
-                                    {{ $t("bCancel") }}
-                                  </v-btn>
-                                </v-card-actions>
-
-                              </v-card>
-                            </v-dialog>
-                          <componente-tabla
-                          :headers="workTeamHeaders"
-                          :elements="this.proyectoDTO.empleadosEquipo"
-                          :page.sync="page"
-                          @page-count="pageCount = $event"
-                          :items-per-page="itemsPerPage"
-                          :call-delete="deleteWorkTeam"
-                          :flag-validadores-y-equipo="true"
+                                </v-form>
+                                <v-spacer></v-spacer>
+                                <v-spacer></v-spacer>
+                                <componente-tabla-selecable
+                                  ref="componenteTablaSelecableWorkTeam"
+                                  :headers="headers"
+                                  :elements="allWorkTeam"
+                                  :search="workTeamSearch"
+                                  :item-key="itemKey"
+                                  :selection="false"
+                                  :selected-elements="workTeamSelected"
+                                  @saveObjects="saveEquipo"
+                                >
+                                </componente-tabla-selecable>
+                              </v-card-text>
+                              <v-card-actions class="pa-3 pb-5">
+                                <v-btn color="primary" @click="saveWorkTeam">
+                                  {{ $t("bSave") }}
+                                </v-btn>
+                                <v-btn  
+                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                                  @click="cancelWorkTeam"
+                                >
+                                  {{ $t("bCancel") }}
+                                </v-btn>
+                              </v-card-actions>
+                            </v-container>
+                          </v-card>  
+                        </v-dialog>
+                        <componente-tabla
+                        :headers="workTeamHeaders"
+                        :elements="proyectoDTO.empleadosEquipo"
+                        :call-edit="editEmployeeWorkTeam"
+                        :call-delete="deleteWorkTeam"
+                        :flag-validadores-y-equipo="true"
                         >
                         </componente-tabla>
+                        <v-dialog 
+                          content-class="rounded-xl"
+                          v-model="dialogEditEmployeeWorkTeam"
+                          persistent
+                          max-width="1000px"
+                          >
+                          <v-card class=" rounded-xl" color="background1">
+                            <v-container>
+                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tWorkTeam") }}</h2>
+                              <v-card-text>
+                                <v-form ref="formEmpleadoEquipo">
+                                  <v-row>
+                                    <!-- fecha inicio empleado -->
+                                    <v-col cols="12" sm = "3" md="3">
+                                      <v-menu
+                                        class="px-4 ma-4"
+                                        v-model="fechaInicioEmDialogEdit"
+                                        :close-on-content-click="false"
+                                        :nude-right="40"
+                                        transition="scale-transition"
+                                        offset-y
+                                        min-width="auto"
+                                      >
+                                        <template v-slot:activator="{ on, attrs }">
+                                          <v-text-field
+                                            outlined
+                                            class="text-field-class"
+                                            :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)"
+                                            :label="$t('lStartDate')"
+                                            append-icon="mdi-calendar"
+                                            @click:append="on.click"
+                                            readonly
+                                            :rules="[rules.val.required]"
+                                            v-bind="attrs"
+                                            v-on="on"
+                                          ></v-text-field>
+                                        </template>
+                                        <v-date-picker
+                                          v-model="fechaInicioEmEdit"
+                                          :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                                          :max ="proyectoDTO.proyecto.fechaFin"
+                                          width="350"
+                                          locale="es-ES"
+                                          @input="fechaInicioEmDialogEdit = false"
+                                        ></v-date-picker>
+                                      </v-menu>
+                                    </v-col>
+                                    <!-- fecha fin empleado -->
+                                    <v-col cols="12" sm = "3" md="3">
+                                      <v-menu
+                                          v-model="fechaFinEmDialogEdit"
+                                          :close-on-content-click="false"
+                                          :nude-right="40"
+                                          transition="scale-transition"
+                                          offset-y
+                                          min-width="auto"
+                                        >
+                                        <template v-slot:activator="{ on, attrs }">
+                                          <v-text-field
+                                            outlined
+                                            class="text-field-class"
+                                            :value="setSeparatorToDatePickerDays(fechaFinEmEdit)"
+                                            :label="$t('lEndDate')"
+                                            append-icon="mdi-calendar"
+                                            @click:append="on.click"
+                                            readonly
+                                            v-bind="attrs"
+                                            v-on="on"
+                                          ></v-text-field>
+                                        </template>
+                                        <v-date-picker
+                                          v-model="fechaFinEmEdit"
+                                          locale="es-ES"
+                                          :min="fechaInicioEmEdit === null ? now : fechaInicioEmEdit"
+                                          :max ="proyectoDTO.proyecto.fechaFin"
+                                          width="350"
+                                          @input="fechaFinEmDialogEdit = false"
+                                        ></v-date-picker>
+                                      </v-menu>
+                                    </v-col>
+                                  </v-row>
+                                </v-form>
+                              </v-card-text>
+                              <v-card-actions class="pa-4">
+                                <v-btn color="primary" @click="saveEditEmpleadoEquipo">
+                                  {{ $t("bSave") }}
+                                </v-btn>
+                                <v-btn
+                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                                  @click="cancelEditEmpleadoEquipo"
+                                >
+                                  {{ $t("bCancel") }}
+                                </v-btn>
+                              </v-card-actions>
+                            </v-container>
+                          </v-card>
+                        </v-dialog>
                       </v-col>
                     </v-row>
                   </v-container>
@@ -1046,7 +1140,6 @@ export default {
       },
 
       proyectoDTO: {
-        equiposTrabajo: [],
         empleadosEquipo:[],
         ofertas: null,
         pedidos: null,
@@ -1112,12 +1205,37 @@ export default {
       workTeamDialog: false,
       allWorkTeam: [],
       workTeamSelected: [],
-      workTeam: [],
       workTeamSearch: "",
       fechaInicioEmDialog : false,
+      fechaInicioEmDialogEdit: false,
       fechaFinEmDialog: false,
+      fechaFinEmDialogEdit: false,
       fechaInicioEm: "",
       fechaFinEm:"",
+      fechaInicioEmEdit: "",
+      fechaFinEmEdit:"",
+      dialogEditEmployeeWorkTeam: false,
+      editedIndex: -1,
+      editedItem: {
+        idCiaEmpleado: null,
+        nombre: null,
+        primerApellido: null,
+        segundoApellido: null,
+        oficina: null,
+        puesto: null,
+        fechaInicio: null,
+        fechaFin: null,
+      },
+      defaultEditItem: {
+        idCiaEmpleado: null,
+        nombre: null,
+        primerApellido: null,
+        segundoApellido: null,
+        oficina: null,
+        puesto: null,
+        fechaInicio: null,
+        fechaFin: null,
+      },
 
       //Variables de DOCUMENTACIÓN
       offers: [],
@@ -1202,7 +1320,6 @@ export default {
       } else
       return true
     },
-
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
       this.userLoggedInRoles = user.roles
@@ -1210,20 +1327,17 @@ export default {
       this.getUserRoles()
       this.checkUserRoles()
     },
-
     getUserRoles() {
       this.userLoggedInRoles.forEach((rol, index) => {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
     },
-
     checkUserRoles(){
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
           this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRC){
         this.showRentabilidad = true
       }
     },
-
     saveClienteSelector(cliente) {
       this.dialogListaClientes = false
       cliente != null ?
@@ -1232,9 +1346,7 @@ export default {
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
-
     saveEmpleadoSelector(empleado) {
-
       if (empleado[0] !== null && empleado[0] !== undefined){
         this.selectedEmpleado = empleado[0]
         this.nombreEmpleado = empleado[0].idCiaEmpleado + ' - ' +
@@ -1248,10 +1360,8 @@ export default {
         this.nombreEmpleado = null
         this.idCiaEmpleadoSelec = null
       }
-
       this.dialogEmpleadoSelector = false
     },
-
     saveProyectoSelector(proyectoPadre){
       if(proyectoPadre[0].idProyecto != this.proyectoDTO.proyecto.idProyecto && proyectoPadre[0].idProyecto != undefined){
       this.dialogProyectoSelector = false
@@ -1259,24 +1369,19 @@ export default {
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre.idProyecto
       this.proyectoDTO.proyecto.nombreProyectoPadre = this.selectProyectoPadre.nombre
-
       this.dialogProyectoSelector = false
       }else{
         gestionarAvisos('warning',this.$t('tErrorAlert'),this.$t('tErrorFatherProject'))
         this.dialogProyectoSelector = false
         this.selectProyectoPadre = null
         this.nombreProyectoPadreCompuesto = ''
-
       }
     },
-
     getProjectInfo() {
-      
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
-            this.workTeam = this.proyectoDTO.empleadosEquipo
-            this.workTeamSelected = this.workTeam
+            this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = response.data.ofertas
             this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
@@ -1291,7 +1396,6 @@ export default {
           })
       this.idCiaEmpleadoSelec=this.offers.idResponsableComercial
     },
-
     getEstadosProyecto() {
       let filteredActive = true;
       estadosProyectoService.retrieveEstadosProyecto(filteredActive)
@@ -1327,7 +1431,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
       empleadosService.getRtsFromProjectsByUser(true)
@@ -1340,7 +1443,6 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
     },
-
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
@@ -1364,7 +1466,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
     getAllTiposGestorDocumentacion() {
       tipoGestorDocumentacionService.getAllTiposGestorDocumentacion()
           .then((response) => {
@@ -1375,7 +1476,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
     getAllValidators() {
       this.allValidators = []
       proyectoService.getEmpleadosCanBeValidators().then((response) => {
@@ -1391,7 +1491,6 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
     },
-
     getOffersStatus() {
       this.offersStatus = []
       estadosOfertaService.getAllEstadosOferta(true)
@@ -1402,7 +1501,6 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-      
     },
     getSonsProjects(){
       if(this.$route.params.id===undefined){
@@ -1418,37 +1516,49 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-
     selectRT() {
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
       if (indexRT!==-1){
         this.proyectoDTO.validadores.splice(indexRT,1)
       }
-      if (this.lastRTidCiaBeforeChange!==null && this.proyectoDTO.equiposTrabajo!==null){
-        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+      if (this.lastRTidCiaBeforeChange!==null && this.proyectoDTO.empleadosEquipo!==null){
+        indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
         if (indexRT!==-1){
-          this.proyectoDTO.equiposTrabajo.splice(indexRT,1)
           this.proyectoDTO.empleadosEquipo.splice(indexRT,1)
         }
       }
       this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-      if (this.proyectoDTO.equiposTrabajo===null){
-        this.proyectoDTO.equiposTrabajo = []
+        if (this.proyectoDTO.empleadosEquipo===null){
         this.proyectoDTO.empleadosEquipo = []
       }
-      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
-        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
-            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-        if (indexRT===-1){
-          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
-              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
-          this.proyectoDTO.empleadosEquipo.push(this.responsablesTecnicos.find(empleado =>
-              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
+        let date = new Date()
+        let day = date.getDate()
+        let month = date.getMonth()+1
+        let year = date.getFullYear()
+          let indexRT = this.proyectoDTO.empleadosEquipo.findIndex(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+            if (indexRT===-1){
+              for(const empleado of this.responsablesTecnicos){
+                if (empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT){
+                  let empleadoEncontrado = {
+                    idCiaEmpleado: empleado.idCiaEmpleado,
+                    nombre: empleado.nombre,
+                    primerApellido: empleado.primerApellido,
+                    segundoApellido: empleado.segundoApellido,
+                    oficina: null,
+                    puesto: null,
+                    fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
+                    fechaFin: null
+                  }
+                  this.proyectoDTO.empleadosEquipo.push(empleadoEncontrado)
+                  this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+                }
+              }
+            }
         }
-      }
-
       this.getAllValidators()
     },
     /*RESPONSABLES*/
@@ -1473,7 +1583,7 @@ export default {
 
     /*EQUIPO DE TRABAJO*/
     getAllWorkTeam() {
-      this.allValidators = []
+      this.allWorkTeam = []
       rolesService.retrieveRolesExcept(8)
           .then((response) => {
             this.allWorkTeam = response.data
@@ -1482,69 +1592,80 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-
-    },
-    showWorkTeamDialog() {
-      this.getAllWorkTeam()
-      this.workTeamDialog = true;
     },
     saveEquipo(equipo){
       this.workTeamSelected = equipo
     },
     saveWorkTeam() {
-      for(const empleado of this.workTeamSelected){
-        let emAux = empleado
-        let indexEmSelected = this.proyectoDTO.equiposTrabajo.findIndex(empleadoE =>
-        empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
-        )
-         if (indexEmSelected===-1){
-        emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
-        emAux.fechaFin = this.parseDate(this.fechaFinEm)
-        this.proyectoDTO.empleadosEquipo.push(emAux)
-        this.proyectoDTO.equiposTrabajo.push(emAux)
+      if(this.$refs.formWorkTeam.validate()){
+        for(const empleado of this.workTeamSelected){
+          let emAux = empleado
+          let indexEmSelected = this.proyectoDTO.empleadosEquipo.findIndex(empleadoE =>
+          empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
+          )
+          if (indexEmSelected===-1){
+            emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
+            emAux.fechaFin = this.parseDate(this.fechaFinEm)
+            this.proyectoDTO.empleadosEquipo.push(emAux)
+          }
         }
+        this.proyectoDTO.empleadosEquipo = this.workTeamSelected
+        this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+        this.closeSaveEquipoTrabajo()
       }
-      if(this.proyectoDTO.empleadosEquipo.length!=this.workTeamSelected){
-        for(const empleado of this.proyectoDTO.empleadosEquipo){
-        let emAux = empleado
-        let indexEmSelected = this.workTeamSelected.findIndex(empleadoE =>
-        empleadoE.idCiaEmpleado === emAux.idCiaEmpleado
-        )
-         if (indexEmSelected===-1){
-           let indexE = this.proyectoDTO.equiposTrabajo.findIndex(e =>
-                    e.idCiaEmpleado === emAux.idCiaEmpleado
-           )
-              this.proyectoDTO.empleadosEquipo.splice(indexE,1)
-              this.proyectoDTO.equiposTrabajo.splice(indexE,1)
-         }
-
+    },
+    saveEditEmpleadoEquipo(){
+      if(this.$refs.formEmpleadoEquipo.validate()){
+        let empleadoEdit = this.proyectoDTO.empleadosEquipo.find(empleado =>
+          empleado.idCiaEmpleado === this.editedItem.idCiaEmpleado)
+        if(empleadoEdit !== null){
+          empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
+          empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
+          this.proyectoDTO.empleadosEquipo.splice(this.editedIndex,1)
+          this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
         }
+        this.closeEditEmpleadoEquipo()
       }
-
-      this.workTeam = this.proyectoDTO.empleadosEquipo
-
-      if (this.proyectoDTO.proyecto.idCiaRT!==undefined && this.proyectoDTO.proyecto.idCiaRT !== null){
-        let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
-            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
-        if (indexRT===-1){
-          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
-              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
-        }
-      }
-      this.workTeamDialog = false
-      this.workTeamSearch = ''
-      this.fechaInicioEm = ''
-      this.fechaFinEm=''
+    },
+    cancelEditEmpleadoEquipo(){
+      this.closeEditEmpleadoEquipo()
     },
     cancelWorkTeam() {
-      this.workTeamDialog = false
-      this.workTeamSearch = ''
-      this.workTeamSelected = this.workTeam
+      this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+      this.$refs.componenteTablaSelecableWorkTeam.selectedObject = this.workTeamSelected
+      this.closeSaveEquipoTrabajo()
+    },
+    editEmployeeWorkTeam(item){
+      this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
+      this.fechaFinEmEdit = (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null
+      this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
-      let index = this.workTeam.indexOf(item)
-      this.workTeam.splice(index, 1)
-      this.workTeamSelected = this.workTeam
+      this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
+      this.proyectoDTO.empleadosEquipo.splice(this.editedIndex,1)
+      this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+      this.resetEditedItem()
+    },
+    closeSaveEquipoTrabajo(){
+      this.workTeamDialog = false
+      this.resetEditedItem()
+      this.workTeamSearch = ''
+      this.fechaInicioEm = ''
+      this.fechaFinEm = ''
+      this.$refs.formWorkTeam.reset()
+    },
+    closeEditEmpleadoEquipo(){
+      this.dialogEditEmployeeWorkTeam = false
+      this.resetEditedItem()
+      this.fechaInicioEmEdit = ''
+      this.fechaFinEmEdit = ''
+      this.$refs.formEmpleadoEquipo.reset()
+    },
+    resetEditedItem(){
+      this.editedItem = Object.assign({}, this.defaultEditItem)
+      this.editedIndex = -1
     },
     /**RENTABILIDAD */
     actualizarEstadoProyecto(){
@@ -1567,7 +1688,6 @@ export default {
     },
     closeOffer(){
       this.offerSelected = Object.assign({}, [])
-      //this.urlOffer=null
       this.numeroVersion = null
       this.numeroRevision = null
       this.idEstadoOferta = null
@@ -1659,8 +1779,6 @@ export default {
     deleteOffer(item) {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
-
-
           mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
 
@@ -1675,7 +1793,6 @@ export default {
               })    
             }
           })
-            
         }
       }
       this.proyectoDTO.ofertas=this.offers
@@ -1758,7 +1875,6 @@ export default {
               })
             }
           })
-
         }
       }
       this.proyectoDTO.pedidos=this.orders
@@ -1789,7 +1905,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       }
-
     },
     cancel() {
       this.$router.go(-1)
@@ -1821,7 +1936,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
     createProyectDefaultValue(){
       if(this.$route.params.id === undefined){
         this.disableEstadoProyecto = false
@@ -1854,15 +1968,6 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-    fechaIniProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaInicio)
-    },
-    fechaFinProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaFin)
-    },
-    fechaGarantiaProyectoFormatted(){
-      return this.parseDate(this.proyectoDTO.proyecto.fechaGarantia)
-    },
     isDark(){
       return this.$vuetify.theme.dark;
     }
@@ -1890,6 +1995,7 @@ export default {
     this.getOffersStatus()
     this.getSonsProjects()
     this.getUserLoggedInRolesAndIdCia()
+    this.getAllWorkTeam()
   }
 }
 </script>

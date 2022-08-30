@@ -166,9 +166,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 }
             }
 
-            //Equipo de trabajo
-            proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(pr.getIdProyecto()));
-
             // Empleados equipo de trabajo
             List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
             List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
@@ -239,8 +236,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             if (proyectosDTO.getValidadores() != null) {
                 this.validateResponsableTecnico(proyecto);
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
-                //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
-
             } else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
@@ -261,7 +256,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             proyectosDTO.setValidadores(new ArrayList<>());
             proyectosDTO.setPedidos(new ArrayList<>());
             proyectosDTO.setOfertas(new ArrayList<>());
-            proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+            proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
             // Obtener datos de RT y RC
             EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
@@ -301,7 +296,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 if (proyectosDTO.getValidadores() != null) {
                     this.validateResponsableTecnico(proyecto);
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
-                    //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
                 } else {
                     log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
@@ -318,7 +312,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
                 //Guardad equipo de trabajo
                 equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
-
 
                 proyectosDTO.setValidadores(new ArrayList<>());
                 proyectosDTO.setPedidos(new ArrayList<>());
@@ -367,7 +360,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
            if (proyectosDTO.getValidadores()!=null){
                this.validateResponsableTecnico(proyecto);
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
-               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
+               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
@@ -398,9 +391,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
            //Guardar Responsables y validadores
            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
-
-           //Equipos de trabajo
-           //equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
 
             //Empleados equipo de trabajo
             equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
@@ -455,7 +445,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     if (proyectosDTO.getValidadores() != null) {
                         this.validateResponsableTecnico(proyecto);
                         validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
-                        equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
+                        equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
                     } else {
                         log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                         throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);

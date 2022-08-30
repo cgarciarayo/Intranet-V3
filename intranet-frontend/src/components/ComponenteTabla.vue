@@ -188,7 +188,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
           <template v-if="flagOfertas">
-            {{ item.url.split("/")[7] }}
+            {{ item.url ? item.url.split("/")[7] : null }}
           </template>
         </template>
         <!-- FICHAJE -->
@@ -499,7 +499,7 @@
         <!-- PROYECTO (DOCUMENTACIÓN) -->
         <template v-slot:[`item.uri`]="{ item }">
           <template>
-            {{ item.uri.split("/")[7] }}
+            {{ item.uri ? item.uri.split("/")[7] : null }}
           </template>
         </template>
         <template v-slot:[`item.autor`]="{ item }">
@@ -912,32 +912,32 @@
         </span>
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
-          <span v-if="item.fechaInicio.includes('-')"> {{ item.fechaInicio.split('-').reverse().join('.') }} </span>
-          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio.split('/').join('.') }}</span>
+          <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio ? item.fechaInicio.split('-').reverse().join('.') : null }} </span>
+          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
-          <span v-if="item.fechaFin.includes('-')"> {{ item.fechaFin.split('-').reverse().join('.') }} </span>
-          <span v-else-if="item.fechaFin != null">{{ item.fechaFin.split('/').join('.') }}</span>
+          <span v-if="item.fechaFin ? item.fechaFin.includes('-') : null"> {{ item.fechaFin ? item.fechaFin.split('-').reverse().join('.') : null }} </span>
+          <span v-else-if="item.fechaFin != null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">
-          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia.split('/').join('.') }}</span>
+          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
-          <span v-if="item.fechaModi != null">{{(new Date(item.fechaModi).toLocaleString()).split('/').join('.')}}</span>
+          <span v-if="item.fechaModi != null">{{ item.fechaModi ? (new Date(item.fechaModi).toLocaleString()).split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('.') }}</span>
+          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion ? item.fechaPublicacion.split('-').reverse().join('.') : null }}</span>
         </template> 
         <template v-slot:[`item.horaFichaje`]="{item}">
-          {{ new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
+          {{ item.horaFichaje ? new Date(Date.parse(item.horaFichaje)).toLocaleDateString().split("/").join(".") + " "
         + new Date(Date.parse(item.horaFichaje)).getHours().toLocaleString(undefined, {minimumIntegerDigits: 2,
           useGrouping:false})+ ':'
         + new Date(Date.parse(item.horaFichaje)).getMinutes()
             .toLocaleString(undefined, {minimumIntegerDigits: 2, useGrouping:false})
-          }}
+          : null }}
         </template>
         <template v-slot:[`item.fechaBajaCia`]="{ item }">
-          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('.') }}</span>
+          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
           <v-chip class="ma-2" :color="colorStates(item)">
@@ -945,26 +945,26 @@
           </v-chip>
         </template>
         <template v-slot:[`item.fechaJornada`]="{item}">
-          {{ new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
+          {{ item.fechaJornada ? new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') : null }}
         </template>
         <template v-slot:[`item.tiempoTotal`]="{item}">
           {{secondsToHms(item.tiempoTotal)}}
         </template>
         <!--  Formatos de fechas       -->
         <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
-            <span v-if="item.proyecto.fechaInicio != null">{{
+            <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio ?
                 item.proyecto.fechaInicio.split('-').reverse().join('.')
-              }}</span>
+              : null }}</span>
         </template>
         <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
-            <span v-if="item.proyecto.fechaFin != null">{{
+            <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin ?
                 item.proyecto.fechaFin.split('-').reverse().join('.')
-              }}</span>
+              : null }}</span>
         </template>
         <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
-            <span v-if="item.proyecto.fechaGarantia != null">{{
+            <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia ?
                 item.proyecto.fechaGarantia.split('-').reverse().join('.')
-              }}</span>
+              : null }}</span>
         </template>
         <!--  Icono de oferta       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
