@@ -1,5 +1,18 @@
 <template>
  <div>
+   <dialog-avisos
+       ref="modalDialog"
+       :string="stringAviso"
+       :title="titleAviso"
+       :flag-button-yes-or-no="buttonYesOrNo"
+       :icon="icon"
+       :flag-button-cancel-or-reject="buttonAccpetOrReject"
+       :flag-text-area="flagTextArea"
+       :text-area-validation="textAreaValidation"
+       :text-area-label="labelTextArea"
+       :persistent="isPersistent"
+   >
+   </dialog-avisos>
   <componente-cabecera  ref="componenteCabecera"
                         :page-title="pageTitle"
                         :search="search"
@@ -49,15 +62,27 @@ import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.servi
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
-import {mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filtroActivo: true,
       elements: [],
       dialogSave: false,
@@ -96,6 +121,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -110,15 +145,17 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel'),this.$t('bAccept')).then((result) =>
-      {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) =>
+                {
+                  if (result.isConfirmed) {
+                    this.deleteItemConfirm()
+                  } else if (result.isDismissed) {
+                    this.closeDelete()
+                  }
+                })
     },
     close () {
       this.dialogSave = false

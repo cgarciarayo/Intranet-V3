@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
@@ -58,16 +72,17 @@
       </v-card>
     </div>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 const originView = 'selectorEmpleados'
 
 export default {
-  components: { componenteTablaSelecable },
+  components: { componenteTablaSelecable, dialogAvisos },
   name:'empleadoSelector',
   props: {
     dialogEmpleadoSelector: {
@@ -96,6 +111,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
       empleados: [],
@@ -126,14 +152,24 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     retrieveEmpleados () {
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByManager () {
@@ -142,8 +178,8 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     //método que será llamado por el componente padre
@@ -153,8 +189,8 @@ export default {
         this.empleados = response.data
       })
       .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('lErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByRT () {
@@ -169,18 +205,18 @@ export default {
                         this.empleados = response.data
                       })
                       .catch((error) => {
-                        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                        this.gestionAvisos('error', this.$t('lErrorAlert'),
+                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                       })
                 })
                 .catch((error) => {
-                  gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                  this.gestionAvisos('error', this.$t('lErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                 })
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     //método que será llamado por el componente padre
@@ -190,8 +226,8 @@ export default {
         this.empleados = response.data
       })
       .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('lErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByValidador() {
@@ -200,8 +236,8 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByRC() {
@@ -210,8 +246,8 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     cancel() {
@@ -244,8 +280,8 @@ export default {
         this.retrieveEmpleadosByManager();
       })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getUserLogged(){

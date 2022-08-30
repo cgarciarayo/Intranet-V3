@@ -1,6 +1,18 @@
 <template>
   <div>
-
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
         <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -45,12 +57,12 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteLeyendaRentabilidad from "../../components/Proyectos/ComponenteLeyendaRentabilidad"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'consultaRentabilidadDirector',
@@ -58,10 +70,22 @@ export default {
   components: {
     ComponenteCabecera,
     componenteTabla,
-    ComponenteLeyendaRentabilidad
+    ComponenteLeyendaRentabilidad,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Rules of validation
       rules: {
         val: validations
@@ -138,6 +162,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     editItem(item) {
       let idProyectoEdit = item.codigo.toString();
@@ -162,11 +196,11 @@ export default {
           this.showProyectosSinRentabilidad = response.data.value.length != 0
 
           if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
-            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
 
@@ -177,13 +211,13 @@ export default {
 
       if (this.fechaInicio && this.fechaFin) {
 
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport")).
-        then((result) => {
-
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
-        })
+        this.gestionAvisos("question",this.$t("tExport"),this.$t("lExportGeneral"),true, true)
+        this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.exportConsulta();
+            }
+          })
       } else {
         this.exportConsulta()
       }

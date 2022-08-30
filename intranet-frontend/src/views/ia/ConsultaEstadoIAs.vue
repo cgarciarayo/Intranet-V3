@@ -1,6 +1,18 @@
 <template>
   <div>
-
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <LoadSpinner
       :dialogLoadSpinner.sync="dialogLoadSpinner"
       :message.sync="message"
@@ -88,20 +100,32 @@
 import LoadSpinner from "@/components/LoadSpinner";
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   mixins:[dateFormatting],
   components: {
+    dialogAvisos,
     LoadSpinner,
     ComponenteCabecera,
     ComponenteTabla,
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -130,19 +154,29 @@ export default {
     };
   },
   methods: {
-    
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     confirmExport() {
       if (this.$refs.form.validate()) {
-        mostrarSolicitudConfirmarOperacion(
+        this.gestionAvisos(
             "question",
             this.$t("tExportIAs"),
             this.$t("lExportIAs"),
-            this.$t("bCancel"),
-            this.$t("bExport")
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportIAs();
-          }
+        true,
+        true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportIAs();
+              }
         });
       }
     },
@@ -205,12 +239,9 @@ export default {
             link.click();
           })
             .catch((error) => {
-              gestionarErrores(
-                  error,
-                  "error",
+              this.gestionAvisos("error",
                   this.$t("tErrorAlert"),
-                  this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-              );
+                  this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
               this.dialogLoadSpinner = false;
             });
       }
@@ -238,11 +269,11 @@ export default {
               console.log(response.data);
               this.empleadosImputaciones = response.data;
               if (this.empleadosImputaciones.length === 0) {
-                gestionarAvisos(
-                  "warning",
-                  this.$t("tInfoAlert"),
-                  this.$t("lNoIAs")
-                );
+                this.gestionAvisos("warning",
+                    this.$t("tInfoAlert"),
+                    this.$t("lNoIAs"),
+                    false,
+                    false)
               } 
               this.dialogLoadSpinner = false;
             })
@@ -260,11 +291,11 @@ export default {
             .then((response) => {
               this.empleadosImputaciones = response.data;
               if (this.empleadosImputaciones.length === 0) {
-                gestionarAvisos(
-                  "warning",
-                  this.$t("tInfoAlert"),
-                  this.$t("lNoIAs")
-                )
+                this.gestionAvisos("warning",
+                    this.$t("tInfoAlert"),
+                    this.$t("lNoIAs"),
+                false,
+                false)
               } 
               this.dialogLoadSpinner = false;
             })
@@ -282,11 +313,9 @@ export default {
             .then((response) => {
               this.empleadosImputaciones = response.data;
               if (this.empleadosImputaciones.length === 0) {
-                gestionarAvisos(
-                  "warning",
-                  this.$t("tInfoAlert"),
-                  this.$t("lNoIAs")
-                )
+                this.gestionAvisos("warning",
+                    this.$t("tInfoAlert"),
+                    this.$t("lNoIAs"), false, false)
               } 
               this.dialogLoadSpinner = false;
 
@@ -304,11 +333,11 @@ export default {
             .then((response) => {
               this.empleadosImputaciones = response.data;
               if (this.empleadosImputaciones.length === 0) {
-                gestionarAvisos(
-                  "warning",
-                  this.$t("tInfoAlert"),
-                  this.$t("lNoIAs")
-                );
+                this.gestionAvisos("warning",
+                    this.$t("tInfoAlert"),
+                    this.$t("lNoIAs"),
+                false,
+                false)
               } 
               this.dialogLoadSpinner = false;
             })

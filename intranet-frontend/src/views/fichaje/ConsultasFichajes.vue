@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <load-spinner
         :dialogLoadSpinner="dialogLoadSpinner"
         :message="message"
@@ -60,12 +73,11 @@
 <script>
 import validations from '@/mixins/validations'
 import { consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
-import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
-
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ConsultasFichajes",
@@ -74,9 +86,21 @@ export default {
     ComponenteCabecera,
     componenteTabla,
     LoadSpinner,
+    dialogAvisos
   },
   data(){
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       empleados : [],
       list: [],
       // Validation variable
@@ -139,6 +163,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     searchFichajes(){
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
@@ -157,8 +191,8 @@ export default {
             })
             .catch((error) => {
               this.dialogLoadSpinner = false
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
         .finally(()=>{
           this.searchWrongs()
@@ -175,20 +209,22 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
     confirmExport(){
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportFichajes()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) => {
+                  if (result.isConfirmed) {
+                    this.exportFichajes()
+                  }
+                })
       }else{
         this.exportFichajes()
       }
@@ -212,8 +248,8 @@ export default {
 
           }).catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
 
     },

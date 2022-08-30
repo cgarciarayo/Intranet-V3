@@ -1,6 +1,19 @@
 
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
@@ -22,11 +35,7 @@ import "quill/dist/quill.snow.css";
 import "quill/dist/quill.bubble.css";
 import { alarmaService } from "@/services/mantenimiento/alarma.service.js";
 import formularioAlarmas from "@/components/Formularios/FormularioAlarmas";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 
@@ -34,11 +43,23 @@ export default {
   components:{
     formularioAlarmas,
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data() {
 
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filterActive: true,
       dialog: false,
       dialogEventEdit: false,
@@ -85,6 +106,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -125,19 +156,22 @@ export default {
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item);
       this.editedAlarm = Object.assign({}, item);
-      mostrarSolicitudConfirmarOperacion(
+
+      this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
         this.$t("lDeactivateItem"),
-        this.$t("bCancel"),
-        this.$t("bDeactivate")
-      ).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm();
-        } else if (result.isDismissed) {
-          this.closeDelete();
-        }
-      });
+        true,
+          true
+      )
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm();
+            } else if (result.isDismissed) {
+              this.closeDelete();
+            }
+          });
     },
 
     /**
@@ -175,11 +209,10 @@ export default {
           this.elements = response.data;
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
           );
         });
     },
@@ -192,18 +225,21 @@ export default {
         .deleteAlarma(this.editedAlarm.idAlarma)
         .then(() => {
           this.getAlarms(this.filterActive);
-          gestionarAvisos(
+          this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lDeactivateAlert")
+            this.$t("lDeactivateAlert"),
+              false,
+              false
           );
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"],
+            false,
+            false)
           );
         });
     },

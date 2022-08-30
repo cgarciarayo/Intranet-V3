@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
 
 
@@ -300,6 +313,15 @@
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
 
+        <!-- Validación de vacaciones RRHH-->
+        <template v-slot:[`item.solicitudesVacaciones.idCiaEmpleado`]="{item}">
+          <span style="font-weight: bold" class="codigoEmpleadoLight">{{item.solicitudesVacaciones.idCiaEmpleado}}</span>
+        </template>
+        <template v-slot:[`item.solicitudesVacaciones.empleado`]="{item}">
+          <span>{{item.solicitudesVacaciones.empleado.nombre}} {{item.solicitudesVacaciones.empleado.primerApellido}} {{item.solicitudesVacaciones.empleado.segundoApellido}}</span>
+        </template>
+
+
 
         <!-- Historial solicitud de vacaciones final -->
         <!-- Validación de vacaciones PL-->
@@ -334,13 +356,19 @@
             </template>
             <span>{{$t('bReject')}}</span>
           </v-tooltip>
+
+
         </template>
+
 
         <template v-if ="flagVacacionesPasadas" v-slot:[`item.empleado`]= "{item}">
           {{item.empleado}}
         </template>
         <template v-else v-slot:[`item.empleado`]= "{item}">
           {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        </template>
+        <template v-slot:[`item.emSolicitor`]= "{item}">
+          {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
         </template>
         <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
 
@@ -600,7 +628,7 @@
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
         </template>
         <!-- consultado estado validacion -->
-        <template v-if="flagValidacionIA" v-slot:body="{ items }">
+        <template v-if="flagValidacionIA"  v-slot:body="{ items }">
         <tr v-for="(item,d) in items" :key="d">
           <td
               v-for="(header,n) in headers"
@@ -625,7 +653,7 @@
         <!------------  ------------->
         </template>
         <!-- Consulta validacion vacaciones -->
-        <template v-else-if="flagValidacion" v-slot:body="{ items }">
+        <template v-else-if="flagValidacion"  v-slot:body="{ items }">
           <tr v-for="(item,d) in items" :key="d">
             <td
                 v-for="(header,n) in headers"
@@ -652,7 +680,7 @@
           </tr>
         </template>
         <!-- Rentabilidad de un proyecto -->
-          
+
         <!-- Datos de ejecución -->
         <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
           <tbody>
@@ -692,7 +720,7 @@
 
                 <div class="center" v-else-if="item.name===$t('lTotalHours')">
                   {{ horasTotales[key-1] !== undefined ? horasTotales[key-1].toString().replace(".",",") : horasTotales[key-1]}}
-                </div> 
+                </div>
                 <!-- Horas Otros -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursOthers')" >
                   {{ calculoTotalHorasOtros ? calculoTotalHorasOtros : null}}
@@ -854,11 +882,11 @@
                     null : ((parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
                 </div>
 
-                <div v-else>{{ item[header.value] }}</div> 
+                <div v-else>{{ item[header.value] }}</div>
               </td>
             </tr>
           </tbody>
-        </template> 
+        </template>
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <!-- TODO -->
         <template v-slot:[`item.empleadoTAM`]="{item}">
@@ -1139,16 +1167,17 @@
 
 <script>
 import {alarmaService} from "@/services/mantenimiento/alarma.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import TooltipTabla from '../components/TooltipTabla.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ComponenteTabla",
   components: {
     TooltipTabla,
-    Badge
+    Badge,
+    dialogAvisos
   },
   props:{
     headers:{type:Array, required:true},
@@ -1233,6 +1262,17 @@ export default {
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1278,6 +1318,16 @@ export default {
     }
   },
   methods:{
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     historialFalse(){
       this.historial=false
     },
@@ -1369,18 +1419,19 @@ export default {
           .updateAlarma(item)
           .then(() => {
             this.getAlarms(this.filterActive);
-            gestionarAvisos(
+            this.gestionAvisos(
                 "success",
                 this.$t("tOkAlert"),
-                this.$t("lEditAlert")
+                this.$t("lEditAlert"),
+                false, false
             );
           })
           .catch((error) => {
-            gestionarErrores(
-                error,
+            this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),
-                this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+                this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]),
+                false, false
             );
           });
     },

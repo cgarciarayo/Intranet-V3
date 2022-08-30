@@ -1,5 +1,18 @@
 <template>
-  <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    ></dialog-avisos>
+    <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
@@ -232,17 +245,21 @@
       </v-col>
     </v-row>
   </v-card>
+  </div>
 </template>
 
 
 <script>
 
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
-import {gestionarErrores} from "@/mixins/gestionAvisos"
 import { comunicacionService } from "../../../services/comunicacion/comunicacion.service"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'miEspacio',
+  components:{
+    dialogAvisos
+  },
   data() {
     return {
       user: [],
@@ -250,6 +267,18 @@ export default {
       totalImputations: 0,
       tipoDocumento: '',
       url: '',
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
     }
   },
   computed: {
@@ -268,6 +297,16 @@ export default {
 
     },
     methods: {
+      gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
       goTo(link) {
         window.open(link)
       },
@@ -310,8 +349,8 @@ export default {
             this.user = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 }

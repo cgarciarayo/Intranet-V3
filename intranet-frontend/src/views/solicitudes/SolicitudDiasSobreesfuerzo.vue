@@ -1,115 +1,18 @@
 <template>
-  <!--<div>
-      <div class="mt-5 pl-5" v-if=this.pageTitle>
-        <h1>{{ this.pageTitle }}</h1>
-      </div>
-
-      <div class="ma-5">
-        <v-card tile elevation="4">
-          <v-form lazy-validation v-model="isValid">
-            <v-card flat>
-              <v-card-text>
-                <v-container>
-                  <v-row>
-                    <v-col
-                        cols="12"
-                        md="5">
-                      <v-text-field
-                          :value="selectedIds.join(', ')"
-                          :label="$t('lEmployee')"
-                          type="text" clearable
-                          readonly
-                          append-icon="mdi-magnify"
-                          @click="openDialogEmpleados()"
-                          @click:clear="selectedEmpleados=[]; selectedIds=[];"
-                      >
-                      </v-text-field>
-                      &lt;!&ndash; Dialog de seleccion de empleado&ndash;&gt;
-                      <empleado-selector
-                          :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                          :empleadoSelected.sync="selectedEmpleados"
-                          :singleSelection="false"
-                          @cancel="dialogEmpleadoSelector = false;"
-                          @save="saveEmpleadoSelector"
-                          class="elevation-2"
-                      />
-                    </v-col>
-                    &lt;!&ndash; Campo de texto para buscar proyecto &ndash;&gt;
-
-                    <v-col cols="12" md="5" >
-                      <v-text-field
-                          :value="selectedProjectsIds"
-                          type="text"
-                          clearable
-                          append-icon="mdi-magnify"
-                          :label="$t('lProject')"
-                          :disabled="false"
-                          @click="dialogProyectoSelector = true"
-                          @click:clear="
-                            selectedProjects = [];
-                            selectedProjectsIds = [];
-                          "
-                      >
-                      </v-text-field>
-                      <proyecto-selector
-                          :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                          :proyecto-selected.sync="selectedProjects"
-                          :page-title="this.$t('tSelectProject')"
-                          @cancel="dialogProyectoSelector = false"
-                          @save="saveProyectoSelector"
-                          class="elevation-2"
-                      >
-                      </proyecto-selector>
-                    </v-col>
-                    <v-col
-                        cols="12"
-                        sm="2"
-                    >
-                          <v-text-field
-                              type="number"
-                              :label="$t('lNumberOfDays')"
-                              step="any"
-                              min="0"
-                              ref="input"
-                              :rules="[numberRule]"
-                              v-model.number="sobreesfuerzo.numeroDias"
-                          ></v-text-field>
-                    </v-col>
-
-                  </v-row>
-                  <v-row>
-                    <v-col cols="12">
-                      <v-textarea
-                          v-model="sobreesfuerzo.justificacion"
-                          color="teal"
-                      >
-                        <template v-slot:label
-                        >
-                          <div>
-                            {{ $t('hJustification') }} <small>(  {{ $t('hRequired') }}  )</small>
-                          </div>
-                        </template>
-                      </v-textarea>
-                    </v-col>
-                  </v-row>
-
-                </v-container>
-              </v-card-text>
-            </v-card>
-          </v-form>
-          <v-card tile>
-            <v-container>
-              <v-row justify="end">
-                <v-btn color="primary" @click="saveSobreesfuerzo" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
-              </v-row>
-            </v-container>
-
-          </v-card>
-        </v-card>
-
-      </div>
-    </div>-->
 <div>
+  <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
+  >
+  </dialog-avisos>
   <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
     <v-row class=" px-10 ">
       <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -214,16 +117,16 @@
 
 <script>
 import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from '@/mixins/gestionAvisos.js'
 import proyectoSelector from "@/components/ProyectoSelector"
 import empleadoSelector from "@/components/EmpleadoSelector";
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
-
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components: {
     empleadoSelector,
     proyectoSelector,
+    dialogAvisos
   },
   data() {
 
@@ -241,6 +144,17 @@ export default {
           return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
       },
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
       
       timestamp: "",
       sobreesfuerzo: {
@@ -270,6 +184,15 @@ export default {
 
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     saveSobreesfuerzo() {
 
       this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia
@@ -278,7 +201,7 @@ export default {
 
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'), false, false)
             this.selectedProjects = [];
             this.selectedProjectsIds = [];
             this.selectedEmpleados = [];
@@ -290,9 +213,8 @@ export default {
             this.empleadosIdsYNombres = []
           })
           .catch((error) => {
-            //gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-            gestionarErrores(error, 'success', this.$t('tOkoverexertiondays'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('success', this.$t('tOkoverexertiondays'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
 
     },

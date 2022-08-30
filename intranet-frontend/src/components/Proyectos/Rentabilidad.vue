@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-card color="background3" flat>
     <v-card-text class="mb-0">
       <v-container>
@@ -67,19 +81,23 @@
       </v-col>
     </v-card-actions>
   </v-card>
+  </div>
 </template>
 
 <script>
 import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import ComponenteTabla from "../ComponenteTabla.vue"
+import dialogAvisos from "@/components/Avisos/Dialog";
+
+const currentYear = new Date().getFullYear();
 
   export default {
     name: 'rentabilidad',
     components: {
-      ComponenteTabla
+      ComponenteTabla,
+      dialogAvisos
     },
     props: {
       proyecto: {
@@ -88,6 +106,17 @@ import ComponenteTabla from "../ComponenteTabla.vue"
     },
     data() {
       return {
+        //Avisos
+        stringAviso: '',
+        titleAviso: '',
+        icon: '',
+        buttonYesOrNo: false,
+        labelTextArea : '',
+        flagTextArea : false,
+        textAreaValidation:'',
+        isPersistent : false,
+        buttonAccpetOrReject: false,
+
         rules: {
           validations: validations,
         },
@@ -154,9 +183,19 @@ import ComponenteTabla from "../ComponenteTabla.vue"
       }
     },
     methods: {
+      gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
 
       //////////////////// Métodos get \\\\\\\\\\\\\\\\\\\\
-      
+
       getUserLoggedInRolesAndIdCia(){
         empleadosService.getUserLoggedIn().then((response) => {
           this.userLoggedInRoles = response.data.roles
@@ -167,8 +206,8 @@ import ComponenteTabla from "../ComponenteTabla.vue"
 
         })
         .catch((error) => {
-         gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
       getUserRoles(){
@@ -186,8 +225,8 @@ import ComponenteTabla from "../ComponenteTabla.vue"
 
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
       getEjecucionesByIdProyecto() {
@@ -195,8 +234,8 @@ import ComponenteTabla from "../ComponenteTabla.vue"
           this.rentabilidadProyecto = response.data
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
       },
@@ -213,8 +252,8 @@ import ComponenteTabla from "../ComponenteTabla.vue"
           }
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
       getPositions () {
@@ -224,8 +263,8 @@ import ComponenteTabla from "../ComponenteTabla.vue"
             })
 
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
       retrieveEjecucionesRentabilidad(){
@@ -270,20 +309,20 @@ import ComponenteTabla from "../ComponenteTabla.vue"
 
       saveEstadosOferta() {
         consultasRentabilidadService.saveEstadosOferta(this.estadosOfertaProyecto).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
       save() {
@@ -299,7 +338,7 @@ import ComponenteTabla from "../ComponenteTabla.vue"
       },
 
       //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
-      
+
       checkUserRoles(){
           return !this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRT &&
               this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC
@@ -482,7 +521,7 @@ import ComponenteTabla from "../ComponenteTabla.vue"
       },
 
       //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
-      
+
       disableSave()  {
         /** PROPUESTA = 3, ACUERDO = 4 */
         if ((this.estadoProyecto.idEstadoProyecto !== 3 && this.estadoProyecto.idEstadoProyecto !== 4) || this.estadoProyecto.idEstadoProyecto === null){
