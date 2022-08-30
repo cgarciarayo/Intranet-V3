@@ -1053,6 +1053,7 @@ const messages = {
   e1003: 'You don´t have the needed roles to do this action',
   e1004: 'Null name',
   e1006: 'Maximum length exceeded',
+  e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
 
   // ====== Módulo IAs (1100 - 1199) ======

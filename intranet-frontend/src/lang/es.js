@@ -1107,6 +1107,7 @@ const messages = {
   e1001: 'No tienes los roles necesarios para ver este proyecto',
   e1003: 'No tienes los roles necesarios para realizar esta acción',
   e1004: 'Nombre nulo',
+  e1009: 'Email no válido',
   e1006: 'Longitud máxima superada',
   e1012: 'Error enviando un email de notificación',
   e1013: 'CIF nulo',
