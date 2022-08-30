@@ -165,8 +165,6 @@
       <tabla-imputacion-ias
           :rows="rows"
           :headers="headers"
-          :periodo-inicial="fechasActual[0]"
-          :periodo-final="fechasActual[6]"
           @delete-rows="deleteRows"
           :proyecto-original="proyecto0"
           :user="user"
