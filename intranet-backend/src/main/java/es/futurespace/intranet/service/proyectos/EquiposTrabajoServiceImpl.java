@@ -128,6 +128,11 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
                     this.createWorkTeam(empleado, proyecto);
                     idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
+                } else {
+                    PrEquiposTrabajo empleadoEquipo = equiposTrabajoRepository.findByIdCiaEmpleadoAndIdProyecto(empleado.getIdCiaEmpleado(), idProyecto);
+                    empleadoEquipo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
+                    empleadoEquipo.setFechaFin(this.formatString(empleado.getFechaFin()));
+                    equiposTrabajoRepository.updateFechasEquipoTrabajo(empleadoEquipo.getFechaInicio(), empleadoEquipo.getFechaFin(), empleado.getIdCiaEmpleado(), idProyecto);
                 }
             }
 
@@ -137,6 +142,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 for(EmpleadoEquipoDTO empleadoNuevo : empleadosNuevos){
                     if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
                         encontrado = true;
+
                         break;
                     }
                 }

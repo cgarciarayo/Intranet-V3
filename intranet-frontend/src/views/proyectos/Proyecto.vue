@@ -1638,12 +1638,8 @@ export default {
     editEmployeeWorkTeam(item){
       this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      console.log(this.editedItem.fechaInicio)
-      console.log(this.editedItem.fechaFin)
       this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
       this.fechaFinEmEdit = (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null
-      console.log(this.fechaInicioEmEdit)
-      console.log(this.fechaFinEmEdit)
       this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
