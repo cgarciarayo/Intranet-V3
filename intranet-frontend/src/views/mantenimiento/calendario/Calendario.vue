@@ -239,7 +239,7 @@
               {{ $t('bSave') }}
             </v-btn>
             <v-btn
-                v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
+                v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad.idNombre"
                 class="ma-5"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="validateDeleteCalendar"
@@ -270,8 +270,8 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
 const JORNADA_NORMAL = "Jornada Normal"
-const DIA_FUTURE = "Dia Future"
-const DIA_FESTIVO = "Dia Festivo"
+const DIA_FUTURE = "Días Future"
+const DIA_FESTIVO = "Días Festivo"
 const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
@@ -341,11 +341,13 @@ export default {
       },
       typesOfDay:{
         diaFuture: {
+          id: '1',
           idNombre: DIA_FUTURE,
           nombre: this.$t('lDayFuture'),
           color: "#5DADE2"
         },
         diaFestivo:{
+          id: '2',
           idNombre: DIA_FESTIVO,
           nombre: this.$t('lDayFestive'),
           color: "#D98880"
@@ -472,18 +474,21 @@ export default {
       let selectedItem = {
         idCalendario: null,
         fechaCalendario: fechaPuntero,
-        tipoJornada: this.selectedTypeOfDay.currentValue.idNombre === JORNADA_REDUCIDA
-                  || this.selectedTypeOfDay.currentValue.idNombre === JORNADA_INTENSIVA ?
-            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.currentValue.idNombre } :
+        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_REDUCIDA
+                  || this.selectedTypeOfDay.currentValue === JORNADA_INTENSIVA ?
+            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.currentValue } :
             { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id },
-        tipoDia: this.selectedTypeOfDay.currentValue.idNombre === DIA_FUTURE
-              || this.selectedTypeOfDay.currentValue.idNombre === DIA_FESTIVO
-              || this.selectedTypeOfDay.currentValue.idNombre === FECHA_CADUCIDAD?
-            { nombre: this.selectedTypeOfDay.currentValue.idNombre } : null,
+        idTipoDia: this.selectedTypeOfDay.currentValue === DIA_FUTURE ?
+            this.typesOfDay.diaFuture.id :
+               this.selectedTypeOfDay.currentValue === DIA_FESTIVO ?
+                   this.typesOfDay.diaFestivo.id :
+               this.selectedTypeOfDay.currentValue === FECHA_CADUCIDAD ?
+                   { nombre: this.selectedTypeOfDay.currentValue } :
+                   null,
       }
 
       // Solo se puede seleccionar un dia como fecha de caducidad
-      if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+      if(this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre){
         this.selectedCalendarItemsList = []
         this.fechaCaducidad.currentValue = event.date
       }
@@ -535,7 +540,7 @@ export default {
                      this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
                      return
                    }
-                   if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
+                   if (this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre) {
                      this.saveVacationData({
                        periodoAplicacion: this.selectedYear,
                        fechaCaducidad: this.fechaCaducidad.currentValue,
@@ -558,7 +563,7 @@ export default {
          return
        }
 
-       if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+       if(this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre){
          this.saveVacationData({
            periodoAplicacion: this.selectedYear,
            fechaCaducidad: this.fechaCaducidad.currentValue,
@@ -707,6 +712,7 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
+      console.log(calendarItemsList)
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
@@ -757,10 +763,10 @@ export default {
 
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia !== null) {
-          if (calendarItem.tipoDia.nombre === DIA_FUTURE) {
+          if (calendarItem.tipoDia.nombre === 'Dia Future') {
             element.parentElement.style.backgroundColor = this.typesOfDay.diaFuture.color
           }
-          if (calendarItem.tipoDia.nombre === DIA_FESTIVO) {
+          if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
             element.parentElement.style.backgroundColor = this.typesOfDay.diaFestivo.color
           }
         }
