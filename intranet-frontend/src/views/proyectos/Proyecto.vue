@@ -20,14 +20,19 @@
     </dialog-avisos>
 
     <template>
-      <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
-        <div class="pa-3">
+      <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mt-5 mb-10 mx-3">
+        <div class="pa-3 pb-8">
              <h2 >{{ this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"}}</h2>
         </div>
-        <template class="rounded-xl">
+        <template>
           <v-tabs
+              class="px-16 rounded-lg"
               v-model="tabs"
               centered
+              hide-slider
+              background-color="background1"
+              active-class="active-tab"
+              
           >
             <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%">
@@ -35,6 +40,7 @@
                   <template v-slot:activator="{ on }">
                     <div v-if="!disabledTabs[i]" style="height: 100%">
                       <v-tab
+                          class="mr-8"
                           style="height: 100%"
                           :disabled="disabledTabs[i]"
                       >
@@ -43,6 +49,7 @@
                     </div>
                     <div v-else v-on="on" style="height: 100%">
                       <v-tab
+                          class="mr-8"
                           style="height: 100%"
                           :disabled="disabledTabs[i]"
                       >
@@ -61,7 +68,6 @@
          <v-form ref="form" >
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
-
             <v-card flat class="rounded-xl" color="background3" >
               <v-card-text>
                 <v-container class="pb-0">
@@ -427,9 +433,7 @@
                     </v-row>
                   </v-col>
                 </v-container>
-
               </v-card-text>
-
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
@@ -2050,3 +2054,9 @@ export default {
 }
 </script>
 
+<style scoped>
+.active-tab{
+  background-color: white;
+  border-radius: 35%;
+}
+</style>
