@@ -129,9 +129,7 @@
 
         <!-- Dias de sobreesfuerzo -->
         <template v-slot:[`item.emSolicitor`]="{item}">
-
           <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
-
         </template>
         <template v-slot:[`item.estadoSolicitud`]="{item}">
 
@@ -366,9 +364,6 @@
         </template>
         <template v-else v-slot:[`item.empleado`]= "{item}">
           {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
-        </template>
-        <template v-slot:[`item.emSolicitor`]= "{item}">
-          {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
         </template>
         <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
 
