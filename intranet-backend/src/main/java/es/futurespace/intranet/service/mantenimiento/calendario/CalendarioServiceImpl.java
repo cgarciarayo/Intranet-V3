@@ -669,7 +669,7 @@ public class CalendarioServiceImpl implements CalendarioService {
              ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
              calendarioItem.setTipoDia(ctTipoDia);
         }else if(calendarioItem.getIdTipoDia().intValue() == 2) {
-            ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
+            ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO);
             calendarioItem.setTipoDia(ctTipoDia);
         }
         if (calendarioItem.getTipoDia() == null && jornadaAux == null) {
