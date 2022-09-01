@@ -18,7 +18,8 @@
       persistent
       max-width="45%"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
       <v-card color="background1" class="pa-5">
         <v-row class="pt-10 ml-5 pb-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->

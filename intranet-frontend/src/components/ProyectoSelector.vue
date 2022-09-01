@@ -18,7 +18,8 @@
       persistent
       max-width="1000px"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
       <v-card color="background1" class="pa-5">
         <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitleFinal>
