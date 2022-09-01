@@ -45,6 +45,9 @@ public class CalendarioServiceImpl implements CalendarioService {
     private static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
     private static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
 
+    private static final String NOMBRE_DIA_FUTURE ="Dia Future";
+    private static final String NOMBRE_DIA_FESTIVO ="Dia Festivo";
+
 
     private final CalendarioRepository calendarioRepository;
     private final TiposJornadasRepository tiposJornadasRepository;
@@ -661,6 +664,14 @@ public class CalendarioServiceImpl implements CalendarioService {
                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                 calendarioItem.getTipoJornada().getNombre());
 
+        CtTiposDia ctTipoDia = new CtTiposDia();
+        if(calendarioItem.getIdTipoDia().intValue() == 1){
+             ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
+             calendarioItem.setTipoDia(ctTipoDia);
+        }else if(calendarioItem.getIdTipoDia().intValue() == 2) {
+            ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO);
+            calendarioItem.setTipoDia(ctTipoDia);
+        }
         if (calendarioItem.getTipoDia() == null && jornadaAux == null) {
             log.error("[{}] Workday type of the calendar item do not exist. workday type: {}. Throwing {}", userLoggedIn,
                     calendarioItem.getTipoJornada(),
