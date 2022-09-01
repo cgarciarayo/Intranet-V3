@@ -141,7 +141,7 @@
                     ></v-text-field>
                   </v-form>
                 </v-col>
-                <v-col md="auto">
+                <v-col md="auto" class="mt-n3">
                   <v-btn
                       v-show="isVacationDaysModified() || isWorkdayHoursModified()"
                       class="ma-5"
@@ -164,7 +164,7 @@
           </v-container>
         </v-row>
         <v-divider></v-divider>
-        <v-row justify="start">
+        <v-row justify="start" class="mt-1">
           <v-col md="auto">
             <v-form ref="formDaySelector">
               <v-autocomplete
@@ -183,7 +183,7 @@
             </v-form>
           </v-col>
         </v-row>
-        <!-- Leyendas de dias del calendario -->
+        <!-- Leyendas de dias del calendario
         <v-row>
           <v-col class="text-center">
             {{  $t('lWorkingScheduleIntensive') }}
@@ -205,11 +205,11 @@
             {{ $t('lExpiration') }}
             <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
           </v-col>
-        </v-row>
+        </v-row>-->
         <!-- Calendario -->
         <v-row justify="center">
           <v-col md="auto">
-            <Calendar
+            <!--<Calendar
                 v-show="isCalendarLoaded"
                 :key="calendarKey"
                 :data-source="fetchedCalendarItemsList"
@@ -226,7 +226,7 @@
                 @click-day="selectDays"
                 @year-changed.self="changeCalendarYear"
             >
-            </Calendar>
+            </Calendar>-->
             <calendario
                 class="mt-3"
                 id="calendarRRHHLight"
@@ -255,10 +255,10 @@
             </calendario>
           </v-col>
         </v-row>
-        <v-row justify="end" v-show="selectedCalendarItemsList.length !== 0">
+        <v-row justify="start" v-show="selectedCalendarItemsList.length !== 0">
           <v-col md="auto">
             <v-btn
-                class="ma-5"
+                class="ma-3"
                 color="primary"
                 @click="validateSaveCalendar"
             >
@@ -266,14 +266,14 @@
             </v-btn>
             <v-btn
                 v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad.idNombre"
-                class="ma-5"
+                class="ma-3"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="validateDeleteCalendar"
             >
               {{ $t('ttDelete') }}
             </v-btn>
             <v-btn
-                class="ma-5"
+                class="ma-3"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="cancelCalendar"
             >
@@ -303,7 +303,7 @@ const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
   components: {
-    Calendar,
+    //Calendar,
     dialogAvisos,
     calendario
   },
@@ -421,6 +421,9 @@ export default {
       this.fetchCalendar(office.id, year)
       this.fetchWorkdayHours(office.id, year)
       this.fetchVacationData(office.id, year)
+
+      let options = {duration:2000}
+      this.$vuetify.goTo(450, options)
     },
     fetchCalendar(idOffice, year) {
       this.isCalendarLoaded = false
