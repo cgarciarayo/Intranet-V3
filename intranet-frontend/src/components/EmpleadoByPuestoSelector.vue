@@ -4,7 +4,8 @@
       persistent
       max-width="1000px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
       <v-card color="background1">
         <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitle>
