@@ -416,13 +416,13 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorEmployee">
           <!--    Filtros por empleados   -->
-          <v-text-field outlined class="text-field-class" :value="emplolyeesNames.join(', ')"
+          <v-text-field outlined class="text-field-class" :value="employeesNames.join(', ')"
                 :label="$t('lEmployees')" :disabled="empDisabled" type="text" clearable
                 readonly :append-icon="employeeIconAux !== '' ? employeeIconAux : employeeIcon"
                 @input="employeeIconAux = ''"
                 @change="employeeIconAux = ''"
                 @click="dialogEmpleadoSelector = true"
-                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];emplolyeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
+                @click:clear="selectedEmpleados = [];selectedIdsEmployees = [];employeesNames = [];manDisabled = false; employeeIcon = 'mdi-account-multiple-plus-outline'
                 clearEmployee()">
               </v-text-field>
         </v-col>
@@ -430,7 +430,7 @@
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
                         :append-icon="rcIconAux !== '' ? rcIconAux : rcIcon" @input="rcIconAux = ''" @change="rcIconAux = ''" clearable 
-                        :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'">
+                        :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
@@ -452,7 +452,7 @@
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'">
+                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
@@ -472,7 +472,7 @@
           <!--          Filtros por Cliente-->
           <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
               :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
-              @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'">
+              @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
          </v-col>
          <!--          Filtros por Manager-->
@@ -510,7 +510,7 @@
         <v-text-field outlined class="text-field-class"
                       :value="list.join(', ')" :label="$t('tSelectManagers')" type="text"
                       readonly clearable :append-icon="managerSelectorIconAux !== '' ? managerSelectorIconAux : managerSelectorIcon" @click="openDialogManager"
-                      @input="managerSelectorIconAux = ''" @change="managerSelectorIconAux = ''" @click:clear="managerSelectorIcon = 'mdi-magnify'">
+                      @input="managerSelectorIconAux = ''" @change="managerSelectorIconAux = ''" @click:clear="managerSelectorIcon = 'mdi-magnify'; list = []">
         </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagEstadosImputaciones">
@@ -798,7 +798,7 @@ export default {
       searchFinal: this.search,
       //Empleados
       empDisabled: false,
-      emplolyeesNames: [],
+      employeesNames: [],
       selectedIdsEmployees: [],
       selectedEmpleados: [],
       dialogEmpleadoSelector: false,
@@ -1150,11 +1150,11 @@ export default {
      */
     saveEmpleadoSelector(empleados) {
       this.selectedIdsEmployees = [];
-      this.emplolyeesNames = [];
+      this.employeesNames = [];
       this.selectedEmpleados = empleados;
       for (let emp of empleados) {
         this.selectedIdsEmployees.push(emp.idCiaEmpleado);
-        this.emplolyeesNames.push(emp.nombre + " " + emp.primerApellido);
+        this.employeesNames.push(emp.nombre + " " + emp.primerApellido);
       }
       this.dialogEmpleadoSelector = false;
       this.manDisabled = empleados.length !== 0;
@@ -1332,7 +1332,7 @@ export default {
     },
     ueIcon: {
       get: function () {
-        if(this.unidadesEjecucionSelectedIds.length !== 0){
+        if(this.unidadesEjecucionSelectedIds ? this.unidadesEjecucionSelectedIds.length !== 0 : false){
           return "" 
         } else {
             return "mdi-account-cog-outline"
@@ -1344,7 +1344,7 @@ export default {
     },
     searchIcon: {
       get: function () {
-        if(this.searchFinal.length !== 0){
+        if(this.searchFinal ? this.searchFinal.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1356,7 +1356,7 @@ export default {
     },
     nameIcon: {
       get: function () {
-        if(this.searchVariableByName.length !== 0){
+        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1368,7 +1368,7 @@ export default {
     },
     codeIcon: {
       get: function () {
-        if(this.searchVariableByCode.length !== 0){
+        if(this.searchVariableByCode ? this.searchVariableByCode.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1380,7 +1380,7 @@ export default {
     },
     originProjectIcon: {
       get: function () {
-        if(this.proyectosPadreSelectedFilter.length !== 0){
+        if(this.proyectosPadreSelectedFilter ? this.proyectosPadreSelectedFilter.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1392,7 +1392,7 @@ export default {
     },
     managerIcon: {
       get: function () {
-        if(this.managersNames.length !== 0){
+        if(this.managersNames ? this.managersNames.length !== 0 : false){
           return ""
         } else {
           return "mdi-account-tie-outline"
@@ -1405,7 +1405,7 @@ export default {
     },
     managerSelectorIcon: {
       get: function () {
-        if(this.list.length !== 0){
+        if(this.list ? this.list.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1417,7 +1417,7 @@ export default {
     },
     activitySelectorIcon: {
       get: function () {
-        if(this.activitiesIdsSelected.length !== 0){
+        if(this.activitiesIdsSelected ? this.activitiesIdsSelected.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1429,7 +1429,7 @@ export default {
     },
     activityIcon: {
       get: function () {
-        if(this.activitiesSearch.length !== 0){
+        if(this.activitiesSearch ? this.activitiesSearch.length !== 0 : false){
           return "" 
         } else {
             return "mdi-magnify"
@@ -1441,7 +1441,7 @@ export default {
     },
     projectIcon: {
       get: function () {
-        if(this.selectedProyectoId.length !== 0){
+        if(this.selectedProyectoId ? this.selectedProyectoId.length !== 0 : false){
           return "" 
         } else {
             return "mdi-sitemap-outline"
@@ -1453,7 +1453,7 @@ export default {
     },
     employeeIcon: {
       get: function () {
-        if(this.emplolyeesNames.length !== 0){
+        if(this.employeesNames ? this.employeesNames.length !== 0 : false){
           return "" 
         } else {
             return "mdi-account-multiple-plus-outline"
@@ -1465,7 +1465,7 @@ export default {
     },
     rcIcon: {
       get: function () {
-        if(this.rcsSelectedNames.length !== 0){
+        if(this.rcsSelectedNames ? this.rcsSelectedNames.length !== 0 : false){
           return "" 
         } else {
             return "mdi-briefcase-check-outline"
@@ -1477,7 +1477,7 @@ export default {
     },
     rtIcon: {
       get: function () {
-        if(this.rtsSelectedNames.length !== 0){
+        if(this.rtsSelectedNames ? this.rtsSelectedNames.length !== 0 : false){
           return "" 
         } else {
             return "mdi-xml"
@@ -1489,7 +1489,7 @@ export default {
     },
     clientIcon: {
       get: function () {
-        if(this.clientesSelectedFilter.length !== 0){
+        if(this.clientesSelectedFilter ? this.clientesSelectedFilter.length !== 0 : false){
           return "" 
         } else {
             return "mdi-briefcase-search-outline"
