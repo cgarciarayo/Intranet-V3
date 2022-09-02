@@ -158,7 +158,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProbVentas = Object.assign({}, item)
       this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          false, false)
+          true, true)
           this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
@@ -215,7 +215,8 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     /**
@@ -225,11 +226,12 @@ export default {
       probVentasService.deleteProbVentas(idProbabilidadesVenta)
         .then(() => {
           this.getProbVentas(this.filterActive)
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
           console.log(error)
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     /**
@@ -241,21 +243,23 @@ export default {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
             console.log(error)
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas(this.filterActive)
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
             console.log(error)
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       }
     },
@@ -282,26 +286,6 @@ export default {
       this.filterActive=this.$refs.componenteCabecera.filterActive
       this.getProbVentas(this.filterActive)
     },
-    /**
-     * Metodo que muestra una alerta de error
-     */
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    /**
-     * Metodo que muestra una alerta de exito
-     */
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {

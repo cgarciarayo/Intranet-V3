@@ -140,7 +140,7 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
-      
+
       dialogEdit: false,
       modalDate: '',
       fechaPublicacion: null,
@@ -247,10 +247,8 @@ export default {
                   this.deleteItemConfirm()
                 } else if (result.isDismissed) {
                   this.closeDelete()
-                  //this.deleteDocument()
                 }
               })
-      //this.$refs.form.reset()
     },
     newDocument () {
       comunicacionService.newDocument(this.editedItem)

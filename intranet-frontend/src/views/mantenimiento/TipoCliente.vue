@@ -185,7 +185,8 @@ export default {
           this.elements = response.data
         })
         .catch(() => {
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     deleteTipocliente (filtroActivo) {
@@ -193,10 +194,11 @@ export default {
       tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
         .then(() => {
           this.getAllTipoCliente(this.filtroActivo)
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
         })
         .catch(() => {
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     addTipoCliente (filtroActivo) {
@@ -205,19 +207,21 @@ export default {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente(this.filtroActivo)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente(this.filtroActivo)
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       }
     },
@@ -229,20 +233,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {
