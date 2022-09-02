@@ -383,8 +383,8 @@ export default {
       return this.Cards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },
@@ -393,8 +393,8 @@ export default {
       return this.GuestCards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     }

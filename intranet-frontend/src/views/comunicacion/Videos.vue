@@ -175,8 +175,8 @@ export default {
       return this.videos.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },
@@ -241,7 +241,6 @@ export default {
                   this.deleteVideo(item)
                 }
               })
-      this.$refs.form.reset()
     },
     newVideo (editedItem) {
       comunicacionService.newVideo(editedItem)
@@ -277,7 +276,6 @@ export default {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
-      this.$refs.form.reset()
     }
   },
   mounted () {
