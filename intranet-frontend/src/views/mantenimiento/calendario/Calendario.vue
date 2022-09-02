@@ -852,12 +852,12 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
               element.style.color = '#026fc1';
-              element.parentElement.className = 'day bold'
+              element.parentElement.className = 'day bold disabled'
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
               element.style.color = '#F5207C';
-              element.parentElement.className = 'day bold'
+              element.parentElement.className = 'day bold disabled'
             }
           }
         }
@@ -929,13 +929,13 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
               element.style.color = '#C2E5FF';
-              element.parentElement.className = 'day bold'
+              element.parentElement.className = 'day bold disabled'
 
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
               element.style.color = 'rgb(245, 32, 124)'
-              element.parentElement.className = 'day bold'
+              element.parentElement.className = 'day bold disabled'
 
             }
           }
