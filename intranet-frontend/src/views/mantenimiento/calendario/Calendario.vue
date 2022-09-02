@@ -141,7 +141,7 @@
                     ></v-text-field>
                   </v-form>
                 </v-col>
-                <v-col md="auto">
+                <v-col md="auto" class="mt-n3">
                   <v-btn
                       v-show="isVacationDaysModified() || isWorkdayHoursModified()"
                       class="ma-5"
@@ -164,7 +164,7 @@
           </v-container>
         </v-row>
         <v-divider></v-divider>
-        <v-row justify="start">
+        <v-row justify="start" class="mt-1">
           <v-col md="auto">
             <v-form ref="formDaySelector">
               <v-autocomplete
@@ -183,33 +183,33 @@
             </v-form>
           </v-col>
         </v-row>
-        <!-- Leyendas de dias del calendario -->
+        <!-- Leyendas de dias del calendario
         <v-row>
           <v-col class="text-center">
             {{  $t('lWorkingScheduleIntensive') }}
-            <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center">
             {{  $t('lWorkingScheduleReduced') }}
-            <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#F4D03F;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center">
             {{ $t('lDayFuture') }}
-            <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#026FC1; border-radius: 3px;  padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center">
             {{ $t('lDayFestive') }}
-            <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+            <span style="background-color:#F5207C; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
           </v-col>
           <v-col class="text-center">
             {{ $t('lExpiration') }}
-            <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+            <span style="background-color: #909090; border-radius: 3px; padding-left:19px; margin-left:5px" ></span>
           </v-col>
-        </v-row>
+        </v-row>-->
         <!-- Calendario -->
         <v-row justify="center">
           <v-col md="auto">
-            <Calendar
+            <!--<Calendar
                 v-show="isCalendarLoaded"
                 :key="calendarKey"
                 :data-source="fetchedCalendarItemsList"
@@ -226,28 +226,54 @@
                 @click-day="selectDays"
                 @year-changed.self="changeCalendarYear"
             >
-            </Calendar>
+            </Calendar>-->
+            <calendario
+                class="mt-3"
+                id="calendarRRHHLight"
+                v-show="isCalendarLoaded && !isDark"
+                :calendar-key="calendarKey"
+                :data-source-calendar="fetchedCalendarItemsList"
+                :custom-day-render="customDayRendererLight"
+                :selected-year="selectedYear"
+                :allow-overlap="false"
+                :days-selected="selectDays"
+                :change-calendar-year="changeCalendarYear"
+            >
+            </calendario>
+            <calendario
+                class="mt-3"
+                id="calendarRRHHDark"
+                v-show="isCalendarLoaded && isDark"
+                :calendar-key="calendarKey"
+                :data-source-calendar="fetchedCalendarItemsList"
+                :custom-day-render="customDayRendererDark"
+                :selected-year="selectedYear"
+                :allow-overlap="false"
+                :days-selected="selectDays"
+                :change-calendar-year="changeCalendarYear"
+            >
+            </calendario>
           </v-col>
         </v-row>
-        <v-row justify="end" v-show="selectedCalendarItemsList.length !== 0">
+        <v-row justify="start" v-show="selectedCalendarItemsList.length !== 0">
           <v-col md="auto">
             <v-btn
-                class="ma-5"
+                class="ma-3"
                 color="primary"
                 @click="validateSaveCalendar"
             >
               {{ $t('bSave') }}
             </v-btn>
             <v-btn
-                v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
-                class="ma-5"
+                v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad.idNombre"
+                class="ma-3"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="validateDeleteCalendar"
             >
               {{ $t('ttDelete') }}
             </v-btn>
             <v-btn
-                class="ma-5"
+                class="ma-3"
                 :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                 @click="cancelCalendar"
             >
@@ -266,18 +292,20 @@ import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import calendario from "@/components/Calendario/Calendar"
 
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
 const JORNADA_NORMAL = "Jornada Normal"
-const DIA_FUTURE = "Dia Future"
-const DIA_FESTIVO = "Dia Festivo"
+const DIA_FUTURE = "Días Future"
+const DIA_FESTIVO = "Días Festivo"
 const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
   components: {
-    Calendar,
-    dialogAvisos
+    //Calendar,
+    dialogAvisos,
+    calendario
   },
   data () {
     return {
@@ -341,11 +369,13 @@ export default {
       },
       typesOfDay:{
         diaFuture: {
+          id: '1',
           idNombre: DIA_FUTURE,
           nombre: this.$t('lDayFuture'),
           color: "#5DADE2"
         },
         diaFestivo:{
+          id: '2',
           idNombre: DIA_FESTIVO,
           nombre: this.$t('lDayFestive'),
           color: "#D98880"
@@ -370,6 +400,7 @@ export default {
   },
 
   methods: {
+    //Método para llamar al dialog de los avisos
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -380,6 +411,7 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
+    //Método para cargar los dias en el calendario
     loadCalendar(office, year) {
       this.isCalendarLoaded = false
 
@@ -389,6 +421,9 @@ export default {
       this.fetchCalendar(office.id, year)
       this.fetchWorkdayHours(office.id, year)
       this.fetchVacationData(office.id, year)
+
+      let options = {duration:2000}
+      this.$vuetify.goTo(450, options)
     },
     fetchCalendar(idOffice, year) {
       this.isCalendarLoaded = false
@@ -442,10 +477,12 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
+    //Método cuando se cambia de oficina
     changeOffice(newOffice){
         this.selectedOffice = newOffice
         this.loadCalendar(newOffice, this.selectedYear)
     },
+    //Método cuando el selector cambia de tipo de día
     changeTypeOfDay(newTypeOfDay){
       if (this.selectedCalendarItemsList.length!==0
           && this.selectedTypeOfDay.currentValue !== this.selectedTypeOfDay.defaultValue){
@@ -456,6 +493,7 @@ export default {
         this.selectedTypeOfDay.defaultValue = newTypeOfDay
       }
     },
+    //Método cuando se cambia de año el calendario
     changeCalendarYear(event){
       if(this.selectedOffice !== null) {
         if(this.selectedYear !== event.currentYear) {
@@ -464,6 +502,7 @@ export default {
         }
       }
     },
+    //Días seleccionados
     selectDays(event){
       if(!this.$refs.formDaySelector.validate()) return
 
@@ -472,18 +511,21 @@ export default {
       let selectedItem = {
         idCalendario: null,
         fechaCalendario: fechaPuntero,
-        tipoJornada: this.selectedTypeOfDay.currentValue.idNombre === JORNADA_REDUCIDA
-                  || this.selectedTypeOfDay.currentValue.idNombre === JORNADA_INTENSIVA ?
-            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.currentValue.idNombre } :
+        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_REDUCIDA
+                  || this.selectedTypeOfDay.currentValue === JORNADA_INTENSIVA ?
+            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.currentValue } :
             { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id },
-        tipoDia: this.selectedTypeOfDay.currentValue.idNombre === DIA_FUTURE
-              || this.selectedTypeOfDay.currentValue.idNombre === DIA_FESTIVO
-              || this.selectedTypeOfDay.currentValue.idNombre === FECHA_CADUCIDAD?
-            { nombre: this.selectedTypeOfDay.currentValue.idNombre } : null,
+        idTipoDia: this.selectedTypeOfDay.currentValue === DIA_FUTURE ?
+            this.typesOfDay.diaFuture.id :
+               this.selectedTypeOfDay.currentValue === DIA_FESTIVO ?
+                   this.typesOfDay.diaFestivo.id :
+               this.selectedTypeOfDay.currentValue === FECHA_CADUCIDAD ?
+                   { nombre: this.selectedTypeOfDay.currentValue } :
+                   null,
       }
 
       // Solo se puede seleccionar un dia como fecha de caducidad
-      if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+      if(this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre){
         this.selectedCalendarItemsList = []
         this.fechaCaducidad.currentValue = event.date
       }
@@ -535,7 +577,7 @@ export default {
                      this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'), false, false)
                      return
                    }
-                   if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
+                   if (this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre) {
                      this.saveVacationData({
                        periodoAplicacion: this.selectedYear,
                        fechaCaducidad: this.fechaCaducidad.currentValue,
@@ -558,7 +600,7 @@ export default {
          return
        }
 
-       if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+       if(this.selectedTypeOfDay.currentValue === this.typesOfDay.fechaCaducidad.idNombre){
          this.saveVacationData({
            periodoAplicacion: this.selectedYear,
            fechaCaducidad: this.fechaCaducidad.currentValue,
@@ -707,6 +749,7 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
+      console.log(calendarItemsList)
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
@@ -743,7 +786,7 @@ export default {
     isVacationDaysModified(){
       return this.diasVacaciones.currentValue !== this.diasVacaciones.defaultValue
     },
-    customDayRenderer: function(element, date){
+    customDayRendererLight: function(element, date){
       let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
       let isExpirationDate = this.fechaCaducidad.defaultValue
           && new Date(this.fechaCaducidad.defaultValue).getFullYear() === date.getFullYear()
@@ -755,39 +798,150 @@ export default {
       let isDateSelected = this.selectedCalendarItemsList.find(item =>
           item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined
 
+      element.style.color = '#000000';
+
+
       if(calendarItem !== undefined && !isDateWeekend) {
-        if (calendarItem.tipoDia !== null) {
-          if (calendarItem.tipoDia.nombre === DIA_FUTURE) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.diaFuture.color
+        if (calendarItem.tipoDia == null) {
+          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
+            element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
           }
-          if (calendarItem.tipoDia.nombre === DIA_FESTIVO) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.diaFestivo.color
+          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+            element.parentElement.style.backgroundColor= '#F3F7FB'
           }
         }
         else {
-          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaReducida.color
+          if (calendarItem.tipoDia.nombre === 'Dia Future') {
+            element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+            element.style.color = '#026fc1';
+            element.parentElement.className = 'day bold'
           }
-          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaIntensiva.color
+          if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
+            element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
+            element.style.color = '#F5207C';
+            element.parentElement.className = 'day bold'
           }
         }
       }
 
       if(isExpirationDate){
-        element.parentElement.style.border = 'solid ' + this.typesOfDay.fechaCaducidad.color
+        element.parentElement.style.backgroundColor = '#909090'
+        element.parentElement.style.color = '#000000'
+        element.parentElement.className = 'day bold'
       }
       if(isDateSelected){
         element.parentElement.style.backgroundColor = '#9E9E9E'
-        element.parentElement.className = 'day disabled'
+        element.parentElement.className = 'day bold disabled'
       }
       if(isDateWeekend){
         element.parentElement.style.backgroundColor = '#e8f2f9'
+        element.parentElement.className = 'day disabled'
       }
       if(date <= new Date()){
         element.parentElement.className = 'day disabled'
+        if(calendarItem !== undefined && !isDateWeekend) {
+          if (calendarItem.tipoDia == null) {
+            if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
+              element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+            }
+            if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+              element.parentElement.style.backgroundColor= '#F3F7FB'
+            }
+          }
+          else {
+            if (calendarItem.tipoDia.nombre === 'Dia Future') {
+              element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
+              element.style.color = '#026fc1';
+              element.parentElement.className = 'day bold'
+            }
+            if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
+              element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
+              element.style.color = '#F5207C';
+              element.parentElement.className = 'day bold'
+            }
+          }
+        }
       }
-    }
+    },
+    customDayRendererDark: function(element, date){
+      let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
+      let isExpirationDate = this.fechaCaducidad.defaultValue
+          && new Date(this.fechaCaducidad.defaultValue).getFullYear() === date.getFullYear()
+          && new Date(this.fechaCaducidad.defaultValue).getMonth() === date.getMonth()
+          && new Date(this.fechaCaducidad.defaultValue).getDate() === date.getDate()
+      let calendarItem = this.fetchedCalendarItemsList.find(item =>
+          new Date(item.fechaCalendario).setHours(0) === date.setHours(0))
+
+      let isDateSelected = this.selectedCalendarItemsList.find(item =>
+          item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined
+
+      element.style.color = '#FFFFFF';
+
+
+      if(calendarItem !== undefined && !isDateWeekend) {
+        if (calendarItem.tipoDia == null) {
+          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
+            element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+          }
+          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+            element.parentElement.style.backgroundColor= '#123142'
+          }
+        }
+        else {
+          if (calendarItem.tipoDia.nombre === 'Dia Future') {
+            element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+            element.style.color = '#C2E5FF';
+            element.parentElement.className = 'day bold'
+          }
+          if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
+            element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+            element.style.color = 'rgb(245, 32, 124)'
+            element.parentElement.className = 'day bold'
+
+          }
+        }
+      }
+
+      if(isExpirationDate){
+        element.parentElement.style.backgroundColor = '#909090'
+        element.parentElement.style.color = '#000000'
+        element.parentElement.className = 'day bold'
+      }
+      if(isDateSelected){
+        element.parentElement.style.backgroundColor = '#9E9E9E'
+        element.parentElement.className = 'day bold disabled'
+      }
+      if(isDateWeekend){
+        element.parentElement.style.backgroundColor= '#0A1A26'
+      }
+      if(date <= new Date()){
+        element.parentElement.className = 'day disabled'
+        if(calendarItem !== undefined && !isDateWeekend) {
+          if (calendarItem.tipoDia == null) {
+            if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
+              element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+            }
+            if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+              element.parentElement.style.backgroundColor= '#123142'
+            }
+          }
+          else {
+            if (calendarItem.tipoDia.nombre === 'Dia Future') {
+              element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+              element.style.color = '#C2E5FF';
+              element.parentElement.className = 'day bold'
+
+            }
+            if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
+              element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
+              element.style.color = 'rgb(245, 32, 124)'
+              element.parentElement.className = 'day bold'
+
+            }
+          }
+        }
+      }
+    },
   },
   computed: {
     pageTitle () {
@@ -800,8 +954,7 @@ export default {
 }
 </script>
 <style>
-.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
-  color: inherit !important;
+.bold{
+  font-weight: bold;
 }
-
 </style>
