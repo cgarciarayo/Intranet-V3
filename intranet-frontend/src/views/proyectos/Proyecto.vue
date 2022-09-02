@@ -2060,8 +2060,13 @@ export default {
   border-radius: 10px;
   height: 35px !important;
   margin-top: 7px !important;
+  font-weight: bold;
 }
 .tab-projects:hover{
  background-color: transparent;
+}
+.tab-projects{
+  color: #026fc1;
+
 }
 </style>
