@@ -11,6 +11,8 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
@@ -80,10 +82,14 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta() throws IntranetException {
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
         this.checkAdminPermissions();
-        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
-
+        if(pageable == null){
+            log.error("Pageable object is null, can not get List of objects if null");
+            throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
+        }
+        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
+                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
         for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
             empleado.setManager(null);

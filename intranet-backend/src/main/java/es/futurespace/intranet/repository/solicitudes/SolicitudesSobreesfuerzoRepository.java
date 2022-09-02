@@ -2,6 +2,8 @@ package es.futurespace.intranet.repository.solicitudes;
 
 import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -25,9 +27,13 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idEstado = :idEstado")
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoByIdEstado(@Param("idEstado") Integer idEstado);
 
-    /** Consulta todas las solicitudes ordenadas por fecha de modificacion **/
+    /** Consulta todas las solicitudes ordenadas por fecha de alta **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
     List<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta();
+
+   /** Consulta todas las solicitudes ordenadas por fecha de alta **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAltaPage(Pageable pageable);
 
     /** Actualiza los datos de la solicitud **/
     @Modifying

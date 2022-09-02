@@ -7,8 +7,12 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
+import es.futurespace.intranet.utils.PaginationUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -79,7 +83,7 @@ public class SolicitudesController {
     }
 
     @GetMapping(value = "/solicitudes/sobreesfuerzo/consultaAdmin",produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin() throws IntranetException {
+    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -91,8 +95,9 @@ public class SolicitudesController {
                 userLoggedIn, RequestMethod.GET);
 
         try{
-            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta();
-            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
+            Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(solicitudesSobreesfuerzoValidacion, "EmDiasSobreesfuerzo");
+            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers,  httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
