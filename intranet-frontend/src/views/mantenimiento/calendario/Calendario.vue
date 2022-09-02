@@ -786,52 +786,6 @@ export default {
     isVacationDaysModified(){
       return this.diasVacaciones.currentValue !== this.diasVacaciones.defaultValue
     },
-    customDayRenderer: function(element, date){
-      let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
-      let isExpirationDate = this.fechaCaducidad.defaultValue
-          && new Date(this.fechaCaducidad.defaultValue).getFullYear() === date.getFullYear()
-          && new Date(this.fechaCaducidad.defaultValue).getMonth() === date.getMonth()
-          && new Date(this.fechaCaducidad.defaultValue).getDate() === date.getDate()
-      let calendarItem = this.fetchedCalendarItemsList.find(item =>
-          new Date(item.fechaCalendario).setHours(0) === date.setHours(0))
-
-      let isDateSelected = this.selectedCalendarItemsList.find(item =>
-          item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined
-
-      if(calendarItem !== undefined && !isDateWeekend) {
-        if (calendarItem.tipoDia !== null) {
-          if (calendarItem.tipoDia.nombre === 'Dia Future') {
-            element.parentElement.style.backgroundColor = this.typesOfDay.diaFuture.color
-          }
-          if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
-            console.log('existe')
-            element.parentElement.style.backgroundColor = this.typesOfDay.diaFestivo.color
-          }
-        }
-        else {
-          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaReducida.color
-          }
-          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaIntensiva.color
-          }
-        }
-      }
-
-      if(isExpirationDate){
-        element.parentElement.style.border = 'solid ' + this.typesOfDay.fechaCaducidad.color
-      }
-      if(isDateSelected){
-        element.parentElement.style.backgroundColor = '#9E9E9E'
-        element.parentElement.className = 'day disabled'
-      }
-      if(isDateWeekend){
-        element.parentElement.style.backgroundColor = '#e8f2f9'
-      }
-      if(date <= new Date()){
-        element.parentElement.className = 'day disabled'
-      }
-    },
     customDayRendererLight: function(element, date){
       let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
       let isExpirationDate = this.fechaCaducidad.defaultValue
@@ -860,12 +814,12 @@ export default {
           if (calendarItem.tipoDia.nombre === 'Dia Future') {
             element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
             element.style.color = '#026fc1';
-            element.parentElement.className = 'bold'
+            element.parentElement.className = 'day bold'
           }
           if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
             element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
             element.style.color = '#F5207C';
-            element.parentElement.className = 'bold'
+            element.parentElement.className = 'day bold'
           }
         }
       }
@@ -873,15 +827,15 @@ export default {
       if(isExpirationDate){
         element.parentElement.style.backgroundColor = '#909090'
         element.parentElement.style.color = '#000000'
-        element.parentElement.className = 'bold'
+        element.parentElement.className = 'day bold'
       }
       if(isDateSelected){
         element.parentElement.style.backgroundColor = '#9E9E9E'
-        element.parentElement.className = 'day disabled'
-        element.parentElement.className = 'bold'
+        element.parentElement.className = 'day bold disabled'
       }
       if(isDateWeekend){
         element.parentElement.style.backgroundColor = '#e8f2f9'
+        element.parentElement.className = 'day disabled'
       }
       if(date <= new Date()){
         element.parentElement.className = 'day disabled'
@@ -898,12 +852,12 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
               element.style.color = '#026fc1';
-              element.parentElement.className = 'bold'
+              element.parentElement.className = 'day bold'
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
               element.style.color = '#F5207C';
-              element.parentElement.className = 'bold'
+              element.parentElement.className = 'day bold'
             }
           }
         }
@@ -937,11 +891,12 @@ export default {
           if (calendarItem.tipoDia.nombre === 'Dia Future') {
             element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
             element.style.color = '#C2E5FF';
-            element.parentElement.className = 'bold'
+            element.parentElement.className = 'day bold'
           }
           if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
             element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
             element.style.color = 'rgb(245, 32, 124)'
+            element.parentElement.className = 'day bold'
 
           }
         }
@@ -950,12 +905,11 @@ export default {
       if(isExpirationDate){
         element.parentElement.style.backgroundColor = '#909090'
         element.parentElement.style.color = '#000000'
-        element.parentElement.className = 'bold'
+        element.parentElement.className = 'day bold'
       }
       if(isDateSelected){
         element.parentElement.style.backgroundColor = '#9E9E9E'
-        element.parentElement.className = 'day disabled'
-        element.parentElement.className = 'bold'
+        element.parentElement.className = 'day bold disabled'
       }
       if(isDateWeekend){
         element.parentElement.style.backgroundColor= '#0A1A26'
@@ -975,11 +929,13 @@ export default {
             if (calendarItem.tipoDia.nombre === 'Dia Future') {
               element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
               element.style.color = '#C2E5FF';
+              element.parentElement.className = 'day bold'
 
             }
             if (calendarItem.tipoDia.nombre === 'Dia Festivo') {
               element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
               element.style.color = 'rgb(245, 32, 124)'
+              element.parentElement.className = 'day bold'
 
             }
           }
@@ -998,11 +954,7 @@ export default {
 }
 </script>
 <style>
-.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
-  color: inherit !important;
-}
 .bold{
   font-weight: bold;
 }
-
 </style>
