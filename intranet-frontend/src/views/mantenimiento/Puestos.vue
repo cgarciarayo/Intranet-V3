@@ -225,19 +225,15 @@ export default {
 
     },
     getPositions (filterActive) {
-
       this.elements = []
-
       puestosService.retrievePositions(filterActive)
         .then((response) => {
           this.elements = response.data
 
         })
         .catch((error) => {
-
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-
         })
     },
     deletePosition () {

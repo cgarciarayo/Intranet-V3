@@ -537,7 +537,8 @@ export default {
             }
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getPositions () {
