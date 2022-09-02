@@ -130,6 +130,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+      
       dialogEdit: false,
       modalDate: '',
       fechaPublicacion: null,
@@ -156,7 +167,7 @@ export default {
       ],
       rules: validations,
       offices: [],
-      search: ''
+      search: '',
     }
   },
   computed: {
