@@ -735,7 +735,7 @@ export default {
 
 
 
-      if(isWeekend){z
+      if(isWeekend){
         element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
       }
 
