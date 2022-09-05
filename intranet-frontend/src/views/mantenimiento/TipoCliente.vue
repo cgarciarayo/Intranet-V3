@@ -169,12 +169,12 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      this.deleteTipocliente(this.filtroActivo)
+      this.deleteTipocliente()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        this.addTipoCliente(this.filtroActivo)
+        this.addTipoCliente()
         this.close()
       }
     },
@@ -189,11 +189,10 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
-    deleteTipocliente (filtroActivo) {
-      this.filtroActivo=filtroActivo
+    deleteTipocliente () {
       tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
         .then(() => {
-          this.getAllTipoCliente(this.filtroActivo)
+          this.getAllTipoCliente()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
         })
         .catch(() => {
@@ -201,12 +200,11 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
-    addTipoCliente (filtroActivo) {
-      this.filtroActivo=filtroActivo
+    addTipoCliente () {
       if (this.editedItem.idTipoCliente === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
-            this.getAllTipoCliente(this.filtroActivo)
+            this.getAllTipoCliente()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch(() => {
@@ -216,7 +214,7 @@ export default {
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
-            this.getAllTipoCliente(this.filtroActivo)
+            this.getAllTipoCliente()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch(() => {
@@ -255,7 +253,7 @@ export default {
     },
   },
   mounted () {
-    this.getAllTipoCliente(this.filtroActivo)
+    this.getAllTipoCliente()
   }
 }
 </script>
