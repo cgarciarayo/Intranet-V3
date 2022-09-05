@@ -6,8 +6,8 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true"
-                        :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
-                        :flag-managers="true">
+                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
+                         :flag-employees-managers="true">
                     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
