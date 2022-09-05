@@ -358,6 +358,25 @@
 
         </template>
 
+        <template v-slot:[`item.rechazarM`] = "{item}">
+          <span v-if="flagValidacionVacacionesPL">{{$t('tReview')}}</span>
+          <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
+            <v-icon >mdi-calendar-search</v-icon>
+          </v-btn>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" @click="confirmarRechazo(item)"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
+        </template>
+
 
         <template v-if ="flagVacacionesPasadas" v-slot:[`item.empleado`]= "{item}">
           {{item.empleado}}
