@@ -35,12 +35,12 @@
               
           >
             <template v-for="(n,i) in tabItems">
-              <div :key="n" style="height: 100%">
+              <div :key="n" style="height: 100%" >
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" style="height: 100%">
+                    <div v-if="!disabledTabs[i]" style="height: 100%" class="tab-projects">
                       <v-tab
-                          class="mr-8"
+                          class="mr-8 tab-projects"
                           style="height: 100%"
                           :disabled="disabledTabs[i]"
                       >
@@ -67,7 +67,7 @@
         <v-tabs-items v-model="tabs">
          <v-form ref="form" >
           <!--Pestaña de Datos del Proyecto-->
-          <v-tab-item>
+          <v-tab-item >
             <v-card flat class="rounded-xl" color="background3" >
               <v-card-text>
                 <v-container class="pb-0">
@@ -2057,6 +2057,16 @@ export default {
 <style scoped>
 .active-tab{
   background-color: white;
-  border-radius: 35%;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
+}
+.tab-projects:hover{
+ background-color: transparent;
+}
+.tab-projects{
+  color: #026fc1;
+
 }
 </style>
