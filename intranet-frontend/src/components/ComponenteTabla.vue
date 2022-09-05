@@ -366,7 +366,8 @@
 
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" @click="confirmarRechazo(item)"
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada'"
+                     @click="confirmarRechazo(item)"
                      v-bind="attrs"
                      v-on="on">
                 <v-icon >mdi-close-circle-outline</v-icon>
@@ -1634,7 +1635,7 @@ export default {
     } else {
       this.historial = true
     }
-  }
+  },
 }
 </script>
 
