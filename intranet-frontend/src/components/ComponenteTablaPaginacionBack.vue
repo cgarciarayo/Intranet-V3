@@ -49,6 +49,10 @@
           </v-menu>
         </template>
 
+        <template v-slot:[`item.idCiaEmpleado`]= "{item}">
+          <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
+        </template>
+
         <template v-slot:[`item.empleado`]= "{item}">
           {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
         </template>

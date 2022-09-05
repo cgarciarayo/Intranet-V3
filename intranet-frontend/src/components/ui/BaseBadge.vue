@@ -1,5 +1,5 @@
 <template>
-  <span class="badge" :class="type">
+  <span class="badge" :class="type" justify="center">
     {{text}}
   </span>
 </template>
