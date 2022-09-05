@@ -244,6 +244,22 @@
 }
 
 ///////////////////// estilos de consulta estado de valdiación //////////////////////
+
+.status_validation_table_dark table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_dark .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+
+
 .status_validation_table_dark  td.headcol:nth-of-type(1) {
   background-color: #204051 !important;
   position: sticky;
@@ -270,25 +286,25 @@
 
 // headers
 .status_validation_header_dark  table thead tr th:nth-of-type(1) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky;
   left: 0;
 }
 
 .status_validation_header_dark  table thead tr th:nth-of-type(2) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky;
   left: 100px;
 }
 
 .status_validation_header_light table thead tr th:nth-of-type(1) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky;
   left: 0;
 
 }
 .status_validation_header_light table thead tr th:nth-of-type(2) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky;
   left: 100px;
 }
@@ -448,7 +464,7 @@
   }
   th, td{
     padding: 4px 2px;
-    border: thin solid gray;
+    border: thin solid gray !important;
   }
   .border_top_left{
     border-top-left-radius: 5px;
@@ -585,6 +601,19 @@
     max-width: 75vw !important;
   }
 }
+
+//Tabla selecable
+#tableSelecableLight{
+  th{
+    background-color: #F3F7FB;
+  }
+}
+#tableSelecableDark{
+  th{
+    background-color: #0A1A26;
+  }
+}
+
 
 
 

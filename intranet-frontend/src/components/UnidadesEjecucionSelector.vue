@@ -1,12 +1,27 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogUnidadesEjecucionSelector"
       persistent
       max-width="45%"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
-      <v-card>
-        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-card-title>
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
+      <v-card color="background1" class="pa-5">
+        <v-row class="pt-10 ml-5 pb-5" v-if=this.pageTitleFinal><h2>{{this.pageTitleFinal}}</h2></v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -34,8 +49,8 @@
                   @saveObjects="saveUE">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+
+          <v-row class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -53,20 +68,21 @@
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
   </v-dialog>
+  </div>
 </template>
 <script>
 
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import componenteTablaSelecable from "./componenteTablaSelecable.vue";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'UnidadesEjecucionSelector',
   components:{
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    dialogAvisos
   },
   props: {
     dialogUnidadesEjecucionSelector: {
@@ -92,6 +108,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       unidadesEjecucion: [],
       search: '',
       itemKey: 'idUnidadEjecucion',
@@ -103,8 +130,8 @@ export default {
       defaultUnidad: [],
       afterSelectionUnidad: [],
       headers: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'left', sortable: true, filterable: true },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
+        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'left', sortable: true, filterable: true , class:'headerTableColor'},
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
       ],
       optionsTable: {
         sortBy: ['idUnidadEjecucion'],
@@ -113,14 +140,24 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     retrieveUnidades () {
       unidadesEjecucionService.getEU(false)
           .then((response) => {
             this.unidadesEjecucion = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     cancel(){

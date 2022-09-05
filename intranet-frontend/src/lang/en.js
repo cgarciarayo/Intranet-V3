@@ -86,7 +86,7 @@ const messages = {
   lDateRequest: 'Request date',
   lDateStringFormat: 'es-ES',
   lDedicationPercentage: '% Dedication',
-  lDegreeOfProgress: '% Degree of progress',
+  lDegreeOfProgress: 'Degree of progress',
   lDeleteAlert: 'Successful deletion operation',
   lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',
   lDeleteDocument: 'Do you want to delete this document?',
@@ -343,7 +343,7 @@ const messages = {
   lRejected: 'Rejected',
   lRejectedIA: 'Rejected IA',
   lRejectedIAs: 'Rejected IAs',
-  lRentability: '% Rentability',
+  lRentability: 'Rentability',
   lRequired: 'Required field',
   lRequiredPlaceholder: 'Required',
   lRequest: 'Request',
@@ -716,8 +716,8 @@ const messages = {
   bReset: 'Reset',
   bConsult: 'Consult',
   bAdd: 'Add',
-  bAddGuestCard: 'Add Guest Card',
-  bAddTemporaryCard: 'Add Temporary Card',
+  bAddGuestCard: 'Add Guest',
+  bAddTemporaryCard: 'Add Temporary',
   bAddOffert: 'Add Offerts',
   bAddOrder: 'Add Order',
   bAddWorkTeam: 'Add Work Team',
@@ -945,8 +945,7 @@ const messages = {
           projects: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        },
-        overexertion: "Overexertion"
+        }
       },
       maintenance: {
         title: 'Intranet maintenance',
@@ -1054,6 +1053,7 @@ const messages = {
   e1003: 'You don´t have the needed roles to do this action',
   e1004: 'Null name',
   e1006: 'Maximum length exceeded',
+  e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
 
   // ====== Módulo IAs (1100 - 1199) ======

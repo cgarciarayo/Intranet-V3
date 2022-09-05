@@ -4,6 +4,19 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
@@ -50,11 +63,11 @@
 <script>
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
-import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const DAY_FUTURE          = 0
 const DAY_FESTIVE         = 1
@@ -77,9 +90,22 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -131,6 +157,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
@@ -176,7 +212,7 @@ export default {
             })
             .catch((error) => {
               this.dialogLoadSpinner = false
-              gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
+              this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false);
               
         });
       }
@@ -232,12 +268,14 @@ export default {
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportHorasTotales()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportHorasTotales()
+              }
+            })
       }else{
         this.exportHorasTotales()
       }
@@ -271,8 +309,8 @@ export default {
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
               this.dialogLoadSpinner = false
         })
       }

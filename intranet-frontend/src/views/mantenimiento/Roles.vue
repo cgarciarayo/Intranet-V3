@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
@@ -8,10 +21,10 @@
     </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
-      <v-card tile>
-        <v-card-title>
-          <h3>{{$t('tAssignRoles')}}</h3></v-card-title>
-        <v-card-text class="pt-4">
+      <v-card tile color="background1" class="pa-5">
+        <v-row class="ml-3 py-3">
+          <h3>{{$t('tAssignRoles')}}</h3></v-row>
+        <div class="mx-2">
           <v-row justify="space-between">
             <v-col cols="12" md="6">
               <v-autocomplete outlined class="text-field-class"
@@ -61,17 +74,15 @@
                   </span>
             </v-col>
           </v-row>
-        </v-card-text>
-        <v-card-actions>
-          <v-row class="mx-0 mb-3 justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
+        </div>
+
+          <v-row class="mx-0 mb-3">
+
+              <v-btn class="mr-5 ml-2" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+
           </v-row>
-        </v-card-actions>
+
       </v-card>
     </v-dialog>
     <!-- Dialog de editar los roles de un empleado-->
@@ -111,17 +122,31 @@
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
+
 
 export default {
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos,
+
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       elements: [],
       assignElements: [],
       search: '',
@@ -162,6 +187,16 @@ export default {
     this.getRoles()
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -189,12 +224,11 @@ export default {
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then(() => {
             this.getRoles()
-            gestionarAvisos()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
         
         this.dialogAssignRoles = false
@@ -227,22 +261,22 @@ export default {
 
               rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then(() => {
-                  gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.getRoles()
                 })
                 .catch((error) => {
-                  gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                  this.gestionAvisos('error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                   this.getRoles()
                 })
 
             })
             .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }else{
-        gestionarAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
+        this.gestionAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
       }
       this.dialogEditRoles = false
 
@@ -254,8 +288,8 @@ export default {
           this.elements = this.transformData(response.data)
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     returnEmpleadosForSelected(){
@@ -265,8 +299,8 @@ export default {
           this.assignElements = this.transformData(response.data)
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         }) 
     },
     transformData (data) {

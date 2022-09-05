@@ -4,6 +4,19 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
         <componente-cabecera
                             ref="componenteCabecera"
@@ -30,15 +43,13 @@
     </div>
 
 </template>
-
 <script>
-
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos"
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "consultaRentabilidadMensualIngresos",
@@ -47,9 +58,21 @@ export default {
     ComponenteCabecera,
     LoadSpinner,
     componenteTablaExpandible,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //fechas
       fechaInicio: '',
       fechaFin: '',
@@ -87,7 +110,16 @@ export default {
     };
   },
   methods: {
-
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     formatterEuro(value) {
      let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
      return result.format(value)
@@ -111,13 +143,13 @@ export default {
           if (this.itemsProjects.length !== 0) {
             
           } else {
-            gestionarAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"));
+            this.gestionAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"), false, false);
             this.dialogLoadSpinner = false
           }
           this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false);
         });
     },
 
@@ -128,9 +160,9 @@ export default {
 
       if ( this.fechaInicio && this.fechaFin) {
 
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport")).
-        then((result) => {
-
+        this.gestionAvisos("question",this.$t("tExport"),this.$t("lExportGeneral"),true, true)
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta();
           }

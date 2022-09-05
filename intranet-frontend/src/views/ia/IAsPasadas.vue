@@ -1,5 +1,13 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
     <componente-cabecera 
                 ref="componenteCabecera"
                 :pageTitle="this.pageTitle"
@@ -27,20 +35,26 @@
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
-import {gestionarAvisos} from "@/mixins/gestionAvisos";
+import DialogAvisos from "@/components/Avisos/Dialog";
 
 
 export default {
 
   components: {
     ComponenteCabecera,
-    ComponenteTabla
+    ComponenteTabla,
+    DialogAvisos
   },
 
   data() {
     return {
       name: "IAsPasadas",
-      
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       headers: [
         {
           text: this.$t("lStartDate"),
@@ -94,6 +108,18 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUpPromise():
+          this.$refs.modalDialog.popUp()
+
+    },
     searchIAs() {
       /*Aquí llamo al servicio de las IAs y mando como parametros
       El periodo del tiempo y el estado de las IAS
@@ -128,7 +154,7 @@ export default {
               });
 
               if (Object.values(this.itemsIAs).length === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+                this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
               }
 
           })
@@ -147,7 +173,7 @@ export default {
             });
 
             if (Object.values(this.itemsIAs).length === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+              this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             }
 
           })

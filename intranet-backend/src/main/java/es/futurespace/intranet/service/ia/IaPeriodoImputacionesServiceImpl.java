@@ -201,8 +201,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String vistaOrigen)
             throws IntranetException {
 
-        this.checkRTPermissions();
-        this.checkValidatorPermissions();
+        if(vistaOrigen.equals("ResponsableTécnico")){
+            this.checkRTPermissions();
+        }
+        if(vistaOrigen.equals("Validador")){
+            this.checkValidatorPermissions();
+        }
 
         List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
         List<String> nombreRoles = new ArrayList<>();

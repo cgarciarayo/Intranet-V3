@@ -4,12 +4,13 @@
       persistent
       max-width="1000px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
-      <v-card class="pa-5">
-        <v-card-title v-if=this.pageTitle>
+      <v-card color="background1">
+        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -35,8 +36,7 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+          <v-row  class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -54,7 +54,6 @@
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
     </div>
   </v-dialog>
@@ -95,11 +94,11 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: false, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: false, width: 'auto' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: false, width: 'auto', class:'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
+        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: false, width: 'auto', class:'headerTableColor' }
       ],
     }
   },

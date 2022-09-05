@@ -50,6 +50,7 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
             idSolicitudSE: sobreesfuezo.idSolicitudSE,
             idCiaEmpleado: sobreesfuezo.idCiaEmpleado,
             idCiaSolicitor: sobreesfuezo.idCiaSolicitor,
+            idProyecto:sobreesfuezo.idProyectos,
             numeroDias: sobreesfuezo.numeroDias,
             justificacion: sobreesfuezo.justificacion,
             idEstado: idEstado,

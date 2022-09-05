@@ -1,14 +1,29 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogListaClientes"
       persistent
       max-width="60%"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
-      <v-card class="pa-5">
-        <v-card-title  v-if=this.pageTitle>
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
+      <v-card color="background1" class="pa-5">
+        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -60,15 +75,18 @@
         </v-card-actions>
       </v-card>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import componenteTablaSelecable from './componenteTablaSelecable.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'clienteSelector',
   components:{
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    dialogAvisos
   },
   props: {
     dialogListaClientes: {
@@ -84,6 +102,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       clientes: [],
       userTextFilter: '',
       itemKey: 'idCliente',
@@ -104,14 +133,24 @@ export default {
       beforeSelectedCliente: [{}],
       selectedClient: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%', class: 'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%', class: 'headerTableColor' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' , class: 'headerTableColor'},
+        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%', class: 'headerTableColor' }
       ],
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getClientes () {
       this.clientes = []
       this.loading =true
@@ -123,8 +162,8 @@ export default {
             this.loading=false
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 

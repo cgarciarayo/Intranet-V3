@@ -1,5 +1,18 @@
 <template>
-  <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    ></dialog-avisos>
+    <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
@@ -32,16 +45,11 @@
                 <v-col cols="12" sm="6" md="6" class="columnasIAs border-top border_right rounded-bl-lg pa-0" align="center" >
                   <v-menu style="max-height: 24px !important" :close-on-content-click="false"  transition="slide-y-transition" offset-y>
                      <template v-slot:activator="{ on: menu, attrs }">
-                      <v-tooltip content-class="custom-tooltip" bottom>
-                        <template v-slot:activator="{ on: tooltip }">
-                          <v-list-item v-bind="attrs" v-on={...tooltip,...menu} dense>
-                            <v-list-item-icon class="px-0 mx-0"> <v-icon x-small class="px-2 pb-0" color="iconColor"> mdi-square</v-icon></v-list-item-icon>
-                            <v-list-item-title>{{ $t("menu.personalSpace.menuIA.IA")}}</v-list-item-title>
-                            <v-list-item-icon class="px-0 mx-0"><v-icon  small color="iconColor">mdi-chevron-down</v-icon></v-list-item-icon>
-                          </v-list-item>
-                        </template>
-                        <span>{{ $t("menu.personalSpace.menuIA.IA")}}</span>
-                      </v-tooltip>
+                        <v-list-item v-bind="attrs" v-on={...menu} dense>
+                          <v-list-item-icon class="px-0 mx-0"> <v-icon x-small class="px-2 pb-0" color="iconColor"> mdi-square</v-icon></v-list-item-icon>
+                          <v-list-item-title>{{ $t("menu.personalSpace.menuIA.IA")}}</v-list-item-title>
+                          <v-list-item-icon class="px-0 mx-0"><v-icon  small color="iconColor">mdi-chevron-down</v-icon></v-list-item-icon>
+                        </v-list-item>
                     </template>
                     <v-list style="max-height: 105px !important" class="pa-0">
                       <v-list-item class="listItem-height" link :to="{ name: 'semanalIA' }">
@@ -106,17 +114,10 @@
                   </v-tooltip>
                 </v-col>
                 <v-col cols="12" sm="6" md="6" class="pa-0 rounded-br-lg columnasIAs border-top"  align="center">
-                  <v-tooltip content-class="custom-tooltip" bottom>
-                    <template v-slot:activator="{ on, attrs }">
-                      <span v-bind="attrs" v-on="on">
-                        <v-list-item v-on:click="linkToComunication" target="_blank" dense>
-                          <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
-                          <v-list-item-title>{{$t("documents.options.viewMore") }}</v-list-item-title>
-                        </v-list-item>
-                      </span>
-                    </template>
-                    <span>{{$t("documents.options.viewMore") }}</span>
-                  </v-tooltip>
+                  <v-list-item @click="linkToComunication" target="_blank" dense>
+                    <v-icon x-small class="px-2" color="iconColor" > mdi-square</v-icon>
+                    <v-list-item-title>{{$t("documents.options.viewMore") }}</v-list-item-title>
+                  </v-list-item>
                 </v-col>
               </v-row>
             </v-card-actions>
@@ -232,17 +233,21 @@
       </v-col>
     </v-row>
   </v-card>
+  </div>
 </template>
 
 
 <script>
 
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
-import {gestionarErrores} from "@/mixins/gestionAvisos"
 import { comunicacionService } from "../../../services/comunicacion/comunicacion.service"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'miEspacio',
+  components:{
+    dialogAvisos
+  },
   data() {
     return {
       user: [],
@@ -250,6 +255,18 @@ export default {
       totalImputations: 0,
       tipoDocumento: '',
       url: '',
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
     }
   },
   computed: {
@@ -268,6 +285,16 @@ export default {
 
     },
     methods: {
+      gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
       goTo(link) {
         window.open(link)
       },
@@ -289,6 +316,7 @@ export default {
       },
       linkToComunication(){
         this.tipoDocumento = 'Comunicación'
+        console.log(this.user.oficina.idOficina)
         comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
           .then((response) => {
             this.url = response.data
@@ -308,10 +336,11 @@ export default {
       empleadosService.getUserLoggedIn()
           .then((response) => {
             this.user = response.data
+            console.log(this.user)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 }

@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>
       <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
         <v-row>
@@ -11,9 +24,7 @@
           </v-col>
         </v-row>
       </v-card>
-        <v-row class="ma-5 pb-2"
-               v-if="mostrarIAsRechazadas"
-               >
+        <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
           <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
         <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
@@ -31,7 +42,7 @@
               </v-tooltip>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click= "loadIAsCard(i)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -41,32 +52,16 @@
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-            <v-data-table class="pa-4 mb-7" v-if="mostrarIAsRechazadas"
-                :headers="imputacionHeaders" :items="loadData(obj)" hide-default-footer :loading-text="$t('lLoading')"
-                :no-data-text="$t('tNoDataFound')" :loading="showLoading">
-              <!-- acciones de menu -->
-              <template v-slot:[`item.actions`]>
-                <v-menu offset-y transition="slide-y-transition">
-                  <template v-slot:activator="{ on }">
-                    <v-btn icon v-on="on">
-                      <v-icon>mdi-dots-vertical</v-icon>
-                    </v-btn>
-                  </template>
-                  <v-list>
-                    <v-list-item  @click="rejectIA(obj, false, fechas[0], fechas[6])">
-                      <v-list-item-content>
-                        <v-list-item-title>{{ $t('bReject') }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item @click="validateIA(obj, true, '')">
-                      <v-list-item-content>
-                        <v-list-item-title>{{ $t('bValidate') }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </template>
-            </v-data-table>
+            <componente-tabla
+              v-if="mostrarIAsRechazadas"
+              :headers="imputacionHeaders"
+              :elements="loadData(obj)"
+              :callReject="confirmRejectIA"
+              :callAccept="confirmValidateIA"
+              :loading-data="showLoading"
+              :flag-validacion-ia-rt-val="true"
+              :no-paginacion="true"
+            ></componente-tabla>
           </v-card>
           <v-card-actions v-if="isOpen">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
@@ -100,7 +95,7 @@
                       class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
-                      @click= "loadIAsCard(i)"
+                      @click="loadIAsCard(i)"
                   >
                     mdi-pencil
                   </v-icon>
@@ -111,118 +106,84 @@
           </v-row>
           <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-            <v-data-table
-                class="pa-4 mb-7"
-                v-if="mostrarIAs"
-                :headers="imputacionHeaders"
-                :items="loadData(obj)"
-                hide-default-footer
-                :loading-text="$t('lLoading')"
-                :no-data-text="$t('tNoDataFound')"
-                :loading="showLoading">
-              <!-- acciones de menu -->
-              <template v-slot:[`item.actions`]>
-                <v-menu offset-y transition="slide-y-transition">
-                  <template v-slot:activator="{ on }">
-                    <v-btn icon v-on="on">
-                      <v-icon>mdi-dots-vertical</v-icon>
-                    </v-btn>
-                  </template>
-                  <v-list>
-                    <v-list-item  @click="rejectIA(obj, false, fechas[0], fechas[6])">
-                      <v-list-item-content>
-                        <v-list-item-title>{{ $t('bReject') }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                    <v-list-item @click="validateIA(obj, true, '')">
-                      <v-list-item-content>
-                        <v-list-item-title>{{ $t('bValidate') }}</v-list-item-title>
-                      </v-list-item-content>
-                    </v-list-item>
-                  </v-list>
-                </v-menu>
-              </template>
-            </v-data-table>
+            <componente-tabla
+              v-if="mostrarIAs"
+              :headers="imputacionHeaders"
+              :elements="loadData(obj)"
+              :callReject="confirmRejectIA"
+              :callAccept="confirmValidateIA"
+              :loading-data="showLoading"
+              :flag-validacion-ia-rt-val="true"
+              :no-paginacion="true"
+              :obj="obj"
+              ></componente-tabla>
           </v-card>
           <v-card-actions v-if="isOpen">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
-
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
                   max-width="40%"
                   >
-          <v-card tile class="rounded-xl">
+          <v-card tile class="rounded-xl" color="background1">
             <v-card-title>
               <span class="headline">{{ $t('tEmployeesWithoutIA') }} </span>
             </v-card-title>
             <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
               <v-flex style="overflow: auto">
-
-                <v-col cols="12"
-                       md="12"
-                        >
-
-                  <v-data-table
-                      class="pa-4 mb-7"
-                      :headers="empleadosHeaders"
-                      :items="employeesWithoutIAs"
-                      hide-default-footer
-                      :loading-text="$t('lLoading')"
-                      :no-data-text="$t('tNoDataFound')"
-                      :loading="showLoading">
-                    <!-- Accion edición -->
-                    <template v-slot:[`item.actions`]="{ item }">
-                      <v-tooltip content-class="custom-tooltip" top>
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-icon
-                              class="mr-2"
-                              v-bind="attrs"
-                              v-on="on"
-                              @click="enviarCorreoRecordatorio(item.idCiaEmpleado, idProyectoSeleccionado, fechas[0], fechas[6])"
-                          >
-                            info
-                          </v-icon>
-                        </template>
-                        <span>{{ $t('tLackOfIAWarning') }}</span>
-                      </v-tooltip>
-                    </template>
-                  </v-data-table>
-
+                <v-col cols="12" md="12" >
+                  <componente-tabla
+                    :headers="empleadosHeaders"
+                    :elements="employeesWithoutIAs"
+                    :call-email="confirmarEnviarRecordatorio"
+                    :flag-employee-without-ia="true"
+                    :loading-data="showLoading">
+                  </componente-tabla>
                 </v-col>
               </v-flex>
             </v-layout>
-
             <v-card-actions>
               <v-spacer></v-spacer>
               <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
-
         </v-dialog>
-
   </div>
 </template>
 <script>
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
-import { gestionarAvisos,  gestionarErrores, mostrarSolicitudConfirmarOperacionConTextArea } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
-export default{
+export default {
   name: "ValidacionIAs",
   mixins:[dateFormatting],
 
   components: {
-    ComponenteCabecera
+    ComponenteCabecera,
+    ComponenteTabla,
+    dialogAvisos
   },
 
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //current day
       today : new Date(),
       isOpen:false,
@@ -230,9 +191,7 @@ export default{
       iasRechazadasItems: [],
       idProyectoSeleccionado: null,
       imputacionProyecto: [],
-      employeesForProject: [],
       employeesWithoutIAs: [],
-      nombreProyectoCompleto: null,
       // Mes inicial y final
       fechaFin: '',
       fechas: [],
@@ -242,9 +201,6 @@ export default{
 
       //Modal de empleados sin imputación
       dialogEmployeesIAs: false,
-
-      // Texto de la fecha seleccionada
-      rangeText: '',
 
       showLoading:false,
 
@@ -259,11 +215,6 @@ export default{
       user: {},
       roles: [],
 
-      // Spinner de carga
-      dialogLoadSpinner: false,
-      message: null,
-      progressColor: 'blue',
-
       // Reglas de validación
       rules: {
         val: validations
@@ -273,7 +224,7 @@ export default{
         {text: this.$t('lName'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
         {text: this.$t('lSurname'), value: 'item.primerApellido', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
         {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       imputacionHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
@@ -292,6 +243,28 @@ export default{
     }
   },
   methods: {
+
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
     dateSelection(date){
       let fecha = new Date(date)
       let fechas = []
@@ -308,7 +281,6 @@ export default{
       fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
       fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
       this.fechas = fechas
-
       this.showIAs = false
 
       if(!this.roles.includes("ROLE_ADMIN")) {
@@ -317,21 +289,18 @@ export default{
           imputacionesActividadService.findWorkingDaysBetweenDates(fechas[6], hoy, idOficina).then((response) => {
             laborablesEntreFechas = response.data
             if (laborablesEntreFechas > 4) {
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'))
+              this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lLimitDateValidateIA'), false, false )
               this.disableSearch = true
             } else {
               this.disableSearch = false
             }
-
           }).catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
         }
       }
-
     },
-
     getIAs(){
       this.showIAs = true
       this.showLoading = true
@@ -346,8 +315,8 @@ export default{
               this.mostrarIAs = Object.values(this.iasItems).length !== 0;
               resolve(this.mostrarIAs)
             }).catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       });
@@ -359,14 +328,14 @@ export default{
               this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
               resolve(this.mostrarIAsRechazadas)
             }).catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       })
       Promise.all([p1, p2]).then(values => {
         if (!values[0] && !values[1]) {
-          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+          this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
         }
         this.showLoading = false
         this.loadDaysOnTable()
@@ -477,28 +446,42 @@ export default{
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
 
     },
+    confirmValidateIA(obj){
+      this.validateIA(obj, true, '')
+    },
     validateIA(ia, estado, comentario){
-
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
-        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'))
-        this.getIAs()
+        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
+
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
-    },
 
+      this.getIAs()
+    },
+    confirmRejectIA(obj){
+      this.rejectIA(obj, true, this.fechas[0], this.fechas[6])
+    },
     rejectIA(ia, estado, fechaInicio, fechaFin){
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),
-          this.$t('lImputationRefuseTextAreaMessage'),this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.validateIA(ia, estado, result.value)
-          this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-        }
+      this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
+          this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            console.log(result)
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+            this.textAreaValidation = ''
+            this.validateIA(ia, estado, result.value)
+            this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
+          }else{
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+            this.textAreaValidation = ''
+          }
       })
     },
-
     createStringProject(object, id){
       let data = Object.values(object)
       let imputacion= Object(data[0])
@@ -510,26 +493,30 @@ export default{
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
         this.employeesWithoutIAs = response.data
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
-
+    confirmarEnviarRecordatorio(item){
+      this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, fechas[0], fechas[6])
+    },
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
-        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
 
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
           .then(() => {
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'))
+
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 

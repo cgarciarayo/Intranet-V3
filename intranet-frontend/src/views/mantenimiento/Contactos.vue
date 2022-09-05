@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
                          :search="search"
                          :filter-search-function="filterSearchFunction"
@@ -8,10 +21,9 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="1000px">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
+        <v-card tile color="background1" class="pa-5">
+          <v-row class="px-5 py-5"><h3>{{ itemDialogTitle }}</h3></v-row>
+
             <v-container>
               <v-row>
                 <v-col cols="3">
@@ -158,9 +170,9 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-start">
+
+          <v-row>
+            <v-row class="mx-3 mb-3 justify-start">
               <v-col cols="auto">
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
@@ -168,7 +180,7 @@
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
-          </v-card-actions>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>
@@ -191,8 +203,7 @@ import validations from '@/mixins/validations'
 import ClientsSelector from '@/components/ClientsSelector.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
-import { mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
 export default {
@@ -200,10 +211,22 @@ export default {
   components: {
     ClientsSelector,
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       loadingData: false,
       elements: [],
       paises: [],
@@ -293,6 +316,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -307,18 +340,18 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion(
+      this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
         this.$t("lDeactivateItem"),
-        this.$t("bCancel"),
-        this.$t("bDeactivate")
-      ).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
+        true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
       })
     },
     close () {
@@ -386,8 +419,8 @@ export default {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       } else {
         contactosService.updateContact(this.editedItem)

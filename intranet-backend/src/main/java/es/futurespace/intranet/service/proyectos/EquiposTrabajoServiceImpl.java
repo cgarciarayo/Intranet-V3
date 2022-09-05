@@ -75,7 +75,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             for (EmpleadoEquipoDTO empleado : empleadosList) {
-                createWorkTeam(empleado, proyecto);
+                this.createWorkTeam(empleado, proyecto);
             }
 
         } catch (MessagingException e){
@@ -99,7 +99,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             for (EmpleadoEquipoDTO empleado : empleadosList) {
-                createWorkTeam(empleado, proyecto);
+                this.createWorkTeam(empleado, proyecto);
             }
 
         } catch (MessagingException e){
@@ -126,8 +126,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             // Recorre la lista de empleados nuevos y los que no pertenezcan al equipo de trabajo los añade
             for(EmpleadoEquipoDTO empleado : empleadosNuevos){
                 if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
-                    createWorkTeam(empleado, proyecto);
+                    this.createWorkTeam(empleado, proyecto);
                     idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
+                } else {
+                    PrEquiposTrabajo empleadoEquipo = equiposTrabajoRepository.findByIdCiaEmpleadoAndIdProyecto(empleado.getIdCiaEmpleado(), idProyecto);
+                    empleadoEquipo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
+                    empleadoEquipo.setFechaFin(this.formatString(empleado.getFechaFin()));
+                    equiposTrabajoRepository.updateFechasEquipoTrabajo(empleadoEquipo.getFechaInicio(), empleadoEquipo.getFechaFin(), empleado.getIdCiaEmpleado(), idProyecto);
                 }
             }
 
@@ -137,6 +142,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 for(EmpleadoEquipoDTO empleadoNuevo : empleadosNuevos){
                     if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
                         encontrado = true;
+
                         break;
                     }
                 }
@@ -187,8 +193,8 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        equipoTrabajo.setFechaInicio(formatString(empleado.getFechaInicio()));
-        equipoTrabajo.setFechaFin(formatString(empleado.getFechaFin()));
+        equipoTrabajo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
+        equipoTrabajo.setFechaFin(this.formatString(empleado.getFechaFin()));
         equipoTrabajo.setDedicacion(0);
 
         equiposTrabajoRepository.save(equipoTrabajo);
@@ -222,14 +228,18 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param proyecto proyecto al que se van a asignar los empleados
      * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    public void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException{
+    public void validateEquiposTrabajo(List<EmpleadoEquipoDTO> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
 
         log.info("[{}] - Validation of workteam for project {} has been started",userLogged,proyecto.getIdProyecto());
 
-        validateProyecto(proyecto.getIdProyecto(), userLogged);
+        // Para evitar conflictos a la hora de crear un proyecto
+        if(proyecto.getIdProyecto() != null){
+            validateProyecto(proyecto.getIdProyecto(), userLogged);
+        }
+
 
         if(proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null){
             log.error("[{}] any date is null. Throwing {}",
@@ -240,7 +250,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         if(!empleadosList.isEmpty()) {
             // Validar empleados
             boolean encontrado = false;
-            for (EmEmpleados empleado : empleadosList) {
+            for (EmpleadoEquipoDTO empleado : empleadosList) {
                 // Comprobar que el RT está en el equipo de trabajo
                 if(!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyecto.getIdCiaRT());
 
@@ -264,6 +274,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                         proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
+        } else {
+            log.info("[{}] - The RT does not appear in the workteam of the project {}",
+                    userLogged, proyecto.getIdProyecto());
+
+            log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                    proyecto.getIdProyecto());
+            throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
         }
     }
 

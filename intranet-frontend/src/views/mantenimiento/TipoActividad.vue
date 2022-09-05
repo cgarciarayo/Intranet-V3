@@ -9,12 +9,26 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <h3>{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
+        <v-card tile color="background1" class="pa-5">
+          <v-row class="mx-3 py-3">
+            <h3 class="">{{ itemDialogTitle }}</h3>
+          </v-row>
+          <div>
             <v-container>
               <v-row justify="space-between">
                 <v-col cols="12" md="12">
@@ -29,18 +43,16 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
+          </div>
 
-          <v-card-actions>
             <v-row class="mx-2 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
+
+                <v-btn class="mr-5 ml-1" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
+
             </v-row>
-          </v-card-actions>
+
         </v-card>
       </v-form>
     </v-dialog>
@@ -52,17 +64,29 @@
 <script>
 import { tipoActividadService } from '@/services/mantenimiento/tipoActividades.service'
 import validations from '@/mixins/validations'
-import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -99,6 +123,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -113,14 +147,16 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel'),this.$t('bDeactivate')).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteItemConfirm()
+                } else if (result.isDismissed) {
+                  this.closeDelete()
+                }
+              })
     },
     close () {
       this.dialogSave = false
@@ -151,19 +187,19 @@ export default {
           this.elements = response.data
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     deleteActivity () {
       tipoActividadService.deleteActivity(this.editedItem.idTipoActividad)
         .then(() => {
           this.getActivities(this.filterActive)
-          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     sendActivity () {
@@ -171,22 +207,22 @@ export default {
         tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities(this.filterActive)
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
 
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       } else {
         tipoActividadService.updateActivity(this.editedItem)
           .then(() => {
             this.getActivities(this.filterActive)
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       }
     },

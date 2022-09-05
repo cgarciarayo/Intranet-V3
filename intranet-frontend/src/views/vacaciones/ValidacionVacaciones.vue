@@ -5,6 +5,19 @@
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <!--
     <v-list v-show="vistaSolicitudes" v-for="(item,index) in validacion" :key="index" class="py-0 transparent">
       <v-list-item v-if="validacion.length !== 0 && searchFunction(item)" class="pa-0">
@@ -232,16 +245,10 @@
 
 <script>
 
+import dialogAvisos from "@/components/Avisos/Dialog";
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
-} from "@/mixins/gestionAvisos";
-import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 import componenteTabla from "@/components/ComponenteTabla.vue";
 import CalendarioSolicitudVacaciones from "@/components/Vacaciones/CalendarioSolicitudVacaciones";
 
@@ -264,7 +271,7 @@ const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
 //Colores de fondo con transparencia
 const COLOR_DIA_SOLICITADO = 'rgb(250, 231, 67, 0.1)'
-const COLOR_SOLICITUD_COMPANERO = 'rgb(251, 187, 97, 0.1)'
+const COLOR_SOLICITUD_COMPANERO = 'rgb(237, 138, 0, 0.1)'
 const COLOR_DIA_COINCIDENTE = 'rgb(9, 203, 227, 0.1)'
 const COLOR_DIA_FESTIVO = 'rgb(245, 32, 124, 0.1)'
 const COLOR_DIA_FUTURE = 'rgb(2, 111, 193,0.1)'
@@ -275,10 +282,22 @@ export default {
     //Calendar,
     LoadSpinner,
     componenteTabla,
-    CalendarioSolicitudVacaciones
+    CalendarioSolicitudVacaciones,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       validacion: [],
       allElementsMapped:[],
       search: '',
@@ -308,7 +327,7 @@ export default {
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left',class: "headerTableColor"},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left',class: "headerTableColor"},
         { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false,class: "headerTableColor"},
-        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false,class: "headerTableColor"},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'start', filterable: false,class: "headerTableColor"},
         { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,class: "headerTableColor"},
 
       ],
@@ -389,6 +408,28 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
+
     getFullName(empleado){
       return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
     },
@@ -408,7 +449,8 @@ export default {
             try{
               this.validacion = response.data
               if(this.validacion.length === 0){
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+                this.gestionAvisos('warning',  this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'),
+                    false, false)
               }
             }catch (e) {
               console.log(e)
@@ -416,8 +458,8 @@ export default {
 
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -452,8 +494,8 @@ export default {
             this.empleadosTW = response.data
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -556,12 +598,13 @@ export default {
     },
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     confirmarAceptacion(){
-      mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel'),this.$t('bAccept'),
-          'swal-button-cancel','swal-button-accept-primary').then((result) => {
-        if (result.isConfirmed) {
-          this.aceptarSolicitud()
-        }
+          this.gestionAvisos('question', this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.aceptarSolicitud()
+              }
       })
     },
     aceptarSolicitud(){
@@ -569,37 +612,45 @@ export default {
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
       then(() => {
         this.dialogLoadSpinner=false
-        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'), false, false)
         this.recargarVistaSolicitudes()
       })
       .catch((error) => {
         this.dialogLoadSpinner=false
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         this.recargarVistaSolicitudes()
       })
     },
     confirmarRechazo(){
-      this.dialogLoadSpinner=true
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.rechazarSolicitud(result.value)
-        }
-      })
+          this.confirmaOperacionConTextArea('question', this.$t('tHolidaysReject'), this.$t('lHolidaysValidationReject'),
+               this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+              true, true, true)
+
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            //Reseteo parámetros dialog
+            this.textAreaValidation = ''
+            this.flagTextArea = false
+            this.buttonAccpetOrReject = false
+
+            if (result.isConfirmed) {
+              this.rechazarSolicitud(result.value)
+            }
+          })
     },
     rechazarSolicitud(comentario){
+      this.dialogLoadSpinner = true
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false, comentario).
       then(() => {
         this.dialogLoadSpinner=false
-        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
+        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'), false, false)
         this.recargarVistaSolicitudes()
       })
       .catch((error) => {
         this.dialogLoadSpinner=false
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         this.recargarVistaSolicitudes()
       })
     },
@@ -613,19 +664,23 @@ export default {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
-
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
       element.style.color = '#000000';
 
+      if(intensiveWorkingDay){
+        element.parentElement.style.backgroundColor= '#F3F7FB'
+      }
+
       for(let dataSourceItem of eventsList){
 
         switch(dataSourceItem.name){
           case DIA_SOLICITADO:
             element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
-            element.style.color = 'rgb(250, 231, 67)'
+            element.style.color = '#FAE743'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
@@ -635,6 +690,12 @@ export default {
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FESTIVO;
             break;
+
+          case ESTADO_DISFRUTADA || ESTADO_DISFRUTADA_PENDIENTE || ESTADO_VALIDADA:
+            element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
+            element.style.color = '#97C04C';
+            element.parentElement.className = "day disabled"
+                break;
           case DIA_FUTURE:
             element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
             element.style.color = 'rgb(2, 111, 193)';
@@ -653,7 +714,7 @@ export default {
               element.style.color = 'rgb(9, 203, 227)'
             }else{
               element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
-              element.style.color = 'rgb(251, 187, 97)'
+              element.style.color = '#ED8A00'
             }
             element.parentElement.className = "day disabled"
             break;
@@ -663,9 +724,8 @@ export default {
       }
 
       if(isWeekend){
-        element.style.color = 'red'
+        //element.style.color = 'red'
         element.style.backgroundColor='rgb(196, 196, 196, 0.1)'
-
       }
 
       if(workdayDaysBetweenToday > 10){
@@ -676,12 +736,17 @@ export default {
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
       let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
+      let intensiveWorkingDay = date.getMonth() === 6 || date.getMonth() === 7
 
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
       element.style.color = '#ffffff';
+
+      if(intensiveWorkingDay){
+        element.style.backgroundColor= '#123142'
+      }
 
       for(let dataSourceItem of eventsList){
 
@@ -693,14 +758,14 @@ export default {
             element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
           case DIA_FESTIVO:
-            element.parentElement.style.backgroundColor = COLOR_DIA_FESTIVO;
+            element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
             element.style.color = 'rgb(245, 32, 124)'
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FESTIVO;
             break;
           case DIA_FUTURE:
-            element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
-            element.style.color = 'rgb(2, 111, 193)';
+            element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
+            element.style.color = '#C2E5FF';
             element.parentElement.className = "day disabled";
             element.parentElement.dayTipe = DIA_FUTURE;
             break;
@@ -716,7 +781,7 @@ export default {
               element.style.color = 'rgb(9, 203, 227)'
             }else{
               element.parentElement.style.backgroundColor = COLOR_SOLICITUD_COMPANERO;
-              element.style.color = 'rgb(251, 187, 97)'
+              element.style.color = '#ED8A00'
             }
             element.parentElement.className = "day disabled"
             break;
@@ -725,8 +790,9 @@ export default {
         }
       }
 
+
+
       if(isWeekend){
-        element.style.color = 'red'
         element.style.backgroundColor= '#0A1A26'
       }
 
@@ -779,8 +845,8 @@ export default {
             this.calendarItemsList = response.data
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getSolape(idSolicitud){
@@ -792,8 +858,8 @@ export default {
             })
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     recargarVistaSolicitudes(){

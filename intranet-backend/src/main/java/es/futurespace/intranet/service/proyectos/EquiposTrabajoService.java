@@ -20,5 +20,5 @@ public interface EquiposTrabajoService {
 
     List<PrProyectos> getAllProjectsAssignedEmployeeSinceDate(Integer idCiaEmpleado, Date date) throws IntranetException;
 
-    void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException;
+    void validateEquiposTrabajo(List<EmpleadoEquipoDTO> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException;
 }

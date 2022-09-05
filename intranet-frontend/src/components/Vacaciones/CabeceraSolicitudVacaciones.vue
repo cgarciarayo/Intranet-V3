@@ -3,11 +3,11 @@
 
     <v-card color="background3" elevation="0" rounded="xl" class="mx-1">
 
-      <v-row>
-        <div v-if=this.pageTitle class="mt-6 ml-8"><h2>{{this.pageTitle}}</h2></div>
+      <v-row v-if="pageTitle">
+        <div  class="mt-6 ml-8"><h2>{{pageTitle}}</h2></div>
       </v-row>
 
-      <v-row class="mt-7 px-5">
+      <v-row class="mt-7 px-5 pt-2 pb-1">
         <v-col cols="12" md="6" lg="3" class="px-2" style=" min-width: 280px !important;">
           <v-card height="130px" class="vacacionesPendientesPast mt-2" style="background-color: rgb(9, 203, 227, 0.6); min-width: 280px !important;" rounded="xl" elevation="0">
 
@@ -23,7 +23,7 @@
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
               <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPasado }}</span>
-              <v-tooltip bottom v-if="avisoNotificacion" content-class="custom-tooltip">
+              <v-tooltip bottom v-if="fechaCaducidad != null ? avisoNotificacion : false" content-class="custom-tooltip">
                 <template v-slot:activator="{ on, attrs }">
                   <v-btn
                       x-small icon
@@ -161,7 +161,7 @@
 
       </v-row>
 
-      <v-row>
+      <v-row v-if="flagShowButton">
         <v-btn color="primary" @click="request" class="ml-7 mb-5 mt-5">{{ $t('bRequest') }}</v-btn>
       </v-row>
 
@@ -173,11 +173,12 @@
 export default {
   name: 'infoVacaciones',
   props:{
-    pageTitle:{type: String, required: true},
+    pageTitle:{type: String},
     infoVacaciones:{Type:Object,required:true},
     addRequestFunction:{type:Function},
     fechaCaducidad:{type: Date},
-    avisoNotificacion:{type: Boolean}
+    flagSolicitudVacacionesAdmin:{type: Boolean},
+    flagShowButton:{Type:Boolean},
   },
   data(){
     return{
@@ -237,6 +238,26 @@ export default {
       }
 
       return day + ' de ' + month + ' ' + year
+    },
+    avisoNotificacion(){
+      let numMonth = this.fechaCaducidad.getMonth()
+      let day =  this.fechaCaducidad.getDate()
+
+      const today = new Date()
+      const monthToday = today.getMonth()
+      const dayToday = today.getDate()
+
+      if(monthToday == numMonth){
+        let difference = dayToday-day
+        if(difference <= 10 && difference > 0){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
+
     }
   }
 }

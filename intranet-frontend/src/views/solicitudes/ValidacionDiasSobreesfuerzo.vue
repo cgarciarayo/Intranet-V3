@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true" :flag-validacion-vacaciones-manager="true"
                       :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
@@ -8,13 +21,8 @@
 <script>
 
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
-import componenteTabla from "@/components/ComponenteTabla";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionButtonStyle,
-  mostrarSolicitudConfirmarOperacionConTextArea,
-} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";;
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 /* Constantes comunes */
 const ESTADO_PENDIENTE = "Pendiente"
@@ -24,13 +32,25 @@ const ESTADO_CANCELADA = "Cancelada"
 
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    dialogAvisos
   },
   data () {
     return {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
+
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
 
       headers:[
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left',sortable:true, class:'headerTableColor' },
@@ -74,32 +94,56 @@ export default {
   },
   methods: {
 
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      this.buttonAccpetOrReject = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
+
     fetchSolicitudesSobreesfuerzoValidacion(){
       solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
           .then((response) => {
             this.validacion = response.data
             if(this.validacion.length === 0) {
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             }
             else
               this.vistaSolicitudes = true
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado){
+      this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
     },
@@ -114,23 +158,23 @@ export default {
     },
 
     confirmarValidacion(solicitud){
-      mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'),
-        this.$t('bCancel'),this.$t('bValidate'),
-        'swal-button-cancel','swal-button-accept-primary').then((result) => {
-          if (result.isConfirmed) {
-            this.fetchValidarSolicitudSobreesfuerzo(solicitud, 2)
-          }
+          this.gestionAvisos('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.fetchValidarSolicitudSobreesfuerzo(solicitud, 2)
+            }
       })
     },
 
     confirmarRechazo(solicitud) {
-      console.log(solicitud)
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
-        }
+      this.confirmaOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
+          }
       })
     },
 
