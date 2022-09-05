@@ -8,6 +8,7 @@
         :flag-button-cancel-or-reject="buttonAccpetOrReject"
         :flag-text-area="flagTextArea"
         :flag-button-yes-or-no="buttonYesOrNo"
+        :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
