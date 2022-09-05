@@ -546,7 +546,6 @@ export default {
 
     },
     validateDeleteCalendar(){
-      console.log(this.selectedTypeOfDay.currentValue.nombre)
       if(this.selectedCalendarItemsList.length !== 0){
         this.gestionAvisos(
             'question',
@@ -750,7 +749,6 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
-      console.log(calendarItemsList)
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
