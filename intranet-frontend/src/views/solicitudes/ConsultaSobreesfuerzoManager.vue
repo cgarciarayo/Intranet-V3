@@ -1,6 +1,24 @@
 <template>
   <div>
-    <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true"></componente-tabla>
+  <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <componente-tabla 
+    :elements="validacion" 
+    :headers="headers" 
+    :card-title="this.pageTitle" 
+    :flag-title="true" 
+    :flag-validacion-vacaciones-manager="true"
+    :call-reject="confirmarRechazo"></componente-tabla>
   </div>
 </template>
 
@@ -8,8 +26,9 @@
 /* Constantes comunes */
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import componenteTabla from "@/components/ComponenteTabla";
-import {gestionarAvisos, gestionarErrores,
-} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
+// import {gestionarAvisos, gestionarErrores,
+// } from "@/mixins/gestionAvisos";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -18,21 +37,34 @@ const ESTADO_CANCELADA = "Cancelada"
 
 export default {
   components:{
-    componenteTabla
+    componenteTabla,
+    dialogAvisos
   },
   data() {
     return {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+      buttonYesOrNo: false,
+
       headers: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
-        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable: false, class:'headerTableColor'},
-        //{text: this.$t('hProjectCode'), value: 'codPro', width: '120', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
+         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left',sortable:true, class:'headerTableColor' },
+        { text: this.$t('lEmployee'), value: 'empleado', align: 'left' ,sortable:true, class:'headerTableColor' },
+        { text: this.$t('hApplicant'), value: 'emSolicitor', align: 'left', sortable:true , class:'headerTableColor'},
+        { text: this.$t('lDaysNumber'), value: 'numeroDias',  align: 'left', sortable:true, class:'headerTableColor'},
+        //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
+        { text: this.$t('hJustification'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('lState'), value: 'estadoSolicitud.estado',  align: 'left', sortable:true, class:'headerTableColor' },
+        { text: this.$t('bReject'), value: 'rechazarM', align: 'left', sortable:true, class:'headerTableColor'}   
       ],
       estadosSolicitudes: {
         pendiente: {
@@ -64,32 +96,56 @@ export default {
     }
   },
   methods: {
+    
+     gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      this.buttonAccpetOrReject = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
 
     fetchSolicitudesSobreesfuerzoValidacion() {
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsultaManager()
           .then((response) => {
             this.validacion = response.data
             if (this.validacion.length === 0) {
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             } else
               this.vistaSolicitudes = true
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
-    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
-      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
+    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado) {
+      this.buttonYesOrNo = false
+      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
     },
@@ -106,8 +162,16 @@ export default {
           return this.estadosSolicitudes.pendiente.color
       }
     },
-
-
+    confirmarRechazo(solicitud) {
+      this.confirmaOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
+          }
+      })
+    },
     searchFunction(item) {
       let field2Filter = item.idCiaEmpleado
        /*TODO Ya no existe atributo emEmpleado en la entidad,
