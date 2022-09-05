@@ -700,7 +700,7 @@ const messages = {
   tConsultPastVacationDays: 'Consulta Días Vacaciones Pasadas',
   tOkAlertVacationValidate: 'Periodo de vacaciones validado',
   tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
-  tOkoverexertiondays:'Sobreesfurzo guardado correctamente',
+  tOkoverexertiondays:'Sobreesfuerzo guardado correctamente',
   // ====== TOOLTIPS ======
   ttActions: 'Acciones',
   ttCancelRequest: 'Cancelar solicitud',
