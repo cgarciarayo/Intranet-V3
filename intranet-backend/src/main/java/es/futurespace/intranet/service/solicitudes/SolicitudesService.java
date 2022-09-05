@@ -2,12 +2,18 @@ package es.futurespace.intranet.service.solicitudes;
 
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface SolicitudesService {
 
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException;
+
+    List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException;
+
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException;
 
     void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException;
 

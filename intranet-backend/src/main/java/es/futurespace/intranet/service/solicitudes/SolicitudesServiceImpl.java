@@ -11,9 +11,12 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -46,6 +49,47 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            empleado.setManager(null);
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            emSolitor.setManager(null);
+
+            solicitud.setEmSolicitor(emSolitor);
+            solicitud.setEmpleado(empleado);
+        }
+        return sobreEsfuerzoList;
+    }
+
+    @Override
+    public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException {
+        this.checkAdminPermissions();
+        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
+        List<EmDiasSobreesfuerzo> sobreesfuerzoManagerList = new ArrayList<>();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+                empleado.setManager(null);
+                EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+                emSolitor.setManager(null);
+                if(userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
+                    solicitud.setEmSolicitor(emSolitor);
+                    solicitud.setEmpleado(empleado);
+                    sobreesfuerzoManagerList.add(solicitud);
+                }
+        }
+        return sobreesfuerzoManagerList;
+    }
+
+    @Override
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
+        this.checkAdminPermissions();
+        if(pageable == null){
+            log.error("Pageable object is null, can not get List of objects if null");
+            throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
+        }
+        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
+                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
         for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
             empleado.setManager(null);
