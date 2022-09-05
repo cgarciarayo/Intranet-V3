@@ -983,9 +983,26 @@
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
-          <v-chip class="ma-2" :color="colorStates(item)">
-            {{item.nombreEstado}}
-          </v-chip>
+          <badge v-if="item.nombreEstado == 'Pendiente'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Cancelada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Validada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Completada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Rechazada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudRechazada'">
+          </badge>
         </template>
         <template v-slot:[`item.fechaJornada`]="{item}">
           {{ item.fechaJornada ? new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') : null }}
