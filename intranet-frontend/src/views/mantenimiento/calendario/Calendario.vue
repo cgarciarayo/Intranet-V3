@@ -546,11 +546,12 @@ export default {
 
     },
     validateDeleteCalendar(){
+      console.log(this.selectedTypeOfDay.currentValue.nombre)
       if(this.selectedCalendarItemsList.length !== 0){
         this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
-            this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+            this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue),
             true,
             true)
             this.$refs.modalDialog.popUpPromise()
