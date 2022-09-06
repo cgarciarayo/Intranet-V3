@@ -819,7 +819,6 @@
                     <v-row class="ml-0 mr-0">
                       <h2>{{ $t("tOffers") }}</h2>
                       <v-spacer></v-spacer>
-                      <v-spacer></v-spacer>
                       <v-btn right color="primary" @click="altaOferta"
                         >{{ $t("bAddOffert") }}
                       </v-btn>
@@ -832,10 +831,8 @@
                           max-width="1000px"
                           >
                           <v-form ref="form">
-                            <v-card tile>
-                              <v-card-title>
-                                <h2>{{ $t("tOffers") }}</h2>
-                              </v-card-title>
+                            <v-card tile color="background3">
+                                <h2 class="pl-5 pt-3">{{ $t("tOffers") }}</h2>
                               <v-card-text>
                                 <v-container>
                                   <v-row>
