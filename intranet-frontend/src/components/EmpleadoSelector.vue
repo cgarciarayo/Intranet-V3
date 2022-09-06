@@ -269,7 +269,7 @@ export default {
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
-        console.log(realSelectedEmpleado)
+
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
 

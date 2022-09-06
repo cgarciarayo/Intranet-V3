@@ -3,8 +3,11 @@ package es.futurespace.intranet.controller.security;
 
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import org.aspectj.bridge.MessageUtil;
@@ -31,6 +34,7 @@ public class JwtTokenController {
     private MessageUtil log;
     private HashMap<String, String> tokenCredentials = new HashMap<>();
     private Boolean res = false;
+
     @Autowired
     public JwtTokenController (EmpleadosService empleadosService){
         this.empleadosService = empleadosService;
@@ -78,6 +82,7 @@ public class JwtTokenController {
                     log.error("Invalid token structure " + HttpStatus.UNAUTHORIZED);
                     return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
                 }
+
                 // Obtain authentication from JWT
                 String userAndUidCia = Jwts.parser()
                         .setSigningKey(SECRET)
@@ -87,17 +92,28 @@ public class JwtTokenController {
                 String user = userAndUidCia.split("/")[0];
                 String uidCia = userAndUidCia.split("/")[1];
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(Integer.parseInt(uidCia));
-
+                try{
                 if((e.getIdCiaEmpleado() == Integer.parseInt(uidCia))
                         && (e.getEmail().startsWith(user) )){
                     log.info("User access allowed" + SecurityUtils.getCurrentUserLogin());
                     return new ResponseEntity<>(HttpStatus.OK);
                 }else{
                     log.error("Access not allowed " + HttpStatus.UNAUTHORIZED);
-                    return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+                    /*return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);*/
+                   throw new IntranetException(ErroresEnum.FORBIDDEN);
                 }
+
+                }catch(IntranetException eA){
+                    return ResponseEntity.badRequest()
+                            .headers(HeaderUtil.createFailureAlert(
+                                    eA.getEntityName(),
+                                    eA.getErrorKey(),
+                                    eA.getDefaultMessage()))
+                            .body(null);
+                }
+        }else{
+            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
         }
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 }
 
