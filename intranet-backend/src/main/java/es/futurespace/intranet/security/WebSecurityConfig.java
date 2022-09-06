@@ -105,8 +105,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
   @Override
   protected void configure(HttpSecurity http) throws Exception {
 
-    JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
-    jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
+//    JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
+//    jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
     http
 //            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
             .cors()
@@ -121,7 +121,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 //              .loginPage("/")
 //              .permitAll()
 //              .defaultSuccessUrl("/intranet/inicio")
-            .and().csrf().disable()
+            .and().csrf().disable();
     // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
     // .loginProcessingUrl("/api/authentication")
@@ -129,11 +129,11 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     /**
     Filtro de peticiones api/authentication
     */
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+//            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
     /**
     Filtra peticiones para comprobar la presencia del JWT en el header
     */
-            .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
+//            .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
   }
 
   @Bean
