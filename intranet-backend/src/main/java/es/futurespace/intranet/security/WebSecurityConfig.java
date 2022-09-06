@@ -108,20 +108,19 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
     jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
     http
-            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+//            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
             .cors()
-            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+//            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             .and().authorizeRequests()
             //.antMatchers("/api/authentication", "/api/token/refresh/**").authenticated()
             // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
-            .antMatchers("/").permitAll()
-            .antMatchers("/api/**").permitAll()
+            .antMatchers("/**").permitAll()
             .anyRequest().permitAll()
-            .and()
-            .formLogin()
-              .loginPage("/")
-              .permitAll()
-              .defaultSuccessUrl("/intranet/inicio")
+//            .and()
+//            .formLogin()
+//              .loginPage("/")
+//              .permitAll()
+//              .defaultSuccessUrl("/intranet/inicio")
             .and().csrf().disable()
     // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
     // .formLogin()
