@@ -114,6 +114,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
             .and().authorizeRequests()
             //.antMatchers("/api/authentication", "/api/token/refresh/**").authenticated()
             // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
+            .antMatchers("/").permitAll()
             .antMatchers("/api/**").permitAll()
             .anyRequest().permitAll()
             .and()
