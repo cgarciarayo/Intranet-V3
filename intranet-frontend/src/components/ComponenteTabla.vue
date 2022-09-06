@@ -368,6 +368,7 @@
             <template v-slot:activator="{ on, attrs }">
               <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada'"
                      @click="confirmarRechazo(item)"
+                     class="ml-5"
                      v-bind="attrs"
                      v-on="on">
                 <v-icon >mdi-close-circle-outline</v-icon>
