@@ -36,7 +36,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
-@RequestMapping("/api")
 @CrossOrigin
 public class ProyectosController {
 

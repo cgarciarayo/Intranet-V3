@@ -422,7 +422,7 @@ export default {
             }
           }, (reason) => {
             console.log(reason)
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + item.idProyecto + this.$t('tErrordoesNotExistOrNotFound'), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
             item.idProyecto = this.idProyectoInput
           })
     },

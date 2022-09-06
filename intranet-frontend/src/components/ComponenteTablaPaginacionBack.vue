@@ -48,6 +48,44 @@
             </v-list>
           </v-menu>
         </template>
+
+        <template v-slot:[`item.idCiaEmpleado`]= "{item}">
+          <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
+        </template>
+
+        <template v-slot:[`item.empleado`]= "{item}">
+          {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        </template>
+
+        <template v-slot:[`item.emSolicitor`]= "{item}">
+          {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
+        </template>
+
+        <!-- Template para mostrar los colores de los botones según el estado de la solicitud -->
+        <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+        </template>
+
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <template v-slot:[`item.empleadoTAM`]="{item}">
           {{item.empleadoTAM !== null ?
@@ -81,8 +119,13 @@
 </template>
 
 <script>
+import Badge from '../components/ui/BaseBadge.vue'
+
 export default {
   name: "ComponenteTablaPaginacionBack",
+  components:{
+    Badge
+  },
   props:{
     search: {type: String},
     headers: {type: Array, required: true},
@@ -99,10 +142,6 @@ export default {
       pageOptions: {
         page:1,
         itemsPerPage:10,
-        sortBy:['idCliente'],
-        sortDesc:[false],
-        sorting: 'idCliente' + ',' + 'asc'
-
       },
     }
   },

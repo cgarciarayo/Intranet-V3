@@ -1,13 +1,18 @@
 <template>
   <div>
-    <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true"></componente-tabla>
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="validacion"
+                                   :total-pages="totalPages"
+                                   :total-items="totalItems"
+                                    @updateData="fetchSolicitudesSobreesfuerzoValidacion"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
 <script>
 /* Constantes comunes */
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
-import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import {gestionarAvisos, gestionarErrores,
 } from "@/mixins/gestionAvisos";
 
@@ -18,13 +23,15 @@ const ESTADO_CANCELADA = "Cancelada"
 
 export default {
   components:{
-    componenteTabla
+    ComponenteTablaPaginacionBack
   },
   data() {
     return {
       validacion: [],
       vistaSolicitudes: false,
       search: '',
+      totalPages: 0,
+      totalItems: 0,
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
         {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
@@ -60,15 +67,24 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
-
     }
   },
   methods: {
 
-    fetchSolicitudesSobreesfuerzoValidacion() {
-      solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
+    fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
+      if(pageOptions == undefined)
+        pageOptions ={
+          page:1,
+          itemsPerPage:10,
+         }
+
+      solicitudesService.retrieveSolicitudesSobreesfuerzoConsultaAdminPageable(pageOptions)
           .then((response) => {
-            this.validacion = response.data
+            
+            console.log(response.data.totalElements);
+            this.validacion = response.data.content
+            this.totalPages = response.data.totalPages
+            this.totalItems = response.data.totalElements
             if (this.validacion.length === 0) {
               gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
               this.vistaSolicitudes = false
@@ -110,12 +126,12 @@ export default {
 
     searchFunction(item) {
       let field2Filter = item.idCiaEmpleado
-       /*TODO Ya no existe atributo emEmpleado en la entidad,
+       /*TODO Ya no existe atributo emEmpleado en la entidad, 
        enviar nombre Y apellidos desde back mediante consulta SQL por idCIA del solicitor
       { { item.emSolicitor.nombre } } { { item.emSolicitor.primerApellido } }
-      { { item.emSolicitor.segundoApellido } } + ' - ' +
+      { { item.emSolicitor.segundoApellido } } + ' - ' + 
       item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido*/
-
+        
       return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
     },
   },
@@ -131,7 +147,7 @@ export default {
   },
 
   mounted() {
-    this.fetchSolicitudesSobreesfuerzoValidacion()
+      this.fetchSolicitudesSobreesfuerzoValidacion()
   },
 
 

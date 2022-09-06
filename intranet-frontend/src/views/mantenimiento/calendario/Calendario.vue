@@ -550,7 +550,7 @@ export default {
         this.gestionAvisos(
             'question',
             this.$t('tDeleteItem'),
-            this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+            this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue),
             true,
             true)
             this.$refs.modalDialog.popUpPromise()
@@ -749,7 +749,6 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
-      console.log(calendarItemsList)
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()

@@ -25,7 +25,6 @@ import java.util.List;
  * REST controller for managing CtTiposActividad.
  */
 @RestController
-@RequestMapping("/api")
 public class TiposActividadController {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadController.class);

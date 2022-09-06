@@ -358,6 +358,27 @@
 
         </template>
 
+        <template v-slot:[`item.rechazarM`] = "{item}">
+          <span v-if="flagValidacionVacacionesPL">{{$t('tReview')}}</span>
+          <v-btn v-if="flagValidacionVacacionesPL" icon x-small class="ml-2" color="iconColor" @click="confirmarRevisar(item)">
+            <v-icon >mdi-calendar-search</v-icon>
+          </v-btn>
+
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada'"
+                     @click="confirmarRechazo(item)"
+                     class="ml-5"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
+        </template>
+
 
         <template v-if ="flagVacacionesPasadas" v-slot:[`item.empleado`]= "{item}">
           {{item.empleado}}
@@ -376,7 +397,7 @@
                  :type="'solicitudCancelada'">
           </badge>
           <badge v-if="item.estadoSolicitud.estado == 'Validada'"
-                 :title="item.estado"
+                 :title="item.estadoSolicitud.estado"
                  :type="'solicitudValidada'">
           </badge>
           <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
@@ -963,9 +984,26 @@
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
-          <v-chip class="ma-2" :color="colorStates(item)">
-            {{item.nombreEstado}}
-          </v-chip>
+          <badge v-if="item.nombreEstado == 'Pendiente'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Cancelada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Validada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Completada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.nombreEstado == 'Rechazada'"
+                 :title="item.nombreEstado"
+                 :type="'solicitudRechazada'">
+          </badge>
         </template>
         <template v-slot:[`item.fechaJornada`]="{item}">
           {{ item.fechaJornada ? new Date(Date.parse(item.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') : null }}
@@ -1615,7 +1653,7 @@ export default {
     } else {
       this.historial = true
     }
-  }
+  },
 }
 </script>
 

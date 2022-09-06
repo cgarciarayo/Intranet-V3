@@ -1383,6 +1383,7 @@ status*/
   max-width: 150px;
   display: inline-block;
   margin-right: 0.5rem;
+  text-align: center;
 }
 .solicitudPendiente{
   border-color: rgb(250, 231, 67);
@@ -1424,6 +1425,11 @@ status*/
 }
 .text_light{
   color: $primaryColor !important;
+}
+
+.textAreaDialog{
+  border: 1px solid !important;
+  border-color: #F3F7FB !important;
 }
 
 

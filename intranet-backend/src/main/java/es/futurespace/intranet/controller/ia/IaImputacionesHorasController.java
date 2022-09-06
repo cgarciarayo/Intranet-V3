@@ -22,7 +22,6 @@ import java.sql.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
 public class IaImputacionesHorasController {
 
     private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);

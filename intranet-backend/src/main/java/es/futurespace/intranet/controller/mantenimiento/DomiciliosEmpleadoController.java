@@ -31,7 +31,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
  * **/
 @RestController
 @CrossOrigin
-@RequestMapping("/api")
 public class DomiciliosEmpleadoController {
 
     private static final Logger log = LogManager.getLogger(DomiciliosEmpleadoController.class);
