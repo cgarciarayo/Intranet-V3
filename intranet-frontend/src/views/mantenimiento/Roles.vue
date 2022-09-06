@@ -34,7 +34,7 @@
               </v-autocomplete>
             </v-col>
             <v-col cols="12" md="6">
-                  <span v-if="this.selectedRole">
+                  <span v-if="selectedRole">
                     <v-text-field
                         outlined
                         class="text-field-class"
@@ -49,38 +49,23 @@
           </v-row>
           <v-row justify="space-between">
             <v-col cols="12" md="12">
-                  <span v-if="this.selectedRole">
-                    <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
-                      <v-flex style="overflow: auto">
-                        <v-data-table
-                            :headers="assignHeaders"
-                            :items="assignElements"
-                            :search="assignSearch"
-                            :loading="this.assignElements.length === 0"
-                            :loading-text="$t('lLoading')"
-                            sort-by="idCiaEmpleado"
-                            show-select
-                            :single-select=false
-                            item-key="idCiaEmpleado"
-                            fixed-header
-                            height="50%"
-                            :hide-default-footer="true"
-                            v-model="selectedEmployees"
-                            disable-pagination
-                        >
-                        </v-data-table>
-                      </v-flex>
-                    </v-layout>
+                  <span v-if="selectedRole">
+                        <componente-tabla-selecable
+                          :headers="assignHeaders"
+                          :elements="assignElements"
+                          :search="assignSearch"
+                          :item-key="itemKey"
+                          :selection="singleSelection"
+                          @saveObjects="saveRolesEmployee">
+                        </componente-tabla-selecable>
                   </span>
             </v-col>
           </v-row>
         </div>
 
-          <v-row class="mx-0 mb-3">
-
+          <v-row class="mx-0 mb-3 mt-3">
               <v-btn class="mr-5 ml-2" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-
           </v-row>
 
       </v-card>
@@ -125,6 +110,7 @@ import { rolesService } from '@/services/mantenimiento/roles.service'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import componenteTablaSelecable from "@/components/componenteTablaSelecable"
 
 
 export default {
@@ -132,7 +118,7 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     dialogAvisos,
-
+    componenteTablaSelecable
   },
   data () {
     return {
@@ -156,6 +142,8 @@ export default {
       selectedCheckRoles: [],
       dialogAssignRoles: false,
       dialogEditRoles: false,
+      itemKey: "idCiaEmpleado",
+      singleSelection: false,
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
         {label: this.$t('lRoleAdminIQA'), idRol:2},
@@ -283,7 +271,7 @@ export default {
     },
     getRoles () {
       this.elements = []
-      rolesService.retrieveRolesExcept(8)
+      rolesService.retrieveRoles(8)
         .then((response) => {
           this.elements = this.transformData(response.data)
         })
@@ -321,6 +309,9 @@ export default {
       }
       return 0;
     },
+    saveRolesEmployee(empleados) {
+      this.selectedEmployees = empleados
+    }
   },
   computed: {
     pageTitle () {
