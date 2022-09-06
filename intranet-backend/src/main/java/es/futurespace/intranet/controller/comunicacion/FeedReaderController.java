@@ -20,7 +20,6 @@ import javax.inject.Inject;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
 public class FeedReaderController {
 
     private static final Logger log = LogManager.getLogger(FeedReaderController.class);

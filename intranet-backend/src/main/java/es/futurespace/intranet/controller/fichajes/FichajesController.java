@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 
 
 @Controller
-@RequestMapping("/api")
 public class FichajesController {
 
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);

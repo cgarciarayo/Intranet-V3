@@ -27,7 +27,6 @@ import java.util.List;
 import static es.futurespace.intranet.utils.Constants.*;
 
 @Controller
-@RequestMapping("/api")
 @CrossOrigin
 public class ClientesController {
 

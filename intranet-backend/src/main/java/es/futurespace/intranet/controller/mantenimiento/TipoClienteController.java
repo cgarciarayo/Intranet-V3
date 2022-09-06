@@ -24,7 +24,6 @@ import java.util.List;
  * REST controller for managing TipoCliente.
  */
 @RestController
-@RequestMapping("/api")
 public class TipoClienteController {
     private static final Logger log = LogManager.getLogger(TipoClienteController.class);
     private static final String ENTITY_NAME = "CtTiposCliente";

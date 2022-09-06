@@ -23,7 +23,6 @@ import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
  * Rest controller for managing CtEstadosProyecto.
  */
 @RestController
-@RequestMapping("/api")
 @CrossOrigin
 public class EstadosProyectoController {
 

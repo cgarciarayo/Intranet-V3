@@ -26,7 +26,6 @@ import static es.futurespace.intranet.utils.Constants.*;
  * Controller para gestionar las unidades de ejecucion
  */
 @RestController
-@RequestMapping("/api")
 @CrossOrigin
 public class UnidadesEjecucionController {
 

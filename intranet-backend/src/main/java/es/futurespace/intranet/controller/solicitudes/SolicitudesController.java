@@ -22,7 +22,6 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api")
 public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);

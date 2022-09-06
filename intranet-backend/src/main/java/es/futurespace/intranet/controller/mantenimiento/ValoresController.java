@@ -23,7 +23,6 @@ import java.util.List;
  * Controller para gestionar los Valores
  */
 @Controller
-@RequestMapping("/api")
 public class ValoresController {
 
     Integer valoresTipo = 001;
