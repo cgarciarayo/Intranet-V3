@@ -72,11 +72,6 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
                         logger.error("Token has expired " + HttpStatus.UNAUTHORIZED);
                         throw new IllegalAccessException("Token has expired " + HttpStatus.UNAUTHORIZED);
                     }
-                    // Check if token is valid
-                    if (!SecurityUtils.validateToken(request)) {
-                        logger.error("Invalid token structure " + HttpStatus.UNAUTHORIZED);
-                        throw new IllegalAccessException("Unauthorised request " + HttpStatus.UNAUTHORIZED);
-                    }
 
                     // Obtain authentication from JWT
                     String userAndUidCia = Jwts.parser()

@@ -20,7 +20,7 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 const state = {
   token: sessionStorage.getItem('token'),
   refreshToken: sessionStorage.getItem('refreshToken'),
-  username: sessionStorage.getItem('token'),
+  username: sessionStorage.getItem('username'),
   loginError: null,
   user: sessionStorage.getItem('user')
 }

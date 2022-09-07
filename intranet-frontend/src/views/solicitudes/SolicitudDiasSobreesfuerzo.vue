@@ -197,8 +197,6 @@ export default {
 
       this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia
 
-      console.log(this.sobreesfuerzo)
-
       solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'), false, false)
