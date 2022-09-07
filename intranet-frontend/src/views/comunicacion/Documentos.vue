@@ -130,6 +130,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       dialogEdit: false,
       modalDate: '',
       fechaPublicacion: null,
@@ -156,7 +167,7 @@ export default {
       ],
       rules: validations,
       offices: [],
-      search: ''
+      search: '',
     }
   },
   computed: {
@@ -170,8 +181,8 @@ export default {
       return this.documents.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },
@@ -236,10 +247,8 @@ export default {
                   this.deleteItemConfirm()
                 } else if (result.isDismissed) {
                   this.closeDelete()
-                  //this.deleteDocument()
                 }
               })
-      //this.$refs.form.reset()
     },
     newDocument () {
       comunicacionService.newDocument(this.editedItem)

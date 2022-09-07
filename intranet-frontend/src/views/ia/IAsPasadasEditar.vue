@@ -247,16 +247,6 @@ export default {
   },
   data () {
     return {
-      gestionAvisos(icon, title, message, persistent, buttons){
-        this.icon = icon
-        this.titleAviso = title
-        this.stringAviso = message
-        this.isPersistent = persistent
-        this.buttonYesOrNo = buttons
-        this.flagTextArea = false
-        !this.buttonYesOrNo ?
-            this.$refs.modalDialog.popUp(): ''
-      },
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -313,6 +303,16 @@ export default {
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+        this.flagTextArea = false
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
     getPeriodo(){
         if(this.selectedIA.fechaFin != null && this.selectedIA.fechaInicio != null){
           return this.selectedIA.fechaInicio.split('-')[2] + " " +

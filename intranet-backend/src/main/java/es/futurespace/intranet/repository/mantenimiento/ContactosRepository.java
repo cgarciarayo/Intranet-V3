@@ -73,6 +73,7 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 						@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
 						@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+	@Query (value = "SELECT c FROM CtContactos c WHERE c.email = :email")
 	List<CtContactos> getCtContactosByEmail(@Param("email") String email);
 
 }

@@ -225,19 +225,15 @@ export default {
 
     },
     getPositions (filterActive) {
-
       this.elements = []
-
       puestosService.retrievePositions(filterActive)
         .then((response) => {
           this.elements = response.data
 
         })
         .catch((error) => {
-
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-
         })
     },
     deletePosition () {
@@ -302,8 +298,8 @@ export default {
       return this.elements.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },

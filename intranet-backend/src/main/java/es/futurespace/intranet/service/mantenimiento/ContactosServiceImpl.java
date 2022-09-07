@@ -99,7 +99,7 @@ public class ContactosServiceImpl implements ContactosService {
             }
 
             //Validacion del contacto
-            validateContacto(ctContactos);
+            this.validateContacto(ctContactos, true);
 
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -126,7 +126,7 @@ public class ContactosServiceImpl implements ContactosService {
         log.info("[{}] updateContacto", userLoggedIn);
         try {
             // Validamos el contacto
-            validateContacto(ctContactos);
+            this.validateContacto(ctContactos, false);
 
             // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
@@ -210,23 +210,18 @@ public class ContactosServiceImpl implements ContactosService {
      * @param ctContactos -  CtContactos
      * @throws IntranetException Si no pasa la validacion se lanza la excepcion
      */
-    private void validateContacto(CtContactos ctContactos) throws IntranetException {
+    private void validateContacto(CtContactos ctContactos, Boolean esNuevo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Validando CtContactos [{}]",userLoggedIn, ctContactos);
 
         List<CtContactos> contactoSameEmail = contactosRepository.getCtContactosByEmail(ctContactos.getEmail());
-
-        if(contactoSameEmail != null){
+        log.info(contactoSameEmail.size());
+        if(!contactoSameEmail.isEmpty()){
             log.error("[{}] Ya existe un contacto con el mismo email {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CONTACTO_ALREADY_EXISTS);
         }
-        if(ctContactos.getIdContacto() == null){
-            log.error("[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
-        }
-        if(ctContactos.getIdContacto() < 0){
+        if((ctContactos.getIdContacto() == null || ctContactos.getIdContacto() < 0 ) && !esNuevo){
             log.error("[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
@@ -236,13 +231,7 @@ public class ContactosServiceImpl implements ContactosService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
         }
-        if(ctContactos.getCliente().getIdCliente() == null){
-            log.error("[{}] El campo id de cliente no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
-        }
-
-        validateLengthsContacto(ctContactos);
+        this.validateLengthsContacto(ctContactos);
     }
 
     /**
