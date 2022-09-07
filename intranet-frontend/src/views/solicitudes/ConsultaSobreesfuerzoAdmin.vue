@@ -80,8 +80,7 @@ export default {
 
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsultaAdminPageable(pageOptions)
           .then((response) => {
-            
-            console.log(response.data.totalElements);
+
             this.validacion = response.data.content
             this.totalPages = response.data.totalPages
             this.totalItems = response.data.totalElements

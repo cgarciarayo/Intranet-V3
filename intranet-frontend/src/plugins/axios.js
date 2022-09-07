@@ -28,7 +28,8 @@ AXIOS.interceptors.response.use((response) => {
   }
   // return the response
   return response
-}, (error) => {
+},
+async (error) => {
   // if the error hasn't defined the response
   if (!error.response) {
     // trace the message and reject it
