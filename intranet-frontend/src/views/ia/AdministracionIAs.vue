@@ -147,7 +147,6 @@ export default {
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
-          console.log(response.data)
           if(response.data.length == 0){
             this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
           }else{
@@ -205,7 +204,6 @@ export default {
       return this.estadoImputacion
     },
     calculateId(name) {
-      //console.log("Esto vale name", name)
       switch (name) {
         case "Pendiente":
           return 1
@@ -299,7 +297,6 @@ export default {
           let listado = [];
 
           this.estadosNecesarios.forEach(function(estadoIA) {
-            //console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
             listado.push(estadoIA.nombre)   
           })
           this.estadosIAsSelect = listado

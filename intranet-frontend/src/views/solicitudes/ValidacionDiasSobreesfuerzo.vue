@@ -60,7 +60,7 @@ export default {
         //{ text: this.$t('hProjectCode'), value: 'codPro', align: 'left', filterable:false, class:'headerTableColor' },
         { text: this.$t('hJustification'), value: 'justificacion',  align: 'left', sortable:true, class:'headerTableColor' },
         { text: this.$t('lState'), value: 'estadoSolicitud.estado',  align: 'left', sortable:true, class:'headerTableColor' },
-        { text: this.$t('tValidate'), value: 'validar', align: 'left', sortable:true, class:'headerTableColor'}
+        { text: this.$t('tValidate'), value: 'validarSobreesfuerzo', align: 'left', sortable:true, class:'headerTableColor'}
       ],
 
       estadosSolicitudes:{

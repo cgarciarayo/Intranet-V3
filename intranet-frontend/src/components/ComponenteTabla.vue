@@ -156,6 +156,33 @@
 
         </template>
 
+        <!-- Validacion sobreesfuerzo -->
+        <template v-slot:[`item.validarSobreesfuerzo`] = "{item}">
+          <v-tooltip  bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn  icon small color="green" @click="confirmarValidate(item)"
+                      v-bind="attrs"
+                      v-on="on"
+              >
+                <v-icon >mdi-check-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('tValidate')}}</span>
+          </v-tooltip>
+          <v-tooltip bottom >
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn  icon small color="red" @click="confirmarRechazo(item)"
+                      v-bind="attrs"
+                      v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
+
+        </template>
+
 
         <!-- COMUNICACION -->
         <template v-slot:[`item.nombre`]="{ item }">
