@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <componente-cabecera 
                         ref="componenteCabecera"
                         :pageTitle="this.pageTitle"
@@ -21,7 +34,8 @@
       </v-row>
     </v-card>
 
-    <componente-tabla 
+    <componente-tabla
+              v-if="objectDataTable.length !== 0"
               :elements="objectDataTable" 
               :headers="headers" 
               :flagSearch="true"
@@ -37,18 +51,31 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import dialogAvisos from '../../components/Avisos/Dialog.vue';
 
 export default {
   mixins:[dateFormatting],
   components:{
     ComponenteCabecera,
-    componenteTabla
+    componenteTabla,
+    dialogAvisos
   },
   data() {
     return {
       rules: {
         val: validations,
       },
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       monthNames: [
         "enero",
         "febrero",
@@ -87,6 +114,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     editItem(item){
       this.$router.push({ name: 'iasPasadasEditar', params: item })
     },
@@ -98,7 +135,7 @@ export default {
     searchIAs() {
       this.buscar = true;
       this.itemsIAs = [];
-      this.itemsIAs = [];
+      this.objectDataTable = [];
       this.getPeriodoByDate(this.$refs.componenteCabecera.filterInitialDate)
 
       let params = {
@@ -110,7 +147,11 @@ export default {
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
-          this.setObjetoDataTable(this.itemsIAs);
+          if(response.data.length == 0){
+            this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
+          }else{
+            this.setObjetoDataTable(this.itemsIAs);
+          }
         })
         .catch((error) => {
           console.log(error);
@@ -163,7 +204,6 @@ export default {
       return this.estadoImputacion
     },
     calculateId(name) {
-      //console.log("Esto vale name", name)
       switch (name) {
         case "Pendiente":
           return 1
@@ -257,7 +297,6 @@ export default {
           let listado = [];
 
           this.estadosNecesarios.forEach(function(estadoIA) {
-            //console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
             listado.push(estadoIA.nombre)   
           })
           this.estadosIAsSelect = listado

@@ -34,7 +34,8 @@
             <v-row class="d-flex justify-end mr-4 mb-4">
               <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="saveIALargoPlazo()">
+                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                         :disabled="readyToSave" v-on="on" @click="saveIALargoPlazo()">
                     <v-icon>mdi-content-save-outline</v-icon>
                   </v-btn>
                 </template>
@@ -140,15 +141,6 @@
                 @save="saveProyectoSelector"
                 class="elevation-2"/>
 
-          <!--<v-btn right color="primary" class="ml-4 mb-2" @click="saveIALargoPlazo()"
-          >{{ this.$t("bSave") }}
-          </v-btn>-->
-          <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
-            {{ $t("e1106") }}
-          </v-snackbar>
-          <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
-            {{ $t("e1107") }}
-          </v-snackbar>
 
       </v-card>
       <v-row>
@@ -264,8 +256,6 @@ export default {
       fechas: [],
       imputacionLargoPlazo: {},
       imputaciones: [],
-      alertSaveIA: false,
-      alertHorasSaveIA: false,
       total: '',
     };
   },
@@ -344,15 +334,13 @@ export default {
     saveIALargoPlazo() {
       this.rows.forEach((row) => {
         if (row.actividad === null) {
-          this.alertSaveIA = true;
+
+          this.gestionAvisos('warning','', this.$t("e1106") , false, false )
           row.actividadNull = true;
         }
       });
       if (this.sumaColumnaHoras(this.rows) > 24) {
-        this.alertHorasSaveIA = true;
-        return;
-      }
-      if (this.alertSaveIA) {
+        this.gestionAvisos('warning','',  this.$t("e1107")  , false, false )
         return;
       }
       this.setRowsList();
@@ -363,6 +351,16 @@ export default {
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
+
+
+          this.$refs.componenteCabecera.selectedIdsEmployees[0] = '';
+          this.$refs.componenteCabecera.filterInitialDate= '';
+          this.$refs.componenteCabecera.filterFinalDate = '';
+          this.selectedEmpleados[0] = ''
+          this.$refs.componenteCabecera.employeesNames = [];
+          this.$refs.componenteCabecera.$refs.employeesSelector.selectedEmpleado = []
+
+
         })
         .catch((error) => {
           this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
@@ -565,6 +563,17 @@ export default {
     },
     totales(){
       return this.sumaColumnaHoras(this.rows)
+    },
+    readyToSave(){
+      if (this.$refs.componenteCabecera.selectedIdsEmployees.length == 0 ||
+      this.$refs.componenteCabecera.filterInitialDate === '' ||
+      this.$refs.componenteCabecera.filterInitialDate === '') {
+        return true
+      }
+      else{
+        return false
+      }
+
     }
 
   },
