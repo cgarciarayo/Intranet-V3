@@ -701,8 +701,8 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("tErrorProject ") +
-              item.idProyecto +
+            this.$t("tErrorProject ") + " " +
+              item.idProyecto + " " +
               this.$t("tErrordoesNotExistOrNotFound"),
               false,
               false
@@ -715,8 +715,8 @@ export default {
       this.gestionAvisos(
         "error",
         this.$t("tErrorAlert"),
-        this.$t("tErrorProject ") +
-          item.idProyecto +
+        this.$t("tErrorProject ") + " " +
+          item.idProyecto + " " +
           this.$t("tErrordoesNotExistOrNotFound"),
           false,
           false

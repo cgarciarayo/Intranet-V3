@@ -26,7 +26,7 @@
               persistent
               max-width="35%">
       <v-form ref="form">
-        <v-card tile color="background1" class="pa-5">
+        <v-card tile color="background3" class="pa-5">
           <v-row class="ml-3 py-3">
             <h3>{{ itemDialogTitle }}</h3>
           </v-row>

@@ -1,8 +1,8 @@
 <template>
   <div>
   <v-dialog  :persistent="persistent" v-model="active" width="500px" >
-    <v-card color="background1">
-      <div class="py-10 px-10">
+    <v-card color="background3">
+      <div class="py-10 px-5">
         <v-row class="d-flex flex-row justify-center mb-3">
           <v-icon v-if="icon == 'question'" size="90" class="text_light">mdi-help-circle-outline</v-icon>
           <v-icon v-else-if="icon == 'success'" size="90" style="color: yellowgreen">mdi-check-circle-outline</v-icon>
@@ -10,7 +10,7 @@
           <v-icon v-else-if="icon == 'warning'" size="90" style="color: goldenrod">mdi-alert-circle-outline</v-icon>
         </v-row>
         <v-row class="d-flex flex-row justify-center mb-3">
-          <h2 class="mx-5" style="text-align: center !important;">{{this.title}}</h2>
+          <h3 class="mx-5" style="text-align: center !important;">{{this.title}}</h3>
         </v-row>
         <v-row class="d-flex flex-row justify-center mb-5">
           <span class="mx-5" style="text-align: center !important;">{{this.string}}</span>
@@ -18,10 +18,14 @@
         <v-row v-if="flagTextArea" class="d-flex flex-row justify-center">
           <v-col cols="12">
             <v-textarea
-                class="mx-5"
+                class="mx-5 textAreaDialog"
                 solo
+                flat
                 :label="textAreaLabel"
-                v-model="textAreaText">
+                v-model="textAreaText"
+                background-color="headerTableColor"
+                hide-details
+            >
             </v-textarea>
           </v-col>
           <p v-if="!textAreaIsValid" style="color: red; text-align: center;" class="mx-5">{{textAreaValidation != '' ? textAreaValidation: 'Este campo no puede estar vacío.'}}</p>
@@ -136,3 +140,7 @@ export default {
   }
 }
 </script>
+<style>
+
+
+</style>

@@ -24,7 +24,7 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
-        <v-card tile color="background1" class="pa-5">
+        <v-card tile color="background3" class="pa-5">
           <v-row><h3 class="ml-6 mt-2">{{ itemDialogTitle }}</h3></v-row>
           <div class="pt-4">
             <v-container>

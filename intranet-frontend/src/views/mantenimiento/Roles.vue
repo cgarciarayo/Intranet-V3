@@ -21,7 +21,7 @@
     </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
-      <v-card tile color="background1" class="pa-5">
+      <v-card tile color="background3" class="pa-5">
         <v-row class="ml-3 py-3">
           <h3>{{$t('tAssignRoles')}}</h3></v-row>
         <div class="mx-2">
