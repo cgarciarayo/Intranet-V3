@@ -333,20 +333,23 @@
             <v-icon >mdi-calendar-search</v-icon>
           </v-btn>
 
-          <v-tooltip bottom>
+          <v-tooltip v-if="flagValidacionVacacionesManager" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="green" @click="confirmarValidate(item)"
+              <v-btn  icon small color="green" @click="confirmarValidate(item)"
                      v-bind="attrs"
-                     v-on="on">
+                     v-on="on"
+                      :disabled="item.solicitudesVacaciones.estadoVacaciones.estado === 'Validada' ? true:
+                       item.solicitudesVacaciones.estadoVacaciones.estado === 'Disfrutada' ? true : false"
+              >
                 <v-icon >mdi-check-circle-outline</v-icon>
               </v-btn>
             </template>
             <span>{{$t('tValidate')}}</span>
           </v-tooltip>
 
-          <v-tooltip bottom>
+          <v-tooltip bottom v-if="flagValidacionVacacionesManager">
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" @click="confirmarRechazo(item)"
+              <v-btn  icon small color="red" @click="confirmarRechazo(item)"
                      v-bind="attrs"
                      v-on="on">
                 <v-icon >mdi-close-circle-outline</v-icon>
