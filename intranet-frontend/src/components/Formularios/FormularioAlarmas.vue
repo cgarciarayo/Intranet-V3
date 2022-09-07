@@ -14,14 +14,14 @@
     >
     </dialog-avisos>
   <v-dialog v-model="dialog" persistent max-width="1200px">
-      <v-tabs v-model="tab" grow background-color="background1">
+      <v-tabs v-model="tab" grow background-color="background3">
         <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
         <v-tab>{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
         <v-tab-item>
-          <v-card color="background1">
+          <v-card color="background3">
             <v-row class="pt-4 ml-3 mb-3"><h3 class="pt-5 ml-3">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
             <div class="pt-4 px-6">
               <v-form ref="periodicForm">
@@ -160,7 +160,7 @@
         </v-tab-item>
         <!-- Tabulacion de alarma de evento -->
         <v-tab-item>
-          <v-card tile color="background1">
+          <v-card tile color="background3">
             <v-row class="pt-4 ml-6 mb-3">
               <h3>{{$t("tNewEventAlarm") }}</h3>
             </v-row>
