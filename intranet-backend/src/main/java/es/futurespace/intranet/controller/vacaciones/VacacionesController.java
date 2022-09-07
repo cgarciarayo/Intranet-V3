@@ -41,6 +41,7 @@ import static es.futurespace.intranet.utils.Constants.LOG_INFO;
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
  */
 @RestController
+@RequestMapping("/api")
 public class VacacionesController {
     private static final Logger log = FsLogManager.getLogger(VacacionesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";

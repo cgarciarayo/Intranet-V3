@@ -22,6 +22,7 @@ import java.util.List;
 
 @CrossOrigin
 @RestController
+@RequestMapping("/api")
 public class AlarmaController {
     private static final Logger log = LogManager.getLogger(AlarmaController.class);
     private static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";

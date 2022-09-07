@@ -17,7 +17,7 @@ import java.util.Date;
 import java.util.List;
 
 @Controller
-@RequestMapping("/ofertas")
+@RequestMapping("/api/ofertas")
 @CrossOrigin
 public class OfertasController {
 

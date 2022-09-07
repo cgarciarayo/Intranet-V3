@@ -28,6 +28,7 @@ import java.util.List;
  */
 @CrossOrigin
 @RestController
+@RequestMapping("/api")
 public class ContactoController {
 
 	private static final Logger log = LogManager.getLogger(ContactoController.class);

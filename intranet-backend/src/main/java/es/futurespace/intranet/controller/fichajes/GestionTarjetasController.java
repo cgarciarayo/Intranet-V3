@@ -23,6 +23,7 @@ import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 
 @RestController
+@RequestMapping("/api")
 public class GestionTarjetasController {
 
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);

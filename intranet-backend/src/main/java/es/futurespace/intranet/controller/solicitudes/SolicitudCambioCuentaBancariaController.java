@@ -22,7 +22,7 @@ import static es.futurespace.intranet.utils.Constants.*;
  * Controller que recibe las peticiones de solicitud de cambio de cuenta bancaria
  */
 @RestController
-@RequestMapping("/Solicitudes/SolicitudCambioCuentaBancaria")
+@RequestMapping("/api/Solicitudes/SolicitudCambioCuentaBancaria")
 public class SolicitudCambioCuentaBancariaController {
 
     private static final Logger log = FsLogManager.getLogger(SolicitudCambioCuentaBancariaController.class);

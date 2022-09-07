@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.Constants.*;
 
 @RestController
+@RequestMapping("/api")
 public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);

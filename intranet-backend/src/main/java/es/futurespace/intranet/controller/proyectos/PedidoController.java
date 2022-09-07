@@ -20,7 +20,7 @@ import java.util.List;
  * Controller para gestionar los Pedidos de un Proyecto
  */
 @RestController
-@RequestMapping("/pedido")
+@RequestMapping("/api/pedido")
 public class PedidoController {
 
     private final Logger log = FsLogManager.getLogger(PedidoController.class);

@@ -21,6 +21,7 @@ import static es.futurespace.intranet.utils.Constants.*;
 
 
 @RestController
+@RequestMapping("/api")
 public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
     private static final String ENTITY_NAME = "CtTiposDesarrollo";

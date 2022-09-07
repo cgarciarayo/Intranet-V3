@@ -27,6 +27,7 @@ import java.util.List;
  */
 @RestController
 @Controller
+@RequestMapping("/api")
 @CrossOrigin
 public class CalendarioController {
 
