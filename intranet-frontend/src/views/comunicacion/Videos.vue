@@ -21,10 +21,10 @@
   </componente-cabecera>
   <v-dialog v-model="dialogEdit" persistent max-width="45%">
     <v-form ref="form">
-      <v-card tile>
-        <v-card-title>
-          <h2>{{ itemDialogTitle }}</h2>
-        </v-card-title>
+      <v-card tile color="background3">
+
+        <h2 class="pl-5 pt-5">{{ itemDialogTitle }}</h2>
+
         <v-card-text>
           <v-container>
             <v-row>

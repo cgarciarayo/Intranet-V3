@@ -181,6 +181,10 @@
         </v-menu>
       </template>
       <!-- Expandible de Distribución Mensual de Ingresos -->
+      <template v-slot:[`item.code`]="{item}">
+        <span class="text_light" style="font-weight: bold">{{ item.code }}</span>
+      </template>
+
       <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
                 <td :colspan="headers.length" >
                   <v-data-table :items="listFinal(item.months)" 
@@ -193,7 +197,7 @@
                     <template v-slot:[`item.earnings`]="{ item }"> {{ formatterEuro(item.earnings) }} </template>
                   </v-data-table>
                 </td>
-      </template>  
+      </template>
       <!----------------------- ------------------->
       <template v-else v-slot:expanded-item="{ item }">
         <td :colspan="headers.length">

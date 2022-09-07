@@ -24,7 +24,7 @@
     </dialog-avisos>
     <v-dialog v-model="dialogSave" persistent max-width="35%">
       <v-form ref="form">
-        <v-card tile color="background1" class="pa-5">
+        <v-card tile color="background3" class="pa-5">
           <v-row class="mx-3 py-3">
             <h3 class="">{{ itemDialogTitle }}</h3>
           </v-row>
