@@ -20,6 +20,7 @@ import java.util.List;
  * Clase Controller para gestionar los roles de los empleados
  */
 @RestController
+@RequestMapping("/api")
 public class RolesController {
 
     private static final Logger log = FsLogManager.getLogger(RolesController.class);

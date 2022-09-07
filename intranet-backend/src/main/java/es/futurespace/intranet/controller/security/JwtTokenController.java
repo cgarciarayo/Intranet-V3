@@ -22,6 +22,7 @@ import java.util.*;
 import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
 
 @Controller
+@RequestMapping("/api")
 @CrossOrigin
 public class JwtTokenController {
 

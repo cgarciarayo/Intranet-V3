@@ -20,6 +20,7 @@ import java.util.List;
 import static es.futurespace.intranet.utils.Constants.*;
 
 @RestController
+@RequestMapping("/api")
 public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
     private static final String ENTITY_NAME = "CtEstadosOferta";

@@ -26,6 +26,7 @@ import java.text.ParseException;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class RentabilidadController {
 
     private static final String FINALLY_RESPONSE = "[{}] Response {}";

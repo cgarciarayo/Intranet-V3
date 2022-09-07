@@ -25,6 +25,7 @@ import static es.futurespace.intranet.utils.Constants.*;
  */
 @RestController
 @Controller
+@RequestMapping("/api")
 @CrossOrigin
 public class SectoresController {
 

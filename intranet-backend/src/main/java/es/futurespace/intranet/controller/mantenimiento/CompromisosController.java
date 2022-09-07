@@ -23,6 +23,7 @@ import java.util.List;
  * Controller para gestionar los Compromisos
  */
 @Controller
+@RequestMapping("/api")
 public class CompromisosController {
 
 	private static final Logger log = LogManager.getLogger(CompromisosController.class);

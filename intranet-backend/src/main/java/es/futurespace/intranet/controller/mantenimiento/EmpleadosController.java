@@ -35,6 +35,7 @@ import static es.futurespace.intranet.utils.Constants.*;
  * REST controller for managing EmEmpleados.
  */
 @RestController
+@RequestMapping("/api")
 public class EmpleadosController {
 
     // Constantes de clase

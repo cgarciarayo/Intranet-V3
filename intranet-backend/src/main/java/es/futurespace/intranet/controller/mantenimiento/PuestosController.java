@@ -24,6 +24,7 @@ import static es.futurespace.intranet.utils.Constants.*;
  * Contoller para gestionar Puestos
  */
 @RestController
+@RequestMapping("/api")
 public class PuestosController {
 
 	private static final Logger log = FsLogManager.getLogger(PuestosController.class);
