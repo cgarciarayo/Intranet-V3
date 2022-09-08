@@ -13,6 +13,16 @@
       :persistent="isPersistent"
   >
   </dialog-avisos>
+  <componente-cabecera
+                  ref="componenteCabecera"
+                  :page-title="this.pageTitle"
+                  :flag-selector-employee="true"
+                  :flag-num-dias-sobreesfuerzo="true"
+                  :flag-justificacion-sobreesfuerzo="true"
+                  :numeroDiasSobreesfuerzoPare="sobreesfuerzo.numeroDias"
+                  @updat="updateDiasSobreesfuerzoPadre"
+                  />
+
   <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
     <v-row class=" px-10 ">
       <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -43,7 +53,8 @@
             >
             </empleado-selector>
           </v-col>
-          <v-col cols="12" md="3">
+          <!-- El selector de proyectos no asocia ningún día de sobreesfuerzo -->
+          <!-- <v-col cols="12" md="3">
             <v-text-field
                 class="text-field-class"
                 outlined
@@ -68,7 +79,7 @@
                 class="elevation-2"
             >
             </proyecto-selector>
-          </v-col>
+          </v-col> -->
           <v-col cols="12" md="2">
             <v-text-field
                 class="text-field-class"
@@ -100,7 +111,6 @@
             </v-textarea>
           </v-col>
         </v-row>
-
       </v-form>
 
 
@@ -117,19 +127,20 @@
 
 <script>
 import validations from '@/mixins/validations'
-import proyectoSelector from "@/components/ProyectoSelector"
+//import proyectoSelector from "@/components/ProyectoSelector"
 import empleadoSelector from "@/components/EmpleadoSelector";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components: {
+    ComponenteCabecera,
     empleadoSelector,
-    proyectoSelector,
+  //  proyectoSelector,
     dialogAvisos
   },
   data() {
-
     return {
       vistaSolicitudes: true,
       rules: {
@@ -162,7 +173,7 @@ export default {
         idCiaEmpleado: null,
         idCiaSolicitor: null,
         //idProyecto: null,
-        numeroDias: null,
+        numeroDias: 0,
         justificacion: null,
         idEstado: null,
         fechaAlta: null,
@@ -192,6 +203,11 @@ export default {
       this.buttonYesOrNo = buttons
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
+    },
+    updateDiasSobreesfuerzoPadre(numerosDiasHijo){
+      console.log('Llego al padre');
+      console.log(numerosDiasHijo)
+      this.sobreesfuerzo.numeroDias = numerosDiasHijo;
     },
     saveSobreesfuerzo() {
 
