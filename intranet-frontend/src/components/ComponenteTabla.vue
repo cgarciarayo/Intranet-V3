@@ -61,7 +61,7 @@
         <!-- Cabecera para el input de búsqueda -->
         <v-card-title v-if="flagSearch " >
             <v-text-field class="text-field-class"
-                          outlined v-model="search" 
+                          outlined v-model="dataSearched"
                           append-icon="mdi-magnify"
                           :label="$t('ttSearchByNameOrCode')" 
                           single-line 
@@ -124,7 +124,7 @@
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-                    :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
+                    :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
         <!-- Dias de sobreesfuerzo -->
@@ -1336,6 +1336,8 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      dataSearched:'',
+
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1630,6 +1632,14 @@ export default {
     }
   },
   computed:{
+    searchData:{
+      get: function(){
+        return this.search
+      },
+      setter: function(value){
+        this.dataSearched = value
+      }
+    },
     isDark(){
       return this.$vuetify.theme.dark
     },
