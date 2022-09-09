@@ -1,5 +1,5 @@
 <template>
-  <div>
+   <div>
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -426,6 +426,19 @@
                 clearEmployee()">
               </v-text-field>
         </v-col>
+        <v-col cols="12" sm="2" v-if="flagNumDiasSobreesfuerzo">
+          <!--    Numero de dias de sobreesfuerzo   -->
+          <v-text-field outlined class="text-field-class"
+                type="number"
+                :label="$t('lNumberOfDays')"
+                step="any"
+                min="0"
+                ref="input"
+                :rules="[rules.numberRule]"
+                v-model.number.trim="numeroDiasSobreesfuerzoAct">
+              </v-text-field>
+        </v-col>
+
         <v-col cols="12" sm="3" v-if="flagRC">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
@@ -526,6 +539,25 @@
           ></v-select>
         </v-col>
       </v-row>
+      <v-row>
+          <v-col cols="12" v-if="flagJustificacionSobreesfuerzo">
+            <v-textarea
+                class="text-field-class"
+                outlined
+                color="white"
+                :rules="[rules.notEmptyField]"
+                v-model.trim="justificacionSobreesfuerzoAct"
+            >
+              <template v-slot:label
+              >
+              
+                <div>
+                  {{ $t('hJustification') }} <small>( {{ $t('hRequired') }} )</small>
+                </div>
+              </template>
+            </v-textarea>
+          </v-col>
+        </v-row>
       <v-row class="pt-0">
         <!-- Checkbox para seleccionar actividad-->
         <v-col cols="12" sm="3" v-if="flagConActividad">
@@ -566,6 +598,10 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
+        <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" 
+             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && selectedEmpleados)">
+        {{$t('bSave')}}
+      </v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
@@ -696,6 +732,7 @@
 
 </template>
 <script>
+import validations from '@/mixins/validations'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
@@ -736,6 +773,8 @@ export default {
     flagUE:{type:Boolean},
     flagSelectorProject: {type:Boolean},
     flagSelectorEmployee: {type:Boolean},
+    flagNumDiasSobreesfuerzo: {type:Boolean},
+    flagJustificacionSobreesfuerzo: {type:Boolean},
     flagRC:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
@@ -818,6 +857,9 @@ export default {
       searchVariableByName: '',
       searchVariableByCode:'',
       proyectosPadreSelectedFilter:'',
+      // Sobreesfuerzo
+      numeroDiasSobreesfuerzoAct: null,
+      justificacionSobreesfuerzoAct: null,
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, width: '5%'},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
@@ -929,6 +971,21 @@ export default {
       managerIconAux: '',
       managerSelectorIconAux: '',
       originProjectIconAux: '',
+      rules: {
+        val: validations,
+        length100ValidationMax: (value) => {
+          return ((value && value.trim().length <= 100) || this.$t('lMaxLength100'))
+        },
+        length20ValidationMax: (value) => {
+          return ((value && value.trim().length <= 20) || this.$t('lMaxLength20'))
+        },
+        notEmptyField: (value) => {
+          return (isNaN(value) || this.$t('hRequired'));
+        },
+        numberRule: (value) => {
+          return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
+        },
+      },
     }
   },
   methods:{
@@ -947,6 +1004,14 @@ export default {
     },
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
+    },
+    saveSobreesfuerzoHijo(){
+      this.$emit('save-solicitud-sobreesfuerzo', this.numeroDiasSobreesfuerzoAct, this.justificacionSobreesfuerzoAct,this.selectedEmpleados);
+      this.justificacionSobreesfuerzoAct = null
+      this.numeroDiasSobreesfuerzoAct = null
+      this.employeesNames = []
+      this.selectedIdsEmployees = []
+      this.selectedEmpleados = []   
     },
     //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
     updateParent(){
