@@ -61,7 +61,7 @@
         <!-- Cabecera para el input de búsqueda -->
         <v-card-title v-if="flagSearch " >
             <v-text-field class="text-field-class"
-                          outlined v-model="search" 
+                          outlined v-model="dataSearched"
                           append-icon="mdi-magnify"
                           :label="$t('ttSearchByNameOrCode')" 
                           single-line 
@@ -124,7 +124,7 @@
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
-                    :loading-text="$t('lLoading')" :search="search" :no-results="this.elements.length===0"
+                    :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
         <!-- Dias de sobreesfuerzo -->
@@ -153,6 +153,33 @@
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudRechazada'">
           </badge>
+
+        </template>
+
+        <!-- Validacion sobreesfuerzo -->
+        <template v-slot:[`item.validarSobreesfuerzo`] = "{item}">
+          <v-tooltip  bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn  icon small color="green" @click="confirmarValidate(item)"
+                      v-bind="attrs"
+                      v-on="on"
+              >
+                <v-icon >mdi-check-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('tValidate')}}</span>
+          </v-tooltip>
+          <v-tooltip bottom >
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn  icon small color="red" @click="confirmarRechazo(item)"
+                      v-bind="attrs"
+                      v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
 
         </template>
 
@@ -542,7 +569,16 @@
               {{item.codigo}}
             </span>
         </template>
-
+        <template v-slot:[`item.full_nameRC`]="{ item }">
+          {{ item.responsableComercial.nombre }}
+          {{ item.responsableComercial.primerApellido }}
+          {{ item.responsableComercial.segundoApellido }}
+        </template>
+        <template v-slot:[`item.full_nameRT`]="{ item }">
+          {{ item.responsableTecnico.nombre }}
+          {{ item.responsableTecnico.primerApellido }}
+          {{ item.responsableTecnico.segundoApellido }}
+        </template>
         <!-- PROYECTO (DOCUMENTACIÓN) -->
         <template v-slot:[`item.uri`]="{ item }">
           <template>
@@ -960,14 +996,15 @@
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio ? item.fechaInicio.split('-').reverse().join('.') : null }} </span>
-          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
+          <span v-else-if="item.fechaInicio ? item.fechaInicio.includes('/') : null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
           <span v-if="item.fechaFin ? item.fechaFin.includes('-') : null"> {{ item.fechaFin ? item.fechaFin.split('-').reverse().join('.') : null }} </span>
-          <span v-else-if="item.fechaFin != null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
+          <span v-else-if="item.fechaFin ? item.fechaFin.includes('/') : null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">
-          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
+          <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('-') : null"> {{ item.fechaGarantia ? item.fechaGarantia.split('-').reverse().join('.') : null }} </span>
+          <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('/') : null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{ item.fechaModi ? (new Date(item.fechaModi).toLocaleString()).split('/').join('.') : null }}</span>
@@ -1309,6 +1346,8 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      dataSearched:'',
+
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1603,6 +1642,14 @@ export default {
     }
   },
   computed:{
+    searchData:{
+      get: function(){
+        return this.search
+      },
+      setter: function(value){
+        this.dataSearched = value
+      }
+    },
     isDark(){
       return this.$vuetify.theme.dark
     },

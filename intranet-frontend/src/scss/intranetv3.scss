@@ -1146,6 +1146,20 @@ status*/
 .flecha_icon_light{
   color: $primaryColor !important;
 }
+// V-Tabs
+.active-tab{
+  background-color: white;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
+}
+.tab-all:hover{
+ background-color: transparent;
+}
+.tab-all{
+  color: #026fc1;
+}
 
 #calendarLight{
   .calendar table.month th.month-title{

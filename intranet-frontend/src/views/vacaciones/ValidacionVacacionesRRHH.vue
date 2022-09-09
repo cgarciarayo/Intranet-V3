@@ -19,13 +19,18 @@
     >
     </dialog-avisos>
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-4 mx-3 mt-5" tile>
-        <v-tabs v-model="tab" show-arrows>
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mt-5" tile>
+        <v-tabs v-model="tab"
+                show-arrows
+                hide-slider
+                background-color="background1"
+                active-class="active-tab"
+                >
           <v-tabs-slider></v-tabs-slider>
-          <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
-          <v-tab>{{$t('tHolidaysPendingValidation')}}</v-tab>
-          <v-tab>{{$t('lValidated')}}</v-tab>
-          <v-tab>{{$t('lEnjoyed')}}</v-tab>
+          <v-tab class="tab-all ml-4">{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
+          <v-tab class="tab-all">{{$t('tHolidaysPendingValidation')}}</v-tab>
+          <v-tab class="tab-all">{{$t('lValidated')}}</v-tab>
+          <v-tab class="tab-all">{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
       </v-card>
         <v-tabs-items v-model="tab" class="transparent">
@@ -325,9 +330,7 @@ created () {
 }
 
 </script>
-<style>
-
-
+<style scoped>
 
 </style>
 

@@ -6,8 +6,8 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true"
-                        :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
-                        :flag-managers="true">
+                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
+                         :flag-employees-managers="true">
                     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -65,9 +65,13 @@
     </v-dialog>
     <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="show">
         <!--Tabs for each manager's table-->
-        <v-tabs v-model="tab" show-arrows>
+        <v-tabs v-model="tab"
+                show-arrows
+                hide-slider
+                background-color="background1"
+                active-class="active-tab">
           <v-tabs-slider></v-tabs-slider>
-          <v-tab v-for="n in menu" :key="n.tab"
+          <v-tab v-for="n in menu" :key="n.tab" class="tab-all"
               @change="idCiaSelectedManager=n.idCiaEmpleado;checkIfCanAssignNewEmployee();">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <v-divider></v-divider>

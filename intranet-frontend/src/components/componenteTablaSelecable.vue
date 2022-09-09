@@ -82,6 +82,7 @@
         :loading="this.elements.length === 0"
         class="elevation-0"
         show-select
+        :sort-by="itemKey"
         return-object
         :single-select= "selection"
         :loading-text="$t('lLoading')"

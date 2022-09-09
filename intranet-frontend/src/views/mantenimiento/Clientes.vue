@@ -246,6 +246,7 @@ import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const originView = 'selectorEmpleadosByPuesto'
 
@@ -255,7 +256,8 @@ export default {
   components: {
     empleadoByPuestoSelector,
     ComponenteCabecera,
-    ComponenteTablaPaginacionBack
+    ComponenteTablaPaginacionBack,
+    dialogAvisos
   },
 
 

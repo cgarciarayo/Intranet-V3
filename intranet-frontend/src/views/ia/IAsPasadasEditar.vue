@@ -45,15 +45,14 @@
       <v-card-title class="mx-0 px-0">
         <v-col class="mx-0 px-0" cols="auto">
           <h3 class="mb-4">{{ $t('lActivityAllocationRejected') }}</h3>
-          <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
+          <h3>{{ this.selectedIA.idCiaEmpleado }} - {{ this.selectedIA.nombre  }}</h3>
         </v-col>
       </v-card-title>
       <v-card-text>
         <v-row class="pa-2">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 green--text font-weight-bold" v-if="estadoIA === 'Validada'">{{ $t('lAllocationValidated') }}</p>
-          <p class="ml-2 mb-0 red--text font-weight-bold" v-else-if="estadoIA === 'Rechazada'">{{ $t('lAllocationRejected') }}</p>
+          <p class="ml-2 mb-0 red--text font-weight-bold" v-if="estadoIA === 'Rechazada'">{{ $t('lAllocationRejected') }}</p>
           <p class="ml-2 mb-0 font-weight-bold" v-else>{{ $t('lAllocationCompleted') }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
@@ -111,16 +110,18 @@
         <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
       </v-row>
     </v-card>
-    <!-- PENDIENTE -->
-    <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0" v-if="estadoIA !== 'Rechazada'">
+    <!-- Los demás estados -->
+    <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0" v-else>
       <v-card-title>
-        <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
+        <h3>{{ this.selectedIA.idCiaEmpleado }} - {{ this.selectedIA.nombre  }}</h3>
       </v-card-title>
       <v-card-text>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA ==='Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-validada" v-else-if="estadoIA === 'Validada'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-validada" v-else-if="estadoIA === 'Rechazada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
@@ -246,16 +247,6 @@ export default {
   },
   data () {
     return {
-      gestionAvisos(icon, title, message, persistent, buttons){
-        this.icon = icon
-        this.titleAviso = title
-        this.stringAviso = message
-        this.isPersistent = persistent
-        this.buttonYesOrNo = buttons
-        this.flagTextArea = false
-        !this.buttonYesOrNo ?
-            this.$refs.modalDialog.popUp(): ''
-      },
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -312,6 +303,16 @@ export default {
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+        this.flagTextArea = false
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
     getPeriodo(){
         if(this.selectedIA.fechaFin != null && this.selectedIA.fechaInicio != null){
           return this.selectedIA.fechaInicio.split('-')[2] + " " +
@@ -772,7 +773,11 @@ export default {
     }
     let fecha = new Date();
     this.fechas = fecha.GetDaysOfWeek(new Date(this.selectedIA.fechaInicio));
-    this.estadoIA = this.selectedIA.estadoImputacion;
+    /*En función de donde se haya redirigido a esta vista el objeto selectedIA viene de una forma u otra por eso
+    se evalua el tipo en la linea de abajo
+     */
+    typeof(this.selectedIA.estadoImputacion) == "object" ? this.estadoIA = this.selectedIA.estadoImputacion.nombre :
+        this.estadoIA = this.selectedIA.estadoImputacion
     this.user = JSON.parse(this.$store.getters.user);
     proyectoService.retrieveProjectInfo(0)
         .then((result) => {
@@ -887,6 +892,58 @@ export default {
                                     }
                                 )
                               }
+                            })
+                      }else{
+                        imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
+                            .then((resultIA) => {
+                              if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
+                                this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+                                this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+                                this.saveButton = true
+                              } else {
+                                resultIA.data.imputacionesProyectos.forEach((ia) => {
+                                  let proyecto = {...ia.proyecto}
+                                  if (proyecto.idProyecto === 0) {
+                                    proyecto.activities = this.proyecto0.activities
+                                  } else {
+                                    proyecto.activities = []
+                                    proyecto.activities.push(ia.actividad)
+                                  }
+                                  proyecto = this.addDefaultDayTime(proyecto, true, false)
+                                  proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
+                                  proyecto.actividad = ia.actividad
+                                  proyecto.dias.L = ia.horas[6].toString().replace(".",",")
+                                  proyecto.dias.M = ia.horas[5].toString().replace(".",",")
+                                  proyecto.dias.X = ia.horas[4].toString().replace(".",",")
+                                  proyecto.dias.J = ia.horas[3].toString().replace(".",",")
+                                  proyecto.dias.V = ia.horas[2].toString().replace(".",",")
+                                  proyecto.dias.S = ia.horas[1].toString().replace(".",",")
+                                  proyecto.dias.D = ia.horas[0].toString().replace(".",",")
+                                  proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
+                                  proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
+                                  proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
+                                  proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
+                                  proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
+                                  proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
+                                  proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
+                                  proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
+                                  this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
+                                  this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
+
+                                  if (this.rows.length >= 2) {
+                                    this.deleteEnabled = true
+                                  }
+                                  this.$forceUpdate()
+                                })
+                              }
+                            })
+                            .catch((error) => {
+                              console.log(error);
+                              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+                              this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
+                              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+                              this.rowsRechazadaBeginning=(JSON.parse(JSON.stringify({...this.proyecto0})))
+                              this.saveButton = true
                             })
                       }
                     })

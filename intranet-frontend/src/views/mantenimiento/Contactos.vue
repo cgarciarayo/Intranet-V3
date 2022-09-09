@@ -386,7 +386,8 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     retrieveUbicaciones(){
@@ -397,18 +398,20 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
     },
     deleteContact () {
       contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.idCliente)
         .then(() => {
           this.getContacts()
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
           console.log(error)
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     sendContact () {
@@ -416,7 +419,7 @@ export default {
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
@@ -426,11 +429,12 @@ export default {
         contactosService.updateContact(this.editedItem)
           .then(() => {
             this.getContacts()
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
             console.log(error)
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       }
     },
@@ -441,20 +445,6 @@ export default {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
-    },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
     },
     /*Abrir el modal para seleccionar un cliente*/
     openClientSelection () {
@@ -485,8 +475,8 @@ export default {
       return this.elements.filter((element) => {
           let toSearch = element.nombre + element.primerApellido + element.segundoApellido
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },

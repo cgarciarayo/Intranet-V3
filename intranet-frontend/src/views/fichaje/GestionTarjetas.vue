@@ -59,10 +59,14 @@
     </FormGestionTarjetas>
 
     <v-card elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
-      <v-tabs v-model="tab" show-arrows>
+      <v-tabs v-model="tab" 
+              show-arrows
+              hide-slider
+              background-color="background1"
+              active-class="active-tab">
         <v-tabs-slider></v-tabs-slider>
-        <v-tab>{{ $t('lEmployees') }}</v-tab>
-        <v-tab>{{ $t('lGuests') }}</v-tab>
+        <v-tab class="tab-all">{{ $t('lEmployees') }}</v-tab>
+        <v-tab class="tab-all">{{ $t('lGuests') }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab" >
         <v-tab-item>
@@ -383,8 +387,8 @@ export default {
       return this.Cards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },
@@ -393,8 +397,8 @@ export default {
       return this.GuestCards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     }
