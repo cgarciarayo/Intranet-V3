@@ -411,7 +411,11 @@
                         </v-card-title>
                       </v-row>
                       <v-row>
-                        <v-data-table
+                        <componente-tabla :headers="headersSons"
+                                          :elements="sonProject"
+                          >
+                        </componente-tabla>
+                        <!-- <v-data-table
                                   :headers="headersSons"
                                   :items="sonProject"
                                   style="width: 100%"
@@ -428,7 +432,7 @@
                             {{ item.responsableTecnico.primerApellido }}
                             {{ item.responsableTecnico.segundoApellido }}
                           </template>
-                        </v-data-table>
+                        </v-data-table> -->
                       <!-- finde tabla -->
                     </v-row>
                   </v-col>
@@ -1098,6 +1102,7 @@ import LoadSpinner from "@/components/LoadSpinner";
 import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
+import ComponenteTabla from '../../components/ComponenteTabla.vue';
 
 const originView = "Proyecto";
 export default {
@@ -1111,7 +1116,8 @@ export default {
     LoadSpinner,
     componenteTabla,
     ComponenteTablaSelecable,
-    dialogAvisos
+    dialogAvisos,
+    ComponenteTabla
   },
   data() {
     return {
@@ -1549,6 +1555,7 @@ export default {
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
           this.sonProject =  response.data
+          console.log(this.sonProject)
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
