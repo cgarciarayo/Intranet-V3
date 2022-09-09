@@ -569,7 +569,16 @@
               {{item.codigo}}
             </span>
         </template>
-
+        <template v-slot:[`item.full_nameRC`]="{ item }">
+          {{ item.responsableComercial.nombre }}
+          {{ item.responsableComercial.primerApellido }}
+          {{ item.responsableComercial.segundoApellido }}
+        </template>
+        <template v-slot:[`item.full_nameRT`]="{ item }">
+          {{ item.responsableTecnico.nombre }}
+          {{ item.responsableTecnico.primerApellido }}
+          {{ item.responsableTecnico.segundoApellido }}
+        </template>
         <!-- PROYECTO (DOCUMENTACIÓN) -->
         <template v-slot:[`item.uri`]="{ item }">
           <template>
@@ -987,14 +996,15 @@
         </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio ? item.fechaInicio.split('-').reverse().join('.') : null }} </span>
-          <span v-else-if="item.fechaInicio != null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
+          <span v-else-if="item.fechaInicio ? item.fechaInicio.includes('/') : null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaFin`]="{ item }">
           <span v-if="item.fechaFin ? item.fechaFin.includes('-') : null"> {{ item.fechaFin ? item.fechaFin.split('-').reverse().join('.') : null }} </span>
-          <span v-else-if="item.fechaFin != null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
+          <span v-else-if="item.fechaFin ? item.fechaFin.includes('/') : null">{{ item.fechaFin ? item.fechaFin.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaGarantia`]="{ item }">
-          <span v-if="item.fechaGarantia != null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
+          <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('-') : null"> {{ item.fechaGarantia ? item.fechaGarantia.split('-').reverse().join('.') : null }} </span>
+          <span v-if="item.fechaGarantia ? item.fechaGarantia.includes('/') : null">{{ item.fechaGarantia ? item.fechaGarantia.split('/').join('.') : null }}</span>
         </template>
         <template v-slot:[`item.fechaModi`]="{ item }">
           <span v-if="item.fechaModi != null">{{ item.fechaModi ? (new Date(item.fechaModi).toLocaleString()).split('/').join('.') : null }}</span>
