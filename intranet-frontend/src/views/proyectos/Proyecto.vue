@@ -38,9 +38,9 @@
               <div :key="n" style="height: 100%" >
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" style="height: 100%" class="tab-projects">
+                    <div v-if="!disabledTabs[i]" style="height: 100%" class="tab-all">
                       <v-tab
-                          class="mr-8 tab-projects"
+                          class="mr-8 tab-all"
                           style="height: 100%"
                           :disabled="disabledTabs[i]"
                       >
@@ -2052,18 +2052,5 @@ export default {
 </script>
 
 <style scoped>
-.active-tab{
-  background-color: white;
-  border-radius: 10px;
-  height: 35px !important;
-  margin-top: 7px !important;
-  font-weight: bold;
-}
-.tab-projects:hover{
- background-color: transparent;
-}
-.tab-projects{
-  color: #026fc1;
 
-}
 </style>

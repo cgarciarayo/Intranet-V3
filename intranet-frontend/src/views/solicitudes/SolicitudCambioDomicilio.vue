@@ -15,11 +15,17 @@
       <v-card elevation="0" color="background3" class="rounded-xl">
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
         <template>
-          <v-tabs v-model="tabs">
-            <v-tab @click="showDomHabitual">
+          <v-tabs v-model="tabs"
+                  hide-slider
+                  centered
+                  background-color="background1"
+                  active-class="active-tab"
+                  style="max-width: 490px"
+                  >
+            <v-tab @click="showDomHabitual" class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
             </v-tab>
-            <v-tab @click="showDomProvisional">
+            <v-tab @click="showDomProvisional" class="tab-all">
               {{ $t("tProvisionalAddress") }}
             </v-tab>
           </v-tabs>
@@ -160,7 +166,6 @@
                           :close-on-content-click="false"
                           transition="scale-transition"
                           offset-y
-                          full-width
                           max-width="300"
                       >
                         <template v-slot:activator="{ on, attrs }">
@@ -180,7 +185,6 @@
                         <v-date-picker
                             @input="modalInit = false"
                             v-model="editedProvisonal.fechaInicio"
-
                             :max="editedProvisonal.fechaFin"
                             full-width
                             locale="es-ES"
@@ -197,7 +201,7 @@
                           :close-on-content-click="false"
                           transition="scale-transition"
                           offset-y
-                          full-width
+  
                           max-width="300"
                       >
                         <template v-slot:activator="{ on, attrs }">

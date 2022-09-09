@@ -30,8 +30,11 @@
 
         <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
           <!--      V_Tab para mostrar cada empleado seleccionado-->
-          <v-tabs v-model="tab">
-            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" @click="selEmpleado(emp)">
+          <v-tabs v-model="tab"
+                  hide-slider
+                  background-color="background1"
+                  active-class="active-tab">
+            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class="tab-all" @click="selEmpleado(emp)">
               {{emp.idCiaEmpleado}} - {{emp.nombreCompleto}}
               <!--botón para eliminar el empleado de la selección-->
               <v-btn icon small plain @click="removeEmpleado(emp)">

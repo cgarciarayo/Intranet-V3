@@ -14,9 +14,13 @@
     >
     </dialog-avisos>
   <v-dialog v-model="dialog" persistent max-width="1200px">
-      <v-tabs v-model="tab" grow background-color="background3">
-        <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
-        <v-tab>{{ $t("lEventAlarm") }}</v-tab>
+      <v-tabs v-model="tab"
+              grow
+              hide-slider
+              background-color="background1"
+              active-class="active-tab">
+        <v-tab class="tab-all ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab class="tab-all mr-2">{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
@@ -480,6 +484,5 @@ export default {
 </script>
 
 <style scoped>
-
 
 </style>

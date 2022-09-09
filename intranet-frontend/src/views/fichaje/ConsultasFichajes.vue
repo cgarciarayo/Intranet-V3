@@ -28,12 +28,20 @@
                 />
 
     <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mx-3 my-5">
-      <v-tabs v-if="searched" v-model="tabDif">
-        <v-tab @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
-        <v-tab @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
+      <v-tabs v-if="searched"
+              v-model="tabDif"
+              hide-slider
+              background-color="background1"
+              active-class="active-tab">
+        <v-tab class="tab-all" @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
+        <v-tab class="tab-all" @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tabDif">
-        <v-tabs v-if="employeesSelected && isRight" v-model="tab">
+        <v-tabs v-if="employeesSelected && isRight"
+                v-model="tab"
+                hide-slider
+                background-color="background1"
+                active-class="active-tab">
           <v-tab v-for="emp in empleadosFichajesMap" :key="emp.key.key">
             {{emp.key.key}} - {{emp.key.value}}
             <v-divider></v-divider>
