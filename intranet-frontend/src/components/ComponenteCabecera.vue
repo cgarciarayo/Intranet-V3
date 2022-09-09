@@ -598,7 +598,7 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
-        <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" 
+        <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
              :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && selectedEmpleados)">
         {{$t('bSave')}}
       </v-btn>
