@@ -1,5 +1,5 @@
 <template>
-  <div>
+   <div>
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -435,7 +435,6 @@
                 min="0"
                 ref="input"
                 :rules="[rules.numberRule]"
-                @change="updateDiasSobreesfuerzo"
                 v-model.number.trim="numeroDiasSobreesfuerzoAct">
               </v-text-field>
         </v-col>
@@ -546,6 +545,8 @@
                 class="text-field-class"
                 outlined
                 color="white"
+                :rules="[rules.notEmptyField]"
+                v-model.trim="justificacionSobreesfuerzoAct"
             >
               <template v-slot:label
               >
@@ -597,6 +598,10 @@
         </v-col>
       </v-row>
       <v-row class="ml-0">
+        <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" 
+             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && selectedEmpleados)">
+        {{$t('bSave')}}
+      </v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
@@ -770,7 +775,6 @@ export default {
     flagSelectorEmployee: {type:Boolean},
     flagNumDiasSobreesfuerzo: {type:Boolean},
     flagJustificacionSobreesfuerzo: {type:Boolean},
-    numDiasSobreesfuerzoPadre: {type: String},
     flagRC:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
@@ -854,7 +858,8 @@ export default {
       searchVariableByCode:'',
       proyectosPadreSelectedFilter:'',
       // Sobreesfuerzo
-      numeroDiasSobreesfuerzoAct: this.numDiasSobreesfuerzoPadre,
+      numeroDiasSobreesfuerzoAct: null,
+      justificacionSobreesfuerzoAct: null,
       headers: [
         {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, width: '5%'},
         {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '15%'},
@@ -974,6 +979,9 @@ export default {
         length20ValidationMax: (value) => {
           return ((value && value.trim().length <= 20) || this.$t('lMaxLength20'))
         },
+        notEmptyField: (value) => {
+          return (isNaN(value) || this.$t('hRequired'));
+        },
         numberRule: (value) => {
           return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
@@ -997,10 +1005,13 @@ export default {
     searchFilterFunction(){
       this.filterSearchFunction(this.search)
     },
-    updateDiasSobreesfuerzo(){
-      console.log(this.numeroDiasSobreesfuerzoAct);
-      console.log(this.numDiasSobreesfuerzoPadre);
-      this.$emit('updat', this.numeroDiasSobreesfuerzoAct);
+    saveSobreesfuerzoHijo(){
+      this.$emit('save-solicitud-sobreesfuerzo', this.numeroDiasSobreesfuerzoAct, this.justificacionSobreesfuerzoAct,this.selectedEmpleados);
+      this.justificacionSobreesfuerzoAct = null
+      this.numeroDiasSobreesfuerzoAct = null
+      this.employeesNames = []
+      this.selectedIdsEmployees = []
+      this.selectedEmpleados = []   
     },
     //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
     updateParent(){
