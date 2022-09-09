@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -24,12 +28,12 @@
 
     <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
       <v-row>
-        <v-col cols="12" sm="6">
+        <v-col>
           <span class="font-weight-bold">{{ $t("limputationWeek") }}: </span>
             <label>  {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
             " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
             </label>
-          
+
         </v-col>
       </v-row>
     </v-card>
@@ -52,13 +56,15 @@ import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import dialogAvisos from '../../components/Avisos/Dialog.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   mixins:[dateFormatting],
   components:{
     ComponenteCabecera,
     componenteTabla,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
   data() {
     return {
@@ -111,6 +117,11 @@ export default {
       ],
       itemsIAs: [],
       objectDataTable: [],
+
+      // Modal de la carga del excel
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
     };
   },
   methods: {
@@ -133,6 +144,8 @@ export default {
       return date.split('-').reverse().join('/')
     },
     searchIAs() {
+      this.message = this.$t('lPerformingSearch')
+      this.dialogLoadSpinner = true
       this.buscar = true;
       this.itemsIAs = [];
       this.objectDataTable = [];
@@ -147,6 +160,7 @@ export default {
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
+          this.dialogLoadSpinner = false;
           if(response.data.length == 0){
             this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
           }else{
