@@ -411,29 +411,12 @@
                         </v-card-title>
                       </v-row>
                       <v-row>
-                        <componente-tabla :headers="headersSons"
-                                          :elements="sonProject"
-                          >
-                        </componente-tabla>
-                        <!-- <v-data-table
-                                  :headers="headersSons"
-                                  :items="sonProject"
-                                  style="width: 100%"
-                                  :footer-props="{ 'items-per-page-text': 'filas por página' }"
-                                  >
-                          <template v-slot:[`item.full_nameRC`]="{ item }">
-                            {{ item.responsableComercial.nombre }}
-                            {{ item.responsableComercial.primerApellido }}
-                            {{ item.responsableComercial.segundoApellido }}
-                          </template>
-
-                          <template v-slot:[`item.full_nameRT`]="{ item }">
-                            {{ item.responsableTecnico.nombre }}
-                            {{ item.responsableTecnico.primerApellido }}
-                            {{ item.responsableTecnico.segundoApellido }}
-                          </template>
-                        </v-data-table> -->
-                      <!-- finde tabla -->
+                        <v-container>
+                          <componente-tabla :headers="headersSons"
+                                            :elements="sonProject"
+                            >
+                          </componente-tabla>
+                        </v-container>
                     </v-row>
                   </v-col>
                 </v-container>
