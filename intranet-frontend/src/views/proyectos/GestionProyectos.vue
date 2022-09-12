@@ -1,5 +1,13 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :flag-filter-active="true"
@@ -22,6 +30,7 @@
                          :flag-final-date-between="true"
                          :flag-waranty-date-between="true"
                          :estados="estadosProyecto"
+                         :flag-gestion-proyectos="true"
     ></componente-cabecera>
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
   </div>
@@ -30,18 +39,25 @@
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
-import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos"
 import componenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'gestionProyectos',
   components:{
     componenteCabecera,
-    componenteTabla
+    componenteTabla,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       optionsTable: {
         page: 1,
         itemsPerPage: 20,
@@ -74,22 +90,32 @@ export default {
       waitingForProjects: false,
       estadosProyecto: [],
       headers: [
-        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true},
-        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 },
-        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'left', sortable: true, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, filterable: true, class:['headerTableColor']},
+        {text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, cellClass: 'text-truncate truncate-config', filterable: true, width: 100 , class:['headerTableColor']},
+        {text: this.$t('lMoreDetails'),value: 'tieneOferta', align: 'left', sortable: true,filterable: false, class:['headerTableColor']},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class:['headerTableColor']}
       ],
       defaultProject: {idProyecto: -1},
       loadingData: false,
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     addItem() {
       this.$router.push('/intranet/gestionProyectos/proyecto/');
     },
@@ -98,7 +124,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
-      console.log(this.$router.currentRoute.fullPath)
+      
     },
 
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
@@ -131,7 +157,8 @@ export default {
           filterOferta: filterOferta,
           filterPedido: filterPedido,
         }
-        gestionProyectosService.retrieveProjects(params)
+        
+        gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
@@ -142,8 +169,8 @@ export default {
             })
             .catch((error) => {
               this.waitingForProjects=false
-                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
             })
       }
     },
@@ -158,17 +185,19 @@ export default {
           this.proyectosPadreSelectedIds.toString().length == 0 &&
           this.estadosSelected.toString().length == 0 &&
           this.clientesSelectedFilter.toString().length == 0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
-                      this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
-          }
+        this.gestionAvisos('question',this.$t('tExportProjects'),this.$t('lExportProjects'), true, true)
+            this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              console.log(result)
+              if (result.isConfirmed) {
+                this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+                          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
+              }
         })
       }else{
         if(this.projectsItems == 0){
-          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
+          this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lDataError'), false, false)
         }else{
           this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
                       this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
@@ -205,7 +234,7 @@ export default {
             filterOferta: filterOferta,
             filterPedido: filterPedido,
           }
-          gestionProyectosService.exportProjects(params)
+          gestionProyectosService.exportProjects(params, this.$route.params.originView)
               .then((response) => {
                 try{
                   this.loadingExcel = false
@@ -220,8 +249,8 @@ export default {
                 catch (e){}
               })
               .catch((error) => {
-                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos('error',this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
                 this.loadingExcel = false
               })
         }
@@ -233,8 +262,8 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
     },
 
@@ -285,7 +314,7 @@ export default {
   computed: {
         pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
   mounted() {
     this.getEstadosProyecto()
@@ -301,6 +330,13 @@ export default {
             '','','','', false,false,false)
       }
     });
+    this.$watch(
+      () => this.$route.params.originView, (toParams, previousParam) => {
+        this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+            '',
+            '','','','', false,false,false)
+      }
+    )
   },
 }
 </script>

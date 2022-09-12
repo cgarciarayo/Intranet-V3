@@ -1,59 +1,106 @@
 <template>
-  <div>
-
+  <div id="ImputacionesActividadSemanal">
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera 
                 ref="componenteCabecera"
                 :pageTitle="this.pageTitle"
-                :flagInitialDate="true"
-                :flagFinalDate="true"
+                :flagInitialLongTermDate="true"
+                :flagFinalLongTermDate="true"
                 :flagSelectorEmployee="true"
                 :flagSingleSelection="true"
+                @saveEmpleados="saveEmpleadoSelector"
+                @updateParent="parentUpdated"
                   />
 
     <v-form ref="form" lazy-validation>
       
-      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas">
-            <v-card-title class="pb-0">
-              {{ $t("tTemplate") }} - {{ selectedEmpleados[0].nombre }} {{ selectedEmpleados[0].primerApellido }} {{ selectedEmpleados[0].segundoApellido }}
-            </v-card-title>
-            <template>
-              <v-data-table class="form" :headers="headers" :items="rows" hide-default-footer>
+      <v-card elevation="0" color="background3" class="rounded-xl ma-2 mt-5 card-consultas" id="tabla-imputacion-IAs">
+            <h3 class="pb-0 pt-4 ml-4">
+              {{ $t("tTemplate") }} {{ selectedEmpleados[0].nombre == undefined ? '' : " - " + selectedEmpleados[0].nombre + " " + selectedEmpleados[0].primerApellido + " " + selectedEmpleados[0].segundoApellido }}
+            </h3>
+
+            <v-row class="d-flex justify-end mr-4 mb-4">
+              <v-tooltip content-class="custom-tooltip" bottom>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                         :disabled="readyToSave" v-on="on" @click="saveIALargoPlazo()">
+                    <v-icon>mdi-content-save-outline</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{this.$t('bSave')}}</span>
+              </v-tooltip>
+              <v-tooltip content-class="custom-tooltip" bottom>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRow()">
+                    <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{this.$t('bAddRow')}}</span>
+              </v-tooltip>
+            </v-row>
+
+              <v-data-table class="form mx-4" :headers="headers" :items="rows" hide-default-footer :class="{headerTablaDark: isDark, headerTablaLight: !isDark}">
+
                 <template v-slot:[`item.idProyecto`]="{ item }">
-                  <v-text-field class="text-field-class input-number mt-5" outlined
+                  <v-text-field solo flat class="text-field-class inputCode pl-0"
+                                background-color="transparent" id="proyectname-ias-texfield"
                       v-model="item.idProyecto" @focus="setIdProyectoInput(item.idProyecto)"
-                      @blur="setProjectTextField(item)" append-icon="mdi-magnify" @click:append="openProyectoSelector(item)"
+                      @blur="setProjectTextField(item)" append-icon="mdi-magnify"
+                      value="0">
+                    <template v-slot:append>
+                      <v-icon color="#026FC1" @click="openProyectoSelector(item)">
+                        mdi-pencil
+                      </v-icon>
+                    </template>
+                  </v-text-field>
+                </template>
+
+                <template v-slot:[`item.nombre`]="{ item }">
+                  <p :class="item.textClass">{{ item.nombre }}</p>
+                </template>
+                <template v-slot:[`item.actividad`]="{ item }">
+                  <v-select
+                      solo flat background-color="transparent"
+                      class="inputActivity"
+                      v-model="item.actividad" :items="item.activities"
+                      item-text="nombre" return-object
+                      :label="$t('lActivity')"
+                      :error="item.actividadNull" @change="item.actividadNull = false"
+                  ></v-select>
+                </template>
+
+                <template v-slot:[`item.Horas`]="{ item }">
+                  <v-text-field class="text-field-class" flat solo
+                      @input="sumaFila(item); item.Horas <= 24 ? sumaColumnaTotal() : ''" @keypress="onlyForCurrency($event, item.Horas)"
+                      @blur="valueOr0(item)" v-model="item.Horas" @focus="item.Horas = ''"
+                       min="0" hide-details
                       value="0">
                   </v-text-field>
                 </template>
-                <template v-slot:[`item.nombre`]="{ item }">
-                  <div :class="item.textClass">{{ item.nombre }}</div>
-                </template>
-                <template v-slot:[`item.actividad`]="{ item }">
-                  <v-autocomplete outlined class="text-field-class mt-5"
-                      v-model="item.actividad" :items="item.activities"
-                      item-text="nombre" return-object
-                      :label="$t('tSelectActivity')"
-                      :error="item.actividadNull" @change="item.actividadNull = false"
-                  ></v-autocomplete>
-                </template>
-                <template v-slot:[`item.Horas`]="{ item }">
-                  <v-text-field class="text-field-class" outlined
-                      @input="sumaFila(item)" @keypress="onlyForCurrency($event, item.Horas)"
-                      @blur="valueOr0(item)" v-model="item.Horas"
-                      :class="item.horasClass" min="0" hide-details
-                      value="0" align="center">
-                  </v-text-field>
-                </template>
+
                 <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip content-class="custom-tooltip" top>
+                  <div class="mb-3">
+                    <!--<v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
-                      >mdi-plus</v-icon
-                      >
-                    </template>
-                    <span>{{ $t("bAddRow") }}</span>
-                  </v-tooltip>
+                       <v-icon
+                           color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
+                       >mdi-plus</v-icon
+                       >
+                     </template>
+                     <span>{{ $t("bAddRow") }}</span>
+                   </v-tooltip>-->
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
@@ -62,19 +109,30 @@
                     </template>
                     <span>{{ $t("bDeleteRow") }}</span>
                   </v-tooltip>
+                  </div>
                 </template>
-                <template v-slot:[`body.append`]="{ headers, items }">
+                <template v-slot:[`body.append`]>
+                  <!--
                   <tr style="text-align: center">
                     <td v-for="(header, i) in headers" :key="i">
-                      <div v-if="header.value == 'Horas'">
+                      <div v-if="header.value == 'Horas'" class="d-flex justify-center">
                         <v-chip :color="colorHoras(items)">{{sumaColumnaHoras(items) }}</v-chip>
                       </div>
-                      <div v-else><!-- empty table cells for columns that don't need a sum --></div>
+                      <div v-else> empty table cells for columns that don't need a sum </div>
+                    </td>
+                  </tr>-->
+
+                  <!--Dejar así para que el pintado no lleve lógica y sea más eficiente a la hora de pintarse
+                  Pendiente cambiar chip por v-text-field para que quede con la misma estética y alineado-->
+                  <tr><td></td> <td></td> <td> <span class="font-weight-bold ml-3">{{ $t("hTotal") }}</span></td>
+                    <td>
+                      <v-text-field v-model="total" :class="totalColor(total)" readonly dense solo flat background-color="transparent">
+                      </v-text-field>
                     </td>
                   </tr>
                 </template>
               </v-data-table>
-            </template>
+
             <proyecto-selector
                 :dialogProyectoSelector.sync="dialogProyectoSelector"
                 :proyectoSelected.sync="proyectoSelected"
@@ -82,19 +140,17 @@
                 @cancel="dialogProyectoSelector = false"
                 @save="saveProyectoSelector"
                 class="elevation-2"/>
-        <v-card-actions>
-          <v-btn right color="primary" class="ml-4" @click="saveIALargoPlazo()"
-          >{{ this.$t("bSave") }}
-          </v-btn>
-          <v-snackbar v-model="alertSaveIA" :timeout="3000" color="error">
-            {{ $t("e1106") }}
-          </v-snackbar>
-          <v-snackbar v-model="alertHorasSaveIA" :timeout="3000" color="error">
-            {{ $t("e1107") }}
-          </v-snackbar>
-        </v-card-actions>
+
+
       </v-card>
+      <v-row>
+        <v-col cols="auto" class="ml-4"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('lMessageLongTerm') }}</v-col>
+      </v-row>
     </v-form>
+
+    <v-card>
+
+    </v-card>
   </div>
 </template>
 <script>
@@ -103,11 +159,11 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import { gestionarAvisos, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import proyectoSelector from "@/components/ProyectoSelector"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "largoPlazo",
@@ -117,16 +173,20 @@ export default {
   components: {
     ComponenteCabecera,
     proyectoSelector,
+    dialogAvisos
   },
   data() {
     return {
-      // Fechas de inicio y fin
-      fechaInicio: "",
-      fechaFin: "",
-
-      // Modales de tiempo
-      modalInit: false,
-      modalFin: false,
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
 
       // Reglas de validación
       rules: {
@@ -136,8 +196,7 @@ export default {
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [0],
-      selectedIds: [],
-      empleadosIdsYNombres: [],
+      selectedIdsEmployees: [],
 
       estadoIA: "",
 
@@ -148,14 +207,16 @@ export default {
           sortable: false,
           align: "center",
           width: "10%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lName"),
           value: "nombre",
           sortable: false,
           filterable: false,
-          align: "center",
+          align: "left",
           width: "35%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lActivity"),
@@ -163,13 +224,15 @@ export default {
           align: "center",
           sortable: false,
           width: "35%",
+          class: "headerTableColor"
         },
         {
           text: this.$t("lHours"),
           value: "Horas",
           sortable: false,
           width: "6%",
-          align: "center",
+          align: "right",
+          class: "headerTableColor"
         },
         {
           text: "",
@@ -177,6 +240,7 @@ export default {
           sortable: false,
           width: "4%",
           align: "center",
+          class: "headerTableColor"
         },
       ],
       rows: [],
@@ -192,11 +256,28 @@ export default {
       fechas: [],
       imputacionLargoPlazo: {},
       imputaciones: [],
-      alertSaveIA: false,
-      alertHorasSaveIA: false,
+      total: '',
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    parentUpdated(){
+      this.selectedEmpleados = [0]
+    },
+    totalColor(num) {
+      return parseFloat(num.toString().replace(",", ".")) > 24.0
+          ? 'warnColor'
+          : ''
+    },
 
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
@@ -204,15 +285,14 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
-      this.selectedIds = [];
-      this.empleadosIdsYNombres = [];
+      this.selectedIdsEmployees = [];
       this.selectedEmpleados = empleados;
       for (let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado);
-        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido);
+        this.selectedIdsEmployees.push(emp.idCiaEmpleado);
       }
       this.dialogEmpleadoSelector = false;
     },
+
     rowsEquals(rows, rows2) {
       let equals = true;
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
@@ -254,28 +334,36 @@ export default {
     saveIALargoPlazo() {
       this.rows.forEach((row) => {
         if (row.actividad === null) {
-          this.alertSaveIA = true;
+
+          this.gestionAvisos('warning','', this.$t("e1106") , false, false )
           row.actividadNull = true;
         }
       });
       if (this.sumaColumnaHoras(this.rows) > 24) {
-        this.alertHorasSaveIA = true;
-        return;
-      }
-      if (this.alertSaveIA) {
+        this.gestionAvisos('warning','',  this.$t("e1107")  , false, false )
         return;
       }
       this.setRowsList();
       imputacionesActividadService.saveIALargoPlazo(this.imputacionLargoPlazo)
         .then((result) => {
-          gestionarAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"));
+          this.gestionAvisos("success", this.$t("tSaveIA"), this.$t("lSaveIA"), false, false)
           this.rowsBeginning = [];
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
+
+
+          this.$refs.componenteCabecera.selectedIdsEmployees[0] = '';
+          this.$refs.componenteCabecera.filterInitialDate= '';
+          this.$refs.componenteCabecera.filterFinalDate = '';
+          this.selectedEmpleados[0] = ''
+          this.$refs.componenteCabecera.employeesNames = [];
+          this.$refs.componenteCabecera.$refs.employeesSelector.selectedEmpleado = []
+
+
         })
         .catch((error) => {
-          gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));
+          this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
           console.log(error);
         });
     },
@@ -285,19 +373,22 @@ export default {
     setProjectTextField(item) {
       proyectoService.retrieveProjectInfoIA(item.idProyecto).then(
         (result) => {
-          if (result.data) {
-            result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-            result.data.proyecto.actividad = this.proyecto0.activities[2];
-            result.data.proyecto.activities = [this.proyecto0.activities[2]];
-            if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-              result.data.proyecto.idEstado = 3;
+
+          if (result.data) { //result.data no tiene el campo proyecto por eso salen tantos errores de consola
+            //Revisar esta lógica, que se pretende hacer?
+            //Se estan asignando datos del data al resultado que retorna el servicio llamado 'result'
+            //result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+            result.data.actividad = this.proyecto0.activities[2];
+            result.data.activities = [this.proyecto0.activities[2]];
+            if (result.data.idCiaRT === this.user.idCiaEmpleado) {
+              result.data.idEstado = 3;
             } else {
-              result.data.proyecto.idEstado = 2;
+              result.data.idEstado = 2;
             }
             this.rows.splice(
               this.rows.indexOf(item),
               1,
-              this.addDefaultDayTime(result.data.proyecto, true, true)
+              this.addDefaultDayTime(result.data, true, true)
             );
             this.dialogProyectoSelector = false;
           } else {
@@ -306,15 +397,14 @@ export default {
         },
         (reason) => {
           console.log(reason);
-          gestionarAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t(
-              "El proyecto con el código " +
-                item.idProyecto +
-                " no existe o no se encuentra activo"
-            )
-          );
+          this.gestionAvisos("error",
+              this.$t("tErrorAlert"),
+              this.$t(
+                  "El proyecto con el código " +
+                  item.idProyecto +
+                  " no existe o no se encuentra activo"
+              ), false
+          , false)
           item.idProyecto = this.idProyectoInput;
         }
       );
@@ -367,7 +457,7 @@ export default {
         })
         .catch((error) => {
           console.log(error);
-          gestionarAvisos("error", this.$t("e1101"), this.$t("e1103"));
+          this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false)
         });
     },
     addRow(item) {
@@ -379,50 +469,48 @@ export default {
       this.deleteEnabled = true;
     },
     removeRow(item) {
-      mostrarSolicitudConfirmarOperacion(
-        "question",
-        this.$t("tDeleteImputation"),
-        this.$t("lDeleteImputation"),
-        this.$t("bCancel"),
-        this.$t("bAccept")
-      ).then((result) => {
-        if (result.isConfirmed && this.rows.length > 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-        } else if (result.isConfirmed && this.rows.length === 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-          this.deleteEnabled = false;
-        } else if (result.isDismissed) {
-          console.log("Dismissed");
-        }
-      });
+      this.gestionAvisos( "question",
+          this.$t("tDeleteImputation"),
+          this.$t("lDeleteImputation"), true, true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed && this.rows.length > 2) {
+            this.rows.splice(this.rows.indexOf(item), 1);
+            this.restaColumnaTotal(item)
+          } else if (result.isConfirmed && this.rows.length === 2) {
+            this.rows.splice(this.rows.indexOf(item), 1);
+            this.restaColumnaTotal(item)
+            this.deleteEnabled = false;
+          } else if (result.isDismissed) {
+            console.log("Dismissed");
+          }
+        });
     },
     valueOr0(item) {
       item.Horas = item.Horas || 0;
       if (item.Horas > 24) item.Horas = 24;
+      this.sumaColumnaTotal()
       this.$forceUpdate();
     },
     onlyForCurrency($event, item) {
-      let keyCode = $event.keyCode ? $event.keyCode : $event.which;
+      let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
+
       // 44 coma
       // 46 punto
-      if (
-        (keyCode < 48 || keyCode > 57) &&
-        ((keyCode !== 44 && keyCode !== 46) ||
-          item.indexOf(",") !== -1 ||
-          item.indexOf(".") !== -1)
-      ) {
+      if ((keyCode < 48 || keyCode > 57) && ((keyCode !== 44 && keyCode !== 46) || (item + "").indexOf(',') !== -1 || (item + "").indexOf('.') !== -1)) {
         $event.preventDefault();
       }
 
-      if (
-        item != null &&
-        ((item.indexOf(",") > -1 && item.split(",")[1].length > 1) ||
-          (item.indexOf(".") > -1 && item.split(".")[1].length > 1))
-      ) {
+      else if (item != null && (((item + "").indexOf(",") > -1 && ((item + "").split(',')[1].length > 1)) ||
+          ((item + "").indexOf(".") > -1 && ((item + "").split('.')[1].length > 1)))) {
         $event.preventDefault();
       }
 
-      if (parseFloat(item + $event.key) > 99) {
+      else if (!((item + "").includes(",") && (item + "").includes(".")) && (parseFloat(item + $event.key) >= 100)) {
+        $event.preventDefault();
+      }
+
+      else if (((item + "").includes(",") || (item + "").includes(".")) && (item.toString().length > 4)) {
         $event.preventDefault();
       }
     },
@@ -438,6 +526,18 @@ export default {
       });
       return (+suma.toFixed(2)).toString().replace(".", ",");
     },
+    sumaColumnaTotal(){
+      let suma = 0
+      this.rows.forEach((item) => {
+        suma += parseFloat(item.Horas.toString().replace(",", ".")) || 0;
+      });
+      this.total = (+suma.toFixed(2)).toString().replace(".", ",");
+    },
+    restaColumnaTotal(item){
+      let resta = this.total
+      resta -=  parseFloat(item.Horas.toString().replace(",", ".")) || 0;
+      this.total = (+resta.toFixed(2)).toString().replace(".", ",");
+    },
     colorHoras(items) {
       let suma = parseFloat(
         this.sumaColumnaHoras(items)
@@ -450,42 +550,6 @@ export default {
         return "primary";
       }
     },
-    minFechaFin(val) {
-      var initialDayOfWeek = new Date(
-        new Date(this.fechaInicio).setDate(new Date(this.fechaInicio).getDate())
-      ).getDay();
-      if (initialDayOfWeek == 0) {
-        initialDayOfWeek = 7;
-      }
-      let minFechaFin = new Date(
-        new Date(this.fechaInicio).setDate(
-          new Date(this.fechaInicio).getDate() + 8 - initialDayOfWeek
-        )
-      )
-        .toISOString()
-        .substring(0, 10);
-      return val >= minFechaFin;
-    },
-    maxFechaIni(val) {
-      if (this.fechaFin != "") {
-        var finalDayOfWeek = new Date(
-          new Date(this.fechaFin).setDate(new Date(this.fechaFin).getDate())
-        ).getDay();
-        if (finalDayOfWeek == 0) {
-          finalDayOfWeek = 7;
-        }
-        let maxFechaIni = new Date(
-          new Date(this.fechaFin).setDate(
-            new Date(this.fechaFin).getDate() - finalDayOfWeek
-          )
-        )
-          .toISOString()
-          .substring(0, 10);
-        return val <= maxFechaIni;
-      } else {
-        return true;
-      }
-    },
   },
   computed: {
     pageTitle() {
@@ -494,6 +558,23 @@ export default {
     isEnabled() {
       return this.rows.length > 1;
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+    totales(){
+      return this.sumaColumnaHoras(this.rows)
+    },
+    readyToSave(){
+      if (this.$refs.componenteCabecera.selectedIdsEmployees.length == 0 ||
+      this.$refs.componenteCabecera.filterInitialDate === '' ||
+      this.$refs.componenteCabecera.filterInitialDate === '') {
+        return true
+      }
+      else{
+        return false
+      }
+
+    }
 
   },
   mounted() {
@@ -574,7 +655,6 @@ export default {
             });
         });
     });
-    //console.log(this.$route.name)
   },
 };
 </script>

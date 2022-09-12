@@ -4,6 +4,19 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -57,11 +70,11 @@
 <script>
 
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "consultaEstadoValidacion",
@@ -71,10 +84,21 @@ export default {
     ComponenteCabecera,
     componenteTabla,
     LoadSpinner,
-    
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -104,26 +128,26 @@ export default {
     },
     headersManager() {
       let header = [];
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false }
+      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(p);
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false }
+      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(q)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false ,class: "headerTableColor" }
         header.push(ob)
       })
       return header;
     },
     headersRT() {
       let header = [];
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false }
+      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(o)
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false }
+      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
       header.push(r)
       // creamos las cebeceras de fechas
       this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false }
+        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false ,class: "headerTableColor" }
         header.push(ob)
       })
       return header;
@@ -134,6 +158,17 @@ export default {
   },
 
   methods: {
+
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     getPeriodoByDate(date) {
       let fecha = date !== "" ? new Date(date) : new Date()
@@ -213,12 +248,13 @@ export default {
       this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
       this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
       if(this.managerSelectedIds.length===0 && this.rTSelectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportIAValidationStatus'),this.$t('lExportIAValidationStatus'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportFichajes()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportIAValidationStatus'),this.$t('lExportIAValidationStatus'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportFichajes()
+              }
+            })
       }else{
         this.exportFichajes()
       }
@@ -263,7 +299,7 @@ export default {
        // consultamos RT
        this.getRTStatusValidations().then((response) => {
          if(response === 0){
-           gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+           this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
          }
        })
           
@@ -272,7 +308,7 @@ export default {
           this.getManagerStatusValidations().then((response) => {
             if(response === 0){
               this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+              this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
             }
             })
           
@@ -285,7 +321,7 @@ export default {
           result1 = response
           this.getRTStatusValidations().then((res) => {result12 = res}).then(() => {
             if(result1 === 0 && result12 === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"))
+              this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
             }else {
             }
            })

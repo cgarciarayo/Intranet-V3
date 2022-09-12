@@ -33,20 +33,19 @@ public class RolesController {
     }
 
     /**
-     * GET  api/rolesEmpleadosWithoutIdRol
-     * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
-     * @param idRol id del rol a partir del que se quieren obtener los empleados que no lo poseen
+     * GET  api/rolesEmpleadosWithIdRol
+     * Metodo que devuelve todos aquellos empleados que tienen el rol pasado por parametro
+     * @param idRol id del rol a partir del que se quieren obtener los empleados que lo poseen
      * @return ResponseEntity con status 200 (OK) y body con los roles deseados
      *         ResponseEntity con status 400 (Bad Request)
      *         ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
+    @GetMapping(value = "/rolesEmpleadosWithIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmpleadosDTO>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
+    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleados(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-//            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
             List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithIdRol(idRol, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
@@ -60,6 +59,32 @@ public class RolesController {
         }
     }
 
+    /**
+     * GET  api/rolesEmpleadosWithoutIdRol
+     * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
+     * @param idRol id del rol a partir del que se quieren obtener los empleados que no lo poseen
+     * @return ResponseEntity con status 200 (OK) y body con los roles deseados
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     */
+    @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            List<EmpleadosDTO> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch(Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
     /**
      * POST  /api/roles/assignRoleToEmployees/:idRol

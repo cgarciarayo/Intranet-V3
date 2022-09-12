@@ -1,0 +1,166 @@
+<template>
+  <div>
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row class="d-flex flex-row justify-space-between mb-8">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-none d-md-flex">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" @change="updateData"></v-select>
+        </v-row>
+      </v-row>
+      <v-data-table
+          class="elevation-0 table mt-3 mb-3"
+          :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
+          :headers="headers"
+          :items="elements"
+          :search="search"
+          :options.sync="pageOptions"
+          :server-items-length="totalItems"
+          :no-results="this.elements.length===0"
+          :no-data-text="this.$t('tNoDataAvailable')"
+          hide-default-footer
+          @update:items-per-page="updateData"
+      >
+        <template v-slot:[`item.idCliente`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.idCliente}}
+            </span>
+        </template>
+
+        <!-- acciones de menu -->
+        <template v-slot:[`item.actions`]="{item}">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="editItem(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </template>
+
+        <template v-slot:[`item.idCiaEmpleado`]= "{item}">
+          <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
+        </template>
+
+        <template v-slot:[`item.empleado`]= "{item}">
+          {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        </template>
+
+        <template v-slot:[`item.emSolicitor`]= "{item}">
+          {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
+        </template>
+
+        <!-- Template para mostrar los colores de los botones según el estado de la solicitud -->
+        <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+        </template>
+
+        <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
+        <template v-slot:[`item.empleadoTAM`]="{item}">
+          {{item.empleadoTAM !== null ?
+            item.empleadoTAM.idCiaEmpleado + ' - ' +
+            item.empleadoTAM.nombre + ' ' +
+            item.empleadoTAM.primerApellido + ' ' +
+            item.empleadoTAM.segundoApellido : ''}}
+        </template>
+      </v-data-table>
+    </v-card>
+    <v-card color="background1" elevation="0" class="px-5">
+      <v-row class="mt-3 d-flex flex-row justify-space-between">
+        <v-col cols="auto"  >
+          <v-row class="">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+          </v-row>
+        </v-col>
+        <v-col cols="auto" class="custom-pagination" >
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2" @input="updateData"></v-pagination>
+        </v-col>
+        <v-col cols="auto" class="mr-0">
+          <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" @change="updateData"></v-select>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+  </div>
+</template>
+
+<script>
+import Badge from '../components/ui/BaseBadge.vue'
+
+export default {
+  name: "ComponenteTablaPaginacionBack",
+  components:{
+    Badge
+  },
+  props:{
+    search: {type: String},
+    headers: {type: Array, required: true},
+    elements: {type: Array, required: true},
+    totalPages: {type: Number, required: true},
+    totalItems: {type: Number, required:true},
+    updateDataFunction: {type: Function},
+    callEdit: {type: Function},
+  },
+
+  data(){
+    return{
+      itemsPerPageList:[5,10,15,20],
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+      },
+    }
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
+  },
+  methods:{
+    editItem(item){
+      this.callEdit(item)
+    },
+    updateData(){
+      this.$emit('updateData', this.pageOptions)
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+  },
+}
+</script>

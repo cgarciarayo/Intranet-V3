@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle"
                           :search="search"
                           :filter-search-function="filterSearchFunction"
@@ -8,10 +21,10 @@
     </componente-cabecera>
     <v-dialog v-model="dialogEdit" persistent max-width="40%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <span class="headline">{{ itemDialogTitle }}</span>
-          </v-card-title>
+        <v-card tile color="background3">
+
+          <h2 class="pt-5 pl-5">{{ itemDialogTitle }}</h2>
+
           <v-card-text>
             <v-container>
               <v-row>
@@ -84,7 +97,7 @@
                 <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
           </v-card-actions>
@@ -100,10 +113,10 @@
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const originView = 'cmDocumentos'
 
@@ -112,10 +125,22 @@ export default {
   mixins:[dateFormatting],
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       dialogEdit: false,
       modalDate: '',
       fechaPublicacion: null,
@@ -133,16 +158,16 @@ export default {
         idCiaUsuarioModi: '',
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left'/* TODO REVISAR , width: '15%' */},
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100 },
-        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left'/* TODO REVISAR , width: '10%',align:'left'*/},
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '15%' */},
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100,class: "headerTableColor" },
+        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '10%',align:'left'*/},
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       rules: validations,
       offices: [],
-      search: ''
+      search: '',
     }
   },
   computed: {
@@ -156,13 +181,26 @@ export default {
       return this.documents.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -201,48 +239,48 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.documents.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
-          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-          //this.deleteDocument()
-        }
-      })
-      //this.$refs.form.reset()
+      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteItemConfirm()
+                } else if (result.isDismissed) {
+                  this.closeDelete()
+                }
+              })
     },
     newDocument () {
       comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     updateDocument () {
       comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     deleteDocument () {
       comunicacionService.deleteDocument(this.editedItem.idDocumento)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     close () {

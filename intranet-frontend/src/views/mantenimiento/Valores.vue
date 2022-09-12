@@ -8,6 +8,19 @@
                          :flag-filter-active="true"
                          :filter-active-function="getAllValues">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
@@ -85,18 +98,30 @@
 
 import validations from '@/mixins/validations'
 import { valoresService } from "@/services/mantenimiento/valores.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 
 export default {
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filtroActivo: true,
       elements: [],
       dialogSave: false,
@@ -121,10 +146,10 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        {text: this.$t('lType'), value: 'tipo', align: 'left', width: '5%'},
-        {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true},
-        {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%'},
+        {text: this.$t('lType'), value: 'tipo', align: 'left', width: '5%',class: "headerTableColor"},
+        {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%',class: "headerTableColor"},
         //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
@@ -143,6 +168,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -206,8 +241,8 @@ export default {
             this.elements = response.data
           })
           .catch(() => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     deleteValue() {
@@ -217,8 +252,8 @@ export default {
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
           .catch(() => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     addValue() {
@@ -229,8 +264,8 @@ export default {
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
             .catch(() => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
         valoresService.updateValues(this.editedItem)
@@ -239,8 +274,8 @@ export default {
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
             .catch(() => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
     },
@@ -278,8 +313,8 @@ export default {
       return this.elements.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     }

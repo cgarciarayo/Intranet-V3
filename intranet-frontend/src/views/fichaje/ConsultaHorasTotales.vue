@@ -1,9 +1,22 @@
 <template>
   <div>
-    <load-spinner 
+    <load-spinner
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
@@ -15,101 +28,36 @@
                               :search-function="searchHorasTotales"
                               />
 
-        <componente-tabla v-if="employeesSelected"
-                          :elements="listaFinal" 
-                          :headers="headersFinal"
-                          />
-
-        <v-card elevation="0" color="background3" class="rounded-xl mt-5 mr-3 ml-3 px-3">
-          <v-card-text v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
-            <!--      V_Tab para mostrar cada empleado seleccionado-->
-            <v-tabs v-model="tab">
-              <v-tab v-for="emp in selectedEmpleados" :key="emp.idCiaEmpleado" @click="selEmpleado(emp)">
-                {{emp.idCiaEmpleado}} - {{emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido}}
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
+          <!--      V_Tab para mostrar cada empleado seleccionado-->
+          <v-tabs v-model="tab"
+                  hide-slider
+                  background-color="background1"
+                  active-class="active-tab">
+            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class="tab-all" @click="selEmpleado(emp)">
+              {{emp.idCiaEmpleado}} - {{emp.nombreCompleto}}
               <!--botón para eliminar el empleado de la selección-->
-                <v-btn icon small plain @click="removeEmpleado(emp)">
-                  <v-icon>mdi-close</v-icon>
-                </v-btn>
-              </v-tab>
-            </v-tabs>
-            <v-tabs-items v-model="tab">
-              <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
-              <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
-                <!-- Horas totales -->
-                <v-card elevation="0" color="background3">
-                  <v-row class="pa-5">
-                      <h3>{{$t('lTotalTime')}}:</h3>
-                      <p class="pl-5">{{secondsToHms(items.tiempoTotal)}}</p>
-                  </v-row>
-                  <v-row  class="pa-5">
-                    <h3>Horas trabajadas por mes:</h3>
-                  </v-row>
-                  
-                  <!-- data table con meses de cada empleado-->
-                  <!-- data table con dias de cada empleado-->
-                  <v-card elevation="0" v-if = showDes>
-                    <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
+              <v-btn icon small plain @click="removeEmpleado(emp)">
+                <v-icon>mdi-close</v-icon>
+              </v-btn>
+            </v-tab>
+          </v-tabs>
+          <v-tabs-items v-model="tab">
+            <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
+            <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
+              <!-- Horas totales -->
+              <v-row class="mt-6 ml-6">
+                  <h3>{{$t('lTotalTime')}} - {{secondsToHms(items.tiempoTotal)}}</h3>
+                  <p class="pl-5"></p>
+              </v-row>
 
-                    <v-data-table :headers="headers" 
-                                  :items="items.tiempoDia" 
-                                  :loading="items.length === 0"
-                                  :loading-text="$t('lLoading')" 
-                                  sort-by="fechaJornada" 
-                                  :page.sync="page"
-                                  hide-default-footer   
-                                  @page-count="pageCount = $event" 
-                                  :items-per-page="itemsPerPage">
-                      <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
-                      <template v-slot:[`item.key.fechaJornada`]="{item}">
-                        {{ new Date(Date.parse(item.key.fechaJornada)).toISOString().substring(0,10).split('-').reverse().join('.') }}
-                      </template>
-                      <template v-slot:[`item.key.estado`]="{item}">
-                        <v-tooltip content-class="custom-tooltip" top>
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-chip class="ma-2" v-bind="attrs" v-on="on">
-                              {{(item.key.estado)}}
-                            </v-chip>
-                          </template>
-                          <span>{{setDescripcionEstado(item.key.estado)}}</span>
-                        </v-tooltip>
-                      </template>
-                      <template v-slot:[`item.key.tiempoTotal`]="{item}">
-                        {{secondsToHms(item.key.tiempoTotal)}}
-                      </template>
-                      <template v-slot:[`item.value`]="{item}">
-                            <v-chip class="ma-2" :color="setColorImputacion(item)">
-                              {{setDescripcionImputacion(item.value)}}
-                            </v-chip>
-                      </template>
-                      <!-- Personalización de footer de tabla para locale -->
-                      <template v-slot:[`footer.page-text`]="props">
-                        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-                      </template>
-                    </v-data-table>
-                  </v-card>
-                  <v-card color="background1" elevation="0" class="px-5">
-                    <v-row class="mt-3 d-flex flex-row justify-space-between">
-                      <v-col cols="auto">
-                        <v-row>
-                          <p class="mb-0 mt-3 pr-0">{{$t('lRowsPerPage')}}</p>
-                          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
-                        </v-row>
-                      </v-col>
-                      <v-col cols="auto" class="custom-pagination" >
-                        <v-pagination v-if="deshabilitarPaginacion(pageCount)"  v-model="page" :length="pageCount" :total-visible="5" class="mt-n2"></v-pagination>
-                      </v-col>
-                      <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
-                        <v-row justify="end">
-                          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
-                          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
-                        </v-row>
-                      </v-col>
-                    </v-row>
-                  </v-card>
-                </v-card>
-                </v-tab-item>
-              </v-tabs-items>
-            </v-card-text>
+              <!-- data table con meses de cada empleado-->
+              <componente-tabla v-if=!showDes :elements="listaFinal" :headers="headersFinal"/>
+
+              <componente-tabla v-if=showDes :elements="items.tiempoDia" :headers="headers"/>
+
+              </v-tab-item>
+            </v-tabs-items>
         </v-card>
       </v-form>
     </div>
@@ -118,11 +66,11 @@
 <script>
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
-import { gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const DAY_FUTURE          = 0
 const DAY_FESTIVE         = 1
@@ -145,9 +93,22 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -184,17 +145,11 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 100, align: 'left'},
-        {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 100, align: 'left'},
-        {text: this.$t('lState'), value: 'key.estado', width: 100, align: 'left'},
-        {text: this.$t('lActivityAllocation'), value: 'value', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'},
+        {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 'auto', align: 'left'},
+        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 'auto', align: 'left'},
+        {text: this.$t('lState'), value: 'estado', width: 'auto', align: 'left'},
+        // {text: this.$t('lActivityAllocation'), value: 'value', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'},
       ],
-
-      // Properties for the footer of the data table
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
 
       // DataTable loading
       loading: false,
@@ -205,6 +160,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
@@ -236,10 +201,12 @@ export default {
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
-              
-              if (this.empleadoSeleccionado === null){
-                this.empleadoSeleccionado = this.selectedEmpleados[0]
-              }
+              if(this.selectedIds.length === 0)
+                this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
+
+              if (this.empleadoSeleccionado === null)
+                this.empleadoSeleccionado = this.selectedIds[0]
+
               this.dialogLoadSpinner = false
               this.showDes = this.desglose;
               this.employeesSelected = true
@@ -248,7 +215,7 @@ export default {
             })
             .catch((error) => {
               this.dialogLoadSpinner = false
-              gestionarErrores(error,"error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]));
+              this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false);
               
         });
       }
@@ -304,12 +271,14 @@ export default {
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
-          if (result.isConfirmed) {
-            this.exportHorasTotales()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportHorasTotales()
+              }
+            })
       }else{
         this.exportHorasTotales()
       }
@@ -343,8 +312,8 @@ export default {
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
               this.dialogLoadSpinner = false
         })
       }
@@ -436,9 +405,9 @@ export default {
         }
         header.push(o)
       })
-
       return header;
     },
+
     listaFinal() {
       let ob = {};
       let lista = []
@@ -470,10 +439,3 @@ export default {
   }
 }
 </script>
-
-<style>
-.card-consultas{
-  padding-right: 20px;
-  padding-left: 20px;
-}
-</style>

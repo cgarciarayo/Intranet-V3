@@ -1,6 +1,19 @@
 
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
@@ -135,11 +148,25 @@
 <script>
 import { tiposProyectosService } from '@/services/mantenimiento/tipoProyectos.service.js'
 import validations from '@/mixins/validations'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from '@/mixins/gestionAvisos.js'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+      
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -147,7 +174,7 @@ export default {
       rules: {
         validations,
         maxLengthNombre: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         }
       },
       footerProps: {
@@ -166,8 +193,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' },
-        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' ,class: "headerTableColor"},
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
       ],
       defaultProjectType: {
         idTipoProyecto: -1,
@@ -182,6 +209,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     /**
      * Crea un nuevo registro en la tabla
      */
@@ -204,15 +241,17 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel'),this.$t('bDeactivate')).then((result) =>
-      {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) =>
+                {
+                  if (result.isConfirmed) {
+                    this.deleteItemConfirm()
+                  } else if (result.isDismissed) {
+                    this.closeDelete()
+                  }
+                })
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
@@ -258,8 +297,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -270,11 +309,11 @@ export default {
       tiposProyectosService.deleteTipoProyecto(this.editedProjectType.idTipoProyecto)
           .then(() => {
             this.getProjectTypes(this.filterActive)
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
-             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -285,21 +324,21 @@ export default {
         tiposProyectosService.addTipoProyecto(this.editedProjectType)
             .then(() => {
               this.getProjectTypes(this.filterActive)
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
         tiposProyectosService.updateTipoProyecto(this.editedProjectType)
             .then(() => {
               this.getProjectTypes(this.filterActive)
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
     },

@@ -65,7 +65,7 @@
     }
     .v-pagination__item--active {
       font-weight: 900;
-      color: $accent !important;
+      color: $primaryColor !important;
     }
 
 
@@ -147,6 +147,13 @@
     justify-content: start !important;
   }
 }
+.fluid-table table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.fluid-table .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
 
 
 .centrar_texto td.headcol{
@@ -237,6 +244,22 @@
 }
 
 ///////////////////// estilos de consulta estado de valdiación //////////////////////
+
+.status_validation_table_dark table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_dark .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+
+
 .status_validation_table_dark  td.headcol:nth-of-type(1) {
   background-color: #204051 !important;
   position: sticky;
@@ -263,25 +286,25 @@
 
 // headers
 .status_validation_header_dark  table thead tr th:nth-of-type(1) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky;
   left: 0;
 }
 
 .status_validation_header_dark  table thead tr th:nth-of-type(2) {
-  background-color: #204051 !important;
+  background-color: #0A1A26 !important;
   position: sticky;
   left: 100px;
 }
 
 .status_validation_header_light table thead tr th:nth-of-type(1) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky;
   left: 0;
 
 }
 .status_validation_header_light table thead tr th:nth-of-type(2) {
-  background-color: white !important;
+  background-color: #F3F7FB !important;
   position: sticky;
   left: 100px;
 }
@@ -297,8 +320,21 @@
 ///////////////////// estilos de consulta estado vacaciones //////////////////////
 
 
+.status_holidays_table_light table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_holidays_table_light .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
 
-//Columnas
+.status_holidays_table_dark table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_holidays_table_dark .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+  //Columnas
 .status_holidays_table_dark  td.headcol:nth-of-type(1) {
   background-color: #204051 !important;
   position: sticky !important;
@@ -321,6 +357,8 @@
   position: sticky !important;
   left: 580px;
   text-align: center !important;
+  font-weight: bold;
+
 }
 
 .status_holidays_table_light td.headcol:nth-of-type(1) {
@@ -343,6 +381,7 @@
   position: sticky !important;
   left: 580px;
   text-align: center !important;
+  font-weight: bold;
 }
 
 
@@ -425,6 +464,38 @@
   }
   th, td{
     padding: 4px 2px;
+    border: thin solid gray !important;
+  }
+  .border_top_left{
+    border-top-left-radius: 5px;
+  }
+  .border_top_right{
+    border-top-right-radius: 5px;
+  }
+  .border_bottom_left{
+    border-bottom-left-radius: 5px;
+  }
+  .border_bottom_right{
+    border-bottom-right-radius: 5px;
+  }
+  .header_cell_abstract_light{
+    background-color: #F3F7FB !important;
+  }
+  .header_cell_abstract_dark{
+    background-color: #0A1A26 !important;
+
+  }
+
+}
+
+#tablaResumenResponsive{
+  border-spacing: 0 !important;
+  tr:first-of-type{
+    position: relative;
+    top: -5px;
+  }
+  th, td{
+    padding: 4px 2px;
     border: thin solid gray;
   }
   .border_top_left{
@@ -476,10 +547,10 @@
   background-color:#FBBB61;
 }
 .Domingo{
-  background-color: #C4C4C4;
+  background-color: #c4c4c4;
 }
 .Sábado{
-  background-color: #C4C4C4;
+  background-color: #c4c4c4;
 }
 //Media querys para la tabla resumen
 
@@ -496,17 +567,11 @@
 
 // Estilos header tablas consultas
 .headerTablaDark th span {
-  display: flex;
-  justify-content: start !important;
-  align-items: center !important;
   font-size: 15px !important;
   color: white;
 }
 
 .headerTablaLight th span {
-  display: flex;
-  justify-content: start !important;
-  align-items: start !important;
   font-size: 15px !important;
   color: black;
 }
@@ -536,6 +601,19 @@
     max-width: 75vw !important;
   }
 }
+
+//Tabla selecable
+#tableSelecableLight{
+  th{
+    background-color: #F3F7FB;
+  }
+}
+#tableSelecableDark{
+  th{
+    background-color: #0A1A26;
+  }
+}
+
 
 
 

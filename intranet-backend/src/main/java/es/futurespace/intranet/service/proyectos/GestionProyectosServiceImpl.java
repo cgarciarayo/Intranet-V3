@@ -83,7 +83,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return                          - Un objeto Page con los elementos a mostrar en la lista
      * @throws IntranetException        - Si salta un error en los métodos privados
      */
-    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO)
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try{
@@ -91,7 +91,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 log.error("[{}] - Pageable object is null, can not get projects list if null",userLoggedIn);
                 throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
             }
-            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO);
+            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
 
             return this.createGestionProyectosDTO(proyectos);
         }catch (IntranetException e){
@@ -113,7 +113,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return Lista de Proyectos (Page = Paginacion)
      */
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
-            SolicitudListaProyectosDTO solicitudListaProyectosDTO) throws IntranetException {
+            SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -134,7 +134,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                             "p.idEstadoProyecto=ep.idEstadoProyecto ");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
-            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
             if (!resultLimitByRole.equals("")){
                 isTheFirstFilter=false;
@@ -259,7 +259,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param empleado empleado que hace la consulta de los proyectos
      * @return String con lo que hay que añadir a la query de la consulta
      */
-    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado){
+    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado, String vistaOrigen){
         //Como se van a revisar los roles para limitar los proyectos que puede ver, esto es para comprobar cada vez que
         //se miren los roles si ya tiene una limitación anterior y es necesario añadir un OR a la query
         boolean hasOneOrMoreLimitationByRol = false;
@@ -273,13 +273,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if(empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null) {
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("ResponsableComercial"))) {
             log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null){
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("ResponsableTécnico"))){
             log.info("[{}] - Employee has RT role, he can see projects where he is RT", userLoggedIn);
             if (hasOneOrMoreLimitationByRol){
                 queryBuilder.append(" OR p.idCiaRT =").append(empleado.getIdCiaEmpleado());
@@ -289,9 +289,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             }
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null){
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("Director"))){
             log.info("[{}] - Employee has Director role, he can see projects where he is Director of the execution " +
                     "unit", userLoggedIn);
+            return "";
+            /*
             List<Integer> unidadesEjecucionList = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(
                     empleado.getIdCiaEmpleado());
             String unidadesEjecucion = unidadesEjecucionList.toString().replace("[", "(")
@@ -302,6 +304,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 queryBuilder.append(" WHERE (p.idUnidadEjecucion IN ").append(unidadesEjecucion);
                 hasOneOrMoreLimitationByRol = true;
             }
+
+             */
         }
         if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()){
             log.info("[{}] - Employee is TAM or SDM, he can see projects where he is TAM or SDM of client", userLoggedIn);
@@ -864,7 +868,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     private List<PrProyectos> getProjectsToExport(
-            SolicitudListaProyectosDTO solicitudListaProyectosDTO) throws IntranetException {
+            SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -885,7 +889,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     "p.idEstadoProyecto=ep.idEstadoProyecto ");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
-            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
             if (!resultLimitByRole.equals("")){
                 isTheFirstFilter=false;
@@ -993,13 +997,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return proyectosList;
     }
 
-    public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto,  HttpServletResponse response)throws IntranetException{
+    public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto,  HttpServletResponse response, String vistaOrigen)throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - Export project excel", userLoggedIn);
 
         try{
-            List<PrProyectos> proyectos = this.getProjectsToExport(dto);
+            List<PrProyectos> proyectos = this.getProjectsToExport(dto, vistaOrigen);
 
             Map<String, Object> mapaAuxiliar = new HashMap<>();
             mapaAuxiliar.put("contenido", proyectos);

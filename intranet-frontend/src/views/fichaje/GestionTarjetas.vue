@@ -7,6 +7,19 @@
                           :filter-search-function="filterSearchFunction"
                           :flag-search="true">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
     <!-- Alta tarjeta invitado-->
     <FormGestionTarjetas :title-tarjeta="$t('tNewGestCard')"
@@ -46,10 +59,14 @@
     </FormGestionTarjetas>
 
     <v-card elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
-      <v-tabs v-model="tab" show-arrows>
+      <v-tabs v-model="tab" 
+              show-arrows
+              hide-slider
+              background-color="background1"
+              active-class="active-tab">
         <v-tabs-slider></v-tabs-slider>
-        <v-tab>{{ $t('lEmployees') }}</v-tab>
-        <v-tab>{{ $t('lGuests') }}</v-tab>
+        <v-tab class="tab-all">{{ $t('lEmployees') }}</v-tab>
+        <v-tab class="tab-all">{{ $t('lGuests') }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab" >
         <v-tab-item>
@@ -70,10 +87,10 @@
 <script>
 import componenteTabla from "@/components/ComponenteTabla"
 import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service";
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import dateFormatting from "@/mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera";
 import FormGestionTarjetas from "@/components/Formularios/FormGestionTarjetas";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "GestionTarjetas",
@@ -83,10 +100,22 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     FormGestionTarjetas,
+    dialogAvisos
   },
 
   data(){
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       tarjeta:{},
 
       // Boolean para activar los formularios
@@ -141,6 +170,16 @@ export default {
   },
 
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -153,8 +192,8 @@ export default {
 
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
       gestionTarjetasService.retrieveRaspberryCards()
           .then((response) => {
@@ -168,8 +207,8 @@ export default {
             }
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
     },
 
@@ -179,8 +218,8 @@ export default {
             this.GuestCards = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -233,11 +272,11 @@ export default {
       gestionTarjetasService.createGuestCards(tarjeta)
           .then(() => {
             this.getGuestCards()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -245,11 +284,11 @@ export default {
       gestionTarjetasService.updateGuestCard(tarjeta)
           .then(() => {
             this.getGuestCards()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -262,69 +301,73 @@ export default {
       }
       gestionTarjetasService.createTemporaryEmployeeCards(tarjeta)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             this.updateView()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
     updateCard(tarjeta){
       gestionTarjetasService.updateEmployeeCard(tarjeta)
           .then(() => {
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
             this.updateView()
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
 
     // FUNCIONES BORRADO TARJETA INVITADO //
     deleteInvitado (item) {
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteExternalUserCard(item)
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) =>
+              {
+                if (result.isConfirmed) {
+                  this.deleteExternalUserCard(item)
+                }
+              })
     },
 
     deleteExternalUserCard(item){
       gestionTarjetasService.deleteExternalUserCards(item.idUsuario)
           .then(() => {
             this.getGuestCards()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
     // FUNCIONES BORRADO TARJETA EMPLEADO //
     deleteTarjetaEmpleado (item) {
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
-          this.$t('bCancel'),this.$t('bDelete')).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteEmployeeCards(item)
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          true, true)
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteEmployeeCards(item)
+            }
+          })
     },
 
     deleteEmployeeCards(item){
       gestionTarjetasService.deleteEmployeeCards(item.idCiaEmpleado)
           .then(() => {
             this.updateView()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -344,8 +387,8 @@ export default {
       return this.Cards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     },
@@ -354,8 +397,8 @@ export default {
       return this.GuestCards.filter((element) => {
           let toSearch = element.descripcion
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     }

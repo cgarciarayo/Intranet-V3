@@ -1,5 +1,18 @@
 <template>
 <div>
+  <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
+  >
+  </dialog-avisos>
   <componente-cabecera  :page-title="pageTitle"
                         :flag-search="true"
                         :search="search"
@@ -8,10 +21,10 @@
   </componente-cabecera>
   <v-dialog v-model="dialogEdit" persistent max-width="45%">
     <v-form ref="form">
-      <v-card tile>
-        <v-card-title>
-          <h2>{{ itemDialogTitle }}</h2>
-        </v-card-title>
+      <v-card tile color="background3">
+
+        <h2 class="pl-5 pt-5">{{ itemDialogTitle }}</h2>
+
         <v-card-text>
           <v-container>
             <v-row>
@@ -90,7 +103,7 @@
               <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -105,20 +118,32 @@
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import validations from '@/mixins/validations'
-import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'videos',
   mixins:[dateFormatting],
   components:{
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       dialogEdit: false,
       defaultCoverValue: { portada: false },
       modalInit: false,
@@ -128,11 +153,11 @@ export default {
       editedIndex: -1,
       editedItem: {},
       headers: [
-        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100 },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100 },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100 },
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100,class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor" }
       ],
       rules: validations,
       search: '',
@@ -150,13 +175,26 @@ export default {
       return this.videos.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
-}
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -195,34 +233,35 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
-          this.$t('bCancel'), this.$t('bDelete')).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteVideo(item)
-        }
-      })
-      this.$refs.form.reset()
+      this.gestionAvisos('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteVideo(item)
+                }
+              })
     },
     newVideo (editedItem) {
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     updateVideo (editedItem) {
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     deleteVideo (item) {
@@ -231,13 +270,12 @@ export default {
       comunicacionService.deleteVideo(idVideo)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
-      this.$refs.form.reset()
     }
   },
   mounted () {

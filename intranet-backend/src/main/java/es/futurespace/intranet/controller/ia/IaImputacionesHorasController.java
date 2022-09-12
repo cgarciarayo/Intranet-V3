@@ -6,12 +6,14 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -29,6 +31,7 @@ public class IaImputacionesHorasController {
     @Autowired
     private IaImputacionesHorasService imputacionesHorasService;
 
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.USER +"')")
     @GetMapping(value = "/ia/informes/empleado", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Integer idCiaEmpleado,
                                                          @RequestParam Date fechaInicio,
@@ -67,6 +70,8 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
+           "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
     @PostMapping(value = "/ia/informes/empleado/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,

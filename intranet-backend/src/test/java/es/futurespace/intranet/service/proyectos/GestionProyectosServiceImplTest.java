@@ -174,7 +174,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -209,7 +209,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -244,7 +244,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -280,7 +280,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -316,7 +316,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -352,7 +352,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -388,7 +388,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -424,7 +424,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -460,7 +460,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -504,7 +504,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -543,7 +543,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -582,7 +582,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -621,7 +621,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -660,7 +660,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -699,7 +699,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -738,7 +738,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -777,7 +777,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -816,7 +816,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -855,7 +855,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -894,7 +894,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;
@@ -933,7 +933,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
 
         } catch (Exception e) {
             exception = e;

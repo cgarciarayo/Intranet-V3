@@ -1,5 +1,13 @@
 <template>
   <div>
+    <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+  >
+  </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7">
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -7,11 +15,17 @@
       <v-card elevation="0" color="background3" class="rounded-xl">
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
         <template>
-          <v-tabs v-model="tabs">
-            <v-tab @click="showDomHabitual">
+          <v-tabs v-model="tabs"
+                  hide-slider
+                  centered
+                  background-color="background1"
+                  active-class="active-tab"
+                  style="max-width: 490px"
+                  >
+            <v-tab @click="showDomHabitual" class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
             </v-tab>
-            <v-tab @click="showDomProvisional">
+            <v-tab @click="showDomProvisional" class="tab-all">
               {{ $t("tProvisionalAddress") }}
             </v-tab>
           </v-tabs>
@@ -152,7 +166,6 @@
                           :close-on-content-click="false"
                           transition="scale-transition"
                           offset-y
-                          full-width
                           max-width="300"
                       >
                         <template v-slot:activator="{ on, attrs }">
@@ -172,7 +185,6 @@
                         <v-date-picker
                             @input="modalInit = false"
                             v-model="editedProvisonal.fechaInicio"
-
                             :max="editedProvisonal.fechaFin"
                             full-width
                             locale="es-ES"
@@ -189,7 +201,7 @@
                           :close-on-content-click="false"
                           transition="scale-transition"
                           offset-y
-                          full-width
+  
                           max-width="300"
                       >
                         <template v-slot:activator="{ on, attrs }">
@@ -279,18 +291,27 @@
 
 <script>
 import validations from "@/mixins/validations";
-import { gestionarAvisos, gestionarErrores } from "@/mixins/gestionAvisos.js";
 import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service";
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
 import dateFormatting from "../../mixins/dateFormatting";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const DOMICILIO_HABITUAL = 0
 const DOMICILIO_PROVISIONAL = 1
 
 export default {
   mixins:[dateFormatting],
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       modalInit: false,
       modalFin: false,
 
@@ -365,6 +386,16 @@ export default {
   },
 
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getUserLogged() {
       this.idCiaEmpleado = JSON.parse(this.$store.getters.user).idCiaEmpleado
       this.getDomicilios()
@@ -377,8 +408,8 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
     },
 
@@ -404,8 +435,8 @@ export default {
           }
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
         })
 
       solicitudCambioDomicilio.retrieveDomicilioProvisional(this.idCiaEmpleado)
@@ -419,8 +450,8 @@ export default {
           }
         })
         .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
         })
     },
 
@@ -442,11 +473,11 @@ export default {
           solicitudCambioDomicilio.createDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {
-                gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
               })
         } else {
           domicilio.idCiaUsuarioModi = this.idCiaEmpleado
@@ -454,15 +485,14 @@ export default {
           solicitudCambioDomicilio.updateDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
-                gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'))
+                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAddress'), false, false)
               })
               .catch((error) => {
-                gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
               })
         }
     },
-
   },
 
   computed: {

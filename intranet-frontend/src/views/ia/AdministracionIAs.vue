@@ -1,5 +1,22 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
       <componente-cabecera 
                         ref="componenteCabecera"
                         :pageTitle="this.pageTitle"
@@ -11,17 +28,18 @@
 
     <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
       <v-row>
-        <v-col cols="12" sm="6">
+        <v-col>
           <span class="font-weight-bold">{{ $t("limputationWeek") }}: </span>
             <label>  {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
             " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
             </label>
-          
+
         </v-col>
       </v-row>
     </v-card>
 
-    <componente-tabla 
+    <componente-tabla
+              v-if="objectDataTable.length !== 0"
               :elements="objectDataTable" 
               :headers="headers" 
               :flagSearch="true"
@@ -37,18 +55,33 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import dialogAvisos from '../../components/Avisos/Dialog.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 export default {
   mixins:[dateFormatting],
   components:{
     ComponenteCabecera,
-    componenteTabla
+    componenteTabla,
+    dialogAvisos,
+    LoadSpinner
   },
   data() {
     return {
       rules: {
         val: validations,
       },
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       monthNames: [
         "enero",
         "febrero",
@@ -76,17 +109,32 @@ export default {
 
       buscar: false,
       headers: [
-        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",},
-        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",},
-        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",},
-        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",},
-        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",},
+        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",class: "headerTableColor"},
+        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",class: "headerTableColor"},
+        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",class: "headerTableColor"},
+        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",class: "headerTableColor"},
       ],
       itemsIAs: [],
       objectDataTable: [],
+
+      // Modal de la carga del excel
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     editItem(item){
       this.$router.push({ name: 'iasPasadasEditar', params: item })
     },
@@ -96,9 +144,11 @@ export default {
       return date.split('-').reverse().join('/')
     },
     searchIAs() {
+      this.message = this.$t('lPerformingSearch')
+      this.dialogLoadSpinner = true
       this.buscar = true;
       this.itemsIAs = [];
-      this.itemsIAs = [];
+      this.objectDataTable = [];
       this.getPeriodoByDate(this.$refs.componenteCabecera.filterInitialDate)
 
       let params = {
@@ -110,7 +160,12 @@ export default {
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
           this.itemsIAs = response.data;
-          this.setObjetoDataTable(this.itemsIAs);
+          this.dialogLoadSpinner = false;
+          if(response.data.length == 0){
+            this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
+          }else{
+            this.setObjetoDataTable(this.itemsIAs);
+          }
         })
         .catch((error) => {
           console.log(error);
@@ -163,7 +218,6 @@ export default {
       return this.estadoImputacion
     },
     calculateId(name) {
-      //console.log("Esto vale name", name)
       switch (name) {
         case "Pendiente":
           return 1
@@ -257,7 +311,6 @@ export default {
           let listado = [];
 
           this.estadosNecesarios.forEach(function(estadoIA) {
-            //console.log(`${estadoIA.idEstadoImputacion} - ${estadoIA.nombre}`)
             listado.push(estadoIA.nombre)   
           })
           this.estadosIAsSelect = listado
@@ -331,8 +384,5 @@ export default {
     this.fechas = fechas;
     this.getEstadosIAs();
   },
-  mounted(){
-    this.$refs.componenteCabecera.filterInitialDate = new Date().toISOString().slice(0, 10)
-  }
 };
 </script>

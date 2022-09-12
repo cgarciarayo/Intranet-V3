@@ -9,6 +9,19 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-dialog v-model="dialog" persistent max-width="78%">
       <v-form ref="form">
         <v-card tile>
@@ -360,7 +373,7 @@
                 <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
               </v-col>
               <v-col cols="auto">
-                <v-btn color="secondary"
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                        @click="dialog = false;
                          $refs.form.reset(); bankAccountNumberIsEmpty = true;
                          decryptedActualBankAccountSliced = ''"
@@ -385,10 +398,10 @@ import validations from '@/mixins/validations'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
-import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
@@ -399,10 +412,22 @@ export default {
   mixins:[dateFormatting],
   components: {
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       isAdmin: false,
       rolesEmployee: null,
       calendarRegisterDate: false,
@@ -427,11 +452,11 @@ export default {
       },
       futureHolidaysDaysTitle: '',
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true },
-        { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false },
-        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%' },
-        { value: 'actions', align: 'right', sortable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lEmail'), value: 'email', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false ,class: "headerTableColor"},
+        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%',class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor" }
       ],
       holidaysDaysTitle: '',
       idCiaEditable: true,
@@ -462,13 +487,27 @@ export default {
       return this.employees.filter((element) => {
           let toSearch = element.nombre + element.primerApellido + element.segundoApellido
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     filterSearchFunction(search) {
       this.search = search
     },
@@ -498,7 +537,8 @@ export default {
             }
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getPositions () {
@@ -574,11 +614,11 @@ export default {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -588,11 +628,11 @@ export default {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     onChangeOffice(){

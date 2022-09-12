@@ -410,12 +410,12 @@
           $t("menu.others.projectLeader.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'proyectos' }">
+      <v-list-item link to="/intranet/gestionProyectos/ResponsableTécnico/proyectos">
         <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.projects")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'validacionIAs' }">
+      <v-list-item link to="/intranet/ia/validacion/ResponsableTécnico">
         <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
@@ -470,6 +470,11 @@
           $t("menu.others.validatorsSpace.IAs")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/Validador">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.validatorsSpace.IaValidation")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.validatorsSpace.holidays")
@@ -488,6 +493,11 @@
           $t("menu.others.comercialResponsable.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item link to="/intranet/gestionProyectos/ResponsableComercial/proyectos">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.comercialResponsable.projects")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item
         link
         :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }"
@@ -552,12 +562,7 @@
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
-          <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.validateOverexertion")
-            }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultaSobreesfuerzo' }">
+        <v-list-item link :to="{ name: 'consultaSobreesfuerzoManager' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
             }}</v-list-item-title>
@@ -576,6 +581,11 @@
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item link to="/intranet/gestionProyectos/Director/proyectos">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.directors.projects")
+        }}</v-list-item-title>
+      </v-list-item>      
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -665,6 +675,11 @@
           $t("menu.others.administrationRrhh.holidays")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacacionesRRHH' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.validationHollidays")
@@ -711,6 +726,11 @@
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.employeeManager")
           }}</v-list-item-title>
+        </v-list-item>
+         <v-list-item link :to="{ name: 'consultaSobreesfuerzoAdmin' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
+            }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaVacacionesAdmin' }">
           <v-list-item-title style="color:white">{{
@@ -869,6 +889,7 @@
 </template>
 
 <script>
+import { AUTH_LOGOUT } from '@/store/actions/auth';
 export default {
   props: {
     menu: { type: Array, required: true },
@@ -911,6 +932,11 @@ export default {
       normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
       cuenca: false,
+      vistaRT: 'ResponsableTécnico',
+      vistaRC: 'ResponsableComercial',
+      vistaDirector: 'Director',
+      vistaValidador: 'Validador',
+      path: ''
 
     };
   },
@@ -931,6 +957,7 @@ export default {
     logout() {
       this.$vuetify.theme.dark=false
       this.$router.push('/')
+      this.$store.dispatch(AUTH_LOGOUT, true)
     },
     getDocumentation() {
       for (let a of this.communications) {

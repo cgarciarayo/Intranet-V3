@@ -99,20 +99,6 @@ public class ProyectosDTO {
         this.empleadosEquipo = empleadosEquipo;
     }
 
-   /* @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        ProyectosDTO that = (ProyectosDTO) o;
-        return Objects.equals(proyecto, that.proyecto) && Objects.equals(validadores, that.validadores) && Objects.equals(equiposTrabajo, that.equiposTrabajo) && Objects.equals(pedidos, that.pedidos) && Objects.equals(ofertas, that.ofertas);
-    } */
-
-
-  /*  @Override
-    public int hashCode() {
-        return Objects.hash(proyecto, validadores, equiposTrabajo, pedidos, ofertas);
-    } */
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -132,6 +118,7 @@ public class ProyectosDTO {
                 "proyecto=" + proyecto +
                 ", validadores=" + validadores +
                 ", equiposTrabajo=" + equiposTrabajo +
+                ", empleadosEquipo=" + empleadosEquipo +
                 ", pedidos=" + pedidos +
                 ", ofertas=" + ofertas +
                 '}';

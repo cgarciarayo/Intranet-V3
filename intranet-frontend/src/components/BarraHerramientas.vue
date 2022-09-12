@@ -108,6 +108,8 @@
 
 import Perfil from "@/components/Perfil";
 import FichajeMenu from "@/components/FichajeMenu";
+import { AUTH_LOGOUT } from '@/store/actions/auth';
+
 export default {
   components: {
     Perfil,
@@ -150,6 +152,8 @@ export default {
     logout() {
       this.$vuetify.theme.dark=false
       this.$router.push('/')
+      // execute the logout
+      this.$store.dispatch(AUTH_LOGOUT, true)
     },
     miniSwitch(){
       this.$emit('miniSwitch')

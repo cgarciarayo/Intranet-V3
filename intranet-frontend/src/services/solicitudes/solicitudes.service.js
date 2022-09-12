@@ -2,6 +2,8 @@ import {AXIOS} from "@/plugins/axios";
 
 export const solicitudesService = {
     retrieveSolicitudesSobreesfuerzoValidacion,
+    retrieveSolicitudesSobreesfuerzoConsultaManager,
+    retrieveSolicitudesSobreesfuerzoConsultaAdminPageable,
     validarSolicitudSobreesfuerzo,
     solicitudDiasSobreesfuerzoSave,
 }
@@ -16,10 +18,34 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
         }
     })
 }
+function retrieveSolicitudesSobreesfuerzoConsultaManager() {
+  return AXIOS({
+      method: 'get',
+      url: '/api/solicitudes/sobreesfuerzo/consultaManager',
+      headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+function retrieveSolicitudesSobreesfuerzoConsultaAdminPageable (pageOptions) {
+  return AXIOS({
+      method: 'get',
+      url: '/api/solicitudes/sobreesfuerzo/consultaAdmin',
+      params: {
+          page:pageOptions.page,
+          size:pageOptions.itemsPerPage,
+          sort:pageOptions.sorting,
+      },
+      headers: {
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
 function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
     return AXIOS({
         method: 'post',
-        url: '/solicitudes/sobreesfuerzo/save',
+        url: '/api/solicitudes/sobreesfuerzo/save',
         data: JSON.stringify({
             idSolicitudSE: sobreesfuezo.idSolicitudSE,
             idCiaEmpleado: sobreesfuezo.idCiaEmpleado,
@@ -31,11 +57,16 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
             fechaAlta: sobreesfuezo.fechaAlta,
             fechaModi: sobreesfuezo.fechaModi,
             idCiaUsuarioModi: sobreesfuezo.idCiaUsuarioModi,
-        })
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
     })
+
 }
 
-function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
+function validarSolicitudSobreesfuerzo(solicitud, idEstado) {
     return AXIOS({
         method: 'put',
         url: '/api/solicitudes/sobreesfuerzo/validacion',

@@ -7,7 +7,8 @@ import {
   CLEAR_ERRORS,
   CLEAR_TOKEN,
   CLEAR_USER,
-  REFRESH_TOKEN
+  REFRESH_TOKEN,
+  REFRESH_TOKEN_NEW
 } from '@/store/actions/auth'
 import { authService } from '@/services/auth.service'
 import router from '@/router'
@@ -18,7 +19,8 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
  */
 const state = {
   token: sessionStorage.getItem('token'),
-  username: sessionStorage.getItem('token'),
+  refreshToken: sessionStorage.getItem('refreshToken'),
+  username: sessionStorage.getItem('username'),
   loginError: null,
   user: sessionStorage.getItem('user')
 }
@@ -28,6 +30,7 @@ const state = {
  */
 const getters = {
   token: state => state.token,
+  refreshToken: state => state.refreshToken,
   username: state => state.username,
   user: state => state.user,
   getLoginError: state => state.loginError
@@ -46,6 +49,7 @@ const actions = {
       authService.authenticate(data.username, data.password)
         .then(response => {
           sessionStorage.setItem('token', response.headers.authorization)
+          sessionStorage.setItem('refreshToken', response.headers.refreshtoken)
           // commit the success auth
           commit(AUTH_SUCCESS, response.data)
           empleadosService.getUserLoggedIn().then((user) => {
@@ -70,6 +74,7 @@ const actions = {
    */
   [AUTH_LOGOUT] ({ dispatch, getters }, expired) {
     dispatch(CLEAR_TOKEN)
+    dispatch(CLEAR_USER)
     router.push({ name: 'Login', params: { expired: expired } }).then()
     // invoke the user service to execute the logout
 /*    authService.logout()
@@ -92,7 +97,8 @@ const actions = {
   [CLEAR_TOKEN] ({ commit }) {
     // remove the item from the sessionStorage
     sessionStorage.removeItem('token')
-    sessionStorage.removeItem('user')
+    sessionStorage.removeItem('refreshToken')
+    //sessionStorage.removeItem('user')
   },
 
   /**
@@ -115,7 +121,27 @@ const actions = {
   [SET_ERROR] ({ commit },data) {
     console.log(data);
       commit(AUTH_ERROR, data)
-    }
+  },
+  [REFRESH_TOKEN] ({ commit }, token){
+      return new Promise((resolve, reject) => {
+        commit(AUTH_ERROR, null);
+        authService.refreshToken()
+          .then(() => {
+            commit(REFRESH_TOKEN_NEW, token);
+            resolve(response);
+            // and move to the home view
+            router.push('/intranet/inicio').then();
+          })
+          .catch(error => {
+            commit(AUTH_ERROR, error.response.data.error)
+            sessionStorage.removeItem('token')
+            sessionStorage.removeItem('refresh_token')
+            sessionStorage.removeItem('user')
+            reject(error)
+          })
+      })
+  },
+  
 }
 
 const mutations = {
@@ -126,24 +152,19 @@ const mutations = {
   // updates the token state
   [AUTH_SUCCESS]: (state, data) => {
     state.token = sessionStorage.getItem('token')
+    state.refreshToken = sessionStorage.getItem('refreshToken')
     state.username = data.username
     state.user = sessionStorage.getItem('user')
   },
   // refreshes the token with a new one
-  [REFRESH_TOKEN]: (state, token) => {
+  [REFRESH_TOKEN_NEW]: (state, token) => {
     // update the token stored in the state
     state.token = token
     // take the token from the local storage
-    const tokenData = JSON.parse(sessionStorage.getItem('token') || '{}')
+    const tokenData = JSON.parse(sessionStorage.getItem('refreshToken') || '{}')
     // update the token in the local storage
     tokenData.token = token
-    sessionStorage.setItem('token', JSON.stringify(tokenData))
-  },
-  // removes the token, user and username states
-  [AUTH_LOGOUT]: (state) => {
-    state.token = ''
-    state.username = ''
-    state.user = ''
+    sessionStorage.removeItem('refreshToken')
   }
 }
 

@@ -1,5 +1,15 @@
 <template>
   <div id="ImputacionesActividadSemanal">
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :persistent="isPersistent"
+    >
+
+    </dialog-avisos>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -99,8 +109,8 @@
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 text-red" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 text-green" v-else>{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
@@ -216,38 +226,43 @@
 
 <script>
 
-import {gestionarAvisos, mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionDeny} from "@/mixins/gestionAvisos"
+
 import {proyectoService} from "@/services/proyectos/proyecto.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
+import DialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+
+      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), false, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
             if (result.isConfirmed) {
               let p1 = new Promise((resolve, reject) => {
-              resolve(this.saveIA())
-            });
-            p1.then(value => {
-              if (value) {
-                next()
-              }
-            })
-        } else if (result.isDenied) {
-          next()
-        } else if (result.isDismissed) {
-          next(false)
-        }
-      })
+                resolve(this.saveIA())
+              });
+              p1.then(value => {
+                if (value) {
+                  console.log('se cumple')
+                  next()
+                }else{
+                  console.log('no se cumple')
+                }
+              })
+            } else if (result.isDenied) {
+              next()
+            } else if (result.isDismissed) {
+              next(false)
+            }
+          })
     }
     else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
-      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),this.$t('bYes'),this.$t('bNo')).then((result) => {
+      this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
           let p1 = new Promise((resolve, reject) => {
             resolve(this.saveIARechazadaLeave())
@@ -269,20 +284,27 @@ export default {
     }
   },
   components: {
-    tablaImputacionIas
+    DialogAvisos,
+    tablaImputacionIas,
   },
   data () {
     return {
+      isPersistent: false,
+      titleAviso: '',
+      stringAviso: '',
+      buttonYesOrNo: false,
+      icon:'',
+      result: null,
       estadoIA: '',
       initialDate:'',
       calendarInitialDate:false,
       finalDate:'',
       calendarFinalDate:false,
       headers: [
-        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%' },
-        { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%' },
-        { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%' },
-        { text: this.$t('lDaysOfWeek'), value: 'dias', sortable: false, width: '50%', align: 'start' },
+        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%', class: 'headerTableColor'},
+        { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%', class: 'headerTableColor'},
+        { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%', class: 'headerTableColor' },
+        { text: this.$t('lDaysOfWeek'), value: 'dias', sortable: false, width: '50%', align: 'start', class: 'headerTableColor' },
       ],
       rows: [],
       rowsAux: [],
@@ -331,6 +353,23 @@ export default {
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp():''
+
+    },
+    /*answer(value){
+      if (value !== undefined ){
+        console.log(value)
+        return value
+      }
+    },*/
     getPeriodo(){
       if(this.currentWeek && this.fechasActual.length !== 0){
         return this.fechasActual[0].split('-')[2] + " " +
@@ -447,19 +486,23 @@ export default {
       }
       this.setRowsList(false)
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-        gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+
+        this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
+
         this.rowsBeginning = []
         this.rows.forEach(row => {
           this.rowsBeginning.push(row)
         })
       }).catch(error => {
-        gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+
+        this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
         console.log(error)
       })
       return true
     },
 
     saveIARechazada() {
+
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
@@ -475,28 +518,34 @@ export default {
       if (this.alertSaveIARechazada) {
         return false
       }
+
       new Promise((resolve, reject) => {
-        mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
-            this.$t('bCancel'),this.$t('bSend')).then((result) => {
-          if (result.isConfirmed) {
-            this.setRowsList(true)
-            imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-              gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-              this.iaRechazada = false
-              resolve(true)
-            }).catch(error => {
-              gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
-              console.log(error)
-              resolve(false)
-            })
-          } else if (result.isDismissed) {
-            console.log("Dismissed")
-            resolve(false)
-          }
-          else {
-            resolve(false)
-          }
-        })
+        this.gestionAvisos('warning',this.$t('tSendIA'),this.$t('lSendIA'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) =>
+                {
+                  if (result.isConfirmed) {
+                    this.setRowsList(true)
+                    imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+                      this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
+                      this.iaRechazada = false
+
+                      resolve(true)
+                    }).catch(error => {
+                      this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
+
+                      console.log(error)
+                      resolve(false)
+                    })
+                  } else if (result.isDismissed) {
+                    console.log("Dismissed")
+                    resolve(false)
+                  }
+                  else {
+                    resolve(false)
+                  }
+                })
       }).then(value => {
         //return value[0] 
         // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
@@ -521,11 +570,13 @@ export default {
       }
         this.setRowsList(true)
         imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-          gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+          this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
+
           this.iaRechazada = false
           return true
         }).catch(error => {
-          gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+          this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
+
           console.log(error)
           return false
         })
@@ -706,56 +757,81 @@ export default {
       if(this.rowsToDelete.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
-        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
-            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-          let deletedRows = 0
-          this.rowsToDelete.forEach(i =>{
-            if (result.isConfirmed && this.rows.length > 1) {
-              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
-                  this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
-            } else if (result.isConfirmed && this.rows.length === 1) {
-              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rows.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.deleteEnabled = false
-              this.saveButton = true
-              this.rows.push(this.proyecto0)
-            } else if (result.isDismissed) {
-              gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
-            }
-          })
-          // Empty rowsToDelete
-          this.rowsToDelete = []
-          this.$refs.tablaImputaciones.rowsToDelete = []
-        })
+        this.gestionAvisos('error',this.$t('tDeleteImputation'), this.$t('lDeleteImputation'), true, true )
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+
+              let deletedRows = 0
+              this.rowsToDelete.forEach(i =>{
+                if (result.isConfirmed && this.rows.length > 1) {
+                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+
+                  this.rows.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+                      this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
+                } else if (result.isConfirmed && this.rows.length === 1) {
+                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+
+                  this.rows.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.deleteEnabled = false
+                  this.saveButton = true
+                  this.rows.push(this.proyecto0)
+                } else if (result.isDismissed) {
+                  this.gestionAvisos('error','',this.$t('lInformCancelDeleteActivity'),false, false)
+                }
+              })
+              // Empty rowsToDelete
+              this.rowsToDelete = []
+              this.$refs.tablaImputaciones.rowsToDelete = []
+            })
       }
     },
     removeRowRechazada () {
       if(this.rowsToDeleteRechazada.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
-        mostrarSolicitudConfirmarOperacion('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
-            this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-          let deletedRows = 0
-          this.rowsToDeleteRechazada.forEach(i =>{
-            if (result.isConfirmed && this.rowsRechazada.length > 1) {
-              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.saveButtonRechazada = false
-            } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
-              gestionarAvisos('success', '', this.$t('lInformDeleteActivity'))
-              this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-              deletedRows++
-              this.deleteEnabledRechazada = false
-              this.saveButtonRechazada = true
-              this.rowsRechazada.push(this.proyecto0)
-            } else if (result.isDismissed) {
-              gestionarAvisos('error', '', this.$t('lInformCancelDeleteActivity'))
-            }
+        console.log('ha entrado en borrar row rechazada')
+        this.gestionAvisos('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
+            true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) =>
+                {
+                  let deletedRows = 0
+                  this.rowsToDeleteRechazada.forEach(i =>{
+                    if (result.isConfirmed && this.rowsRechazada.length > 1) {
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'success'
+                      this.$refs.modalDialog.popUp()
+
+                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                      deletedRows++
+                      this.saveButtonRechazada = false
+                    } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
+
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'success'
+                      this.$refs.modalDialog.popUp()
+
+                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                      deletedRows++
+                      this.deleteEnabledRechazada = false
+                      this.saveButtonRechazada = true
+                      this.rowsRechazada.push(this.proyecto0)
+                    } else if (result.isDismissed) {
+
+
+                      this.titleAviso = ''
+                      this.stringAviso = this.$t('lInformCancelDeleteActivity')
+                      this.buttonYesOrNo = false
+                      this.icon = 'error'
+                      this.$refs.modalDialog.popUp()
+                    }
           })
           // Empty rowsToDelete
           this.rowsToDeleteRechazada = []

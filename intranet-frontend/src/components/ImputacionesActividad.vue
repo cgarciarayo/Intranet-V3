@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <template>
       <div class="ml-4 mt-5">
         <v-row>
@@ -356,21 +369,29 @@
 <script>
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import { proyectoService } from "@/services/proyectos/proyecto.service";
-import {
-  gestionarAvisos,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import proyectoSelector from "@/components/ProyectoSelector";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components: {
     proyectoSelector,
+    dialogAvisos
   },
   data() {
     return {
       name: "ImputacionesActividad",
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
 
       headersSemanal: [
         {
@@ -457,6 +478,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     activitiesDisabled(item) {
       return (
         item.idTipoActividad === 1 ||
@@ -476,23 +507,25 @@ export default {
       this.deleteEnabled = true;
     },
     removeRow(item) {
-      mostrarSolicitudConfirmarOperacion(
+      this.gestionAvisos(
         "question",
         this.$t("tDeleteImputation"),
         this.$t("lDeleteImputation"),
-        this.$t("bCancel"),
-        this.$t("bAccept")
-      ).then((result) => {
-        if (result.isConfirmed && this.rows.length > 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-        } else if (result.isConfirmed && this.rows.length === 2) {
-          this.rows.splice(this.rows.indexOf(item), 1);
-          this.deleteEnabled = false;
-        } else if (result.isDismissed) {
-          //TODO Revisar caso
-          console.log("Dismissed");
-        }
-      });
+        true,
+        true
+      )
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+              if (result.isConfirmed && this.rows.length > 2) {
+                this.rows.splice(this.rows.indexOf(item), 1);
+              } else if (result.isConfirmed && this.rows.length === 2) {
+                this.rows.splice(this.rows.indexOf(item), 1);
+                this.deleteEnabled = false;
+              } else if (result.isDismissed) {
+                //TODO Revisar caso
+                console.log("Dismissed");
+              }
+          });
     },
     setRowsList() {
       this.filas = this.rows;
@@ -563,36 +596,38 @@ export default {
       if (this.alertSaveIA) {
         return;
       }
-      mostrarSolicitudConfirmarOperacion(
+      this.gestionAvisos(
         "warning",
         this.$t("tSendIA"),
         this.$t("lSendIA"),
-        this.$t("bCancel"),
-        this.$t("bSend")
-      ).then((result) => {
-        if (result.isConfirmed) {
-          this.setRowsList();
-          imputacionesActividadService
-            .saveIA(this.imputacionActividad, this.selectedIA.controlVista)
-            .then((result) => {
-              gestionarAvisos(
-                "success",
-                this.$t("tSaveIA"),
-                this.$t("lSaveIA")
-              );
-              if (this.selectedIA.controlVista == 1) {
-                this.$router.push("iasPasadas");
-              } else {
-                this.$router.push("administracion");
-              }
-            })
-            .catch((error) => {
-              gestionarAvisos("error", this.$t("e1104"), this.$t("e1105"));
-            });
-        } else if (result.isDismissed) {
-         
-        }
-      });
+        true, true
+      )
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.setRowsList();
+              imputacionesActividadService
+                .saveIA(this.imputacionActividad, this.selectedIA.controlVista)
+                .then((result) => {
+                  this.gestionAvisos(
+                    "success",
+                    this.$t("tSaveIA"),
+                    this.$t("lSaveIA"),
+                      false, false
+                  );
+                  if (this.selectedIA.controlVista == 1) {
+                    this.$router.push("iasPasadas");
+                  } else {
+                    this.$router.push("administracion");
+                  }
+                })
+                .catch((error) => {
+                  this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false);
+                });
+            } else if (result.isDismissed) {
+
+            }
+          });
     },
     setIdProyectoInput(id) {
       this.idProyectoInput = id;
@@ -646,40 +681,45 @@ export default {
                       this.addDefaultDayTime(result.data.proyecto, true)
                     );
                   } else {
-                    gestionarAvisos(
+                    this.gestionAvisos(
                       "error",
                       this.$t("e1101"),
-                      this.$t("e1102")
+                      this.$t("e1102"),
+                        false, false
                     );
                     item.idProyecto = this.idProyectoInput;
                   }
                   this.dialogProyectoSelector = false;
                 });
             } else {
-              gestionarAvisos("error", this.$t("e1101"), this.$t("e1103"));
+              this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false);
               item.idProyecto = this.idProyectoInput;
             }
           }
         },
         (reason) => {
-          gestionarAvisos(
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("tErrorProject ") +
-              item.idProyecto +
-              this.$t("tErrordoesNotExistOrNotFound")
+            this.$t("tErrorProject ") + " " +
+              item.idProyecto + " " +
+              this.$t("tErrordoesNotExistOrNotFound"),
+              false,
+              false
           );
           item.idProyecto = this.idProyectoInput;
         }
       );
     },
     errorProyectoNotFound(item) {
-      gestionarAvisos(
+      this.gestionAvisos(
         "error",
         this.$t("tErrorAlert"),
-        this.$t("tErrorProject ") +
-          item.idProyecto +
-          this.$t("tErrordoesNotExistOrNotFound")
+        this.$t("tErrorProject ") + " " +
+          item.idProyecto + " " +
+          this.$t("tErrordoesNotExistOrNotFound"),
+          false,
+          false
       );
       item.idProyecto = this.idProyectoInput;
     },
@@ -712,7 +752,7 @@ export default {
           );
         })
         .catch((error) => {
-          gestionarAvisos("error", this.$t("e1101"), this.$t("e1103"));
+          this.gestionAvisos("error", this.$t("e1101"), this.$t("e1103"), false, false);
         });
     },
     addTextColor(item) {

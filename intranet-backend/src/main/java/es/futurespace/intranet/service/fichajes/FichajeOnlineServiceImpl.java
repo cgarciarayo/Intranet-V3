@@ -29,9 +29,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -337,81 +335,63 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
-    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(java.sql.Date fechaInicio, java.sql.Date fechaFin,
-                                                                                     List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
-        List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
-
-        if(idList.isEmpty()){
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
-            for(EmEmpleados e : empleadosList){
-                idList.add(e.getIdCiaEmpleado());
-            }
-        }
-
+    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
         validateList (idList);
         validateDatesParameters(fechaInicio, fechaFin);
+        List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
+        List<AcFichajesHorasTotales> acFichajesHorasTotalesList = null;
 
-        if(Boolean.TRUE.equals(desglose)){
-            for(Integer idCiaEmpleado : idList){
-                log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
-                List<AcFichajesHorasTotales> acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+        List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList) ;
+        for(EmEmpleados e : empleadosList){
+            Integer idCiaEmpleado = e.getIdCiaEmpleado();
+            String fullName = e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido();
+            log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
 
-                List<Pair<AcFichajesHorasTotales, Integer>> tiemposDia = new ArrayList<>();
-                for(AcFichajesHorasTotales dia : acFichajesHorasTotalesList){
-                    // TODO traer el idTipoImputacionActividad y setearlo en el objeto AcFichajesHorasTotalesDiasDTO
-                    // hasta que se implemente correctamente la imputacion de actividad, se genera un n aleatorio para pruebas
-                    tiemposDia.add(new Pair<>(dia, (int) (Math.random() * 10)));
-                }
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
-                        tiemposDia, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
+            if(Boolean.FALSE.equals(desglose)){
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(fechaInicio);
+                cal.set(Calendar.DATE, cal.getActualMinimum(Calendar.DATE));
+                fechaInicio = cal.getTime();
+                cal.setTime(fechaFin);
+                cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
+                fechaFin = cal.getTime();
+                acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio,fechaFin,acFichajesHorasTotalesList),
+                        null, fechaInicio, fechaFin, fullName));
             }
-        } else {
-            for(Integer idCiaEmpleado : idList){
-                log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
-                List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(tiemposDia), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
-                        null, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
+            else {
+                acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), null,
+                        acFichajesHorasTotalesList, fechaInicio, fechaFin, fullName));
             }
         }
-
         return result;
     }
 
     private Integer calculateTiempoTotal(List<AcFichajesHorasTotales> tiemposDia){
-        Integer result = 0;
-        for(AcFichajesHorasTotales dia : tiemposDia){
-            result += dia.getTiempoTotal();
-        }
-        return result;
+        return tiemposDia.stream().mapToInt(AcFichajesHorasTotales::getTiempoTotal).sum();
     }
 
-    private List<Pair<String, Integer>> calculateTiempoMes(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idCiaEmpleado){
+    private List<Pair<String, Integer>> calculateTiempoMes(Date fechaInicio, Date fechaFin, List<AcFichajesHorasTotales> fichajesHorasList){
         List<Pair<String, Integer>> result = new ArrayList<>();
-        LocalDate diaInicio = fechaInicio.toLocalDate();
-        LocalDate diaFin = fechaFin.toLocalDate();
+        SimpleDateFormat format = new SimpleDateFormat(PATRON_FECHA);
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(fechaInicio);
+        cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
+        Date fechaFinAux = cal.getTime();
         do {
-            if (diaInicio.getMonthValue() == diaFin.getMonthValue() && diaInicio.getYear() == diaFin.getYear()) {
-                result.add(getPar(diaInicio, diaFin, idCiaEmpleado));
-                diaInicio = diaFin;
-            } else {
-                LocalDate finMesAux = diaInicio.plusMonths(1).minusDays(diaInicio.getDayOfMonth() - 1L);
-                result.add(getPar(diaInicio, finMesAux, idCiaEmpleado));
-                diaInicio = finMesAux;
-            }
-        } while (diaInicio.isBefore(diaFin));
+            Date finalFechaInicio = fechaInicio;
+            Date finalFechaFinAux = fechaFinAux;
+            Integer horasDiasAlMes = fichajesHorasList.stream().filter(d -> !d.getFechaJornada().before(finalFechaInicio) && !d.getFechaJornada().after(finalFechaFinAux)).mapToInt(AcFichajesHorasTotales::getTiempoTotal).sum();
+            result.add(new Pair<>(format.format(cal.getTime()).toUpperCase(), horasDiasAlMes));
+            cal.add(Calendar.MONTH, 1);
+            cal.set(Calendar.DATE, cal.getActualMinimum(Calendar.DATE));
+            fechaInicio = cal.getTime();
+            cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
+            fechaFinAux = cal.getTime();
+        } while (fechaInicio.before(fechaFin));
 
         return result;
-    }
-
-    private Pair<String, Integer> getPar(LocalDate diaInicio, LocalDate diaFin, Integer idCiaEmpleado){
-        List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(
-                java.util.Date.from(diaInicio.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
-                java.util.Date.from(diaFin.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
-                idCiaEmpleado
-        );
-        return new Pair<>(diaInicio.format(DateTimeFormatter.ofPattern(PATRON_FECHA)).toUpperCase(), calculateTiempoTotal(tiemposDia));
     }
 
     @Override
@@ -427,7 +407,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             idList = auxIdList;
         }
         try {
-            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId((java.sql.Date) fechaInicio,(java.sql.Date) fechaFin, idList, desglose, userLogged);
+            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, desglose, userLogged);
 
             for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales){
                 acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);

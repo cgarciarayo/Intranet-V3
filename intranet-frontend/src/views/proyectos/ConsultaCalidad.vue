@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <load-spinner
           :dialogLoadSpinner="loading"
           :message="message"
@@ -29,18 +42,19 @@
 
 <script>
 
-import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos"
 import { consultasRentabilidadService } from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
 
   name: 'consultasProyectosCalidad',
   mixins: [dateFormatting],
   components: {
+    dialogAvisos,
     ComponenteCabecera,
     componenteTabla,
     LoadSpinner,
@@ -48,6 +62,17 @@ export default {
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // fechas
       fechaInicio: '',
       fechaFin: '',
@@ -67,21 +92,30 @@ export default {
       itemsProjects: [],
       //headers
       headers: [
-        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '5%'},
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '20%', sortable: false, filterable: true},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '10%'},
-        { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: false, filterable: true, width: '10%' },
-        { text: this.$t('lState'), value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true },
-        { text: this.$t('lOffer'), value: 'oferta', align: 'left', sortable: false, filterable: true, width: '10%' },
-        { text: this.$t('lOrder'), value: 'pedido', align: 'left', sortable: false, filterable: true, width: '10%' },
+        { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: false, filterable: true, width: '5%',class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '20%', sortable: false, filterable: true,class: "headerTableColor"},
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, filterable: true, width: '10%',class: "headerTableColor"},
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, filterable: true, width: '10%',class: "headerTableColor"},
+        { text: this.$t('lWarrantyDate'), value: 'fechaGarantia', align: 'left', sortable: false, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lState'), value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: true,class: "headerTableColor" },
+        { text: this.$t('lOffer'), value: 'oferta', align: 'left', sortable: false, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lOrder'), value: 'pedido', align: 'left', sortable: false, filterable: true, width: '10%' ,class: "headerTableColor"},
         
       ],
 
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
 
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getCalidadProyectos(){
       //activamos el LoadSpinner
       this.loading = true
@@ -104,14 +138,13 @@ export default {
           }else{
             this.loading = false
             this.showDataTableProjects = false
-            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'), false, false)
           }
           this.loading = false
-
         })
         .catch(error => {
           this.loading = false
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
      confirmExport() {
@@ -120,13 +153,11 @@ export default {
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
       
       if (this.fechaInicio && this.fechaFin) {
-        
-        mostrarSolicitudConfirmarOperacion("question",this.$t("tExport"),this.$t("lExportGeneral"),this.$t("bCancel"),this.$t("bExport"))
-        .then((result) => {
-
-          if (result.isConfirmed) this.exportConsulta()
-    
-        })
+        this.gestionAvisos("question",this.$t("tExport"),this.$t("lExportGeneral"),true, true)
+        this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) this.exportConsulta()
+          })
       } else {
         this.exportConsulta()
       }

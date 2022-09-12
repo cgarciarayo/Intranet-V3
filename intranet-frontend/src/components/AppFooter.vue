@@ -19,19 +19,19 @@
             </v-row>
             <v-row class="mx-7">
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon color="socialMediaIconColor">mdi-facebook</v-icon>
+                <v-icon class="icon-color" color="socialMediaIconColor">mdi-facebook</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon  color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
+                <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://es.linkedin.com/company/future-space-s.a.')">mdi-linkedin</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon  color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
+                <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://twitter.com/FutureSpaceES?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor')">mdi-twitter</v-icon>
               </v-col>
 
               <v-col cols="auto" class="pa-3 pt-1">
-                <v-icon  color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
+                <v-icon class="icon-color" color="socialMediaIconColor" @click="goTo('https://www.instagram.com/futurespace_es/')">mdi-instagram</v-icon>
               </v-col>
             </v-row>
           </v-col>
@@ -40,7 +40,7 @@
           <v-col cols="12" md="3" class="my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3 mt-1">Madrid</h4>
+              <h4 class="px-3 mt-1 address-title">Madrid</h4>
             </v-row>
             <v-row class="mt-5">
               <p class="address">Av de Tenerife 2, edificio 2, planta 1ª.</p>
@@ -60,7 +60,7 @@
           <v-col cols="12" md="5" class=" my-4  class-justify-center__data">
             <v-row>
               <v-icon color="iconColor">mdi-domain</v-icon>
-              <h4 class="px-3 mt-1">Cuenca</h4>
+              <h4 class="px-3 mt-1 address-title">Cuenca</h4>
             </v-row>
             <v-row cols="12" sm="5" class="mt-5">
               <p class="address">C/ Hurtado de Mendoza, 1-4ºB.</p>
@@ -115,7 +115,7 @@
       <v-col cols="12" sm="12" class="mt-5">
         <v-row style="display: flex; flex-direction: row; justify-content: space-between" class="pl-7">
           <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: left ">
-            <p class="incidencias " @click="goTo('https://reporte.futurespace.es')">Reporta aquí tus incidencias sobre la intranet</p>
+            <p class="incidencias">Reporta <span @click="goTo('https://reporte.futurespace.es')" class="incidencias-enf">aquí</span> tus incidencias sobre la intranet</p>
           </v-col>
           <v-col cols="12" class="class-justify-center__footer" md="4" style="display: flex; flex-direction: row; justify-content: center ">
             <p class="incidencias" style="font-weight: bold" @click="goTo('https://www.futurespace.es/')">www.futurespace.es</p>
@@ -189,13 +189,27 @@ export default {
 .text-cuida{
   font-weight: bold;
   font-style: italic;
+  font-size: 15px;
 }
 .address{
-  font-size: 12px !important;
+  font-size: 14px !important;
   margin-bottom: 1px !important;
+}
+.address-title{
+  font-size: 15px !important;
 }
 .incidencias{
   font-size: 14px !important;
 }
-
+.incidencias:hover{
+  cursor: pointer;
+}
+.incidencias-enf{
+  color: #026FC1 !important;
+  text-decoration: underline;
+}
+.icon-color:hover{
+  color: #026FC1 !important;
+  cursor: pointer;
+}
 </style>

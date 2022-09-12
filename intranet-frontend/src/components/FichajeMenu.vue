@@ -1,4 +1,18 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto" max-height="400px" max-width="350px" :class="{SigningScrollBarDark: isDark, SigningScrollBarLight: !isDark}">
 
         <v-list dense color="barTool">
@@ -75,16 +89,20 @@
       <v-overlay :value="overlay">
       </v-overlay>
     </v-card>
+  </div>
 </template>
 
 <script>
 
 
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "FichajeMenu.vue",
+  components:{
+    dialogAvisos
+  },
   props:{
     user:{type:Object, required: true},
     open:{type:Boolean}
@@ -99,6 +117,17 @@ export default {
   },
   data(){
     return{
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       currentDateTime:'',
       conectado: false,
       horaConexion:'',
@@ -121,6 +150,16 @@ export default {
     }
   },
   methods:{
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getExtraHours(){
       if(this.user.horasSemanales/5 > this.tiempoConexionString){
         this.extraHours=false
@@ -158,8 +197,8 @@ export default {
             }
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -171,8 +210,8 @@ export default {
             this.currentDateTime = new Date(response.data)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -188,8 +227,8 @@ export default {
             }
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       .finally(()=>{
         this.getFormatTimeElapsedConnection()
@@ -205,8 +244,8 @@ export default {
             }
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getFormatTimeElapsedPause(){
@@ -282,8 +321,8 @@ export default {
             }
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     /**
@@ -295,11 +334,11 @@ export default {
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
-            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'))
+            this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       .finally(()=>{
         this.overlay=false
@@ -314,11 +353,11 @@ export default {
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh()
-            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'))
+            this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       .finally(()=>{
         this.overlay=false
@@ -334,11 +373,11 @@ export default {
           .then(() => {
             this.refresh()
             this.getTiemposPausa()
-            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'))
+            this.gestionAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       .finally(()=>{
         this.overlay=false

@@ -1,15 +1,30 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
       max-width="70%"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
-      <v-card>
-        <v-card-title class="pt-5 pl-5" v-if=this.pageTitleFinal>
+      <v-card color="background1" class="pa-5">
+        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitleFinal>
             <h2>{{ this.pageTitleFinal }}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
           <v-row>
@@ -37,8 +52,7 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+          <v-row  class=" px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -49,27 +63,27 @@
             </v-col>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
+                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                   @click="cancel"
               >
                 {{ $t('bCancel') }}
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
     </div>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 const originView = 'selectorEmpleados'
 
 export default {
-  components: { componenteTablaSelecable },
+  components: { componenteTablaSelecable, dialogAvisos },
   name:'empleadoSelector',
   props: {
     dialogEmpleadoSelector: {
@@ -98,6 +112,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
       empleados: [],
@@ -112,35 +137,40 @@ export default {
       IdEmpleadoManager: null,
       search: '',
       itemKey: 'idCiaEmpleado',
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       optionsTable: {
         sortBy: ['idCiaEmpleado'],
         sortDesc: [false],
       },
       selectedEmpleado: [{}],
-      defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' }
       ],
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     retrieveEmpleados () {
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByManager () {
@@ -149,8 +179,8 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     //método que será llamado por el componente padre
@@ -160,8 +190,8 @@ export default {
         this.empleados = response.data
       })
       .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('lErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByRT () {
@@ -176,18 +206,18 @@ export default {
                         this.empleados = response.data
                       })
                       .catch((error) => {
-                        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                        this.gestionAvisos('error', this.$t('lErrorAlert'),
+                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                       })
                 })
                 .catch((error) => {
-                  gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                  this.gestionAvisos('error', this.$t('lErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                 })
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     //método que será llamado por el componente padre
@@ -197,8 +227,8 @@ export default {
         this.empleados = response.data
       })
       .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos('error', this.$t('lErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveEmpleadosByValidador() {
@@ -207,19 +237,18 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-
     retrieveEmpleadosByRC() {
       empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     cancel() {
@@ -234,31 +263,26 @@ export default {
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
-        console.log('ha entrado aqui tambien')
       }
       else {
-
         let realSelectedEmpleado = this.selectedEmpleado
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
-        console.log(realSelectedEmpleado)
+
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
 
       }
-
-      // this.selectedEmpleado = this.defaultEmpleado
     },
-
     getManagerUser(){
       empleadosService.getManagerUser().then((response) => {
         this.IdEmpleadoManager = response.data.idCiaEmpleado
         this.retrieveEmpleadosByManager();
       })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     getUserLogged(){
@@ -285,11 +309,8 @@ export default {
         }
       }
     },
-
     getDataView (){
-
       switch (this.$route.name) {
-
         case 'consultaVacacionesRT':
           if (this.empleadosList == null) {
             if (this.esAdmin)
@@ -354,6 +375,13 @@ export default {
             this.empleados = this.empleadosList
           }
           break;
+          case 'solicitudSobreesfurzo':
+          if (this.empleadosList == null) {
+            this.getManagerUser()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
         default:
           if (this.empleadosList == null) {
             this.retrieveEmpleados()
@@ -372,6 +400,9 @@ export default {
       }else {
         return this.pageTitle
       }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
 

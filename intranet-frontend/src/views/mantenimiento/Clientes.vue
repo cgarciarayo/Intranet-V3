@@ -6,13 +6,25 @@
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <v-dialog v-model="dialogSave" persistent max-width="80%">
       <v-form ref="form">
-        <v-card tile>
-          <v-card-title>
-            <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-          <v-card-text>
-            <v-container>
+        <v-card tile color="background3" class="pa-5">
+          <v-row class="ml-1 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
+          <div class="mx-1">
+
               <v-row>
                 <v-col cols="12" sm="8">
                   <v-text-field
@@ -192,18 +204,16 @@
                   ></v-text-field>
                 </v-col>
               </v-row>
-            </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-left">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
-                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
+          </div>
+
+            <v-row class=" mb-2 justify-left ml-1">
+
+                <v-btn color="primary" class="mr-3"  @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+
             </v-row>
-          </v-card-actions>
+
         </v-card>
       </v-form>
     </v-dialog>
@@ -216,8 +226,14 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"></componente-tabla>
-
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="elements"
+                                   :call-edit="editItem"
+                                   :total-pages="totalPages"
+                                   :total-items="totalItems"
+                                   :search="userTextFilter"
+                                    @updateData="retrieveClientes"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
@@ -228,9 +244,9 @@ import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
-import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
-import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const originView = 'selectorEmpleadosByPuesto'
 
@@ -239,26 +255,31 @@ export default {
   name: 'clientes',
   components: {
     empleadoByPuestoSelector,
-    componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    ComponenteTablaPaginacionBack,
+    dialogAvisos
   },
 
 
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       elements: [],
       sectores: [],
       tiposCliente: [],
       paises: [],
-      pageOptions: {
-        page:1,
-        itemsPerPage:10,
-        totalItems:0,
-        sortBy:['idCliente'],
-        sortDesc:[false],
-        sorting: 'idCliente' + ',' + 'asc'
-
-      },
+      totalPages: 0,
+      totalItems: 0,
       provincias: [],
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
@@ -316,13 +337,13 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '5%'},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%'},
-        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true},
-        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true},
-        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       empleados: [],
       selectedEmpleado: [{}],
@@ -331,8 +352,20 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     filterSearchFunction(search) {
       this.userTextFilter = search
+      this.retrieveClientes()
     },
     addItem() {
       this.editItem(this.editedItem)
@@ -353,9 +386,7 @@ export default {
     },
     saveEmpleadoSelector(empleado) {
       this.dialogEmpleadoByPuestoSelector = false
-      empleado != null ?
-          this.editedItem.empleadoTAM = empleado :
-          this.editedItem.empleadoTAM = null
+      this.editedItem.empleadoTAM = empleado != null ? empleado : null
     },
     saveItemConfirm() {
       if (this.validate()) {
@@ -363,20 +394,27 @@ export default {
         this.close()
       }
     },
-    retrieveClientes() {
+    retrieveClientes(options) {
+      if(options == undefined)
+        options ={
+          page:1,
+          itemsPerPage:10,
+          sorting: 'idCliente' + ',' + 'asc',
+          userTextFilter:this.userTextFilter,
+        }
       this.elements = []
-      this.loading =true
-      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
+      this.loading = true
+      clientesService.getClientsPageable(this.userTextFilter,options)
             .then((response) => {
               this.elements = response.data.content
-              this.pageOptions.totalItems=response.data.totalElements
-              this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
-              this.loading=false
+              this.totalPages = response.data.totalPages
+              this.totalItems = response.data.totalElements
+              this.loading = false
 
             })
             .catch((error) => {
               if(error.response)
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.gestionAvisos(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
     },
@@ -386,8 +424,8 @@ export default {
             this.sectores = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveTiposCliente() {
@@ -396,8 +434,8 @@ export default {
             this.tiposCliente = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -407,8 +445,8 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveCliente() {
@@ -416,21 +454,21 @@ export default {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
     },
@@ -468,7 +506,10 @@ export default {
           p => !toSearch.toLowerCase().includes(p))
 
         })
-    }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
 
   created () {

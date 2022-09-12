@@ -19,13 +19,13 @@ import java.util.List;
  * Esta clase es una interfaz para el servicio de Gestion de Proyectos GestionProyectosServiceImpl
  */
 public interface GestionProyectosService {
-    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO)
+    Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException;
 
     List<SelectorProyectosDTO> getAllActiveProjects();
 
     List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 
-    ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response) throws IntranetException;
+    ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response, String vistaOrigen) throws IntranetException;
 
 }
