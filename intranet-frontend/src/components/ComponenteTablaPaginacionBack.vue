@@ -22,7 +22,9 @@
           :server-items-length="totalItems"
           :no-results="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
+          :loading="this.loadingData"
           hide-default-footer
+          :loading-text="$t('lLoading')"
           @update:items-per-page="updateData"
       >
         <template v-slot:[`item.idCliente`]="{item}">
@@ -134,6 +136,7 @@ export default {
     totalItems: {type: Number, required:true},
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
+    loadingData:{type: Boolean},
   },
 
   data(){

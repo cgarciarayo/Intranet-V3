@@ -33,6 +33,14 @@
                          :flag-gestion-proyectos="true"
     ></componente-cabecera>
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
+    <componente-tabla-paginacion-back
+        :total-items="optionsTable.totalItems"
+        :elements="projectsItems"
+        :headers="headers"
+        :total-pages="optionsTable.totalPages"
+        :loading-data="loadingData"
+        @updateData="updatePage"
+    ></componente-tabla-paginacion-back>
   </div>
 </template>
 
@@ -42,13 +50,15 @@ import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.s
 import componenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import componenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
 export default {
   name: 'gestionProyectos',
   components:{
     componenteCabecera,
     componenteTabla,
-    dialogAvisos
+    dialogAvisos,
+    componenteTablaPaginacionBack
   },
   data() {
     return {
@@ -58,10 +68,15 @@ export default {
       icon: '',
       buttonYesOrNo: false,
 
+      totalPages: 0,
+      totalItems: 0,
+
+
       optionsTable: {
         page: 1,
-        itemsPerPage: 20,
+        itemsPerPage: 10,
         totalItems: 0,
+        totalPages: 0,
         sortBy: ['proyecto.idProyecto'],
         sortDesc: [true],
         sorting: 'proyecto.idProyecto' + ',' + 'asc'
@@ -127,8 +142,43 @@ export default {
       
     },
 
+    updatePage(pageOptions){
+      this.getProjects(this.filterActive,'', '','','','','','','' ,'',
+          '',
+          '','','','', false,false,false, pageOptions)
+    },
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
-    status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido) {
+    status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
+
+      /*if(UE == undefined){
+        UE = ''
+        code = ''
+        name = ''
+        originProject = ''
+        startDateInitial = ''
+        starDateFinal = ''
+        finalDateInitial = ''
+        finalDateFinal = ''
+        warantyDateInitial = ''
+        warantyDateFinal = ''
+        status = ''
+        clientesSelectedIds = ''
+        rtsSelectedIds = ''
+        rcsSelectedIds = ''
+        filterEquipoTrabajo = false
+        filterOferta = false
+        filterPedido = false
+      }
+
+       */
+      if(pageOptions == undefined){
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else{
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
       this.loadingData = true
       this.projectsItems = []
       this.sorting()
@@ -160,12 +210,13 @@ export default {
         
         gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
+              console.log(response.data)
               this.waitingForProjects=false
               this.projectsItems = response.data.content
               this.loadingData = false
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
-
+              this.optionsTable.totalPages = response.data.totalPages
             })
             .catch((error) => {
               this.waitingForProjects=false
