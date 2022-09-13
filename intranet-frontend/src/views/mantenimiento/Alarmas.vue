@@ -260,7 +260,6 @@ export default {
       this.getAlarms(this.filterActive)
     },
     shortenDateStringAndHours(){
-      console.log(this.elements.length)
       for(let element of this.elements){
         let horasAux = ''
         let minutosAux = ''
