@@ -21,6 +21,7 @@ import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
 public class SolicitudesServiceImpl implements SolicitudesService {
@@ -45,7 +46,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
-        this.checkAdminPermissions();
+        //this.checkAdminPermissions();
 
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
@@ -63,7 +64,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException {
-        this.checkAdminPermissions();
+        this.checkManagerPermissions();
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
         List<EmDiasSobreesfuerzo> sobreesfuerzoManagerList = new ArrayList<>();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -104,7 +105,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
-        this.checkAdminPermissions();
+        //this.checkAdminPermissions();
 
         EmDiasSobreesfuerzo sobreesfuerzo =
                 solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());
@@ -156,6 +157,21 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error("[{}] - User has not admin role", userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de manager
+     *
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkManagerPermissions() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null) {
+            log.error("[{}] - User has not manager role", userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

@@ -434,6 +434,7 @@
                 step="any"
                 min="0"
                 ref="input"
+                validate-on-blur
                 :rules="[rules.numberRule]"
                 v-model.number.trim="numeroDiasSobreesfuerzoAct">
               </v-text-field>
@@ -545,6 +546,7 @@
                 class="text-field-class"
                 outlined
                 color="white"
+                validate-on-blur
                 :rules="[rules.notEmptyField]"
                 v-model.trim="justificacionSobreesfuerzoAct"
             >
@@ -599,7 +601,7 @@
       </v-row>
       <v-row class="ml-0">
         <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
-             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && selectedEmpleados)">
+             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0))">
         {{$t('bSave')}}
       </v-btn>
         <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
