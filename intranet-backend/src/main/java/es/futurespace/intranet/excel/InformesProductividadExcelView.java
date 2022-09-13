@@ -35,9 +35,13 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
 
         List<InformesProductividadDTO> imputaciones = (List<InformesProductividadDTO>) mapAuxiliar.get("contenido");
+
+        DataFormat format = workbook.createDataFormat();
+        CellStyle cellStyleNumber = workbook.createCellStyle();
+        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tProductivityReport")); // hoja de Excel
         Row row; // fila
@@ -165,7 +169,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 else {
                     iColumn += 3;
                 }
-
+                //Meses
                 for (EstadosMesDTO estados : informe.getEstados()) {
                     Cell cellMonth = row.createCell(iColumn);
                     cellMonth.setCellValue(estados.getMonth());
@@ -185,7 +189,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 iRow = iRow + 1;
                 row = sheet.createRow(iRow);
                 iColumn = 0;
-
+                //Datos del empleado
                 Cell cellIdEmpleado = row.createCell(iColumn);
                 cellIdEmpleado.setCellValue(informe.getEmpleado().getIdCiaEmpleado());
 
@@ -361,6 +365,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                             cell = row.createCell(iColumn);
                             if (imputacion.getActividad() != null) {
                                 cell.setCellValue(imputacionesEstadoYTotal.getTotalHoras());
+                                cell.setCellStyle(cellStyleNumber);
                                 totalColumna += imputacionesEstadoYTotal.getTotalHoras();
                                 totalFila.set(i, totalFila.get(i) + imputacionesEstadoYTotal.getTotalHoras());
                                 i++;
@@ -372,6 +377,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                         iColumn += 1;
                         cell = row.createCell(iColumn);
                         cell.setCellValue(totalColumna);
+                        cell.setCellStyle(cellStyleNumber);
                         totalFila.set(i, totalFila.get(i) + totalColumna);
                         i++;
                     }
@@ -394,6 +400,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     iColumn += 1;
                     cell = row.createCell(iColumn);
                     cell.setCellValue(totalFila.get(i));
+                    cell.setCellStyle(cellStyleNumber);
                 }
 
             }

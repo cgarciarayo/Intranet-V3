@@ -33,7 +33,12 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
+
+        DataFormat format = workbook.createDataFormat();
+        CellStyle cellStyleDate = workbook.createCellStyle();
+        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setFont(headerFont);
 
         List<ConsultaEstadoDTO> imputaciones = (List<ConsultaEstadoDTO>) mapAuxiliar.get("contenido");
 
@@ -51,7 +56,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
             cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
+            cellCFIni.setCellStyle(cellStyleDate);
 
             Cell cellFIni = row.createCell(1);
             cellFIni.setCellValue(formatter.format(dateFechaInicio));
@@ -61,7 +66,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
             cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+            cellCFFin.setCellStyle(cellStyleDate);
 
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
@@ -80,7 +85,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
             cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
+            cellCFIni.setCellStyle(cellStyleDate);
 
             Cell cellFIni = row.createCell(1);
             cellFIni.setCellValue(formatter.format(dateFechaInicio));
@@ -90,7 +95,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
             cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+            cellCFFin.setCellStyle(cellStyleDate);
 
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
@@ -159,6 +164,8 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             iColumn = 0;
 
+            //Cabeceras
+
             // Id Empleado
             Cell cellidCiaEmpleado = row.createCell(iColumn);
             cellidCiaEmpleado.setCellValue(LANGUAGE_FILE.getString("lCodeEmployee"));
@@ -191,8 +198,8 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                 c.setTime(fechaInicio);
                 c.add(Calendar.DATE, 6);
                 fechaFin = new Date(c.getTime().getTime());
-                cellDate.setCellValue(fechaInicio + " - " + fechaFin);
-                cellDate.setCellStyle(headerCellStyle);
+                cellDate.setCellValue(formatter.format(fechaInicio) + " - " + formatter.format(fechaFin));
+                cellDate.setCellStyle(cellStyleDate);
                 c.add(Calendar.DATE, 1);
                 fechaInicio = new Date(c.getTime().getTime());
             }

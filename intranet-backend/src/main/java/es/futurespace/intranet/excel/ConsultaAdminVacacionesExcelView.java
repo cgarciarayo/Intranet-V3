@@ -36,7 +36,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"), LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"), LANGUAGE_FILE.getString("hTotal")};
         String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
         // Vista de datos
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -76,7 +76,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
                     // Cabecera con la fecha
                     Cell cellF = headerRow.createCell(iHeader);
-                    cellF.setCellValue(formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString())));
+                    cellF.setCellValue(formatter.format(java.sql.Date.valueOf(ldFechaPuntero)));
                     cellF.setCellStyle(headerCellStyle);
                     Cell empleadoCell = empleadoRow.createCell(iCelda);
                     empleadoCell.setCellValue("0");
@@ -107,7 +107,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes, String estado, List<String> proyectos) {
         iRow = 0;
         iHeader = 0;
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
         // Filas de la cabecera
         headerRow = sheet.createRow(iRow);
         // Fecha inicio
