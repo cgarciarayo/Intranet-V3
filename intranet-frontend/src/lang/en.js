@@ -1091,6 +1091,7 @@ const messages = {
 
   // ====== Modulo Proyectos (1300 - 1399) ======
   e1320: 'Place can not be null',
+  e1321: 'Unidad de Ejecución no puede ser nulo',
   e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
   e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
   e1329: 'Initial date after final date',
