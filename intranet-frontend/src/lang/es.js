@@ -913,6 +913,7 @@ const messages = {
           holidays: "Vacaciones",
           IAs: "IAs",
           projects: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         }
       },
@@ -929,6 +930,7 @@ const messages = {
           title: "Consultas",
           IAs: "IAs",
           costEffectiveness: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         }
       },
@@ -955,6 +957,7 @@ const messages = {
           title: "Consultas",
           holidays: "Vacaciones",
           costEffectiveness: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         },
 

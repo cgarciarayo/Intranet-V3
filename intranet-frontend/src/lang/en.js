@@ -872,8 +872,9 @@ const messages = {
           holidays: "Holidays",
           IAs: "AIs",
           projects: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        }
+        },
       },
       validatorsSpace: {
         title: 'Validators Space',
@@ -888,8 +889,9 @@ const messages = {
           title: "Consults",
           IAs: "AIs",
           costEffectiveness: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        }
+        },
       },
       managers: {
         title: 'Managers',
@@ -909,9 +911,9 @@ const messages = {
           title: "Consults",
           holidays: "Holidays",
           costEffectiveness: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        },
-
+        },        
       },
       administrationRrhh: {
         title: 'HR & Management',
