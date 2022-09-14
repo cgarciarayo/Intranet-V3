@@ -22,7 +22,9 @@
           :server-items-length="totalItems"
           :no-results="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
+          :loading="this.loadingData"
           hide-default-footer
+          :loading-text="$t('lLoading')"
           @update:items-per-page="updateData"
       >
         <template v-slot:[`item.idCliente`]="{item}">
@@ -48,6 +50,8 @@
             </v-list>
           </v-menu>
         </template>
+
+        <!-- Sobreesfuerzo -->
 
         <template v-slot:[`item.idCiaEmpleado`]= "{item}">
           <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
@@ -94,6 +98,52 @@
             item.empleadoTAM.primerApellido + ' ' +
             item.empleadoTAM.segundoApellido : ''}}
         </template>
+
+        <!-- Gestión de proyectos -->
+          <!--  Iconos de oferta       -->
+        <template v-slot:[`item.tieneOferta`]="{ item }">
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+            </template>
+            <span>{{ $t("ttTeam") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+            </template>
+            <span>{{ $t("ttOffer") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+            </template>
+            <span>{{ $t("ttOrder") }}</span>
+          </v-tooltip>
+        </template>
+        <!--  Gestión de Proyectos       -->
+          <!--  Formatos de fechas       -->
+        <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
+            <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio ?
+                item.proyecto.fechaInicio.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
+            <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin ?
+                item.proyecto.fechaFin.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
+            <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia ?
+                item.proyecto.fechaGarantia.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <!-- Id proyecto Gestión de proyextos -->
+        <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+               {{item.proyecto.idProyecto}}
+            </span>
+        </template>
       </v-data-table>
     </v-card>
     <v-card color="background1" elevation="0" class="px-5">
@@ -134,6 +184,7 @@ export default {
     totalItems: {type: Number, required:true},
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
+    loadingData:{type: Boolean},
   },
 
   data(){
