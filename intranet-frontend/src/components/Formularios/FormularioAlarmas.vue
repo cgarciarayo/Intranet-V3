@@ -18,9 +18,9 @@
               grow
               hide-slider
               background-color="background1"
-              active-class="active-tab">
-        <v-tab class="tab-all ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
-        <v-tab class="tab-all mr-2">{{ $t("lEventAlarm") }}</v-tab>
+              active-class="active-tab-alarm">
+        <v-tab class="tab-all-alarm ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab class="tab-all-alarm mr-2">{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
@@ -489,5 +489,19 @@ export default {
 </script>
 
 <style scoped>
-
+.active-tab-alarm{
+  background-color: white;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
+}
+.tab-all-alarm:hover{
+ background-color: transparent !important;
+}
+.tab-all-alarm{
+  color: #026fc1 !important;
+  max-width: 200px !important;
+ 
+}
 </style>
