@@ -1067,7 +1067,7 @@
                 item.proyecto.fechaGarantia.split('-').reverse().join('.')
               : null }}</span>
         </template>
-        <!--  Icono de oferta       -->
+        <!--  id Proyecto       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}

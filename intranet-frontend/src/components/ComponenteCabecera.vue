@@ -466,7 +466,7 @@
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = []">
+                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
@@ -831,7 +831,7 @@ export default {
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
       lastDayOfTheYear: new Date().getFullYear()+"-12-31",
-      filterActive:false,
+      filterActive:true,
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,
