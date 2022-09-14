@@ -13,7 +13,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog v-model="dialog" persistent max-width="1200px">
+  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="1200px">
       <v-tabs v-model="tab"
               grow
               hide-slider

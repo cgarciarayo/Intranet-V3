@@ -19,7 +19,7 @@
                         :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
-  <v-dialog v-model="dialogEdit" persistent max-width="45%">
+  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="45%">
     <v-form ref="form">
       <v-card tile color="background3">
 

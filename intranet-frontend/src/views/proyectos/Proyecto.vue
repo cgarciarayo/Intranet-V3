@@ -487,6 +487,7 @@
                         max-width="1000px"
                         hide-overlay
                         transition="dialog-bottom-transition"
+                        @click:outside="cancelValidators"
                       >
                         <v-card class=" rounded-xl" color="background1">
                           <v-container>
@@ -560,6 +561,7 @@
                           v-model="workTeamDialog"
                           persistent
                           max-width="1000px"
+                          @click:outside="cancelWorkTeam"
                         >
                           <v-card class="rounded-xl" color="background1">
                             <v-container>
@@ -691,6 +693,7 @@
                           v-model="dialogEditEmployeeWorkTeam"
                           persistent
                           max-width="1000px"
+                          @click:outside="cancelEditEmpleadoEquipo"
                           >
                           <v-card class=" rounded-xl" color="background1">
                             <v-container>
@@ -816,6 +819,7 @@
                           v-model="offerDialog"
                           persistent
                           max-width="1000px"
+                          @click:outside="offerDialog=false; selectedEmpleado = null; nombreEmpleado = null; $refs.form.reset(); closeOffer()"
                           >
                           <v-form ref="form">
                             <v-card tile color="background3">
@@ -967,6 +971,7 @@
                               v-model="ordersDialog"
                               persistent
                               max-width="1130px"
+                              @click:outside="ordersDialog = false; $refs.form.reset();"
                             >
                               <v-form ref="form">
                                 <v-card tile>

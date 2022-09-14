@@ -19,7 +19,7 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogEdit" persistent max-width="40%">
+    <v-dialog v-model="dialogEdit" @click:outside="close" persistent max-width="40%">
       <v-form ref="form">
         <v-card tile color="background3">
 
