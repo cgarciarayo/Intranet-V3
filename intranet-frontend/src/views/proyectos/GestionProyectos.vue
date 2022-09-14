@@ -32,13 +32,16 @@
                          :estados="estadosProyecto"
                          :flag-gestion-proyectos="true"
     ></componente-cabecera>
+    <!--
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
+    -->
     <componente-tabla-paginacion-back
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
         :total-pages="optionsTable.totalPages"
         :loading-data="loadingData"
+        :call-edit="editItem"
         @updateData="updatePage"
     ></componente-tabla-paginacion-back>
   </div>
@@ -48,7 +51,6 @@
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
 import componenteCabecera from "@/components/ComponenteCabecera"
-import componenteTabla from "@/components/ComponenteTabla"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
@@ -56,7 +58,6 @@ export default {
   name: 'gestionProyectos',
   components:{
     componenteCabecera,
-    componenteTabla,
     dialogAvisos,
     componenteTablaPaginacionBack
   },
@@ -143,9 +144,9 @@ export default {
     },
 
     updatePage(pageOptions){
-      this.getProjects(this.filterActive,'', '','','','','','','' ,'',
-          '',
-          '','','','', false,false,false, pageOptions)
+      this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido, pageOptions)
     },
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
