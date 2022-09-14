@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialogTarjeta" persistent max-width="40%">
+  <v-dialog v-model="dialogTarjeta" @click:outside="closeTarjeta" persistent max-width="40%">
     <v-form ref="form">
       <v-card tile>
         <v-card-title>

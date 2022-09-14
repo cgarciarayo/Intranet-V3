@@ -22,7 +22,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-dialog v-model="dialog" persistent max-width="78%">
+    <v-dialog v-model="dialog" @click:outside="close" persistent max-width="78%">
       <v-form ref="form">
         <v-card tile>
           <v-card-title>
@@ -374,9 +374,7 @@
               </v-col>
               <v-col cols="auto">
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                       @click="dialog = false;
-                         $refs.form.reset(); bankAccountNumberIsEmpty = true;
-                         decryptedActualBankAccountSliced = ''"
+                       @click="close"
                 >{{ $t('bCancel') }}</v-btn>
               </v-col>
             </v-row>
@@ -662,6 +660,12 @@ export default {
       this.rolesEmployee = JSON.parse(this.$store.getters.user).roles
       this.checkRolUser()
     },
+    close(){
+      dialog = false
+      $refs.form.reset()
+      bankAccountNumberIsEmpty = true
+      decryptedActualBankAccountSliced = ''
+    }
   },
   mounted () {
     this.getEmployees(this.filterActive)

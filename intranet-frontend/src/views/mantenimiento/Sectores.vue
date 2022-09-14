@@ -22,7 +22,7 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="35%">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="35%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-5">
           <v-row><h3 class="ml-6 mt-2">{{ itemDialogTitle }}</h3></v-row>

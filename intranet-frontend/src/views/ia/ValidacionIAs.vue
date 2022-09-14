@@ -125,6 +125,7 @@
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
                   max-width="40%"
+                  @click:outside="dialogEmployeesIAs = false"
                   >
           <v-card tile class="rounded-xl" color="background1">
             <v-card-title>

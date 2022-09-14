@@ -19,7 +19,7 @@
                          :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="1000px">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="1000px">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-5">
           <v-row class="px-5 py-5"><h3>{{ itemDialogTitle }}</h3></v-row>

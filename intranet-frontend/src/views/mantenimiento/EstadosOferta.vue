@@ -24,7 +24,8 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave"
               persistent
-              max-width="35%">
+              max-width="35%"
+              @click:outside="close">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-5">
           <v-row class="ml-3 py-3">
