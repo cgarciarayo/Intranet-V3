@@ -27,7 +27,15 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
+
+        DataFormat format = workbook.createDataFormat();
+        CellStyle cellStyleDate = workbook.createCellStyle();
+        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setFont(headerFont);
+
+        CellStyle cellStyleNumber = workbook.createCellStyle();
+        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
 
         Map<String, List<ImputacionesProyectoDTO>> contenido = (Map<String, List<ImputacionesProyectoDTO>>) mapAuxiliar.get("contenido");
 
@@ -45,20 +53,24 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
             cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
+
 
             Cell cellFIni = row.createCell(1);
+            cellFIni.setCellStyle(cellStyleDate);
             cellFIni.setCellValue(formatter.format(dateFechaInicio));
+
 
             // Fecha fin
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
             cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+
 
             Cell cellFFin = row.createCell(1);
+            cellFFin.setCellStyle(cellStyleDate);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
+
 
             // Sin imputaciones en el rango de fechas
             iRow++;
@@ -80,7 +92,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
             cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
-            cellCFIni.setCellStyle(headerCellStyle);
+            cellCFIni.setCellStyle(cellStyleDate);
 
             Cell cellFIni = row.createCell(1);
             cellFIni.setCellValue(formatter.format(dateFechaInicio));
@@ -90,7 +102,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
             cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
-            cellCFFin.setCellStyle(headerCellStyle);
+            cellCFFin.setCellStyle(cellStyleDate);
 
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
@@ -194,6 +206,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     String fechaPuntero = formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString()));
                     cellF.setCellValue(fechaPuntero);
                     cellF.setCellStyle(headerCellStyle);
+                    cellF.setCellStyle(cellStyleDate);
                     iColumn++;
                     ldFechaPuntero = ldFechaPuntero.plusDays(1);
                 }
@@ -225,6 +238,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     Cell cellTotal = row.createCell(iColumn);
                     Float horasTotales = empleado.getHorasTotales();
                     cellTotal.setCellValue(horasTotales);
+                    cellTotal.setCellStyle(cellStyleNumber);
                     tiempoTotal.add(horasTotales);
                     // Horas imputadas
                     iColumn++;
@@ -237,6 +251,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                         String fechaPuntero = formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString()));
                         Float horasDia;
                         Cell cellHoras = row.createCell(iColumn);
+                        cellHoras.setCellStyle(cellStyleNumber);
                         if (j < fechaImputacion.size() && fechaPuntero.equals(fechaImputacion.get(j))) {
                             Pair<Float, Integer> horasImputadasDia = horasImputadas.get(j);
                             horasDia = horasImputadasDia.getKey();
@@ -271,6 +286,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                 }
                 iColumn++;
                 Cell cellTiempoTotal = row.createCell(iColumn);
+                cellTiempoTotal.setCellStyle(cellStyleNumber);
                 cellTiempoTotal.setCellValue(sumaTiempoTotal);
                 // Horas por día
                 iColumn++;
@@ -279,6 +295,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                 while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
                     Cell cellHorasTotalDia = row.createCell(iColumn);
                     cellHorasTotalDia.setCellValue(tiempoTotalDias.get(k));
+                    cellHorasTotalDia.setCellStyle(cellStyleNumber);
                     iColumn++;
                     ldFechaPuntero = ldFechaPuntero.plusDays(1);
                     k++;

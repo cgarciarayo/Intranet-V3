@@ -12,7 +12,6 @@
       <v-row class="mt-5 mb-5 ml-0">
         <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
       </v-row>
-      <v-card elevation="0" color="background3" class="rounded-xl">
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
         <template>
           <v-tabs v-model="tabs"
@@ -21,6 +20,7 @@
                   background-color="background1"
                   active-class="active-tab"
                   style="max-width: 490px"
+                  class="rounded-lg"
                   >
             <v-tab @click="showDomHabitual" class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
@@ -285,7 +285,6 @@
       <v-card-actions class="px-0">
         <v-btn color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
       </v-card-actions>
-    </v-card>
   </div>
 </template>
 

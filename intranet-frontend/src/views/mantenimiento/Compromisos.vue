@@ -22,7 +22,7 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="30%">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="30%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-3">
           <v-row class="pl-5 pt-5">

@@ -22,7 +22,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-dialog v-model="dialogEditManager" persistent width="fit-content">
+    <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false; $refs.form[0].resetValidation()" persistent width="fit-content">
       <v-form ref="form">
         <v-card tile>
           <v-card-title><span class="headline">{{ itemDialogTitle }}</span></v-card-title>

@@ -20,7 +20,7 @@
                           :flag-search="true">
     </componente-cabecera>
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
-    <v-dialog v-model="dialogAssignRoles" persistent max-width="55%">
+    <v-dialog v-model="dialogAssignRoles" @click:outside="closeSave" persistent max-width="55%">
       <v-card tile color="background3" class="pa-5">
         <v-row class="ml-3 py-3">
           <h3>{{$t('tAssignRoles')}}</h3></v-row>
@@ -47,7 +47,7 @@
                   </span>
             </v-col>
           </v-row>
-          <v-row justify="space-between">
+          <v-row justify="space-between" class="mb-4">
             <v-col cols="12" md="12">
                   <span v-if="selectedRole">
                         <componente-tabla-selecable
@@ -65,7 +65,7 @@
 
           <v-row class="mx-0 mb-3 mt-3">
               <v-btn class="mr-5 ml-2" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeSave">{{ $t('bCancel') }}</v-btn>
           </v-row>
 
       </v-card>
@@ -73,7 +73,8 @@
     <!-- Dialog de editar los roles de un empleado-->
     <v-dialog v-model="dialogEditRoles"
               persistent
-              max-width="40%">
+              max-width="40%"
+              @click:outside="closeEdit">
       <v-card tile>
         <v-card-title class="pb-4">
           <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
@@ -93,7 +94,7 @@
               <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeEdit">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
         </v-card-actions>
@@ -311,6 +312,16 @@ export default {
     },
     saveRolesEmployee(empleados) {
       this.selectedEmployees = empleados
+    },
+    closeSave(){
+      this.dialogAssignRoles = false
+      this.selectedRole=''
+      this.selectedEmployees=[]
+      this.assignSearch=''
+    },
+    closeEdit(){
+      this.dialogEditRoles = false
+      this.selectedCheckRoles=[]
     }
   },
   computed: {

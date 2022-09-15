@@ -16,7 +16,7 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="60%"
+      max-width="70%"
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">

@@ -58,29 +58,39 @@
                          @cancel="closeTarjeta">
     </FormGestionTarjetas>
 
-    <v-card elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
-      <v-tabs v-model="tab" 
+    <!--TODO-->
+    <!-- Esta parte de código es una 'chapuza' que se ha tenido que realizar
+    para poder sacar un diseño impuesto tarde, es decir, este diseño conllevaría
+    cambiar muchas más cosas que en el estado actual del proyecto no se valoran,
+    por tanto se valorará en próximos evolutivos -->
+
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
+      <v-tabs v-model="tab"
               show-arrows
               hide-slider
               background-color="background1"
-              active-class="active-tab">
+              active-class="active-tab"
+              class="pb-2 mb-2 rounded-lg">
         <v-tabs-slider></v-tabs-slider>
-        <v-tab class="tab-all">{{ $t('lEmployees') }}</v-tab>
-        <v-tab class="tab-all">{{ $t('lGuests') }}</v-tab>
+        <v-tab class="tab-all ml-2 mb-1">{{ $t('lEmployees') }}</v-tab>
+        <v-tab class="tab-all ml-2 mb-1">{{ $t('lGuests') }}</v-tab>
       </v-tabs>
-      <v-tabs-items v-model="tab" >
-        <v-tab-item>
+    </v-card>
+
+
+      <v-tabs-items v-model="tab" class="transparent" >
+        <v-tab-item class="mb-3">
           <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
                             :call-delete="deleteTarjetaEmpleado">
           </componente-tabla>
         </v-tab-item>
-        <v-tab-item>
+        <v-tab-item class="mb-3">
           <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
                             :call-delete="deleteInvitado">
           </componente-tabla>
         </v-tab-item>
       </v-tabs-items>
-    </v-card>
+
   </div>
 </template>
 

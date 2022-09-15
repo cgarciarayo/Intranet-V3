@@ -7,10 +7,8 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
 
@@ -34,6 +32,9 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         headersBold.setBold(true);
         CellStyle headers = workbook.createCellStyle();
         headers.setFont(headersBold);
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
+
 
         List<EstadoValidacionManagerDTO> managerList = new ArrayList<>();
         if (map.containsKey("listaManagers")) {
@@ -61,8 +62,15 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
         cellCFIni.setCellStyle(headerCellStyle);
 
+        Date fechaInicioConsulta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicio);
+        java.sql.Date fInicioConsulta = new java.sql.Date(fechaInicioConsulta.getTime());
+
+        Date fechaFinalConuslta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicio);
+        java.sql.Date fFinalConsulta = new java.sql.Date(fechaFinalConuslta.getTime());
+
+
         Cell cellFIni = row.createCell(1);
-        cellFIni.setCellValue(fechaInicio);
+        cellFIni.setCellValue(formatter.format(fInicioConsulta));
 
         // Fecha fin
         iRow++;
@@ -72,7 +80,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellCFFin.setCellStyle(headerCellStyle);
 
         Cell cellFFin = row.createCell(1);
-        cellFFin.setCellValue(fechaFin);
+        cellFFin.setCellValue(formatter.format(fFinalConsulta));
 
         // Leyenda
         iRow++;
@@ -131,8 +139,14 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
                     for (PeriodoDTO periodo : periodos) {
                         iColumn++;
+                        String fIni = periodo.getPeriodo().substring(0,10);
+                        String fFin = periodo.getPeriodo().substring(13,23);
+                        Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
+                        Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
+                        java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());
+                        java.sql.Date fFinalManager = new java.sql.Date(fFinUtil.getTime());
                         Cell cellPeriodo = row.createCell(iColumn);
-                        cellPeriodo.setCellValue(periodo.getPeriodo());
+                        cellPeriodo.setCellValue(formatter.format(fInicioManager) + " - " + formatter.format(fFinalManager));
                         cellPeriodo.setCellStyle(headers);
                     }
                     //rellenamos los estados de los periodos
@@ -203,8 +217,17 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     for (PeriodoDTO periodo : periodos) {
                         iColumn++;
                         Cell cellFechasPro = row.createCell(iColumn);
-                        cellFechasPro.setCellValue(periodo.getPeriodo());
+
+                        String fIni = periodo.getPeriodo().substring(0,10);
+                        String fFin = periodo.getPeriodo().substring(13,23);
+                        Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
+                        Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
+                        java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());
+                        java.sql.Date fFinalManager = new java.sql.Date(fFinUtil.getTime());
+                        Cell cellPeriodo = row.createCell(iColumn);
+                        cellFechasPro.setCellValue(formatter.format(fInicioManager) + " - " + formatter.format(fFinalManager));
                         cellFechasPro.setCellStyle(headers);
+
                     }
                     iRow++;
                     row = sheet.createRow(iRow);

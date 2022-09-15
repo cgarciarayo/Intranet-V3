@@ -16,7 +16,7 @@
   <v-dialog
       v-model="dialogUnidadesEjecucionSelector"
       persistent
-      max-width="45%"
+      max-width="70%"
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">

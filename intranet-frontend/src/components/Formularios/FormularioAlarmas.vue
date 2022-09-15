@@ -13,14 +13,14 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog v-model="dialog" persistent max-width="1200px">
+  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="1200px">
       <v-tabs v-model="tab"
               grow
               hide-slider
               background-color="background1"
-              active-class="active-tab">
-        <v-tab class="tab-all ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
-        <v-tab class="tab-all mr-2">{{ $t("lEventAlarm") }}</v-tab>
+              active-class="active-tab-alarm">
+        <v-tab class="tab-all-alarm ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab class="tab-all-alarm mr-2">{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
@@ -74,13 +74,13 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field outlined
                                     class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
-                                    :value="setSeparatorToDatePickerDays(editedAlarm.fechaInicio)"  :placeholder="$t('lRequiredPlaceholder')"
-                                    readonly :label="$t('lStartDate')"
-                                    :rules="[rules.val.required,rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
+                                    :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
+                                    :label="$t('lStartDate')"
+                                    :rules="[rules.val.required,rules.val.notBeforeCurrentDate(fechaInicio, true)]"
                                     v-bind="attrs" v-on="on">
                       </v-text-field>
                     </template>
-                    <v-date-picker v-model="editedAlarm.fechaInicio"
+                    <v-date-picker v-model="fechaInicio"
                                    width="300" locale="es-ES" :first-day-of-week="1"
                                    show-current @input="modalDate = false">
                     </v-date-picker>
@@ -94,15 +94,15 @@
                     <template v-slot:activator="{ on, attrs }">
                       <v-text-field
                           class="text-field-class" outlined
-                          :value="editedAlarm.tiempoInicio"
-                          :rules="[rules.val.required,rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio,
-                                          editedAlarm.fechaInicio,true)]"
+                          :value="tiempoInicio"
+                          :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
+                                          fechaInicio,true)]"
                           append-icon="access_time" :label="$t('lInitialHour')"
-                          readonly v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
+                          v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                       </v-text-field>
                     </template>
-                    <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
-                                   @input="modalTime = false">
+                    <v-time-picker width="300" locale="es-ES" v-model="tiempoInicio"
+                                   @input="modalTime = false" format="ampm">
                     </v-time-picker>
                   </v-menu>
                 </v-col>
@@ -191,7 +191,7 @@
                                   rules.val.notEmptyText,
                                   rules.maxLengthDescripcion,
                                 ]"
-                              :label="$t('lDescription')" readonly>
+                              :label="$t('lDescription')">
                   </v-textarea>
                 </v-col>
               </v-row>
@@ -252,10 +252,8 @@ export default {
   mixins:[dateFormatting],
   props: {
     dialog:{type:Boolean},
-    editedIndex:{type:Number},
     plantillaEvent:{type:String},
     plantillaPeriodic:{type:String},
-    editedAlarm:{type:Object}
   },
   components: {
     quillEditor,
@@ -279,6 +277,10 @@ export default {
       modalTime: false,
       form:true,
       modalDate: false,
+      editedAlarm: '',
+      fechaInicio: '',
+      tiempoInicio: '',
+      editedIndex: null,
       rules: {
         val: validations,
         maxLengthDescripcion: (value) => {
@@ -365,11 +367,6 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    parseDate (date) {
-      if (!date) return null
-      const [day,month,year] = date.split('-')
-      return `${year}/${month.padStart(2, '0')}/${day.padStart(2, '0')}`
-    },
     savePeriodicAlarm(){
       this.editedAlarm.plantilla = this.plantillaPeriodic
       this.editedAlarm.tipoAlarma = true
@@ -383,19 +380,22 @@ export default {
     cancelSave(){
       this.openCloseDialog()
     },
-    gestionErrores(error) {
-      this.gestionAvisos(
-           "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
-      )
-    },
+    // gestionErrores(error) {
+    //   this.gestionAvisos(
+    //        "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
+    //   )
+    // },
     /**
      * Metodo que resetea las validaciones
-     * @returns {*}
      */
     clearValidations() {
       //If any of the forms is undefined (not written in yet) we reset it
-      if(this.$refs.periodicForm) this.$refs.periodicForm.reset();
-      if(this.$refs.eventForm) this.$refs.eventForm.reset();
+      if(this.$refs.periodicForm){
+        this.$refs.periodicForm.reset()
+      }
+      if(this.$refs.eventForm){
+        this.$refs.eventForm.reset()
+      } 
     },
     openCloseDialog() {
       this.close()
@@ -428,19 +428,23 @@ export default {
      * Llama al metodo de guardar/editar un registro y cierra ese dialogo
      */
     saveItemConfirm() {
-        this.sendAlarm()
-        this.openCloseDialog()
+      this.sendAlarm()
     },
     editItemConfirm() {
       this.sendAlarm()
-      this.openCloseDialog()
       this.dirtyTextField = false
     },
     /**
      * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se está en la ventana de guardar o de editar
      */
     sendAlarm() {
-      this.editedAlarm.fechaInicio = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio);
+      let fecha = this.fechaInicio
+      let hora = this.tiempoInicio
+
+      let date = new Date(fecha +","+ hora)
+      let time = date.getTime()
+      this.editedAlarm.fechaInicio = time
+
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
@@ -448,8 +452,9 @@ export default {
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
             .catch((error) => {
-              this.gestionErrores(error)
-            });
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false,false)
+          })
       } else {
         alarmaService
             .updateAlarma(this.editedAlarm)
@@ -458,10 +463,10 @@ export default {
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
-              this.gestionErrores(error)
-            })
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false,false)
+          })
       }
-      this.openCloseDialog()
     },
     /**
      * Metodo que valida los requisitos al crear una alarma
@@ -477,12 +482,26 @@ export default {
   computed: {
     isDark(){
       return this.$vuetify.theme.dark;
-    }
+    },
   }
 }
 
 </script>
 
 <style scoped>
-
+.active-tab-alarm{
+  background-color: white;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
+}
+.tab-all-alarm:hover{
+ background-color: transparent !important;
+}
+.tab-all-alarm{
+  color: #026fc1 !important;
+  max-width: 200px !important;
+ 
+}
 </style>

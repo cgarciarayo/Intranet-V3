@@ -111,12 +111,12 @@
 
       <v-row class="d-flex flex-row justify-space-between mb-8" v-if="historial && (!noPaginacion || noPaginacion === null) " >
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} {{$t('lElementsFounded')}}</v-subheader>
-          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
           <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
@@ -1067,7 +1067,7 @@
                 item.proyecto.fechaGarantia.split('-').reverse().join('.')
               : null }}</span>
         </template>
-        <!--  Icono de oferta       -->
+        <!--  id Proyecto       -->
         <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
                {{item.proyecto.idProyecto}}
@@ -1220,8 +1220,8 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto"  >
           <v-row class="">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto"  class="custom-pagination" >
@@ -1229,8 +1229,8 @@
         </v-col>
         <v-col cols="auto"  v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 hide_element1000px" style="max-width: 90px" ></v-select>
           </v-row>
         </v-col>
       </v-row>

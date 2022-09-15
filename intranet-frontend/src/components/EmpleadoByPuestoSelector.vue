@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogEmpleadoByPuestoSelector"
       persistent
-      max-width="1000px"
+      max-width="70%"
       hide-overlay
       transition="dialog-bottom-transition"
       @click:outside="cancel">

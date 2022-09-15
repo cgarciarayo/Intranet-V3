@@ -22,7 +22,7 @@
                         :filter-active-function="getAllTipoCliente"
                         :add-function="addItem">
   </componente-cabecera>
-   <v-dialog v-model="dialogSave" persistent max-width="500px">
+   <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
      <v-form ref="form">
        <v-card tile color="background3" class="pa-5">
          <v-row class="ml-3 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
@@ -89,7 +89,7 @@ export default {
       search: '',
       rules: {
         validations: validations,
-        maxLengthName: value =>  value.trim().length <= 50 || this.$t('lMaxLengthDefault'),
+        maxLengthName: value =>  value ? value.trim().length <= 50 : false || this.$t('lMaxLengthDefault'),
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
