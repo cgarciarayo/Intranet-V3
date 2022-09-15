@@ -8,6 +8,8 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -41,8 +43,21 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         List<RentabilidadProyectoDTO> proyectosConRentabilidad = listaProyectos.getKey();
         List<RentabilidadProyectoDTO> proyectosSinRentabilidad = listaProyectos.getValue();
 
-        String fechaInicio = (String) map.get("fechaInicio");
-        String fechaFin = (String) map.get("fechaFin");
+        String fechaInicioConsulta = (String) map.get("fechaInicio");
+        Date fechaInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicioConsulta);
+        java.sql.Date fechaInicio = new java.sql.Date(fechaInicioUtil.getTime());
+
+
+        String fechaFinConsulta = (String) map.get("fechaFin");
+        Date fechaFinalUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaFinConsulta);
+        java.sql.Date fechaFin = new java.sql.Date(fechaFinalUtil.getTime());
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
+
+        DataFormat format = workbook.createDataFormat();
+        CellStyle cellStyleDate = workbook.createCellStyle();
+        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+
 
         // hoja de Excel
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaRentabilidad"));
@@ -59,7 +74,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cellCFIni.setCellStyle(headerCellStyle);
 
         Cell cellFIni = row.createCell(1);
-        cellFIni.setCellValue(fechaInicio);
+        cellFIni.setCellValue(formatter.format(fechaInicio));
 
         // Fecha fin
         iRow++;
@@ -69,7 +84,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cellCFFin.setCellStyle(headerCellStyle);
 
         Cell cellFFin = row.createCell(1);
-        cellFFin.setCellValue(fechaFin);
+        cellFFin.setCellValue(formatter.format(fechaFin));
 
         ////////////////////// LEYENDA  /////////////////////////
         iRow++;
@@ -200,11 +215,17 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellFechaIni = row.createCell(iColumn);
-                cellFechaIni.setCellValue(projecto.getFechaInicio());
+                Date fechaInicioUtilProyecto =  new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaInicio());
+                java.sql.Date fechaInicioProyecto = new java.sql.Date(fechaInicioUtilProyecto.getTime());
+                cellFechaIni.setCellValue(formatter.format(fechaInicioProyecto));
+                cellFechaIni.setCellStyle(cellStyleDate);
                 iColumn++;
 
                 Cell cellFechaF = row.createCell(iColumn);
-                cellFechaF.setCellValue(projecto.getFechaFin());
+                Date fechaFinalUtilProyecto =  new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaFin());
+                java.sql.Date fechaFinalProyecto = new java.sql.Date(fechaFinalUtilProyecto.getTime());
+                cellFechaF.setCellValue(formatter.format(fechaFinalProyecto));
+                cellFechaF.setCellStyle(cellStyleDate);
                 iColumn++;
 
                 Cell cellCodigoP = row.createCell(iColumn);

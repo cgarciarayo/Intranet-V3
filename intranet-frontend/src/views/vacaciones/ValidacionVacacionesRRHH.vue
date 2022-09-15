@@ -32,7 +32,7 @@
           <v-tab class="tab-all">{{$t('lValidated')}}</v-tab>
           <v-tab class="tab-all">{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
-      </v-card>
+    </v-card>
         <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
             <componente-tabla :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"

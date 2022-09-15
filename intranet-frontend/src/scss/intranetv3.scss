@@ -1446,6 +1446,17 @@ status*/
   border-color: #F3F7FB !important;
 }
 
+@media (max-width: 1300px) {
+  .hide_element1300px {
+    display: none !important;
+  }
+}
+@media (max-width: 1000px) {
+  .hide_element1000px {
+    display: none !important;
+  }
+}
+
 
 
 
