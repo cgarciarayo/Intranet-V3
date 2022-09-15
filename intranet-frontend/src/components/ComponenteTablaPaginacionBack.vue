@@ -3,12 +3,12 @@
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
       <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
-          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
-          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <v-subheader class="pr-5 d-md-flex">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
           <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" @change="updateData"></v-select>
         </v-row>
       </v-row>
@@ -150,8 +150,8 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto"  >
           <v-row class="">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination" >
@@ -159,8 +159,8 @@
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" @change="updateData"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1000px" style="max-width: 90px" @change="updateData"></v-select>
           </v-row>
         </v-col>
       </v-row>
