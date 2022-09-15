@@ -229,9 +229,9 @@ export default {
             link.href = url;
             link.setAttribute(
                 "download",
-                "IAsConsultaEstado" +
+                "IAsConsultaEstado." +
                 this.fechaInicio +
-                "-" +
+                "_" +
                 this.fechaFin +
                 ".xlsx"
             );
