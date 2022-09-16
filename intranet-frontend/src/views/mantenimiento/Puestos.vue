@@ -99,7 +99,6 @@ export default {
       profitUpdate: false,
       conRentabilidad: false,
       elements: [],
-      employees: [],
       dialogSave: false,
       search: '',
       rules: {
@@ -196,9 +195,6 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm () {
-
-      if (this.profitUpdate===true && this.editedItem.conRentabilidad===false){
-        this.profitUpdate=false
         this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
             true, true)
         this.$refs.modalDialog.popUpPromise()
@@ -209,20 +205,9 @@ export default {
                     this.close()
                   }
                 } else if (result.isDismissed) {
-                  this.closeDelete()
                   this.close()
                 }
         })
-      }else{
-        if (this.validate()) {
-
-          this.sendPosition()
-          this.close()
-
-        }
-      }
-
-
     },
     getPositions (filterActive) {
       this.elements = []
