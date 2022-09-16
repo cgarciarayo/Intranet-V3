@@ -598,7 +598,7 @@
           <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6"></v-checkbox>
         </v-col>
       </v-row>
-      <v-row class="ml-0">
+      <v-row >
         <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
              :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0))">
         {{$t('bSave')}}
@@ -607,7 +607,7 @@
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
-                                      class="mb-4 mr-3" right
+                                      class="mb-4 mr-3 ml-3" right
                                       color="primary"
                                       @click="find">{{ $t('bSearch') }}
         </v-btn>

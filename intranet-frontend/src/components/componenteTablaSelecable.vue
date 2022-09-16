@@ -20,6 +20,7 @@
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
         headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :header-props="{ sortIcon: null }"
         :item-key="itemKey"
         v-model="selectedObject"
         hide-default-footer
@@ -72,6 +73,7 @@
         v-if="isDark"
         :headers="headers"
         :items="elements"
+        :header-props="{ sortIcon: null }"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                  headerTablaDark: isDark, headerTablaLight: !isDark}"
