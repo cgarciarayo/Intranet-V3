@@ -153,6 +153,10 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
+    editItem(item) {
+      let idProyectoEdit = item.codigo.toString();
+      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
+    },
     getRentabilidadProyectos() {
       //establecemos los valores accediendo a las variables del componente
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
