@@ -51,6 +51,7 @@
         :disable-sort="true"
         :items="injectedItems"
         class="fluid-table px-sm-7 pb-5"
+        :header-props="{ sortIcon: null }"
         hide-default-footer
         :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
         :items-per-page="itemsPerPage"

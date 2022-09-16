@@ -20,6 +20,7 @@
           :search="search"
           :options.sync="pageOptions"
           :server-items-length="totalItems"
+          :header-props="{ sortIcon: null }"
           :no-results="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
           :loading="this.loadingData"
