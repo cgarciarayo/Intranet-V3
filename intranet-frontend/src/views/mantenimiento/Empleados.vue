@@ -24,13 +24,13 @@
     </dialog-avisos>
     <v-dialog v-model="dialog" @click:outside="close" persistent max-width="78%">
       <v-form ref="form">
-        <v-card tile>
+        <v-card tile color="background3">
           <v-card-title>
-            <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
+            <h3 class="ml-2 mt-2">{{ itemDialogTitle }}</h3></v-card-title>
           <v-card-text>
             <v-container>
               <v-row>
-                <v-col cols="12" sm="6" md="4">
+                <v-col cols="12" sm="6" md="2">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -43,8 +43,91 @@
                       min="0"
                   ></v-text-field>
                 </v-col>
-
+                <v-col cols="12" sm="6" md="2">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.nombre"
+                      :rules="[rules.required,rules.notEmptyText]"
+                      :label="$t('lName')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      append-icon="mdi-account-outline"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="6" md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.primerApellido"
+                      :rules="[rules.required,rules.notEmptyText]"
+                      :label="$t('lSurname')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      append-icon="mdi-account-outline"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="6" md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.segundoApellido"
+                      :label="$t('lSecondSurname')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      append-icon="mdi-account-outline"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="6" md="2">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.email"
+                      :rules="[rules.required,rules.email]"
+                      :label="$t('lEmail')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      type="Email"
+                      append-icon="mdi-email-outline"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col cols="12" sm="6" md="2">
+                  <v-select
+                      outlined
+                      class="v-selector-class"
+                      v-model="editedItem.idOficina"
+                      :items="offices"
+                      :item-text="item => item.nombre"
+                      item-value="idOficina"
+                      :label="$t('lOffice')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :rules="[rules.required]"
+                      append-icon="mdi-office-building-marker-outline"
+                      @change="onChangeOffice()"
+                  ></v-select>
+                </v-col>
                 <v-col cols="12" sm="6" md="4">
+                  <v-select
+                      outlined
+                      class="v-selector-class"
+                      v-model="editedItem.idPuesto"
+                      :items="positions"
+                      :item-text="item => item.nombre"
+                      item-value="idPuesto"
+                      :label="$t('lPosition')"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :rules="[rules.required]"
+                      append-icon="mdi-graph-outline"
+                  ></v-select>
+                </v-col>
+                <v-col cols="12" sm="6" md="3">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.tarjeta"
+                      :label="$t('lCard')"
+                      append-icon="mdi-smart-card-outline"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="6" md="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -58,6 +141,8 @@
                       oninput="if(Number(this.value) > Number(this.max)) this.value = this.max;"
                   ></v-text-field>
                 </v-col>
+              </v-row>
+              <v-row>
                 <v-col cols="12" sm="6" md="2">
                   <v-menu
                       class="px-4 ma-4"
@@ -119,152 +204,16 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12" sm="4" md="4">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.nombre"
-                      :rules="[rules.required,rules.notEmptyText]"
-                      :label="$t('lName')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      append-icon="mdi-account-outline"
-                  ></v-text-field>
-                </v-col>
-
-                <v-col cols="12" sm="4" md="4">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.primerApellido"
-                      :rules="[rules.required,rules.notEmptyText]"
-                      :label="$t('lSurname')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      append-icon="mdi-account-outline"
-                  ></v-text-field>
-                </v-col>
-
-                <v-col cols="12" sm="4" md="4">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.segundoApellido"
-                      :label="$t('lSecondSurname')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      append-icon="mdi-account-outline"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="12" sm="6" md="3">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.email"
-                      :rules="[rules.required,rules.email]"
-                      :label="$t('lEmail')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      type="Email"
-                      append-icon="mdi-email-outline"
-                  ></v-text-field>
-                </v-col>
-
-                <v-col cols="12" sm="6" md="3">
-                  <v-select
-                      outlined
-                      class="v-selector-class"
-                      v-model="editedItem.idPuesto"
-                      :items="positions"
-                      :item-text="item => item.nombre"
-                      item-value="idPuesto"
-                      :label="$t('lPosition')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      :rules="[rules.required]"
-                      append-icon="mdi-graph-outline"
-                  ></v-select>
-                </v-col>
-
-                <v-col cols="12" sm="6" md="3">
-                  <v-select
-                      outlined
-                      class="v-selector-class"
-                      v-model="editedItem.idOficina"
-                      :items="offices"
-                      :item-text="item => item.nombre"
-                      item-value="idOficina"
-                      :label="$t('lOffice')"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      :rules="[rules.required]"
-                      append-icon="mdi-office-building-marker-outline"
-                      @change="onChangeOffice()"
-                  ></v-select>
-                </v-col>
-                <v-col cols="12" sm="6" md="3" >
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.tarjeta"
-                      :label="$t('lCard')"
-                      append-icon="mdi-smart-card-outline"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-
-              <v-row>
-                <v-col cols="12" sm="2">
-                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on">
-                        <v-checkbox
-                            v-model="editedItem.accesoCPD"
-                            :label="$t('lAccessCPD')"
-                            append-icon="mdi-server-security"
-                            :disabled="checksCPDAlmacenDisabled"
-                            style="width: fit-content"
-                            class="margenIzquierdo"
-                        >
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
-                  </v-tooltip>
-                </v-col>
-                <v-col cols="12" sm="2">
-                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on" class="my-0">
-                        <v-checkbox
-                            v-model="editedItem.accesoAlmacen"
-                            :label="$t('lAccessAlmacen')"
-                            append-icon="mdi-warehouse"
-                            :disabled="checksCPDAlmacenDisabled"
-                            style="width: fit-content">
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
-                  </v-tooltip>
-                </v-col>
-                <v-col cols="12" sm="3" class="mt-4">
-                  <v-checkbox
-                      v-model="editedItem.excluidoNotificaciones"
-                      :label="$t('lExcludeNotifications')"
-                      append-icon="mdi-bell-remove-outline"
-                      style="width: fit-content; margin-top: -1px">
-                  </v-checkbox>
-                </v-col>
-                <v-col cols="12" sm="4" class="mt-4">
+                <v-col cols="12" sm="4" md="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
                       v-model="decryptedActualBankAccountSliced"
                       :label="$t('lBankAccountNumber')"
                       append-icon="mdi-bank-outline"
-                      disabled
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" sm="1" class="mt-4" >
+                <v-col cols="12" sm="2" md="1">
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon
@@ -277,11 +226,46 @@
                           :disabled="bankAccountNumberIsEmpty"
                           style="margin-top: 4px"
                       >mdi-content-copy</v-icon>
-
                     </template>
                     <span>{{ $t('ttCopyBankAccountNumber') }}</span>
                   </v-tooltip>
                 </v-col>
+              </v-row>
+              <v-row>
+                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
+                    <template v-slot:activator="{ on }">
+                      <div v-on="on">
+                        <v-checkbox
+                            v-model="editedItem.accesoCPD"
+                            :label="$t('lAccessCPD')"
+                            :disabled="checksCPDAlmacenDisabled"
+                            style="width: fit-content"
+                            class="ml-3 mr-8"
+                        >
+                        </v-checkbox>
+                      </div>
+                    </template>
+                    <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+                  </v-tooltip>
+                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
+                    <template v-slot:activator="{ on }">
+                      <div v-on="on" class="my-0">
+                        <v-checkbox
+                            v-model="editedItem.accesoAlmacen"
+                            :label="$t('lAccessAlmacen')"
+                            :disabled="checksCPDAlmacenDisabled"
+                            style="width: fit-content"
+                            class="mr-8">
+                        </v-checkbox>
+                      </div>
+                    </template>
+                    <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+                  </v-tooltip>
+                  <v-checkbox
+                      v-model="editedItem.excluidoNotificaciones"
+                      :label="$t('lExcludeNotifications')"
+                      style="width: fit-content">
+                  </v-checkbox>
               </v-row>
               <v-divider class="my-3"></v-divider>
               <v-row>
@@ -302,7 +286,6 @@
                   >
                   </v-text-field>
                 </v-col>
-
                 <v-col cols="12" sm="4"
                        v-show="editedItem.diasVacacionesPasado > 0
                          || editedItem.vacacionesPasadoNoCaducan === true">
@@ -312,7 +295,6 @@
                   >
                   </v-checkbox>
                 </v-col>
-
                       <v-col cols="12" sm="4">
                         <v-text-field
                             outlined
@@ -326,7 +308,6 @@
                         >
                         </v-text-field>
                       </v-col>
-
                       <v-col cols="12" sm="4" v-show="isEditEmployee === true">
                         <v-text-field
                             outlined
@@ -366,7 +347,6 @@
                     </v-container>
 
           </v-card-text>
-
           <v-card-actions>
             <v-row class="mx-2 mb-3">
               <v-col cols="auto">
@@ -640,13 +620,6 @@ export default {
         this.editedItem.accesoAlmacen = false
       }
     },
-    /*
-    parseDate (date) {
-      if (date==null || date ==='') return null
-
-      return date.split('-').reverse().join('/')
-    },*/
-
     checkRolUser() {
       for (let i in  this.rolesEmployee) {
         if (this.rolesEmployee[i].idRol === 1) { //rol de admin
@@ -655,16 +628,15 @@ export default {
       }
 
     },
-
     getUserLoggedRoles(){
       this.rolesEmployee = JSON.parse(this.$store.getters.user).roles
       this.checkRolUser()
     },
     close(){
-      dialog = false
-      $refs.form.reset()
-      bankAccountNumberIsEmpty = true
-      decryptedActualBankAccountSliced = ''
+      this.dialog = false
+      this.$refs.form.reset()
+      this.bankAccountNumberIsEmpty = true
+      this.decryptedActualBankAccountSliced = ''
     }
   },
   mounted () {
@@ -681,10 +653,6 @@ export default {
 
 .mx-3{
   overflow-x: hidden;
-}
-
-.margenIzquierdo{
-  margin-left: 0;
 }
 
 </style>
