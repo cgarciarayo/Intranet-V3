@@ -127,6 +127,14 @@
                     :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
+        <!-- PUESTOS -->
+        <template v-slot:[`item.costeHora`]="{item}"> 
+          <span>{{ item.costeHora }} </span>
+        </template>
+        <template v-slot:[`item.conRentabilidad`]="{item}"> 
+          <span v-if="item.conRentabilidad">{{ 'Si' }} </span>
+          <span v-else>{{ 'No' }} </span>
+        </template>
         <!-- Dias de sobreesfuerzo -->
         <template v-slot:[`item.emSolicitor`]="{item}">
           <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
