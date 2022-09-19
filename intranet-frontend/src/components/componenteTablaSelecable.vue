@@ -66,6 +66,10 @@
             <span class="text_light font-weight-bold">{{item.idCliente}}</span>
           </template>
 
+          <template v-slot:[`item.fullName`]="{ item }">
+            {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+          </template>
+
 
     </v-data-table>
     <v-data-table
@@ -120,6 +124,10 @@
 
       <template v-slot:[`item.idCliente`]="{ item }">
         <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+      </template>
+
+      <template v-slot:[`item.fullName`]="{ item }">
+        {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
       </template>
 
     </v-data-table>
@@ -191,6 +199,9 @@ export default {
       } else
       return true
     },
+    getNombreCompleto(item){
+      return item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido
+    }
   },
   watch:{
     selectedElements(newVal, oldVal){

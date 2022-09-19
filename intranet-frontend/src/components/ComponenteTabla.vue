@@ -128,6 +128,11 @@
                     :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
+
+        <template v-slot:[`item.fullName`]="{ item }">
+          {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+        </template>
+
         <!-- PUESTOS -->
         <template v-slot:[`item.costeHora`]="{item}"> 
           <span>{{ item.costeHora }} </span>
@@ -188,8 +193,6 @@
             </template>
             <span>{{$t('bReject')}}</span>
           </v-tooltip>
-
-
         </template>
 
 

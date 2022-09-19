@@ -620,7 +620,7 @@
                                      @click="exportExcel">{{ $t('bExport') }}
         </v-btn>
         <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
-        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3 long-button">{{ $t('bAddTemporaryCard') }}</v-btn>
+        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="ml-3 mb-4 mr-3 long-button">{{ $t('bAddTemporaryCard') }}</v-btn>
         <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4 long-button">{{ $t('bAddGuestCard') }}</v-btn>
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
       </v-row>
