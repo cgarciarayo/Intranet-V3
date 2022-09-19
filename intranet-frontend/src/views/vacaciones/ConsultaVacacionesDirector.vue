@@ -48,6 +48,7 @@
                                           :data-table="listaFinal"
                                           :flag-vacaciones="true" 
                                           :flag-abstract="true" 
+                                          :flag-search="true"
                                           :abstract="getAbstract"
                                           class="class_tables_responsive"
                                           />
