@@ -534,6 +534,11 @@
           $t("menu.others.managers.validation")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/Manager">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.projectLeader.IaValidation")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{

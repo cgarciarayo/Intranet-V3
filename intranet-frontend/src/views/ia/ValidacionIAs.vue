@@ -61,6 +61,7 @@
               :loading-data="showLoading"
               :flag-validacion-ia-rt-val="true"
               :no-paginacion="true"
+              :obj="obj"
             ></componente-tabla>
           </v-card>
           <v-card-actions v-if="isOpen">

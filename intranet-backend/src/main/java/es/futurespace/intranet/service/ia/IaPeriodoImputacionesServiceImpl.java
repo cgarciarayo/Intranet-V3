@@ -210,7 +210,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
         List<String> nombreRoles = new ArrayList<>();
-        List<Integer> idProyectos = null;
+        List<Integer> idProyectos = new ArrayList<>();
+        List<Integer> idImputacionesProyectos = new ArrayList<>();
 
         for (CtRoles rol : roles) {
             String nombreRol = rol.getNombre();
@@ -225,22 +226,22 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-//      Definir constantes para los estados de las imputaciones
-        List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
-        List<Integer> idImputacionesProyectos = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
+        if((nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("ResponsableTécnico")) ||
+                (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("Validador"))){
+            //      Definir constantes para los estados de las imputaciones
+            List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
+            List<Integer> idImputacionesProyectosPLValidador = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
+            idImputacionesProyectos.addAll(idImputacionesProyectosPLValidador);
+        }
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains("ROLE_MANAGER")){
-
+        if (nombreRoles.contains("ROLE_MANAGER") && ( vistaOrigen.equals("Manager") || vistaOrigen.equals("ResponsableTécnico"))){
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
             List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
-
             idImputacionesProyectos.addAll(idImputacionesProyectosManager);
             idProyectos.add(0);
-
         }
-
 
         Map<Integer, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
         Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> result = new TreeMap<>();
