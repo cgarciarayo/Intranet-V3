@@ -227,11 +227,10 @@
         class="elevation-2"
     />
     <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="elements"
+                                   :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                   :search="userTextFilter"
                                     @updateData="retrieveClientes"
     ></ComponenteTablaPaginacionBack>
   </div>
@@ -481,13 +480,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    mensaje(){
-      console.log('in')
-    },
-    mensaje2(){
-      console.log('out')
-    },
-
   },
 
   computed: {

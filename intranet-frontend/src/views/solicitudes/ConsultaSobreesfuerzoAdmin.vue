@@ -2,6 +2,9 @@
   <div>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="validacion"
+                                   :card-title="pageTitle"
+                                   :flag-title="true"
+                                   :flag-search="true"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
                                     @updateData="fetchSolicitudesSobreesfuerzoValidacion"
@@ -29,7 +32,6 @@ export default {
     return {
       validacion: [],
       vistaSolicitudes: false,
-      search: '',
       totalPages: 0,
       totalItems: 0,
       headers: [
@@ -121,35 +123,15 @@ export default {
           return this.estadosSolicitudes.pendiente.color
       }
     },
-
-
-    searchFunction(item) {
-      let field2Filter = item.idCiaEmpleado
-       /*TODO Ya no existe atributo emEmpleado en la entidad, 
-       enviar nombre Y apellidos desde back mediante consulta SQL por idCIA del solicitor
-      { { item.emSolicitor.nombre } } { { item.emSolicitor.primerApellido } }
-      { { item.emSolicitor.segundoApellido } } + ' - ' + 
-      item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido*/
-        
-      return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
-    },
   },
-
-
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
     },
-    message: function () {
-      return this.$t('lFilter')
-    },
   },
-
   mounted() {
       this.fetchSolicitudesSobreesfuerzoValidacion()
   },
-
-
 }
 
 </script>
