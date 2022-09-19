@@ -364,6 +364,7 @@ export default {
       for(let i in item){
         this.validateIA(item[i], true, '')
       }
+      this.getIAs()
     },
     loadIAs(data, list){
 
