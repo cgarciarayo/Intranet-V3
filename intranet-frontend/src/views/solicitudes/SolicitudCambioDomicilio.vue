@@ -37,7 +37,7 @@
             <v-form ref="formDomHabitual" lazy-validation>
               <v-card flat elevation="0" color="background3" class="rounded-xl">
                 <v-card-text class="px-0 pb-0">
-                    <v-row>
+                    <v-row class="mt-1">
                       <!-- Direccion -->
                       <v-col>
                         <v-text-field
@@ -125,7 +125,7 @@
             <v-form ref="formDomProvisional" lazy-validation>
               <v-card flat elevation="0" color="background3" class="rounded-xl">
                 <v-card-text class="px-0 pb-0">
-                  <v-row>
+                  <v-row class="mt-1">
                     <!-- Direccion -->
                     <v-col cols="12">
                       <v-text-field
@@ -277,14 +277,15 @@
                     </v-col>
                   </v-row>
                 </v-card-text>
+
               </v-card>
             </v-form>
           </v-tab-item>
         </v-tabs-items>
+      <v-row class="mt-1">
+        <v-btn class="ml-2" color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
+      </v-row>
       </v-card>
-      <v-card-actions class="px-0">
-        <v-btn color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
-      </v-card-actions>
   </div>
 </template>
 

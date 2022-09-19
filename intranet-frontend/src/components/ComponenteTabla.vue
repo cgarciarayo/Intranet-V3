@@ -125,7 +125,13 @@
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
+                    :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
+
+
+        <template v-slot:[`item.fullName`]="{ item }">
+          {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+        </template>
 
         <!-- PUESTOS -->
         <template v-slot:[`item.costeHora`]="{item}"> 
@@ -187,8 +193,6 @@
             </template>
             <span>{{$t('bReject')}}</span>
           </v-tooltip>
-
-
         </template>
 
 
@@ -1086,19 +1090,19 @@
         <template v-slot:[`item.tieneOferta`]="{ item }">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>

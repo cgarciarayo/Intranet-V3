@@ -19,10 +19,11 @@
     >
     </dialog-avisos>
 
-    <v-card elevation="0" color="background3" class="pa-4 mx-3 mt-5" tile>
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
         <v-tabs v-model="tab"
                 show-arrows
                 hide-slider
+                class="pb-2 mb-2 rounded-lg"
                 background-color="background1"
                 active-class="active-tab"
                 >

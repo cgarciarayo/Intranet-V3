@@ -374,7 +374,7 @@
                       </v-menu>
                     </v-col>
                   </v-row>
-                  <v-row>
+                  <v-row class="mb-n2">
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
@@ -1291,9 +1291,7 @@ export default {
       ],
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '30%'},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '25%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%'},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '80%'},
       ],
       headersSons: [
         {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%',class: "headerTableColor"},
@@ -1309,16 +1307,12 @@ export default {
       ],
       validatorsHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '78%',class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor"}
       ],
       workTeamHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '36%',class: "headerTableColor"},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
         {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},

@@ -29,8 +29,10 @@
                               />
 
         <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
+          <v-card elevation="0" color="background3" class="pa-4 mx-3 rounded-xl" tile>
           <!--      V_Tab para mostrar cada empleado seleccionado-->
           <v-tabs v-model="tab"
+                  class="pb-2 mb-2 rounded-lg"
                   hide-slider
                   background-color="background1"
                   active-class="active-tab">
@@ -42,6 +44,7 @@
               </v-btn>
             </v-tab>
           </v-tabs>
+          </v-card>
           <v-tabs-items v-model="tab">
             <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
             <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">

@@ -124,17 +124,15 @@
         </v-card>
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
-                  max-width="40%"
+                  max-width="70%"
                   @click:outside="dialogEmployeesIAs = false"
                   >
-          <v-card tile class="rounded-xl" color="background1">
-            <v-card-title>
-              <span class="headline">{{ $t('tEmployeesWithoutIA') }} </span>
-            </v-card-title>
-            <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
-              <v-flex style="overflow: auto">
-                <v-col cols="12" md="12" >
+          <v-card tile class="rounded-xl pa-4" color="background1">
+            <v-row><h2 class="mx-5 mt-5">{{ $t('tEmployeesWithoutIA') }} </h2></v-row>
+              <v-row>
+                <v-col cols="12">
                   <componente-tabla
+                      class="mt-3"
                     :headers="empleadosHeaders"
                     :elements="employeesWithoutIAs"
                     :call-email="confirmarEnviarRecordatorio"
@@ -142,13 +140,10 @@
                     :loading-data="showLoading">
                   </componente-tabla>
                 </v-col>
-              </v-flex>
-            </v-layout>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
+              </v-row>
+           <!--
+            <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+           -->
           </v-card>
         </v-dialog>
   </div>
@@ -222,8 +217,7 @@ export default {
       },
       empleadosHeaders:[
         {text: this.$t('lCode'), value: 'item.idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'item.primerApellido', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lEmployee'), align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
         {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
         {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],

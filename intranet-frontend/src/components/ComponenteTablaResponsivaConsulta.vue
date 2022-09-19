@@ -16,8 +16,8 @@
             <v-text-field class="text-field-class"
                           outlined v-model="dataSearched"
                           append-icon="mdi-magnify"
-                          :label="$t('ttSearchByNameOrCode')" 
-                          single-line 
+                          :label="$t('ttSearchByNameOrCode')"
+                          single-line
                           hide-details
                           >
             </v-text-field>
@@ -120,6 +120,8 @@
             :expanded="expanded"
             :item-key="flagVacaciones ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
+            :header-props="{ sortIcon: null }"
+
             :search="dataSearched"
             class="px-sm-5"
             show-expand

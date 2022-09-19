@@ -20,6 +20,7 @@
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
         headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :header-props="{ sortIcon: null }"
         :item-key="itemKey"
         v-model="selectedObject"
         hide-default-footer
@@ -65,6 +66,10 @@
             <span class="text_light font-weight-bold">{{item.idCliente}}</span>
           </template>
 
+          <template v-slot:[`item.fullName`]="{ item }">
+            {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+          </template>
+
 
     </v-data-table>
     <v-data-table
@@ -72,6 +77,7 @@
         v-if="isDark"
         :headers="headers"
         :items="elements"
+        :header-props="{ sortIcon: null }"
         :page.sync="page"
         :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                  headerTablaDark: isDark, headerTablaLight: !isDark}"
@@ -118,6 +124,10 @@
 
       <template v-slot:[`item.idCliente`]="{ item }">
         <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+      </template>
+
+      <template v-slot:[`item.fullName`]="{ item }">
+        {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
       </template>
 
     </v-data-table>
@@ -189,6 +199,9 @@ export default {
       } else
       return true
     },
+    getNombreCompleto(item){
+      return item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido
+    }
   },
   watch:{
     selectedElements(newVal, oldVal){
