@@ -285,15 +285,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        // Este método se utiliza para comprobar que todas las imputaciones de un periodo han sido validadas o no
+        // En caso de que hayan sido validadas, hace un post y pasa el estado de la imputacion del periodo a VALIDADA
         try {
             Integer numeroRegistros;
             if (idImputacionProyecto != null) {
                 if (estado) {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto));
-                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
-                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
+                    //Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                   //iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);

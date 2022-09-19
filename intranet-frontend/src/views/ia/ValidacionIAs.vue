@@ -464,7 +464,7 @@ export default {
       this.getIAs()
     },
     confirmRejectIA(obj){
-      this.rejectIA(obj, true, this.fechas[0], this.fechas[6])
+      this.rejectIA(obj, false, this.fechas[0], this.fechas[6])
     },
     rejectIA(ia, estado, fechaInicio, fechaFin){
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
