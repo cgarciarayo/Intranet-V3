@@ -21,7 +21,7 @@
 
     <v-card color="background3" class="rounded-xl mt-5 mx-3" tile elevation="0">
       <v-row justify="start" v-if="flagSolicitudVacaciones"><h3 class="ml-7 mt-4">{{ $t('lRequestHolidays')}}</h3></v-row>
-      <v-row v-if="user" justify="start"><h4 class="ml-7 mt-3" :class="{autor__dark: isDark, autor__light: !isDark}">{{ user.idCiaEmpleado + ' ' }}</h4> <h4 class="mt-3 ml-2">{{this.user.nombre + ' ' + this.user.primerApellido + ' ' + this.user.segundoApellido}}</h4></v-row>
+      <v-row v-if="user" justify="start"><h3 class="ml-7 mt-3" :class="{autor__dark: isDark, autor__light: !isDark}">{{ user.idCiaEmpleado + ' ' }}</h3> <h3 class="mt-3 ml-2">{{this.user.nombre + ' ' + this.user.primerApellido + ' ' + this.user.segundoApellido}}</h3></v-row>
 
       <v-card-subtitle class="ma-4">
         <v-row class="d-flex flex-row justify-space-between">

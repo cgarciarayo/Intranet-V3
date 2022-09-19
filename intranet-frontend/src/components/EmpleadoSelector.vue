@@ -143,9 +143,7 @@ export default {
       afterSelectionEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lName'), value: 'fullName', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
         { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' }
       ],
     }
