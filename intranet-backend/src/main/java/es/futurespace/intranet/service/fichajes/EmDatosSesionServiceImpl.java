@@ -41,14 +41,12 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService{
     @Override
     public void updateUltimaFecha(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
-        if(idCiaEmpleado == null) empleadosRepository.findIdByEmail(username+"@futurespace.test").get(0);
         emDatosSesionRepository.updateUltimaFecha(idCiaEmpleado);
     }
 
     @Override
     public boolean primeraIncorporacion(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
-        if(idCiaEmpleado == null) empleadosRepository.findIdByEmail(username+"@futurespace.test").get(0);
         if(!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null){
             emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
             return true;
@@ -65,7 +63,6 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService{
     public boolean updateInicioSesionFallidos(String username){
         try{
             Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
-            if(idCiaEmpleado == null) empleadosRepository.findIdByEmail(username+"@futurespace.test").get(0);
             Integer numeroIniciosFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
             Integer habilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
             Date fechaDesbloqueo = null;
@@ -107,7 +104,6 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService{
     @Override
     public boolean desbloqueaCuentaByUsername(String username){
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username+"@futurespace.es").get(0);
-        if(idCiaEmpleado == null) empleadosRepository.findIdByEmail(username+"@futurespace.test").get(0);
         Integer cuentaHabilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
         Date fechaDesbloqueo = emDatosSesionRepository.getFechaDesbloqueo(idCiaEmpleado);
 
