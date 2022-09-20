@@ -798,6 +798,11 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'compañia' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.maintenance.company")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'compromisos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
       </v-list-item>
