@@ -12,6 +12,18 @@
         </div>
       </v-row>
 
+      <v-card-title v-if="flagSearch">
+            <v-text-field class="text-field-class"
+                          outlined v-model="dataSearched"
+                          append-icon="mdi-magnify"
+                          :label="$t('ttSearchByNameOrCode')"
+                          single-line
+                          hide-details
+                          >
+            </v-text-field>
+
+        </v-card-title>
+
       <!-- Leyendas de tipos de estado de imputaciones -->
       <v-row v-if="!flagVacaciones" class="mx-8 pt-5 pb-5 justify-start" no-gutters>
         <div class="mr-15 pt-5">
@@ -110,6 +122,7 @@
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
             :header-props="{ sortIcon: null }"
 
+            :search="dataSearched"
             class="px-sm-5"
             show-expand
             mobile-breakpoint="1100"
@@ -246,7 +259,8 @@ export default {
     flagConsultaEmpleado:{type:Boolean, default: false},
     flagVacaciones:{type:Boolean, default: false},
     Abstract: {type:Object},
-    flagAbstract :{type: Boolean}
+    flagAbstract :{type: Boolean},
+    flagSearch: {type: Boolean}
   },
   data() {
     return {
@@ -265,6 +279,7 @@ export default {
       pageCount: 0,
       itemsPerPage: 5,
       itemsPerPageList: [5, 10, 15, 20],
+      dataSearched: ''
     }
   },
   methods: {

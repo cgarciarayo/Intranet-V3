@@ -46,7 +46,7 @@
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
                                           :headers-final="headersFinal" :data-table="listaFinal"
                                           :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive">
+                                          class="class_tables_responsive" :flag-search="true">
     </componente-tabla-responsiva-consulta>
 
   </div>

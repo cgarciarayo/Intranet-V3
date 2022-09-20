@@ -47,6 +47,7 @@
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
                                           :headers-final="headersFinal" 
                                           :data-table="listaFinal"
+                                          :flag-search="true"
                                           :flag-vacaciones="true" 
                                           :flag-abstract="true" 
                                           :abstract="getAbstract"
@@ -337,8 +338,6 @@ export default {
               }
             })
           })
-         // console.log(ob)
-
           Object.values(ob).forEach(function (elemento){
             if(elemento !== 0 && elemento !== 'Sábado' && elemento !== 'Domingo') contadorTotal = contadorTotal +1
           })
