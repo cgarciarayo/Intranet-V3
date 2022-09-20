@@ -872,8 +872,9 @@ const messages = {
           holidays: "Holidays",
           IAs: "AIs",
           projects: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        }
+        },
       },
       validatorsSpace: {
         title: 'Validators Space',
@@ -888,8 +889,9 @@ const messages = {
           title: "Consults",
           IAs: "AIs",
           costEffectiveness: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        }
+        },
       },
       managers: {
         title: 'Managers',
@@ -909,9 +911,9 @@ const messages = {
           title: "Consults",
           holidays: "Holidays",
           costEffectiveness: "Cost effectiveness",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Quality Project'
-        },
-
+        },        
       },
       administrationRrhh: {
         title: 'HR & Management',
@@ -1089,6 +1091,7 @@ const messages = {
 
   // ====== Modulo Proyectos (1300 - 1399) ======
   e1320: 'Place can not be null',
+  e1321: 'Unidad de Ejecución no puede ser nulo',
   e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
   e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
   e1329: 'Initial date after final date',

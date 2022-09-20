@@ -111,12 +111,12 @@
 
       <v-row class="d-flex flex-row justify-space-between mb-8" v-if="historial && (!noPaginacion || noPaginacion === null) " >
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{elements.length}} {{$t('lElementsFounded')}}</v-subheader>
-          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <p v-if="deshabilitarPaginacion(pageCount)" class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
           <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
@@ -125,8 +125,22 @@
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
+                    :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
+
+        <template v-slot:[`item.fullName`]="{ item }">
+          {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+        </template>
+
+        <!-- PUESTOS -->
+        <template v-slot:[`item.costeHora`]="{item}"> 
+          <span>{{ item.costeHora }} </span>
+        </template>
+        <template v-slot:[`item.conRentabilidad`]="{item}"> 
+          <span v-if="item.conRentabilidad">{{ 'Si' }} </span>
+          <span v-else>{{ 'No' }} </span>
+        </template>
         <!-- Dias de sobreesfuerzo -->
         <template v-slot:[`item.emSolicitor`]="{item}">
           <span>{{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}</span>
@@ -179,8 +193,6 @@
             </template>
             <span>{{$t('bReject')}}</span>
           </v-tooltip>
-
-
         </template>
 
 
@@ -1078,19 +1090,19 @@
         <template v-slot:[`item.tieneOferta`]="{ item }">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
             </template>
             <span>{{ $t("ttTeam") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense color="blue" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
             </template>
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
@@ -1220,8 +1232,8 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto"  >
           <v-row class="">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto"  class="custom-pagination" >
@@ -1229,8 +1241,8 @@
         </v-col>
         <v-col cols="auto"  v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 hide_element1000px" style="max-width: 90px" ></v-select>
           </v-row>
         </v-col>
       </v-row>

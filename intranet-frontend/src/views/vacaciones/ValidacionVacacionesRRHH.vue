@@ -19,10 +19,11 @@
     >
     </dialog-avisos>
 
-    <v-card elevation="0" color="background3" class="pa-4 mx-3 mt-5" tile>
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
         <v-tabs v-model="tab"
                 show-arrows
                 hide-slider
+                class="pb-2 mb-2 rounded-lg"
                 background-color="background1"
                 active-class="active-tab"
                 >
@@ -32,7 +33,7 @@
           <v-tab class="tab-all">{{$t('lValidated')}}</v-tab>
           <v-tab class="tab-all">{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
-      </v-card>
+    </v-card>
         <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
             <componente-tabla :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"

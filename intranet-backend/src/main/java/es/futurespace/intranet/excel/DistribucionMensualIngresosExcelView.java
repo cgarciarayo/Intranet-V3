@@ -30,6 +30,8 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat dateFormatter = new SimpleDateFormat("dd.MM.yyyy");
+
 
         List<DistribucionRentabilidadDTO> distribucionRentabilidadDTOList = (List<DistribucionRentabilidadDTO>) map.get("contenido");
 
@@ -38,6 +40,20 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
 
         Date dateFechaInicio = (Date) map.get("fechaInicio");
         Date dateFechaFin = (Date) map.get("fechaFin");
+
+        CreationHelper createHelper = workbook.getCreationHelper();
+        DataFormat format = workbook.createDataFormat();
+
+        CellStyle cellStyleDate = workbook.createCellStyle();
+        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+
+        CellStyle cellStyleNumber = workbook.createCellStyle();
+        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
+
+        CellStyle cellStyleMoney = workbook.createCellStyle();
+        cellStyleMoney.setDataFormat( format.getFormat("###,##0.0# €"));
+
+
         if (distribucionRentabilidadDTOList.isEmpty()) {
             int iRow = 0; // nº de fila
             int iColumn = 0;  // nº de columna
@@ -49,7 +65,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
-            cellFIni.setCellValue(formatter.format(dateFechaInicio));
+            cellFIni.setCellValue(dateFormatter.format(dateFechaInicio));
 
             // Fecha fin
             iRow++;
@@ -59,7 +75,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
-            cellFFin.setCellValue(formatter.format(dateFechaFin));
+            cellFFin.setCellValue(dateFormatter.format(dateFechaFin));
 
             // Sin datos de rentabilidad en el rango de fechas
             iRow++;
@@ -77,7 +93,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             cellCFIniCons.setCellStyle(headerCellStyle);
 
             Cell cellFIniCons = row.createCell(1);
-            cellFIniCons.setCellValue(formatter.format(dateFechaInicio));
+            cellFIniCons.setCellValue(dateFormatter.format(dateFechaInicio));
 
             // Fecha fin consulta
             iRow++;
@@ -87,7 +103,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             cellCFFinCons.setCellStyle(headerCellStyle);
 
             Cell cellFFinCons = row.createCell(1);
-            cellFFinCons.setCellValue(formatter.format(dateFechaFin));
+            cellFFinCons.setCellValue(dateFormatter.format(dateFechaFin));
 
             // Cabeceras
             iRow = iRow + 3;
@@ -179,15 +195,29 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 // Fecha Inicio
                 iColumn++;
                 Cell cellFIni = row.createCell(iColumn);
-                cellFIni.setCellValue(distribucionRentabilidadDTO.getFechaInicio());
+                java.util.Date dateFIni = formatter.parse(distribucionRentabilidadDTO.getFechaInicio());
+                Date fechaIni = new Date(dateFIni.getTime());
+                cellFIni.setCellValue(dateFormatter.format(fechaIni));
+                cellFIni.setCellStyle(cellStyleDate);
                 // Fecha Fin
                 iColumn++;
                 Cell cellFFin = row.createCell(iColumn);
-                cellFFin.setCellValue(distribucionRentabilidadDTO.getFechaFin());
+                java.util.Date dateFFin = formatter.parse(distribucionRentabilidadDTO.getFechaFin());
+                Date fechaFin = new Date(dateFFin.getTime());
+                cellFFin.setCellValue(dateFormatter.format(fechaFin));
+                cellFFin.setCellStyle(cellStyleDate);
                 // Fecha Garantía
                 iColumn++;
                 Cell cellFGarant = row.createCell(iColumn);
-                cellFGarant.setCellValue(distribucionRentabilidadDTO.getFechaGarantia());
+                if(distribucionRentabilidadDTO.getFechaGarantia().isEmpty()){
+                    cellFGarant.setCellValue(distribucionRentabilidadDTO.getFechaGarantia());
+                    cellFGarant.setCellStyle(cellStyleDate);
+                }else{
+                    java.util.Date dateFGarantia = formatter.parse(distribucionRentabilidadDTO.getFechaGarantia());
+                    Date fechaGarantia = new Date(dateFGarantia.getTime());
+                    cellFGarant.setCellValue(dateFormatter.format(fechaGarantia));
+                    cellFGarant.setCellStyle(cellStyleDate);
+                }
 
                 List<MesEjecucionDTO> meses = distribucionRentabilidadDTO.getMonths();
                 Collections.sort(meses, Comparator.comparing((MesEjecucionDTO mesEjecucionDTO) -> {
@@ -201,7 +231,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 int j = 0;
                 do {
                     MesEjecucionDTO mes = meses.get(j);
-                    if ((null != mes.getProgress()) || (null != mes.getEarnings())) {
+                    if (mes.getProgress() != null || mes.getEarnings() != null) {
                         if (mes.getMonth().equals(meses.get(j + 1).getMonth())) {
                             // Mes
                             iColumn++;
@@ -218,10 +248,16 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                             // Ingresos
                             iColumn++;
                             Cell cellIngresos = row.createCell(iColumn);
-                            if (null != mes.getEarnings()) {
-                                cellIngresos.setCellValue(mes.getEarnings() + "");
+                            if (mes.getEarnings() != null) {
+                                cellIngresos.setCellValue(mes.getEarnings() + " €");
+                                cellIngresos.setCellStyle(cellStyleMoney);
                             } else {
-                                cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + "");
+                                if(meses.get(j + 1).getEarnings() != null){
+                                    cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
+                                }else{
+                                    cellIngresos.setCellValue("0,0 €");
+                                }
+                                cellIngresos.setCellStyle(cellStyleMoney);
                             }
                         }
                     }

@@ -14,7 +14,9 @@
     >
     </dialog-avisos>
   <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="1200px">
+    <v-card class="pa-7" color="background3">
       <v-tabs v-model="tab"
+              class=" rounded-lg"
               grow
               hide-slider
               background-color="background1"
@@ -25,11 +27,11 @@
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
         <v-tab-item>
-          <v-card color="background3">
-            <v-row class="pt-4 ml-3 mb-3"><h3 class="pt-5 ml-3">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
-            <div class="pt-4 px-6">
+          <v-card color="background3" class="pt-3">
+            <v-row class="ml-3 mb-3"><h3 class="mt-5">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
+            <div class="pt-4 px-3">
               <v-form ref="periodicForm">
-              <v-row>
+              <v-row class="mb-n7">
                 <v-col cols="12" md="4">
                   <v-text-field class="text-field-class" outlined
                                 v-model.trim="editedAlarm.nombre"
@@ -53,7 +55,7 @@
                 </v-col>
                 <!-- Cuadro de texto de tipo de notificacion-->
               </v-row>
-              <v-row>
+              <v-row class="mb-n7">
                 <v-col cols="12" md="4">
                   <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
                     <template v-slot:activator="{ on, attrs }">
@@ -107,7 +109,7 @@
                   </v-menu>
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="mb-n7">
                 <!-- Cuadro de texto de descripcion-->
                 <v-col cols="12" md="4">
                   <v-textarea class="text-field-class" outlined rows="1" :counter="150"
@@ -125,24 +127,22 @@
                   </v-textarea>
                 </v-col>
               </v-row>
-              <v-divider></v-divider>
               <v-row >
                 <h3 class="pt-5 ml-3">{{ $t("tNotificationEmail") }}</h3>
               </v-row>
-              <v-row>
-                <v-col>
-                  <v-text-field class="text-field-class" outlined
+              <v-row class="pt-4 mx-0">
+
+                <v-text-field class="text-field-class mt-3" outlined
                                 :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
                                 v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
                                     rules.maxLengthAsunto]">
-                  </v-text-field>
-                </v-col>
+                </v-text-field>
               </v-row>
-              <v-row>
+              <!--<v-row>
                 <v-col>
                   <p>{{ $t("lEmailTemplate") }}</p>
                 </v-col>
-              </v-row>
+              </v-row>-->
               <v-row>
                 <v-col>
                   <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
@@ -151,26 +151,22 @@
               </v-row>
               </v-form>
 
-              <v-row class=" py-4 justify-start">
-                <v-col cols="auto">
-                  <v-btn color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
-                </v-col>
-                <v-col cols="auto">
+              <v-row class="pb-3 mt-4 justify-start">
+                  <v-btn class="mx-3" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
                   <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-                </v-col>
               </v-row>
             </div>
           </v-card>
         </v-tab-item>
         <!-- Tabulacion de alarma de evento -->
         <v-tab-item>
-          <v-card tile color="background3">
-            <v-row class="pt-4 ml-6 mb-3">
-              <h3>{{$t("tNewEventAlarm") }}</h3>
+          <v-card tile color="background3" class="pt-5">
+            <v-row class="ml-3 mb-3">
+              <h3 class="mt-3">{{$t("tNewEventAlarm") }}</h3>
             </v-row>
-            <div class="pt-4 px-6">
+            <div class="pt-4 px-3">
               <v-form ref="eventForm">
-              <v-row justify="space-between">
+              <v-row justify="space-between" class="mb-n7">
                 <!-- Cuadro de texto de nombre-->
                 <v-col cols="12" md="4">
                   <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
@@ -180,7 +176,7 @@
                   ></v-autocomplete>
                 </v-col>
               </v-row>
-              <v-row>
+              <v-row class="mb-n7">
                 <!-- Cuadro de texto de descripcion-->
                 <v-col cols="12" md="4">
                   <v-textarea class="text-field-class" outlined
@@ -195,11 +191,10 @@
                   </v-textarea>
                 </v-col>
               </v-row>
-              <v-divider></v-divider>
               <v-row class="pt-4 mb-2">
                 <h3 class="ml-3" >{{ $t("tNotificationEmail") }}</h3>
               </v-row>
-              <v-row>
+              <v-row class="mt-4 mb-n7">
                 <v-col>
                   <v-text-field class="text-field-class" outlined
                                 :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
@@ -212,11 +207,11 @@
                   </v-text-field>
                 </v-col>
               </v-row>
-              <v-row>
+              <!--<v-row>
                 <v-col>
                   <p>{{ $t("lEmailTemplate") }}</p>
                 </v-col>
-              </v-row>
+              </v-row>-->
               <v-row>
                 <v-col>
                   <quill-editor :options="quillOptions" ref="textEditorEventCreate" v-model="plantillaEvent">
@@ -224,18 +219,16 @@
                 </v-col>
               </v-row>
               </v-form>
-            </div>
-              <v-row class="mx-2 pb-3 justify-start">
-                <v-col cols="auto">
-                  <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
-                </v-col>
-                <v-col cols="auto">
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-                </v-col>
+              <v-row class="pb-3 mt-4 justify-start">
+                <v-btn color="primary" class="mx-3" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
               </v-row>
+            </div>
+
           </v-card>
         </v-tab-item>
       </v-tabs-items>
+    </v-card>
   </v-dialog>
   </div>
 </template>

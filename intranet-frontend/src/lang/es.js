@@ -913,6 +913,7 @@ const messages = {
           holidays: "Vacaciones",
           IAs: "IAs",
           projects: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         }
       },
@@ -929,6 +930,7 @@ const messages = {
           title: "Consultas",
           IAs: "IAs",
           costEffectiveness: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         }
       },
@@ -955,6 +957,7 @@ const messages = {
           title: "Consultas",
           holidays: "Vacaciones",
           costEffectiveness: "Rentabilidad",
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
           qualityProject: 'Calidad proyecto'
         },
 
@@ -1150,6 +1153,7 @@ const messages = {
 
   // ====== Modulo Proyectos (1300 - 1399) ======
   e1320: 'Lugar no puede ser nulo',
+  e1321: 'Unidad de Ejecución no puede ser nulo',
   e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
   e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
   e1329: 'La fecha de inicio no puede ser posterior a la fecha fin',

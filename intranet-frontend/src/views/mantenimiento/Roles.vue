@@ -47,7 +47,7 @@
                   </span>
             </v-col>
           </v-row>
-          <v-row justify="space-between">
+          <v-row justify="space-between" class="mb-4">
             <v-col cols="12" md="12">
                   <span v-if="selectedRole">
                         <componente-tabla-selecable
@@ -314,14 +314,14 @@ export default {
       this.selectedEmployees = empleados
     },
     closeSave(){
-      dialogAssignRoles = false
-      selectedRole=''
-      selectedEmployees=[]
-      assignSearch=''
+      this.dialogAssignRoles = false
+      this.selectedRole=''
+      this.selectedEmployees=[]
+      this.assignSearch=''
     },
     closeEdit(){
-      dialogEditRoles = false
-      selectedCheckRoles=[]
+      this.dialogEditRoles = false
+      this.selectedCheckRoles=[]
     }
   },
   computed: {

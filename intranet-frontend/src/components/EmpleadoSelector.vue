@@ -20,7 +20,6 @@
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">
-    <div>
       <v-card color="background1" class="pa-5">
         <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitleFinal>
             <h2>{{ this.pageTitleFinal }}</h2>
@@ -71,7 +70,6 @@
             </v-col>
           </v-row>
       </v-card>
-    </div>
   </v-dialog>
   </div>
 </template>
@@ -145,9 +143,7 @@ export default {
       afterSelectionEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lName'), value: 'fullName', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
         { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' }
       ],
     }
