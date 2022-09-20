@@ -125,7 +125,7 @@
         </v-card>
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
-                  max-width="70%"
+                  max-width="60%"
                   @click:outside="dialogEmployeesIAs = false"
                   >
           <v-card tile class="rounded-xl pa-4" color="background1">
@@ -446,12 +446,20 @@ export default {
     validateIA(ia, estado, comentario){
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
+        const p = new Promise(r => setTimeout(r, 2000));
+        p.then(() => {
+          console.log('entra')
+          console.log(Object.values(this.iasItems).length)
+          this.getIAs()
+        })
 
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
-      this.getIAs()
+    },
+    async customTimeSleepMiliseconds(time){
+      await new Promise(r => setTimeout(r, time));
     },
     confirmRejectIA(obj){
       this.rejectIA(obj, false, this.fechas[0], this.fechas[6])
