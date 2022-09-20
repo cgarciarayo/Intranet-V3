@@ -1537,7 +1537,6 @@ export default {
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
           this.sonProject =  response.data
-          console.log(this.sonProject)
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),

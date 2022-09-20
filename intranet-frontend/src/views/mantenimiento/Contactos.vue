@@ -187,7 +187,7 @@
     <!-- Dialog de seleccion de clientes-->
     <ClientsSelector :dialogListaClientes.sync="dialogListaClientes"
                      :clientSelected.sync="editedItem.cliente"
-                     single-select
+                     :single-select="true"
                      @cancel="cancelClientSelector"
                      @save="saveClientSelector"
                      class="elevation-2" />

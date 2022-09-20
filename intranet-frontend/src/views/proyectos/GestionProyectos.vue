@@ -211,7 +211,6 @@ export default {
         
         gestionProyectosService.retrieveProjects(params, this.$route.params.originView)
             .then((response) => {
-              console.log(response.data)
               this.waitingForProjects=false
               this.projectsItems = response.data.content
               this.loadingData = false
@@ -240,7 +239,6 @@ export default {
         this.gestionAvisos('question',this.$t('tExportProjects'),this.$t('lExportProjects'), true, true)
             this.$refs.modalDialog.popUpPromise()
             .then((result) => {
-              console.log(result)
               if (result.isConfirmed) {
                 this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
                           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
