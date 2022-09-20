@@ -85,7 +85,7 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
-      total: [],
+      total: {},
       // Variables para el selector de empleados
       selectedIdsEmployees: [],
       empleadosIdsYNombres: [],
@@ -95,6 +95,7 @@ export default {
       unidadesEjecucionSelectedIds: [],
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
+      sumasTotales: 0,
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       dateSelected: false,
       //LoadSpinner
@@ -145,10 +146,10 @@ export default {
 
             if (Object.values(this.empleadosImputaciones).length === 0) {
              this.dialogLoadSpinner = false
-             this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+             this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
-              this.dateSelected = true
-              this.horasTotales()
+              this.employeesSelected = true;
+              this.horasTotales();
             }
             this.dialogLoadSpinner = false
           });
