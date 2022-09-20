@@ -158,7 +158,7 @@ export default {
     },
 
     confirmarValidacion(solicitud){
-          this.gestionAvisos('question',this.$t('tOverexertionDaysValidation'),this.$t('lHolidaysValidationAccept'), true, true)
+          this.gestionAvisos('question',this.$t('tOverexertionDaysValidation'),this.$t('lOverexertionValidationAccept'), true, true)
           this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {

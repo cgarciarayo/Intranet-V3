@@ -1,6 +1,20 @@
 <template>
   <div>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
+        <h2 class="font-weight-bold mt-1 "> {{ cardTitle }} </h2>
+      </v-row>
+      <!-- Cabecera para el input de búsqueda -->
+      <v-card-title v-if="flagSearch">
+          <v-text-field class="text-field-class"
+                        outlined v-model="dataSearched"
+                        append-icon="mdi-magnify"
+                        :label="$t('ttSearchByNameOrCode')" 
+                        single-line 
+                        hide-details
+                        >
+          </v-text-field>
+      </v-card-title>
       <v-row class="d-flex flex-row justify-space-between mb-8">
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
@@ -17,7 +31,7 @@
           :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
           :headers="headers"
           :items="elements"
-          :search="search"
+          :search="dataSearched"
           :options.sync="pageOptions"
           :server-items-length="totalItems"
           :header-props="{ sortIcon: null }"
@@ -178,7 +192,9 @@ export default {
     Badge
   },
   props:{
-    search: {type: String},
+    flagSearch: {type: Boolean},
+    cardTitle: {type: String},
+    flagTitle: {type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},
     totalPages: {type: Number, required: true},
@@ -186,6 +202,7 @@ export default {
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
     loadingData:{type: Boolean},
+
   },
 
   data(){
@@ -195,6 +212,7 @@ export default {
         page:1,
         itemsPerPage:10,
       },
+      dataSearched: ''
     }
   },
   computed:{
