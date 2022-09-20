@@ -75,7 +75,7 @@
                     <!--nombre-->
                     <v-col
                         cols="12"
-                        md="5"
+                        md="4"
                         v-if="this.$route.params.id === undefined"
                     >
 
@@ -105,7 +105,7 @@
                     <!--cliente-->
                     <v-col
                         cols="12"
-                        md="5"
+                        md="3"
                         v-if="this.$route.params.id === undefined"
                       >
                         <v-text-field
@@ -174,6 +174,26 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                    <!--Compañia-->
+                    <v-col
+                        cols="12"
+                        md="2"
+                    >
+                      <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.compañia"
+                          :items="compañia"
+                          append-icon="mdi-city"
+                          :label="$t('tMantenimientoCompany')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>
+
+                      </v-col>
+
+
                     <!--Lugar-->
                     <v-col
                         cols="12"
@@ -1161,6 +1181,7 @@ export default {
         ofertas: null,
         pedidos: null,
         validadores: [],
+        compañia: ["FUTURE SPACE S.A."],
         proyecto: {
           idProyecto: null,
           nombre: null,
@@ -1189,6 +1210,7 @@ export default {
       selectedProyecto: null,
       cliente: [],
       clienteSelected: "",
+      compañia: ["FUTURE SPACE S.A."],
       estadosProyecto: [],
       lugar: ["Oficina", "Cliente"],
       tiposDesarrollo: [],
@@ -1371,6 +1393,14 @@ export default {
       cliente != null ?
           this.proyectoDTO.proyecto.cliente = cliente :
           this.proyectoDTO.proyecto.cliente = null
+      this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
+      this.clienteSelected = cliente.nombre
+    },
+    saveCompañiaSelector(compañia) {
+      this.dialogListaClientes = false
+      compañia != null ?
+          this.proyectoDTO.proyecto.compañia = cliente :
+          this.proyectoDTO.proyecto.compañia = null
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
