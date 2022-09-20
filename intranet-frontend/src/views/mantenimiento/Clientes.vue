@@ -394,13 +394,14 @@ export default {
       }
     },
     retrieveClientes(options) {
-      if(options == undefined)
+      if(options === undefined){
         options ={
           page:1,
           itemsPerPage:10,
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter:this.userTextFilter,
         }
+      }
       this.elements = []
       this.loading = true
       clientesService.getClientsPageable(this.userTextFilter,options)
@@ -413,7 +414,8 @@ export default {
             })
             .catch((error) => {
               if(error.response)
-                this.gestionAvisos(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
     },
@@ -423,8 +425,8 @@ export default {
             this.sectores = response.data
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos(('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false))
           })
     },
     retrieveTiposCliente() {
@@ -433,8 +435,8 @@ export default {
             this.tiposCliente = response.data
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -444,8 +446,8 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveCliente() {
@@ -456,7 +458,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
@@ -466,7 +468,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
