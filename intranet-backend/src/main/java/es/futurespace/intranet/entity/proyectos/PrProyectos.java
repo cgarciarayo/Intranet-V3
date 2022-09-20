@@ -59,6 +59,14 @@ public class PrProyectos {
             referencedColumnName = "idCliente",insertable = false,updatable = false)
     private ClClientes cliente;
 
+    @Column(name="idCompania")
+    private Integer idCompania;
+
+    @ManyToOne
+    @JoinColumn(name="idCompania",
+            referencedColumnName = "idCompania",insertable = false,updatable = false)
+    private CoCompania compania;
+
     @Column(name="idUnidadEjecucion")
     private Integer idUnidadEjecucion;
 
