@@ -217,9 +217,8 @@ export default {
         val: validations
       },
       empleadosHeaders:[
-        {text: this.$t('lCode'), value: 'item.idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lEmployee'), align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lEmployee'), value: 'fullName', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
         {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       imputacionHeaders: [
@@ -423,7 +422,6 @@ export default {
             total: total
           })
       }
-
       return newArray
     },
 
@@ -441,7 +439,6 @@ export default {
       this.imputacionHeaders[7].text = "V - " + this.fechas[4].split('-')[2]
       this.imputacionHeaders[8].text = "S - " + this.fechas[5].split('-')[2]
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
-
     },
     confirmValidateIA(obj){
       this.validateIA(obj, true, '')
@@ -454,7 +451,6 @@ export default {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
-
       this.getIAs()
     },
     confirmRejectIA(obj){
@@ -489,13 +485,14 @@ export default {
       this.idProyectoSeleccionado = idProyecto;
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
         this.employeesWithoutIAs = response.data
+        console.log(response.data)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
     confirmarEnviarRecordatorio(item){
-      this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, fechas[0], fechas[6])
+      this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, this.fechas[0], this.fechas[6])
     },
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
@@ -509,7 +506,6 @@ export default {
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
           .then(() => {
-
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -524,8 +520,6 @@ export default {
       });
     }
   },
-
-
   computed: {
     pageTitle () {
       return this.$route.meta.title;
