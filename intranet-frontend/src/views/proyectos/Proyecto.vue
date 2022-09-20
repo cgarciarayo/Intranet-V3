@@ -120,13 +120,13 @@
                           readonly
                       >
                       </v-text-field>
-                      <clientsSelector
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
+                      <ClientesSelectorWithFrontPagination
+                        :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente"
+                        :singleSelect="true"
+                        @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector"
+                        class="elevation-2"
                       />
                     </v-col>
 
@@ -143,13 +143,13 @@
                           readonly
                       >
                       </v-text-field>
-                      <clientsSelector
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
+                      <ClientesSelectorWithFrontPagination
+                        :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente"
+                        :singleSelect="true"
+                        @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector"
+                        class="elevation-2"
                       />
                     </v-col>
                     <!--estado proyecto-->
@@ -1062,7 +1062,6 @@
           </v-btn>
          </v-row>
         </v-card-actions>
-
       </v-card>
     </template>
   </div>
@@ -1084,7 +1083,7 @@ import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
-import ClientsSelector from "@/components/ClientsSelector";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import dateFormatting from "../../mixins/dateFormatting";
@@ -1099,7 +1098,7 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
-    ClientsSelector,
+    ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
     componenteTabla,
@@ -1537,7 +1536,6 @@ export default {
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
           this.sonProject =  response.data
-          console.log(this.sonProject)
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),

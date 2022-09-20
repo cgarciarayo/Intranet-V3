@@ -185,12 +185,14 @@
       </v-form>
     </v-dialog>
     <!-- Dialog de seleccion de clientes-->
-    <ClientsSelector :dialogListaClientes.sync="dialogListaClientes"
-                     :clientSelected.sync="editedItem.cliente"
-                     single-select
-                     @cancel="cancelClientSelector"
-                     @save="saveClientSelector"
-                     class="elevation-2" />
+      <ClientesSelectorWithFrontPagination 
+        :dialogListaClientes.sync="dialogListaClientes"
+        :clientSelectedObject.sync="editedItem.cliente"
+        :single-select="true"
+        @cancel="cancelClientSelector"
+        @save="saveClientSelector"
+        class="elevation-2"
+      />
     <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
@@ -200,7 +202,7 @@
 import {contactosService} from '@/services/mantenimiento/contactos.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
 import validations from '@/mixins/validations'
-import ClientsSelector from '@/components/ClientsSelector.vue'
+import ClientesSelectorWithFrontPagination from '../../components/ClientesSelectorWithFrontPagination.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -209,7 +211,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: 'contactos',
   components: {
-    ClientsSelector,
+    ClientesSelectorWithFrontPagination,
     componenteTabla,
     ComponenteCabecera,
     dialogAvisos

@@ -213,7 +213,6 @@ export default {
       this.userLoggedIn = user
       this.rolesEmployee = user.roles
       this.idUserLoggedIn = user.idCiaEmpleado
-      this.checkRolUsser()
     },
     
   },
