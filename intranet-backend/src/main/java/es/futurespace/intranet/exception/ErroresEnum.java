@@ -209,6 +209,13 @@ public enum ErroresEnum {
     CLIENT_COUNTRY_NULL("1624", "Client country is null"),
     CLIENT_REGION_NULL("1625", "Client region is null"),
 
+    //Compañia (1620 - 1629)
+    COMPANY_NOT_FOUND("1620", "Company not found"),
+    COMPANY_ALREADY_EXISTS("1621", "Company already exists"),
+    COMPANY_ID_CLIENT("1623", "Invalid company id"),
+    COMPANY_COUNTRY_NULL("1624", "Company country is null"),
+    COMPANY_REGION_NULL("1625", "Company region is null"),
+
     //Estados CtCompromisos (1630 - 1639)
     COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
     COMMITMENT_ALREADY_EXISTS("1631", "Commitment already exists"),
