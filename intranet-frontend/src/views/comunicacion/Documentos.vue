@@ -19,23 +19,21 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogEdit" @click:outside="close" persistent max-width="40%">
+    <v-dialog v-model="dialogEdit" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3">
-
-          <h2 class="pt-5 pl-5">{{ itemDialogTitle }}</h2>
-
-          <v-card-text>
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4">
             <v-container>
-              <v-row>
-                <v-col>
+              <v-row justify="space-between">
+                <v-col cols="12" md="6" sm="6">
                   <v-autocomplete outlined :rules="[rules.requiredNumeric]" class="text-field-class v-selector-class"
                                   v-model="editedItem.idOficina" :items="offices"
                                   :item-text="item => item.nombre" item-value="idOficina"
                                   :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
                   </v-autocomplete>
                 </v-col>
-                <v-col>
+                <v-col cols="12" md="6" sm="6">
                   <v-menu  v-model="modalDate"
                            :close-on-content-click="true"
                            :nudge-right="40"
@@ -67,7 +65,7 @@
                 <v-col>
                   <v-text-field
                       outlined
-                      class="text-field-class  "
+                      class="text-field-class"
                       clearable
                       v-model="editedItem.nombre"
                       :rules="[rules.required,rules.notEmptyText,rules.alphanumericPlus]"
@@ -80,7 +78,7 @@
                 <v-col>
                   <v-text-field
                       outlined
-                      class="text-field-class  "
+                      class="text-field-class"
                       clearable
                       v-model="editedItem.url"
                       :rules="[rules.required,rules.notEmptyText,rules.web]"
@@ -90,17 +88,15 @@
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
-          <v-card-actions class="pb-4">
-            <v-row class="mx-2 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
-            </v-row>
-          </v-card-actions>
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="12" md="6" sm="6">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="12" md="6" sm="6">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>

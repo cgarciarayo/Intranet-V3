@@ -1,6 +1,6 @@
 <template>
 <div>
-  <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
+  <v-card elevation="0" class="rounded-xl" tile color="background3">
     <v-row class="d-flex flex-row justify-space-between px-sm-5 mb-2">
       <v-row class="mt-3">
         <v-subheader class="pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</v-subheader>

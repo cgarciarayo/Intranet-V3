@@ -13,7 +13,7 @@
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined

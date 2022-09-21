@@ -19,19 +19,19 @@
                         :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
-  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="45%">
+  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="500px">
     <v-form ref="form">
-      <v-card tile color="background3">
-
-        <h2 class="pl-5 pt-5">{{ itemDialogTitle }}</h2>
-
-        <v-card-text>
+      <v-card tile color="background3" class="pa-8">
+        <v-row>
+          <h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3>
+        </v-row>
+        <div class="py-4">
           <v-container>
-            <v-row>
+            <v-row justify="space-between">
               <v-col cols="12" sm="6">
-                <v-menu class="px-4 ma-4" v-model="modalDate"
+                <v-menu v-model="modalDate"
                         ref="dialogFecha" :close-on-content-click="false"
-                        transition="scale-transition" offset-y max-width="290px" min-width="auto">
+                        transition="scale-transition" offset-y max-width="290px">
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field outlined
                                   class="text-field-class" append-icon="mdi-calendar"
@@ -61,18 +61,17 @@
               </v-col>
             </v-row>
             <v-row>
-              <v-col cols="auto">
-                <v-checkbox class="mt-0"
-                            v-model="editedItem.portada"
-                            :label="$t('lCoverVideo')" append-icon="mdi-film">
+              <v-col cols="12">
+                <v-checkbox v-model="editedItem.portada"
+                            :label="$t('lCoverVideo')">
                 </v-checkbox>
               </v-col>
             </v-row>
             <v-row>
-              <v-col>
+              <v-col cols="12">
                 <v-text-field
                     outlined
-                    class="text-field-class  "
+                    class="text-field-class"
                     clearable
                     v-model="editedItem.url"
                     :rules="[rules.required,rules.notEmptyText]"
@@ -82,7 +81,7 @@
               </v-col>
             </v-row>
             <v-row>
-              <v-col>
+              <v-col cols="12">
                 <v-textarea
                     outlined
                     class="text-field-class"
@@ -95,18 +94,15 @@
               </v-col>
             </v-row>
           </v-container>
-        </v-card-text>
-
-        <v-card-actions class="pb-4">
-          <v-row class="mx-2 mb-3 justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-            </v-col>
-          </v-row>
-        </v-card-actions>
+        </div>
+        <v-row class="justify-start">
+          <v-col cols="12" md="6" sm="6">
+            <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+          </v-col>
+          <v-col cols="12" md="6" sm="6">
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+          </v-col>
+        </v-row>
       </v-card>
     </v-form>
   </v-dialog>

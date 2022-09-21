@@ -19,11 +19,11 @@
                          :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="1000px">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-5">
-          <v-row class="px-5 py-5"><h3>{{ itemDialogTitle }}</h3></v-row>
-
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4">
             <v-container>
               <v-row>
                 <v-col cols="3">
@@ -104,7 +104,7 @@
               <v-row>
                 <v-col cols="3">
                   <v-autocomplete outlined
-                                  class="text-field-class mr-6"
+                                  class="text-field-class"
                                   item-text="nombre"
                                   v-model="editedItem.pais"
                                   :items="paises"
@@ -115,7 +115,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-autocomplete outlined
-                                  class="text-field-class mr-6"
+                                  class="text-field-class"
                                   item-text="nombre"
                                   v-model="editedItem.provincia"
                                   :items="provincias"
@@ -126,7 +126,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.localidad"
                                 :label="$t('lCity')"
                                 type="text"
@@ -135,7 +135,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
                                 type="text"
@@ -144,18 +144,18 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="5">
+                <v-col cols="6">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.direccion"
                                 :label="$t('lAddress')"
                                 type="text"
                                 :rules="[rules.length40ValidationMax]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="7">
+                <v-col cols="6">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 :value="editedItem.cliente !== null ?
                                       editedItem.cliente.nombre
                                     : ''"
@@ -170,16 +170,14 @@
                 </v-col>
               </v-row>
             </v-container>
-
-          <v-row>
-            <v-row class="mx-3 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
-            </v-row>
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="auto">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
           </v-row>
         </v-card>
       </v-form>
