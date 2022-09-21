@@ -1,0 +1,214 @@
+<template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <v-dialog
+        v-model="dialogListaCompanies"
+        persistent
+        max-width="60%"
+        hide-overlay
+        transition="dialog-bottom-transition"
+        @click:outside="cancel">
+      <v-card color="background1" class="pa-5" v-if=this.pageTitleFinal>
+        <v-row class="pt-7 ml-5 pb-5">
+          <h2>{{this.pageTitleFinal}}</h2>
+        </v-row>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-text>
+          <v-row>
+            <v-col cols="12" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class mr-6"
+                  v-model="userTextFilter"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterClients')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <!-- Componente tabla del selector -->
+          <componente-tabla-selecable
+              :headers="headers"
+              :elements="companies"
+              :search="userTextFilter"
+              :item-key="itemKey"
+              :selection="singleSelect"
+              @saveObjects="saveCompanies">
+          </componente-tabla-selecable>
+        </v-card-text>
+        <v-row class="pb-5 px-6">
+          <v-col cols="auto">
+            <v-btn
+                color="primary"
+                @click="save"
+            >
+              {{ $t('bSave') }}
+            </v-btn>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                @click="cancel"
+            >
+              {{ $t('bCancel') }}
+            </v-btn>
+          </v-col>
+        </v-row>
+      </v-card>
+    </v-dialog>
+  </div>
+</template>
+<script>
+import {companiaService} from '@/services/mantenimiento/compania.service.js';
+import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
+
+export default {
+  name:'CompaniesSelectorWithFrontPagination',
+  components:{
+    componenteTablaSelecable,
+    dialogAvisos
+  },
+  props: {
+    dialogListaCompanies: {
+      type: Boolean,
+      default: false
+    },
+    companySelected: {
+      type: Array,
+      default: new Array(0),
+    },
+
+    singleSelect: {
+      type: Boolean,
+      default: false
+    },
+
+    companiesList:{
+      type: Array,
+      default: new Array(0),
+    },
+
+    pageTitle:{
+      type: String,
+      default: null
+    },
+
+  },
+  data () {
+    return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      companies: [],
+      userTextFilter: '',
+      loading:false,
+      itemKey: 'idCompany',
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+      },
+      selectedCompany: [],
+      beforeSelectedCompany: [{}],
+      headers: [
+        { text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais', align: 'left', sortable: true, filterable: true, width: '25%' }
+      ],
+    }
+  },
+  methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    getCompanies () {
+      this.companies = []
+      this.loading =true
+      companiaService.getCompaniaPageable()
+          .then((response) => {
+            this.companies = response.data
+            this.loading=false
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+    },
+
+    cancel(){
+      this.$emit('cancel')
+      this.selectedCompany = this.beforeSelectedCompany
+    },
+    /**Almacena los elementos traídos desde el hijo */
+    saveCompanies(companies){
+      this.selectedCompany = companies
+    },
+    save(){
+      if (this.singleSelect){
+        this.$emit('save', this.selectedCompany[0])
+      }else {
+        this.$emit('save', this.selectedCompany)
+      }
+      this.beforeSelectedCompany = this.selectedCompany
+    }
+  },
+  computed: {
+    pageTitleFinal () {
+      if (this.pageTitle == null){
+        return this.$t('tSelectClient')
+      }else {
+        return this.pageTitle
+      }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+  },
+  watch: {
+    companySelected: function(){
+      this.selectedCompany = this.companySelected
+    },
+    companyList: function(){
+      this.companies = this.companiesList
+    },
+  },
+
+  mounted () {
+    this.selectedCompany = this.companySelected
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
+      this.getCompanies()
+    }else {
+      this.companies = this.companiesList
+    }
+  }
+}
+</script>
