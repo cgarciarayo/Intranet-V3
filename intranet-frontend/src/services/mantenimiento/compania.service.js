@@ -1,0 +1,62 @@
+import { AXIOS } from '@/plugins/axios'
+
+export const companiaService = {
+    getCompaniaPageable,
+    createCompania,
+    updateCompania,
+}
+
+function getCompaniaPageable ( userTextFilter,pageOptions) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/compania',
+        params: {
+            page:pageOptions.page,
+            size:pageOptions.itemsPerPage,
+            sort:pageOptions.sorting,
+            userTextFilter:userTextFilter,
+        },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function createCompania (compania) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/compania',
+        data: JSON.stringify({
+            idCompania: compania.idCompania,
+            nombre: compania.nombre,
+            cif: compania.cif,
+            direccion: compania.direccion,
+            codigoPostal: compania.codigoPostal,
+            localidad: compania.localidad,
+            provincia: compania.provincia,
+            pais: compania.pais,
+            telefono1: compania.telefono1,
+            telefono2: compania.telefono2,
+            fax: compania.fax,
+            web: compania.web,
+            sector: compania.sector,
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateCompania (compania) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/compania',
+        data: JSON.stringify(compania),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
