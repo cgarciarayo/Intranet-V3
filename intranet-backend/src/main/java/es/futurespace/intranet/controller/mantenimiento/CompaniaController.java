@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_INFO;
@@ -48,9 +50,9 @@ public class CompaniaController {
      *                  de la paginación y del filtro de busqueda,
      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
+     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
      */
-    @GetMapping(value = "/compania",
+    @GetMapping(value = "/companiaAll",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable ,
                                                                @RequestParam( value="userTextFilter",required = false,
@@ -89,6 +91,58 @@ public class CompaniaController {
     }
 
     /**
+     *  GET  /companiaFilter: Devuelve la lista de compañías con paginación dependiendo del
+     *  parametro que se introduzca en el fintro de busqueda, devuelve un DTO con los campos idCompania, nombre, cif
+     *  y pais.
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF. Input de busqueda.
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
+     *                  de la paginación y del filtro de busqueda,
+     *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
+     */
+    @GetMapping(value = "/compania",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable ,
+                                                                    @RequestParam( value="userTextFilter",required = false,
+                                                                        defaultValue = "") String userTextFilter) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Obtenemos la lista de Clientes con Paginacion del servicio
+
+            Page<CompaniaDTO> companiaDTOs = companiaService.getCompaniaDTOPageable(pageable,userTextFilter);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(companiaDTOs, ENTITY_NAME);
+
+            return ResponseEntity.ok().headers(headers).body(companiaDTOs);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+    /**
      * POST  /Compania: Crea una nueva compañia
      * @return
      *  - ResponseEntity con status 201 (Created) y body con compañia creado,
@@ -98,7 +152,7 @@ public class CompaniaController {
      */
     @PostMapping(value = "/compania",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CoCompania> findCoCompaniaPageable(@RequestBody CoCompania compania) {
+    public ResponseEntity<CoCompania> findCoCompania(@RequestBody CoCompania compania) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
@@ -135,6 +189,5 @@ public class CompaniaController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
-
 
 }

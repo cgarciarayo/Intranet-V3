@@ -106,7 +106,6 @@ public class CoCompania {
     }
 
 
-
     public Integer getIdCompania() {
         return idCompania;
     }
