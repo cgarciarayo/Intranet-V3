@@ -47,13 +47,24 @@
               :item-key="itemKey"
               :selection="singleSelect"
               @saveObjects="saveCompanies">
-          </componente-tabla-selecable> -->
+          </componente-tabla-selecable>
           <ComponenteTablaPaginacionBack :headers="headers"
                                          :elements="companies"
                                          :total-pages="totalPages"
                                          :total-items="totalItems"
                                          @updateData="getCompanies"
-          ></ComponenteTablaPaginacionBack>
+          ></ComponenteTablaPaginacionBack>-->
+          <componente-tabla-selecable-pagination
+              :selection="singleSelect"
+              :item-key="itemKey"
+              :total-items="totalItems"
+              :total-pages="totalPages"
+              :elements="companies"
+              :headers="headers"
+               @updateData="getCompanies"
+              @saveObjects="saveCompanies">
+          </componente-tabla-selecable-pagination>
+
         </v-card-text>
         <v-row class="pb-5 px-6">
           <v-col cols="auto">
@@ -81,35 +92,24 @@
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import componenteTablaSelecablePagination from "@/components/ComponenteTablaSelecablePagination";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'CompaniesSelectorWithFrontPagination',
   components:{
-    //componenteTablaSelecable,
+    componenteTablaSelecablePagination,
     dialogAvisos,
-    ComponenteTablaPaginacionBack
   },
   props: {
     dialogListaCompanies: {
       type: Boolean,
       default: false
     },
-    companySelected: {
-      type: Array,
-      default: new Array(0),
-    },
-
     singleSelect: {
       type: Boolean,
       default: false
     },
-
-    companiesList:{
-      type: Array,
-      default: new Array(0),
-    },
-
     pageTitle:{
       type: String,
       default: null
@@ -211,17 +211,8 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
-  watch: {
-    companySelected: function(){
-      this.selectedCompany = this.companySelected
-    },
-    companiesList: function(){
-      this.companies = this.companiesList
-    },
-  },
 
   mounted () {
-    this.selectedCompany = this.companySelected
     if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
       this.getCompanies()
     }else {
