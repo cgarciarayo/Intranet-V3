@@ -86,7 +86,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name:'CompaniesSelectorWithFrontPagination',
   components:{
-    componenteTablaSelecable,
+    //componenteTablaSelecable,
     dialogAvisos,
     ComponenteTablaPaginacionBack
   },
