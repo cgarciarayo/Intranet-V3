@@ -48,10 +48,10 @@
                       type="text"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="6" sm="2">
+                <!--<v-col cols="6" sm="2">
                   <v-checkbox v-model.trim="editedItem.exCliente" :label="$t('lExClient')" class="my-0"
                   ></v-checkbox>
-                </v-col>
+                </v-col>-->
               </v-row>
               <v-row>
                 <v-col cols="12" sm="6">
@@ -150,7 +150,7 @@
                       type="text"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" sm="3">
+                <!--<v-col cols="12" sm="3">
                   <v-autocomplete
                       class="text-field-class"
                       outlined
@@ -160,7 +160,7 @@
                       :label="$t('lType') + ' ' + $t('lClient')"
                       return-object
                   ></v-autocomplete>
-                </v-col>
+                </v-col>-->
                 <v-col cols="12" sm="3">
                   <v-autocomplete
                       class="text-field-class"
@@ -172,7 +172,7 @@
                       return-object
                   ></v-autocomplete>
                 </v-col>
-                <v-col cols="12" sm="3">
+                <!--<v-col cols="12" sm="3">
                   <v-text-field
                       class="text-field-class"
                       outlined
@@ -189,7 +189,7 @@
                       @click="dialogEmpleadoByPuestoSelector = true"
                   >
                   </v-text-field>
-                </v-col>
+                </v-col>-->
               </v-row>
               <v-row>
                 <v-col cols="12">
@@ -217,15 +217,6 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <!-- Dialog de seleccion de empleadoTAM/SDM-->
-    <empleado-by-puesto-selector
-        :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
-        :empleadoSelected.sync="editedItem.empleadoTAM"
-        :singleSelection="true"
-        @cancel="cancelEmpleadoSelector"
-        @save="saveEmpleadoSelector"
-        class="elevation-2"
-    />
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
@@ -254,7 +245,7 @@ const originView = 'selectorEmpleadosByPuesto'
 export default {
   name: 'clientes',
   components: {
-    empleadoByPuestoSelector,
+    //empleadoByPuestoSelector,
     ComponenteCabecera,
     ComponenteTablaPaginacionBack,
     dialogAvisos
