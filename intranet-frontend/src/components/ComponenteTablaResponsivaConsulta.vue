@@ -108,7 +108,7 @@
             :expanded="expanded"
             :item-key="flagVacaciones ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
-
+            :header-props="{ sortIcon: null }"
             class="px-sm-5"
             show-expand
             mobile-breakpoint="1100"

@@ -17,6 +17,7 @@
           :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
           :headers="headers"
           :items="elements"
+          :header-props="{ sortIcon: null }"
           :search="search"
           :options.sync="pageOptions"
           :server-items-length="totalItems"

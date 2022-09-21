@@ -38,6 +38,7 @@
         :loading-text="$t('lLoading')"
         :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
+        :header-props="{ sortIcon: null }"
         sort-by="fechaAlta"
         show-expand
         class="elevation-0 mt-3 mb-3"
