@@ -7,7 +7,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
+import javax.transaction.Transactional;
+
+@Repository
+@Transactional
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
 
@@ -21,6 +26,7 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
     //Obtiene un Compañia por su nombre
     CoCompania findByNombreLike(String nombre);
+
 
     //Obtiene un Compañia por su CIF
     CoCompania findByCif(String cif);
