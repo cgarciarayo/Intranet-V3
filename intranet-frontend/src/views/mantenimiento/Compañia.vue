@@ -230,10 +230,8 @@
 
 <script>
 import validations from '@/mixins/validations'
-import empleadoByPuestoSelector from "@/components/EmpleadoByPuestoSelector"
-import {clientesService} from '@/services/mantenimiento/clientes.service'
+import {companiaService} from '@/services/mantenimiento/compania.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
-import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
@@ -385,17 +383,17 @@ export default {
         this.close()
       }
     },
-    retrieveClientes(options) {
+    retrieveCompanias(options) {
       if(options == undefined)
         options ={
           page:1,
           itemsPerPage:10,
-          sorting: 'idCliente' + ',' + 'asc',
+          sorting: 'idCompania' + ',' + 'asc',
           userTextFilter:this.userTextFilter,
         }
       this.elements = []
       this.loading = true
-      clientesService.getClientsPageable(this.userTextFilter,options)
+      companiaService.getCompaniaPageable(this.userTextFilter,options)
             .then((response) => {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
@@ -418,7 +416,7 @@ export default {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
-    },
+    },/*
     retrieveTiposCliente() {
       tipoclientesService.getAllTipoCliente(true)
           .then((response) => {
@@ -428,7 +426,7 @@ export default {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
-    },
+    },*/
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
@@ -442,9 +440,9 @@ export default {
     },
     saveCliente() {
       if (this.editedItem.idCliente === -1) {
-        clientesService.createCliente(this.editedItem)
+        companiaService.createCompania(this.editedItem)
             .then(() => {
-              this.retrieveClientes()
+              this.retrieveCompanias()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -452,9 +450,9 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
-        clientesService.updateCliente(this.editedItem)
+        companiaService.updateCompania(this.editedItem)
             .then(() => {
-              this.retrieveClientes()
+              this.retrieveCompanias()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -504,9 +502,9 @@ export default {
   },
 
   created () {
-    this.retrieveClientes()
+    //this.retrieveCompanias()
     this.retrieveSectores()
-    this.retrieveTiposCliente()
+    //this.retrieveTiposCliente()
     this.retrieveUbicaciones()
 
   }
