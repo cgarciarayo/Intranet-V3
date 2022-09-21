@@ -4,6 +4,7 @@ export const companiaService = {
     getCompaniaPageable,
     createCompania,
     updateCompania,
+    getCompaniasLimited
 }
 
 function getCompaniaPageable ( userTextFilter,pageOptions) {
@@ -60,7 +61,7 @@ function updateCompania (compania) {
     })
 }
 
-function getCompaniasLimited() {
+function getCompaniasLimited(pageOptions) {
     return AXIOS({
         method: 'get',
         url: '/api/companiasLimited',
