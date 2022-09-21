@@ -61,7 +61,7 @@ function updateCompania (compania) {
     })
 }
 
-function getCompaniasLimited(pageOptions) {
+function getCompaniasLimited(pageOptions, userTextFilter) {
     return AXIOS({
         method: 'get',
         url: '/api/companiasLimited',

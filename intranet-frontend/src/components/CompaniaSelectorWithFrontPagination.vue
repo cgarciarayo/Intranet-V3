@@ -48,6 +48,12 @@
               :selection="singleSelect"
               @saveObjects="saveCompanies">
           </componente-tabla-selecable>
+          <ComponenteTablaPaginacionBack :headers="headers"
+                                         :elements="companies"
+                                         :total-pages="totalPages"
+                                         :total-items="totalItems"
+                                         @updateData="getCompanies"
+          ></ComponenteTablaPaginacionBack>
         </v-card-text>
         <v-row class="pb-5 px-6">
           <v-col cols="auto">
@@ -74,13 +80,15 @@
 <script>
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'CompaniesSelectorWithFrontPagination',
   components:{
     componenteTablaSelecable,
-    dialogAvisos
+    dialogAvisos,
+    ComponenteTablaPaginacionBack
   },
   props: {
     dialogListaCompanies: {
@@ -121,6 +129,9 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      totalPages: 0,
+      totalItems: 0,
+
       companies: [],
       userTextFilter: '',
       loading:false,
@@ -150,10 +161,17 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    getCompanies () {
+    getCompanies (pageOptions) {
+
+      if(pageOptions == undefined)
+        pageOptions ={
+          page:1,
+          itemsPerPage:10,
+        }
+
       this.companies = []
       this.loading =true
-      companiaService.getCompaniaPageable()
+      companiaService.getCompaniasLimited(pageOptions)
           .then((response) => {
             this.companies = response.data
             this.loading=false

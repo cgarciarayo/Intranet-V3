@@ -23,6 +23,7 @@
         :item-key="itemKey"
         v-model="selectedObject"
         hide-default-footer
+        :header-props="{ sortIcon: null }"
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="this.elements.length === 0"
@@ -77,6 +78,7 @@
         :item-key="itemKey"
         v-model="selectedObject"
         hide-default-footer
+        :header-props="{ sortIcon: null }"
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
         :loading="this.elements.length === 0"

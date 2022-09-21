@@ -675,6 +675,7 @@ const messages = {
   tSaveItem: 'Guardar el registro',
   tSeeImputations: 'Ver Imputaciones',
   tSelectClient: 'Seleccionar Cliente',
+  tSelectCompania: 'Seleccionar compañía',
   tSelectProject: 'Seleccionar Proyecto',
   tSelectEmployee: 'Seleccionar Empleado',
   tSelectActivity: 'Seleccionar Actividad',

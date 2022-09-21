@@ -11,7 +11,7 @@ export const clientesService = {
     getClientesByRC,
 }
 
-function getClientsPageable ( userTextFilter,pageOptions) {
+function getClientsPageable (pageOptions) {
     return AXIOS({
         method: 'get',
         url: '/api/clientes',
@@ -19,7 +19,7 @@ function getClientsPageable ( userTextFilter,pageOptions) {
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
             sort:pageOptions.sorting,
-            userTextFilter:userTextFilter,
+            userTextFilter: "",
         },
         headers: {
             Authorization: sessionStorage.getItem('token')

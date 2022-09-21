@@ -179,17 +179,37 @@
                         cols="12"
                         md="2"
                     >
-                      <v-autocomplete
+                     <!-- <v-autocomplete
                           outlined
                           class="text-field-class"
-                          v-model="proyectoDTO.compañia"
-                          :items="compañia"
+                          v-model="proyectoDTO.compania"
+                          :items="compania"
                           append-icon="mdi-city"
                           :label="$t('tMantenimientoCompany')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                         >
-                        </v-autocomplete>
+                        </v-autocomplete>-->
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="proyectoDTO.compania"
+                          :rules="[rules.val.required]"
+                          :label="$t('tMantenimientoCompany')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-city"
+                          @click="dialogListaClientes=true"
+                          readonly
+                      >
+                      </v-text-field>
+                      <compania-selector
+                          :dialogListaClientes.sync="dialogListaCompanias"
+                          :clientSelected.sync="compania"
+                          :singleSelect="true"
+                          @cancel="dialogListaCompanias = false"
+                          @save="saveClienteSelector"
+                          class="elevation-2"
+                      />
 
                       </v-col>
 
@@ -1087,6 +1107,7 @@
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
+import {companiaSelector} from '@/components/CompaniaSelectorWithFrontPagination'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -1112,6 +1133,7 @@ export default {
   name: "Proyecto",
   mixins:[dateFormatting],
   components: {
+    companiaSelector,
     EmpleadoSelector,
     rentabilidad,
     ClientsSelector,
@@ -1181,7 +1203,7 @@ export default {
         ofertas: null,
         pedidos: null,
         validadores: [],
-        compañia: ["FUTURE SPACE S.A."],
+        compania: ["FUTURE SPACE S.A."],
         proyecto: {
           idProyecto: null,
           nombre: null,
@@ -1195,6 +1217,9 @@ export default {
           cliente: {
             nombre: null,
           },
+          compania:{
+            nombre: null
+          },
           idCiaRC: null,
           idCiaRT: null,
           proyectoPadre:{
@@ -1205,12 +1230,14 @@ export default {
 
       //Variables de DATOS DEL PROYECTO
       dialogListaClientes: false,
+      dialogListaCompanias: false,
       disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
       cliente: [],
       clienteSelected: "",
-      compañia: ["FUTURE SPACE S.A."],
+      companiaSelected: "",
+      compania: [],
       estadosProyecto: [],
       lugar: ["Oficina", "Cliente"],
       tiposDesarrollo: [],
@@ -1396,13 +1423,13 @@ export default {
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
-    saveCompañiaSelector(compañia) {
-      this.dialogListaClientes = false
-      compañia != null ?
-          this.proyectoDTO.proyecto.compañia = cliente :
-          this.proyectoDTO.proyecto.compañia = null
-      this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
-      this.clienteSelected = cliente.nombre
+    saveCompaniaSelector(compania) {
+      this.dialogListaCompanias = false
+      compania != null ?
+          this.proyectoDTO.proyecto.compania = cliente :
+          this.proyectoDTO.proyecto.compania = null
+      this.proyectoDTO.proyecto.idCompania = this.proyectoDTO.proyecto.compania.idCompania
+      this.companiaSelected = compania.nombre
     },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined){

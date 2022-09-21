@@ -646,6 +646,7 @@ const messages = {
   tSaveItem: 'Save the record',
   tSeeImputations: 'See Imputations',
   tSelectClient: 'Select Client',
+  tSelectCompany: 'Select Company',
   tSelectProject: 'Select Project',
   tSelectEmployee: 'Select Employee',
   tSelectActivity: 'Select Activity',
