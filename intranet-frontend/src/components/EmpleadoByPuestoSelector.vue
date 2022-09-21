@@ -2,13 +2,13 @@
   <v-dialog
       v-model="dialogEmpleadoByPuestoSelector"
       persistent
-      max-width="70%"
+      max-width="50%"
       hide-overlay
       transition="dialog-bottom-transition"
       @click:outside="cancel">
     <div>
       <v-card color="background1">
-        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitle>
+        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->

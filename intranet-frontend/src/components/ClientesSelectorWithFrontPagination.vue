@@ -21,7 +21,7 @@
       transition="dialog-bottom-transition"
       @click:outside="cancel">
       <v-card color="background1" class="pa-5" v-if="pageTitleFinal">
-        <v-row class="pt-7 ml-5 pb-5">
+        <v-row class="pt-5 ml-5 pb-5">
           <h2>{{this.pageTitleFinal}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->

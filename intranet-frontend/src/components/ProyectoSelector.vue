@@ -16,13 +16,13 @@
   <v-dialog
       v-model="dialogProyectoSelector"
       persistent
-      max-width="70%"
+      max-width="50%"
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">
     <div>
       <v-card color="background1" class="pa-5">
-        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitleFinal>
+        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitleFinal>
           <h2>{{ this.pageTitleFinal }}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
