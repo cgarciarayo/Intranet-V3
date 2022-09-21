@@ -215,7 +215,7 @@ export default {
     companySelected: function(){
       this.selectedCompany = this.companySelected
     },
-    companyList: function(){
+    companiesList: function(){
       this.companies = this.companiesList
     },
   },

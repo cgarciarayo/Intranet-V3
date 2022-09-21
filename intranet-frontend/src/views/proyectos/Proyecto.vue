@@ -198,18 +198,18 @@
                           :label="$t('tMantenimientoCompany')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-city"
-                          @click="dialogListaClientes=true"
+                          @click="dialogListaCompanias=true"
                           readonly
                       >
                       </v-text-field>
-                      <compania-selector
+                      <company-selector
                           :dialogListaClientes.sync="dialogListaCompanias"
                           :clientSelected.sync="compania"
                           :singleSelect="true"
                           @cancel="dialogListaCompanias = false"
                           @save="saveCompaniaSelector"
-                          class="elevation-2"
-                      />
+                          class="elevation-2">
+                      </company-selector>
                       </v-col>
 
                     <!--Lugar-->
@@ -1105,7 +1105,8 @@
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
-import {companiaSelector} from '@/components/CompaniaSelectorWithFrontPagination'
+import {companiaSelector} from "@/components/CompaniaSelectorWithFrontPagination";
+import companySelector from "@/components/CompaniaSelectorWithFrontPagination";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -1131,7 +1132,6 @@ export default {
   name: "Proyecto",
   mixins:[dateFormatting],
   components: {
-    companiaSelector,
     EmpleadoSelector,
     rentabilidad,
     ClientsSelector,
@@ -1140,7 +1140,8 @@ export default {
     componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
-    ComponenteTabla
+    ComponenteTabla,
+    companySelector
   },
   data() {
     return {
