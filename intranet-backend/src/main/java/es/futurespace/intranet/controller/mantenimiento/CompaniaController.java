@@ -1,11 +1,140 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.CompaniaService;
+import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.PaginationUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
 public class CompaniaController {
+
+    private static final Logger log = LogManager.getLogger(CompaniaController.class);
+    private static final String ENTITY_NAME = "ClClientes";
+
+    private static final String URI_BASE = "/api/compania/";
+
+    @Autowired
+    private CompaniaService companiaService;
+
+    /**
+     *  GET  /compania: Devuelve la lista de compañías con paginación dependiendo del
+     *  parametro que se introduzca en el fintro de busqueda.
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF o  Sector. Input de busqueda.
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
+     *                  de la paginación y del filtro de busqueda,
+     *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
+     */
+    @GetMapping(value = "/compania",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable ,
+                                                               @RequestParam( value="userTextFilter",required = false,
+                                                                       defaultValue = "") String userTextFilter) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Obtenemos la lista de Clientes con Paginacion del servicio
+
+            Page<CoCompania> compania = companiaService.getCompaniaPageable(pageable,userTextFilter);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, ENTITY_NAME);
+
+            return ResponseEntity.ok().headers(headers).body(compania);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * POST  /clientes: Crea un nuevo cliente
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con cliente creado,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
+     */
+    @PostMapping(value = "/compania",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CoCompania> findCoCompaniaPageable(@RequestBody CoCompania compania) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" create Compania", userLogin, RequestMethod.POST);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            CoCompania companiaCreated = companiaService.createCompania(compania);
+
+            return ResponseEntity.created(new URI(URI_BASE + companiaCreated.getIdCompania()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            companiaCreated.getIdCompania().toString()))
+                    .body(companiaCreated);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
 }

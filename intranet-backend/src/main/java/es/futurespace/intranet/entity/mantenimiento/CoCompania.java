@@ -12,11 +12,12 @@ import java.util.Objects;
 @Entity
 @Table(name="CO_COMPANIA")
 public class CoCompania {
+
     @Id
     @Type(type = "integer")
     @Column(name = "IdCompania", nullable = false)
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    private Integer IdCompania;
+    private Integer idCompania;
 
     @NotNull
     @Type(type = "string")
@@ -85,8 +86,8 @@ public class CoCompania {
     private Integer idCiaUsuarioModi;
 
 
-    public CoCompania(Integer idCompania, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtSectores sector, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi) {
-        IdCompania = idCompania;
+    public CoCompania(Integer idCompania, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtSectores sector) {
+        this.idCompania = idCompania;
         this.nombre = nombre;
         this.cif = cif;
         this.direccion = direccion;
@@ -99,17 +100,15 @@ public class CoCompania {
         this.fax = fax;
         this.web = web;
         this.sector = sector;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
     public CoCompania() {
     }
 
+
+
     public Integer getIdCompania() {
-        return IdCompania;
+        return idCompania;
     }
 
     public String getNombre() {
@@ -177,7 +176,7 @@ public class CoCompania {
     }
 
     public void setIdCompania(Integer idCompania) {
-        IdCompania = idCompania;
+        idCompania = idCompania;
     }
 
     public void setNombre(String nombre) {
@@ -247,7 +246,7 @@ public class CoCompania {
     @Override
     public String toString() {
         return "CoCompania{" +
-                "IdCompania=" + IdCompania +
+                "IdCompania=" + idCompania +
                 ", nombre='" + nombre + '\'' +
                 ", cif='" + cif + '\'' +
                 ", direccion='" + direccion + '\'' +
@@ -272,11 +271,11 @@ public class CoCompania {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CoCompania that = (CoCompania) o;
-        return Objects.equals(IdCompania, that.IdCompania) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(sector, that.sector) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idCompania, that.idCompania) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(sector, that.sector) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(IdCompania, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, web, sector, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        return Objects.hash(idCompania, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, web, sector, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }

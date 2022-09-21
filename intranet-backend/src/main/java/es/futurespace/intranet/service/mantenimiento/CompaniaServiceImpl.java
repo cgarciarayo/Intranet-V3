@@ -1,7 +1,147 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class CompaniaServiceImpl implements CompaniaService{
+
+    private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
+    private static final Logger errorLog = FsLogManager.getErrorLog();
+
+    private final CompaniaRepository companiaRepository;
+
+    public CompaniaServiceImpl(CompaniaRepository companiaRepository) {
+        this.companiaRepository = companiaRepository;
+    }
+
+    /**
+     * Método que devuelve una lista de los cientes con paginación y
+     * filtra la lista según la palabra introducida en el filtro de busqueda
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
+     * @return Devuelve la lista de clientes con paginación dependiendo del filtro de busqueda
+     * @throws IntranetException IntranetException
+     */
+    @Override
+    public Page<CoCompania> getCompaniaPageable(Pageable pageable, String userTextFilter) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),userTextFilter);
+            return new PageImpl<>(companias.getContent().stream().map(co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(), co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(), co.getTelefono2(), co.getFax(), co.getWeb(),  co.getSector())).collect(Collectors.toList()), pageable, companias.getTotalElements());
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public CoCompania createCompania(CoCompania compania) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String idCliente = compania.getIdCompania().toString();
+
+        // Realiza la operación de guardado
+        try {
+            // Valida los campos de compañia
+            validateCompania(compania);
+            companiaRepository.save(compania);
+            log.info(LOG_INFO + " - created cliente with idCliente:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idCliente);
+            CoCompania co = companiaRepository.findByNombreLike(compania.getNombre());
+            return new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(), co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(), co.getTelefono2(), co.getFax(), co.getWeb(),  co.getSector());
+
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    private void validateCompania (CoCompania compania) throws IntranetException{
+        Integer idCompania = compania.getIdCompania();
+        String nombre = compania.getNombre();
+        CoCompania companiaAux;
+
+        // Validación idCliente
+        if(idCompania == null || idCompania<-1){
+            log.error("[{}] El id de la compañia no es válido [id={}]. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    idCompania,
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.COMPANY_ID_CLIENT);
+        }
+
+        // Validación nombre
+        if (nombre == null) {
+            log.error("[{}] El campo nombre de la compañia no puede ser null. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+        else{   // Check nombre not exist already
+            companiaAux = companiaRepository.findByNombreLike(nombre);
+            if(companiaAux != null && !compania.getIdCompania().equals(companiaAux.getIdCompania())){
+                log.error("[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        companiaAux.getNombre(),
+                        companiaAux.getIdCompania(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+            }
+
+        }
+        //Validación CIF
+
+        if (compania.getCif() != null) {
+            companiaAux = companiaRepository.findByCif(compania.getCif());
+            if(companiaAux != null && !compania.getIdCompania().equals(companiaAux.getIdCompania())){
+                log.error("[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        companiaAux.getNombre(),
+                        companiaAux.getIdCompania(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+            }
+
+        }
+
+        /* Update validations */
+        if(idCompania > 0){
+            // Check that client exist
+            companiaAux = companiaRepository.findByIdCliente(idCompania);
+            if(companiaAux == null){
+                log.error("[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        nombre,
+                        idCompania,
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
+            }
+        }
+
+        /* Common validations */
+        //validateParamsLength(cliente);
+    }
 }
