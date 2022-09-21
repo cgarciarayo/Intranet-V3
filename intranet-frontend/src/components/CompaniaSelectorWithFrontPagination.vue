@@ -39,7 +39,7 @@
               ></v-text-field>
             </v-col>
           </v-row>
-          <!-- Componente tabla del selector -->
+          <!-- Componente tabla del selector
           <componente-tabla-selecable
               :headers="headers"
               :elements="companies"
@@ -47,7 +47,7 @@
               :item-key="itemKey"
               :selection="singleSelect"
               @saveObjects="saveCompanies">
-          </componente-tabla-selecable>
+          </componente-tabla-selecable> -->
           <ComponenteTablaPaginacionBack :headers="headers"
                                          :elements="companies"
                                          :total-pages="totalPages"
