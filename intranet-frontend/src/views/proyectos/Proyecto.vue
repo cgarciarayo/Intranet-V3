@@ -207,12 +207,10 @@
                           :clientSelected.sync="compania"
                           :singleSelect="true"
                           @cancel="dialogListaCompanias = false"
-                          @save="saveClienteSelector"
+                          @save="saveCompaniaSelector"
                           class="elevation-2"
                       />
-
                       </v-col>
-
 
                     <!--Lugar-->
                     <v-col
