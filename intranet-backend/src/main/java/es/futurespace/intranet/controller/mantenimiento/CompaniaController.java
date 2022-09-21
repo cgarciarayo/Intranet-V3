@@ -89,12 +89,12 @@ public class CompaniaController {
     }
 
     /**
-     * POST  /clientes: Crea un nuevo cliente
+     * POST  /Compania: Crea una nueva compañia
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con cliente creado,
+     *  - ResponseEntity con status 201 (Created) y body con compañia creado,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la compañia
      */
     @PostMapping(value = "/compania",
             produces = MediaType.APPLICATION_JSON_VALUE)

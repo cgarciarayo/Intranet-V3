@@ -20,8 +20,8 @@ public interface CompaniaService {
 
     /**
      * Metodo para dar de alta un nuevo cliente
-     * @param cliente Objeto cliente a ser almacenado
-     * @return ClClientes Objeto cliente que se ha dado de alta
+     * @param compania Objeto compania a ser almacenado
+     * @return CoCompania Objeto compania que se ha dado de alta
      * @throws IntranetException IntranetException
      */
     CoCompania createCompania(CoCompania compania) throws IntranetException;
