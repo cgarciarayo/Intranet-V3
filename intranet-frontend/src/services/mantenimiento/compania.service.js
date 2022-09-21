@@ -60,3 +60,19 @@ function updateCompania (compania) {
     })
 }
 
+function getCompaniasLimited() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/companiasLimited',
+        params: {
+            page:pageOptions.page,
+            size:pageOptions.itemsPerPage,
+            sort:pageOptions.sorting,
+            userTextFilter:userTextFilter,
+        },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
