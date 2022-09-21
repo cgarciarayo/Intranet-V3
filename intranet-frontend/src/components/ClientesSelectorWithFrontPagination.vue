@@ -21,12 +21,12 @@
       transition="dialog-bottom-transition"
       @click:outside="cancel">
       <v-card color="background1" class="pa-5" v-if="pageTitleFinal">
-        <v-row class="pt-7 ml-5 pb-5">
+        <v-row class="pt-5 ml-5 pb-5">
           <h2>{{this.pageTitleFinal}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined

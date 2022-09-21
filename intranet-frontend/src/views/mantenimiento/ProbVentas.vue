@@ -25,32 +25,31 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-5">
-          <v-row class="ml-3 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
-          <v-card-text class="pa-4">
-            <v-container class="pa-0">
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4">
+            <v-container>
               <v-row justify="space-between">
                 <v-col cols="12" md="12">
                   <v-text-field  outlined
-                                 class="text-field-class"
-                                 v-model.trim="editedProbVentas.probabilidad"
-                                 :rules="[rules.required,rules.notEmptyText,rules.probability]"
-                                 :placeholder="$t('lRequiredPlaceholder')"
-                                 :label="$t('lProbability')"
+                                  class="text-field-class"
+                                  v-model.trim="editedProbVentas.probabilidad"
+                                  :rules="[rules.required,rules.notEmptyText,rules.probability]"
+                                  :placeholder="$t('lRequiredPlaceholder')"
+                                  :label="$t('lProbability')"
                   ></v-text-field>
                 </v-col>
               </v-row>
             </v-container>
-          </v-card-text>
-
-            <v-row class="justify-start pb-2 pl-2">
-
-                <v-btn class="mx-4" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-
-
-                <v-btn  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-
-            </v-row>
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="12" md="6" sm="6">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="12" md="6" sm="6">
+              <v-btn  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>

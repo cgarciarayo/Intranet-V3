@@ -22,14 +22,15 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="30%">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-3">
-          <v-row class="pl-5 pt-5">
-            <h3 class="mt-5 ml-2 mb-4">{{ itemDialogTitle }}</h3>
+        <v-card tile color="background3" class="pa-8">
+          <v-row>
+            <h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3>
           </v-row>
+          <div class="py-4">
             <v-container>
-              <v-row>
+              <v-row justify="space-between">
                 <v-col cols="12" md="12">
                   <v-text-field class="text-field-class" outlined
                                 v-model.trim="editedItem.nombre"
@@ -40,15 +41,15 @@
                 </v-col>
               </v-row>
             </v-container>
-
-
-            <v-row class="d-flex flex-row justify-start pb-4">
-
-                <v-btn class="ml-6 mr-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-
-            </v-row>
-
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="12" md="6" sm="6">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="12" md="6" sm="6">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>

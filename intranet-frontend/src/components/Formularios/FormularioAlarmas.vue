@@ -13,10 +13,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="1200px">
-    <v-card class="pa-7" color="background3">
+  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="800px">
+    <v-card class="pa-8" color="background3">
       <v-tabs v-model="tab"
-              class=" rounded-lg"
+              class="rounded-lg"
               grow
               hide-slider
               background-color="background1"
@@ -207,11 +207,6 @@
                   </v-text-field>
                 </v-col>
               </v-row>
-              <!--<v-row>
-                <v-col>
-                  <p>{{ $t("lEmailTemplate") }}</p>
-                </v-col>
-              </v-row>-->
               <v-row>
                 <v-col>
                   <quill-editor :options="quillOptions" ref="textEditorEventCreate" v-model="plantillaEvent">
@@ -219,12 +214,15 @@
                 </v-col>
               </v-row>
               </v-form>
-              <v-row class="pb-3 mt-4 justify-start">
-                <v-btn color="primary" class="mx-3" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+              <v-row class="justify-start">
+                <v-col cols="12" md="6" sm="6">
+                  <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+                </v-col>
+                <v-col cols="12" md="6" sm="6">
+                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                </v-col>
               </v-row>
             </div>
-
           </v-card>
         </v-tab-item>
       </v-tabs-items>
