@@ -106,7 +106,7 @@ export default {
     companySelected: {
       type: Array,
       default() {
-        return {}
+        return new Array(0)
       }
     },
 
@@ -118,7 +118,7 @@ export default {
     companiesList:{
       type: Array,
       default() {
-        return {}
+        return new Array(0)
       }
     },
 
