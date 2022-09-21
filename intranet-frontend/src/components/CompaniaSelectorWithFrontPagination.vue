@@ -202,7 +202,7 @@ export default {
   computed: {
     pageTitleFinal () {
       if (this.pageTitle == null){
-        return this.$t('tSelectClient')
+        return this.$t('tSelectCompany')
       }else {
         return this.pageTitle
       }
