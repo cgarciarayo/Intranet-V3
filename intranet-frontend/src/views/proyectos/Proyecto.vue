@@ -203,8 +203,8 @@
                       >
                       </v-text-field>
                       <company-selector
-                          :dialogListaClientes.sync="dialogListaCompanias"
-                          :clientSelected.sync="compania"
+                          :dialog-lista-companies.sync="dialogListaCompanias"
+                          :company-selected.sync="compania"
                           :singleSelect="true"
                           @cancel="dialogListaCompanias = false"
                           @save="saveCompaniaSelector"

@@ -54,6 +54,7 @@
                                          :total-items="totalItems"
                                          @updateData="getCompanies"
           ></ComponenteTablaPaginacionBack>-->
+
           <componente-tabla-selecable-pagination
               :selection="singleSelect"
               :item-key="itemKey"
@@ -61,10 +62,8 @@
               :total-pages="totalPages"
               :elements="companies"
               :headers="headers"
-               @updateData="getCompanies"
-              @saveObjects="saveCompanies">
+              @updateData="getCompanies">
           </componente-tabla-selecable-pagination>
-
         </v-card-text>
         <v-row class="pb-5 px-6">
           <v-col cols="auto">
@@ -90,26 +89,39 @@
 </template>
 <script>
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
-import componenteTablaSelecable from './componenteTablaSelecable.vue';
-import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import componenteTablaSelecablePagination from "@/components/ComponenteTablaSelecablePagination";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'CompaniesSelectorWithFrontPagination',
   components:{
-    componenteTablaSelecablePagination,
     dialogAvisos,
+    componenteTablaSelecablePagination
   },
   props: {
     dialogListaCompanies: {
       type: Boolean,
       default: false
     },
+    companySelected: {
+      type: Array,
+      default() {
+        return {}
+      }
+    },
+
     singleSelect: {
       type: Boolean,
       default: false
     },
+
+    companiesList:{
+      type: Array,
+      default() {
+        return {}
+      }
+    },
+
     pageTitle:{
       type: String,
       default: null
@@ -213,6 +225,7 @@ export default {
   },
 
   mounted () {
+    this.selectedCompany = this.companySelected
     if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
       this.getCompanies()
     }else {
