@@ -17,8 +17,8 @@ export const empleadosService = {
   getAllEmpleadosByManager,
   getCountEmpleadoAssigned2Manager,
   getEmpleadosCanBeAssigned2Manager,
-  getRcsFromProjectsByUser,
-  getRtsFromProjectsByUser,
+  getRcs,
+  getRts,
   getManagerUser,
   getEmployeeByIdCiaManager,
   getEmployeeByIdManagerList,
@@ -293,13 +293,10 @@ function getEmpleadosCanBeAssigned2Manager(idCiaManager){
 }
 
 //Get rts from project where user participates
-function getRtsFromProjectsByUser(fromActiveProjects) {
+function getRts() {
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/getRtsFromProjectsByCurrentUser',
-    params:{
-      fromActiveProjects:fromActiveProjects,
-    },
+    url: '/api/empleados/getRts',
     headers: {
       Authorization: sessionStorage.getItem('token')
     }
@@ -307,13 +304,10 @@ function getRtsFromProjectsByUser(fromActiveProjects) {
 }
 
 //Get rcs from project where user participates
-function getRcsFromProjectsByUser(fromActiveProjects) {
+function getRcs() {
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/getRcsFromProjectsByCurrentUser',
-    params:{
-      fromActiveProjects:fromActiveProjects,
-    },
+    url: '/api/empleados/getRcs',
     headers: {
       Authorization: sessionStorage.getItem('token')
     }

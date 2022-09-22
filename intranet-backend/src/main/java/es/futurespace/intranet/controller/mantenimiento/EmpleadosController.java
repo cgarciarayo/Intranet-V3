@@ -794,10 +794,9 @@ public class EmpleadosController {
      * GET : obtiene una lista con los RTs de los proyectos a los que tiene acceso el usuario
      * @return devuelve una lista con todos los RTs
      */
-    @GetMapping(value = "/empleados/getRtsFromProjectsByCurrentUser",
+    @GetMapping(value = "/empleados/getRts",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRtsFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects){
+    public ResponseEntity<List<EmEmpleados>> getRts(){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -806,7 +805,7 @@ public class EmpleadosController {
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
-            return ResponseEntity.ok().body(empleadosService.getRtsFromProjectsByCurrentUser(fromActiveProjects));
+            return ResponseEntity.ok().body(empleadosService.getRts());
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -830,10 +829,9 @@ public class EmpleadosController {
      * GET : obtiene una lista con los RCs de los proyectos a los que tiene acceso el usuario
      * @return devuelve una lista con todos los RCs
      */
-    @GetMapping(value = "/empleados/getRcsFromProjectsByCurrentUser",
+    @GetMapping(value = "/empleados/getRcs",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRcsFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects){
+    public ResponseEntity<List<EmEmpleados>> getRcs(){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -842,7 +840,7 @@ public class EmpleadosController {
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
-            return ResponseEntity.ok().body(empleadosService.getRcsFromProjectsByCurrentUser(fromActiveProjects));
+            return ResponseEntity.ok().body(empleadosService.getRcs());
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
