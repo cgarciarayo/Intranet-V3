@@ -193,7 +193,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="companiaDefault.nombre"
+                          :value="proyectoDTO.proyecto.idCompania === companiaDefault.idCompania ? companiaDefault.nombre: companiaSelected"
                           :rules="[rules.val.required]"
                           :label="$t('tMantenimientoCompany')"
                           :placeholder="$t('lRequiredPlaceholder')"
