@@ -9,6 +9,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -26,9 +28,11 @@ public class CompaniaServiceImpl implements CompaniaService{
 
     private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
+    private static final Integer COMPANIA_DEF = 1;
 
     private final CompaniaRepository companiaRepository;
 
+    @Autowired
     public CompaniaServiceImpl(CompaniaRepository companiaRepository) {
         this.companiaRepository = companiaRepository;
     }
@@ -86,22 +90,40 @@ public class CompaniaServiceImpl implements CompaniaService{
     @Override
     public CoCompania createCompania(CoCompania compania) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String idCliente = compania.getIdCompania().toString();
+        String idCompania = compania.getIdCompania().toString();
 
         // Realiza la operación de guardado
         try {
             // Valida los campos de compañia
             validateCompania(compania);
             companiaRepository.save(compania);
-            log.info(LOG_INFO + " - created cliente with idCliente:{}",
+            log.info(LOG_INFO + " - created compania with idCompania:{}",
                     userLoggedIn,
                     RequestMethod.POST,
-                    idCliente);
+                    idCompania);
             CoCompania co = companiaRepository.findByNombreLike(compania.getNombre());
             return new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(), co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(), co.getTelefono2(), co.getFax(), co.getWeb(),  co.getSector());
 
         }
         catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    @Override
+    public CompaniaDTO getDefaultCompaniaDTO(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        CompaniaDTO companiaDTO = new CompaniaDTO();
+        try {
+            Optional<CoCompania> companiaDef = companiaRepository.findById(COMPANIA_DEF);
+            if(companiaDef.isPresent()){
+                CoCompania c = companiaDef.get();
+                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre());
+            }
+            return companiaDTO;
+
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;

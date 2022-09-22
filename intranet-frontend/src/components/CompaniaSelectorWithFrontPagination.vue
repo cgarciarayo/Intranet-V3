@@ -62,7 +62,9 @@
               :total-pages="totalPages"
               :elements="companies"
               :headers="headers"
-              @updateData="getCompanies">
+              @updateData="getCompanies"
+              @saveObjects="saveCompanies"
+              >
           </componente-tabla-selecable-pagination>
         </v-card-text>
         <v-row class="pb-5 px-6">
@@ -115,13 +117,6 @@ export default {
       default: false
     },
 
-    companiesList:{
-      type: Array,
-      default() {
-        return new Array(0)
-      }
-    },
-
     pageTitle:{
       type: String,
       default: null
@@ -147,12 +142,12 @@ export default {
       companies: [],
       userTextFilter: '',
       loading:false,
-      itemKey: 'idCompany',
+      itemKey: 'idCompania',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      selectedCompany: [],
+      selectedCompany: [{}],
       beforeSelectedCompany: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '15%' },
@@ -185,7 +180,10 @@ export default {
       this.loading =true
       companiaService.getCompaniasLimited(pageOptions)
           .then((response) => {
-            this.companies = response.data
+
+            this.companies = response.data.content
+            this.totalPages=response.data.totalPages
+            this.totalItems = response.data.totalElements
             this.loading=false
           })
           .catch((error) => {
@@ -216,14 +214,29 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
-
+  watch: {
+    companySelected: function(){
+      if(this.singleSelect) {
+        this.beforeSelectedCompany[0] = this.selectedCompany[0] = this.companySelected
+      }
+      else {
+        this.beforeSelectedCompany = this.selectedCompany = this.companySelected
+      }
+    },
+    userTextFilter: {
+      handler(){
+        this.getCompanies()
+      },
+    },
+  },
   mounted () {
-    this.selectedCompany = this.companySelected
-    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
-      this.getCompanies()
-    }else {
-      this.companies = this.companiesList
-    }
+    // this.selectedCompany = this.companySelected
+    // if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
+    //   this.getCompanies()
+    // }else {
+    //   this.companies = this.companiesList
+    // }
+    this.getCompanies()
   }
 }
 </script>

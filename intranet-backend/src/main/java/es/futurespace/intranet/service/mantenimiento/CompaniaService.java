@@ -37,4 +37,10 @@ public interface CompaniaService {
      * @throws IntranetException IntranetException
      */
     CoCompania createCompania(CoCompania compania) throws IntranetException;
+
+    /**
+     * Método que obtiene la compañia por defecto para que, al crear un proyecto, siempre esté seleccionada.
+     * @return CompaniaDTO
+     */
+    CompaniaDTO getDefaultCompaniaDTO();
 }

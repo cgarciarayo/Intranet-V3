@@ -4,7 +4,8 @@ export const companiaService = {
     getCompaniaPageable,
     createCompania,
     updateCompania,
-    getCompaniasLimited
+    getCompaniasLimited,
+    getCompaniaDefault
 }
 
 function getCompaniaPageable ( userTextFilter,pageOptions) {
@@ -64,7 +65,7 @@ function updateCompania (compania) {
 function getCompaniasLimited(pageOptions, userTextFilter) {
     return AXIOS({
         method: 'get',
-        url: '/api/companiasLimited',
+        url: '/api/compania',
         params: {
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
@@ -75,5 +76,15 @@ function getCompaniasLimited(pageOptions, userTextFilter) {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function getCompaniaDefault() {
+  return AXIOS({
+      method: 'get',
+      url: '/api/companiaPorDefecto',
+      headers: {
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 

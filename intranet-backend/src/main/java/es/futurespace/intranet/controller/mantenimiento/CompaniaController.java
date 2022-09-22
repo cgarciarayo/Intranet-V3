@@ -141,6 +141,40 @@ public class CompaniaController {
         }
     }
 
+    @GetMapping(value = "/companiaPorDefecto", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Se obtiene la compañia por defecto
+
+            CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
+
+            return ResponseEntity.ok().body(companiaDefDTO);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
 
     /**
      * POST  /Compania: Crea una nueva compañia

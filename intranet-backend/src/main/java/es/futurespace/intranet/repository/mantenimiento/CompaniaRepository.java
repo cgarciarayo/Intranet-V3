@@ -34,5 +34,4 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
     //Obtiene una compañia por su id
     CoCompania findByIdCompania(Integer idCompania);
 
-
 }

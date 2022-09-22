@@ -26,6 +26,7 @@ public class FichaProyectoDTO {
     private Integer idEstadoProyecto;
     private Integer idTipoDesarrollo;
     private Integer idTipoGestorDocumental;
+    private Integer idCompania;
 
     public FichaProyectoDTO() {
     }
@@ -49,6 +50,28 @@ public class FichaProyectoDTO {
         this.idEstadoProyecto = idEstadoProyecto;
         this.idTipoDesarrollo = idTipoDesarrollo;
         this.idTipoGestorDocumental = idTipoGestorDocumental;
+    }
+
+    public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.fechaGarantia = fechaGarantia;
+        this.lugar = lugar;
+        this.observaciones = observaciones;
+        this.idTipoProyecto = idTipoProyecto;
+        this.idProyectoPadre = idProyectoPadre;
+        this.nombreProyectoPadre = nombreProyectoPadre;
+        this.idCliente = idCliente;
+        this.nombreCliente = nombreCliente;
+        this.idUnidadEjecucion = idUnidadEjecucion;
+        this.idCiaRT = idCiaRT;
+        this.idCiaRC = idCiaRC;
+        this.idEstadoProyecto = idEstadoProyecto;
+        this.idTipoDesarrollo = idTipoDesarrollo;
+        this.idTipoGestorDocumental = idTipoGestorDocumental;
+        this.idCompania = idCompania;
     }
 
     // TEST //
@@ -241,17 +264,25 @@ public class FichaProyectoDTO {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
+    public Integer getIdCompania() {
+        return idCompania;
+    }
+
+    public void setIdCompania(Integer idCompania) {
+        this.idCompania = idCompania;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         FichaProyectoDTO that = (FichaProyectoDTO) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(nombreProyectoPadre, that.nombreProyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(nombreCliente, that.nombreCliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(idCompania, that.idCompania) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(nombreProyectoPadre, that.nombreProyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(nombreCliente, that.nombreCliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones, idTipoProyecto, idProyectoPadre, nombreProyectoPadre, idCliente, nombreCliente, idUnidadEjecucion, idCiaRT, idCiaRC, idEstadoProyecto, idTipoDesarrollo, idTipoGestorDocumental);
+        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones, idTipoProyecto, idProyectoPadre, nombreProyectoPadre, idCliente, nombreCliente, idUnidadEjecucion, idCiaRT, idCiaRC, idEstadoProyecto, idTipoDesarrollo, idTipoGestorDocumental, idCompania);
     }
 
     @Override
@@ -275,6 +306,7 @@ public class FichaProyectoDTO {
                 ", idEstadoProyecto=" + idEstadoProyecto +
                 ", idTipoDesarrollo=" + idTipoDesarrollo +
                 ", idTipoGestorDocumental=" + idTipoGestorDocumental +
+                ", idCompania=" + idCompania +
                 '}';
     }
 }

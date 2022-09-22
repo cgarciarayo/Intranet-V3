@@ -193,7 +193,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="proyectoDTO.compania"
+                          :value="companiaDefault.nombre"
                           :rules="[rules.val.required]"
                           :label="$t('tMantenimientoCompany')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -1105,7 +1105,6 @@
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
-import {companiaSelector} from "@/components/CompaniaSelectorWithFrontPagination";
 import companySelector from "@/components/CompaniaSelectorWithFrontPagination";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
@@ -1122,6 +1121,7 @@ import EmpleadoSelector from "@/components/EmpleadoSelector";
 import ClientsSelector from "@/components/ClientsSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
@@ -1196,15 +1196,20 @@ export default {
         },
       },
 
+      companiaDefault: {
+        idCompania: null,
+        nombre: null,
+      },
       proyectoDTO: {
         equiposTrabajo: [],
         empleadosEquipo:[],
         ofertas: null,
         pedidos: null,
         validadores: [],
-        compania: ["FUTURE SPACE S.A."],
         proyecto: {
           idProyecto: null,
+          idCliente: null,
+          idCompania: null,
           nombre: null,
           fechaInicio: null,
           fechaFin: null,
@@ -1213,12 +1218,6 @@ export default {
           idTipoGestorDocumental: null,
           fechaGarantia: null,
           observaciones: null,
-          cliente: {
-            nombre: null,
-          },
-          compania:{
-            nombre: null
-          },
           idCiaRC: null,
           idCiaRT: null,
           proyectoPadre:{
@@ -1396,6 +1395,20 @@ export default {
       } else
       return true
     },
+    getDefaultCompany(){
+      console.log('Entra')
+      companiaService.getCompaniaDefault()
+          .then((response) => {
+            console.log(response.data)
+            this.companiaDefault.idCompania = response.data.idCompania
+            this.companiaDefault.nombre = response.data.nombre
+            this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+    },
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
       this.userLoggedInRoles = user.roles
@@ -1425,8 +1438,8 @@ export default {
     saveCompaniaSelector(compania) {
       this.dialogListaCompanias = false
       compania != null ?
-          this.proyectoDTO.proyecto.compania = cliente :
-          this.proyectoDTO.proyecto.compania = null
+          this.proyectoDTO.proyecto.compania = compania :
+          this.proyectoDTO.proyecto.compania = companiaDefault
       this.proyectoDTO.proyecto.idCompania = this.proyectoDTO.proyecto.compania.idCompania
       this.companiaSelected = compania.nombre
     },
@@ -2080,6 +2093,7 @@ export default {
       this.createProyectDefaultValue()
     }
     this.getAdminUser()
+    this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
     this.getAllResponsablesComerciales()
