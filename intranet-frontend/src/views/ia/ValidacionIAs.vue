@@ -219,7 +219,7 @@ export default {
       empleadosHeaders:[
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
         {text: this.$t('lEmployee'), value: 'fullName', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
-        {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {text: this.$t('lNotificationTypeEmailSent'), value: 'actions', align: 'center', sortable: false, filterable: false,class: "headerTableColor"}
       ],
       imputacionHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
@@ -458,9 +458,6 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
-    async customTimeSleepMiliseconds(time){
-      await new Promise(r => setTimeout(r, time));
-    },
     confirmRejectIA(obj){
       this.rejectIA(obj, false, this.fechas[0], this.fechas[6])
     },
@@ -477,10 +474,11 @@ export default {
             this.validateIA(ia, estado, result.value)
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
           }else{
-            this.flagTextArea = false
-            this.buttonAccpetOrReject = false
-            this.textAreaValidation = ''
+            console.log('ha entrado 2')
+            this.$refs.modalDialog.flagButtonCancelOrReject = false
+            this.$refs.modalDialog.flagTextArea = false
           }
+
       })
     },
     createStringProject(object, id){
@@ -504,6 +502,8 @@ export default {
     },
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
+        this.flagTextArea = false
+        this.buttonAccpetOrReject = false
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
