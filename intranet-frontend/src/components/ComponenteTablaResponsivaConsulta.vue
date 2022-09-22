@@ -188,14 +188,14 @@
                     disable-sort>
                 </v-data-table-header>
                 <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell "
-                    :class="item.actividad !== 'Total horas imputadas' ? estadoImputaciones[getIndexColor(item[header.value])]: diferencia(header.value)"
+                    :class="getColor(item, header)"
                      style=" border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
                   <div v-if="item.actividad === 'Total horas esperadas'">
                     {{ item[header.value] ? item[header.value] : 0 }}
                   </div>
                   <div v-else-if="item.actividad === 'Total horas imputadas'" >
-                    {{ item[header.value] }}
+                    {{ item[header.value] ? item[header.value].value : 0 }}
                   </div>
                   <div v-else >
                     {{ item[header.value] ? item[header.value].value : 0 }}
@@ -283,6 +283,14 @@ export default {
     }
   },
   methods: {
+    getColor(item, header){
+      if(item.actividad !== 'Total horas imputadas'){
+          return this.estadoImputaciones[this.getIndexColor(item[header.value])]
+      }else if(item[header.value].value !== 0){
+        console.log(item[header.value].value)
+          return this.diferencia(header.value)
+      }
+    },
     onExpand({item, value}) {
 
     },
