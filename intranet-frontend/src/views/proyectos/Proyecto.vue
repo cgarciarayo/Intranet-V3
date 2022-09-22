@@ -1447,7 +1447,7 @@ export default {
     },
     getAllResponsablesComerciales() {
       this.responsablesComerciales = []
-      empleadosService.getRcsFromProjectsByUser(true)
+      empleadosService.getRcs()
           .then((response) => {
             this.responsablesComerciales = response.data
             
@@ -1459,7 +1459,7 @@ export default {
     },
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
-      empleadosService.getRtsFromProjectsByUser(true)
+      empleadosService.getRts()
             .then((response) => {
               this.responsablesTecnicos = response.data
               
