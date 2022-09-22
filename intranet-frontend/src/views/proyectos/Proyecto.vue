@@ -75,7 +75,7 @@
                     <!--nombre-->
                     <v-col
                         cols="12"
-                        md="4"
+                        md="5"
                         v-if="this.$route.params.id === undefined"
                     >
 
@@ -90,7 +90,7 @@
                       ></v-text-field>
                     </v-col>
 
-                      <v-col cols="12" md="4" v-else>
+                      <v-col cols="12" md="3" v-else>
                         <v-text-field
                           outlined
                           class="text-field-class"
@@ -155,7 +155,7 @@
                     <!--estado proyecto-->
                     <v-col
                         cols="12"
-                        md="3"
+                        md="2"
                         v-show="disableEstadoProyecto"
                     >
                       <v-autocomplete
