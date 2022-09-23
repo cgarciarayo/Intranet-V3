@@ -232,40 +232,40 @@
                 </v-col>
               </v-row>
               <v-row>
-                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on">
-                        <v-checkbox
-                            v-model="editedItem.accesoCPD"
-                            :label="$t('lAccessCPD')"
-                            :disabled="checksCPDAlmacenDisabled"
-                            style="width: fit-content"
-                            class="ml-3 mr-8"
-                        >
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
-                  </v-tooltip>
-                  <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
-                    <template v-slot:activator="{ on }">
-                      <div v-on="on" class="my-0">
-                        <v-checkbox
-                            v-model="editedItem.accesoAlmacen"
-                            :label="$t('lAccessAlmacen')"
-                            :disabled="checksCPDAlmacenDisabled"
-                            style="width: fit-content"
-                            class="mr-8">
-                        </v-checkbox>
-                      </div>
-                    </template>
-                    <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
-                  </v-tooltip>
-                  <v-checkbox
-                      v-model="editedItem.excluidoNotificaciones"
-                      :label="$t('lExcludeNotifications')"
-                      style="width: fit-content">
-                  </v-checkbox>
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
+                  <template v-slot:activator="{ on }">
+                    <div v-on="on">
+                      <v-checkbox
+                          v-model="editedItem.accesoCPD"
+                          :label="$t('lAccessCPD')"
+                          :disabled="checksCPDAlmacenDisabled"
+                          style="width: fit-content"
+                          class="ml-3 mr-8"
+                      >
+                      </v-checkbox>
+                    </div>
+                  </template>
+                  <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+                </v-tooltip>
+                <v-tooltip content-class="custom-tooltip" top :disabled="!checksCPDAlmacenDisabled">
+                  <template v-slot:activator="{ on }">
+                    <div v-on="on" class="my-0">
+                      <v-checkbox
+                          v-model="editedItem.accesoAlmacen"
+                          :label="$t('lAccessAlmacen')"
+                          :disabled="checksCPDAlmacenDisabled"
+                          style="width: fit-content"
+                          class="mr-8">
+                      </v-checkbox>
+                    </div>
+                  </template>
+                  <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+                </v-tooltip>
+                <v-checkbox
+                    v-model="editedItem.excluidoNotificaciones"
+                    :label="$t('lExcludeNotifications')"
+                    style="width: fit-content">
+                </v-checkbox>
               </v-row>
               <v-divider class="my-3"></v-divider>
               <v-row>
@@ -274,14 +274,13 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="12" sm="4" v-show="isEditEmployee === true">
+                <v-col cols="12" sm="4">
                   <v-text-field
                       outlined
                       class="text-field-class"
                       v-model="editedItem.diasVacacionesPasado"
                       :label="pastHolidaysDaysTitle"
-                      type="number"
-                      :disabled="true"
+                      type="number"  
                       min="0"
                   >
                   </v-text-field>
@@ -295,57 +294,54 @@
                   >
                   </v-checkbox>
                 </v-col>
-                      <v-col cols="12" sm="4">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model="editedItem.diasVacacionesPresente"
-                            :label="holidaysDaysTitle"
-                            type="number"
-                            min="0"
-                            item-value="diasVacacionesPresente"
-                            :disabled="true"
-                        >
-                        </v-text-field>
-                      </v-col>
-                      <v-col cols="12" sm="4" v-show="isEditEmployee === true">
-                        <v-text-field
-                            outlined
-                            class="text-field-class"
-                            v-model="editedItem.diasVacacionesFuturo"
-                            :label="futureHolidaysDaysTitle"
-                            type="number"
-                            min="0"
-                            :disabled="true"
-                        >
-                        </v-text-field>
-                      </v-col>
-                      <v-spacer></v-spacer>
-                      <v-spacer></v-spacer>
-                    </v-row>
-                    <v-divider class="my-3"></v-divider>
-                    <v-row>
-                      <v-col cols="12" sm="4">
-                        <v-autocomplete
-                            outlined
-                            class="text-field-class"
-                            v-model="editedItem.idCiaManager"
-                            :items="managers"
-                            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
-                            :item-disabled="item => editedItem.idCiaEmpleado === item.idCiaEmpleado"
-                            item-value="idCiaEmpleado"
-                            :label="$t('lManager')"
-                            type="String"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :rules="[rules.required]"
-                        >
-                        </v-autocomplete>
-                      </v-col>
-                      <v-spacer></v-spacer>
-                      <v-spacer></v-spacer>
-                    </v-row>
-                    </v-container>
-
+                <v-col cols="12" sm="4">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.diasVacacionesPresente"
+                      :label="holidaysDaysTitle"
+                      type="number"
+                      min="0"
+                      item-value="diasVacacionesPresente"
+                  >
+                  </v-text-field>
+                </v-col>
+                <v-col cols="12" sm="4">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.diasVacacionesFuturo"
+                      :label="futureHolidaysDaysTitle"
+                      type="number"
+                      min="0"
+                  >
+                  </v-text-field>
+                </v-col>
+                <v-spacer></v-spacer>
+                <v-spacer></v-spacer>
+              </v-row>
+              <v-divider class="my-3"></v-divider>
+              <v-row>
+                <v-col cols="12" sm="4">
+                  <v-autocomplete
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.idCiaManager"
+                      :items="managers"
+                      :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
+                      :item-disabled="item => editedItem.idCiaEmpleado === item.idCiaEmpleado"
+                      item-value="idCiaEmpleado"
+                      :label="$t('lManager')"
+                      type="String"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :rules="[rules.required]"
+                  >
+                  </v-autocomplete>
+                </v-col>
+                <v-spacer></v-spacer>
+                <v-spacer></v-spacer>
+              </v-row>
+            </v-container>
           </v-card-text>
           <v-card-actions>
             <v-row class="mx-2 mb-3">
@@ -438,7 +434,6 @@ export default {
       ],
       holidaysDaysTitle: '',
       idCiaEditable: true,
-      isEditEmployee: true,
       managers: [],
       offices: [],
       pastHolidaysDaysTitle: '',
@@ -584,7 +579,6 @@ export default {
       this.getActualAccount(item.idCiaEmpleado);
       this.getHolidaysTitles();
       this.idCiaEditable = false;
-      this.isEditEmployee = true
       },
     newEmployee (editedItem) {
       empleadosService.newEmployee(editedItem)
@@ -633,10 +627,12 @@ export default {
       this.checkRolUser()
     },
     close(){
+      this.editedItem = {}
+      this.editedIndex = -1
       this.dialog = false
-      this.$refs.form.reset()
       this.bankAccountNumberIsEmpty = true
       this.decryptedActualBankAccountSliced = ''
+      this.$refs.form.reset()
     }
   },
   mounted () {
