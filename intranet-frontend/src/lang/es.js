@@ -1177,6 +1177,8 @@ const messages = {
   e1369: 'Error obteniendo los datos de paginación del front end',
   e1370: 'El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo',
   e1371: 'El proyecto padre no puede ser el mismo proyecto hijo.',
+  e1372: 'No tienes permiso para realizar esta acción',
+  e1373: 'Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración.',
 
   // ====== Módulo Solicitudes (1400 - 1499) ======
   e1401: 'Error al actualizar la cuenta del empleado',
