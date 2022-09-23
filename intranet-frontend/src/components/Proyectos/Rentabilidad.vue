@@ -225,7 +225,7 @@ const currentYear = new Date().getFullYear();
 
         })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.gestionAvisos('error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
@@ -234,7 +234,7 @@ const currentYear = new Date().getFullYear();
           this.rentabilidadProyecto = response.data
         })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.gestionAvisos('error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
@@ -252,7 +252,7 @@ const currentYear = new Date().getFullYear();
           }
         })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
@@ -263,7 +263,7 @@ const currentYear = new Date().getFullYear();
             })
 
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
@@ -312,7 +312,7 @@ const currentYear = new Date().getFullYear();
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
@@ -321,7 +321,7 @@ const currentYear = new Date().getFullYear();
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          this.gestionAvisos(error, 'error', this.$t('lErrorAlert'),
+          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
