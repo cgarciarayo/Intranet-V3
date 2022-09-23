@@ -873,7 +873,6 @@ const messages = {
           IAs: "AIs",
           projects: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Quality Project'
         },
       },
       validatorsSpace: {
@@ -890,7 +889,6 @@ const messages = {
           IAs: "AIs",
           costEffectiveness: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Quality Project'
         },
       },
       managers: {
@@ -912,7 +910,6 @@ const messages = {
           holidays: "Holidays",
           costEffectiveness: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Quality Project'
         },        
       },
       administrationRrhh: {
