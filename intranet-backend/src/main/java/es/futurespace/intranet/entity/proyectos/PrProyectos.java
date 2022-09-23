@@ -360,12 +360,10 @@ public class PrProyectos {
         this.idProyectoPadre = idProyectoPadre;
     }
 
-    @Deprecated
     public PrProyectos getProyectoPadre() {
         return proyectoPadre;
     }
 
-    @Deprecated
     public void setProyectoPadre(PrProyectos proyectoPadre) {
         this.proyectoPadre = proyectoPadre;
     }

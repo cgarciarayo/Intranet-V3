@@ -193,7 +193,7 @@
                       <v-text-field
                           outlined
                           class="text-field-class"
-                          :value="proyectoDTO.proyecto.idCompania === companiaDefault.idCompania ? companiaDefault.nombre: companiaSelected"
+                          :value="changeCompany"
                           :rules="[rules.val.required]"
                           :label="$t('tMantenimientoCompany')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -1234,7 +1234,7 @@ export default {
       selectedProyecto: null,
       cliente: [],
       clienteSelected: "",
-      companiaSelected: "",
+      companiaSelected: null,
       compania: [],
       estadosProyecto: [],
       lugar: ["Oficina", "Cliente"],
@@ -1396,10 +1396,8 @@ export default {
       return true
     },
     getDefaultCompany(){
-      console.log('Entra')
       companiaService.getCompaniaDefault()
           .then((response) => {
-            console.log(response.data)
             this.companiaDefault.idCompania = response.data.idCompania
             this.companiaDefault.nombre = response.data.nombre
             this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
@@ -1439,9 +1437,14 @@ export default {
       this.dialogListaCompanias = false
       compania != null ?
           this.proyectoDTO.proyecto.compania = compania :
-          this.proyectoDTO.proyecto.compania = companiaDefault
+          this.proyectoDTO.proyecto.compania = this.companiaDefault
+      if(compania == null){
+        this.proyectoDTO.proyecto.compania = this.companiaDefault
+      }
+
       this.proyectoDTO.proyecto.idCompania = this.proyectoDTO.proyecto.compania.idCompania
-      this.companiaSelected = compania.nombre
+       //this.companiaSelected = compania.nombre
+      this.companiaSelected = this.companiaSelected == null ? this.companiaDefault.nombre : compania.nombre;
     },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined){
@@ -1485,6 +1488,7 @@ export default {
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
             this.nombreProyectoPadreCompuesto=('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
+            this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
           })
           .catch((error) => {
             console.log(error)
@@ -2080,7 +2084,16 @@ export default {
     },
     isDark(){
       return this.$vuetify.theme.dark;
-    }
+    },
+    changeCompany(){  // Evalua la compañia seleccionada y la compañia seleccionada por defecto
+      let companiaSeleccionada = null;
+      if(this.companiaSelected == null ){
+        companiaSeleccionada = this.companiaDefault.nombre;
+      }else{
+        companiaSeleccionada = this.companiaSelected;
+      }
+      return companiaSeleccionada;
+    },
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
