@@ -117,7 +117,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
           " e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado," +
           " e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente," +
-          " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.idCiaUsuarioModi = :idCiaUsuarioModi," +
+          " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.diasVacacionesTotal = :diasVacacionesTotales, e.idCiaUsuarioModi = :idCiaUsuarioModi," +
           "e.accesoCPD = :accesoCPD, e.accesoAlmacen = :accesoAlmacen" + " WHERE e.idCiaEmpleado = :idCiaEmpleado")
   void updateEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                       @Param("tarjeta") String tarjeta,
@@ -138,6 +138,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("vacacionesPasadoNoCaducan") boolean vacacionesPasadoNoCaducan,
                       @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
                       @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
+                      @Param("diasVacacionesTotales") Integer diasVacacionesTotales,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   // Actualiza los dias de sobreesfuerzo del empleado

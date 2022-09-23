@@ -30,13 +30,11 @@
     </componente-cabecera>
 
     <!-- Card cabecera de solicitud de vacaciones -->
-
-
     <cabecera-solicitud-vacaciones class="mt-n5" v-if="selectedEmpleados" :info-vacaciones="infoHolidays ? infoHolidays: ''"
                                    :add-request-function="!isCalendarLoaded && isVacationRequestListLoaded ? loadVacationCalendar : null"
                                    :fecha-caducidad="this.fechaCaducidad" :flag-show-button="showButton" ></cabecera-solicitud-vacaciones>
 
-            <!-- Card del listado de solicitud de vacaciones -->
+    <!-- Card del listado de solicitud de vacaciones -->
     <componente-tabla
         v-show="isVacationRequestListLoaded && selectedEmpleados"
         :elements="vacationRequestsList"
@@ -84,8 +82,6 @@
     </v-row>
   </div>
 </template>
-
-
 
 <script>
 import cabeceraSolicitudVacaciones from '../../components/Vacaciones/CabeceraSolicitudVacaciones.vue';

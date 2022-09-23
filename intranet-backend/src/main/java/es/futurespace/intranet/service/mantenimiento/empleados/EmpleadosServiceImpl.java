@@ -218,8 +218,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
-                if(diasVacacionesPresente > 0 ){
-                    empleado.setDiasVacacionesTotal(diasVacacionesPresente);
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
+                if(diasVacacionesTotales > 0){
+                    empleado.setDiasVacacionesTotal(diasVacacionesTotales);
                 } else {
                     empleado.setDiasVacacionesTotal(0);
                 }
@@ -338,6 +340,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
@@ -369,7 +372,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         horasSemanales, fechaAltaCia,
                         fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
-                        diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
+                        diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
 
                 if (empleado.getTarjeta() != null) {
 

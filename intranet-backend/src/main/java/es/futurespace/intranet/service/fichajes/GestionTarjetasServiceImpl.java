@@ -554,7 +554,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
                     empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), acTarjetas.getIdCiaUsuarioModi());
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), acTarjetas.getIdCiaUsuarioModi());
             log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
                     RequestMethod.POST);
@@ -604,7 +604,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
                     empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getIdCiaUsuarioModi());
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
 
             log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
                     idCiaEmpleado, deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
@@ -1120,7 +1120,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         empleado.isExcluidoNotificaciones(), empleado.getIdCiaManager(),
                         empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                         empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(),
-                        empleado.getIdCiaUsuarioModi());
+                        empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
