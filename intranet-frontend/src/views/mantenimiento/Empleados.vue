@@ -577,7 +577,6 @@ export default {
       this.dialog = true
       this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
       this.getActualAccount(item.idCiaEmpleado);
-      this.getHolidaysTitles();
       this.idCiaEditable = false;
       },
     newEmployee (editedItem) {
@@ -641,6 +640,7 @@ export default {
     this.getPositions()
     this.getOffices()
     this.getUserLoggedRoles()
+    this.getHolidaysTitles()
   }
 }
 </script>
