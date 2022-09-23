@@ -394,7 +394,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     log.error("[{}] - Project state can not move back if the user logged is not an admin {}", userLoggedIn, idProyecto);
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
-                if(
+                if(//Validación de posibles cambios de estado anterior y actual
                         proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
                         proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
                         proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
