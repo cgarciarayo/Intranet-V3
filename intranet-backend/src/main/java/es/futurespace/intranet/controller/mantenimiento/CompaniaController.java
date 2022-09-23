@@ -103,7 +103,7 @@ public class CompaniaController {
      *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
      */
-    @GetMapping(value = "/compania",
+    @GetMapping(value = "/companiaPage",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable ,
                                                                     @RequestParam( value="userTextFilter",required = false,
@@ -175,6 +175,50 @@ public class CompaniaController {
         }
     }
 
+    /**
+     * Método que actualiza una compañia existente en BBDD
+     * @param compania
+     * @return
+     */
+    @PutMapping(value = "/compania",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" update Compania", userLogin, RequestMethod.POST);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            CoCompania companiaUpdated = companiaService.updateCompania(compania);
+
+            return ResponseEntity.created(new URI(URI_BASE + companiaUpdated.getIdCompania()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            companiaUpdated.getIdCompania().toString()))
+                    .body(companiaUpdated);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
 
     /**
      * POST  /Compania: Crea una nueva compañia
@@ -186,7 +230,7 @@ public class CompaniaController {
      */
     @PostMapping(value = "/compania",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CoCompania> findCoCompania(@RequestBody CoCompania compania) {
+    public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{

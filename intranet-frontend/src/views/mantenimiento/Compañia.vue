@@ -223,7 +223,7 @@
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
                                    :search="userTextFilter"
-                                    @updateData="retrieveClientes"
+                                    @updateData="retrieveCompanias"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -241,7 +241,7 @@ const originView = 'selectorEmpleadosByPuesto'
 
 
 export default {
-  name: 'clientes',
+  name: 'compania',
   components: {
     //empleadoByPuestoSelector,
     ComponenteCabecera,
@@ -290,7 +290,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idCliente: -1,
+        idCompania: -1,
         nombre: null,
         cif: null,
         direccion: null,
@@ -305,7 +305,7 @@ export default {
         sector: null,
       },
       defaultItem: {
-        idCliente: -1,
+        idCompania: -1,
         nombre: null,
         cif: null,
         direccion: null,
@@ -320,10 +320,11 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
+        {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       empleados: [],
@@ -346,13 +347,14 @@ export default {
 
     filterSearchFunction(search) {
       this.userTextFilter = search
-      this.retrieveClientes()
+      this.retrieveCompanias()
     },
     addItem() {
       this.editItem(this.editedItem)
     },
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
+      console.log(this.editedIndex)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
@@ -371,31 +373,29 @@ export default {
     },
     saveItemConfirm() {
       if (this.validate()) {
-        this.saveCliente()
+        this.saveCompania()
         this.close()
       }
     },
-    retrieveCompanias(options) {
-      if(options == undefined)
-        options ={
+    retrieveCompanias(pageOptions) {
+      if(pageOptions == undefined)
+        pageOptions ={
           page:1,
           itemsPerPage:10,
-          sorting: 'idCompania' + ',' + 'asc',
           userTextFilter:this.userTextFilter,
         }
       this.elements = []
       this.loading = true
-      companiaService.getCompaniaPageable(this.userTextFilter,options)
+      companiaService.getCompaniaPageable(this.userTextFilter,pageOptions)
             .then((response) => {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
               this.totalItems = response.data.totalElements
               this.loading = false
-
             })
             .catch((error) => {
               if(error.response)
-                this.gestionAvisos(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
     },
@@ -405,20 +405,20 @@ export default {
             this.sectores = response.data
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
-    },/*
-    retrieveTiposCliente() {
-      tipoclientesService.getAllTipoCliente(true)
-          .then((response) => {
-            this.tiposCliente = response.data
-          })
-          .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
-    },*/
+    },
+    // retrieveTiposCliente() {
+    //   tipoclientesService.getAllTipoCliente(true)
+    //       .then((response) => {
+    //         this.tiposCliente = response.data
+    //       })
+    //       .catch((error) => {
+    //         this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+    //             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+    //       })
+    // },
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
@@ -426,29 +426,31 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    saveCliente() {
-      if (this.editedItem.idCliente === -1) {
+    saveCompania() {
+      if (this.editedItem.idCompania === -1) {
         companiaService.createCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
+        console.log(this.editedItem)
+        console.log(this.editItem.idCompania)
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
@@ -474,7 +476,7 @@ export default {
   computed: {
 
     itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewClient') : this.$t('tEditClient')
+      return this.editedIndex === -1 ? this.$t('tNewCompany') : this.$t('tEditClient')
     },
     pageTitle () {
       return this.$route.meta.title
@@ -492,14 +494,13 @@ export default {
       return this.$vuetify.theme.dark;
     },
   },
-
   created () {
-    //this.retrieveCompanias()
+    this.retrieveCompanias()
     this.retrieveSectores()
     //this.retrieveTiposCliente()
-    this.retrieveUbicaciones()
+     this.retrieveUbicaciones()
 
-  }
+  },
 }
 </script>
 

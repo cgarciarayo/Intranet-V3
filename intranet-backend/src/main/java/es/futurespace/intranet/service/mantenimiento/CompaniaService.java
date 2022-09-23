@@ -43,4 +43,20 @@ public interface CompaniaService {
      * @return CompaniaDTO
      */
     CompaniaDTO getDefaultCompaniaDTO();
+
+    /**
+     * Método que actualiza una compañia existente en BBDD a partir de un objeto  CoCompania
+     * @param compania
+     * @return
+     */
+    CoCompania updateCompania(CoCompania compania) throws IntranetException;
+
+    /**
+     * Método que devuelve una lista de Compañias paginada en forma de DTO
+     * @param pageable
+     * @param userTextFilter
+     * @return
+     * @throws IntranetException
+     */
+    Page<CompaniaDTO> getCompaniaDTOsPageable(Pageable pageable, String userTextFilter) throws IntranetException;
 }

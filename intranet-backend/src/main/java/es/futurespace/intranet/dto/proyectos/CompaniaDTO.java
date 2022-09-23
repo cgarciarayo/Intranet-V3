@@ -8,6 +8,7 @@ public class CompaniaDTO {
     String nombre;
     String cif;
     String pais;
+    String sector;
 
     public CompaniaDTO() {
     }
@@ -17,6 +18,14 @@ public class CompaniaDTO {
         this.nombre = nombre;
         this.cif = cif;
         this.pais = pais;
+    }
+
+    public CompaniaDTO(Integer idCompania, String nombre, String cif, String pais, String sector) {
+        this.idCompania = idCompania;
+        this.nombre = nombre;
+        this.cif = cif;
+        this.pais = pais;
+        this.sector =  sector;
     }
 
     public Integer getIdCompania() {
@@ -51,18 +60,27 @@ public class CompaniaDTO {
         this.pais = pais;
     }
 
+    public String getSector() {
+        return sector;
+    }
+
+    public void setSector(String sector) {
+        this.sector = sector;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CompaniaDTO that = (CompaniaDTO) o;
         return Objects.equals(getIdCompania(), that.getIdCompania()) && Objects.equals(getNombre(), that.getNombre())
-                && Objects.equals(getCif(), that.getCif()) && Objects.equals(getPais(), that.getPais());
+                && Objects.equals(getCif(), that.getCif())  && Objects.equals(getSector(), that.getSector())
+                && Objects.equals(getPais(), that.getPais());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdCompania(), getNombre(), getCif(), getPais());
+        return Objects.hash(getIdCompania(), getNombre(), getCif(), getPais(), getSector());
     }
 
     @Override
@@ -72,6 +90,7 @@ public class CompaniaDTO {
                 ", nombre='" + nombre + '\'' +
                 ", cif='" + cif + '\'' +
                 ", pais='" + pais + '\'' +
+                ", sector='" + sector + '\'' +
                 '}';
     }
 }

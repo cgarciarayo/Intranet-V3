@@ -2,11 +2,13 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.dto.proyectos.CompaniaDTO;
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.entity.mantenimiento.*;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -25,6 +27,31 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
+    //Actualiza los datos de un cliente
+    @Modifying
+    @Query(value = "UPDATE CoCompania co SET " +
+            "co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, " +
+            "co.codigoPostal=:codigoPostal, co.provincia=:provincia, co.pais=:pais, " +
+            "co.telefono1=:telefono1, co.telefono2=:telefono2, co.fax=:fax, co.web=:web, " +
+            "co.sector=:idSector,co.idCiaUsuarioAlta=:idCiaUsuarioAlta,co.idCiaUsuarioModi=:idCiaUsuarioModi WHERE co.idCompania=:idCompania")
+    void updateCompania(@Param("idCompania") Integer idCompania,
+                       @Param("nombre") String nombre,
+                       @Param("cif") String cif,
+                       @Param("direccion") String direccion,
+                       @Param("localidad") String localidad,
+                       @Param("codigoPostal") String codigoPostal,
+                       @Param("provincia") Integer provincia,
+                       @Param("pais") Integer pais,
+                       @Param("telefono1") String telefono1,
+                       @Param("fax") String fax,
+                       @Param("telefono2") String telefono2,
+                       @Param("web") String web,
+                       @Param("idSector") Integer idSector,
+                       @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
+                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Query(value="SELECT co.idCompania FROM CoCompania co  WHERE nombre=:nombre")
+    Integer findIdByNombre(String nombre);
     //Obtiene un Compañia por su nombre
     CoCompania findByNombreLike(String nombre);
 

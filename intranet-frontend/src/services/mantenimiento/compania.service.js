@@ -11,7 +11,7 @@ export const companiaService = {
 function getCompaniaPageable ( userTextFilter,pageOptions) {
     return AXIOS({
         method: 'get',
-        url: '/api/compania',
+        url: '/api/companiaAll',
         params: {
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
