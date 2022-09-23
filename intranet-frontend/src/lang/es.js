@@ -914,7 +914,6 @@ const messages = {
           IAs: "IAs",
           projects: "Rentabilidad",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Calidad proyecto'
         }
       },
       validatorsSpace: {
@@ -931,7 +930,6 @@ const messages = {
           IAs: "IAs",
           costEffectiveness: "Rentabilidad",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Calidad proyecto'
         }
       },
       managers: {
@@ -958,7 +956,6 @@ const messages = {
           holidays: "Vacaciones",
           costEffectiveness: "Rentabilidad",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-          qualityProject: 'Calidad proyecto'
         },
 
       },
