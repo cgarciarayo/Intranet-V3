@@ -1,22 +1,18 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
-import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -40,6 +36,8 @@ public class ProyectosCron {
 
     private final ProyectoRepository proyectoRepository;
 
+    private static final Integer FINALIZADA=351;
+
 
 
     public ProyectosCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
@@ -58,15 +56,16 @@ public class ProyectosCron {
         try { //Acceder a todos los proyectos y actualizar
             LocalDate today = LocalDate.now();
             Date SQLToday = Date.valueOf(today);
-            LocalDate expirationDate = calendarioService.getActiveExpirationDate().toLocalDate();
 
-            List <PrProyectos> listaProyectos = new ArrayList<>();
-            listaProyectos = proyectoRepository.getAllActiveProjects();
+            List <PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
 
             for(PrProyectos proyecto : listaProyectos)
             {
-                if(proyecto.getFechaFin().before(SQLToday)){
-                    proyecto.setIdEstadoProyecto(351);
+                if(proyecto.getFechaFin() != null) {
+                    if (proyecto.getFechaFin().before(SQLToday)) {
+                        proyectoRepository.projectFinished(proyecto.getIdProyecto(),FINALIZADA);
+                        log.info("[{}] CRON - FechaFin updated", USER_LOGGED);
+                    }
                 }
             }
         } catch (Exception e) {
