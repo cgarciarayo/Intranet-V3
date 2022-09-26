@@ -354,7 +354,6 @@ export default {
     },
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
-      console.log(this.editedIndex)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
@@ -442,8 +441,6 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
-        console.log(this.editedItem)
-        console.log(this.editItem.idCompania)
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()

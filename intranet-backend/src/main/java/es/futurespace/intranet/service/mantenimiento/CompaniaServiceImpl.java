@@ -18,6 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -160,21 +161,12 @@ public class CompaniaServiceImpl implements CompaniaService{
             // Valida los campos de la compañia
             validateCompania(compania);
             compania.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            // Actualiza los campos del cliente
-            Integer codProvincia = compania.getProvincia().getIdProvincia();
-            Integer codPais = compania.getPais().getIdPais();
+            // Actualiza los campos de la compañia
             companiaRepository.updateCompania(compania.getIdCompania(), compania.getNombre(), compania.getCif(),
-                    compania.getDireccion(), compania.getLocalidad(), compania.getCodigoPostal(), compania.getProvincia().getIdProvincia(),
-                    compania.getPais().getIdPais(), compania.getTelefono1(), compania.getFax(), compania.getTelefono2(),
-                    compania.getWeb(), compania.getSector().getIdSector(), compania.getIdCiaUsuarioAlta(),
+                    compania.getDireccion(), compania.getLocalidad(), compania.getCodigoPostal(), compania.getProvincia(),
+                    compania.getPais(), compania.getTelefono1(), compania.getFax(), compania.getTelefono2(),
+                    compania.getWeb(), compania.getSector(), new Date(System.currentTimeMillis()),compania.getIdCiaUsuarioAlta(),
                     compania.getIdCiaUsuarioModi());
-            /*cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
-                    cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(),
-                    cliente.getProvincia(), cliente.getPais(),
-                    cliente.getTelefono1(), cliente.getTelefono2(), cliente.getFax(),
-                    cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
-                    cliente.getExCliente(), cliente.getIdCiaUsuarioModi());*/
-
             log.info(LOG_INFO + " - updated company ",
                     userLoggedIn,
                     RequestMethod.POST);

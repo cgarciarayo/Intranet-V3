@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -33,20 +34,21 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             "co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, " +
             "co.codigoPostal=:codigoPostal, co.provincia=:provincia, co.pais=:pais, " +
             "co.telefono1=:telefono1, co.telefono2=:telefono2, co.fax=:fax, co.web=:web, " +
-            "co.sector=:idSector,co.idCiaUsuarioAlta=:idCiaUsuarioAlta,co.idCiaUsuarioModi=:idCiaUsuarioModi WHERE co.idCompania=:idCompania")
+            "co.sector=:idSector,co.fechaModi=:fechaModi,co.idCiaUsuarioAlta=:idCiaUsuarioAlta,co.idCiaUsuarioModi=:idCiaUsuarioModi WHERE co.idCompania=:idCompania")
     void updateCompania(@Param("idCompania") Integer idCompania,
                        @Param("nombre") String nombre,
                        @Param("cif") String cif,
                        @Param("direccion") String direccion,
                        @Param("localidad") String localidad,
                        @Param("codigoPostal") String codigoPostal,
-                       @Param("provincia") Integer provincia,
-                       @Param("pais") Integer pais,
+                       @Param("provincia") CtProvincias provincia,
+                       @Param("pais") CtPaises pais,
                        @Param("telefono1") String telefono1,
                        @Param("fax") String fax,
                        @Param("telefono2") String telefono2,
                        @Param("web") String web,
-                       @Param("idSector") Integer idSector,
+                       @Param("idSector") CtSectores idSector,
+                       @Param("fechaModi") Date fechaModi,
                        @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 

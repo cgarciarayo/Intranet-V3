@@ -175,7 +175,7 @@ public class CoCompania {
     }
 
     public void setIdCompania(Integer idCompania) {
-        idCompania = idCompania;
+        this.idCompania = idCompania;
     }
 
     public void setNombre(String nombre) {
