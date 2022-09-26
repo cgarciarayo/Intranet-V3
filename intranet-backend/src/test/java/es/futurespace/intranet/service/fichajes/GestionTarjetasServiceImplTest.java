@@ -806,7 +806,7 @@ public class GestionTarjetasServiceImplTest {
         doNothing().when(gestionTarjetasRepository).delete(any());
         doNothing().when(empleadosRepository).updateEmployee(any(),anyString(),anyBoolean(),anyBoolean(),any(),any(),
                 any(),anyString(),anyString(),anyString(),anyString(),anyInt(),anyInt(),anyBoolean(),anyInt(),anyInt(),
-                anyBoolean(),anyInt(),anyInt(),anyInt());
+                anyBoolean(),anyInt(),anyInt(),anyInt(),anyInt());
 
         Exception exception = null;
         try {
@@ -922,7 +922,7 @@ public class GestionTarjetasServiceImplTest {
 
         doNothing().when(empleadosRepository).updateEmployee(anyInt(),anyString(),anyBoolean(),anyBoolean(),any(),
                 any(),any(),anyString(),anyString(),anyString(),anyString(),anyInt(),anyInt(),anyBoolean(),anyInt(),
-                anyInt(),anyBoolean(),anyInt(),anyInt(),anyInt());
+                anyInt(),anyBoolean(),anyInt(),anyInt(),anyInt(),anyInt());
         when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
         when(gestionTarjetasRepository.findCardsOfDischargedEmployees()).thenReturn(listaTarjetas);
         when(gestionTarjetasRepository.findEmployeeCardByIdCia(any())).thenReturn(tarjeta);

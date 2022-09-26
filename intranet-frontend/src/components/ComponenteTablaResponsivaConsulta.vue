@@ -12,6 +12,18 @@
         </div>
       </v-row>
 
+      <v-card-title v-if="flagSearch">
+            <v-text-field class="text-field-class"
+                          outlined v-model="dataSearched"
+                          append-icon="mdi-magnify"
+                          :label="$t('ttSearchByNameOrCode')"
+                          single-line
+                          hide-details
+                          >
+            </v-text-field>
+
+        </v-card-title>
+
       <!-- Leyendas de tipos de estado de imputaciones -->
       <v-row v-if="!flagVacaciones" class="mx-8 pt-5 pb-5 justify-start" no-gutters>
         <div class="mr-15 pt-5">
@@ -90,12 +102,12 @@
 
       <v-row class="d-flex flex-row justify-space-between px-sm-5">
         <v-row class="ml-3 mt-3">
-          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
           <v-subheader class="pr-5 d-none d-md-flex">{{ dataTable.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
-          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
           <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
@@ -109,6 +121,8 @@
             :item-key="flagVacaciones ? 'codigo': 'key'"
             :class="{headerTablaDark: isDark, headerTablaLight: !isDark}"
             :header-props="{ sortIcon: null }"
+
+            :search="dataSearched"
             class="px-sm-5"
             show-expand
             mobile-breakpoint="1100"
@@ -174,14 +188,14 @@
                     disable-sort>
                 </v-data-table-header>
                 <td  v-for="header in headersFinal.slice(5)" :key="header.codigo" class="class-tables__cell "
-                    :class="item.actividad !== 'Total horas imputadas' ? estadoImputaciones[getIndexColor(item[header.value])]: diferencia(header.value)"
+                    :class="getColor(item, header)"
                      style=" border-top: thin solid rgba(0,0,0,.12) !important;
                           border-bottom: thin solid rgba(0,0,0,.12) !important;">
                   <div v-if="item.actividad === 'Total horas esperadas'">
                     {{ item[header.value] ? item[header.value] : 0 }}
                   </div>
                   <div v-else-if="item.actividad === 'Total horas imputadas'" >
-                    {{ item[header.value] }}
+                    {{ item[header.value] ? item[header.value].value : 0 }}
                   </div>
                   <div v-else >
                     {{ item[header.value] ? item[header.value].value : 0 }}
@@ -217,8 +231,8 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto">
           <v-row>
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination" >
@@ -226,8 +240,8 @@
         </v-col>
         <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 hide_element1000px" style="max-width: 90px" ></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -245,7 +259,8 @@ export default {
     flagConsultaEmpleado:{type:Boolean, default: false},
     flagVacaciones:{type:Boolean, default: false},
     Abstract: {type:Object},
-    flagAbstract :{type: Boolean}
+    flagAbstract :{type: Boolean},
+    flagSearch: {type: Boolean}
   },
   data() {
     return {
@@ -264,9 +279,18 @@ export default {
       pageCount: 0,
       itemsPerPage: 5,
       itemsPerPageList: [5, 10, 15, 20],
+      dataSearched: ''
     }
   },
   methods: {
+    getColor(item, header){
+      if(item.actividad !== 'Total horas imputadas'){
+          return this.estadoImputaciones[this.getIndexColor(item[header.value])]
+      }else if(item[header.value].value !== 0){
+        console.log(item[header.value].value)
+          return this.diferencia(header.value)
+      }
+    },
     onExpand({item, value}) {
 
     },

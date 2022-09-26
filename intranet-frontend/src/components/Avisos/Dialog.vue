@@ -35,8 +35,8 @@
           <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="denied">{{ this.$t('bNo') }}</v-btn>
         </v-row>
         <v-row v-else-if="flagButtonCancelOrReject" class="d-flex flex-row justify-center">
-          <v-btn class="mr-3" color="primary" @click="cancel" >{{ this.$t('bCancel')}}</v-btn>
-          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="reject" >{{ this.$t('bReject') }}</v-btn>
+          <v-btn class="mr-3" color="primary" @click="reject" >{{ this.$t('bReject') }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancel" >{{ this.$t('bCancel')}}</v-btn>
         </v-row>
       </div>
     </v-card>

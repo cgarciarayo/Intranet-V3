@@ -346,6 +346,11 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        //Empleado logueado
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        //Lista de roles del empleado
+        List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
             validateProject(proyectosDTO);
@@ -360,6 +365,8 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(),
                     fpro.getIdTipoGestorDocumental(), fpro.getIdCompania());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(fpro.getIdProyecto());
 
            //Validar responsables y validadores
 
@@ -388,6 +395,34 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             else if(proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null){
                 log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
+            }
+
+            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
+            if(!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
+                if (proyectoBeforeUpdate.getIdEstadoProyecto() > proyecto.getIdEstadoProyecto()) {
+                    log.error("[{}] - Project state can not move back if the user logged is not an admin {}", userLoggedIn, idProyecto);
+                    throw new IntranetException(USER_HAVE_NOT_PERMISSION);
+                }
+                if(//Validación de posibles cambios de estado anterior y actual
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO)){
+
+                    log.error("[{}] - Project state can not move without respecting the flow project states diagram {}", userLoggedIn, idProyecto);
+
+                    throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
+                }
             }
 
 

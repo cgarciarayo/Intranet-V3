@@ -16,18 +16,17 @@
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
-      max-width="70%"
+      max-width="50%"
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">
-    <div>
       <v-card color="background1" class="pa-5">
-        <v-row class="pt-7 ml-5 pb-5" v-if=this.pageTitleFinal>
+        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitleFinal>
             <h2>{{ this.pageTitleFinal }}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined
@@ -52,7 +51,7 @@
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
-          <v-row  class=" px-6">
+          <v-row  class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -71,7 +70,6 @@
             </v-col>
           </v-row>
       </v-card>
-    </div>
   </v-dialog>
   </div>
 </template>
@@ -145,9 +143,7 @@ export default {
       afterSelectionEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' },
-        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
+        { text: this.$t('lName'), value: 'fullName', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
         { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' }
       ],
     }

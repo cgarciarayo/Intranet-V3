@@ -120,13 +120,13 @@
                           readonly
                       >
                       </v-text-field>
-                      <clientsSelector
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
+                      <ClientesSelectorWithFrontPagination
+                        :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente"
+                        :singleSelect="true"
+                        @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector"
+                        class="elevation-2"
                       />
                     </v-col>
 
@@ -143,13 +143,13 @@
                           readonly
                       >
                       </v-text-field>
-                      <clientsSelector
-                          :dialogListaClientes.sync="dialogListaClientes"
-                          :clientSelected.sync="cliente"
-                          :singleSelect="true"
-                          @cancel="dialogListaClientes = false"
-                          @save="saveClienteSelector"
-                          class="elevation-2"
+                      <ClientesSelectorWithFrontPagination
+                        :dialogListaClientes.sync="dialogListaClientes"
+                        :clientSelected.sync="cliente"
+                        :singleSelect="true"
+                        @cancel="dialogListaClientes = false"
+                        @save="saveClienteSelector"
+                        class="elevation-2"
                       />
                     </v-col>
                     <!--estado proyecto-->
@@ -412,7 +412,7 @@
                       </v-menu>
                     </v-col>
                   </v-row>
-                  <v-row>
+                  <v-row class="mb-n2">
                     <!--documentación-->
                     <v-col cols="12" md="3">
                       <v-autocomplete
@@ -525,6 +525,7 @@
                         max-width="1000px"
                         hide-overlay
                         transition="dialog-bottom-transition"
+                        @click:outside="cancelValidators"
                       >
                         <v-card class=" rounded-xl" color="background1">
                           <v-container>
@@ -598,6 +599,7 @@
                           v-model="workTeamDialog"
                           persistent
                           max-width="1000px"
+                          @click:outside="cancelWorkTeam"
                         >
                           <v-card class="rounded-xl" color="background1">
                             <v-container>
@@ -729,6 +731,7 @@
                           v-model="dialogEditEmployeeWorkTeam"
                           persistent
                           max-width="1000px"
+                          @click:outside="cancelEditEmpleadoEquipo"
                           >
                           <v-card class=" rounded-xl" color="background1">
                             <v-container>
@@ -854,6 +857,7 @@
                           v-model="offerDialog"
                           persistent
                           max-width="1000px"
+                          @click:outside="offerDialog=false; selectedEmpleado = null; nombreEmpleado = null; $refs.form.reset(); closeOffer()"
                           >
                           <v-form ref="form">
                             <v-card tile color="background3">
@@ -1005,6 +1009,7 @@
                               v-model="ordersDialog"
                               persistent
                               max-width="1130px"
+                              @click:outside="ordersDialog = false; $refs.form.reset();"
                             >
                               <v-form ref="form">
                                 <v-card tile>
@@ -1095,7 +1100,6 @@
           </v-btn>
          </v-row>
         </v-card-actions>
-
       </v-card>
     </template>
   </div>
@@ -1118,7 +1122,7 @@ import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
-import ClientsSelector from "@/components/ClientsSelector";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
@@ -1134,7 +1138,7 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
-    ClientsSelector,
+    ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
     componenteTabla,
@@ -1333,9 +1337,7 @@ export default {
       ],
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '20%'},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '30%'},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '25%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%'},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '80%'},
       ],
       headersSons: [
         {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%',class: "headerTableColor"},
@@ -1351,16 +1353,12 @@ export default {
       ],
       validatorsHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '78%',class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor"}
       ],
       workTeamHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '36%',class: "headerTableColor"},
         {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
         {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
         {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
@@ -1522,7 +1520,7 @@ export default {
     },
     getAllResponsablesComerciales() {
       this.responsablesComerciales = []
-      empleadosService.getRcsFromProjectsByUser(true)
+      empleadosService.getRcs()
           .then((response) => {
             this.responsablesComerciales = response.data
             
@@ -1534,7 +1532,7 @@ export default {
     },
     getAllResponsablesTecnicos() {
       this.responsablesTecnicos = []
-      empleadosService.getRtsFromProjectsByUser(true)
+      empleadosService.getRts()
             .then((response) => {
               this.responsablesTecnicos = response.data
               
@@ -1611,7 +1609,6 @@ export default {
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
           this.sonProject =  response.data
-          console.log(this.sonProject)
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),

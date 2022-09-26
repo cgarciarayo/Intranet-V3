@@ -52,6 +52,7 @@
         :header-props="{ sortIcon: null }"
         :items="injectedItems"
         class="fluid-table px-sm-7 pb-5"
+        :header-props="{ sortIcon: null }"
         hide-default-footer
         :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
         :items-per-page="itemsPerPage"
@@ -137,7 +138,7 @@
             </div>
             <div v-else class="text-center">
               <div v-if="item.actividad === 'Total horas esperadas'">
-                {{ item[header.value] ? item[header.value].value : 0 }}
+                {{ item[header.value] ? item[header.value] : 0 }}
               </div>
               <div v-else-if="item.actividad === 'Total horas imputadas'">
                 {{ item[header.value].value }}

@@ -45,7 +45,7 @@
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
                                           :headers-final="headersFinal" :data-table="listaFinal"
                                           :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
-                                          class="class_tables_responsive">
+                                          class="class_tables_responsive" :flag-search="true">
     </componente-tabla-responsiva-consulta>
 
   </div>
@@ -194,7 +194,7 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.setAttribute('download', `VacacionesConsultaAdmin_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+            link.setAttribute('download', `VacacionesConsultaAdmin.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
             document.body.appendChild(link);
             link.click();
 

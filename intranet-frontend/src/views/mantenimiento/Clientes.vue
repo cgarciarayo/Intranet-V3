@@ -19,14 +19,14 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-dialog v-model="dialogSave" persistent max-width="80%">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="900px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-5">
-          <v-row class="ml-1 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
-          <div class="mx-1">
-
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-4 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4 ml-2">
+            <v-container>
               <v-row>
-                <v-col cols="12" sm="8">
+                <v-col cols="12" sm="6">
                   <v-text-field
                       class="text-field-class"
                       outlined :placeholder="$t('lRequiredPlaceholder')"
@@ -37,7 +37,7 @@
                       append-icon="mdi-account-outline"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="6" sm="2">
+                <v-col cols="6" sm="3">
                   <v-text-field
                       class="text-field-class"
                       outlined
@@ -48,7 +48,7 @@
                       type="text"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="6" sm="2">
+                <v-col cols="6" sm="3">
                   <v-checkbox v-model.trim="editedItem.exCliente" :label="$t('lExClient')" class="my-0"
                   ></v-checkbox>
                 </v-col>
@@ -204,16 +204,16 @@
                   ></v-text-field>
                 </v-col>
               </v-row>
+            </v-container>
           </div>
-
-            <v-row class=" mb-2 justify-left ml-1">
-
-                <v-btn color="primary" class="mr-3"  @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-
+            <v-row class="justify-start">
+              <v-col cols="auto">
+                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-
+              </v-col>
             </v-row>
-
         </v-card>
       </v-form>
     </v-dialog>
@@ -227,11 +227,10 @@
         class="elevation-2"
     />
     <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="elements"
+                                   :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                   :search="userTextFilter"
                                     @updateData="retrieveClientes"
     ></ComponenteTablaPaginacionBack>
   </div>
@@ -395,13 +394,14 @@ export default {
       }
     },
     retrieveClientes(options) {
-      if(options == undefined)
+      if(options === undefined){
         options ={
           page:1,
           itemsPerPage:10,
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter:this.userTextFilter,
         }
+      }
       this.elements = []
       this.loading = true
       clientesService.getClientsPageable(this.userTextFilter,options)
@@ -414,7 +414,8 @@ export default {
             })
             .catch((error) => {
               if(error.response)
-                this.gestionAvisos(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
     },
@@ -424,8 +425,8 @@ export default {
             this.sectores = response.data
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos(('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false))
           })
     },
     retrieveTiposCliente() {
@@ -434,8 +435,8 @@ export default {
             this.tiposCliente = response.data
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -445,8 +446,8 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveCliente() {
@@ -457,7 +458,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
@@ -467,7 +468,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       }
@@ -481,13 +482,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    mensaje(){
-      console.log('in')
-    },
-    mensaje2(){
-      console.log('out')
-    },
-
   },
 
   computed: {

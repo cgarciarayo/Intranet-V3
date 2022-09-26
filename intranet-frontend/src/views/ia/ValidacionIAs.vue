@@ -61,6 +61,7 @@
               :loading-data="showLoading"
               :flag-validacion-ia-rt-val="true"
               :no-paginacion="true"
+              :obj="obj"
             ></componente-tabla>
           </v-card>
           <v-card-actions v-if="isOpen">
@@ -124,16 +125,15 @@
         </v-card>
         <v-dialog v-model="dialogEmployeesIAs"
                   persistent
-                  max-width="40%"
+                  max-width="60%"
+                  @click:outside="dialogEmployeesIAs = false"
                   >
-          <v-card tile class="rounded-xl" color="background1">
-            <v-card-title>
-              <span class="headline">{{ $t('tEmployeesWithoutIA') }} </span>
-            </v-card-title>
-            <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
-              <v-flex style="overflow: auto">
-                <v-col cols="12" md="12" >
+          <v-card tile class="rounded-xl pa-4" color="background1">
+            <v-row><h2 class="mx-5 mt-5">{{ $t('tEmployeesWithoutIA') }} </h2></v-row>
+              <v-row>
+                <v-col cols="12">
                   <componente-tabla
+                      class="mt-3"
                     :headers="empleadosHeaders"
                     :elements="employeesWithoutIAs"
                     :call-email="confirmarEnviarRecordatorio"
@@ -141,13 +141,10 @@
                     :loading-data="showLoading">
                   </componente-tabla>
                 </v-col>
-              </v-flex>
-            </v-layout>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
+              </v-row>
+           <!--
+            <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+           -->
           </v-card>
         </v-dialog>
   </div>
@@ -220,11 +217,9 @@ export default {
         val: validations
       },
       empleadosHeaders:[
-        {text: this.$t('lCode'), value: 'item.idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lSurname'), value: 'item.primerApellido', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {text: this.$t('lActivity'), value: 'item.nombre', align: 'left', sortable: true, filterable: true, width: '15%',class: "headerTableColor"},
-        {value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lEmployee'), value: 'fullName', align: 'left', sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lNotificationTypeEmailSent'), value: 'actions', align: 'center', sortable: false, filterable: false,class: "headerTableColor"}
       ],
       imputacionHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
@@ -362,6 +357,7 @@ export default {
       for(let i in item){
         this.validateIA(item[i], true, '')
       }
+      this.getIAs()
     },
     loadIAs(data, list){
 
@@ -426,7 +422,6 @@ export default {
             total: total
           })
       }
-
       return newArray
     },
 
@@ -444,7 +439,6 @@ export default {
       this.imputacionHeaders[7].text = "V - " + this.fechas[4].split('-')[2]
       this.imputacionHeaders[8].text = "S - " + this.fechas[5].split('-')[2]
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
-
     },
     confirmValidateIA(obj){
       this.validateIA(obj, true, '')
@@ -452,16 +446,20 @@ export default {
     validateIA(ia, estado, comentario){
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
+        const p = new Promise(r => setTimeout(r, 2000));
+        p.then(() => {
+          console.log('entra')
+          console.log(Object.values(this.iasItems).length)
+          this.getIAs()
+        })
 
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
-
-      this.getIAs()
     },
     confirmRejectIA(obj){
-      this.rejectIA(obj, true, this.fechas[0], this.fechas[6])
+      this.rejectIA(obj, false, this.fechas[0], this.fechas[6])
     },
     rejectIA(ia, estado, fechaInicio, fechaFin){
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
@@ -476,10 +474,11 @@ export default {
             this.validateIA(ia, estado, result.value)
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
           }else{
-            this.flagTextArea = false
-            this.buttonAccpetOrReject = false
-            this.textAreaValidation = ''
+            console.log('ha entrado 2')
+            this.$refs.modalDialog.flagButtonCancelOrReject = false
+            this.$refs.modalDialog.flagTextArea = false
           }
+
       })
     },
     createStringProject(object, id){
@@ -492,16 +491,19 @@ export default {
       this.idProyectoSeleccionado = idProyecto;
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
         this.employeesWithoutIAs = response.data
+        console.log(response.data)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
     confirmarEnviarRecordatorio(item){
-      this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, fechas[0], fechas[6])
+      this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, this.fechas[0], this.fechas[6])
     },
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
+        this.flagTextArea = false
+        this.buttonAccpetOrReject = false
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -512,7 +514,6 @@ export default {
     enviarCorreoRechazo(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo){
       imputacionesActividadService.sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin, motivoRechazo)
           .then(() => {
-
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -527,8 +528,6 @@ export default {
       });
     }
   },
-
-
   computed: {
     pageTitle () {
       return this.$route.meta.title;

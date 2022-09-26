@@ -19,11 +19,11 @@
                          :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="1000px">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-5">
-          <v-row class="px-5 py-5"><h3>{{ itemDialogTitle }}</h3></v-row>
-
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4">
             <v-container>
               <v-row>
                 <v-col cols="3">
@@ -104,7 +104,7 @@
               <v-row>
                 <v-col cols="3">
                   <v-autocomplete outlined
-                                  class="text-field-class mr-6"
+                                  class="text-field-class"
                                   item-text="nombre"
                                   v-model="editedItem.pais"
                                   :items="paises"
@@ -115,7 +115,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-autocomplete outlined
-                                  class="text-field-class mr-6"
+                                  class="text-field-class"
                                   item-text="nombre"
                                   v-model="editedItem.provincia"
                                   :items="provincias"
@@ -126,7 +126,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.localidad"
                                 :label="$t('lCity')"
                                 type="text"
@@ -135,7 +135,7 @@
                 </v-col>
                 <v-col cols="3">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
                                 type="text"
@@ -144,18 +144,18 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="5">
+                <v-col cols="6">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 v-model.trim="editedItem.direccion"
                                 :label="$t('lAddress')"
                                 type="text"
                                 :rules="[rules.length40ValidationMax]"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="7">
+                <v-col cols="6">
                   <v-text-field outlined
-                                class="text-field-class mr-6"
+                                class="text-field-class"
                                 :value="editedItem.cliente !== null ?
                                       editedItem.cliente.nombre
                                     : ''"
@@ -170,27 +170,27 @@
                 </v-col>
               </v-row>
             </v-container>
-
-          <v-row>
-            <v-row class="mx-3 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-col>
-            </v-row>
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="auto">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
           </v-row>
         </v-card>
       </v-form>
     </v-dialog>
     <!-- Dialog de seleccion de clientes-->
-    <ClientsSelector :dialogListaClientes.sync="dialogListaClientes"
-                     :clientSelected.sync="editedItem.cliente"
-                     single-select
-                     @cancel="cancelClientSelector"
-                     @save="saveClientSelector"
-                     class="elevation-2" />
+      <ClientesSelectorWithFrontPagination 
+        :dialogListaClientes.sync="dialogListaClientes"
+        :clientSelectedObject.sync="editedItem.cliente"
+        :single-select="true"
+        @cancel="cancelClientSelector"
+        @save="saveClientSelector"
+        class="elevation-2"
+      />
     <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
@@ -200,7 +200,7 @@
 import {contactosService} from '@/services/mantenimiento/contactos.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
 import validations from '@/mixins/validations'
-import ClientsSelector from '@/components/ClientsSelector.vue'
+import ClientesSelectorWithFrontPagination from '../../components/ClientesSelectorWithFrontPagination.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
@@ -209,7 +209,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: 'contactos',
   components: {
-    ClientsSelector,
+    ClientesSelectorWithFrontPagination,
     componenteTabla,
     ComponenteCabecera,
     dialogAvisos
@@ -287,9 +287,7 @@ export default {
         pais: null
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
-        { text: this.$t('lSurname'), value: 'primerApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
         { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor" }
       ],

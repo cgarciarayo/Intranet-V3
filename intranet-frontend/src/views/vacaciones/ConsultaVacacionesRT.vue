@@ -47,6 +47,7 @@
     <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
                                           :headers-final="headersFinal" 
                                           :data-table="listaFinal"
+                                          :flag-search="true"
                                           :flag-vacaciones="true" 
                                           :flag-abstract="true" 
                                           :abstract="getAbstract"
@@ -198,7 +199,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download',`Vacaciones Consulta RT ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`);
+              link.setAttribute('download',`VacacionesConsultaRT.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
@@ -212,7 +213,6 @@ export default {
       this.userLoggedIn = user
       this.rolesEmployee = user.roles
       this.idUserLoggedIn = user.idCiaEmpleado
-      this.checkRolUsser()
     },
     
   },
@@ -337,8 +337,6 @@ export default {
               }
             })
           })
-         // console.log(ob)
-
           Object.values(ob).forEach(function (elemento){
             if(elemento !== 0 && elemento !== 'Sábado' && elemento !== 'Domingo') contadorTotal = contadorTotal +1
           })

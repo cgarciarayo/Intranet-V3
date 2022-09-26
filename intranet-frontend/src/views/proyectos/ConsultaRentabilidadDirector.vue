@@ -239,7 +239,7 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
             link.href = url
-            link.setAttribute("download", `RentabilidadDirector ${this.fechaInicio}-01 ${this.fechaFin}-31.xlsx`)
+            link.setAttribute("download", `RentabilidadDirector.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
           })

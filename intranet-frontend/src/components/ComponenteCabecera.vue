@@ -434,6 +434,7 @@
                 step="any"
                 min="0"
                 ref="input"
+                validate-on-blur
                 :rules="[rules.numberRule]"
                 v-model.number.trim="numeroDiasSobreesfuerzoAct">
               </v-text-field>
@@ -465,7 +466,7 @@
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = []">
+                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
@@ -545,6 +546,7 @@
                 class="text-field-class"
                 outlined
                 color="white"
+                validate-on-blur
                 :rules="[rules.notEmptyField]"
                 v-model.trim="justificacionSobreesfuerzoAct"
             >
@@ -589,38 +591,37 @@
         </v-checkbox>
         <v-checkbox v-if="flagPedido" v-model="filterPedido" hide-details :label="$t('lOrder')" class="mt-n1 mb-8 mt-2 ml-2 mr-8">
         </v-checkbox>
-        <v-col cols="12" sm="3"  v-if="flagDesglose">
-          <v-checkbox v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="pt-0 mt-0 ml-0">
-          </v-checkbox>
-        </v-col>
+        <v-checkbox  v-if="flagDesglose" v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="ml-3 mb-4 mt-n3">
+        </v-checkbox>
+
         <v-col cols="12" sm="12" v-if="flagEmpleadosVacacionesPasadas">
           <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6"></v-checkbox>
         </v-col>
       </v-row>
-      <v-row class="ml-0">
-        <v-btn class=" ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
-             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && selectedEmpleados)">
+      <v-row >
+        <v-btn class="ml-3 mb-2" right color="primary" @click="saveSobreesfuerzoHijo" v-if="flagJustificacionSobreesfuerzo"
+             :disabled="!(justificacionSobreesfuerzoAct && numeroDiasSobreesfuerzoAct && (selectedEmpleados.length !==0))">
         {{$t('bSave')}}
       </v-btn>
-        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 mr-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
+        <v-btn v-if="consultFunction" :disabled="(flagFinalMonth && !filterFinalMonth)" class="mb-4 ml-3" right color="primary" @click="consult">{{$t('bSearch')}}</v-btn>
         <v-btn v-if="searchFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
-                                      class="mb-4 mr-3" right
+                                      class="mb-4 ml-3" right
                                       color="primary"
                                       @click="find">{{ $t('bSearch') }}
         </v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
-                                     class="mb-4 ml-0 mr-3" right
+                                     class="mb-4 ml-3" right
                                      append-icon="el-icon-document"
                                      color="primary"
                                      @click="exportExcel">{{ $t('bExport') }}
         </v-btn>
-        <v-btn v-if="addFunction" color="primary" @click="addItem" class="mb-4">{{ $t('bAdd') }}</v-btn>
-        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="mb-4 mr-3 long-button">{{ $t('bAddTemporaryCard') }}</v-btn>
-        <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="mb-4 long-button">{{ $t('bAddGuestCard') }}</v-btn>
+        <v-btn v-if="addFunction" color="primary" @click="addItem" class="ml-3 mb-4">{{ $t('bAdd') }}</v-btn>
+        <v-btn v-if="addTarjEmpFunction" color="primary" @click="addTarjEmp" class="ml-3 mb-4 long-button">{{ $t('bAddTemporaryCard') }}</v-btn>
+        <v-btn v-if="addTarjInvFunction" color="primary" @click="addTarjInv" class="ml-3 mb-4 long-button">{{ $t('bAddGuestCard') }}</v-btn>
         <v-btn v-if="addRequestFunction" color="primary" @click="request" class="mb-4">{{ $t('bRequest') }}</v-btn>
       </v-row>
     </v-card>
@@ -829,7 +830,7 @@ export default {
       //fecha de hoy para limitar date-pikcers
       nowDate: new Date().toISOString().slice(0, 10),
       lastDayOfTheYear: new Date().getFullYear()+"-12-31",
-      filterActive:false,
+      filterActive:true,
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,

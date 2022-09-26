@@ -22,11 +22,11 @@
                         :filter-active-function="getAllTipoCliente"
                         :add-function="addItem">
   </componente-cabecera>
-   <v-dialog v-model="dialogSave" persistent max-width="500px">
+   <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
      <v-form ref="form">
-       <v-card tile color="background3" class="pa-5">
-         <v-row class="ml-3 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
-         <div>
+       <v-card tile color="background3" class="pa-8">
+         <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+         <div class="py-4">
            <v-container>
              <v-row justify="space-between">
                <v-col cols="12" md="12">
@@ -42,13 +42,14 @@
              </v-row>
            </v-container>
          </div>
-
-
-           <v-row class="justify-start mx-2 mb-3">
-               <v-btn color="primary" class="ml-1 mr-3" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-           </v-row>
-
+          <v-row class="justify-start">
+            <v-col cols="12" md="6" sm="6">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="12" md="6" sm="6">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
        </v-card>
      </v-form>
    </v-dialog>
@@ -89,7 +90,9 @@ export default {
       search: '',
       rules: {
         validations: validations,
-        maxLengthName: value =>  value.trim().length <= 50 || this.$t('lMaxLengthDefault'),
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+        },
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

@@ -22,51 +22,49 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" persistent max-width="500px">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-5">
-          <v-row class="ml-2 py-3"><h3>{{ itemDialogTitle }}</h3></v-row>
-
-              <div class="mx-2">
-              <v-row >
-                <v-col cols="12" md="6">
+        <v-card tile color="background3" class="pa-8">
+          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
+          <div class="py-4">
+            <v-container>
+              <v-row justify="space-between">
+                <v-col cols="12" md="6" sm="6">
                   <v-text-field outlined class="text-field-class"
                                 v-model.trim="editedItem.nombre"
                                 :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                                 :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
                   </v-text-field>
                 </v-col>
-                <v-col cols="12" md="6">
+                <v-col cols="12" md="6" sm="6">
                   <v-text-field outlined
                                 class="text-field-class" v-model.number="editedItem.costeHora"
                                 :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
                                 :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
                   ></v-text-field>
                 </v-col>
-
-                <v-col cols="auto" class="pt-0">
-                  <v-checkbox class="mt-0" v-model="editedItem.conRentabilidad"
-                              :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
-                  </v-checkbox>
-                </v-col>
               </v-row>
-              </div>
-
-
-            <v-row class="mx-2 mb-3 justify-start">
-
-                <v-btn color="primary" class="mr-3" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-
-            </v-row>
-
+              <v-row class="ml-1">
+                <v-checkbox v-model="editedItem.conRentabilidad"
+                            :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
+                </v-checkbox>
+              </v-row>
+            </v-container>
+          </div>
+          <v-row class="justify-start">
+            <v-col cols="12" md="6" sm="6">
+              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="12" md="6" sm="6">
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+            </v-col>
+          </v-row>
         </v-card>
       </v-form>
     </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
-
 </template>
 
 <script>
@@ -99,7 +97,6 @@ export default {
       profitUpdate: false,
       conRentabilidad: false,
       elements: [],
-      employees: [],
       dialogSave: false,
       search: '',
       rules: {
@@ -196,9 +193,6 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm () {
-
-      if (this.profitUpdate===true && this.editedItem.conRentabilidad===false){
-        this.profitUpdate=false
         this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
             true, true)
         this.$refs.modalDialog.popUpPromise()
@@ -209,20 +203,9 @@ export default {
                     this.close()
                   }
                 } else if (result.isDismissed) {
-                  this.closeDelete()
                   this.close()
                 }
         })
-      }else{
-        if (this.validate()) {
-
-          this.sendPosition()
-          this.close()
-
-        }
-      }
-
-
     },
     getPositions (filterActive) {
       this.elements = []

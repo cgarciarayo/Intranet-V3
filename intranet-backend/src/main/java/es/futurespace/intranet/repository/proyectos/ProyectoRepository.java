@@ -135,6 +135,10 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
                        @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania);
 
 
+    @Modifying
+    @Query(value = "UPDATE PrProyectos p SET " + "p.idEstadoProyecto=:idEstadoProyecto" + " WHERE p.idProyecto = :idProyecto")
+    void projectFinished(@Param("idProyecto") Integer idProyecto, @Param("idEstadoProyecto") Integer idEstadoProyecto);
+
     @Query(value = "select count(p) " +
             "from PrProyectos p " +
             "where p.idProyectoPadre = :idProyecto ")

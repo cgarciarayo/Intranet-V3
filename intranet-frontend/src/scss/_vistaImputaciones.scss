@@ -11,7 +11,7 @@
     border-radius: 6px;
 }
 .theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
-    border: thin solid $primaryColor !important;
+    border: thin solid $white !important;
     border-radius: 6px;
     color: white !important;
     background-color: transparent !important;
@@ -22,8 +22,8 @@
     border: thin solid white !important;
 }
 .theme--dark #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:hover {
-    background-color: $backgroundDark1 !important;
-    color: $primaryColor !important;
+    background-color: $primaryColor !important;
+    color: $white !important;
     border: thin solid $primaryColor !important;
 }
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias:disabled {

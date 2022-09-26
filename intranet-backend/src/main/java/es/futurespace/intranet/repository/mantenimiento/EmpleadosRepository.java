@@ -117,7 +117,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
           " e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado," +
           " e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente," +
-          " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.idCiaUsuarioModi = :idCiaUsuarioModi," +
+          " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.diasVacacionesTotal = :diasVacacionesTotales, e.idCiaUsuarioModi = :idCiaUsuarioModi," +
           "e.accesoCPD = :accesoCPD, e.accesoAlmacen = :accesoAlmacen" + " WHERE e.idCiaEmpleado = :idCiaEmpleado")
   void updateEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                       @Param("tarjeta") String tarjeta,
@@ -138,6 +138,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("vacacionesPasadoNoCaducan") boolean vacacionesPasadoNoCaducan,
                       @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
                       @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
+                      @Param("diasVacacionesTotales") Integer diasVacacionesTotales,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   // Actualiza los dias de sobreesfuerzo del empleado
@@ -404,21 +405,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> getAllRcsFromAllProjects();
 
   /**
-   * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
-   * RTs de esos proyectos
-   * @param idCiaEmpleado el código del empleado en cuestión
-   * @return una lista de RTs
-   */
-  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
-          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
-          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
-          "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
-          "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
-          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
-  List<EmEmpleados> getAllRtsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-  /**
    * Busca el idCiaEmpleado a partir del email del empleado
    * @param email
    * @return idCiaEmpleado
@@ -427,47 +413,22 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<Integer> findIdByEmail(@Param("email") String email);
 
   /**
-   * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
-   * obtiene los RTs de esos proyectos
-   * @param idCiaEmpleado el código del empleado en cuestión
+   * Busca los empleados que tienen el rol Responsable Técnico
+   * @param idCiaRtsByRol los idCias de los empleados que tienen el rol
    * @return una lista de RTs
    */
-  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
-          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
-          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
-          "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
-          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
-  List<EmEmpleados> getAllRtsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+  @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
+          + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRtsByRol)")
+  List<EmEmpleados> getAllRts(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
 
   /**
-   * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
-   * RCs de esos proyectos
-   * @param idCiaEmpleado el código del empleado en cuestión
+   * Busca los empleados que tienen el rol Responsable Comercial
+   * @param idCiaRcsByRol los idCias de los empleados que tienen el rol
    * @return una lista de RCs
    */
-  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
-          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
-          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
-          "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
-          "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
-          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
-  List<EmEmpleados> getAllRcsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-  /**
-   * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
-   * obtiene los RCs de esos proyectos
-   * @param idCiaEmpleado el código del empleado en cuestión
-   * @return una lista de RCs
-   */
-  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-          "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
-          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
-          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
-          "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
-          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
-  List<EmEmpleados> getAllRcsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+  @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
+          + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRcsByRol)")
+  List<EmEmpleados> getAllRcs(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
 
   @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados as e " +
                   "WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")

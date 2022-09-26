@@ -446,9 +446,11 @@
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+         <v-list-item link :to="{ name: 'consultaRentabilidad' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.projectLeader.consults.qualityProject")
+            $t(
+              "menu.others.projectLeader.consults.monthlyIncomeDistribution"
+            )
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -498,24 +500,28 @@
           $t("menu.others.comercialResponsable.projects")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item
-        link
-        :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }"
-      >
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.comercialResponsable.consults.costEffectiveness")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'consultaRC' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.consults.comercialResponsable")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
           <v-list-item-title style="color:white">{{
-            $t("menu.others.comercialResponsable.consults.qualityProject")
+            $t("menu.others.comercialResponsable.consults.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.comercialResponsable.consults.costEffectiveness")
           }}</v-list-item-title>
         </v-list-item>
+        <v-list-item link :to="{ name: 'consultaRC' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.personalSpace.consults.comercialResponsable")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+            <v-list-item-title style="color:white">{{
+              $t( "menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
+          }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
     </v-list-group>
     <!-- Managers -->
     <v-list-group style="color:white" no-action v-if="isManager">
@@ -532,6 +538,11 @@
       <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.managers.validation")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/Manager">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
@@ -607,9 +618,11 @@
             $t("menu.others.directors.consults.costEffectiveness")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.directors.consults.qualityProject")
+            $t(
+              "menu.others.directors.consults.monthlyIncomeDistribution"
+            )
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>

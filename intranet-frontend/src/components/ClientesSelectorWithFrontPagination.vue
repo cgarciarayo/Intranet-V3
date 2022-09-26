@@ -20,13 +20,13 @@
       hide-overlay
       transition="dialog-bottom-transition"
       @click:outside="cancel">
-      <v-card color="background1" class="pa-5" v-if=this.pageTitleFinal>
-        <v-row class="pt-7 ml-5 pb-5">
+      <v-card color="background1" class="pa-5" v-if="pageTitleFinal">
+        <v-row class="pt-5 ml-5 pb-5">
           <h2>{{this.pageTitleFinal}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined
@@ -88,18 +88,18 @@ export default {
       default: false
     },
     clientSelected: {
-      type: Array,
-      default: new Array(0),
+      type: Array
     },
-
+    clientSelectedObject: {
+      type: Object
+    },
     singleSelect: {
       type: Boolean,
       default: false
     },
 
     clientesList:{
-      type: Array,
-      default: new Array(0),
+      type: Array
     },
 
     pageTitle:{
@@ -197,14 +197,17 @@ export default {
     clientSelected: function(){
       this.selectedClient = this.clientSelected
     },
+    clientSelectedObject: function(){
+      this.selectedClient = this.clientSelectedObject
+    },
     clientesList: function(){
       this.clientes = this.clientesList
     },
   },
 
   mounted () {
-    this.selectedClient = this.clientSelected
-    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
+    this.selectedClient = !this.singleSelect ? this.clientSelected : this.clientSelectedObject
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad" || this.$route.name === "contactos" || this.$route.name === "proyecto" || this.$route.name === "contactos" || this.$route.name === "proyectoNew"){
       this.getClientes()
     }else {
       this.clientes = this.clientesList
