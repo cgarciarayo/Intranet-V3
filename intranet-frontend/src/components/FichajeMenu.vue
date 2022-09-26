@@ -130,7 +130,7 @@ export default {
 
       currentDateTime:'',
       conectado: false,
-      horaConexion: Date,
+      horaConexion:'',
       tiempoConexionString:'',
       horaConexionString:'',
       estadoFichaje:1,
