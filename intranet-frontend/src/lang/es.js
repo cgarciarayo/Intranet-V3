@@ -1246,8 +1246,8 @@ const messages = {
   e1650: 'Un empleado no puede ser su propio manager',
   e1651: 'Un empleado no puede ser el manager de su manager',
   // ====== Estados Oferta (1670 - 1679) ======
-  e1670: 'Offer status not found',
-  e1671: 'Offer status already exist',
+  e1670: 'Estado de la oferta no encontrado',
+  e1671: 'El estado de la oferta ya existe',
   e1672: 'Id of offer status cannot be null',
   // ====== Módulo CtEstadosProyecto (1680-1689) ======
   e1680: 'Estado de proyecto no encontrado',
