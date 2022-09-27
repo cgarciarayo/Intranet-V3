@@ -320,9 +320,9 @@ export default {
     toggleFilterCheckbox() {
       this.filterActive=this.$refs.componenteCabecera.filterActive
       this.estadosSelected = []
-      this.getProjects(this.filterActive,'', '','','','','','','' ,'',
-            '',
-            '','','','', false,false,false)
+      this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
       this.getEstadosProyecto()
     },
 
