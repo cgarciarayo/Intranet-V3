@@ -31,27 +31,7 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <!-- Consultas-->
-      <v-list-item-group>
-        <v-list-group style="color:white" sub-group no-action>
-          <template v-slot:activator>
-            <v-list-item-title style="color:white">{{
-              $t("menu.personalSpace.consults.title")
-            }}</v-list-item-title>
-          </template>
-          <v-list-item link :to="{ name: 'consultaEmpleado' }">
-            <v-list-item-title style="color:white">{{
-              $t("menu.personalSpace.consults.IAs")
-            }}</v-list-item-title>
-          </v-list-item>
-        </v-list-group>
-      </v-list-item-group>
-      <!-- Solicitud de vacaciones-->
-      <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.holidays")
-        }}</v-list-item-title>
-      </v-list-item>
+
       <!--Cambio de cuenta bancaria-->
       <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
         <v-list-item-title style="color:white">{{
@@ -64,8 +44,31 @@
           $t("menu.personalSpace.changeAddress")
         }}</v-list-item-title>
       </v-list-item>
-    </v-list-group>
 
+
+    <!-- Solicitud de vacaciones-->
+    <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+      <v-list-item-title style="color:white">{{
+          $t("menu.personalSpace.holidays")
+        }}</v-list-item-title>
+    </v-list-item>
+
+    <!-- Consultas-->
+    <v-list-item-group>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+              $t("menu.personalSpace.consults.title")
+            }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'consultaEmpleado' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.personalSpace.consults.IAs")
+            }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
+    </v-list-item-group>
+    </v-list-group>
     <!-- Menu Herramientas -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
@@ -545,23 +548,7 @@
           $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-group style="color:white" sub-group no-action>
-        <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.title")
-          }}</v-list-item-title>
-        </template>
-        <v-list-item link :to="{ name: 'consultaManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.IAs")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultasVacacionesManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.holidays")
-          }}</v-list-item-title>
-        </v-list-item>
-      </v-list-group>
+
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -576,6 +563,23 @@
         <v-list-item link :to="{ name: 'consultaSobreesfuerzoManager' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
+            }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.title")
+            }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'consultaManager' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.IAs")
+            }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasVacacionesManager' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.holidays")
             }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
