@@ -545,7 +545,6 @@
             <v-textarea
                 class="text-field-class"
                 outlined
-                color="white"
                 validate-on-blur
                 :rules="[rules.notEmptyField]"
                 v-model.trim="justificacionSobreesfuerzoAct"
