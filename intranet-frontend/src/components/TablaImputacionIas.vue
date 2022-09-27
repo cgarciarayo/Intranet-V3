@@ -478,7 +478,7 @@ export default {
       this.dialogProyectoSelector = true
     },
     activitiesDisabled(item) {
-      return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
+      return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13 || item.idTipoActividad === 21
     },
     sumaFila(item) {
       item.sumaFila = (parseFloat((item.L).toString().replace(",", ".")) + parseFloat((item.M).toString().replace(",", ".")) + parseFloat((item.X).toString().replace(",", ".")) + parseFloat((item.J).toString().replace(",", ".")) + parseFloat((item.V).toString().replace(",", "."))
