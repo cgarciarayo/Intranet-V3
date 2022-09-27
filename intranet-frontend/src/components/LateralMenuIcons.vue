@@ -932,7 +932,7 @@ export default {
       medidasConciliacionMadrid: "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/preview",
       medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
       traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
-      corporateBenefits: "https://futurespace.benefitsatwork.es/",
+      corporateBenefits: "https://comunicaciones.futurespace.es/2021/11/26/en-future-space-disfruta-del-black-friday-los-365-dias-del-ano/",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
       asesoria: "https://comunicaciones.futurespace.es/2021/12/29/actualizacion-de-nominas-en-la-oficina-de-madrid/",
       incidencias: "https://reporte.futurespace.es",
