@@ -934,7 +934,7 @@ export default {
       traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
       corporateBenefits: "https://comunicaciones.futurespace.es/2021/11/26/en-future-space-disfruta-del-black-friday-los-365-dias-del-ano/",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
-      asesoria: "https://comunicaciones.futurespace.es/2021/12/29/actualizacion-de-nominas-en-la-oficina-de-madrid/",
+      asesoria: "https://comunicaciones.futurespace.es/2021/10/01/servicio-de-atencion-al-empleado/",
       incidencias: "https://reporte.futurespace.es",
       team: "",
       logotiposFS: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZM0VCTElkYnJwTVk?resourcekey=0-9VyH9SezI4Xhjtzwb9plZg",
@@ -988,7 +988,6 @@ export default {
           this.certificateFuture = a.url;
         }
         // if (a.idDocumento === 14) {
-        //   console.log(a.url)
         //   this.calendarioMadrid = a.url;
         // }
         if (a.idDocumento === 2) {
