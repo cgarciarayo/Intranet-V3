@@ -1099,7 +1099,7 @@ export default {
     /**
      * Obtiene las unidades de ejecución
      */
-    getUnidadesEjecucion(filterActive) {
+    getUnidadesEjecucion() {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
@@ -1121,19 +1121,15 @@ export default {
       this.dialogRCsSelector = false
     },
     openDialogRC(){
-      if(this.flagFilterActive){
-        this.getResponsablesComerciales(this.filterActive)
-      }else{
-        this.getResponsablesComerciales(false)
-      }
+      this.getResponsablesComerciales()
       this.dialogRCsSelector=true
     },
     /**
      * Obtiene los responsables comerciales
      */
-    getResponsablesComerciales(filterActive) {
+    getResponsablesComerciales() {
       this.rcsList = []
-      empleadosService.getRcsFromProjectsByUser(filterActive)
+      empleadosService.getRcs()
           .then((response) => {
             this.rcsList = response.data
             this.rcFilterActive = this.rcsList.length > 1;
@@ -1173,17 +1169,13 @@ export default {
 
     },
     openDialogRT(){
-      if(this.flagFilterActive){
-        this.getResponsablesTecnicos(this.filterActive)
-      }else{
-        this.getResponsablesTecnicos(false)
-      }
+      this.getResponsablesTecnicos()
       this.dialogRTsSelector=true
     },
     /**
      * Obtiene responsables técnicos
      */
-    getResponsablesTecnicos(filterActive) {
+    getResponsablesTecnicos() {
       this.rtsList = []
       if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
         let idRolResponsableTecnico = 5;
@@ -1197,7 +1189,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
       } else{
-        empleadosService.getRtsFromProjectsByUser(filterActive)
+        empleadosService.getRts()
             .then((response) => {
               this.rtsList = response.data
               this.rtFilterActive = this.rtsList.length > 1;
