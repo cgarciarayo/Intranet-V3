@@ -236,7 +236,12 @@ import DialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: 'imputacionActividadSemanal',
+
   beforeRouteLeave (to, from, next) {
+
+    console.log(this.rows)
+    console.log(this.rowsBeginning)
+
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
 
       this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), false, true)
@@ -320,7 +325,7 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
+      pastWeekButton: new Date().getDay() === 3 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData:{},
@@ -364,12 +369,6 @@ export default {
           this.$refs.modalDialog.popUp():''
 
     },
-    /*answer(value){
-      if (value !== undefined ){
-        console.log(value)
-        return value
-      }
-    },*/
     getPeriodo(){
       if(this.currentWeek && this.fechasActual.length !== 0){
         return this.fechasActual[0].split('-')[2] + " " +
@@ -583,6 +582,7 @@ export default {
       return true
     },
     pastWeekIA(actual) {
+      this.rowsBeginning = []
       this.rows = []
       if (actual) {
         var fechaInicio = this.fechas[0]
@@ -637,6 +637,7 @@ export default {
                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 this.rows.push({ ...proyecto });
+                this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})));
               });
             }
             if (this.rows.length >= 2) {
