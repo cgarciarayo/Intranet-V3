@@ -1043,7 +1043,7 @@
         </v-tabs-items>
         <v-card-actions class="mt-5 ml-2">
          <v-row class="d-flex flex-row">
-          <v-btn
+          <!-- <v-btn
             right
             class="mr-3" 
             color="primary"
@@ -1054,6 +1054,12 @@
                 (proyectoDTO.proyecto.idEstadoProyecto === 5 &&
                   offers.length === 0)
             "
+          > -->
+          <v-btn
+            right
+            class="mr-3" 
+            color="primary"
+            @click="saveCreateProyect"
           >
             {{ $t("bSave") }}
           </v-btn>
