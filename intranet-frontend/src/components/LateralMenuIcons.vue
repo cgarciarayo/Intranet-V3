@@ -111,7 +111,7 @@
       </v-list-item>
     </v-list-group>
 
-    <!-- Mantenme informado -->
+    <!-- Mantenme informado
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
@@ -122,34 +122,8 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.news.title")
         }}</v-list-item-title>
-      </template>
-      <!--Medidas de conciliacion -->
-      <!-- Medidas de conciliacion Madrid -->
-      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Medidas de conciliacion Cuenca -->
-      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Calendario Madrid -->
-      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Calendario Cuenca -->
-      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-    </v-list-group>
-
+      </template> -->
+     
     <!-- Recursos humanos -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
@@ -162,6 +136,32 @@
           $t("menu.rrhh.title")
         }}</v-list-item-title>
       </template>
+      <!--Medidas de conciliacion -->
+      <!-- Medidas de conciliacion Madrid -->
+      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Medidas de conciliacion Cuenca -->
+      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Madrid -->
+      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Cuenca -->
+      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Corporate Benefits-->
       <v-list-item
         :href="corporateBenefits"
         target="_blank"
@@ -170,6 +170,7 @@
           $t("menu.rrhh.corporateBenefits")
         }}</v-list-item-title>
       </v-list-item>
+      <!-- Trae a un amigo -->
       <v-list-item
         :href="traeteAUnAmigo"
         target="_blank"
@@ -178,6 +179,7 @@
           $t("menu.rrhh.comeWithFriend")
         }}</v-list-item-title>
       </v-list-item>
+      <!-- Blog -->
       <v-list-item
         :href="rrhhBlog"
         target="_blank"
@@ -186,6 +188,7 @@
           $t("menu.rrhh.blog")
         }}</v-list-item-title>
       </v-list-item>
+      <!-- Asesoria Madrid -->
       <v-list-item
         :href="asesoria"
         target="_blank"

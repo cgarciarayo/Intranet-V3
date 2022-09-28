@@ -843,9 +843,22 @@ const messages = {
       sonarQube: 'SonarQube',
       gitLab: 'gitLab',
       mantis: 'Mantis'
-    },
-    news: {
-      title: "Mantenme Informado",
+     },
+    // news: {
+    //   title: "Mantenme Informado",
+    //   conciliationMeasure: {
+    //     title: "Medidas de conciliación",
+    //     conciliationMeasureMadrid: "Madrid",
+    //     conciliationMeasureCuenca: "Cuenca",
+    //   },
+    //   calendar: {
+    //     title: 'Calendarios',
+    //     MadridCalendar: 'Madrid',
+    //     CuencaCalendar: 'Cuenca'
+    //   }
+    // },
+    rrhh: {
+      title: 'Recursos Humanos',
       conciliationMeasure: {
         title: "Medidas de conciliación",
         conciliationMeasureMadrid: "Madrid",
@@ -855,10 +868,7 @@ const messages = {
         title: 'Calendarios',
         MadridCalendar: 'Madrid',
         CuencaCalendar: 'Cuenca'
-      }
-    },
-    rrhh: {
-      title: 'Recursos Humanos',
+      },
       team: 'Conoce nuestro equipo',
       corporateBenefits: 'Corporate Benefits',
       comeWithFriend: 'Trae a un amigo',
