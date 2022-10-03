@@ -167,6 +167,7 @@
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
                           :label="$t('lState')"
+                          :disabled="isOnlyRT ? true: false"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                           @change="actualizarEstadoProyecto"
@@ -961,7 +962,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0"
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 || isOnlyRT()"
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -1357,6 +1358,24 @@ export default {
       this.userLoggedInRoles.forEach((rol, index) => {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
+      if(this.roles.includes("ROLE_JEFE_PROYECTO")) {
+        console.log('si')
+      }
+    },
+    isOnlyRT(){
+      if(this.roles != undefined){
+        //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
+        if(this.roles.includes("ROLE_JEFE_PROYECTO") &&
+            !this.roles.includes("ROLE_ADMIN") &&
+            !this.roles.includes("ROLE_RESPONSABLE_COMERCIAL") &&
+            !this.roles.includes("ROLE_DIRECTOR")){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
     },
     checkUserRoles(){
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
