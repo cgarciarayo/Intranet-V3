@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -101,6 +102,30 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
             "p.responsableComercial.primerApellido, p.responsableComercial.segundoApellido, p.responsableComercial.email)" +
             " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
     List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
+
+    /**
+     * Método para obtener los proyectos por RC
+     * @param idCiaRC id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "select p " +
+            "from PrProyectos p " +
+            "where p.idCiaRC = :idCiaRC " +
+            "and ((p.fechaGarantia >= current_date )" +
+            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    Optional<List<PrProyectos>> getProjectsByRC(@Param("idCiaRC") Integer idCiaRC);
+
+    /**
+     * Método para obtener los proyectos por RT
+     * @param idCiaRT id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "select p " +
+            "from PrProyectos p " +
+            "where p.idCiaRT = :idCiaRT " +
+            "and ((p.fechaGarantia >= current_date )" +
+            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    Optional<List<PrProyectos>> getProjectsByRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
