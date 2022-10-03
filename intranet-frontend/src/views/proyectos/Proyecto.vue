@@ -962,7 +962,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 || isOnlyRT()"
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 "
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -975,25 +975,22 @@
                               @click:outside="ordersDialog = false; $refs.form.reset();"
                             >
                               <v-form ref="form">
-                                <v-card tile>
-                                  <v-card-title>
-                                    <span class="headline ml-2 mt-2">{{
+                                <v-card tile color="background3" class="pa-4">
+                                  <v-row class="mx-3 my-3">
+                                    <h3 class="ml-2 mb-3">{{
                                       $t("tOrders")
-                                    }}</span></v-card-title
-                                  >
-                                  <v-card-text>
-                                    <v-container>
+                                    }}</h3>
+                                  </v-row>
+                                  <v-row class= "mx-3 my-3">
                                       <v-file-input
                                           outlined
-                                          class="text-field-class"
+                                          class="text-field-class mx-2"
                                           @change="getOrderFileName($event)"
                                           multiple
                                           :label="$t('lFile')"
                                           :disabled="!setChanges"
                                       ></v-file-input>
-                                    </v-container>
-                                  </v-card-text>
-                                  <v-card-actions>
+                                  </v-row>
                                     <v-row class="mx-2 mb-3 justify-start">
                                       <v-col cols="auto">
                                         <v-btn
@@ -1019,7 +1016,6 @@
                                         </v-btn>
                                       </v-col>
                                     </v-row>
-                                  </v-card-actions>
                                 </v-card>
                               </v-form>
                             </v-dialog>
