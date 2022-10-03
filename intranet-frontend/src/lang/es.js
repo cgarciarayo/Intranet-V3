@@ -971,6 +971,7 @@ const messages = {
       },
       administrationRrhh: {
           title:'RRHH & Administración',
+          projects: "Proyectos",
           menuIAs:{
               title:'IAs',
               week:'Semanal',
