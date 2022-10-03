@@ -408,7 +408,7 @@
 
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada'"
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
                      @click="confirmarRechazo(item)"
                      class="ml-5"
                      v-bind="attrs"
