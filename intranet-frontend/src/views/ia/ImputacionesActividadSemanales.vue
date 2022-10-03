@@ -239,9 +239,6 @@ export default {
 
   beforeRouteLeave (to, from, next) {
 
-    console.log(this.rows)
-    console.log(this.rowsBeginning)
-
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
 
       this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), false, true)
