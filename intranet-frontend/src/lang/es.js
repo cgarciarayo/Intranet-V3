@@ -1288,6 +1288,7 @@ const messages = {
   e1724: 'Relación Rol-Empleado no encontrada',
   e1725: 'Id Cia del empleado nulo',
   e1726: 'Id Cia del empleado no válido',
+  e1727: 'Este empleado está asignado como responsable a un proyecto',
   // ====== CtSectores (1730 - 1739) ======
   e1730: 'Sector no encontrado',
   e1731: 'El sector ya existe',
