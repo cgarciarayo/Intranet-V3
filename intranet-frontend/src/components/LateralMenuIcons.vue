@@ -11,19 +11,7 @@
           {{$t("menu.personalSpace.title") }}
         </v-list-item-title>
       </template>
-      <!--Cambio de cuenta bancaria-->
-      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.changeBankAccount")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Cambio de domicilio-->
-      <v-list-item link :to="{ name: 'modificacionDomicilio' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.changeAddress")
-        }}</v-list-item-title>
-      </v-list-item>
-    <!-- IAs -->
+      <!-- IAs -->
       <v-list-item-group>
         <v-list-group style="color:white" sub-group no-action>
           <template v-slot:activator>
@@ -43,6 +31,18 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
+      <!--Cambio de cuenta bancaria-->
+      <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.personalSpace.changeBankAccount")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Cambio de domicilio-->
+      <v-list-item link :to="{ name: 'modificacionDomicilio' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.personalSpace.changeAddress")
+        }}</v-list-item-title>
+      </v-list-item>
     <!-- Solicitud de vacaciones-->
     <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
       <v-list-item-title style="color:white">{{
@@ -641,7 +641,17 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.administrationRrhh.title")
         }}</v-list-item-title>
-      </template>
+      </template>  
+      <v-list-item link :to="{ name: 'calendario' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.administrationRrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>    
+      <v-list-item link :to="{ name: 'empleado' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.administrationRrhh.employees")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -685,17 +695,7 @@
             $t("menu.others.administrationRrhh.menuIAs.longTerm")
           }}</v-list-item-title>
         </v-list-item>
-      </v-list-group>  
-      <v-list-item link :to="{ name: 'calendario' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>    
-      <v-list-item link :to="{ name: 'empleado' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.employees")
-        }}</v-list-item-title>
-      </v-list-item>
+      </v-list-group>
       <v-list-item link to="/intranet/gestionProyectos/rrhh/proyectos">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.projects")

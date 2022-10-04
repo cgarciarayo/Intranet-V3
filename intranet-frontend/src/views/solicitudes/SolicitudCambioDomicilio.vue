@@ -6,11 +6,12 @@
       :title="titleAviso"
       :flag-button-yes-or-no="buttonYesOrNo"
       :icon="icon"
+      :persistent="isPersistent"
   >
   </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle pb-7">
       <v-row class="mt-5 mb-5 ml-0">
-        <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <div v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
       </v-row>
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
         <template>
@@ -311,6 +312,7 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
+      isPersistent: false,
 
       modalInit: false,
       modalFin: false,
@@ -414,13 +416,31 @@ export default {
     },
 
     showDomHabitual(){
+      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if(result.isConfirmed && this.$refs.formDomProvisional.validate()){
+            this.saveDomicilio(this.editedProvisonal)
+          }
+          else if (result.isDenied){
+            Object.assign(this.editedProvisonal,this.domProvisional)
+          }
+        })
       Object.assign(this.editedHabitual,this.domHabitual)
-      this.$refs.formDomHabitual.resetValidation()
     },
 
     showDomProvisional(){
+      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if(result.isConfirmed && this.$refs.formDomHabitual.validate()){
+            this.saveDomicilio(this.editedHabitual)
+          }
+          else if (result.isDenied){
+            Object.assign(this.editedHabitual,this.domHabitual)
+          }
+        })
       Object.assign(this.editedProvisonal,this.domProvisional)
-      this.$refs.formDomHabitual.resetValidation()
     },
 
     getDomicilios() {
@@ -430,7 +450,6 @@ export default {
             this.domHabitual = response.data
           }
           if(this.tabs === DOMICILIO_HABITUAL){
-            this.$refs.formDomHabitual.resetValidation()
             Object.assign(this.editedHabitual,this.domHabitual)
           }
         })
@@ -445,7 +464,6 @@ export default {
             this.domProvisional = response.data
           }
           if(this.tabs === DOMICILIO_PROVISIONAL){
-            this.$refs.formDomProvisional.resetValidation()
             Object.assign(this.editedProvisonal,this.domProvisional)
           }
         })
